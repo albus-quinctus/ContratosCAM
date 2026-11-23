@@ -1,0 +1,62 @@
+[
+  {
+    "id": "b8e2c8b0cbf4",
+    "expediente": "2022-0-94",
+    "objeto": "Servicio de mantenimiento del equipamiento de la marca General Electric Healthcare instalado en el Hospital Universitario 12 de Octubre y sus Centros de Especialidades periféricos adscritos (Villaverde, Orcasitas y Carabanchel)",
+    "tipo": "servicios",
+    "subtipo": null,
+    "procedimiento": "abierto",
+    "estado": "resuelto",
+    "estado_xml": "resuelto",
+    "estado_verificado_en": null,
+    "organismo": "Hospital Universitario 12 de Octubre",
+    "importe": 921062.88,
+    "importe_iva": null,
+    "valor_estimado": 4505550.11,
+    "cpv": "50400000",
+    "cpv_descripcion": "Servicios de reparación y mantenimiento",
+    "duracion_meses": 15,
+    "num_lotes": 3,
+    "lotes": [
+      {
+        "lote": "1",
+        "adjudicatario": "GENERAL ELECTRIC HEALTHCARE ESPAÑA, S.A.U",
+        "nif_adjudicatario": "A28061737",
+        "importe": 496853.61,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      },
+      {
+        "lote": "2",
+        "adjudicatario": "GENERAL ELECTRIC HEALTHCARE ESPAÑA, S.A.U",
+        "nif_adjudicatario": "A28061737",
+        "importe": 385610.09,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      },
+      {
+        "lote": "3",
+        "adjudicatario": "GENERAL ELECTRIC HEALTHCARE ESPAÑA, S.A.U",
+        "nif_adjudicatario": "A28061737",
+        "importe": 38599.18,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      }
+    ],
+    "adjudicatario": "GENERAL ELECTRIC HEALTHCARE ESPAÑA, S.A.U.",
+    "nif_adjudicatario": "A28061737",
+    "fecha_publicacion": "0003-03-30",
+    "fecha_adjudicacion": null,
+    "fecha_formalizacion": null,
+    "url_origen": "https://contratos-publicos.comunidad.madrid/contrato-publico/servicio-mantenimiento-equipamiento-marca-general-electric-healthcare-instalado",
+    "fuente": "placsp_agregadas",
+    "fuentes": [
+      "placsp_agregadas"
+    ],
+    "fecha_actualizacion": "2026-11-19T13:41:27.265Z",
+    "num_ofertas": null,
+    "ted_publication_number": null,
+    "entity_id": "A28061737",
+    "categoria_organismo": "salud"
+  }
+]
