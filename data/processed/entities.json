@@ -1255,7 +1255,8 @@
         "SERVICIOS MICROINFORMÁTICA S.A",
         "SERVICIOS MICROINFORMÁTICA SA",
         "SERVICIOS MICROINFORMÁTICA S.A.",
-        "SERVICIOS  MICROINFORMATICA S.A."
+        "SERVICIOS  MICROINFORMATICA S.A.",
+        "ECONOCOM SEMIC S.A.U."
       ],
       "fuente": "auto"
     },
@@ -1722,7 +1723,8 @@
         "AGILENT TECNOLOGIES, S.L.",
         "AGILENT TECHNOLOGIES SPAIN, S.L",
         "Agilent Tecnologies Spain S.L",
-        "Agilent Technologies S.L."
+        "Agilent Technologies S.L.",
+        "AGILENT TECHNOLOGIES SPAIN S.L"
       ],
       "fuente": "auto"
     },
@@ -2363,7 +2365,8 @@
         "TELEFONICA SOLUCIONES DE INFORMATICA Y COMUNICACIONES DE ESPAÑA, S.A.",
         "Telefónica Soluciones Informáticas",
         "TELEFONICA SOLUCIONES INFORMATICAS Y COMUNICACIONES S.A.",
-        "TELEFÓNICA SOLUCIONES DEINFORMÁTICA Y COMUNICACIONESDE ESPAÑA, S.A.U."
+        "TELEFÓNICA SOLUCIONES DEINFORMÁTICA Y COMUNICACIONESDE ESPAÑA, S.A.U.",
+        "Telefónica Soluciones de Informátic"
       ],
       "fuente": "auto"
     },
@@ -3212,7 +3215,8 @@
         "AYESA Ingeniería y Arquitectura, S.A.U.",
         "AYESA, INGENIERÍAY ARQUITECTURA, S.A.",
         "AYESA INGENIERIA Y ARQUITECTURA SAU",
-        "AYESA INGENIERÍA Y ARQUITECTURA S.A.U"
+        "AYESA INGENIERÍA Y ARQUITECTURA S.A.U",
+        "AYESA INGENIERÍA Y ARQUITECTURA, S.A.U"
       ],
       "fuente": "auto"
     },
@@ -3693,7 +3697,8 @@
         "SERVICIOS AUXILIARES DE MANTENIMIENTO Y LIMPIEZA, S.L.",
         "Servicios Auxiliares de Mantenimiento y Limpieza, S.L",
         "SERVICIOS AUXILIARES DE LIMPIEZA S.L.",
-        "Servicios Auxiliares de Mantenimiento y Limpieza, S.L."
+        "Servicios Auxiliares de Mantenimiento y Limpieza, S.L.",
+        "SAMYL FACILITIES SERVICES SL."
       ],
       "fuente": "auto"
     },
@@ -5032,7 +5037,9 @@
     },
     "B86045523": {
       "nombre_canonico": "Avintia Desarrollos Inmobiliarios",
-      "aliases": [],
+      "aliases": [
+        "AVINTIA DESARROLLOS INMOBILIARIOS SL"
+      ],
       "fuente": "auto"
     },
     "A80046089": {
@@ -5095,7 +5102,9 @@
         "Mapfre Vida, de Seguros y Reaseguros sobre la Vida Humana, S.A.",
         "MAPFRE VIDA, Sociedad Anónima de Seguros y Reaseguros sobre la Vida Humana",
         "MAPRE VIDA S.A. DE SEGUROS Y REASEGUROS SOBRE LA VIDA HUMANA",
-        "MAPFRE VIDA, SA DE SEGUROS Y REASEGUROS SOBRE LA VIDA HUMANA"
+        "MAPFRE VIDA, SA DE SEGUROS Y REASEGUROS SOBRE LA VIDA HUMANA",
+        "MAPFRE VIDA",
+        "MAPFRE VIDA SOCIEDAD ANONIMA DE SEGUROS Y REASEGUROS SOBRE LA VIDA HUMANA"
       ],
       "fuente": "auto"
     },
@@ -6186,7 +6195,8 @@
       "nombre_canonico": "GRANT THORNTON, S.L.P.",
       "aliases": [
         "Grant Thornton, S.L.P.",
-        "Grant Thornton S.L.P. Sociedad Unipersonal"
+        "Grant Thornton S.L.P. Sociedad Unipersonal",
+        "GRANT THORNTON SL"
       ],
       "fuente": "auto"
     },
@@ -7861,7 +7871,8 @@
         "NTT SPAIN INTELLIGENT TECHNOLOGIES",
         "DIMENSION DATA ESPAÑA, SLU",
         "NTT SPAIN INTELLIGENT TECHNOLOGIES AND SERVICES S.L.U",
-        "DIMENSIÓN DATA ESPAÑA, S.L.U."
+        "DIMENSIÓN DATA ESPAÑA, S.L.U.",
+        "NTT DATA   (NTT Spain Intelligent Technologies and services, S.L.)"
       ],
       "fuente": "auto"
     },
@@ -7962,7 +7973,8 @@
         "Innovación Global de Seguridad, S.A.",
         "INNOVACIÓN GLOBAL DE SEGURIDAD, S.A.",
         "INNOVACION GLOBAL DE SEGURIDAD, S.A.",
-        "ILUNION TECH SECURITY, S.A."
+        "ILUNION TECH SECURITY, S.A.",
+        "ILUNION TECH SECURITY, S.A. Unipersonal"
       ],
       "fuente": "auto"
     },
@@ -8200,7 +8212,8 @@
       "nombre_canonico": "Segurdades SL",
       "aliases": [
         "SEGURDADES SL",
-        "SEGURDADES, S.L."
+        "SEGURDADES, S.L.",
+        "SEGURDADES, S. L."
       ],
       "fuente": "auto"
     },
@@ -10045,7 +10058,8 @@
         "THERMO FISHER SCIENTIFIC S.L.U.",
         "THERMO FISHER SCIENTIFIC S.L.U",
         "Thermo Fisher Scientific",
-        "Thermo Fisher Scientific SLU"
+        "Thermo Fisher Scientific SLU",
+        "THERMO FISCHER SCIENTIFIC, S.L.U."
       ],
       "fuente": "auto"
     },
@@ -10636,7 +10650,9 @@
         "Antonio Matachana, S.A.",
         "MATACHANA",
         "ANTONIO MATACHANA SA",
-        "Antonio Matachana S.A"
+        "Antonio Matachana S.A",
+        "ANTONIO MATACHANA S.A",
+        "Antonio Matachana SA"
       ],
       "fuente": "auto"
     },
@@ -11187,7 +11203,8 @@
     "A08168213": {
       "nombre_canonico": "ZURICH VIDA, COMPAÑÍA DE SEGUROS Y REASEGUROS, S.A.",
       "aliases": [
-        "ZURICH VIDA COMPAÑÍA SEGUROS Y REASEGUROS, S.A."
+        "ZURICH VIDA COMPAÑÍA SEGUROS Y REASEGUROS, S.A.",
+        "ZURICH VIDA COMPAÑIA DE SEGUROS Y REASEGUROS S.A."
       ],
       "fuente": "auto"
     },
@@ -12811,7 +12828,9 @@
     },
     "B14998330": {
       "nombre_canonico": "URBYSEG PALMA, SL.",
-      "aliases": [],
+      "aliases": [
+        "URBYSER MOBILIARIO URBANO Y PARQUES, SL."
+      ],
       "fuente": "auto"
     },
     "B67739235": {
@@ -17187,7 +17206,8 @@
         "GE HEALTHCARE BIO-SCIENCES S.A.U.",
         "GE HEALTHCARE BIO-SCIENCES, S.A.U",
         "GE Healthcare Bio-Sciences, SAU (PYME)",
-        "GE HEALTHCARE BIO-SCIENCES, S.A"
+        "GE HEALTHCARE BIO-SCIENCES, S.A",
+        "GE HEALTHCARE BIO-SCIENCES SAU"
       ],
       "fuente": "auto"
     },
@@ -17315,7 +17335,8 @@
     "A55497028": {
       "nombre_canonico": "INDEL FACILITIES, S.A.",
       "aliases": [
-        "PA 2026-4-062"
+        "PA 2026-4-062",
+        "Indel Facilities, S.A."
       ],
       "fuente": "auto"
     },
@@ -17421,7 +17442,8 @@
         "PHILIPS IBERÍCA ,S.A.U.",
         "PHILIPS IBÉRICA, S.A.(SOCIEDAD UNIPERSONAL)",
         "PHILIPS IBÉRICA S.A.U./",
-        "PHILIPS IBERICA S.A.,"
+        "PHILIPS IBERICA S.A.,",
+        "PHILIPS IBÉRICA SAU."
       ],
       "fuente": "auto"
     },
@@ -17785,7 +17807,8 @@
         "Severiano Servicio Móvil, S.A",
         "Severiano Servicio Móvil,S.A.U.",
         "SEVERIANO SERVICIO MOVIL, S.A.U.",
-        "Severiano Servicio Movil S.A"
+        "Severiano Servicio Movil S.A",
+        "SEVERIANO SERVICIO MOVIL S.A."
       ],
       "fuente": "auto"
     },
@@ -18598,7 +18621,8 @@
         "Epycardio, S.L.",
         "Epycardio,S.L.",
         "EPYCARDIO. S.L",
-        "EPYCARDIO, S.L"
+        "EPYCARDIO, S.L",
+        "Epycardio SL"
       ],
       "fuente": "auto"
     },
@@ -18648,7 +18672,9 @@
         "WEFEN ESPAÑA, S.A.U.",
         "WERFEN ESPAÑA, S.A.",
         "WEFEN ESPAÑA S.A.U.",
-        "Werfen España S.A.U."
+        "Werfen España S.A.U.",
+        "Werfen España, S.A.U",
+        "Werfen España, S.A."
       ],
       "fuente": "auto"
     },
@@ -19275,7 +19301,8 @@
         "Laboratorios Stada S.L.,",
         "STADA S.L. (CICLUM FARMA)",
         "LABORATORIO STADA, S.L",
-        "LABORATORIO STADA, S.L. (NO PYME"
+        "LABORATORIO STADA, S.L. (NO PYME",
+        "LABORATORIO STADA S.L.U."
       ],
       "fuente": "auto"
     },
@@ -19309,7 +19336,8 @@
         "CARL ZEISS MEDITEC IBERIA,S.A.U.",
         "CARL ZEISS MEDITEC IBERIA S A",
         "CARL ZEISS IBERICA, S.A.",
-        "CARL ZEISS MEDITEC IBERIA S.A.U."
+        "CARL ZEISS MEDITEC IBERIA S.A.U.",
+        "CARL ZEISS MEDITEC IBERIA S A."
       ],
       "fuente": "auto"
     },
@@ -19495,7 +19523,8 @@
         "GLAXOSMITHKLINE, S. A.",
         "Laboratorio GlaxoSmithKline, S.A.",
         "GLAXOSMITHKLINE S.A",
-        "LABORATORIO GLAXOSMITHK LINE, S.A"
+        "LABORATORIO GLAXOSMITHK LINE, S.A",
+        "Glaxosmithkline, S.A."
       ],
       "fuente": "auto"
     },
@@ -20130,7 +20159,9 @@
     },
     "B86365632": {
       "nombre_canonico": "BUSTREN PM, S.L.",
-      "aliases": [],
+      "aliases": [
+        "BUSTREN PM. S.L"
+      ],
       "fuente": "auto"
     },
     "B81948069": {
@@ -20829,7 +20860,8 @@
         "MINDRAY MEDICAL ESPAÑA, S.L",
         "MINDRAY MEDICAL ESPAÑA S.L.",
         "Mindray Medical España, S.L.",
-        "MINDRAY MEDICAL ESPAÑA, S.L.U."
+        "MINDRAY MEDICAL ESPAÑA, S.L.U.",
+        "Mindray Medical España SL"
       ],
       "fuente": "auto"
     },
@@ -20999,7 +21031,8 @@
         "FRESENIUS MEDICAL CARE ESP.,SA",
         "Fresenius Medical Care España, S.A.U.",
         "Fresenius Medical Care España",
-        "Fresenius Medical Care, S.A."
+        "Fresenius Medical Care, S.A.",
+        "Fresenius Médical Care España, S._A."
       ],
       "fuente": "auto"
     },
@@ -21337,7 +21370,9 @@
         "FUJIFILM HEALTHCARE ESPAÑA, S.A.",
         "Fujifilm Healthcare España, S.L.",
         "FUJIFILM HEALTHCARE, S.L.",
-        "FUJIFILM Healthcare España S.L."
+        "FUJIFILM Healthcare España S.L.",
+        "FUJIFILM HEALTHCARE ESPAÑA S.L",
+        "FUJIFILM HEALTHCAREESPAÑA SL"
       ],
       "fuente": "auto"
     },
@@ -21482,7 +21517,8 @@
         "KNORR-BREMSE RAIL SYSTEMS ESPAÑA, S.A.U., antes KNORR-BREMSE ESPAÑA, S.A.",
         "KNORR-BREMSE RAIL SYSTEMS ESPAÑA,S.A.U (anteriormenteKNORR-BREMSE ESPAÑA S.A.U)",
         "KNORR BREMSE RAIL SYSTEMS ESPAÑA, S.A.U (antes KNORR-BREMSE ESPAÑA,S.A.)",
-        "KNORR BREMSE RAIL SYSTEMS ESPAÑA, S.A.U. (antes KNORR-BREMSE ESPAÑA, S.A)"
+        "KNORR BREMSE RAIL SYSTEMS ESPAÑA, S.A.U. (antes KNORR-BREMSE ESPAÑA, S.A)",
+        "KNORR-BREMSE RAIL SYSTEMS ESPAÑA S.A.U"
       ],
       "fuente": "auto"
     },
@@ -23301,7 +23337,8 @@
         "Dolaf Servicios Verdes S.L.,",
         "ALBA SERVICIOS VERDES S.L.",
         "ALBA SERVICIOS VERDES SL",
-        "Dolaf Servicios Verdes, S.L."
+        "Dolaf Servicios Verdes, S.L.",
+        "DOLAF SERVICIOS VERDES SL"
       ],
       "fuente": "auto"
     },
@@ -23633,7 +23670,8 @@
         "INTEMAC",
         "INSTITUTO TECNICO DE MATERIALES Y CONSTRUCCIONES, S.A.",
         "Instituto Tecnico de Materiales Y Construcciones, S.A.,",
-        "INSTITUTO TÉCNICO DE MATERIALES Y CONSTRUCCIONES, S.A. (INTEMAC, S.A.)"
+        "INSTITUTO TÉCNICO DE MATERIALES Y CONSTRUCCIONES, S.A. (INTEMAC, S.A.)",
+        "INSTITUTO TÉCNICO DE MATERIALES Y CONSTRUCCIONES, S.A."
       ],
       "fuente": "auto"
     },
@@ -24769,7 +24807,8 @@
         "Emilio Carreño SL",
         "STERILTECH, S.L.",
         "EMILIO CARREÑO S.L",
-        "EMILIO CARREÑO, S.A."
+        "EMILIO CARREÑO, S.A.",
+        "Emilio Carreño S.L."
       ],
       "fuente": "auto"
     },
@@ -25339,7 +25378,8 @@
       "aliases": [
         "HILLROM IBERIA S.L.U",
         "HILL-ROM IBERIA SL",
-        "HILLROM IBERIA, S.L.U."
+        "HILLROM IBERIA, S.L.U.",
+        "HILL-ROM IBERIA, S.L."
       ],
       "fuente": "auto"
     },
@@ -25809,7 +25849,8 @@
     "B83968644": {
       "nombre_canonico": "STERIL TECH S.L.",
       "aliases": [
-        "STERILTECH, SL"
+        "STERILTECH, SL",
+        "STERIL TECH, S.L."
       ],
       "fuente": "auto"
     },
@@ -26092,7 +26133,8 @@
         "MERCK SHARP & DOHME ESPAÑA",
         "Merck Sharp & Dohme España, S.A.",
         "Merck Sharp Dohme de España, S.A.",
-        "MERCKSHARP&DOHMEDEESPAÑA,S.A."
+        "MERCKSHARP&DOHMEDEESPAÑA,S.A.",
+        "MERCK SHARP & DOHME DE ESPAÑA SA"
       ],
       "fuente": "auto"
     },
@@ -27826,7 +27868,8 @@
     "B96497540": {
       "nombre_canonico": "CALVO IZQUIERDO, S.L.",
       "aliases": [
-        "CALVO IZQUIERDO S.L."
+        "CALVO IZQUIERDO S.L.",
+        "CALVO IZQUIERDO SL"
       ],
       "fuente": "auto"
     },
@@ -27869,7 +27912,9 @@
     },
     "G58658931": {
       "nombre_canonico": "FUNDACIO TEATRE LLIURE- TEATRE PUBLIC DE BARCELONA",
-      "aliases": [],
+      "aliases": [
+        "FUNDACIO TEATRE LLIURE-TEATRE PUBLIC DE BARCELONA"
+      ],
       "fuente": "auto"
     },
     "B79863148": {
@@ -32282,7 +32327,8 @@
       "aliases": [
         "GLOBAL AKTOS SLU",
         "GLOBAL ATKOS, SLU",
-        "GLOBAL AKTOS, SLU"
+        "GLOBAL AKTOS, SLU",
+        "GLOBAL AKTOS S.L."
       ],
       "fuente": "auto"
     },
@@ -32786,7 +32832,8 @@
       "aliases": [
         "FACTORIA ESTIVAL DE ARTE SL",
         "FACTORÍA ESTIVAL DE ARTE, S.L.",
-        "FACTORÍA ESTIVAL DE ARTE SLNE,"
+        "FACTORÍA ESTIVAL DE ARTE SLNE,",
+        "FACTORIA ESTIVAL DE ARTE S.L."
       ],
       "fuente": "auto"
     },
@@ -33103,7 +33150,8 @@
       "nombre_canonico": "VEGENAT HEALTHCARE, S.L.U.",
       "aliases": [
         "VEGENAT HEALTHCARE, S.L.",
-        "Vegenat Healthcare,S.L.U."
+        "Vegenat Healthcare,S.L.U.",
+        "VEGENAT HEALTHCARE S L"
       ],
       "fuente": "auto"
     },
@@ -34165,7 +34213,8 @@
     "B10944130": {
       "nombre_canonico": "Cintratec Comercial de Suministros Industriales S.L.",
       "aliases": [
-        "CINTRATEC COMERCIAL DE SUMINISTROS INDUSTRIALES S.L."
+        "CINTRATEC COMERCIAL DE SUMINISTROS INDUSTRIALES S.L.",
+        "CINTRATEC COMERCIAL DESUMINISTROS INDUSTRIALES S.L.."
       ],
       "fuente": "auto"
     },
@@ -35485,8 +35534,10 @@
       "fuente": "auto"
     },
     "B86978624": {
-      "nombre_canonico": "SIERRA MEDIA SIGLO XXI S.L",
-      "aliases": [],
+      "nombre_canonico": "SIERRA MEDIA SIGLO XXI, S.L.",
+      "aliases": [
+        "SIERRA MEDIA SIGLO XXI S.L"
+      ],
       "fuente": "auto"
     },
     "B80938327": {
@@ -37425,7 +37476,9 @@
     },
     "B94121431": {
       "nombre_canonico": "MÉNDEZ SANTOS S.L",
-      "aliases": [],
+      "aliases": [
+        "Méndez Santos SL"
+      ],
       "fuente": "auto"
     },
     "IE9729353D": {
@@ -38804,7 +38857,8 @@
       "nombre_canonico": "Eventos Innovate Altea SLU",
       "aliases": [
         "EVENTOS INNOVATE ALTEA SL",
-        "Eventos Innovate Altea"
+        "Eventos Innovate Altea",
+        "EVENTOS INNOVATE ALTEA, S.L."
       ],
       "fuente": "auto"
     },
@@ -39001,8 +39055,10 @@
       "fuente": "auto"
     },
     "B10670081": {
-      "nombre_canonico": "FÁBULA LIBRERÍA PAPELERÍA BELLAS ARTES ALCORCÓN SLU",
-      "aliases": [],
+      "nombre_canonico": "FÁBULA LIBRERÍA PAPELERÍA BELLAS ARTES ALCORCÓN S.L.U.",
+      "aliases": [
+        "FÁBULA LIBRERÍA PAPELERÍA BELLAS ARTES ALCORCÓN SLU"
+      ],
       "fuente": "auto"
     },
     "B17753039": {
@@ -39166,7 +39222,8 @@
       "aliases": [
         "DOCOUT, S.L.",
         "DOCOUT S.L.",
-        "DOCOUT, S.L.U."
+        "DOCOUT, S.L.U.",
+        "DOCOUT SL"
       ],
       "fuente": "auto"
     },
@@ -39561,7 +39618,8 @@
       "nombre_canonico": "Laboratorios farmacéuticos Guerbet, S.a.",
       "aliases": [
         "Laboratorios Farmacéuticos Guerbet S.A.",
-        "LABORATORIOS FARMACEUTICOS GUERBET, S.A."
+        "LABORATORIOS FARMACEUTICOS GUERBET, S.A.",
+        "LABORATORIOS FARMACÉUTICOS GUERBERT, S.A."
       ],
       "fuente": "auto"
     },
@@ -48361,7 +48419,8 @@
     "B87785671": {
       "nombre_canonico": "ORC REHABILITACIONES, S.L.",
       "aliases": [
-        "ORC Rehabilitaciones slu"
+        "ORC Rehabilitaciones slu",
+        "ORC REHABILITACIONES S.L."
       ],
       "fuente": "auto"
     },
@@ -50800,7 +50859,8 @@
         "L´IMPRESA MANAGEMENT MANEL SÁNCHEZ, S.L.",
         "L'IMPRESA MANAGEMENT MANEL SANCHEZ SL",
         "L' IMPRESA MANAGEMENT MANEL SANCHEZ, S.L.",
-        "L'IMPRESA MANAGEMENT MANEL SANCHEZ, S.L."
+        "L'IMPRESA MANAGEMENT MANEL SANCHEZ, S.L.",
+        "L'IMPRESA MANAGEMENT MANEL SÁNCHEZ, S.L."
       ],
       "fuente": "auto"
     },
@@ -51251,7 +51311,8 @@
     "B86911518": {
       "nombre_canonico": "VIBA SEGURIDAD INTELIGENTE SLU",
       "aliases": [
-        "VIBA SEGURIDAD INTELIGENTE"
+        "VIBA SEGURIDAD INTELIGENTE",
+        "VIBA SEGURIDAD INTELIGENTE S.L.U."
       ],
       "fuente": "auto"
     },
@@ -52294,8 +52355,10 @@
       "fuente": "auto"
     },
     "B84594365": {
-      "nombre_canonico": "PALADAR EVENTOS, S.L.",
-      "aliases": [],
+      "nombre_canonico": "Paladar Eventos, S.L.",
+      "aliases": [
+        "PALADAR EVENTOS, S.L."
+      ],
       "fuente": "auto"
     },
     "B75042341": {
@@ -52824,8 +52887,10 @@
       "fuente": "auto"
     },
     "A28018083": {
-      "nombre_canonico": "SOCIEDAD ESPAÑOLA DE MONTAJES INDUSTRIALES, S.A.",
-      "aliases": [],
+      "nombre_canonico": "SOCIEDAD ESPAÑOLA DE MONTAJES INDUSTRIALES, S.A.U.",
+      "aliases": [
+        "SOCIEDAD ESPAÑOLA DE MONTAJES INDUSTRIALES, S.A."
+      ],
       "fuente": "auto"
     },
     "46922625A": {
@@ -55207,7 +55272,9 @@
     },
     "B41736240": {
       "nombre_canonico": "COM MEDCOR, S.L.",
-      "aliases": [],
+      "aliases": [
+        "Com Medcor, S.L."
+      ],
       "fuente": "auto"
     },
     "B02936128": {
@@ -65672,8 +65739,10 @@
       "fuente": "auto"
     },
     "A84022912": {
-      "nombre_canonico": "Blachere Iluminación España,sa",
-      "aliases": [],
+      "nombre_canonico": "BLACHERE ILUMIINACION ESPAÑA,SA",
+      "aliases": [
+        "Blachere Iluminación España,sa"
+      ],
       "fuente": "auto"
     },
     "B80281314": {
@@ -66889,8 +66958,10 @@
       "fuente": "auto"
     },
     "G80522477": {
-      "nombre_canonico": "Asociación SIAD",
-      "aliases": [],
+      "nombre_canonico": "ASOCIACION SERVICIO INTERDISCIPLINAR DE ATENCION A LAS DROGODEPENDENCIAS SIAD",
+      "aliases": [
+        "Asociación SIAD"
+      ],
       "fuente": "auto"
     },
     "05277477N": {
@@ -69594,6 +69665,191 @@
       "nombre_canonico": "Monte Hermoso, S.A.(C3085)",
       "aliases": [],
       "fuente": "auto"
+    },
+    "U44967503": {
+      "nombre_canonico": "UTE GESEIN – SOLUTIA SDA 25/2022",
+      "aliases": [],
+      "fuente": "auto"
+    },
+    "B72990914": {
+      "nombre_canonico": "HEXAGON PADEL OPERATIONS, S.L.U.",
+      "aliases": [],
+      "fuente": "auto"
+    },
+    "B21784772": {
+      "nombre_canonico": "Elenartescénicas, S.L.",
+      "aliases": [],
+      "fuente": "auto"
+    },
+    "B70781786": {
+      "nombre_canonico": "TAQUEN ARTE Y CREACIÓN S.L.",
+      "aliases": [],
+      "fuente": "auto"
+    },
+    "B50056258": {
+      "nombre_canonico": "CARROCERIAS LOS MAÑOS SL",
+      "aliases": [],
+      "fuente": "auto"
+    },
+    "A78098308": {
+      "nombre_canonico": "V-VALLEY ADVANCED SOLUTIONS ESPAÑA, S.A.U.",
+      "aliases": [],
+      "fuente": "auto"
+    },
+    "B88174016": {
+      "nombre_canonico": "ALISTE PRO QUALITY, S.L.",
+      "aliases": [],
+      "fuente": "auto"
+    },
+    "B73089542": {
+      "nombre_canonico": "ECOCIVIL ELECTROMUR G.E., S.L.",
+      "aliases": [],
+      "fuente": "auto"
+    },
+    "B19264787": {
+      "nombre_canonico": "GABINETE TÉCNICO APAREJADORES GUADALAJARA, S.L.U.",
+      "aliases": [],
+      "fuente": "auto"
+    },
+    "B47693874": {
+      "nombre_canonico": "Pecar Agropcuaria SU",
+      "aliases": [],
+      "fuente": "auto"
+    },
+    "PT51330291": {
+      "nombre_canonico": "P.OR.K ASSOCIAÇAO CULTURAL",
+      "aliases": [],
+      "fuente": "auto"
+    },
+    "B67267146": {
+      "nombre_canonico": "COLUMAT SMART SYSTEMS, S.L.",
+      "aliases": [],
+      "fuente": "auto"
+    },
+    "B25780800": {
+      "nombre_canonico": "ELECTRICA DE GUIXES ENERGIA SL",
+      "aliases": [],
+      "fuente": "auto"
+    },
+    "B87488870": {
+      "nombre_canonico": "CONSTRUCCIONES Y CONTRATAS CENTRO 59 S.L",
+      "aliases": [],
+      "fuente": "auto"
+    },
+    "B82783523": {
+      "nombre_canonico": "ZULBER ESQUIVEL, S.L.",
+      "aliases": [],
+      "fuente": "auto"
+    },
+    "B31107865": {
+      "nombre_canonico": "COMPUTADORES NAVARRA, S.L. \" CONASA\"",
+      "aliases": [],
+      "fuente": "auto"
+    },
+    "02558168Q": {
+      "nombre_canonico": "SAMI HALAWARIBAS",
+      "aliases": [],
+      "fuente": "auto"
+    },
+    "B97852438": {
+      "nombre_canonico": "Australair Ecoclimatizacion SL.",
+      "aliases": [],
+      "fuente": "auto"
+    },
+    "B15720436": {
+      "nombre_canonico": "ARCHIVOS Y ESTANTERÍAS DE GALICIA S.L.U.",
+      "aliases": [],
+      "fuente": "auto"
+    },
+    "B76535723": {
+      "nombre_canonico": "IMAZU PUBLICIDAD, S.L.",
+      "aliases": [],
+      "fuente": "auto"
+    },
+    "A65376766": {
+      "nombre_canonico": "RESPIRA ENERGIA MEDITERRANIA, S.A.",
+      "aliases": [],
+      "fuente": "auto"
+    },
+    "B44656064": {
+      "nombre_canonico": "ENROLATE EVENTOS SL",
+      "aliases": [],
+      "fuente": "auto"
+    },
+    "B56877103": {
+      "nombre_canonico": "SODISPAN BIOTECH S.L",
+      "aliases": [],
+      "fuente": "auto"
+    },
+    "B18912139": {
+      "nombre_canonico": "LOOK & FEEL, ESTILISMO, MAQUILLAJE Y PELUQUERÍA, S.L.U.",
+      "aliases": [],
+      "fuente": "auto"
+    },
+    "B88976568": {
+      "nombre_canonico": "SPORT MANAGEMENT AGORA S.L.",
+      "aliases": [],
+      "fuente": "auto"
+    },
+    "G88301403": {
+      "nombre_canonico": "KUNE PERROS DE AYUDA SOCIAL",
+      "aliases": [],
+      "fuente": "auto"
+    },
+    "N0395182I": {
+      "nombre_canonico": "ALIGN TECHNOLOGY SWITZERLAND GmbH",
+      "aliases": [],
+      "fuente": "auto"
+    },
+    "B79235289": {
+      "nombre_canonico": "GARMAN GESTIÓN, S.L.",
+      "aliases": [],
+      "fuente": "auto"
+    },
+    "B83089078": {
+      "nombre_canonico": "INPROTUSO S.L.",
+      "aliases": [],
+      "fuente": "auto"
+    },
+    "A28491777": {
+      "nombre_canonico": "ESPECIALIDADES DENTALES KALMA SA",
+      "aliases": [],
+      "fuente": "auto"
+    },
+    "B75545863": {
+      "nombre_canonico": "CLUB DEPORTIVO XTREM SPORTS S.L.",
+      "aliases": [],
+      "fuente": "auto"
+    },
+    "B80950173": {
+      "nombre_canonico": "FLORES MELINDA S.L.",
+      "aliases": [],
+      "fuente": "auto"
+    },
+    "B66589961": {
+      "nombre_canonico": "HOL MUSIC DRAL, S.L.",
+      "aliases": [],
+      "fuente": "auto"
+    },
+    "B86710456": {
+      "nombre_canonico": "Gedeth Network S.L.U.",
+      "aliases": [],
+      "fuente": "auto"
+    },
+    "B86794278": {
+      "nombre_canonico": "CENTRO DE MAYORES RIVAS SL",
+      "aliases": [],
+      "fuente": "auto"
+    },
+    "A84847524": {
+      "nombre_canonico": "Rosalba Gestión, S.A.(C3368)",
+      "aliases": [],
+      "fuente": "auto"
+    },
+    "U16798878": {
+      "nombre_canonico": "UTE TEMA INGENIERÍA SL-IPLAN MOVILIDAD SL",
+      "aliases": [],
+      "fuente": "auto"
     }
   },
   "aliases_sin_nif": {
@@ -70268,7 +70524,14 @@
     "medtronic iberica sa": "A28389484",
     "sonia angel manon": "72530331S",
     "greendata slu": "B60742863",
-    "colectivo claris sociedad cooperativa": "F58026022"
+    "colectivo claris sociedad cooperativa": "F58026022",
+    "sil thehpshop sl": "B86206844",
+    "el bueno el feo y el malo producciones sl": "B88209648",
+    "seringe sa": "A28843159",
+    "maria teresa selles linares": "25129567C",
+    "asfaltados y pavimentos asfalvias sl": "B86644788",
+    "colectivo claris sdad coop": "F58026022",
+    "pork associacao cultural": "PT51330291"
   },
   "organismos": {
     "consejeria_sanidad": {

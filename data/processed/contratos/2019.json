@@ -3891,6 +3891,41 @@
     "categoria_organismo": "entes_cam"
   },
   {
+    "id": "699e20f79dd6",
+    "expediente": "79/19",
+    "objeto": "Contrato de servicio de seguro privado para tablets del programa \"Sanse Tablet\"",
+    "tipo": "privado",
+    "subtipo": null,
+    "procedimiento": "negociado_sin_publicidad",
+    "estado": "resuelto",
+    "estado_xml": "resuelto",
+    "estado_verificado_en": null,
+    "organismo": "Junta de Gobierno del Ayuntamiento de San Sebastián de los Reyes",
+    "importe": 1827.75,
+    "importe_iva": 1827.75,
+    "valor_estimado": 3929.66,
+    "cpv": "66510000",
+    "cpv_descripcion": "Servicios financieros y de seguros",
+    "duracion_meses": 1,
+    "num_lotes": null,
+    "lotes": null,
+    "adjudicatario": null,
+    "nif_adjudicatario": null,
+    "fecha_publicacion": "2019-11-18",
+    "fecha_adjudicacion": "2020-09-15",
+    "fecha_formalizacion": null,
+    "url_origen": "https://contrataciondelestado.es/wps/poc?uri=deeplink:detalle_licitacion&idEvl=yIuVzEGWD9qmq21uxhbaVQ%3D%3D",
+    "fuente": "placsp",
+    "fuentes": [
+      "placsp"
+    ],
+    "fecha_actualizacion": "2026-11-26T15:41:14.222Z",
+    "num_ofertas": null,
+    "ted_publication_number": null,
+    "entity_id": null,
+    "categoria_organismo": "aytos_junta"
+  },
+  {
     "id": "759f47c5e2a8",
     "expediente": "010/2019",
     "objeto": "Prestación de Servicio de ejecución de acción formativa  conducente a la obtención de Certificado de Profesionalidad del Proyecto \"Reactiva tu empleo en Móstoles\" - IMAR0108 MONTAJE Y MANTENIMIENTO DE INSTALACIONES FRIGORÍFICAS.",
@@ -16610,6 +16645,58 @@
     "ted_publication_number": null,
     "entity_id": "B29831112",
     "categoria_organismo": "ayto_madrid"
+  },
+  {
+    "id": "ed1134e32622",
+    "expediente": "6011900265",
+    "objeto": "Servicio de renovación de carril por defectos y desgastes en zonas de guiado y rodadura, así como por fisuras detectadas mediante inspección de ultrasonidos",
+    "tipo": "servicios",
+    "subtipo": null,
+    "procedimiento": "abierto",
+    "estado": "resuelto",
+    "estado_xml": "resuelto",
+    "estado_verificado_en": null,
+    "organismo": "Metro de Madrid, S.A.",
+    "importe": 11992858,
+    "importe_iva": null,
+    "valor_estimado": 11992858,
+    "cpv": "50225000",
+    "cpv_descripcion": "Servicios de reparación y mantenimiento",
+    "duracion_meses": 4,
+    "num_lotes": 2,
+    "lotes": [
+      {
+        "lote": "1",
+        "adjudicatario": "VIAS Y CONSTRUCCIONES, S.A.",
+        "nif_adjudicatario": "A28017986",
+        "importe": 5996429,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      },
+      {
+        "lote": "2",
+        "adjudicatario": "COMSA, S.A.U",
+        "nif_adjudicatario": "A08031098",
+        "importe": 5996429,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      }
+    ],
+    "adjudicatario": "VIAS Y CONSTRUCCIONES SA",
+    "nif_adjudicatario": "A28017986",
+    "fecha_publicacion": "2019-06-25",
+    "fecha_adjudicacion": null,
+    "fecha_formalizacion": null,
+    "url_origen": "https://contratos-publicos.comunidad.madrid/contrato-publico/servicio-renovacion-carril-defectos-desgastes-zonas-guiado-rodadura-asi-fisuras",
+    "fuente": "placsp_agregadas",
+    "fuentes": [
+      "placsp_agregadas"
+    ],
+    "fecha_actualizacion": "2026-11-27T08:11:37.331Z",
+    "num_ofertas": null,
+    "ted_publication_number": null,
+    "entity_id": "A28017986",
+    "categoria_organismo": "otros"
   },
   {
     "id": "191d99f0d3c0",

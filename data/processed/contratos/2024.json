@@ -2125,6 +2125,41 @@
     "categoria_organismo": "mancomunidades"
   },
   {
+    "id": "963319e7e1d1",
+    "expediente": "A/SUM-033420/2024",
+    "objeto": "Suministro de material y puesta a disposición del equipamiento necesario para realizar las&nbsp;técnicas analíticas de citologías ginecológicas en medio líquido por filtración para los Centros&nbsp;dependientes de la Gerencia Asistencial de Atención Primaria del Servicio Madrileño de la Salud,&nbsp;para la detección precoz del cáncer de cérvix de la Comunidad de Madrid",
+    "tipo": "suministros",
+    "subtipo": null,
+    "procedimiento": "abierto",
+    "estado": "resuelto",
+    "estado_xml": "resuelto",
+    "estado_verificado_en": null,
+    "organismo": "Gerencia Asistencial de Atención Primaria",
+    "importe": 2579250,
+    "importe_iva": null,
+    "valor_estimado": 7743210,
+    "cpv": "33140000",
+    "cpv_descripcion": "Equipamiento médico y farmacéutico",
+    "duracion_meses": 12,
+    "num_lotes": 1,
+    "lotes": null,
+    "adjudicatario": "HOLOGIC IBERIA, S.L.U.",
+    "nif_adjudicatario": "B83279331",
+    "fecha_publicacion": "2024-12-30",
+    "fecha_adjudicacion": null,
+    "fecha_formalizacion": null,
+    "url_origen": "https://contratos-publicos.comunidad.madrid/contrato-publico/suministro-material-puesta-disposicion-equipamiento-necesario-realizar-tecnicas",
+    "fuente": "placsp_agregadas",
+    "fuentes": [
+      "placsp_agregadas"
+    ],
+    "fecha_actualizacion": "2026-11-27T16:26:25.972Z",
+    "num_ofertas": null,
+    "ted_publication_number": null,
+    "entity_id": "B83279331",
+    "categoria_organismo": "salud"
+  },
+  {
     "id": "9a17fac37f47",
     "expediente": "49-2024",
     "objeto": "Suministro de coagulantes de aluminio en solución para las ETAP&nbsp;",
@@ -13903,6 +13938,41 @@
     "categoria_organismo": "investigacion"
   },
   {
+    "id": "1700331490bc",
+    "expediente": "24/135/2",
+    "objeto": "Mantenimiento de la licencia de la herramienta de ReadSoft que actualmente posee EMT para agilizar el tratamiento de las facturas recibidas.",
+    "tipo": "suministros",
+    "subtipo": "2",
+    "procedimiento": "negociado_sin_publicidad",
+    "estado": "resuelto",
+    "estado_xml": "resuelto",
+    "estado_verificado_en": null,
+    "organismo": "Empresa Municipal de Transportes de Madrid, S.A.",
+    "importe": 34960,
+    "importe_iva": 42301.6,
+    "valor_estimado": 127360,
+    "cpv": "48313000",
+    "cpv_descripcion": "Software y sistemas informáticos",
+    "duracion_meses": 1,
+    "num_lotes": null,
+    "lotes": null,
+    "adjudicatario": "Gestión Automática de Procesos S.L.",
+    "nif_adjudicatario": "B87820098",
+    "fecha_publicacion": "2024-12-19",
+    "fecha_adjudicacion": "2025-02-10",
+    "fecha_formalizacion": null,
+    "url_origen": "https://contrataciondelestado.es/wps/poc?uri=deeplink:detalle_licitacion&idEvl=5PONpyd3yW47u6%2B%2FR7DUoA%3D%3D",
+    "fuente": "placsp",
+    "fuentes": [
+      "placsp"
+    ],
+    "fecha_actualizacion": "2026-11-25T13:09:21.015Z",
+    "num_ofertas": null,
+    "ted_publication_number": null,
+    "entity_id": "B87820098",
+    "categoria_organismo": "ayto_madrid"
+  },
+  {
     "id": "21c08de0e74a",
     "expediente": "300/2024/00876",
     "objeto": "El objeto del contrato es la realización de todos los trabajos necesarios para la elaboración del “Plan Estratégico de los Servicios de Seguridad y Emergencias del Ayuntamiento de Madrid 2025-2035”",
@@ -14528,6 +14598,330 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": "B84070689",
+    "categoria_organismo": "salud"
+  },
+  {
+    "id": "811dab46e561",
+    "expediente": "AMAT-I 2024/006.",
+    "objeto": "Suministro respetuoso con el medio ambiente, de equipos de ecografía para varias comunidades autónomas, centros del INGESA y organismos de la administración del estado&nbsp;",
+    "tipo": "suministros",
+    "subtipo": null,
+    "procedimiento": "abierto",
+    "estado": "adjudicado",
+    "estado_xml": "adjudicado",
+    "estado_verificado_en": null,
+    "organismo": "Hospital Universitario La Paz",
+    "importe": 2972472.95,
+    "importe_iva": null,
+    "valor_estimado": null,
+    "cpv": "33100000",
+    "cpv_descripcion": "Equipamiento médico y farmacéutico",
+    "duracion_meses": 24,
+    "num_lotes": 7,
+    "lotes": [
+      {
+        "lote": "1",
+        "adjudicatario": "GENERAL ELECTRIC HEALTHCARE ESPAÑA, S.A.U.",
+        "nif_adjudicatario": "A28061737",
+        "importe": 13780,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      },
+      {
+        "lote": "2",
+        "adjudicatario": "GENERAL ELECTRIC HEALTHCARE ESPAÑA, S.A.U.",
+        "nif_adjudicatario": "A28061737",
+        "importe": 14981,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      },
+      {
+        "lote": "2",
+        "adjudicatario": "FUJIFILM SONOSITE IBÉRICA, S.L.U.",
+        "nif_adjudicatario": "B62601158",
+        "importe": 18590,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      },
+      {
+        "lote": "2",
+        "adjudicatario": "FUJIFILM SONOSITE IBÉRICA, S.L.",
+        "nif_adjudicatario": "A28017143",
+        "importe": 18590,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      },
+      {
+        "lote": "2",
+        "adjudicatario": "GENERAL ELECTRIC HEALTHCARE ESPAÑA, S.A.U.",
+        "nif_adjudicatario": "A28061737",
+        "importe": 14981,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      },
+      {
+        "lote": "2",
+        "adjudicatario": "GENERAL ELECTRIC HEALTHCARE ESPAÑA, S.A.U.",
+        "nif_adjudicatario": "A28061737",
+        "importe": 14981,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      },
+      {
+        "lote": "3",
+        "adjudicatario": "PHILIPS IBERICA, S.A.U",
+        "nif_adjudicatario": "A28017143",
+        "importe": 34070,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      },
+      {
+        "lote": "3",
+        "adjudicatario": "GENERAL ELECTRIC HEALTHCARE ESPAÑA, S.A.U.",
+        "nif_adjudicatario": "A28061737",
+        "importe": 28582,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      },
+      {
+        "lote": "3",
+        "adjudicatario": "FUJIFILM SONOSITE IBÉRICA, S.L.",
+        "nif_adjudicatario": "B62601158",
+        "importe": 68300,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      },
+      {
+        "lote": "3",
+        "adjudicatario": "GENERAL ELECTRIC HEALTHCARE ESPAÑA, S.A.U.",
+        "nif_adjudicatario": "A28061737",
+        "importe": 85746,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      },
+      {
+        "lote": "3",
+        "adjudicatario": "FUJIFILM SONOSITE IBÉRICA, S.L.",
+        "nif_adjudicatario": "B62601158",
+        "importe": 32040,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      },
+      {
+        "lote": "3",
+        "adjudicatario": "GENERAL ELECTRIC HEALTHCARE ESPAÑA, S.A.U.",
+        "nif_adjudicatario": "A28061737",
+        "importe": 28334,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      },
+      {
+        "lote": "3",
+        "adjudicatario": "FUJIFILM SONOSITE IBÉRICA, S.L.",
+        "nif_adjudicatario": "A28017143",
+        "importe": 32040,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      },
+      {
+        "lote": "3",
+        "adjudicatario": "GENERAL ELECTRIC HEALTHCARE ESPAÑA, S.A.U.",
+        "nif_adjudicatario": "A28061737",
+        "importe": 56668,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      },
+      {
+        "lote": "3",
+        "adjudicatario": "PHILIPS IBERICA, S.A.U.",
+        "nif_adjudicatario": "A28017143",
+        "importe": 31351,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      },
+      {
+        "lote": "3",
+        "adjudicatario": "GENERAL ELECTRIC HEALTHCARE ESPAÑA, S.A.U.",
+        "nif_adjudicatario": "A28061737",
+        "importe": 28582,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      },
+      {
+        "lote": "3",
+        "adjudicatario": "GENERAL ELECTRIC HEALTHCARE ESPAÑA, S.A.U.",
+        "nif_adjudicatario": "A28061737",
+        "importe": 28582,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      },
+      {
+        "lote": "3",
+        "adjudicatario": "GENERAL ELECTRIC HEALTHCARE ESPAÑA, S.A.U.",
+        "nif_adjudicatario": "A28061737",
+        "importe": 28582,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      },
+      {
+        "lote": "4",
+        "adjudicatario": "GENERAL ELECTRIC HEALTHCARE ESPAÑA, S.A.U.",
+        "nif_adjudicatario": "A28061737",
+        "importe": 117666,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      },
+      {
+        "lote": "4",
+        "adjudicatario": "FUJIFILM HEALTHCARE ESPAÑA, S.L.",
+        "nif_adjudicatario": "B82097940",
+        "importe": 43564.7,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      },
+      {
+        "lote": "4",
+        "adjudicatario": "FUJIFILM HEALTHCARE ESPAÑA S.L.",
+        "nif_adjudicatario": "B82097940",
+        "importe": 43564.7,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      },
+      {
+        "lote": "4",
+        "adjudicatario": "FUJIFILM HEALTHCARE ESPAÑA, S.L.",
+        "nif_adjudicatario": "B82097940",
+        "importe": 43564.7,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      },
+      {
+        "lote": "4",
+        "adjudicatario": "PHILIPS IBERICA, S.A.U.",
+        "nif_adjudicatario": "A28017143",
+        "importe": 34303.01,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      },
+      {
+        "lote": "4",
+        "adjudicatario": "ARS ELECTROMEDICINA, S.L.",
+        "nif_adjudicatario": "B86685849",
+        "importe": 89000,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      },
+      {
+        "lote": "4",
+        "adjudicatario": "GENERAL ELECTRIC HEALTHCARE ESPAÑA, S.A.U.",
+        "nif_adjudicatario": "A28061737",
+        "importe": 39222,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      },
+      {
+        "lote": "5",
+        "adjudicatario": "PHILIPS IBERICA, S.A.U",
+        "nif_adjudicatario": "A28017143",
+        "importe": 66940.84,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      },
+      {
+        "lote": "5",
+        "adjudicatario": "CANON MEDICAL SYSTEMS, S.A.",
+        "nif_adjudicatario": "A28206712",
+        "importe": 394000,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      },
+      {
+        "lote": "5",
+        "adjudicatario": "ESAOTE ESPAÑA S.A.U.",
+        "nif_adjudicatario": "A60785573",
+        "importe": 53100,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      },
+      {
+        "lote": "5",
+        "adjudicatario": "CANON MEDICAL SYSTEMS, S.A.",
+        "nif_adjudicatario": "A28206712",
+        "importe": 551600,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      },
+      {
+        "lote": "6",
+        "adjudicatario": "GENERAL ELECTRIC HEALTHCARE ESPAÑA, S.A.U.",
+        "nif_adjudicatario": "A28061737",
+        "importe": 136666,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      },
+      {
+        "lote": "6",
+        "adjudicatario": "GENERAL ELECTRIC HEALTHCARE ESPAÑA, S.A.U.",
+        "nif_adjudicatario": "A28061737",
+        "importe": 136666,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      },
+      {
+        "lote": "7",
+        "adjudicatario": "GENERAL ELECTRIC HEALTHCARE ESPAÑA, S.A.U.",
+        "nif_adjudicatario": "A28061737",
+        "importe": 91235,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      },
+      {
+        "lote": "7",
+        "adjudicatario": "PHILIPS IBERICA, S.A.U",
+        "nif_adjudicatario": "A28017143",
+        "importe": 276300,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      },
+      {
+        "lote": "7",
+        "adjudicatario": "PHILIPS IBERICA, S.A.U.",
+        "nif_adjudicatario": "A28017143",
+        "importe": 92100,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      },
+      {
+        "lote": "7",
+        "adjudicatario": "PHILIPS IBERICA, S.A.U.",
+        "nif_adjudicatario": "A28017143",
+        "importe": 92100,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      },
+      {
+        "lote": "7",
+        "adjudicatario": "PHILIPS IBERICA, S.A.U.",
+        "nif_adjudicatario": "A28017143",
+        "importe": 92100,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      }
+    ],
+    "adjudicatario": "GENERAL ELECTRIC HEALTHCARE ESPAÑA, S.A.U.",
+    "nif_adjudicatario": "A28061737",
+    "fecha_publicacion": "2024-12-19",
+    "fecha_adjudicacion": null,
+    "fecha_formalizacion": null,
+    "url_origen": "https://contratos-publicos.comunidad.madrid/contrato-publico/amat-i-2024006suministro-respetuoso-medio-ambiente-equipos-ecografia-varias",
+    "fuente": "placsp_agregadas",
+    "fuentes": [
+      "placsp_agregadas"
+    ],
+    "fecha_actualizacion": "2026-11-26T07:41:01.033Z",
+    "num_ofertas": null,
+    "ted_publication_number": null,
+    "entity_id": "A28061737",
     "categoria_organismo": "salud"
   },
   {
@@ -20830,41 +21224,6 @@
     "categoria_organismo": "aytos_junta"
   },
   {
-    "id": "e70161fdd8e9",
-    "expediente": "6012400256",
-    "objeto": "Obras para la verificación, conexión y ajuste de circuitos de vía y ATP de Línea 9 de Metro de Madrid con motivo de la retirada de las juntas inductivas con policlorobifenilos (PCB)",
-    "tipo": "obras",
-    "subtipo": null,
-    "procedimiento": "negociado_sin_publicidad",
-    "estado": "resuelto",
-    "estado_xml": "resuelto",
-    "estado_verificado_en": null,
-    "organismo": "Metro de Madrid, S.A.",
-    "importe": 222744.88,
-    "importe_iva": null,
-    "valor_estimado": 226138.38,
-    "cpv": "45234115",
-    "cpv_descripcion": "Trabajos de construcción",
-    "duracion_meses": 2,
-    "num_lotes": null,
-    "lotes": null,
-    "adjudicatario": "S.A. DE INSTALACIONES ALFAR",
-    "nif_adjudicatario": "A28831683",
-    "fecha_publicacion": "2024-12-17",
-    "fecha_adjudicacion": null,
-    "fecha_formalizacion": null,
-    "url_origen": "https://contratos-publicos.comunidad.madrid/contrato-publico/obras-verificacion-conexion-ajuste-circuitos-via-atp-linea-9-metro-madrid-motivo-0",
-    "fuente": "placsp_agregadas",
-    "fuentes": [
-      "placsp_agregadas"
-    ],
-    "fecha_actualizacion": "2024-12-17T09:00:57.818Z",
-    "num_ofertas": null,
-    "ted_publication_number": null,
-    "entity_id": "A28831683",
-    "categoria_organismo": "otros"
-  },
-  {
     "id": "f15f5c03ac6e",
     "expediente": "300/2024/00384",
     "objeto": "Suministro de compuesto férrico para la reducción del contenido de ácido sulfhídrico en el biogás de biometanización generado en las plantas de biometanización del Parque Tecnológico de Valdemingómez&#xD;",
@@ -25614,6 +25973,41 @@
     "ted_publication_number": null,
     "entity_id": "G87600755",
     "categoria_organismo": "aytos_junta"
+  },
+  {
+    "id": "6597fc88953d",
+    "expediente": "02.07.01.01 2024/88-SS_REYES",
+    "objeto": "Servicio de actividades lúdicas de ocio y tiempo libre para la población infantil y adolescente",
+    "tipo": "servicios",
+    "subtipo": "26",
+    "procedimiento": "abierto",
+    "estado": "resuelto",
+    "estado_xml": "resuelto",
+    "estado_verificado_en": null,
+    "organismo": "Junta de Gobierno del Ayuntamiento de San Sebastián de los Reyes",
+    "importe": 305663.48,
+    "importe_iva": 336229.83,
+    "valor_estimado": 672459.65,
+    "cpv": "92000000",
+    "cpv_descripcion": "Servicios recreativos y culturales",
+    "duracion_meses": 2,
+    "num_lotes": null,
+    "adjudicatario": "PEBETERO SERVICIOS Y FORMACION S.L.",
+    "nif_adjudicatario": "B10369460",
+    "fecha_publicacion": "2024-12-13",
+    "fecha_adjudicacion": "2025-05-20",
+    "fecha_formalizacion": null,
+    "url_origen": "https://contrataciondelestado.es/wps/poc?uri=deeplink:detalle_licitacion&idEvl=4jFz0nKNqXNq1DdmE7eaXg%3D%3D",
+    "fuente": "placsp",
+    "fuentes": [
+      "placsp"
+    ],
+    "fecha_actualizacion": "2026-11-27T09:27:17.383Z",
+    "num_ofertas": null,
+    "ted_publication_number": null,
+    "entity_id": "B10369460",
+    "categoria_organismo": "aytos_junta",
+    "lotes": null
   },
   {
     "id": "66a2fcd9dddc",
@@ -32619,106 +33013,6 @@
     "ted_publication_number": null,
     "entity_id": "B84470939",
     "categoria_organismo": "universidades"
-  },
-  {
-    "id": "5205553ac93e",
-    "expediente": "2023-0-029 (A/SUM-027885/2023)",
-    "objeto": "Adquisición de material fungible para sistemas de infusión por gravedad&nbsp;&nbsp;para el Hospital Universitario Infanta Leonor",
-    "tipo": "suministros",
-    "subtipo": null,
-    "procedimiento": "abierto",
-    "estado": "resuelto",
-    "estado_xml": "resuelto",
-    "estado_verificado_en": null,
-    "organismo": "Hospital Universitario Infanta Leonor",
-    "importe": 328994.15,
-    "importe_iva": null,
-    "valor_estimado": 813913.21,
-    "cpv": "33141624",
-    "cpv_descripcion": "Equipamiento médico y farmacéutico",
-    "duracion_meses": 12,
-    "num_lotes": 8,
-    "lotes": [
-      {
-        "lote": "1",
-        "adjudicatario": "GARRIC MEDICA, S.L.",
-        "nif_adjudicatario": "B80196934",
-        "importe": 5432.6,
-        "importe_iva": null,
-        "fecha_adjudicacion": null
-      },
-      {
-        "lote": "2",
-        "adjudicatario": "GARRIC MEDICA, S.L.",
-        "nif_adjudicatario": "B80196934",
-        "importe": 15937.2,
-        "importe_iva": null,
-        "fecha_adjudicacion": null
-      },
-      {
-        "lote": "3",
-        "adjudicatario": "ICU MEDICAL PROD. FARM. HOSPIT., S.L",
-        "nif_adjudicatario": "B83959056",
-        "importe": 40000,
-        "importe_iva": null,
-        "fecha_adjudicacion": null
-      },
-      {
-        "lote": "4",
-        "adjudicatario": "ICU MEDICAL PROD. FARM. HOSPIT., S.L",
-        "nif_adjudicatario": "B83959056",
-        "importe": 4425,
-        "importe_iva": null,
-        "fecha_adjudicacion": null
-      },
-      {
-        "lote": "5",
-        "adjudicatario": "NACATUR 2 ESPAÑA, S.L.",
-        "nif_adjudicatario": "B98011505",
-        "importe": 57984,
-        "importe_iva": null,
-        "fecha_adjudicacion": null
-      },
-      {
-        "lote": "6",
-        "adjudicatario": "LABORATORIOS CAIR ESPAÑA, S.L.",
-        "nif_adjudicatario": "B82665373",
-        "importe": 14153.25,
-        "importe_iva": null,
-        "fecha_adjudicacion": null
-      },
-      {
-        "lote": "7",
-        "adjudicatario": "BECTON DICKINSON, S.A.",
-        "nif_adjudicatario": "A50140706",
-        "importe": 147924.5,
-        "importe_iva": null,
-        "fecha_adjudicacion": null
-      },
-      {
-        "lote": "8",
-        "adjudicatario": "GARRIC MEDICA, S.L.",
-        "nif_adjudicatario": "B80196934",
-        "importe": 43137.6,
-        "importe_iva": null,
-        "fecha_adjudicacion": null
-      }
-    ],
-    "adjudicatario": "GARRIC MEDICA, S.L.",
-    "nif_adjudicatario": "B80196934",
-    "fecha_publicacion": "2024-12-10",
-    "fecha_adjudicacion": null,
-    "fecha_formalizacion": null,
-    "url_origen": "https://contratos-publicos.comunidad.madrid/contrato-publico/adquisicion-material-fungible-sistemas-infusion-gravedad-hospital-universitario-0",
-    "fuente": "placsp_agregadas",
-    "fuentes": [
-      "placsp_agregadas"
-    ],
-    "fecha_actualizacion": "2024-12-10T13:26:11.980Z",
-    "num_ofertas": null,
-    "ted_publication_number": null,
-    "entity_id": "B80196934",
-    "categoria_organismo": "salud"
   },
   {
     "id": "5498c71e6ad1",
@@ -55605,6 +55899,41 @@
     "categoria_organismo": "aytos_junta"
   },
   {
+    "id": "0de2d14410d4",
+    "expediente": "A/SER-032215/2024",
+    "objeto": "Prestación de un servicio especializado de mudanza y transporte en general, con el cual cubrir las necesidades de la Consejería de Digitalización en materia de traslados de mobiliario, equipamiento, documentación y enseres que tengan origen y/o destino las sedes administrativas y locales adscritos a la citada Consejería, incluyendo en el ámbito de trabajo el depósito de archivo, así como las necesidades derivadas de las competencias atribuidas a la citada Consejería.",
+    "tipo": "servicios",
+    "subtipo": null,
+    "procedimiento": "negociado_sin_publicidad",
+    "estado": "resuelto",
+    "estado_xml": "resuelto",
+    "estado_verificado_en": null,
+    "organismo": "Consejería de Digitalización",
+    "importe": 30939.36,
+    "importe_iva": null,
+    "valor_estimado": 79147.2,
+    "cpv": "63100000",
+    "cpv_descripcion": "Servicios auxiliares de transporte",
+    "duracion_meses": 2,
+    "num_lotes": null,
+    "lotes": null,
+    "adjudicatario": "Spezial Logística Integral SL",
+    "nif_adjudicatario": "B86431541",
+    "fecha_publicacion": "2024-11-27",
+    "fecha_adjudicacion": null,
+    "fecha_formalizacion": null,
+    "url_origen": "https://contratos-publicos.comunidad.madrid/contrato-publico/servicio-mudanzas-transporte-mobiliario-documentacion-enseres-demas-bienes-0",
+    "fuente": "placsp_agregadas",
+    "fuentes": [
+      "placsp_agregadas"
+    ],
+    "fecha_actualizacion": "2026-11-23T09:26:16.638Z",
+    "num_ofertas": null,
+    "ted_publication_number": null,
+    "entity_id": "B86431541",
+    "categoria_organismo": "consejerias"
+  },
+  {
     "id": "0e5aa1db03f9",
     "expediente": "ASUM037055/140/3/2024/48411",
     "objeto": "Adquisición de diversos bienes de material de oficina incluidos en el Catálogo de la Junta Central de Compras de la Comunicad de Madrid en el Lote nº 3: Manipulados de papel y papeles especiales.",
@@ -55778,41 +56107,6 @@
     "ted_publication_number": null,
     "entity_id": null,
     "categoria_organismo": "aytos_junta"
-  },
-  {
-    "id": "2145073982f7",
-    "expediente": "2023/SVA/002075",
-    "objeto": "Servicio de Limpieza para las Instalaciones Deportivas del Patronato Municipal de Deportes de Fuenlabrada",
-    "tipo": "servicios",
-    "subtipo": "14",
-    "procedimiento": "abierto",
-    "estado": "resuelto",
-    "estado_xml": "resuelto",
-    "estado_verificado_en": null,
-    "organismo": "Presidencia del Patronato Municipal de Deportes de Fuenlabrada",
-    "importe": 526414.12,
-    "importe_iva": 636961.09,
-    "valor_estimado": 1158111.07,
-    "cpv": "90911200",
-    "cpv_descripcion": "Servicios medioambientales",
-    "duracion_meses": 2,
-    "num_lotes": null,
-    "lotes": null,
-    "adjudicatario": "ELEROC SERVICIOS SL",
-    "nif_adjudicatario": "B26533257",
-    "fecha_publicacion": "2024-11-27",
-    "fecha_adjudicacion": "2024-10-01",
-    "fecha_formalizacion": null,
-    "url_origen": "https://contrataciondelestado.es/wps/poc?uri=deeplink:detalle_licitacion&idEvl=nJmavFTSvLLE6P%2FuLemXRw%3D%3D",
-    "fuente": "placsp",
-    "fuentes": [
-      "placsp"
-    ],
-    "fecha_actualizacion": "2024-11-27T08:46:41.486Z",
-    "num_ofertas": null,
-    "ted_publication_number": null,
-    "entity_id": "B26533257",
-    "categoria_organismo": "otros"
   },
   {
     "id": "237609d9f44f",
@@ -58863,6 +59157,41 @@
     "categoria_organismo": "ayto_madrid"
   },
   {
+    "id": "8ebfe5212d98",
+    "expediente": "5313/2024",
+    "objeto": "Servicio de delegado de protección de datos y de apoyo y asesoramiento del canal interno de denuncias.",
+    "tipo": "servicios",
+    "subtipo": "27",
+    "procedimiento": "negociado_sin_publicidad",
+    "estado": "en_evaluacion",
+    "estado_xml": "en_evaluacion",
+    "estado_verificado_en": null,
+    "organismo": "Junta de Gobierno Local del Ayuntamiento de Hoyo de Manzanares",
+    "importe": 24635,
+    "importe_iva": 29808.35,
+    "valor_estimado": 49270,
+    "cpv": "79411000",
+    "cpv_descripcion": "Servicios empresariales y consultoría",
+    "duracion_meses": 24,
+    "num_lotes": null,
+    "lotes": null,
+    "adjudicatario": null,
+    "nif_adjudicatario": null,
+    "fecha_publicacion": "2024-11-26",
+    "fecha_adjudicacion": null,
+    "fecha_formalizacion": null,
+    "url_origen": "https://contrataciondelestado.es/wps/poc?uri=deeplink:detalle_licitacion&idEvl=QXCjcOKMxNc4NavIWzMcHA%3D%3D",
+    "fuente": "placsp",
+    "fuentes": [
+      "placsp"
+    ],
+    "fecha_actualizacion": "2026-11-25T09:39:43.965Z",
+    "num_ofertas": null,
+    "ted_publication_number": null,
+    "entity_id": null,
+    "categoria_organismo": "aytos_junta"
+  },
+  {
     "id": "8fa56168bb4c",
     "expediente": "A/SER-038392/2024 (322A-011-24)",
     "objeto": "El objeto de este contrato es la prestación del servicio para la gestión de la escuela infantil “La Mimosa”, ubicada en la C/ Tía Javiera nº 4, 28942 de Fuenlabrada, dependiente de la DAT Madrid Sur",
@@ -59311,7 +59640,7 @@
     "fuentes": [
       "placsp_agregadas"
     ],
-    "fecha_actualizacion": "2026-11-20T11:41:05.799Z",
+    "fecha_actualizacion": "2026-11-24T07:56:02.173Z",
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": "B81381618",
@@ -62045,6 +62374,58 @@
     "ted_publication_number": null,
     "entity_id": "B96305743",
     "categoria_organismo": "aytos_junta"
+  },
+  {
+    "id": "bd483280f144",
+    "expediente": "AMAT-I 2023‐141",
+    "objeto": "Suministro, respetuoso con el medio ambiente, de equipos de mamografía para varias comunidades autónomas, centros del INGESA en Ceuta y Melilla y organismos de la Administración del Estado.",
+    "tipo": "suministros",
+    "subtipo": null,
+    "procedimiento": "abierto",
+    "estado": "adjudicado",
+    "estado_xml": "adjudicado",
+    "estado_verificado_en": null,
+    "organismo": "Hospital Universitario La Paz",
+    "importe": 786000,
+    "importe_iva": null,
+    "valor_estimado": null,
+    "cpv": "33100000",
+    "cpv_descripcion": "Equipamiento médico y farmacéutico",
+    "duracion_meses": 24,
+    "num_lotes": 2,
+    "lotes": [
+      {
+        "lote": "10",
+        "adjudicatario": "GENERAL ELECTRIC HEALTHCARE ESPAÑA, S.A.U.",
+        "nif_adjudicatario": "A28061737",
+        "importe": 295000,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      },
+      {
+        "lote": "4",
+        "adjudicatario": "SIEMENS HEALTHCARE, S.L.U.",
+        "nif_adjudicatario": "B60805769",
+        "importe": 491000,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      }
+    ],
+    "adjudicatario": "GENERAL ELECTRIC HEALTHCARE ESPAÑA, S.A.U.",
+    "nif_adjudicatario": "A28061737",
+    "fecha_publicacion": "2024-11-25",
+    "fecha_adjudicacion": null,
+    "fecha_formalizacion": null,
+    "url_origen": "https://contratos-publicos.comunidad.madrid/contrato-publico/amat-i-2023-141-suministro-respetuoso-medio-ambiente-equipos-mamografia-varias",
+    "fuente": "placsp_agregadas",
+    "fuentes": [
+      "placsp_agregadas"
+    ],
+    "fecha_actualizacion": "2026-11-25T13:41:22.385Z",
+    "num_ofertas": null,
+    "ted_publication_number": null,
+    "entity_id": "A28061737",
+    "categoria_organismo": "salud"
   },
   {
     "id": "bebbd13034c6",
@@ -94860,6 +95241,41 @@
     "categoria_organismo": "ayto_madrid"
   },
   {
+    "id": "ca67a37a3bd5",
+    "expediente": "P.A. SUM. 028-2024 - (A/SUM-044748/2024)",
+    "objeto": "Contrato mixto de suministro y servicio para la inactivación viral de plasma humano en el Centro de Transfusión de la Comunidad de Madrid",
+    "tipo": "suministros",
+    "subtipo": null,
+    "procedimiento": "abierto",
+    "estado": "resuelto",
+    "estado_xml": "resuelto",
+    "estado_verificado_en": null,
+    "organismo": "Centro de Transfusión",
+    "importe": 625000,
+    "importe_iva": null,
+    "valor_estimado": 4030000,
+    "cpv": "33141000",
+    "cpv_descripcion": "Equipamiento médico y farmacéutico",
+    "duracion_meses": 12,
+    "num_lotes": null,
+    "lotes": null,
+    "adjudicatario": "Cerus Europe, B.V",
+    "nif_adjudicatario": "N0033617B",
+    "fecha_publicacion": "2024-11-08",
+    "fecha_adjudicacion": null,
+    "fecha_formalizacion": null,
+    "url_origen": "https://contratos-publicos.comunidad.madrid/contrato-publico/suministro-servicio-inactivacion-viral-plasma-humano-centro-transfusion-comunidad",
+    "fuente": "placsp_agregadas",
+    "fuentes": [
+      "placsp_agregadas"
+    ],
+    "fecha_actualizacion": "2026-11-25T10:56:28.656Z",
+    "num_ofertas": null,
+    "ted_publication_number": null,
+    "entity_id": "N0033617B",
+    "categoria_organismo": "otros"
+  },
+  {
     "id": "ccb555120d76",
     "expediente": "511202434117",
     "objeto": "Suministro de estanterías con destino a la nueva biblioteca de Villaverde.",
@@ -96352,7 +96768,7 @@
     "duracion_meses": 2,
     "num_lotes": null,
     "lotes": null,
-    "adjudicatario": "PALADAR EVENTOS, S.L.",
+    "adjudicatario": "Paladar Eventos, S.L.",
     "nif_adjudicatario": "B84594365",
     "fecha_publicacion": "2024-11-07",
     "fecha_adjudicacion": null,
@@ -118933,6 +119349,67 @@
     "categoria_organismo": "distritos_madrid"
   },
   {
+    "id": "1f6f9885a058",
+    "expediente": "A/SER-026748/2024",
+    "objeto": "Seguridad y vigilancia en diversas sedes y centros adscritos a la Agencia Madrileña de Atención Social (3 lotes)",
+    "tipo": "servicios",
+    "subtipo": null,
+    "procedimiento": "abierto",
+    "estado": "resuelto",
+    "estado_xml": "resuelto",
+    "estado_verificado_en": null,
+    "organismo": "Organismo Autónomo Agencia Madrileña de Atención Social",
+    "importe": 4019167.75,
+    "importe_iva": null,
+    "valor_estimado": 22058115.77,
+    "cpv": "79710000",
+    "cpv_descripcion": "Servicios empresariales y consultoría",
+    "duracion_meses": 12,
+    "num_lotes": 3,
+    "lotes": [
+      {
+        "lote": "1",
+        "adjudicatario": "UTE CMM GUARD-ALERTA SOLUCIONES DE SEGURIDAD, S.L.",
+        "nif_adjudicatario": "U75864645",
+        "importe": 1170459.38,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      },
+      {
+        "lote": "2",
+        "adjudicatario": "SASEGUR, S.L.",
+        "nif_adjudicatario": "B78976263",
+        "importe": 2407058.37,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      },
+      {
+        "lote": "3",
+        "adjudicatario": "ALCOR SEGURIDAD, S.L.",
+        "nif_adjudicatario": "B27382175",
+        "importe": 441650,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      }
+    ],
+    "adjudicatario": "UTE CMM GUARD-ALERTA SOLUCIONES DE SEGURIDAD, S.L.",
+    "nif_adjudicatario": "U75864645",
+    "fecha_publicacion": "2024-10-24",
+    "fecha_adjudicacion": null,
+    "fecha_formalizacion": null,
+    "url_origen": "https://contratos-publicos.comunidad.madrid/contrato-publico/seguridad-vigilancia-diversas-sedes-centros-adscritos-agencia-madrilena-atencion-0",
+    "fuente": "placsp_agregadas",
+    "fuentes": [
+      "placsp_agregadas"
+    ],
+    "fecha_actualizacion": "2026-11-27T08:11:38.890Z",
+    "num_ofertas": null,
+    "ted_publication_number": null,
+    "entity_id": "U75864645",
+    "categoria_organismo": "entes_cam",
+    "es_ute": true
+  },
+  {
     "id": "1fad23954a79",
     "expediente": "22/059/2-sda-CD400",
     "objeto": "El objeto de este procedimiento es la contratación del suministro de lunas para flota de autobuses marca Irizar de EMT de Madrid",
@@ -123440,6 +123917,378 @@
     "ted_publication_number": null,
     "entity_id": "A27178789",
     "categoria_organismo": "ayto_madrid"
+  },
+  {
+    "id": "d5ab820cfef7",
+    "expediente": "AM PNSP SUM 51 / 2023",
+    "objeto": "ACUERDO MARCO por procedimiento Negociado Sin publicidad por exclusividad (según art. 168.2) para la suministro de 93 lotes de medicamentos exclusivos para todos los hospitales dependientes del SERMAS",
+    "tipo": "suministros",
+    "subtipo": null,
+    "procedimiento": "negociado",
+    "estado": "resuelto",
+    "estado_xml": "resuelto",
+    "estado_verificado_en": null,
+    "organismo": "Servicio Madrileño de Salud",
+    "importe": 203284368.26,
+    "importe_iva": null,
+    "valor_estimado": null,
+    "cpv": "33600000",
+    "cpv_descripcion": "Equipamiento médico y farmacéutico",
+    "duracion_meses": 1,
+    "num_lotes": null,
+    "lotes": [
+      {
+        "lote": null,
+        "adjudicatario": "ABBVIE SPAIN, S.L.U.",
+        "nif_adjudicatario": "B86418787",
+        "importe": null,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      },
+      {
+        "lote": null,
+        "adjudicatario": "UCB PHARMA S.A.",
+        "nif_adjudicatario": "A08338279",
+        "importe": null,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      },
+      {
+        "lote": null,
+        "adjudicatario": "JANSSEN CILAG S.A.",
+        "nif_adjudicatario": "A28925899",
+        "importe": null,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      },
+      {
+        "lote": null,
+        "adjudicatario": "PIERRE FABRE IBERICA S.A.",
+        "nif_adjudicatario": "A08008724",
+        "importe": null,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      },
+      {
+        "lote": null,
+        "adjudicatario": "LILLY S.A.",
+        "nif_adjudicatario": "A28058386",
+        "importe": null,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      },
+      {
+        "lote": null,
+        "adjudicatario": "CHIESI ESPAÑA, S.A.U.",
+        "nif_adjudicatario": "A08017204",
+        "importe": null,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      },
+      {
+        "lote": null,
+        "adjudicatario": "LABORATORIOS MENARINI,S.A.",
+        "nif_adjudicatario": "A08129181",
+        "importe": null,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      },
+      {
+        "lote": null,
+        "adjudicatario": "VERTEX PHARMACEUTICALS SPAIN, S.L.",
+        "nif_adjudicatario": "B86631686",
+        "importe": null,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      },
+      {
+        "lote": null,
+        "adjudicatario": "ALMIRALL, S.A.",
+        "nif_adjudicatario": "A58869389",
+        "importe": null,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      },
+      {
+        "lote": null,
+        "adjudicatario": "TAKEDA FARMACEUTICA ESPAÑA, S.A.",
+        "nif_adjudicatario": "A28843613",
+        "importe": null,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      },
+      {
+        "lote": null,
+        "adjudicatario": "ROCHE FARMA, S.A.",
+        "nif_adjudicatario": "A08023145",
+        "importe": null,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      },
+      {
+        "lote": null,
+        "adjudicatario": "NEOVII PHARMACEUTICALS AG",
+        "nif_adjudicatario": null,
+        "importe": null,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      },
+      {
+        "lote": null,
+        "adjudicatario": "INCYTE BIOSCIENCES IBERIA, S.L.",
+        "nif_adjudicatario": "B86592219",
+        "importe": null,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      },
+      {
+        "lote": null,
+        "adjudicatario": "BOEHRINGER INGELHEIM ESPAÑA, S.A.",
+        "nif_adjudicatario": "A08006470",
+        "importe": null,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      },
+      {
+        "lote": null,
+        "adjudicatario": "MEDICARE PHARMA, S.L.",
+        "nif_adjudicatario": "B87031571",
+        "importe": null,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      },
+      {
+        "lote": null,
+        "adjudicatario": "PFIZER, S.L.",
+        "nif_adjudicatario": "B28089225",
+        "importe": null,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      },
+      {
+        "lote": null,
+        "adjudicatario": "LABORATORIOS LEO PHARMA",
+        "nif_adjudicatario": "A58549585",
+        "importe": null,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      },
+      {
+        "lote": null,
+        "adjudicatario": "LABORATORIOS VIIV HEALTHCARE, S.L.",
+        "nif_adjudicatario": "B80207442",
+        "importe": null,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      },
+      {
+        "lote": null,
+        "adjudicatario": "GILEAD SCIENCES, S.L.",
+        "nif_adjudicatario": "B80754799",
+        "importe": null,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      },
+      {
+        "lote": null,
+        "adjudicatario": "LABORATORIOS FARMACEUTICOS ROVI, S.A.",
+        "nif_adjudicatario": "A28041283",
+        "importe": null,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      },
+      {
+        "lote": null,
+        "adjudicatario": "AMGEN SA",
+        "nif_adjudicatario": "A59363655",
+        "importe": null,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      },
+      {
+        "lote": null,
+        "adjudicatario": "BEIGENE ESP, S.L.",
+        "nif_adjudicatario": "B88454954",
+        "importe": null,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      },
+      {
+        "lote": null,
+        "adjudicatario": "KYOWA KIRIN FARMACEUTICA, S.L.",
+        "nif_adjudicatario": "B83788950",
+        "importe": null,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      },
+      {
+        "lote": null,
+        "adjudicatario": "BRISTOL-MYERS SQUIBB, S.A.",
+        "nif_adjudicatario": "A28042463",
+        "importe": null,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      },
+      {
+        "lote": null,
+        "adjudicatario": "SWEDISH ORPHAN BIOVITRUM, S.L.",
+        "nif_adjudicatario": "B84710623",
+        "importe": null,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      },
+      {
+        "lote": null,
+        "adjudicatario": "BIOGEN SPAIN S.L.",
+        "nif_adjudicatario": "B83086736",
+        "importe": null,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      },
+      {
+        "lote": null,
+        "adjudicatario": "DAIICHI SANKYO ESPAÑA, S.A.",
+        "nif_adjudicatario": "A28134856",
+        "importe": null,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      },
+      {
+        "lote": null,
+        "adjudicatario": "LUNDBECK ESPAÑA SAU",
+        "nif_adjudicatario": "A60544319",
+        "importe": null,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      },
+      {
+        "lote": null,
+        "adjudicatario": "PHARMA INTERNATIONAL S.A.",
+        "nif_adjudicatario": "B67322297",
+        "importe": null,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      },
+      {
+        "lote": null,
+        "adjudicatario": "ALNYLAM PHARMACEUTICALS SPAIN, S.L.",
+        "nif_adjudicatario": "B87823498",
+        "importe": null,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      },
+      {
+        "lote": null,
+        "adjudicatario": "HANSA BIOPHARMA AB",
+        "nif_adjudicatario": "N0180466E",
+        "importe": null,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      },
+      {
+        "lote": null,
+        "adjudicatario": "NOVARTIS FARMACEUTICA S.A.",
+        "nif_adjudicatario": "A08011074",
+        "importe": null,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      },
+      {
+        "lote": null,
+        "adjudicatario": "SANOFI AVENTIS, S.A.",
+        "nif_adjudicatario": "A08163586",
+        "importe": null,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      },
+      {
+        "lote": null,
+        "adjudicatario": "GLAXOSMITHKLINE, S.A.",
+        "nif_adjudicatario": "A28228526",
+        "importe": null,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      },
+      {
+        "lote": null,
+        "adjudicatario": "GRIFOLS MOVACO S.A.",
+        "nif_adjudicatario": "A58419326",
+        "importe": null,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      },
+      {
+        "lote": null,
+        "adjudicatario": "RECORDATI RARE DISEASES SPAIN, S.L.U.",
+        "nif_adjudicatario": "B61726741",
+        "importe": null,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      },
+      {
+        "lote": null,
+        "adjudicatario": "MERCK, S.L.",
+        "nif_adjudicatario": "B08070195",
+        "importe": null,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      },
+      {
+        "lote": null,
+        "adjudicatario": "WAAS ANITA SA",
+        "nif_adjudicatario": "A83608174",
+        "importe": null,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      },
+      {
+        "lote": null,
+        "adjudicatario": "SHIONOGI, S.L.U.",
+        "nif_adjudicatario": "B86795283",
+        "importe": null,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      },
+      {
+        "lote": null,
+        "adjudicatario": "ASTELLAS PHARMA, S.A.",
+        "nif_adjudicatario": "A80461221",
+        "importe": null,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      },
+      {
+        "lote": null,
+        "adjudicatario": "BAYER HISPANIA, S.L.",
+        "nif_adjudicatario": "B08193013",
+        "importe": null,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      },
+      {
+        "lote": null,
+        "adjudicatario": "ASTRAZENECA FARMACEUTICA SPAIN, S.A.",
+        "nif_adjudicatario": "A36002129",
+        "importe": null,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      }
+    ],
+    "adjudicatario": "ABBVIE SPAIN, S.L.U.",
+    "nif_adjudicatario": "B86418787",
+    "fecha_publicacion": "2024-10-23",
+    "fecha_adjudicacion": null,
+    "fecha_formalizacion": null,
+    "url_origen": "https://contratos-publicos.comunidad.madrid/contrato-publico/acuerdo-marco-procedimiento-negociado-publicidad-exclusividad-art-1682-suministro",
+    "fuente": "placsp_agregadas",
+    "fuentes": [
+      "placsp_agregadas"
+    ],
+    "fecha_actualizacion": "2026-11-27T11:57:23.841Z",
+    "num_ofertas": null,
+    "ted_publication_number": null,
+    "entity_id": "B86418787",
+    "categoria_organismo": "salud"
   },
   {
     "id": "dd206b096e7e",
@@ -127981,7 +128830,7 @@
         "fecha_adjudicacion": null
       }
     ],
-    "adjudicatario": "SOCIEDAD ESPAÑOLA DE MONTAJES INDUSTRIALES, S.A.",
+    "adjudicatario": "SOCIEDAD ESPAÑOLA DE MONTAJES INDUSTRIALES, S.A.U.",
     "nif_adjudicatario": "A28018083",
     "fecha_publicacion": "2024-10-21",
     "fecha_adjudicacion": null,
@@ -141190,6 +142039,138 @@
     "ted_publication_number": null,
     "entity_id": null,
     "categoria_organismo": "mancomunidades"
+  },
+  {
+    "id": "54b52b2648f0",
+    "expediente": "A/SUM-023371/2024",
+    "objeto": "Suministro de material de fisioterapia, material de enfermería, mobiliario adaptado, material complementario, grúas y desfibriladores (desa) para centros docentes no universitarios.\n\n&nbsp;",
+    "tipo": "suministros",
+    "subtipo": null,
+    "procedimiento": "abierto",
+    "estado": "resuelto",
+    "estado_xml": "resuelto",
+    "estado_verificado_en": null,
+    "organismo": "Consejería de Educación, Ciencia y Universidades",
+    "importe": 2914543.36,
+    "importe_iva": null,
+    "valor_estimado": 1746312.26,
+    "cpv": "33182100",
+    "cpv_descripcion": "Equipamiento médico y farmacéutico",
+    "duracion_meses": 3,
+    "num_lotes": 6,
+    "lotes": [
+      {
+        "lote": "1",
+        "adjudicatario": "SOINTEC PROYECTOS, S.L.",
+        "nif_adjudicatario": "B87113569",
+        "importe": 415391.16,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      },
+      {
+        "lote": "2",
+        "adjudicatario": "SOINTEC PROYECTOS, S.L.",
+        "nif_adjudicatario": "B87113569",
+        "importe": 342274.35,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      },
+      {
+        "lote": "2",
+        "adjudicatario": "OFICACERES, S.L.",
+        "nif_adjudicatario": "B10065837",
+        "importe": 342274.5,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      },
+      {
+        "lote": "2",
+        "adjudicatario": "EL SECRETARIO, S.L.",
+        "nif_adjudicatario": "B37234184",
+        "importe": 342274.35,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      },
+      {
+        "lote": "3",
+        "adjudicatario": "TOTAL EKIP,S.L.",
+        "nif_adjudicatario": "B02558393",
+        "importe": 545464.5,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      },
+      {
+        "lote": "4",
+        "adjudicatario": "SOINTEC PROYECTOS,S.L.",
+        "nif_adjudicatario": "B87113569",
+        "importe": 40500,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      },
+      {
+        "lote": "4",
+        "adjudicatario": "EL SECRETARIO, S.L.",
+        "nif_adjudicatario": "B37234184",
+        "importe": 40500,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      },
+      {
+        "lote": "4",
+        "adjudicatario": "OFICACERES,S.L.",
+        "nif_adjudicatario": "B10065837",
+        "importe": 40500,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      },
+      {
+        "lote": "5",
+        "adjudicatario": "TOTAL EKIP, S.L.",
+        "nif_adjudicatario": "B02558393",
+        "importe": 357682.25,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      },
+      {
+        "lote": "5",
+        "adjudicatario": "MEDICAUCE SOLUCIONES SANITARIAS, S.L.",
+        "nif_adjudicatario": "B45838745",
+        "importe": 357682.25,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      },
+      {
+        "lote": "6",
+        "adjudicatario": "ALMAS INDUSTRIES BSAFE, S.L.U.",
+        "nif_adjudicatario": "B86479078",
+        "importe": 45000,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      },
+      {
+        "lote": "6",
+        "adjudicatario": "CARYOSA HYGIENIC SOLUTIONS, S.L.",
+        "nif_adjudicatario": "B65005498",
+        "importe": 45000,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      }
+    ],
+    "adjudicatario": "SOINTEC PROYECTOS, S.L.",
+    "nif_adjudicatario": "B87113569",
+    "fecha_publicacion": "2024-10-14",
+    "fecha_adjudicacion": null,
+    "fecha_formalizacion": null,
+    "url_origen": "https://contratos-publicos.comunidad.madrid/contrato-publico/acuerdo-marco-suministro-material-fisioterapia-enfermeria-mobiliario-adaptado",
+    "fuente": "placsp_agregadas",
+    "fuentes": [
+      "placsp_agregadas"
+    ],
+    "fecha_actualizacion": "2026-11-26T13:41:00.229Z",
+    "num_ofertas": null,
+    "ted_publication_number": null,
+    "entity_id": "B87113569",
+    "categoria_organismo": "consejerias"
   },
   {
     "id": "54f77159c81b",
@@ -156161,6 +157142,58 @@
     "categoria_organismo": "distritos_madrid"
   },
   {
+    "id": "a57e25c0fd8b",
+    "expediente": "A/SER-011715/2024",
+    "objeto": "El objeto de este contrato es el llevar a cabo el mantenimiento, elaboración e implantación de los planes de autoprotección en base a la Norma Básica de Autoprotección, regulada en RD 393/2007 de 23 de marzo, así como la realización y análisis de los simulacros controlados, según las indicaciones reflejadas en el Manual de Autoprotección correspondiente, mediante los equipos de seguridad de los Centros y personal técnico cualificado de la empresa adjudicataria en los centros dependientes de la Agencia Madrileña de Atención Social y descritos en el Anexo I del Pliego de Prescripciones Técnicas que rige el presente contrato",
+    "tipo": "servicios",
+    "subtipo": null,
+    "procedimiento": "abierto",
+    "estado": "resuelto",
+    "estado_xml": "resuelto",
+    "estado_verificado_en": null,
+    "organismo": "Organismo Autónomo Agencia Madrileña de Atención Social",
+    "importe": 224137.78,
+    "importe_iva": null,
+    "valor_estimado": 800933.27,
+    "cpv": "71317000",
+    "cpv_descripcion": "Servicios de arquitectura e ingeniería",
+    "duracion_meses": 24,
+    "num_lotes": 2,
+    "lotes": [
+      {
+        "lote": "1",
+        "adjudicatario": "INCOPE CONSULTORES, S.L.",
+        "nif_adjudicatario": "B83665513",
+        "importe": 117517.43,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      },
+      {
+        "lote": "2",
+        "adjudicatario": "INGENIERÍA Y CONSERVACIÓN CONTRAINCENDIOS, S.L.",
+        "nif_adjudicatario": "B84194034",
+        "importe": 106620.35,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      }
+    ],
+    "adjudicatario": "Incope Consultores, S.L.",
+    "nif_adjudicatario": "B83665513",
+    "fecha_publicacion": "2024-10-07",
+    "fecha_adjudicacion": null,
+    "fecha_formalizacion": null,
+    "url_origen": "https://contratos-publicos.comunidad.madrid/contrato-publico/redaccion-actualizacion-planes-autoproteccion-realizacion-simulacros-controlados-1",
+    "fuente": "placsp_agregadas",
+    "fuentes": [
+      "placsp_agregadas"
+    ],
+    "fecha_actualizacion": "2026-11-26T11:41:20.890Z",
+    "num_ofertas": null,
+    "ted_publication_number": null,
+    "entity_id": "B83665513",
+    "categoria_organismo": "entes_cam"
+  },
+  {
     "id": "a61963f77d72",
     "expediente": "23.02.11/2024/0016",
     "objeto": "Organización y montaje de exposiciones",
@@ -158802,7 +159835,7 @@
     "fuentes": [
       "placsp_agregadas"
     ],
-    "fecha_actualizacion": "2026-11-18T07:55:57.728Z",
+    "fecha_actualizacion": "2026-11-26T13:26:10.908Z",
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": "A28389484",
@@ -168985,7 +170018,7 @@
     "fuentes": [
       "placsp"
     ],
-    "fecha_actualizacion": "2026-11-12T17:38:44.491Z",
+    "fecha_actualizacion": "2026-11-24T20:07:12.447Z",
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": "A81069197",
@@ -171113,6 +172146,41 @@
     "categoria_organismo": "aytos_alcaldia"
   },
   {
+    "id": "1290a63e1f0a",
+    "expediente": "4844/2023",
+    "objeto": "Servicio de conservación y mantenimiento de aparatos, dispositivos y sistemas de seguridad electrónica contra robo e intrusión.",
+    "tipo": "servicios",
+    "subtipo": "1",
+    "procedimiento": "negociado_sin_publicidad",
+    "estado": "resuelto",
+    "estado_xml": "resuelto",
+    "estado_verificado_en": null,
+    "organismo": "Junta de Gobierno del Ayuntamiento de San Martín de la Vega",
+    "importe": 14605.78,
+    "importe_iva": 17672.99,
+    "valor_estimado": 54347.1,
+    "cpv": "79711000",
+    "cpv_descripcion": "Servicios empresariales y consultoría",
+    "duracion_meses": 2,
+    "num_lotes": null,
+    "lotes": null,
+    "adjudicatario": "SECUR SEGURIDAD Y CONTROL 2015 SL",
+    "nif_adjudicatario": "B19597509",
+    "fecha_publicacion": "2024-09-26",
+    "fecha_adjudicacion": "2025-02-05",
+    "fecha_formalizacion": null,
+    "url_origen": "https://contrataciondelestado.es/wps/poc?uri=deeplink:detalle_licitacion&idEvl=wzFAvGsNv1jE6P%2FuLemXRw%3D%3D",
+    "fuente": "placsp",
+    "fuentes": [
+      "placsp"
+    ],
+    "fecha_actualizacion": "2026-11-26T09:47:58.152Z",
+    "num_ofertas": null,
+    "ted_publication_number": null,
+    "entity_id": "B19597509",
+    "categoria_organismo": "aytos_junta"
+  },
+  {
     "id": "15912e2dcec4",
     "expediente": "8/2024",
     "objeto": "Servicio de recogida de animales con su alojamiento en centro de protección animal y gestión de las colonias felinas en el municipio de Los Molinos",
@@ -171581,41 +172649,6 @@
     "ted_publication_number": null,
     "entity_id": "A28019206",
     "categoria_organismo": "distritos_madrid"
-  },
-  {
-    "id": "6023609df30a",
-    "expediente": "C-241A/002-24 (A/SER-001110/2024)",
-    "objeto": "Contratación de cursos de Formación Profesional en el Centro Integrado de Formación profesional en nuevas tecnologías José Luis Garci (CIFP José Luis Garci)",
-    "tipo": "servicios",
-    "subtipo": null,
-    "procedimiento": "abierto",
-    "estado": "resuelto",
-    "estado_xml": "resuelto",
-    "estado_verificado_en": null,
-    "organismo": "Consejería de Economía, Hacienda y Empleo",
-    "importe": 263350.03,
-    "importe_iva": null,
-    "valor_estimado": 289714,
-    "cpv": "80531200",
-    "cpv_descripcion": "Servicios de educación y formación",
-    "duracion_meses": 18,
-    "num_lotes": null,
-    "lotes": null,
-    "adjudicatario": "FORMAJOBS S.L.",
-    "nif_adjudicatario": "B84524735",
-    "fecha_publicacion": "2024-09-26",
-    "fecha_adjudicacion": null,
-    "fecha_formalizacion": null,
-    "url_origen": "https://contratos-publicos.comunidad.madrid/contrato-publico/contratacion-cursos-formacion-profesional-centro-integrado-formacion-profesional",
-    "fuente": "placsp_agregadas",
-    "fuentes": [
-      "placsp_agregadas"
-    ],
-    "fecha_actualizacion": "2024-09-26T12:41:54.049Z",
-    "num_ofertas": null,
-    "ted_publication_number": null,
-    "entity_id": "B84524735",
-    "categoria_organismo": "consejerias"
   },
   {
     "id": "64befa9b3c01",
@@ -186396,6 +187429,66 @@
     "categoria_organismo": "consejerias"
   },
   {
+    "id": "3cc1605ecf70",
+    "expediente": "6012400331",
+    "objeto": "Obras de implantación de ascensores en las estaciones de Tetuán, Puente de Vallecas, Carabanchel, Campamento, Ciudad Lineal y Canillejas de las Líneas 1 y 5 de Metro de Madrid",
+    "tipo": "obras",
+    "subtipo": null,
+    "procedimiento": "abierto",
+    "estado": "resuelto",
+    "estado_xml": "resuelto",
+    "estado_verificado_en": null,
+    "organismo": "Metro de Madrid, S.A.",
+    "importe": 15998720.84,
+    "importe_iva": null,
+    "valor_estimado": 17203274.39,
+    "cpv": "45220000",
+    "cpv_descripcion": "Trabajos de construcción",
+    "duracion_meses": 12,
+    "num_lotes": 3,
+    "lotes": [
+      {
+        "lote": "1",
+        "adjudicatario": "SERANCO S.A.U.",
+        "nif_adjudicatario": "A79189940",
+        "importe": 4219184.88,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      },
+      {
+        "lote": "2",
+        "adjudicatario": "VILOR INFRAESTRUCTURAS, S.L.",
+        "nif_adjudicatario": "B97400626",
+        "importe": 5550640,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      },
+      {
+        "lote": "3",
+        "adjudicatario": "EXTRACO, CONSTRUCCIÓNS E PROXECTOS, S.A.",
+        "nif_adjudicatario": "A32002644",
+        "importe": 6228895.96,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      }
+    ],
+    "adjudicatario": "SERANCO SAU",
+    "nif_adjudicatario": "A79189940",
+    "fecha_publicacion": "2024-09-18",
+    "fecha_adjudicacion": null,
+    "fecha_formalizacion": null,
+    "url_origen": "https://contratos-publicos.comunidad.madrid/contrato-publico/obras-implantacion-ascensores-estaciones-tetuan-puente-vallecas-carabanchel",
+    "fuente": "placsp_agregadas",
+    "fuentes": [
+      "placsp_agregadas"
+    ],
+    "fecha_actualizacion": "2026-11-26T08:26:29.152Z",
+    "num_ofertas": null,
+    "ted_publication_number": null,
+    "entity_id": "A79189940",
+    "categoria_organismo": "otros"
+  },
+  {
     "id": "3e0c975c5867",
     "expediente": "2408/2024",
     "objeto": "Contrato mixto de la organización de los Festejos taurinos, incluido el suministro de reses, a celebrar con motivo de las fiestas de San Miguel.",
@@ -187255,6 +188348,41 @@
     "ted_publication_number": null,
     "entity_id": "A46063814",
     "categoria_organismo": "aytos_alcaldia"
+  },
+  {
+    "id": "ace74bf2586a",
+    "expediente": "173/2024 (A/SER-024996/2024)",
+    "objeto": "El presente contrato tiene por objeto el servicio para la gestión de un centro de acogida temporal, integrados en la Red de Atención Integral para la Violencia de Género de la Comunidad de Madrid, dependiente de la Consejería de Familia, Juventud y Asuntos Sociales, para la prestación de servicios de atención integral dirigidos a&nbsp; víctimas de violencia de género, sus hijos y personas dependientes de la mujer, proporcionándoles alojamiento temporal seguro, manutención y otros gastos así como un tratamiento integral de recuperación que desde los ámbitos psicológico, educativo, socio-laboral y jurídico, favorezca la normalización de la unidad familiar y la superación de los efectos de la violencia, por el tiempo necesario para llevar a cabo su recuperación, sin que pueda exceder de 12 meses, con carácter general, o de 18 meses para las mujeres de 65 años o más, dada la dificultad en la consecución de objetivos de autonomía y debido a las características especiales de este colectivo.\n\nLa capacidad del centro de acogida se establece en un total de 16 plazas, en régimen de acogimiento residencial. De este total de plazas, 4 plazas se reservarán preferentemente a mujeres víctimas de violencia de género de 65 años o más.",
+    "tipo": "servicios",
+    "subtipo": null,
+    "procedimiento": "abierto",
+    "estado": "resuelto",
+    "estado_xml": "resuelto",
+    "estado_verificado_en": null,
+    "organismo": "Consejería de Familia, Juventud y Asuntos Sociales",
+    "importe": 1105978.23,
+    "importe_iva": null,
+    "valor_estimado": 2695581.6,
+    "cpv": "85311000",
+    "cpv_descripcion": "Servicios sanitarios y sociales",
+    "duracion_meses": 26,
+    "num_lotes": null,
+    "lotes": null,
+    "adjudicatario": "FUNDACION LUZ CASANOVA",
+    "nif_adjudicatario": "G85130771",
+    "fecha_publicacion": "2024-09-18",
+    "fecha_adjudicacion": null,
+    "fecha_formalizacion": null,
+    "url_origen": "https://contratos-publicos.comunidad.madrid/contrato-publico/gestion-centro-acogida-mujeres-victimas-violencia-genero-hijos-personas",
+    "fuente": "placsp_agregadas",
+    "fuentes": [
+      "placsp_agregadas"
+    ],
+    "fecha_actualizacion": "2026-11-24T08:41:10.669Z",
+    "num_ofertas": null,
+    "ted_publication_number": null,
+    "entity_id": "G85130771",
+    "categoria_organismo": "consejerias"
   },
   {
     "id": "b0b3feaf31fc",
@@ -195269,6 +196397,41 @@
     "categoria_organismo": "empresas_municipales"
   },
   {
+    "id": "73464cf967a0",
+    "expediente": "037/2025 (A/SER-025814/2024)",
+    "objeto": "El presente contrato tiene por objeto el servicio para la Gestión del Centro de Atención a Personas Mayores Dependientes (Residencia y Centro de Día), San Sebastián de los Reyes (Moscatelares).",
+    "tipo": "servicios",
+    "subtipo": null,
+    "procedimiento": "abierto",
+    "estado": "resuelto",
+    "estado_xml": "resuelto",
+    "estado_verificado_en": null,
+    "organismo": "Consejería de Familia, Juventud y Asuntos Sociales",
+    "importe": 8662009.44,
+    "importe_iva": null,
+    "valor_estimado": 20304103.46,
+    "cpv": "85312100",
+    "cpv_descripcion": "Servicios sanitarios y sociales",
+    "duracion_meses": 2,
+    "num_lotes": null,
+    "lotes": null,
+    "adjudicatario": "SACYR SOCIAL, S.L.",
+    "nif_adjudicatario": "B85621159",
+    "fecha_publicacion": "2024-09-12",
+    "fecha_adjudicacion": null,
+    "fecha_formalizacion": null,
+    "url_origen": "https://contratos-publicos.comunidad.madrid/contrato-publico/gestion-centro-atencion-personas-mayores-dependientes-residencia-centro-dia-san-0",
+    "fuente": "placsp_agregadas",
+    "fuentes": [
+      "placsp_agregadas"
+    ],
+    "fecha_actualizacion": "2026-11-23T12:56:06.407Z",
+    "num_ofertas": null,
+    "ted_publication_number": null,
+    "entity_id": "B85621159",
+    "categoria_organismo": "consejerias"
+  },
+  {
     "id": "793e5245694b",
     "expediente": "6012400253",
     "objeto": "Servicio revisión general/reparación de amortiguadores de suspensión secundaria de trenes de las series 3000 y 8000 2ª",
@@ -200311,6 +201474,41 @@
     "categoria_organismo": "universidades"
   },
   {
+    "id": "9fe69dfef66f",
+    "expediente": "P.A.S. 46/2024 HUP",
+    "objeto": "Sistema de Inteligencia Artificial para evaluación de estudios de TC multiparamétrica cerebral de pacientes con sospecha de ictus del Hospital Universitario de la Princesa",
+    "tipo": "suministros",
+    "subtipo": null,
+    "procedimiento": "negociado_sin_publicidad",
+    "estado": "resuelto",
+    "estado_xml": "resuelto",
+    "estado_verificado_en": null,
+    "organismo": "Hospital Universitario de La Princesa",
+    "importe": 39604,
+    "importe_iva": null,
+    "valor_estimado": 107040,
+    "cpv": "48180000",
+    "cpv_descripcion": "Software y sistemas informáticos",
+    "duracion_meses": 24,
+    "num_lotes": 1,
+    "lotes": null,
+    "adjudicatario": "NICO-LAB B V",
+    "nif_adjudicatario": null,
+    "fecha_publicacion": "2024-09-10",
+    "fecha_adjudicacion": null,
+    "fecha_formalizacion": null,
+    "url_origen": "https://contratos-publicos.comunidad.madrid/contrato-publico/sistema-inteligencia-artificial-evaluacion-estudios-tc-multiparametrica-cerebral",
+    "fuente": "placsp_agregadas",
+    "fuentes": [
+      "placsp_agregadas"
+    ],
+    "fecha_actualizacion": "2026-11-24T07:56:01.812Z",
+    "num_ofertas": null,
+    "ted_publication_number": null,
+    "entity_id": "nico-lab b v",
+    "categoria_organismo": "salud"
+  },
+  {
     "id": "a2e209119dfc",
     "expediente": "2022011SERNE",
     "objeto": "Servicio de Mantenimiento del repositorio integral corporativo de contenidos audiovisuales de la Universidad Rey Juan Carlos",
@@ -200744,6 +201942,82 @@
     "ted_publication_number": null,
     "entity_id": "A28122125",
     "categoria_organismo": "aytos_junta"
+  },
+  {
+    "id": "dc8da5e6f986",
+    "expediente": "PAPC 2024-1-32",
+    "objeto": "Suministro de Implantes de Hombro para el Hospital Universitario de Getafe",
+    "tipo": "suministros",
+    "subtipo": null,
+    "procedimiento": "abierto",
+    "estado": "resuelto",
+    "estado_xml": "resuelto",
+    "estado_verificado_en": null,
+    "organismo": "Hospital Universitario de Getafe",
+    "importe": 486095.22,
+    "importe_iva": null,
+    "valor_estimado": 1105533.18,
+    "cpv": "33184000",
+    "cpv_descripcion": "Equipamiento médico y farmacéutico",
+    "duracion_meses": 24,
+    "num_lotes": 7,
+    "lotes": [
+      {
+        "lote": "1",
+        "adjudicatario": "EXACTECH IBERICA, S.L.U.",
+        "nif_adjudicatario": "B33975814",
+        "importe": 202682.5,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      },
+      {
+        "lote": "2",
+        "adjudicatario": "CARDIVA 2, S.L.",
+        "nif_adjudicatario": "B80601982",
+        "importe": 43916,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      },
+      {
+        "lote": "3",
+        "adjudicatario": "MEDCOMTECH, S.A.",
+        "nif_adjudicatario": "A83015370",
+        "importe": 155172,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      },
+      {
+        "lote": "4",
+        "adjudicatario": "ZIMMER BIOMET SPAIN, S.L.U.",
+        "nif_adjudicatario": "B29060381",
+        "importe": 58500,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      },
+      {
+        "lote": "5",
+        "adjudicatario": "MBA INCORPORADO S.L.U",
+        "nif_adjudicatario": "B33680547",
+        "importe": 25824.72,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      }
+    ],
+    "adjudicatario": "EXACTECH IBERICA, S.L.U.",
+    "nif_adjudicatario": "B33975814",
+    "fecha_publicacion": "2024-09-10",
+    "fecha_adjudicacion": null,
+    "fecha_formalizacion": null,
+    "url_origen": "https://contratos-publicos.comunidad.madrid/contrato-publico/suministro-implantes-hombro-hospital-universitario-getafe-1",
+    "fuente": "placsp_agregadas",
+    "fuentes": [
+      "placsp_agregadas"
+    ],
+    "fecha_actualizacion": "2026-11-27T08:26:47.809Z",
+    "num_ofertas": null,
+    "ted_publication_number": null,
+    "entity_id": "B33975814",
+    "categoria_organismo": "salud"
   },
   {
     "id": "de0b91a6cd5f",
@@ -210879,7 +212153,7 @@
     "fuentes": [
       "placsp"
     ],
-    "fecha_actualizacion": "2026-11-16T07:18:25.324Z",
+    "fecha_actualizacion": "2026-11-27T11:52:54.673Z",
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": "A28013548",
@@ -218979,6 +220253,41 @@
     "categoria_organismo": "aytos_alcaldia"
   },
   {
+    "id": "26e3370d4f72",
+    "expediente": "P.A.S. 2024-5-30.",
+    "objeto": "&nbsp;Suministro de pulseras / brazaletes de identificación de pacientes del Hospital Universitario La Paz.",
+    "tipo": "suministros",
+    "subtipo": null,
+    "procedimiento": "negociado_sin_publicidad",
+    "estado": "resuelto",
+    "estado_xml": "resuelto",
+    "estado_verificado_en": null,
+    "organismo": "Hospital Universitario La Paz",
+    "importe": 29369,
+    "importe_iva": null,
+    "valor_estimado": 141001.3,
+    "cpv": "33140000",
+    "cpv_descripcion": "Equipamiento médico y farmacéutico",
+    "duracion_meses": 12,
+    "num_lotes": null,
+    "lotes": null,
+    "adjudicatario": "EL CORTE INGLES, S.A.",
+    "nif_adjudicatario": "A28017895",
+    "fecha_publicacion": "2024-08-27",
+    "fecha_adjudicacion": null,
+    "fecha_formalizacion": null,
+    "url_origen": "https://contratos-publicos.comunidad.madrid/contrato-publico/pas-2024-5-30-suministro-pulseras-brazaletes-identificacion-pacientes-hospital",
+    "fuente": "placsp_agregadas",
+    "fuentes": [
+      "placsp_agregadas"
+    ],
+    "fecha_actualizacion": "2026-11-27T08:56:47.928Z",
+    "num_ofertas": null,
+    "ted_publication_number": null,
+    "entity_id": "A28017895",
+    "categoria_organismo": "salud"
+  },
+  {
     "id": "28ba8326691d",
     "expediente": "1/2019",
     "objeto": "Servicios de gestión técnica de actividades deportivas de Ocio y Deporte Canal, S.L.U.",
@@ -226548,6 +227857,74 @@
       "CONTRATAS Y VENTAS, S.A.U.",
       "GEOTECNICA DEL SUR, S.A"
     ]
+  },
+  {
+    "id": "894908a87d13",
+    "expediente": "P.A. 2024-0-69.",
+    "objeto": "Suministro del material necesario para la realización de determinaciones analíticas de medición de niveles de fármacos biológicos y de anticuerpos frente a esos fármacos y la cesión del equipamiento necesario en el servicio de Inmunología del Hospital Universitario La Paz.",
+    "tipo": "suministros",
+    "subtipo": null,
+    "procedimiento": "abierto",
+    "estado": "resuelto",
+    "estado_xml": "resuelto",
+    "estado_verificado_en": null,
+    "organismo": "Hospital Universitario La Paz",
+    "importe": 415220.2,
+    "importe_iva": null,
+    "valor_estimado": 1015658.16,
+    "cpv": "33696500",
+    "cpv_descripcion": "Equipamiento médico y farmacéutico",
+    "duracion_meses": 24,
+    "num_lotes": 4,
+    "lotes": [
+      {
+        "lote": "1",
+        "adjudicatario": "MENARINI DIAGNOSTICOS, S.A.",
+        "nif_adjudicatario": "A08534638",
+        "importe": 116916.8,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      },
+      {
+        "lote": "2",
+        "adjudicatario": "PALEX MEDICAL, S.A.",
+        "nif_adjudicatario": "A58710740",
+        "importe": 229360,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      },
+      {
+        "lote": "3",
+        "adjudicatario": "MENARINI DIAGNOSTICOS, S.A.",
+        "nif_adjudicatario": "A08534638",
+        "importe": 26538.4,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      },
+      {
+        "lote": "4",
+        "adjudicatario": "MENARINI DIAGNOSTICOS, S.A.",
+        "nif_adjudicatario": "A08534638",
+        "importe": 42405,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      }
+    ],
+    "adjudicatario": "MENARINI DIAGNOSTICOS, S.A.",
+    "nif_adjudicatario": "A08534638",
+    "fecha_publicacion": "2024-08-21",
+    "fecha_adjudicacion": null,
+    "fecha_formalizacion": null,
+    "url_origen": "https://contratos-publicos.comunidad.madrid/contrato-publico/pa-2024-0-69-suministro-material-necesario-realizacion-determinaciones-analiticas",
+    "fuente": "placsp_agregadas",
+    "fuentes": [
+      "placsp_agregadas"
+    ],
+    "fecha_actualizacion": "2026-11-25T10:11:21.421Z",
+    "num_ofertas": null,
+    "ted_publication_number": null,
+    "entity_id": "A08534638",
+    "categoria_organismo": "salud"
   },
   {
     "id": "8c19963ee891",
@@ -245508,6 +246885,41 @@
     "categoria_organismo": "aytos_alcaldia"
   },
   {
+    "id": "44f4fe35c83f",
+    "expediente": "2024/SVS/000792",
+    "objeto": "Servicio de soporte técnico, mantenimiento evolutivo y correctivo del portal WEB municipal del Ayuntamiento de Fuenlabrada",
+    "tipo": "servicios",
+    "subtipo": "7",
+    "procedimiento": "negociado_sin_publicidad",
+    "estado": "resuelto",
+    "estado_xml": "resuelto",
+    "estado_verificado_en": null,
+    "organismo": "Junta de Gobierno Local del Ayuntamiento de Fuenlabrada",
+    "importe": 31320,
+    "importe_iva": 37897.2,
+    "valor_estimado": 91231.91,
+    "cpv": "72400000",
+    "cpv_descripcion": "Servicios informáticos y TI",
+    "duracion_meses": 2,
+    "num_lotes": null,
+    "lotes": null,
+    "adjudicatario": "ASAC COMUNICACIONES, SL",
+    "nif_adjudicatario": "B33490426",
+    "fecha_publicacion": "2024-08-06",
+    "fecha_adjudicacion": "2024-10-31",
+    "fecha_formalizacion": null,
+    "url_origen": "https://contrataciondelestado.es/wps/poc?uri=deeplink:detalle_licitacion&idEvl=b2ap5EWiRE4kJPJS%2BPS9vg%3D%3D",
+    "fuente": "placsp",
+    "fuentes": [
+      "placsp"
+    ],
+    "fecha_actualizacion": "2026-11-25T08:45:47.641Z",
+    "num_ofertas": null,
+    "ted_publication_number": null,
+    "entity_id": "B33490426",
+    "categoria_organismo": "aytos_junta"
+  },
+  {
     "id": "4946ce3834bb",
     "expediente": "PA 06-2024",
     "objeto": "El presente contrato tiene por objeto el servicio de prevención ajeno en las especialidades de vigilancia de la salud y seguridad en el trabajo, para la Fundación para la Investigación Biomédica del Hospital Universitario La Paz (en adelante, FIBHULP)",
@@ -254180,6 +255592,66 @@
     "ted_publication_number": null,
     "entity_id": "A28512598",
     "categoria_organismo": "otros"
+  },
+  {
+    "id": "8530933e9fff",
+    "expediente": "PAPC 2024-1-24",
+    "objeto": "Suministro de Fungibles para cirugía Bariátrica Endoscópica y Transoral y el abordaje laparoscópico de la cavidad peritoneal para el Hospital Universitario de Getafe",
+    "tipo": "suministros",
+    "subtipo": null,
+    "procedimiento": "abierto",
+    "estado": "resuelto",
+    "estado_xml": "resuelto",
+    "estado_verificado_en": null,
+    "organismo": "Hospital Universitario de Getafe",
+    "importe": 229145.1,
+    "importe_iva": null,
+    "valor_estimado": 553576.14,
+    "cpv": "33140000",
+    "cpv_descripcion": "Equipamiento médico y farmacéutico",
+    "duracion_meses": 24,
+    "num_lotes": 5,
+    "lotes": [
+      {
+        "lote": "1",
+        "adjudicatario": "PRIM, S.A.",
+        "nif_adjudicatario": "A28165587",
+        "importe": 213600,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      },
+      {
+        "lote": "2",
+        "adjudicatario": "FIXAPLUS, S.L.",
+        "nif_adjudicatario": "B91111369",
+        "importe": 9780,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      },
+      {
+        "lote": "3",
+        "adjudicatario": "BOSTON SCIENTIFIC IBERICA, S.A",
+        "nif_adjudicatario": "A80401821",
+        "importe": 5765.1,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      }
+    ],
+    "adjudicatario": "PRIM, S.A.",
+    "nif_adjudicatario": "A28165587",
+    "fecha_publicacion": "2024-07-31",
+    "fecha_adjudicacion": null,
+    "fecha_formalizacion": null,
+    "url_origen": "https://contratos-publicos.comunidad.madrid/contrato-publico/suministro-fungibles-cirugia-bariatrica-endoscopica-transoral-abordaje",
+    "fuente": "placsp_agregadas",
+    "fuentes": [
+      "placsp_agregadas"
+    ],
+    "fecha_actualizacion": "2026-11-27T06:56:28.968Z",
+    "num_ofertas": null,
+    "ted_publication_number": null,
+    "entity_id": "A28165587",
+    "categoria_organismo": "salud"
   },
   {
     "id": "85a9014a99a3",
@@ -266620,6 +268092,41 @@
     "categoria_organismo": "ayto_madrid"
   },
   {
+    "id": "945ebbfa5b2c",
+    "expediente": "170/2024 (A/SER-016036/2024)",
+    "objeto": "El objeto de este contrato es la gestión de un dispositivo de acogida temporal para la atención integral de mujeres jóvenes hasta 35 años, con discapacidad intelectual víctimas de violencia de género, con o sin hijos menores de edad, con el fin de posibilitarles el acceso a una vida independiente, una vez recuperadas de las secuelas de la violencia sufrida. \n\nDicho recurso está integrado en la Red de Atención Integral para la Violencia de Género de la Comunidad de Madrid, dependiente de la Consejería de Familia, Juventud y Asuntos Sociales (Dirección General de Igualdad). \n\nLa capacidad de atención de este dispositivo de acogida temporal se establece en 8 plazas.",
+    "tipo": "servicios",
+    "subtipo": null,
+    "procedimiento": "abierto",
+    "estado": "resuelto",
+    "estado_xml": "resuelto",
+    "estado_verificado_en": null,
+    "organismo": "Consejería de Familia, Juventud y Asuntos Sociales",
+    "importe": 552213.3,
+    "importe_iva": null,
+    "valor_estimado": 1392420,
+    "cpv": "85311000",
+    "cpv_descripcion": "Servicios sanitarios y sociales",
+    "duracion_meses": 26,
+    "num_lotes": null,
+    "lotes": null,
+    "adjudicatario": "ASOCIACIÓN PRO-PERSONAS CON DISCAPACIDAD INTELECTUAL (AFANIAS)",
+    "nif_adjudicatario": "G28303790",
+    "fecha_publicacion": "2024-07-23",
+    "fecha_adjudicacion": null,
+    "fecha_formalizacion": null,
+    "url_origen": "https://contratos-publicos.comunidad.madrid/contrato-publico/gestion-dispositivo-acogida-temporal-centro-residencial-mujeres-jovenes",
+    "fuente": "placsp_agregadas",
+    "fuentes": [
+      "placsp_agregadas"
+    ],
+    "fecha_actualizacion": "2026-11-24T10:56:16.739Z",
+    "num_ofertas": null,
+    "ted_publication_number": null,
+    "entity_id": "G28303790",
+    "categoria_organismo": "consejerias"
+  },
+  {
     "id": "94a611e87ce0",
     "expediente": "6012400201",
     "objeto": "Servicio de reparaciones de tarjetas electrónicas de venta y peaje",
@@ -274370,58 +275877,6 @@
     "ted_publication_number": null,
     "entity_id": "A28432870",
     "categoria_organismo": "consejerias"
-  },
-  {
-    "id": "ed1134e32622",
-    "expediente": "6011900265",
-    "objeto": "Servicio de renovación de carril por defectos y desgastes en zonas de guiado y rodadura, así como por fisuras detectadas mediante inspección de ultrasonidos",
-    "tipo": "servicios",
-    "subtipo": null,
-    "procedimiento": "abierto",
-    "estado": "resuelto",
-    "estado_xml": "resuelto",
-    "estado_verificado_en": null,
-    "organismo": "Metro de Madrid, S.A.",
-    "importe": 11992858,
-    "importe_iva": null,
-    "valor_estimado": 11992858,
-    "cpv": "45234120",
-    "cpv_descripcion": "Trabajos de construcción",
-    "duracion_meses": 4,
-    "num_lotes": 2,
-    "lotes": [
-      {
-        "lote": "1",
-        "adjudicatario": "VIAS Y CONSTRUCCIONES, S.A.",
-        "nif_adjudicatario": "A28017986",
-        "importe": 5996429,
-        "importe_iva": null,
-        "fecha_adjudicacion": null
-      },
-      {
-        "lote": "2",
-        "adjudicatario": "COMSA, S.A.U",
-        "nif_adjudicatario": "A08031098",
-        "importe": 5996429,
-        "importe_iva": null,
-        "fecha_adjudicacion": null
-      }
-    ],
-    "adjudicatario": "VIAS Y CONSTRUCCIONES SA",
-    "nif_adjudicatario": "A28017986",
-    "fecha_publicacion": "2024-07-18",
-    "fecha_adjudicacion": null,
-    "fecha_formalizacion": null,
-    "url_origen": "https://contratos-publicos.comunidad.madrid/contrato-publico/servicio-renovacion-carril-defectos-desgastes-zonas-guiado-rodadura-asi-fisuras",
-    "fuente": "placsp_agregadas",
-    "fuentes": [
-      "placsp_agregadas"
-    ],
-    "fecha_actualizacion": "2024-07-18T10:25:59.443Z",
-    "num_ofertas": null,
-    "ted_publication_number": null,
-    "entity_id": "A28017986",
-    "categoria_organismo": "otros"
   },
   {
     "id": "ee106a97b9de",
@@ -284997,6 +286452,41 @@
     "categoria_organismo": "salud"
   },
   {
+    "id": "94ada3dd307b",
+    "expediente": "A/SUM-020899/2024",
+    "objeto": "Suministro de test rápido detección antígeno Streptococo grupo A en exudado faríngeo o colonia aislada de cultivo con destino a los centros de salud dependientes de la Gerencia Asistencial de Atención Primaria",
+    "tipo": "suministros",
+    "subtipo": null,
+    "procedimiento": "abierto",
+    "estado": "resuelto",
+    "estado_xml": "resuelto",
+    "estado_verificado_en": null,
+    "organismo": "Gerencia Asistencial de Atención Primaria",
+    "importe": 238507,
+    "importe_iva": null,
+    "valor_estimado": 763244.7,
+    "cpv": "33124131",
+    "cpv_descripcion": "Equipamiento médico y farmacéutico",
+    "duracion_meses": 12,
+    "num_lotes": null,
+    "lotes": null,
+    "adjudicatario": "LINEAR CHEMICALS S.L.U.",
+    "nif_adjudicatario": "B60485687",
+    "fecha_publicacion": "2024-07-12",
+    "fecha_adjudicacion": null,
+    "fecha_formalizacion": null,
+    "url_origen": "https://contratos-publicos.comunidad.madrid/contrato-publico/suministro-test-rapido-deteccion-antigeno-streptococo-grupo-exudado-faringeo-o-3",
+    "fuente": "placsp_agregadas",
+    "fuentes": [
+      "placsp_agregadas"
+    ],
+    "fecha_actualizacion": "2026-11-26T07:41:01.797Z",
+    "num_ofertas": null,
+    "ted_publication_number": null,
+    "entity_id": "B60485687",
+    "categoria_organismo": "salud"
+  },
+  {
     "id": "a7da1d167601",
     "expediente": "12/2024",
     "objeto": "Continuación y conclusión de la ejecución de las obras de construcción de un edificio de 83 Viviendas con Protección Pública en Arrendamiento (VPPA), zonas comunes, garajes y trasteros, en la Parcela 44 del Z.U.O.P 9 “Los Montecillos” en Avenida Pilar Miró nº14, del término municipal de Rivas Vaciamadrid",
@@ -285763,6 +287253,66 @@
     "ted_publication_number": null,
     "entity_id": "B96056023",
     "categoria_organismo": "salud"
+  },
+  {
+    "id": "e4bfb4b31109",
+    "expediente": "SUPRA-A-0018-2024-S",
+    "objeto": "Acuerdo Marco de Servicios de Coordinación en Materia de Seguridad y Salud durante la Ejecución de las Obras Supramunicipales del Programa de Inversión Regional de la Comunidad de Madrid",
+    "tipo": "servicios",
+    "subtipo": null,
+    "procedimiento": "abierto",
+    "estado": "resuelto",
+    "estado_xml": "resuelto",
+    "estado_verificado_en": null,
+    "organismo": "Planifica Madrid, Proyectos y Obras, S.A.",
+    "importe": 800000,
+    "importe_iva": null,
+    "valor_estimado": 800000,
+    "cpv": "71317200",
+    "cpv_descripcion": "Servicios de arquitectura e ingeniería",
+    "duracion_meses": 4,
+    "num_lotes": 3,
+    "lotes": [
+      {
+        "lote": "1",
+        "adjudicatario": "AGORA INGENIERIA SERVICIOS Y PREVENCION, S.L.",
+        "nif_adjudicatario": "B85596914",
+        "importe": 221680,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      },
+      {
+        "lote": "2",
+        "adjudicatario": "CENTRO ESTUDIOS MATERIALES Y CONTROL DE OBRA S.A. (CEMOSA)",
+        "nif_adjudicatario": "A29021334",
+        "importe": 346960,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      },
+      {
+        "lote": "3",
+        "adjudicatario": "PRACSYS SEGURIDAD Y SALUD, S.L.",
+        "nif_adjudicatario": "B83804989",
+        "importe": 231360,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      }
+    ],
+    "adjudicatario": "AGORA INGENIERIA, SERVICIOS Y PREVENCIÓN, S.L.",
+    "nif_adjudicatario": "B85596914",
+    "fecha_publicacion": "2024-07-12",
+    "fecha_adjudicacion": null,
+    "fecha_formalizacion": null,
+    "url_origen": "https://contratos-publicos.comunidad.madrid/contrato-publico/planifica-madrid-proyectos-obras-mp-sa-supra-0018-2024-s-acuerdo-marco-servicios",
+    "fuente": "placsp_agregadas",
+    "fuentes": [
+      "placsp_agregadas"
+    ],
+    "fecha_actualizacion": "2026-11-24T09:26:28.226Z",
+    "num_ofertas": null,
+    "ted_publication_number": null,
+    "entity_id": "B85596914",
+    "categoria_organismo": "otros"
   },
   {
     "id": "eb1b91eedc18",
@@ -289638,7 +291188,7 @@
     "importe": 123705424.03,
     "importe_iva": null,
     "valor_estimado": 128233025.11,
-    "cpv": "45234129",
+    "cpv": "45234116",
     "cpv_descripcion": "Trabajos de construcción",
     "duracion_meses": 18,
     "num_lotes": 2,
@@ -289670,7 +291220,7 @@
     "fuentes": [
       "placsp_agregadas"
     ],
-    "fecha_actualizacion": "2026-11-20T10:11:15.159Z",
+    "fecha_actualizacion": "2026-11-23T14:11:01.006Z",
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": "U75318394",
@@ -307850,6 +309400,41 @@
     "categoria_organismo": "empresas_municipales"
   },
   {
+    "id": "e70161fdd8e9",
+    "expediente": "6012400256",
+    "objeto": "Obras para la verificación, conexión y ajuste de circuitos de vía y ATP de Línea 9 de Metro de Madrid con motivo de la retirada de las juntas inductivas con policlorobifenilos (PCB)",
+    "tipo": "obras",
+    "subtipo": null,
+    "procedimiento": "negociado_sin_publicidad",
+    "estado": "resuelto",
+    "estado_xml": "resuelto",
+    "estado_verificado_en": null,
+    "organismo": "Metro de Madrid, S.A.",
+    "importe": 222744.88,
+    "importe_iva": null,
+    "valor_estimado": 226138.38,
+    "cpv": "45234115",
+    "cpv_descripcion": "Trabajos de construcción",
+    "duracion_meses": 2,
+    "num_lotes": null,
+    "lotes": null,
+    "adjudicatario": "S.A. DE INSTALACIONES ALFAR",
+    "nif_adjudicatario": "A28831683",
+    "fecha_publicacion": "2024-07-02",
+    "fecha_adjudicacion": null,
+    "fecha_formalizacion": null,
+    "url_origen": "https://contratos-publicos.comunidad.madrid/contrato-publico/obras-verificacion-conexion-ajuste-circuitos-via-atp-linea-9-metro-madrid-motivo-0",
+    "fuente": "placsp_agregadas",
+    "fuentes": [
+      "placsp_agregadas"
+    ],
+    "fecha_actualizacion": "2026-11-27T10:26:40.422Z",
+    "num_ofertas": null,
+    "ted_publication_number": null,
+    "entity_id": "A28831683",
+    "categoria_organismo": "otros"
+  },
+  {
     "id": "eb72db039454",
     "expediente": "SP23-00253",
     "objeto": "Contrato de servicios de consultoría y asistencia técnica integral a la sociedad mercantil Madrid Destino,Cultura,Turismo y Negocio S.A. para la gestión y ejecución de las actuaciones incluidas en el PSTD 2021-2023 financiadas con fondos procedentes del Plan de Recuperación Transformación y Resiliencia Next GenerationEU.",
@@ -313723,41 +315308,6 @@
     "ted_publication_number": null,
     "entity_id": "A08023145",
     "categoria_organismo": "salud"
-  },
-  {
-    "id": "1c196ff9b404",
-    "expediente": "2023/A/0131",
-    "objeto": "Asistencia Técnica de Coordinación en Materia de Seguridad y Salud para los distintos contratos de servicios y otras actividades, en vía pública y edificios municipales",
-    "tipo": "servicios",
-    "subtipo": "27",
-    "procedimiento": "abierto",
-    "estado": "resuelto",
-    "estado_xml": "resuelto",
-    "estado_verificado_en": null,
-    "organismo": "Junta de Gobierno del Ayuntamiento de Leganés",
-    "importe": 74380.16,
-    "importe_iva": 89999.99,
-    "valor_estimado": 223140.48,
-    "cpv": "71317210",
-    "cpv_descripcion": "Servicios de arquitectura e ingeniería",
-    "duracion_meses": 2,
-    "num_lotes": null,
-    "lotes": null,
-    "adjudicatario": "PRACSYS SEGURIDAD Y SALUD, S.L.",
-    "nif_adjudicatario": "B83804989",
-    "fecha_publicacion": "2024-06-27",
-    "fecha_adjudicacion": "2024-05-28",
-    "fecha_formalizacion": null,
-    "url_origen": "https://contrataciondelestado.es/wps/poc?uri=deeplink:detalle_licitacion&idEvl=YK%2BvkUtojVsmMOlAXxDEjw%3D%3D",
-    "fuente": "placsp",
-    "fuentes": [
-      "placsp"
-    ],
-    "fecha_actualizacion": "2024-06-27T07:42:11.890Z",
-    "num_ofertas": null,
-    "ted_publication_number": null,
-    "entity_id": "B83804989",
-    "categoria_organismo": "aytos_junta"
   },
   {
     "id": "1c626d788c7f",
@@ -346312,6 +347862,64 @@
     "categoria_organismo": "consejerias"
   },
   {
+    "id": "2952b1f1977e",
+    "expediente": "E123/2024",
+    "objeto": "Suministro de artículos promocionales, dividido en dos lotes",
+    "tipo": "privado",
+    "subtipo": null,
+    "procedimiento": "negociado_sin_publicidad",
+    "estado": "resuelto",
+    "estado_xml": "resuelto",
+    "estado_verificado_en": null,
+    "organismo": "Comisión Ejecutiva de Animajoven SAU",
+    "importe": 33150,
+    "importe_iva": 40111.5,
+    "valor_estimado": 66300,
+    "cpv": "39294100",
+    "cpv_descripcion": "Mobiliario y equipamiento",
+    "duracion_meses": 1,
+    "num_lotes": 2,
+    "lotes": [
+      {
+        "lote": "1",
+        "adjudicatario": "KATACRACK SHIRTS, S.L.",
+        "nif_adjudicatario": null,
+        "importe": 16575,
+        "importe_iva": 20055.75,
+        "fecha_adjudicacion": "2024-09-11"
+      },
+      {
+        "lote": "2",
+        "adjudicatario": "La Fábrica del Regalo, S.L.",
+        "nif_adjudicatario": "B86706900",
+        "importe": 16575,
+        "importe_iva": 20055.75,
+        "fecha_adjudicacion": "2024-09-11"
+      }
+    ],
+    "adjudicatario": "KATACRACK SHIRTS, S.L.",
+    "nif_adjudicatario": "B63496632",
+    "fecha_publicacion": "2024-06-10",
+    "fecha_adjudicacion": "2024-09-11",
+    "fecha_formalizacion": null,
+    "url_origen": "https://contrataciondelestado.es/wps/poc?uri=deeplink:detalle_licitacion&idEvl=BaN4RePakNzpxJFXpLZ%2B2A%3D%3D",
+    "fuente": "placsp",
+    "fuentes": [
+      "placsp"
+    ],
+    "fecha_actualizacion": "2026-11-24T12:15:54.240Z",
+    "num_ofertas": null,
+    "ted_publication_number": null,
+    "entity_id": "B63496632",
+    "categoria_organismo": "otros",
+    "origen_campos": {
+      "nif_adjudicatario": {
+        "fuente": "placsp",
+        "fecha_actualizacion": "2025-09-08T10:25:01.164Z"
+      }
+    }
+  },
+  {
     "id": "2da9fbbcef6b",
     "expediente": "300/2024/00173",
     "objeto": "Suministro de cinemómetros de pistola laser con iluminador y sistema de operación remota",
@@ -359993,6 +361601,47 @@
     "categoria_organismo": "universidades"
   },
   {
+    "id": "9b5b0904ec74",
+    "expediente": "2024-3-007 (A/SUM-010102/2024)",
+    "objeto": "Adquisición del medicamento Trifluridina/Tipiracilo",
+    "tipo": "suministros",
+    "subtipo": null,
+    "procedimiento": "negociado",
+    "estado": "resuelto",
+    "estado_xml": "resuelto",
+    "estado_verificado_en": null,
+    "organismo": "Hospital Universitario Infanta Leonor",
+    "importe": 155431.45,
+    "importe_iva": null,
+    "valor_estimado": 389120.49,
+    "cpv": "33652100",
+    "cpv_descripcion": "Equipamiento médico y farmacéutico",
+    "duracion_meses": 12,
+    "num_lotes": null,
+    "lotes": null,
+    "adjudicatario": "LABORATORIOS SERVIER S.L.",
+    "nif_adjudicatario": "B28184687",
+    "fecha_publicacion": "2024-05-31",
+    "fecha_adjudicacion": null,
+    "fecha_formalizacion": null,
+    "url_origen": "https://contratos-publicos.comunidad.madrid/contrato-publico/adquisicion-medicamento-trifluridinatipiracilo-0",
+    "fuente": "placsp_agregadas",
+    "fuentes": [
+      "placsp_agregadas"
+    ],
+    "fecha_actualizacion": "2026-11-26T13:41:00.030Z",
+    "num_ofertas": null,
+    "ted_publication_number": null,
+    "origen_campos": {
+      "procedimiento": {
+        "fuente": "placsp_agregadas",
+        "fecha_actualizacion": "2024-05-31T09:26:16.724Z"
+      }
+    },
+    "entity_id": "B28184687",
+    "categoria_organismo": "salud"
+  },
+  {
     "id": "9ca691b2fe0b",
     "expediente": "300/2023/00300",
     "objeto": "Suministro de material fungible para los instrumentos musicales de la Banda Sinfónica Municipal de Madrid",
@@ -370022,6 +371671,122 @@
     "categoria_organismo": "otros"
   },
   {
+    "id": "207d2d0dc237",
+    "expediente": "C-241A/010-23 (A/SER-043580/2023)",
+    "objeto": "Contratación de cursos de Formación Profesional en el Centro de Formación Profesional de Electricidad, Electrónica y Aeronáutica (CRN Leganés) (10 lotes)",
+    "tipo": "servicios",
+    "subtipo": null,
+    "procedimiento": "abierto",
+    "estado": "resuelto",
+    "estado_xml": "resuelto",
+    "estado_verificado_en": null,
+    "organismo": "Consejería de Economía, Hacienda y Empleo",
+    "importe": 2284236.24,
+    "importe_iva": null,
+    "valor_estimado": 2613699,
+    "cpv": "80531200",
+    "cpv_descripcion": "Servicios de educación y formación",
+    "duracion_meses": 18,
+    "num_lotes": 10,
+    "lotes": [
+      {
+        "lote": "1",
+        "adjudicatario": "FORMACIÓN Y MONTAJES AUTOMÁTICOS, S.L.",
+        "nif_adjudicatario": "B85448827",
+        "importe": 325000,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      },
+      {
+        "lote": "10",
+        "adjudicatario": "TECNAS SERVICIOS INTEGRALES DE FORMACIÓN Y DESARROLLO, S.L.",
+        "nif_adjudicatario": "B13321005",
+        "importe": 370285.18,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      },
+      {
+        "lote": "2",
+        "adjudicatario": "UTE FORMACIÓN ELECTROMECÁNICA FTA",
+        "nif_adjudicatario": null,
+        "importe": 174000,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      },
+      {
+        "lote": "3",
+        "adjudicatario": "ASOCIACIÓN DE EMPRESAS DEL SECTOR DE LAS INSTALACIONES Y LA ENERGÍA (AGREMIA)",
+        "nif_adjudicatario": "G78029204",
+        "importe": 184000,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      },
+      {
+        "lote": "4",
+        "adjudicatario": "CENTRO DE ESTUDIOS PROFESIONALES PLM & ENGINEERING, S.L.U.",
+        "nif_adjudicatario": "B87380879",
+        "importe": 176149.44,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      },
+      {
+        "lote": "5",
+        "adjudicatario": "EVOLUTION TRAINING, S.L.",
+        "nif_adjudicatario": "B87759916",
+        "importe": 216146.84,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      },
+      {
+        "lote": "6",
+        "adjudicatario": "INGENIERÍA, FORMACIÓN Y DESARROLLO, S.L.",
+        "nif_adjudicatario": "B85934446",
+        "importe": 148090,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      },
+      {
+        "lote": "7",
+        "adjudicatario": "CATFA FORMACIÓN Y EMPLEO, S.L.",
+        "nif_adjudicatario": "B82342171",
+        "importe": 243292.5,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      },
+      {
+        "lote": "8",
+        "adjudicatario": "CATFA FORMACIÓN Y EMPLEO, S.L.",
+        "nif_adjudicatario": "B82342171",
+        "importe": 247472.28,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      },
+      {
+        "lote": "9",
+        "adjudicatario": "ASOCIACIÓN DE EMPRESAS DEL SECTOR DE LAS INSTALACIONES Y LA ENERGÍA (AGREMIA)",
+        "nif_adjudicatario": "G78029204",
+        "importe": 199800,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      }
+    ],
+    "adjudicatario": "FORMACIÓN Y MONTAJES AUTOMÁTICOS, S.L.",
+    "nif_adjudicatario": "B85448827",
+    "fecha_publicacion": "2024-05-24",
+    "fecha_adjudicacion": null,
+    "fecha_formalizacion": null,
+    "url_origen": "https://contratos-publicos.comunidad.madrid/contrato-publico/contratacion-cursos-formacion-profesional-centro-formacion-profesional-6",
+    "fuente": "placsp_agregadas",
+    "fuentes": [
+      "placsp_agregadas"
+    ],
+    "fecha_actualizacion": "2026-11-25T08:41:32.464Z",
+    "num_ofertas": null,
+    "ted_publication_number": null,
+    "entity_id": "B85448827",
+    "categoria_organismo": "consejerias"
+  },
+  {
     "id": "240e94ba4240",
     "expediente": "114/2024",
     "objeto": "Obras de mejora del Camino de las Hoyas entre el PK 2 880 y 4 150 y del Camino del Escorial, en el término municipal de Zarzalejo (Madrid) en relación a la Orden 422/2024 de la Consejería de Medio ambiente, Agricultura e Interior de la CAM.",
@@ -371071,6 +372836,130 @@
     "ted_publication_number": null,
     "entity_id": "A08015646",
     "categoria_organismo": "otros"
+  },
+  {
+    "id": "8daeb509a29c",
+    "expediente": "C-241A/008-23(A/SER-043582/2023)",
+    "objeto": "Contratación de Cursos de Formación Profesional en el Centro de Formación Profesional en Edificación y Obra Civil (CRN Paracuellos) (11 Lotes)",
+    "tipo": "servicios",
+    "subtipo": null,
+    "procedimiento": "abierto",
+    "estado": "resuelto",
+    "estado_xml": "resuelto",
+    "estado_verificado_en": null,
+    "organismo": "Consejería de Economía, Hacienda y Empleo",
+    "importe": 1979992.67,
+    "importe_iva": null,
+    "valor_estimado": 2478855,
+    "cpv": "80531200",
+    "cpv_descripcion": "Servicios de educación y formación",
+    "duracion_meses": 18,
+    "num_lotes": 11,
+    "lotes": [
+      {
+        "lote": "1",
+        "adjudicatario": "FUNDACIÓN LABORAL DE LA CONSTRUCCIÓN",
+        "nif_adjudicatario": "G80468416",
+        "importe": 135985.66,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      },
+      {
+        "lote": "10",
+        "adjudicatario": "DRON ARENA, S.L. Y TYC GIS SOLUCIONES INTEGRALES, S.L., UNIÓN TEMPORAL DE EMPRESAS",
+        "nif_adjudicatario": "U75325381",
+        "importe": 247000,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      },
+      {
+        "lote": "11",
+        "adjudicatario": "TINDAI PREVENCION Y SEGURIDAD, S.L.",
+        "nif_adjudicatario": "B82817248",
+        "importe": 109493,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      },
+      {
+        "lote": "2",
+        "adjudicatario": "MARIA JOSEFA ZANGO PASCUAL",
+        "nif_adjudicatario": null,
+        "importe": 83000,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      },
+      {
+        "lote": "3",
+        "adjudicatario": "ATRIUM SELECCION Y FORMACION, S.L.",
+        "nif_adjudicatario": "B82226523",
+        "importe": 119806.5,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      },
+      {
+        "lote": "4",
+        "adjudicatario": "FUNDACIÓN LABORAL DE LA CONSTRUCCIÓN",
+        "nif_adjudicatario": "G80468416",
+        "importe": 159034.44,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      },
+      {
+        "lote": "5",
+        "adjudicatario": "CROWN LIFT TRUCKS S.L.",
+        "nif_adjudicatario": "B86217833",
+        "importe": 121138,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      },
+      {
+        "lote": "6",
+        "adjudicatario": "FUNDACIÓN LABORAL DE LA CONSTRUCCIÓN",
+        "nif_adjudicatario": "G80468416",
+        "importe": 397919.75,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      },
+      {
+        "lote": "7",
+        "adjudicatario": "ASOCIACION DE EMPRESAS DEL SECTOR DE LAS INSTALACIONES Y LA ENERGIA (AGREMIA)",
+        "nif_adjudicatario": "G78029204",
+        "importe": 337000,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      },
+      {
+        "lote": "8",
+        "adjudicatario": "LOPEZ DE SANTIAGO CONSULTORES, S.L.",
+        "nif_adjudicatario": "B84947944",
+        "importe": 134017,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      },
+      {
+        "lote": "9",
+        "adjudicatario": "FUNDACIÓN LABORAL DE LA CONSTRUCCIÓN",
+        "nif_adjudicatario": "G80468416",
+        "importe": 135598.32,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      }
+    ],
+    "adjudicatario": "FUNDACION LABORAL DE LA CONSTRUCCIÓN",
+    "nif_adjudicatario": "G80468416",
+    "fecha_publicacion": "2024-05-24",
+    "fecha_adjudicacion": null,
+    "fecha_formalizacion": null,
+    "url_origen": "https://contratos-publicos.comunidad.madrid/contrato-publico/contratacion-cursos-formacion-profesional-centro-formacion-profesional-2",
+    "fuente": "placsp_agregadas",
+    "fuentes": [
+      "placsp_agregadas"
+    ],
+    "fecha_actualizacion": "2026-11-27T07:26:38.476Z",
+    "num_ofertas": null,
+    "ted_publication_number": null,
+    "entity_id": "G80468416",
+    "categoria_organismo": "consejerias"
   },
   {
     "id": "915181aa31eb",
@@ -373890,6 +375779,41 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": "A78493137",
+    "categoria_organismo": "consejerias"
+  },
+  {
+    "id": "c5f83b3e4c87",
+    "expediente": "EXP40.2024",
+    "objeto": "Contratación de los Servicios de Asesoramiento Jurídico Laboral, Civil y Penal",
+    "tipo": "servicios",
+    "subtipo": "21",
+    "procedimiento": "abierto",
+    "estado": "resuelto",
+    "estado_xml": "resuelto",
+    "estado_verificado_en": null,
+    "organismo": "Consejería Delegada del Consejo de Administración de Limpieza y Medio Ambiente de Getafe, Sociedad Anónima Municipal",
+    "importe": 48000,
+    "importe_iva": 58080,
+    "valor_estimado": 85680,
+    "cpv": "79100000",
+    "cpv_descripcion": "Servicios empresariales y consultoría",
+    "duracion_meses": 24,
+    "num_lotes": null,
+    "lotes": null,
+    "adjudicatario": "PLAZA DE LAS HERAS ABOGADOS, S.L.P.",
+    "nif_adjudicatario": "B86421799",
+    "fecha_publicacion": "2024-05-23",
+    "fecha_adjudicacion": "2024-07-04",
+    "fecha_formalizacion": null,
+    "url_origen": "https://contrataciondelestado.es/wps/poc?uri=deeplink:detalle_licitacion&idEvl=A9yH3p9OcS1QFSeKCRun4Q%3D%3D",
+    "fuente": "placsp",
+    "fuentes": [
+      "placsp"
+    ],
+    "fecha_actualizacion": "2026-11-26T09:40:44.520Z",
+    "num_ofertas": null,
+    "ted_publication_number": null,
+    "entity_id": "B86421799",
     "categoria_organismo": "consejerias"
   },
   {
@@ -391661,6 +393585,90 @@
     "categoria_organismo": "ayto_madrid"
   },
   {
+    "id": "15d33fd6d144",
+    "expediente": "P.A. 2024-0-5(A.M.)",
+    "objeto": "Suministro de implantes: prótesis mamarias y expansores de tejido.",
+    "tipo": "suministros",
+    "subtipo": null,
+    "procedimiento": "abierto",
+    "estado": "resuelto",
+    "estado_xml": "resuelto",
+    "estado_verificado_en": null,
+    "organismo": "Hospital Universitario La Paz",
+    "importe": 97244.91,
+    "importe_iva": null,
+    "valor_estimado": 408428.62,
+    "cpv": "33184100",
+    "cpv_descripcion": "Equipamiento médico y farmacéutico",
+    "duracion_meses": 12,
+    "num_lotes": 5,
+    "lotes": [
+      {
+        "lote": "1",
+        "adjudicatario": "JOHNSON & JOHNSON, S.A.",
+        "nif_adjudicatario": "A28218675",
+        "importe": null,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      },
+      {
+        "lote": "2",
+        "adjudicatario": "JOHNSON & JOHNSON, S.A.",
+        "nif_adjudicatario": "A28218675",
+        "importe": null,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      },
+      {
+        "lote": "3",
+        "adjudicatario": null,
+        "nif_adjudicatario": null,
+        "importe": null,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      },
+      {
+        "lote": "4",
+        "adjudicatario": "MOTIVA IMPLANTS SPAIN, S.L.",
+        "nif_adjudicatario": "B88284526",
+        "importe": null,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      },
+      {
+        "lote": "5",
+        "adjudicatario": "JOHNSON & JOHNSON, S.A.",
+        "nif_adjudicatario": "A28218675",
+        "importe": null,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      },
+      {
+        "lote": "5",
+        "adjudicatario": "SEBBIN IBERICA PRODUCTOS MEDICOS, S.L.",
+        "nif_adjudicatario": "B65924326",
+        "importe": null,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      }
+    ],
+    "adjudicatario": "JOHNSON & JOHNSON, S.A.",
+    "nif_adjudicatario": "A28218675",
+    "fecha_publicacion": "2024-05-10",
+    "fecha_adjudicacion": null,
+    "fecha_formalizacion": null,
+    "url_origen": "https://contratos-publicos.comunidad.madrid/contrato-publico/pa-2024-0-5-am-suministro-implantes-protesis-mamarias-expansores-tejido-hospital",
+    "fuente": "placsp_agregadas",
+    "fuentes": [
+      "placsp_agregadas"
+    ],
+    "fecha_actualizacion": "2026-11-25T17:26:18.912Z",
+    "num_ofertas": null,
+    "ted_publication_number": null,
+    "entity_id": "A28218675",
+    "categoria_organismo": "salud"
+  },
+  {
     "id": "1630cd99ad2e",
     "expediente": "300/2020/00490-2268",
     "objeto": "suministro de 20000 dipticos carné infantil Policía Municipal 2 modelos",
@@ -399622,6 +401630,41 @@
     "categoria_organismo": "ayto_madrid"
   },
   {
+    "id": "a6f4932975dd",
+    "expediente": "02.07.01.01 2024/7-SS_REYES",
+    "objeto": "Servicio de agencia de publicidad para la difusión de las campañas",
+    "tipo": "servicios",
+    "subtipo": "27",
+    "procedimiento": "abierto",
+    "estado": "resuelto",
+    "estado_xml": "resuelto",
+    "estado_verificado_en": null,
+    "organismo": "Junta de Gobierno del Ayuntamiento de San Sebastián de los Reyes",
+    "importe": 9972,
+    "importe_iva": 12066.12,
+    "valor_estimado": 520000,
+    "cpv": "79341000",
+    "cpv_descripcion": "Servicios empresariales y consultoría",
+    "duracion_meses": 2,
+    "num_lotes": null,
+    "adjudicatario": "RADIOESTUDIO, S.A.",
+    "nif_adjudicatario": "A28805497",
+    "fecha_publicacion": "2024-05-07",
+    "fecha_adjudicacion": "2024-08-13",
+    "fecha_formalizacion": null,
+    "url_origen": "https://contrataciondelestado.es/wps/poc?uri=deeplink:detalle_licitacion&idEvl=cREdyXpa1wseC9GJQOEBkQ%3D%3D",
+    "fuente": "placsp",
+    "fuentes": [
+      "placsp"
+    ],
+    "fecha_actualizacion": "2026-11-27T11:21:09.893Z",
+    "num_ofertas": null,
+    "ted_publication_number": null,
+    "entity_id": "A28805497",
+    "categoria_organismo": "aytos_junta",
+    "lotes": null
+  },
+  {
     "id": "ae753152a5d3",
     "expediente": "161/2023",
     "objeto": "“Suministro de un vehículo de Asistencia Urgente para el Servicio Integral de Emergencias-Protección Civil” (Expte. 161/2023) PROGRAMA PIR 2022 2026",
@@ -403925,6 +405968,41 @@
     "categoria_organismo": "universidades"
   },
   {
+    "id": "adbbdb2a13b9",
+    "expediente": "2024-0-022 (A/SUM-015901/2024)",
+    "objeto": "Adquisición de guantes de nitrilo estéril para el Hospital Universitario Infanta Leonor",
+    "tipo": "suministros",
+    "subtipo": null,
+    "procedimiento": "abierto",
+    "estado": "resuelto",
+    "estado_xml": "resuelto",
+    "estado_verificado_en": null,
+    "organismo": "Hospital Universitario Infanta Leonor",
+    "importe": 43500,
+    "importe_iva": null,
+    "valor_estimado": 186480,
+    "cpv": "18424300",
+    "cpv_descripcion": "Prendas de vestir y accesorios",
+    "duracion_meses": 12,
+    "num_lotes": null,
+    "lotes": null,
+    "adjudicatario": "DISTRAUMA MEDICAL, S.L.",
+    "nif_adjudicatario": "B61435079",
+    "fecha_publicacion": "2024-05-03",
+    "fecha_adjudicacion": null,
+    "fecha_formalizacion": null,
+    "url_origen": "https://contratos-publicos.comunidad.madrid/contrato-publico/adquisicion-guantes-nitrilo-esteril-hospital-universitario-infanta-leonor",
+    "fuente": "placsp_agregadas",
+    "fuentes": [
+      "placsp_agregadas"
+    ],
+    "fecha_actualizacion": "2026-11-26T13:56:15.512Z",
+    "num_ofertas": null,
+    "ted_publication_number": null,
+    "entity_id": "B61435079",
+    "categoria_organismo": "salud"
+  },
+  {
     "id": "c0747a8b8dfc",
     "expediente": "02.07.01.01 2023/83-SS_REYES",
     "objeto": "Concesión de la explotación de los servicios de cafetería del Centro Municipal de Personas Mayores Gloria Fuertes",
@@ -404215,7 +406293,7 @@
     "fuentes": [
       "placsp_agregadas"
     ],
-    "fecha_actualizacion": "2026-11-16T11:11:15.563Z",
+    "fecha_actualizacion": "2026-11-23T12:11:21.198Z",
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": "A28389484",
@@ -410625,6 +412703,66 @@
     "ted_publication_number": null,
     "entity_id": "B83591958",
     "categoria_organismo": "aytos_alcaldia"
+  },
+  {
+    "id": "333a039f9b41",
+    "expediente": "A/SER-045447/2023",
+    "objeto": "Servicio de helicópteros con funciones de coordinación, rescate, extinción de incendios, observación y patrullaje en la Comunidad de Madrid (3 lotes)",
+    "tipo": "servicios",
+    "subtipo": null,
+    "procedimiento": "abierto",
+    "estado": "resuelto",
+    "estado_xml": "resuelto",
+    "estado_verificado_en": null,
+    "organismo": "Agencia de Seguridad y Emergencias Madrid 112",
+    "importe": 15154420,
+    "importe_iva": null,
+    "valor_estimado": 39980621.12,
+    "cpv": "60442000",
+    "cpv_descripcion": "Servicios de transporte",
+    "duracion_meses": 2,
+    "num_lotes": 3,
+    "lotes": [
+      {
+        "lote": "1",
+        "adjudicatario": "SKY HELICÓPTEROS, S.A.",
+        "nif_adjudicatario": "A07591738",
+        "importe": 5234100,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      },
+      {
+        "lote": "2",
+        "adjudicatario": "ELIANCE HELICOPTER GLOBAL SERVICES, S.L.",
+        "nif_adjudicatario": "B08125940",
+        "importe": 3377920,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      },
+      {
+        "lote": "3",
+        "adjudicatario": "PEGASUS AVIACION, S.A.",
+        "nif_adjudicatario": "A41017161",
+        "importe": 6542400,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      }
+    ],
+    "adjudicatario": "SKY HELICÓPTEROS, S.A.",
+    "nif_adjudicatario": "A07591738",
+    "fecha_publicacion": "2024-04-26",
+    "fecha_adjudicacion": null,
+    "fecha_formalizacion": null,
+    "url_origen": "https://contratos-publicos.comunidad.madrid/contrato-publico/servicio-helicopteros-funciones-coordinacion-rescate-extincion-incendios-1",
+    "fuente": "placsp_agregadas",
+    "fuentes": [
+      "placsp_agregadas"
+    ],
+    "fecha_actualizacion": "2026-11-27T12:57:10.661Z",
+    "num_ofertas": null,
+    "ted_publication_number": null,
+    "entity_id": "A07591738",
+    "categoria_organismo": "otros"
   },
   {
     "id": "36564e998811",
@@ -417099,7 +419237,7 @@
     "fuentes": [
       "placsp_agregadas"
     ],
-    "fecha_actualizacion": "2026-11-12T12:25:53.077Z",
+    "fecha_actualizacion": "2026-11-26T08:26:29.094Z",
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": "A86376803",
@@ -420957,6 +423095,41 @@
     "ted_publication_number": null,
     "entity_id": "A78159738",
     "categoria_organismo": "distritos_madrid"
+  },
+  {
+    "id": "6023609df30a",
+    "expediente": "C-241A/002-24 (A/SER-001110/2024)",
+    "objeto": "Contratación de cursos de Formación Profesional en el Centro Integrado de Formación profesional en nuevas tecnologías José Luis Garci (CIFP José Luis Garci)",
+    "tipo": "servicios",
+    "subtipo": null,
+    "procedimiento": "abierto",
+    "estado": "resuelto",
+    "estado_xml": "resuelto",
+    "estado_verificado_en": null,
+    "organismo": "Consejería de Economía, Hacienda y Empleo",
+    "importe": 263350.03,
+    "importe_iva": null,
+    "valor_estimado": 289714,
+    "cpv": "80531200",
+    "cpv_descripcion": "Servicios de educación y formación",
+    "duracion_meses": 18,
+    "num_lotes": null,
+    "lotes": null,
+    "adjudicatario": "FORMAJOBS S.L.",
+    "nif_adjudicatario": "B84524735",
+    "fecha_publicacion": "2024-04-19",
+    "fecha_adjudicacion": null,
+    "fecha_formalizacion": null,
+    "url_origen": "https://contratos-publicos.comunidad.madrid/contrato-publico/contratacion-cursos-formacion-profesional-centro-integrado-formacion-profesional",
+    "fuente": "placsp_agregadas",
+    "fuentes": [
+      "placsp_agregadas"
+    ],
+    "fecha_actualizacion": "2026-11-24T07:25:57.501Z",
+    "num_ofertas": null,
+    "ted_publication_number": null,
+    "entity_id": "B84524735",
+    "categoria_organismo": "consejerias"
   },
   {
     "id": "63cd954b264a",
@@ -426278,7 +428451,7 @@
     "fuentes": [
       "placsp_agregadas"
     ],
-    "fecha_actualizacion": "2026-11-18T11:11:08.581Z",
+    "fecha_actualizacion": "2026-11-25T08:56:30.247Z",
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": "A50140706",
@@ -430574,41 +432747,6 @@
     "categoria_organismo": "salud"
   },
   {
-    "id": "71f9b0d8b6d1",
-    "expediente": "02.07.01.01 2023/79-SS_REYES",
-    "objeto": "servicio de mantenimiento y soporte técnico de la aplicación de gestión de recursos humanos del ayuntamiento de San Sebastián de los Reyes",
-    "tipo": "servicios",
-    "subtipo": "1",
-    "procedimiento": "negociado",
-    "estado": "resuelto",
-    "estado_xml": "resuelto",
-    "estado_verificado_en": null,
-    "organismo": "Junta de Gobierno del Ayuntamiento de San Sebastián de los Reyes",
-    "importe": 31825.46,
-    "importe_iva": 38508.81,
-    "valor_estimado": 70016.01,
-    "cpv": "72267000",
-    "cpv_descripcion": "Servicios informáticos y TI",
-    "duracion_meses": 2,
-    "num_lotes": null,
-    "lotes": null,
-    "adjudicatario": "CARLOS CASTILLA INGENIEROS, S.A.",
-    "nif_adjudicatario": "A43066299",
-    "fecha_publicacion": "2024-04-15",
-    "fecha_adjudicacion": "2024-04-02",
-    "fecha_formalizacion": null,
-    "url_origen": "https://contrataciondelestado.es/wps/poc?uri=deeplink:detalle_licitacion&idEvl=5fjWO9xOboWkU02jNGj1Fw%3D%3D",
-    "fuente": "placsp",
-    "fuentes": [
-      "placsp"
-    ],
-    "fecha_actualizacion": "2024-04-15T06:01:35.362Z",
-    "num_ofertas": null,
-    "ted_publication_number": null,
-    "entity_id": "A43066299",
-    "categoria_organismo": "aytos_junta"
-  },
-  {
     "id": "744dcc8013c4",
     "expediente": "A/SUM-000011/2024",
     "objeto": "Suministro de productos consumibles para la realización de Técnicas Analíticas dentro de un sistema de automatización (CORE) con cesión de equipamiento en el Laboratorio de Bioquímica del Hospital General Universitario \"Gregorio Marañón\"",
@@ -434108,6 +436246,162 @@
     "categoria_organismo": "salud"
   },
   {
+    "id": "e9dc1868995a",
+    "expediente": "P.A. 2024-0-18",
+    "objeto": "Suministro de material de implantes de neurointervencionismo&nbsp;",
+    "tipo": "suministros",
+    "subtipo": null,
+    "procedimiento": "abierto",
+    "estado": "resuelto",
+    "estado_xml": "resuelto",
+    "estado_verificado_en": null,
+    "organismo": "Hospital Universitario La Paz",
+    "importe": 1059127,
+    "importe_iva": null,
+    "valor_estimado": 453648300,
+    "cpv": "33184100",
+    "cpv_descripcion": "Equipamiento médico y farmacéutico",
+    "duracion_meses": 12,
+    "num_lotes": 15,
+    "lotes": [
+      {
+        "lote": "1",
+        "adjudicatario": "ANGIONAUTIX,S.L.",
+        "nif_adjudicatario": "B87389169",
+        "importe": 267450,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      },
+      {
+        "lote": "10",
+        "adjudicatario": "CARDIVA 2,S.L.",
+        "nif_adjudicatario": "B80601982",
+        "importe": 30400,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      },
+      {
+        "lote": "11",
+        "adjudicatario": "CARDIVA 2,S.L.",
+        "nif_adjudicatario": "B80601982",
+        "importe": 10450,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      },
+      {
+        "lote": "12",
+        "adjudicatario": "ANGIONAUTIX,S.L.",
+        "nif_adjudicatario": "B87389169",
+        "importe": 34990,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      },
+      {
+        "lote": "13",
+        "adjudicatario": "BOSTON SCIENTIFIC IBERICA, S.A.",
+        "nif_adjudicatario": "A80401821",
+        "importe": 26125,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      },
+      {
+        "lote": "14",
+        "adjudicatario": "IZASA HOSPITAL, S.L.U.",
+        "nif_adjudicatario": "B08438731",
+        "importe": 34500,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      },
+      {
+        "lote": "15",
+        "adjudicatario": "JOHNSON Y JOHNSON, S.A.",
+        "nif_adjudicatario": "A28218675",
+        "importe": 31200,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      },
+      {
+        "lote": "2",
+        "adjudicatario": "BALT SPAIN MEDICAL, S.L.",
+        "nif_adjudicatario": "B66878398",
+        "importe": 161850,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      },
+      {
+        "lote": "3",
+        "adjudicatario": "IZASA HOSPITAL, S.L.U.",
+        "nif_adjudicatario": "B08438731",
+        "importe": 107000,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      },
+      {
+        "lote": "4",
+        "adjudicatario": "STRYKER IBERIA,S.L.",
+        "nif_adjudicatario": "B82173451",
+        "importe": 71580,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      },
+      {
+        "lote": "5",
+        "adjudicatario": "MEDTRONIC IBERICA,S.A.",
+        "nif_adjudicatario": "A28389484",
+        "importe": 107990,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      },
+      {
+        "lote": "6",
+        "adjudicatario": "STRYKER IBERIA,S.L.",
+        "nif_adjudicatario": "B82173451",
+        "importe": 53802,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      },
+      {
+        "lote": "7",
+        "adjudicatario": "STRYKER IBERIA,S.L.",
+        "nif_adjudicatario": "B82173451",
+        "importe": 25400,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      },
+      {
+        "lote": "8",
+        "adjudicatario": "WORLD MEDICA,S.L.",
+        "nif_adjudicatario": "B82612599",
+        "importe": 43960,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      },
+      {
+        "lote": "9",
+        "adjudicatario": "MEDTRONIC IBERICA,S.A.",
+        "nif_adjudicatario": "A28389484",
+        "importe": 52430,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      }
+    ],
+    "adjudicatario": "ANGIONAUTIX, S.L.",
+    "nif_adjudicatario": "B87389169",
+    "fecha_publicacion": "2024-04-12",
+    "fecha_adjudicacion": null,
+    "fecha_formalizacion": null,
+    "url_origen": "https://contratos-publicos.comunidad.madrid/contrato-publico/pa-2024-0-18-suministro-material-implantes-neurointervencionismo-hospital",
+    "fuente": "placsp_agregadas",
+    "fuentes": [
+      "placsp_agregadas"
+    ],
+    "fecha_actualizacion": "2026-11-25T10:26:41.774Z",
+    "num_ofertas": null,
+    "ted_publication_number": null,
+    "entity_id": "B87389169",
+    "categoria_organismo": "salud"
+  },
+  {
     "id": "f0f2d346fe9e",
     "expediente": "1706-2024",
     "objeto": "Recogida de residuos valorizables en el punto limpio de Moralzarzal",
@@ -436230,6 +438524,41 @@
     "ted_publication_number": null,
     "entity_id": null,
     "categoria_organismo": "investigacion"
+  },
+  {
+    "id": "b598952ee454",
+    "expediente": "2024/OBA/000149",
+    "objeto": "Acuerdo Marco para la reparación y extensión de mezclas bituminosas en el municipio de Fuenlabrada",
+    "tipo": "obras",
+    "subtipo": "4500",
+    "procedimiento": "abierto",
+    "estado": "resuelto",
+    "estado_xml": "resuelto",
+    "estado_verificado_en": null,
+    "organismo": "Junta de Gobierno Local del Ayuntamiento de Fuenlabrada",
+    "importe": 2148760.33,
+    "importe_iva": 2600000,
+    "valor_estimado": 4727272.73,
+    "cpv": "45233251",
+    "cpv_descripcion": "Trabajos de construcción",
+    "duracion_meses": 24,
+    "num_lotes": null,
+    "lotes": null,
+    "adjudicatario": "TRABAJOS BITUMINOSOS, S.L.U.",
+    "nif_adjudicatario": "B28114957",
+    "fecha_publicacion": "2024-04-11",
+    "fecha_adjudicacion": "2024-10-18",
+    "fecha_formalizacion": null,
+    "url_origen": "https://contrataciondelestado.es/wps/poc?uri=deeplink:detalle_licitacion&idEvl=vyHhjNl%2BaKF9Zh%2FyRJgM8w%3D%3D",
+    "fuente": "placsp",
+    "fuentes": [
+      "placsp"
+    ],
+    "fecha_actualizacion": "2026-11-25T12:15:13.941Z",
+    "num_ofertas": null,
+    "ted_publication_number": null,
+    "entity_id": "B28114957",
+    "categoria_organismo": "aytos_junta"
   },
   {
     "id": "bfb92055a257",
@@ -456604,6 +458933,41 @@
     "categoria_organismo": "ayto_madrid"
   },
   {
+    "id": "718837b58ed7",
+    "expediente": "6012400111",
+    "objeto": "Servicio de transporte en vehículos turismo para los agentes de Metro de Madrid",
+    "tipo": "servicios",
+    "subtipo": null,
+    "procedimiento": "abierto",
+    "estado": "resuelto",
+    "estado_xml": "resuelto",
+    "estado_verificado_en": null,
+    "organismo": "Metro de Madrid, S.A.",
+    "importe": 1100000,
+    "importe_iva": null,
+    "valor_estimado": 1650000,
+    "cpv": "60170000",
+    "cpv_descripcion": "Servicios de transporte",
+    "duracion_meses": 4,
+    "num_lotes": 1,
+    "lotes": null,
+    "adjudicatario": "RADIO TAXI DE MADRID SCM",
+    "nif_adjudicatario": "F28383230",
+    "fecha_publicacion": "2024-03-25",
+    "fecha_adjudicacion": null,
+    "fecha_formalizacion": null,
+    "url_origen": "https://contratos-publicos.comunidad.madrid/contrato-publico/servicio-transporte-vehiculos-turismo-agentes-metro-madrid",
+    "fuente": "placsp_agregadas",
+    "fuentes": [
+      "placsp_agregadas"
+    ],
+    "fecha_actualizacion": "2026-11-23T10:11:07.976Z",
+    "num_ofertas": null,
+    "ted_publication_number": null,
+    "entity_id": "F28383230",
+    "categoria_organismo": "otros"
+  },
+  {
     "id": "777c0c7d3baf",
     "expediente": "PA_20/2021_66/2024",
     "objeto": "Contrato de Suministro de Papel reciclado correspondiente al Lote 2 AM 20/2021 para distintas dependencias del Distrito de Salamanca.",
@@ -468320,178 +470684,6 @@
     "categoria_organismo": "empresas_municipales"
   },
   {
-    "id": "a3406422edc3",
-    "expediente": "P.A. 4/2022 HUP",
-    "objeto": "Suministro de material sanitario desechable para endoscopias digestivas y neumológicas",
-    "tipo": "suministros",
-    "subtipo": null,
-    "procedimiento": "abierto",
-    "estado": "resuelto",
-    "estado_xml": "resuelto",
-    "estado_verificado_en": null,
-    "organismo": "Hospital Universitario de La Princesa",
-    "importe": 604777,
-    "importe_iva": null,
-    "valor_estimado": 1793513,
-    "cpv": "33140000",
-    "cpv_descripcion": "Equipamiento médico y farmacéutico",
-    "duracion_meses": 24,
-    "num_lotes": 17,
-    "lotes": [
-      {
-        "lote": "1",
-        "adjudicatario": "SOLUCIONES AVANZADAS EN DESINFECCIÓN, S.L.",
-        "nif_adjudicatario": "B62407838",
-        "importe": 23070,
-        "importe_iva": null,
-        "fecha_adjudicacion": null
-      },
-      {
-        "lote": "10",
-        "adjudicatario": "OLYMPUS IBERIA, S.A.U.",
-        "nif_adjudicatario": "A08214157",
-        "importe": 42500,
-        "importe_iva": null,
-        "fecha_adjudicacion": null
-      },
-      {
-        "lote": "11",
-        "adjudicatario": "SISTEMAS TÉCNICOS ENDOSCÓPICOS, S.L.",
-        "nif_adjudicatario": "A80776867",
-        "importe": 28500,
-        "importe_iva": null,
-        "fecha_adjudicacion": null
-      },
-      {
-        "lote": "12",
-        "adjudicatario": "BOSTON SCIENTIFIC IBÉRICA, S.A.",
-        "nif_adjudicatario": "A80401821",
-        "importe": 69000,
-        "importe_iva": null,
-        "fecha_adjudicacion": null
-      },
-      {
-        "lote": "13",
-        "adjudicatario": "OLYMPUS IBERIA, S.A.U.",
-        "nif_adjudicatario": "A08214157",
-        "importe": 4600,
-        "importe_iva": null,
-        "fecha_adjudicacion": null
-      },
-      {
-        "lote": "14",
-        "adjudicatario": "OLYMPUS IBERIA, S.A.U.",
-        "nif_adjudicatario": "A08214157",
-        "importe": 32800,
-        "importe_iva": null,
-        "fecha_adjudicacion": null
-      },
-      {
-        "lote": "15",
-        "adjudicatario": null,
-        "nif_adjudicatario": null,
-        "importe": null,
-        "importe_iva": null,
-        "fecha_adjudicacion": null
-      },
-      {
-        "lote": "16",
-        "adjudicatario": "BOSTON SCIENTIFIC IBÉRIA, S.A.",
-        "nif_adjudicatario": "A80401821",
-        "importe": 46200,
-        "importe_iva": null,
-        "fecha_adjudicacion": null
-      },
-      {
-        "lote": "17",
-        "adjudicatario": "BOSTON SCIENTIFIC IBÉRICA, S.A.",
-        "nif_adjudicatario": "A80401821",
-        "importe": 45600,
-        "importe_iva": null,
-        "fecha_adjudicacion": null
-      },
-      {
-        "lote": "2",
-        "adjudicatario": "OLYMPUS IBERIA, S.A.U.",
-        "nif_adjudicatario": "A08214157",
-        "importe": 88517,
-        "importe_iva": null,
-        "fecha_adjudicacion": null
-      },
-      {
-        "lote": "3",
-        "adjudicatario": "MEDICINA TÉCNICA WERSTATTE IBÉRICA, S.L.",
-        "nif_adjudicatario": "B80749781",
-        "importe": 33470,
-        "importe_iva": null,
-        "fecha_adjudicacion": null
-      },
-      {
-        "lote": "4",
-        "adjudicatario": "SISTEMAS TÉCNICOS ENDOSCÓPICOS, S.L.",
-        "nif_adjudicatario": "A80776867",
-        "importe": 49500,
-        "importe_iva": null,
-        "fecha_adjudicacion": null
-      },
-      {
-        "lote": "5",
-        "adjudicatario": "MEDTRONIC IBÉRICA, S.A.",
-        "nif_adjudicatario": "A28389484",
-        "importe": 39200,
-        "importe_iva": null,
-        "fecha_adjudicacion": null
-      },
-      {
-        "lote": "6",
-        "adjudicatario": null,
-        "nif_adjudicatario": null,
-        "importe": null,
-        "importe_iva": null,
-        "fecha_adjudicacion": null
-      },
-      {
-        "lote": "7",
-        "adjudicatario": "SISTEMAS TÉCNICOS ENDOSCÓPICOS, S.L.",
-        "nif_adjudicatario": "A80776867",
-        "importe": 20300,
-        "importe_iva": null,
-        "fecha_adjudicacion": null
-      },
-      {
-        "lote": "8",
-        "adjudicatario": "SISTEMAS TÉCNICOS ENDOSCÓPICOS, SL.L.",
-        "nif_adjudicatario": "A80776867",
-        "importe": 58000,
-        "importe_iva": null,
-        "fecha_adjudicacion": null
-      },
-      {
-        "lote": "9",
-        "adjudicatario": "OLYMPUS IBERIA, S.A.U.",
-        "nif_adjudicatario": "A08214157",
-        "importe": 23520,
-        "importe_iva": null,
-        "fecha_adjudicacion": null
-      }
-    ],
-    "adjudicatario": "SOLUCIONES AVANZADAS EN DESINFECCIÓN, S.L.",
-    "nif_adjudicatario": "B62407838",
-    "fecha_publicacion": "2024-03-15",
-    "fecha_adjudicacion": null,
-    "fecha_formalizacion": null,
-    "url_origen": "https://contratos-publicos.comunidad.madrid/contrato-publico/suministro-material-sanitario-desechable-endoscopias-digestivas-neumologicas",
-    "fuente": "placsp_agregadas",
-    "fuentes": [
-      "placsp_agregadas"
-    ],
-    "fecha_actualizacion": "2024-03-15T10:56:05.981Z",
-    "num_ofertas": null,
-    "ted_publication_number": null,
-    "entity_id": "B62407838",
-    "categoria_organismo": "salud"
-  },
-  {
     "id": "a55cdc0b47fc",
     "expediente": "823/2023",
     "objeto": "Enajenación de una parcela municipal sita en C/. Almendros, s/n.",
@@ -476066,41 +478258,6 @@
     "categoria_organismo": "aytos_junta"
   },
   {
-    "id": "a2d8318b72aa",
-    "expediente": "A/SUM-040230/2022",
-    "objeto": "Suministro de cobertores térmicos para protección de óptica de laparoscopia&nbsp;para&nbsp;el Hospital Universitario del Tajo.",
-    "tipo": "suministros",
-    "subtipo": null,
-    "procedimiento": "abierto",
-    "estado": "resuelto",
-    "estado_xml": "resuelto",
-    "estado_verificado_en": null,
-    "organismo": "Hospital Universitario del Tajo",
-    "importe": 96000,
-    "importe_iva": null,
-    "valor_estimado": 192000,
-    "cpv": "33140000",
-    "cpv_descripcion": "Equipamiento médico y farmacéutico",
-    "duracion_meses": 12,
-    "num_lotes": 1,
-    "lotes": null,
-    "adjudicatario": "B. BRAUN SURGICAL, S.A.",
-    "nif_adjudicatario": "A61123782",
-    "fecha_publicacion": "2024-03-11",
-    "fecha_adjudicacion": null,
-    "fecha_formalizacion": null,
-    "url_origen": "https://contratos-publicos.comunidad.madrid/contrato-publico/asum040230-suministro-cobertores-termicos-proteccion-optica-laparoscopia-hospital",
-    "fuente": "placsp_agregadas",
-    "fuentes": [
-      "placsp_agregadas"
-    ],
-    "fecha_actualizacion": "2024-03-11T11:41:02.642Z",
-    "num_ofertas": null,
-    "ted_publication_number": null,
-    "entity_id": "A61123782",
-    "categoria_organismo": "salud"
-  },
-  {
     "id": "a53bf6cf0ae5",
     "expediente": "23.02.11/2024/0002",
     "objeto": "Mantenimiento de infraestructuras informáticas",
@@ -477007,7 +479164,7 @@
     "fuentes": [
       "placsp_agregadas"
     ],
-    "fecha_actualizacion": "2026-11-20T13:55:52.995Z",
+    "fecha_actualizacion": "2026-11-27T09:26:46.562Z",
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": "A79658845",
@@ -506692,6 +508849,58 @@
     "categoria_organismo": "empresas_municipales"
   },
   {
+    "id": "3bf2bef2fffb",
+    "expediente": "2023/OBA/001951",
+    "objeto": "Acuerdo Marco para la realización de obras de construccion, reforma, restauracion, rehabilitacion, reparacion simple, conservacion, mantenimiento y demolicion de las infraestructuras del  municipio de Fuenlabrada",
+    "tipo": "obras",
+    "subtipo": "4500",
+    "procedimiento": "abierto",
+    "estado": "resuelto",
+    "estado_xml": "resuelto",
+    "estado_verificado_en": null,
+    "organismo": "Junta de Gobierno Local del Ayuntamiento de Fuenlabrada",
+    "importe": 7933884.3,
+    "importe_iva": 9600000,
+    "valor_estimado": 17454545.44,
+    "cpv": "45000000",
+    "cpv_descripcion": "Trabajos de construcción",
+    "duracion_meses": 24,
+    "num_lotes": 2,
+    "adjudicatario": "OPS INFRAESTRUCTURAS Y SERVICIOS HIDRÁULICOS S.L.",
+    "nif_adjudicatario": "B85047835",
+    "fecha_publicacion": "2024-02-16",
+    "fecha_adjudicacion": "2024-10-11",
+    "fecha_formalizacion": null,
+    "url_origen": "https://contrataciondelestado.es/wps/poc?uri=deeplink:detalle_licitacion&idEvl=x4Zgw%2FCtO8s4NavIWzMcHA%3D%3D",
+    "fuente": "placsp",
+    "fuentes": [
+      "placsp"
+    ],
+    "fecha_actualizacion": "2026-11-25T09:45:11.760Z",
+    "num_ofertas": null,
+    "ted_publication_number": null,
+    "entity_id": "B85047835",
+    "categoria_organismo": "aytos_junta",
+    "lotes": [
+      {
+        "lote": "1",
+        "adjudicatario": "OPS INFRAESTRUCTURAS Y SERVICIOS HIDRÁULICOS S.L.",
+        "nif_adjudicatario": "B85047835",
+        "importe": 3966942.15,
+        "importe_iva": 4800000,
+        "fecha_adjudicacion": "2024-10-11"
+      },
+      {
+        "lote": "2",
+        "adjudicatario": "LICUAS S.A.",
+        "nif_adjudicatario": "A78066487",
+        "importe": 3966942.15,
+        "importe_iva": 4800000,
+        "fecha_adjudicacion": "2024-10-11"
+      }
+    ]
+  },
+  {
     "id": "3ce98218a9be",
     "expediente": "300/2021/00602",
     "objeto": "Auxiliares de información y atención al público y control de entradas en centros de servicios sociales adscritos al distrito de Villaverde.(Reservado a Centros Especiales de Empleo DA D.A. 4ª, Ley 9/2017 de contratos del sector público)",
@@ -514999,6 +517208,82 @@
     "categoria_organismo": "aytos_junta"
   },
   {
+    "id": "681dbc295734",
+    "expediente": "A/SUM-004379/2024",
+    "objeto": "Suministro de productos consumibles con cesión de equipos para la realización de determinaciones analíticas del Programa De Cribado Neonatal de enfermedades Endocrino-Metabólicas de la Comunidad de Madrid&nbsp; en el Servicio&nbsp; de Bioquímica Clínica del Hospital General Universitario Gregorio Marañón",
+    "tipo": "suministros",
+    "subtipo": null,
+    "procedimiento": "abierto",
+    "estado": "resuelto",
+    "estado_xml": "resuelto",
+    "estado_verificado_en": null,
+    "organismo": "Hospital General Universitario Gregorio Marañón",
+    "importe": 969758.5,
+    "importe_iva": null,
+    "valor_estimado": 5115848.75,
+    "cpv": "33696500",
+    "cpv_descripcion": "Equipamiento médico y farmacéutico",
+    "duracion_meses": 12,
+    "num_lotes": 5,
+    "lotes": [
+      {
+        "lote": "1",
+        "adjudicatario": "TEKNOKROMA ANALITICA, S.A.",
+        "nif_adjudicatario": "A08541468",
+        "importe": 291130.5,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      },
+      {
+        "lote": "2",
+        "adjudicatario": "TEKNOKROMA ANALITICA, S.A.",
+        "nif_adjudicatario": "A08541468",
+        "importe": 340600,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      },
+      {
+        "lote": "3",
+        "adjudicatario": "SEBIA HISPANIA, S.A.",
+        "nif_adjudicatario": "A62512579",
+        "importe": 52200,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      },
+      {
+        "lote": "4",
+        "adjudicatario": "DIAGNOSTICA LONGWOOD, S.L.",
+        "nif_adjudicatario": "B50487164",
+        "importe": 252576,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      },
+      {
+        "lote": "5",
+        "adjudicatario": "D'4 DISTRIBUCIONES HOSPITALARIAS, SL",
+        "nif_adjudicatario": "B63190045",
+        "importe": 33252,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      }
+    ],
+    "adjudicatario": "TEKNOKROMA ANALITICA, S.A.",
+    "nif_adjudicatario": "A08541468",
+    "fecha_publicacion": "2024-02-12",
+    "fecha_adjudicacion": null,
+    "fecha_formalizacion": null,
+    "url_origen": "https://contratos-publicos.comunidad.madrid/contrato-publico/suministro-productos-consumibles-cesion-equipos-realizacion-determinaciones",
+    "fuente": "placsp_agregadas",
+    "fuentes": [
+      "placsp_agregadas"
+    ],
+    "fecha_actualizacion": "2026-11-24T13:40:59.794Z",
+    "num_ofertas": null,
+    "ted_publication_number": null,
+    "entity_id": "A08541468",
+    "categoria_organismo": "salud"
+  },
+  {
     "id": "6c4a07643e75",
     "expediente": "C-334A/014-23 (P/SER-035140/2023 )",
     "objeto": "Regular las relaciones entre las partes relativas al contrato privado para la realización de un Concierto, a cargo de CARLOS SADNESS, en el marco de los actos de conmemoración del Día de la Hispanidad 2023",
@@ -515119,6 +517404,41 @@
     "ted_publication_number": null,
     "entity_id": "B79156212",
     "categoria_organismo": "empresas_municipales"
+  },
+  {
+    "id": "71f9b0d8b6d1",
+    "expediente": "02.07.01.01 2023/79-SS_REYES",
+    "objeto": "servicio de mantenimiento y soporte técnico de la aplicación de gestión de recursos humanos del ayuntamiento de San Sebastián de los Reyes",
+    "tipo": "servicios",
+    "subtipo": "1",
+    "procedimiento": "negociado",
+    "estado": "resuelto",
+    "estado_xml": "resuelto",
+    "estado_verificado_en": null,
+    "organismo": "Junta de Gobierno del Ayuntamiento de San Sebastián de los Reyes",
+    "importe": 31825.46,
+    "importe_iva": 38508.81,
+    "valor_estimado": 70016.01,
+    "cpv": "72267000",
+    "cpv_descripcion": "Servicios informáticos y TI",
+    "duracion_meses": 2,
+    "num_lotes": null,
+    "lotes": null,
+    "adjudicatario": "CARLOS CASTILLA INGENIEROS, S.A.",
+    "nif_adjudicatario": "A43066299",
+    "fecha_publicacion": "2024-02-12",
+    "fecha_adjudicacion": "2024-04-02",
+    "fecha_formalizacion": null,
+    "url_origen": "https://contrataciondelestado.es/wps/poc?uri=deeplink:detalle_licitacion&idEvl=5fjWO9xOboWkU02jNGj1Fw%3D%3D",
+    "fuente": "placsp",
+    "fuentes": [
+      "placsp"
+    ],
+    "fecha_actualizacion": "2026-11-26T15:33:12.284Z",
+    "num_ofertas": null,
+    "ted_publication_number": null,
+    "entity_id": "A43066299",
+    "categoria_organismo": "aytos_junta"
   },
   {
     "id": "72452473290b",
@@ -535394,7 +537714,7 @@
     "fuentes": [
       "placsp"
     ],
-    "fecha_actualizacion": "2026-11-22T09:35:36.732Z",
+    "fecha_actualizacion": "2026-11-27T15:53:55.373Z",
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": "A92015254",
@@ -539545,41 +541865,6 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": "A78881422",
-    "categoria_organismo": "salud"
-  },
-  {
-    "id": "f4284b9ffd08",
-    "expediente": "2023000021",
-    "objeto": "Suministro de sistemas oclusores para cubrir las necesidades del Servicio de Radiología del Hospital Universitario Ramón y Cajal",
-    "tipo": "suministros",
-    "subtipo": null,
-    "procedimiento": "abierto",
-    "estado": "resuelto",
-    "estado_xml": "resuelto",
-    "estado_verificado_en": null,
-    "organismo": "Hospital Universitario Ramón y Cajal",
-    "importe": 260217,
-    "importe_iva": null,
-    "valor_estimado": 548100,
-    "cpv": "33184300",
-    "cpv_descripcion": "Equipamiento médico y farmacéutico",
-    "duracion_meses": 36,
-    "num_lotes": null,
-    "lotes": null,
-    "adjudicatario": "ABBOTT MEDICAL ESPAÑA, S.A.",
-    "nif_adjudicatario": "A79658845",
-    "fecha_publicacion": "2024-01-24",
-    "fecha_adjudicacion": null,
-    "fecha_formalizacion": null,
-    "url_origen": "https://contratos-publicos.comunidad.madrid/contrato-publico/suministro-sistemas-oclusores-cubrir-necesidades-servicio-radiologia-hospital",
-    "fuente": "placsp_agregadas",
-    "fuentes": [
-      "placsp_agregadas"
-    ],
-    "fecha_actualizacion": "2024-01-24T07:56:04.192Z",
-    "num_ofertas": null,
-    "ted_publication_number": null,
-    "entity_id": "A79658845",
     "categoria_organismo": "salud"
   },
   {
@@ -550509,6 +552794,41 @@
     "categoria_organismo": "universidades"
   },
   {
+    "id": "c2d11256ffe8",
+    "expediente": "6012300357",
+    "objeto": "Servicio de repuestos de equipos de fabricación Indra",
+    "tipo": "servicios",
+    "subtipo": null,
+    "procedimiento": "negociado",
+    "estado": "resuelto",
+    "estado_xml": "resuelto",
+    "estado_verificado_en": null,
+    "organismo": "Metro de Madrid, S.A.",
+    "importe": 341863.64,
+    "importe_iva": null,
+    "valor_estimado": 341863.64,
+    "cpv": "50316000",
+    "cpv_descripcion": "Servicios de reparación y mantenimiento",
+    "duracion_meses": 4,
+    "num_lotes": null,
+    "lotes": null,
+    "adjudicatario": "INDRA SISTEMAS, S.A.",
+    "nif_adjudicatario": "A28599033",
+    "fecha_publicacion": "2024-01-15",
+    "fecha_adjudicacion": null,
+    "fecha_formalizacion": null,
+    "url_origen": "https://contratos-publicos.comunidad.madrid/contrato-publico/servicio-repuestos-equipos-fabricacion-indra",
+    "fuente": "placsp_agregadas",
+    "fuentes": [
+      "placsp_agregadas"
+    ],
+    "fecha_actualizacion": "2026-11-23T09:26:16.805Z",
+    "num_ofertas": null,
+    "ted_publication_number": null,
+    "entity_id": "A28599033",
+    "categoria_organismo": "otros"
+  },
+  {
     "id": "cb7abcc80b5b",
     "expediente": "8/2023",
     "objeto": "Suministro de Materiales de Fontanería",
@@ -550804,6 +553124,41 @@
     "ted_publication_number": null,
     "entity_id": "A12363529",
     "categoria_organismo": "aytos_otros"
+  },
+  {
+    "id": "1c196ff9b404",
+    "expediente": "2023/A/0131",
+    "objeto": "Asistencia Técnica de Coordinación en Materia de Seguridad y Salud para los distintos contratos de servicios y otras actividades, en vía pública y edificios municipales",
+    "tipo": "servicios",
+    "subtipo": "27",
+    "procedimiento": "abierto",
+    "estado": "resuelto",
+    "estado_xml": "resuelto",
+    "estado_verificado_en": null,
+    "organismo": "Junta de Gobierno del Ayuntamiento de Leganés",
+    "importe": 74380.16,
+    "importe_iva": 89999.99,
+    "valor_estimado": 223140.48,
+    "cpv": "71317210",
+    "cpv_descripcion": "Servicios de arquitectura e ingeniería",
+    "duracion_meses": 2,
+    "num_lotes": null,
+    "lotes": null,
+    "adjudicatario": "PRACSYS SEGURIDAD Y SALUD, S.L.",
+    "nif_adjudicatario": "B83804989",
+    "fecha_publicacion": "2024-01-13",
+    "fecha_adjudicacion": "2024-05-28",
+    "fecha_formalizacion": null,
+    "url_origen": "https://contrataciondelestado.es/wps/poc?uri=deeplink:detalle_licitacion&idEvl=YK%2BvkUtojVsmMOlAXxDEjw%3D%3D",
+    "fuente": "placsp",
+    "fuentes": [
+      "placsp"
+    ],
+    "fecha_actualizacion": "2026-11-26T08:00:00.000Z",
+    "num_ofertas": null,
+    "ted_publication_number": null,
+    "entity_id": "B83804989",
+    "categoria_organismo": "aytos_junta"
   },
   {
     "id": "09176c6fd981",
@@ -551679,6 +554034,22 @@
     "lotes": [
       {
         "lote": null,
+        "adjudicatario": "ARQUISOCIAL, S.L.",
+        "nif_adjudicatario": "B22183370",
+        "importe": null,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      },
+      {
+        "lote": null,
+        "adjudicatario": "ASOCIACIÓN PARA EL DESARROLLO Y LA INTEGRACIÓN SOCIAL MERIDIANO",
+        "nif_adjudicatario": "G41843582",
+        "importe": null,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      },
+      {
+        "lote": null,
         "adjudicatario": "ASOCIACIÓN PARA LA FORMACIÓN E INTEGRACIÓN SOCIAL ALMERIENSE (AFINSA)",
         "nif_adjudicatario": "G04328761",
         "importe": null,
@@ -551703,32 +554074,16 @@
       },
       {
         "lote": null,
+        "adjudicatario": "FUNDACIÓN AMIGÓ",
+        "nif_adjudicatario": "G81454969",
+        "importe": null,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      },
+      {
+        "lote": null,
         "adjudicatario": "FUNDACIÓN SAMU",
         "nif_adjudicatario": "G41914243",
-        "importe": null,
-        "importe_iva": null,
-        "fecha_adjudicacion": null
-      },
-      {
-        "lote": null,
-        "adjudicatario": "ASOCIACIÓN PARA EL DESARROLLO Y LA INTEGRACIÓN SOCIAL MERIDIANO",
-        "nif_adjudicatario": "G41843582",
-        "importe": null,
-        "importe_iva": null,
-        "fecha_adjudicacion": null
-      },
-      {
-        "lote": null,
-        "adjudicatario": "ASOCIACIÓN CENTRO TRAMA",
-        "nif_adjudicatario": "G80054760",
-        "importe": null,
-        "importe_iva": null,
-        "fecha_adjudicacion": null
-      },
-      {
-        "lote": null,
-        "adjudicatario": "ARQUISOCIAL, S.L.",
-        "nif_adjudicatario": "B22183370",
         "importe": null,
         "importe_iva": null,
         "fecha_adjudicacion": null
@@ -551743,15 +554098,15 @@
       },
       {
         "lote": null,
-        "adjudicatario": "FUNDACIÓN AMIGÓ",
-        "nif_adjudicatario": "G81454969",
+        "adjudicatario": "ASOCIACIÓN CENTRO TRAMA",
+        "nif_adjudicatario": "G80054760",
         "importe": null,
         "importe_iva": null,
         "fecha_adjudicacion": null
       }
     ],
-    "adjudicatario": "ASOCIACIÓN PARA LA FORMACIÓN E INTEGRACIÓN SOCIAL ALMERIENSE (AFINSA)",
-    "nif_adjudicatario": "G04328761",
+    "adjudicatario": "ARQUISOCIAL",
+    "nif_adjudicatario": "B22183370",
     "fecha_publicacion": "2024-01-12",
     "fecha_adjudicacion": null,
     "fecha_formalizacion": null,
@@ -551760,10 +554115,10 @@
     "fuentes": [
       "placsp_agregadas"
     ],
-    "fecha_actualizacion": "2026-11-20T09:41:09.529Z",
+    "fecha_actualizacion": "2026-11-23T09:11:40.856Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": "G04328761",
+    "entity_id": "B22183370",
     "categoria_organismo": "consejerias"
   },
   {
@@ -554282,6 +556637,66 @@
     "ted_publication_number": null,
     "entity_id": "B81590606",
     "categoria_organismo": "aytos_junta"
+  },
+  {
+    "id": "dd5610bb0ee4",
+    "expediente": "ECON/000174/2022",
+    "objeto": "Servicios de desarrollo, renovación, mantenimiento y evolución, de los sistemas de información corporativos de gestión de RRHH (SIRIUS) y auxiliares y de gestión tributaria y auxiliares (3 lotes). Lotes 1 y 3.",
+    "tipo": "servicios",
+    "subtipo": null,
+    "procedimiento": "abierto",
+    "estado": "resuelto",
+    "estado_xml": "resuelto",
+    "estado_verificado_en": null,
+    "organismo": "Agencia para la Administración Digital de la Comunidad de Madrid",
+    "importe": 37225386,
+    "importe_iva": null,
+    "valor_estimado": 70677199.2,
+    "cpv": "72240000",
+    "cpv_descripcion": "Servicios informáticos y TI",
+    "duracion_meses": 36,
+    "num_lotes": 3,
+    "lotes": [
+      {
+        "lote": "1",
+        "adjudicatario": "AYESA ADVANCED TECHNOLOGIES, S.A.",
+        "nif_adjudicatario": "A41132036",
+        "importe": 17359500,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      },
+      {
+        "lote": "2",
+        "adjudicatario": "UTE: ATOS HOLDING IBERIA, S.L.U. - OESIA NETWORKS, S.L.",
+        "nif_adjudicatario": "U22989750",
+        "importe": 17090286,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      },
+      {
+        "lote": "3",
+        "adjudicatario": "GLOBAL ROSETTA S.L.U.",
+        "nif_adjudicatario": "B86867710",
+        "importe": 2775600,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      }
+    ],
+    "adjudicatario": "AYESA ADVANCED TECHNOLOGIES, S.A.",
+    "nif_adjudicatario": "A41132036",
+    "fecha_publicacion": "2024-01-11",
+    "fecha_adjudicacion": null,
+    "fecha_formalizacion": null,
+    "url_origen": "https://contratos-publicos.comunidad.madrid/contrato-publico/servicios-desarrollo-renovacion-mantenimiento-evolucion-sistemas-informacion-0",
+    "fuente": "placsp_agregadas",
+    "fuentes": [
+      "placsp_agregadas"
+    ],
+    "fecha_actualizacion": "2026-11-27T13:56:30.760Z",
+    "num_ofertas": null,
+    "ted_publication_number": null,
+    "entity_id": "A41132036",
+    "categoria_organismo": "entes_cam"
   },
   {
     "id": "e09def472913",
@@ -561981,7 +564396,7 @@
     "fuentes": [
       "placsp_agregadas"
     ],
-    "fecha_actualizacion": "2026-11-19T12:26:14.816Z",
+    "fecha_actualizacion": "2026-11-27T13:41:27.810Z",
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": "A28512598",

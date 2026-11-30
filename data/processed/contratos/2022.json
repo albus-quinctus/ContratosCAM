@@ -49346,6 +49346,41 @@
     "categoria_organismo": "ayto_madrid"
   },
   {
+    "id": "174b97c41672",
+    "expediente": "2022-3-038 (A/SUM-034642/2022)",
+    "objeto": "Renovación / cesión de derechos de uso de licencias/ mantenimiento / soporte, adaptación y mejora del software para la gestión del conocimiento de los profesionales del Hospital Universitario Infanta Leonor y centros adscritos",
+    "tipo": "suministros",
+    "subtipo": null,
+    "procedimiento": "negociado",
+    "estado": "resuelto",
+    "estado_xml": "resuelto",
+    "estado_verificado_en": null,
+    "organismo": "Hospital Universitario Infanta Leonor",
+    "importe": 19142.38,
+    "importe_iva": null,
+    "valor_estimado": 97665.2,
+    "cpv": "48218000",
+    "cpv_descripcion": "Software y sistemas informáticos",
+    "duracion_meses": 12,
+    "num_lotes": null,
+    "lotes": null,
+    "adjudicatario": "SEASALT TECH S.L.",
+    "nif_adjudicatario": "B87270096",
+    "fecha_publicacion": "2022-11-14",
+    "fecha_adjudicacion": null,
+    "fecha_formalizacion": null,
+    "url_origen": "https://contratos-publicos.comunidad.madrid/contrato-publico/renovacion-cesion-derechos-uso-licencias-mantenimiento-soporte-adaptacion-mejora",
+    "fuente": "placsp_agregadas",
+    "fuentes": [
+      "placsp_agregadas"
+    ],
+    "fecha_actualizacion": "2026-11-23T12:11:21.448Z",
+    "num_ofertas": null,
+    "ted_publication_number": null,
+    "entity_id": "B87270096",
+    "categoria_organismo": "salud"
+  },
+  {
     "id": "1b3608b82605",
     "expediente": "18836/2022",
     "objeto": "Suministro, implantación, puesta en funcionamiento y mantenimiento de un sistema integral de contabilidad municipal y patrimonio bajo modelo “cloud” o en la “nube”, para el Ayuntamiento de Rivas-Vaciamadrid.",
@@ -50289,6 +50324,41 @@
     "ted_publication_number": null,
     "entity_id": "A79206223",
     "categoria_organismo": "aytos_alcaldia"
+  },
+  {
+    "id": "86f846aa8773",
+    "expediente": "P.N.S.P. 18/2022",
+    "objeto": "Suministro de medicamentos exclusivos Sebelipasa alfa (KANUMA) y Ravulizumab (ULTOMIRIS), para el HULP",
+    "tipo": "suministros",
+    "subtipo": null,
+    "procedimiento": null,
+    "estado": "resuelto",
+    "estado_xml": "resuelto",
+    "estado_verificado_en": null,
+    "organismo": "Hospital Universitario La Paz",
+    "importe": 1925399.63,
+    "importe_iva": null,
+    "valor_estimado": 10012078.09,
+    "cpv": "33600000",
+    "cpv_descripcion": "Equipamiento médico y farmacéutico",
+    "duracion_meses": 12,
+    "num_lotes": null,
+    "lotes": null,
+    "adjudicatario": "ALEXION PHARMA SPAIN, S.L.",
+    "nif_adjudicatario": "B64494784",
+    "fecha_publicacion": "2022-11-14",
+    "fecha_adjudicacion": null,
+    "fecha_formalizacion": null,
+    "url_origen": "https://contratos-publicos.comunidad.madrid/contrato-publico/pnsp-182022-suministro-medicamentos-exclusivos-sebelipasa-alfa-kanuma-ravulizumab",
+    "fuente": "placsp_agregadas",
+    "fuentes": [
+      "placsp_agregadas"
+    ],
+    "fecha_actualizacion": "2026-11-25T13:56:23.162Z",
+    "num_ofertas": null,
+    "ted_publication_number": null,
+    "entity_id": "B64494784",
+    "categoria_organismo": "salud"
   },
   {
     "id": "8b39ec923796",
@@ -53251,7 +53321,7 @@
     "duracion_meses": 11,
     "num_lotes": null,
     "lotes": null,
-    "adjudicatario": "Blachere Iluminación España,sa",
+    "adjudicatario": "BLACHERE ILUMIINACION ESPAÑA,SA",
     "nif_adjudicatario": "A84022912",
     "fecha_publicacion": "2022-11-11",
     "fecha_adjudicacion": "2022-09-19",
@@ -84317,6 +84387,41 @@
     "categoria_organismo": "empresas_municipales"
   },
   {
+    "id": "090287de31f3",
+    "expediente": "PR22-0257",
+    "objeto": "Contrato de concesión de servicios para la gestión de una pista de hielo a instalar con motivo de la celebración de la Navidad 2022-2025 dentro del \"Proyecto Cibeles sobre Hielo\", incluye arrendamiento, montaje y desmontaje, así como su explotación, en CentroCentro.",
+    "tipo": null,
+    "subtipo": null,
+    "procedimiento": "abierto",
+    "estado": "resuelto",
+    "estado_xml": "resuelto",
+    "estado_verificado_en": null,
+    "organismo": "Madrid Destino Cultura Turismo y Negocio, S.A.",
+    "importe": 20000,
+    "importe_iva": 24200,
+    "valor_estimado": 93354,
+    "cpv": "92000000",
+    "cpv_descripcion": "Servicios recreativos y culturales",
+    "duracion_meses": 48,
+    "num_lotes": null,
+    "adjudicatario": "ATLANTIDA PROYECTOS DE OCIO S.L.U.",
+    "nif_adjudicatario": "B12733465",
+    "fecha_publicacion": "2022-09-28",
+    "fecha_adjudicacion": "2022-12-02",
+    "fecha_formalizacion": null,
+    "url_origen": "https://contrataciondelestado.es/wps/poc?uri=deeplink:detalle_licitacion&idEvl=wli31iCw3JoBPRBxZ4nJ%2Fg%3D%3D",
+    "fuente": "placsp",
+    "fuentes": [
+      "placsp"
+    ],
+    "fecha_actualizacion": "2026-11-24T10:14:32.103Z",
+    "num_ofertas": null,
+    "ted_publication_number": null,
+    "entity_id": "B12733465",
+    "categoria_organismo": "ayto_madrid",
+    "lotes": null
+  },
+  {
     "id": "13b2314e2311",
     "expediente": "PR22-0116.1",
     "objeto": "Representación del espectáculo teatral único denominado \"El encanto de una hora\" en la Sala Margarita Xirgú del Teatro Español",
@@ -91109,6 +91214,92 @@
     "categoria_organismo": "ayto_madrid"
   },
   {
+    "id": "7805f4e1dd1f",
+    "expediente": "2022-0-020 (A/SUM-029124/2022)",
+    "objeto": "Adquisición de soluciones para irrigación y humidificación para el Hospital Universitario Infanta Leonor",
+    "tipo": "suministros",
+    "subtipo": null,
+    "procedimiento": "abierto",
+    "estado": "resuelto",
+    "estado_xml": "resuelto",
+    "estado_verificado_en": null,
+    "organismo": "Hospital Universitario Infanta Leonor",
+    "importe": 31808.1,
+    "importe_iva": null,
+    "valor_estimado": 349305.06,
+    "cpv": "33140000",
+    "cpv_descripcion": "Equipamiento médico y farmacéutico",
+    "duracion_meses": 12,
+    "num_lotes": 2,
+    "lotes": [
+      {
+        "lote": "5",
+        "adjudicatario": null,
+        "nif_adjudicatario": null,
+        "importe": null,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      },
+      {
+        "lote": "5",
+        "adjudicatario": "FRESENIUS KABI ESPAÑA, S.A.",
+        "nif_adjudicatario": "A08130502",
+        "importe": 1774.8,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      },
+      {
+        "lote": "5",
+        "adjudicatario": "GRIFOLS MOVACO, S.A.",
+        "nif_adjudicatario": "A58426008",
+        "importe": 9931.4,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      },
+      {
+        "lote": "5",
+        "adjudicatario": "B. BRAUN MEDICAL, S.A.",
+        "nif_adjudicatario": "A08092744",
+        "importe": 20101.9,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      },
+      {
+        "lote": "7",
+        "adjudicatario": null,
+        "nif_adjudicatario": null,
+        "importe": null,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      }
+    ],
+    "adjudicatario": "GRIFOLS MOVACO, S.A.",
+    "nif_adjudicatario": "A58426008",
+    "fecha_publicacion": "2022-08-22",
+    "fecha_adjudicacion": null,
+    "fecha_formalizacion": null,
+    "url_origen": "https://contratos-publicos.comunidad.madrid/contrato-publico/adquisicion-soluciones-irrigacion-humidificacion-hospital-universitario-infanta",
+    "fuente": "placsp_agregadas",
+    "fuentes": [
+      "placsp_agregadas"
+    ],
+    "fecha_actualizacion": "2026-11-26T08:41:10.152Z",
+    "num_ofertas": null,
+    "ted_publication_number": null,
+    "entity_id": "A58426008",
+    "categoria_organismo": "salud",
+    "origen_campos": {
+      "adjudicatario": {
+        "fuente": "placsp_agregadas",
+        "fecha_actualizacion": "2025-11-26T12:41:20.223Z"
+      },
+      "nif_adjudicatario": {
+        "fuente": "placsp_agregadas",
+        "fecha_actualizacion": "2025-11-26T12:41:20.223Z"
+      }
+    }
+  },
+  {
     "id": "a70d8330a23c",
     "expediente": "300/2022/00400",
     "objeto": "Suministro de diversa maquinaria para el Laboratorio de Salud Pública del Organismo Autónomo Madrid Salud (2 lotes)",
@@ -91159,6 +91350,46 @@
     "ted_publication_number": null,
     "entity_id": "B88199153",
     "categoria_organismo": "ayto_madrid"
+  },
+  {
+    "id": "b71add5d61d6",
+    "expediente": "258/2019",
+    "objeto": "obras del proyecto de construcción de rejas automáticas y tratamiento de alivios en tres EDAR de las cuencas de los ríos Guadarrama y Manzanares EDAR Serranillos del Valle, EDAR Colmenarejo Oeste y EDAR Las Rozas)",
+    "tipo": "obras",
+    "subtipo": null,
+    "procedimiento": "negociado_sin_publicidad",
+    "estado": "resuelto",
+    "estado_xml": "resuelto",
+    "estado_verificado_en": null,
+    "organismo": "Canal de Isabel II",
+    "importe": 1173612.93,
+    "importe_iva": null,
+    "valor_estimado": 1573629.56,
+    "cpv": "45232420",
+    "cpv_descripcion": "Trabajos de construcción",
+    "duracion_meses": 24,
+    "num_lotes": null,
+    "lotes": null,
+    "adjudicatario": "U.T.E. ELECNOR SERVICIOS Y PROYECTOS, S.A.U - AUDECA, S.L.U.",
+    "nif_adjudicatario": null,
+    "fecha_publicacion": "2022-08-22",
+    "fecha_adjudicacion": null,
+    "fecha_formalizacion": null,
+    "url_origen": "https://contratos-publicos.comunidad.madrid/contrato-publico/obras-proyecto-construccion-rejas-automaticas-tratamiento-alivios-tres-edar",
+    "fuente": "placsp_agregadas",
+    "fuentes": [
+      "placsp_agregadas"
+    ],
+    "fecha_actualizacion": "2026-11-24T11:41:42.481Z",
+    "num_ofertas": null,
+    "ted_publication_number": null,
+    "entity_id": "ute elecnor servicios y proyectos sau - audeca slu",
+    "categoria_organismo": "otros",
+    "es_ute": true,
+    "miembros_ute": [
+      "ELECNOR SERVICIOS Y PROYECTOS, S.A.U",
+      "AUDECA, S.L.U."
+    ]
   },
   {
     "id": "64b08b900cd4",
@@ -97602,7 +97833,7 @@
     "fuentes": [
       "placsp_agregadas"
     ],
-    "fecha_actualizacion": "2026-11-18T10:41:12.932Z",
+    "fecha_actualizacion": "2026-11-23T18:41:02.458Z",
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": "A80364243",
@@ -112849,7 +113080,7 @@
     "duracion_meses": null,
     "num_lotes": null,
     "lotes": null,
-    "adjudicatario": "P.O.R.K Associaçao Cultural",
+    "adjudicatario": "P.OR.K ASSOCIAÇAO CULTURAL",
     "nif_adjudicatario": null,
     "fecha_publicacion": "2022-03-18",
     "fecha_adjudicacion": "2022-03-16",
@@ -112862,7 +113093,7 @@
     "fecha_actualizacion": "2022-03-18T09:30:55.593Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": "pork associacao cultural",
+    "entity_id": "PT51330291",
     "categoria_organismo": "ayto_madrid"
   },
   {
@@ -114933,6 +115164,42 @@
     "ted_publication_number": null,
     "entity_id": "B81653917",
     "categoria_organismo": "ayto_madrid"
+  },
+  {
+    "id": "43cb4d65bd09",
+    "expediente": "238/2022",
+    "objeto": "Obras del proyecto de construcción de mejoras en la EDAR de Galapagar – Torrelodones. T.M. de Galapagar",
+    "tipo": "obras",
+    "subtipo": null,
+    "procedimiento": "abierto",
+    "estado": "resuelto",
+    "estado_xml": "resuelto",
+    "estado_verificado_en": null,
+    "organismo": "Canal de Isabel II",
+    "importe": 9831162.91,
+    "importe_iva": null,
+    "valor_estimado": 12470925.97,
+    "cpv": "45232421",
+    "cpv_descripcion": "Trabajos de construcción",
+    "duracion_meses": 20,
+    "num_lotes": null,
+    "lotes": null,
+    "adjudicatario": "U.T.E. ELECNOR SERVICIOS Y PROYECTOS, S.A.U. – AUDECA, S.L.U.",
+    "nif_adjudicatario": "U70932538",
+    "fecha_publicacion": "2022-03-01",
+    "fecha_adjudicacion": null,
+    "fecha_formalizacion": null,
+    "url_origen": "https://contratos-publicos.comunidad.madrid/contrato-publico/obras-proyecto-construccion-mejoras-edar-galapagar-torrelodones-tm-galapagar",
+    "fuente": "placsp_agregadas",
+    "fuentes": [
+      "placsp_agregadas"
+    ],
+    "fecha_actualizacion": "2026-11-26T07:10:52.546Z",
+    "num_ofertas": null,
+    "ted_publication_number": null,
+    "entity_id": "U70932538",
+    "categoria_organismo": "otros",
+    "es_ute": true
   },
   {
     "id": "996938a1dd3c",
@@ -117205,6 +117472,41 @@
     "categoria_organismo": "aytos_junta"
   },
   {
+    "id": "a2d8318b72aa",
+    "expediente": "A/SUM-040230/2022",
+    "objeto": "Suministro de cobertores térmicos para protección de óptica de laparoscopia&nbsp;para&nbsp;el Hospital Universitario del Tajo.",
+    "tipo": "suministros",
+    "subtipo": null,
+    "procedimiento": "abierto",
+    "estado": "resuelto",
+    "estado_xml": "resuelto",
+    "estado_verificado_en": null,
+    "organismo": "Hospital Universitario del Tajo",
+    "importe": 96000,
+    "importe_iva": null,
+    "valor_estimado": 192000,
+    "cpv": "33140000",
+    "cpv_descripcion": "Equipamiento médico y farmacéutico",
+    "duracion_meses": 12,
+    "num_lotes": 1,
+    "lotes": null,
+    "adjudicatario": "B. BRAUN SURGICAL, S.A.",
+    "nif_adjudicatario": "A61123782",
+    "fecha_publicacion": "2022-02-10",
+    "fecha_adjudicacion": null,
+    "fecha_formalizacion": null,
+    "url_origen": "https://contratos-publicos.comunidad.madrid/contrato-publico/asum040230-suministro-cobertores-termicos-proteccion-optica-laparoscopia-hospital",
+    "fuente": "placsp_agregadas",
+    "fuentes": [
+      "placsp_agregadas"
+    ],
+    "fecha_actualizacion": "2026-11-25T11:56:36.260Z",
+    "num_ofertas": null,
+    "ted_publication_number": null,
+    "entity_id": "A61123782",
+    "categoria_organismo": "salud"
+  },
+  {
     "id": "412f32b77b10",
     "expediente": "PR21-0353",
     "objeto": "Servicios de comisariado del programa de actividades paralelas, pedagógicas y de industria de la xix edición de documenta madrid",
@@ -118332,6 +118634,74 @@
     "categoria_organismo": "entes_cam"
   },
   {
+    "id": "b5a9ab7d1e5d",
+    "expediente": "45/2021",
+    "objeto": "Servicios para la ejecución de los trabajos de explotación, reparación, renovación y actuaciones urgentes en las instalaciones electromecánicas de las infraestructuras adscritas a las Subdirecciones de Conservación de Infraestructuras Este y Oeste del Canal de Isabel II, S.A.",
+    "tipo": "servicios",
+    "subtipo": null,
+    "procedimiento": "abierto",
+    "estado": "resuelto",
+    "estado_xml": "resuelto",
+    "estado_verificado_en": null,
+    "organismo": "Canal de Isabel II",
+    "importe": 37824996.19,
+    "importe_iva": null,
+    "valor_estimado": 49972101.25,
+    "cpv": "50000000",
+    "cpv_descripcion": "Servicios de reparación y mantenimiento",
+    "duracion_meses": 4,
+    "num_lotes": 4,
+    "lotes": [
+      {
+        "lote": "1",
+        "adjudicatario": "SUEZ TREATMENT SOLUTIONS, S.A.U.",
+        "nif_adjudicatario": "A48022461",
+        "importe": 16641381.45,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      },
+      {
+        "lote": "2",
+        "adjudicatario": "LICUAS, S.A.",
+        "nif_adjudicatario": "A78066487",
+        "importe": 6030924.01,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      },
+      {
+        "lote": "3",
+        "adjudicatario": "UTE GESTIÓN Y TECNICAS DEL AGUA, S.A. - AQUATERRA SERVICIOS INFRAESTRUCTURAS, S.L. - CONSTRUCCIONES RUBAU, S.A.",
+        "nif_adjudicatario": null,
+        "importe": 6314768.77,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      },
+      {
+        "lote": "4",
+        "adjudicatario": "AQUAMBIENTE SETVICIOS PARA EL SECTOR DEL AGUA, S.A.U.",
+        "nif_adjudicatario": "A08332975",
+        "importe": 8837921.96,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      }
+    ],
+    "adjudicatario": "SUEZ TREATMENT SOLUTIONS, S.A.U.",
+    "nif_adjudicatario": "A48022461",
+    "fecha_publicacion": "2022-01-31",
+    "fecha_adjudicacion": null,
+    "fecha_formalizacion": null,
+    "url_origen": "https://contratos-publicos.comunidad.madrid/contrato-publico/servicios-ejecucion-trabajos-explotacion-reparacion-renovacion-actuaciones",
+    "fuente": "placsp_agregadas",
+    "fuentes": [
+      "placsp_agregadas"
+    ],
+    "fecha_actualizacion": "2026-11-23T13:55:57.308Z",
+    "num_ofertas": null,
+    "ted_publication_number": null,
+    "entity_id": "A48022461",
+    "categoria_organismo": "otros"
+  },
+  {
     "id": "be3e35fcb139",
     "expediente": "300/2021/00441",
     "objeto": "Diseño e implementación de métodos de análisis, mediante técnicas de MACHINE LEARNING, de la información de los\nprocesos de Decide Madrid con objeto de facilitar su transferencia a las áreas de gobierno y distritos",
@@ -119153,7 +119523,7 @@
     "fuentes": [
       "placsp"
     ],
-    "fecha_actualizacion": "2026-11-17T11:22:30.011Z",
+    "fecha_actualizacion": "2026-11-24T09:34:33.470Z",
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": "B40221921",
