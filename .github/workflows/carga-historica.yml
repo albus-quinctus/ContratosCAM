@@ -121,7 +121,7 @@ jobs:
         run: node scripts/medir-pasos.js parse -- --historico
 
       - name: Guardar los contratos parseados
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: parseado-${{ matrix.feed }}-${{ matrix.anio }}
           path: data/raw/parsed-licitaciones.json
@@ -177,7 +177,7 @@ jobs:
         run: git log -1 --format=%H -- data/processed > "$COMMIT_BASE"
 
       - name: Guardar la copia validada
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: ${{ env.ARTEFACTO_CARGA }}
           path: |
