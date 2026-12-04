@@ -47,7 +47,7 @@
   },
   "dependencies": {
     "fast-xml-parser": "^5.12.1",
-    "sql.js": "^1.15.2"
+    "sql.js": "^1.17.0"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
