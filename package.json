@@ -46,7 +46,7 @@
     "preview:web": "npm run build:web && npx serve _site --listen 3000"
   },
   "dependencies": {
-    "fast-xml-parser": "^5.11.2",
+    "fast-xml-parser": "^5.12.1",
     "sql.js": "^1.15.2"
   },
   "devDependencies": {
