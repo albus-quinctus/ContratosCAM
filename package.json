@@ -54,7 +54,7 @@
     "@playwright/test": "^1.65.1",
     "eslint": "^10.14.0",
     "globals": "^17.15.0",
-    "serve": "^14.2.1"
+    "serve": "^14.2.8"
   },
   "keywords": [
     "transparencia",
