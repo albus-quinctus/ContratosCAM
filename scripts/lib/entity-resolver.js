@@ -491,6 +491,82 @@ export function obtenerMapaCategorias() {
 // ─────────────────────────────────────────────────────────────────────────────
 
 /**
+ * Los NIF de las UTE empiezan por "U" seguida de dígito. Se aplica a nif.trim().
+ * @type {RegExp}
+ */
+const PATRON_NIF_UTE = /^U\d/i;
+
+/**
+ * Patrones que detectan una UTE por el nombre. Se aplican sobre el nombre
+ * en mayúsculas y sin espacios en los extremos; basta con que cumpla uno.
+ * @type {ReadonlyArray<RegExp>}
+ */
+const PATRONES_NOMBRE_UTE = Object.freeze([
+  /^UTE /,
+  /^U\.T\.E\./,
+  /^UTE\./,
+  /^UTE:/,
+  /\bUTE\b/,
+  /\bU\.T\.E\.?\b/,
+  /UNI[OÓ]N TEMPORAL DE EMPRESAS/,
+]);
+
+/**
+ * Limpiezas que se aplican en orden al nombre de la UTE antes de buscar
+ * separadores: prefijos, sufijos "abreviadamente", sufijos UTE / UNION TEMPORAL
+ * y referencias legales. El orden importa: cada limpieza opera sobre el
+ * resultado de la anterior.
+ * @type {ReadonlyArray<{ descripcion: string, patron: RegExp }>}
+ */
+const LIMPIEZAS_NOMBRE_UTE = Object.freeze([
+  { descripcion: 'prefijo UTE', patron: /^U\.?T\.?E\.?\s*[:.]?\s*/i },
+  { descripcion: 'prefijo UNION TEMPORAL DE EMPRESAS', patron: /^UNI[OÓ]N TEMPORAL DE EMPRESAS\s*/i },
+  { descripcion: 'sufijo "abreviadamente ..."', patron: /,?\s*abreviadamente\s+.*/i },
+  { descripcion: 'sufijo UNION TEMPORAL DE EMPRESAS', patron: /,?\s*UNI[OÓ]N TEMPORAL DE EMPRESAS.*$/i },
+  { descripcion: 'sufijo U.T.E.', patron: /,?\s*U\.?T\.?E\.?\s*$/i },
+  { descripcion: 'sufijo UTE', patron: /,?\s*\bUTE\b\s*$/i },
+  { descripcion: 'referencia legal "LEY n/n"', patron: /,?\s*LEY\s+\d+\/\d+.*/i },
+]);
+
+/**
+ * Separadores de miembros de una UTE. El orden importa: se usa el primero
+ * cuyas condiciones `detecta` se cumplan todas (aunque luego no produzca al
+ * menos dos partes), igual que una cadena if / else if.
+ * Los patrones `detecta` no llevan flag `g` para que `test()` no conserve
+ * estado entre llamadas.
+ * @type {ReadonlyArray<{ descripcion: string, detecta: ReadonlyArray<RegExp>, divide: RegExp }>}
+ */
+const SEPARADORES_MIEMBROS_UTE = Object.freeze([
+  {
+    descripcion: 'guion con espacios " - "',
+    detecta: [/ - /],
+    divide: /\s+-\s+/,
+  },
+  {
+    descripcion: 'guion pegado tras punto o coma (".-"), conservando el punto',
+    detecta: [/[.,]\s*-\s*/],
+    divide: /(?<=[.,])\s*-\s*/,
+  },
+  {
+    // Solo si precede forma societaria: evita falsos positivos como "OBRAS Y SERVICIOS"
+    descripcion: 'conjuncion " y " / " e " tras ", S.A." / ", S.L."',
+    detecta: [/,\s+S\.[AL]\.[UL]?\.?\s+[ye]\s+/i],
+    divide: /(?<=,\s+S\.[AL]\.[UL]?\.?)\s+[ye]\s+/i,
+  },
+  {
+    descripcion: '" Y " entre dos formas societarias completas',
+    detecta: [/S\.[AL]\.[UL]?\.?\s+Y\s+/i, /S\.[AL]\.[UL]?\.?\s*$/i],
+    divide: /(?<=S\.[AL]\.[UL]?\.?)\s+Y\s+/i,
+  },
+  {
+    // Sin flag i: solo conjuncion en minuscula, para no partir "S.A. Y ..." ya cubierto arriba
+    descripcion: 'conjuncion minuscula " y " / " e " sin coma tras forma con puntos',
+    detecta: [/\bS\.[AL]\.[UL]?\.?\s+[ye]\s+/],
+    divide: /(?<=\bS\.[AL]\.[UL]?\.?)\s+[ye]\s+/,
+  },
+]);
+
+/**
  * Detecta si un adjudicatario es una UTE y extrae sus miembros cuando es posible.
  *
  * @param {string|null} nombre - Nombre del adjudicatario
@@ -502,20 +578,10 @@ export function detectarUTE(nombre, nif) {
 
   const upper = nombre.toUpperCase().trim();
 
-  // Detección por NIF (los NIFs de UTEs empiezan por U)
-  const nifEsUte = nif && /^U\d/i.test(nif.trim());
+  const nifEsUte = !!nif && PATRON_NIF_UTE.test(nif.trim());
+  const nombreEsUte = PATRONES_NOMBRE_UTE.some(patron => patron.test(upper));
 
-  // Detección por nombre
-  const nombreEsUte =
-    upper.startsWith('UTE ') ||
-    upper.startsWith('U.T.E.') ||
-    upper.startsWith('UTE.') ||
-    upper.startsWith('UTE:') ||
-    /\bUTE\b/.test(upper) ||
-    /\bU\.T\.E\.?\b/.test(upper) ||
-    /UNI[OÓ]N TEMPORAL DE EMPRESAS/.test(upper);
-
-  const esUte = !!(nifEsUte || nombreEsUte);
+  const esUte = nifEsUte || nombreEsUte;
   if (!esUte) return { esUte: false, miembros: [] };
 
   const miembros = extraerMiembrosUTE(nombre);
@@ -532,52 +598,20 @@ export function detectarUTE(nombre, nif) {
 export function extraerMiembrosUTE(nombre) {
   if (!nombre) return [];
 
-  let texto = nombre.trim();
-
-  // 1. Quitar prefijos UTE
-  texto = texto
-    .replace(/^U\.?T\.?E\.?\s*[:.]?\s*/i, '')
-    .replace(/^UNI[OÓ]N TEMPORAL DE EMPRESAS\s*/i, '');
-
-  // 2. Quitar sufijos "abreviadamente ..." y todo lo que siga
-  texto = texto.replace(/,?\s*abreviadamente\s+.*/i, '');
-
-  // 3. Quitar sufijos UTE / UNION TEMPORAL al final
-  texto = texto
-    .replace(/,?\s*UNI[OÓ]N TEMPORAL DE EMPRESAS.*$/i, '')
-    .replace(/,?\s*U\.?T\.?E\.?\s*$/i, '')
-    .replace(/,?\s*\bUTE\b\s*$/i, '');
-
-  // 4. Quitar referencias legales "LEY 18/1982..."
-  texto = texto.replace(/,?\s*LEY\s+\d+\/\d+.*/i, '');
-
-  texto = texto.trim();
+  const texto = LIMPIEZAS_NOMBRE_UTE
+    .reduce((acc, { patron }) => acc.replace(patron, ''), nombre.trim())
+    .trim();
   if (!texto) return [];
 
-  // 5. Intentar split por separadores
-  let partes = null;
+  const separador = SEPARADORES_MIEMBROS_UTE.find(
+    ({ detecta }) => detecta.every(patron => patron.test(texto))
+  );
+  if (!separador) return [];
 
-  // 5a. Separador " - " (guión con espacios)
-  if (texto.includes(' - ')) {
-    partes = texto.split(/\s+-\s+/);
-  }
-  // 5b. Separador ".- " o "-" pegado tras forma societaria
-  else if (/[.,]\s*-\s*/.test(texto)) {
-    partes = texto.split(/[.,]\s*-\s*/);
-  }
-  // 5c. Separador " y " / " e " (conjunciones) — solo si precede forma societaria
-  //     Esto evita falsos positivos como "OBRAS Y SERVICIOS"
-  else if (/,\s+S\.[AL]\.[UL]?\.?\s+[ye]\s+/i.test(texto)) {
-    partes = texto.split(/(?<=,\s+S\.[AL]\.[UL]?\.?)\s+[ye]\s+/i);
-  }
-  // 5d. Separador " Y " entre dos formas societarias completas (S.A. Y S.L.)
-  else if (/S\.[AL]\.[UL]?\.?\s+Y\s+/i.test(texto) && /S\.[AL]\.[UL]?\.?\s*$/i.test(texto)) {
-    partes = texto.split(/(?<=S\.[AL]\.[UL]?\.?)\s+Y\s+/i);
-  }
+  const partes = texto.split(separador.divide);
+  if (partes.length < 2) return [];
 
-  if (!partes || partes.length < 2) return [];
-
-  // 6. Limpiar cada parte
+  // Limpiar cada parte
   return partes
     .map(p => p.trim())
     .filter(p => p.length > 2)

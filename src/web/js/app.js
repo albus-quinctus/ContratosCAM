@@ -36,6 +36,7 @@ const SELECTS_FILTRO = Object.freeze([
 // Campos del panel de filtros (el buscador queda fuera: siempre está a la vista)
 const CAMPOS_FILTRO = Object.freeze([
   ...SELECTS_FILTRO,
+  'filtro-ute',
   'filtro-importe-min', 'filtro-importe-max', 'filtro-fecha-desde', 'filtro-fecha-hasta',
 ]);
 
@@ -198,6 +199,7 @@ function obtenerFiltros() {
     organismo: document.getElementById('filtro-organismo').value,
     procedimiento: document.getElementById('filtro-procedimiento').value,
     estadoFiltro: document.getElementById('filtro-estado').value,
+    ute: document.getElementById('filtro-ute').value,
     importeMin: parseFloat(document.getElementById('filtro-importe-min').value) || null,
     importeMax: parseFloat(document.getElementById('filtro-importe-max').value) || null,
     fechaDesde: document.getElementById('filtro-fecha-desde').value || null,
@@ -230,6 +232,7 @@ function aplicarFiltros() {
     if (f.organismo && c.organismo !== f.organismo) return false;
     if (f.procedimiento && c.procedimiento !== f.procedimiento) return false;
     if (f.estadoFiltro && c.estado !== f.estadoFiltro) return false;
+    if (!DatosCAM.admiteFiltroUte(f.ute, c.es_ute)) return false;
     if (f.importeMin !== null && (c.importe === null || c.importe < f.importeMin)) return false;
     if (f.importeMax !== null && (c.importe === null || c.importe > f.importeMax)) return false;
     if (f.fechaDesde && (!c.fecha_publicacion || c.fecha_publicacion < f.fechaDesde)) return false;
@@ -833,6 +836,7 @@ async function init() {
   mostrarFechaActualizacion(meta);
 
   // 2. Inicializar UI
+  DatosCAM.poblarFiltroUte('filtro-ute');
   inicializarFiltros();
   inicializarOrdenacion();
   aplicarFiltros(); // También actualiza estadísticas y gráficas
@@ -849,6 +853,7 @@ async function init() {
   document.getElementById('filtro-organismo').addEventListener('change', aplicarFiltros);
   document.getElementById('filtro-procedimiento').addEventListener('change', aplicarFiltros);
   document.getElementById('filtro-estado').addEventListener('change', aplicarFiltros);
+  document.getElementById('filtro-ute').addEventListener('change', aplicarFiltros);
   document.getElementById('filtro-importe-min').addEventListener('input', debouncedFiltrar);
   document.getElementById('filtro-importe-max').addEventListener('input', debouncedFiltrar);
   document.getElementById('filtro-fecha-desde').addEventListener('change', aplicarFiltros);
