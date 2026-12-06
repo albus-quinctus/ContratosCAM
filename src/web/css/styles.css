@@ -1283,7 +1283,7 @@ a:hover { text-decoration: underline; text-underline-offset: 3px; }
   .ranking-table .col-importe-total { display: none; }
 }
 
-/* ── Modal "Sobre los datos" ─────────────────────────────────────────────── */
+/* ── Modal "Sobre los datos" y página "Sobre este proyecto" ──────────────── */
 .modal--sobre {
   max-width: 680px;
   max-height: 85vh;
@@ -1335,6 +1335,17 @@ a:hover { text-decoration: underline; text-underline-offset: 3px; }
 @media (max-width: 600px) {
   .modal--sobre { padding: 1.5rem 1.25rem; }
 }
+
+/* La página reutiliza .modal-sobre-content para el texto; solo cambia el ancho
+   (el relleno lateral lo sigue dando .container) */
+.pagina-sobre {
+  max-width: 680px;
+  padding-top: 1.75rem;
+  padding-bottom: 3rem;
+}
+
+.pagina-sobre section { margin-top: 2rem; }
+.pagina-sobre .modal-sobre-content p + p { margin-top: .6rem; }
 
 /* ── UTE: Ranking & Modal ────────────────────────────────────────────────── */
 

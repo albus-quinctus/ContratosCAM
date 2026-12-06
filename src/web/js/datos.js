@@ -230,6 +230,47 @@ function mostrarPeriodo(indice) {
 }
 
 /**
+ * Opciones del filtro de UTEs, compartidas por index.html y ranking.html. La
+ * primera es la de por defecto; el valor '' significa "sin filtrar", como en
+ * el resto de filtros.
+ * @type {ReadonlyArray<{ valor: string, clave: string, admite: (esUte: boolean) => boolean }>}
+ */
+const OPCIONES_FILTRO_UTE = Object.freeze([
+  { valor: '', clave: 'filtros.uteIncluir', admite: () => true },
+  { valor: 'solo', clave: 'filtros.uteSolo', admite: esUte => esUte },
+  { valor: 'excluir', clave: 'filtros.uteExcluir', admite: esUte => !esUte },
+]);
+
+// Valor del filtro de UTEs cuando no se ha elegido nada
+const FILTRO_UTE_POR_DEFECTO = OPCIONES_FILTRO_UTE[0].valor;
+
+/**
+ * Rellena el selector del filtro de UTEs con sus opciones traducidas.
+ * Requiere las traducciones cargadas (window.I18n.listo).
+ * @param {string} id - Id del <select>
+ */
+function poblarFiltroUte(id) {
+  const select = document.getElementById(id);
+  select.innerHTML = '';
+  for (const { valor, clave } of OPCIONES_FILTRO_UTE) {
+    const opt = document.createElement('option');
+    opt.value = valor;
+    opt.textContent = window.I18n.t(clave);
+    select.appendChild(opt);
+  }
+}
+
+/**
+ * Indica si una entrada pasa el filtro de UTEs.
+ * @param {string} valor - Valor elegido en el selector
+ * @param {boolean} esUte - Si la entrada es una UTE
+ * @returns {boolean}
+ */
+function admiteFiltroUte(valor, esUte) {
+  return OPCIONES_FILTRO_UTE.find(opcion => opcion.valor === valor).admite(!!esUte);
+}
+
+/**
  * Valores elegidos en unos selectores.
  * @param {string[]} ids - Ids de los <select>
  * @returns {Map<string, string>} Valor de cada selector, por id
@@ -260,6 +301,9 @@ window.DatosCAM = Object.freeze({
   mostrarErrorCarga,
   leerValores,
   restaurarValores,
+  FILTRO_UTE_POR_DEFECTO,
+  poblarFiltroUte,
+  admiteFiltroUte,
 });
 
 })();

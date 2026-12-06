@@ -36,6 +36,7 @@ const SELECTS_FILTRO = Object.freeze([
 // Campos del panel de filtros (el buscador queda fuera: siempre está a la vista)
 const CAMPOS_FILTRO = Object.freeze([
   ...SELECTS_FILTRO,
+  'filtro-ute',
   'filtro-importe-min', 'filtro-importe-max', 'filtro-fecha-desde', 'filtro-fecha-hasta',
 ]);
 
@@ -93,7 +94,6 @@ function badgeEstado(estadoVal) {
     'en_licitacion':         'badge--estado-licitacion',
     'en_evaluacion':         'badge--estado-evaluacion',
     'pre_adjudicado':        'badge--estado-evaluacion',
-    'pre_adjudicacion':      'badge--estado-evaluacion',
     'adjudicado':            'badge--estado-adjudicado',
     'formalizado':           'badge--estado-formalizado',
     'resuelto':              'badge--estado-resuelto',
@@ -198,6 +198,7 @@ function obtenerFiltros() {
     organismo: document.getElementById('filtro-organismo').value,
     procedimiento: document.getElementById('filtro-procedimiento').value,
     estadoFiltro: document.getElementById('filtro-estado').value,
+    ute: document.getElementById('filtro-ute').value,
     importeMin: parseFloat(document.getElementById('filtro-importe-min').value) || null,
     importeMax: parseFloat(document.getElementById('filtro-importe-max').value) || null,
     fechaDesde: document.getElementById('filtro-fecha-desde').value || null,
@@ -230,6 +231,7 @@ function aplicarFiltros() {
     if (f.organismo && c.organismo !== f.organismo) return false;
     if (f.procedimiento && c.procedimiento !== f.procedimiento) return false;
     if (f.estadoFiltro && c.estado !== f.estadoFiltro) return false;
+    if (!DatosCAM.admiteFiltroUte(f.ute, c.es_ute)) return false;
     if (f.importeMin !== null && (c.importe === null || c.importe < f.importeMin)) return false;
     if (f.importeMax !== null && (c.importe === null || c.importe > f.importeMax)) return false;
     if (f.fechaDesde && (!c.fecha_publicacion || c.fecha_publicacion < f.fechaDesde)) return false;
@@ -414,17 +416,17 @@ function abrirModal(c) {
     '<div class="modal-field-value">' + formatearFecha(c.fecha_adjudicacion) + '</div></div>' +
     '<div class="modal-field"><div class="modal-field-label">' + esc(t('indice.detalle.fechaFormalizacion')) + '</div>' +
     '<div class="modal-field-value">' + formatearFecha(c.fecha_formalizacion) + '</div></div>' +
+    (c.num_ofertas != null
+      ? '<div class="modal-field"><div class="modal-field-label">' + esc(t('indice.detalle.ofertas')) + '</div>' +
+        '<div class="modal-field-value">' + c.num_ofertas + '</div></div>'
+      : '') +
     '</div>' +
     // Sección de datos enriquecidos TED-UE (solo si hay datos)
-    ((c.num_ofertas || c.criterios_adjudicacion || c.ted_publication_number)
+    ((c.criterios_adjudicacion || c.ted_publication_number)
       ? '<hr class="modal-divider" />' +
         '<div class="modal-field"><div class="modal-field-label">' +
         '<span class="badge badge--ted">' + esc(t('indice.detalle.tedBadge')) + '</span></div></div>' +
         '<div class="modal-grid">' +
-        (c.num_ofertas
-          ? '<div class="modal-field"><div class="modal-field-label">' + esc(t('indice.detalle.ofertas')) + '</div>' +
-            '<div class="modal-field-value modal-field-value--importe">' + c.num_ofertas + '</div></div>'
-          : '') +
         (c.ted_publication_number
           ? '<div class="modal-field"><div class="modal-field-label">' + esc(t('indice.detalle.numTed')) + '</div>' +
             '<div class="modal-field-value"><a href="https://ted.europa.eu/es/notice/' + esc(c.ted_publication_number) + '/html" target="_blank" rel="noopener noreferrer">' + esc(c.ted_publication_number) + ' ↗</a></div></div>'
@@ -748,7 +750,7 @@ function inicializarFiltros() {
 
   // Poblar selector de estado con etiquetas legibles (en orden lógico del ciclo de vida)
   const ORDEN_ESTADOS = [
-    'en_licitacion', 'en_evaluacion', 'pre_adjudicado', 'pre_adjudicacion',
+    'en_licitacion', 'en_evaluacion', 'pre_adjudicado',
     'adjudicado', 'formalizado', 'resuelto', 'anulado', 'posiblemente_resuelto', 'publicado',
   ];
   const estadosPresentes = new Set(estado.datos.map(d => d.estado).filter(Boolean));
@@ -833,6 +835,7 @@ async function init() {
   mostrarFechaActualizacion(meta);
 
   // 2. Inicializar UI
+  DatosCAM.poblarFiltroUte('filtro-ute');
   inicializarFiltros();
   inicializarOrdenacion();
   aplicarFiltros(); // También actualiza estadísticas y gráficas
@@ -849,6 +852,7 @@ async function init() {
   document.getElementById('filtro-organismo').addEventListener('change', aplicarFiltros);
   document.getElementById('filtro-procedimiento').addEventListener('change', aplicarFiltros);
   document.getElementById('filtro-estado').addEventListener('change', aplicarFiltros);
+  document.getElementById('filtro-ute').addEventListener('change', aplicarFiltros);
   document.getElementById('filtro-importe-min').addEventListener('input', debouncedFiltrar);
   document.getElementById('filtro-importe-max').addEventListener('input', debouncedFiltrar);
   document.getElementById('filtro-fecha-desde').addEventListener('change', aplicarFiltros);

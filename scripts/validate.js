@@ -20,6 +20,7 @@ import fs from 'fs';
 import path from 'path';
 import { claveContrato } from './lib/clave-contrato.js';
 import { FUENTE, FUENTES_VALIDAS } from './lib/fuentes.js';
+import { ESTADOS_VALIDOS } from './lib/estados.js';
 import { calcularCompletitud, iconoCompletitud } from './lib/completitud.js';
 import {
   dirVigente, leerIndice, leerContratosDe, hayContratosEn, compararConPublicado, mostrarCambios,
@@ -32,13 +33,6 @@ import {
 
 const TIPOS_VALIDOS = ['obras', 'servicios', 'suministros', 'administrativo_especial', 'privado', 'concesion_obras', 'concesion_servicios', 'patrimonial', 'otros'];
 const PROCEDIMIENTOS_VALIDOS = ['abierto', 'restringido', 'negociado', 'dialogo_competitivo', 'asociacion_innovacion', 'abierto_simplificado', 'basado_acuerdo_marco', 'menor', 'negociado_sin_publicidad', 'abierto_simplificado_sumario'];
-const ESTADOS_VALIDOS = [
-  // Estados derivados (nuevos, preferidos)
-  'en_licitacion', 'en_evaluacion', 'pre_adjudicado', 'adjudicado',
-  'formalizado', 'resuelto', 'anulado', 'posiblemente_resuelto',
-  // Estados legacy (del histórico, antes de derivarEstado)
-  'publicado', 'pre_adjudicacion',
-];
 
 const FECHA_REGEX = /^\d{4}-\d{2}-\d{2}$/;
 const URL_REGEX = /^https?:\/\/.+/;
@@ -215,12 +209,12 @@ function validarContrato(contrato, index) {
   }
 
   // ─── Campos enriquecidos (TED) ──────────────────────────────────────────
-  // num_ofertas: debe ser entero positivo si existe
+  // num_ofertas: entero no negativo (PLACSP o TED); 0 es un contrato desierto
   if (contrato.num_ofertas != null) {
     if (typeof contrato.num_ofertas !== 'number' || !Number.isInteger(contrato.num_ofertas)) {
       errores.push(`${prefix} 'num_ofertas' debe ser entero, es ${typeof contrato.num_ofertas}: ${contrato.num_ofertas}`);
-    } else if (contrato.num_ofertas < 1) {
-      errores.push(`${prefix} 'num_ofertas' debe ser >= 1, es ${contrato.num_ofertas}`);
+    } else if (contrato.num_ofertas < 0) {
+      errores.push(`${prefix} 'num_ofertas' debe ser >= 0, es ${contrato.num_ofertas}`);
     }
   }
 

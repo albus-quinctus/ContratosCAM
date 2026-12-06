@@ -9,7 +9,7 @@
  */
 
 import {
-  CAMPOS_COMPLETITUD, CAMPOS_SOLO_INFORME, calcularCompletitud, calcularAdjudicadosSinNif,
+  CAMPOS_COMPLETITUD, calcularCompletitud, calcularAdjudicadosSinNif,
   adjudicadosSinNifPorAnio, iconoCompletitud, porcentaje, formatearNumero, formatearPct, tablaMarkdown,
 } from './lib/completitud.js';
 import { ETIQUETA_SIN_FECHA } from './lib/almacen-contratos.js';
@@ -20,11 +20,10 @@ import { assert, assertDeep, terminar } from './lib/qa.js';
 // ─────────────────────────────────────────────────────────────────────────────
 
 console.log('\n📋 Campos');
-assert('hay 24 campos de completitud', CAMPOS_COMPLETITUD.length, 24);
+assert('hay 25 campos de completitud', CAMPOS_COMPLETITUD.length, 25);
 assertDeep('los campos van en el orden del informe de validación', CAMPOS_COMPLETITUD.slice(0, 3), ['expediente', 'objeto', 'tipo']);
 assert('el último campo es criterios_adjudicacion', CAMPOS_COMPLETITUD.at(-1), 'criterios_adjudicacion');
-assertDeep('fecha_formalizacion solo está en el informe', CAMPOS_SOLO_INFORME, ['fecha_formalizacion']);
-assert('fecha_formalizacion no está entre los campos de validación', CAMPOS_COMPLETITUD.includes('fecha_formalizacion'), false);
+assert('fecha_formalizacion va justo después de fecha_adjudicacion', CAMPOS_COMPLETITUD[CAMPOS_COMPLETITUD.indexOf('fecha_adjudicacion') + 1], 'fecha_formalizacion');
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Completitud por campo

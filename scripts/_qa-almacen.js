@@ -172,6 +172,21 @@ console.log('\n📋 Tests: prioridad de fuentes');
 }
 
 {
+  const OFERTAS_PLACSP = 3;
+  const OFERTAS_TED = 7;
+  const tedMasReciente = contrato(1, {
+    fuente: FUENTE.TED, fuentes: [FUENTE.TED], num_ofertas: OFERTAS_TED, fecha_actualizacion: '2026-09-01',
+  });
+  const conOfertas = contrato(1, { num_ofertas: OFERTAS_PLACSP, fecha_actualizacion: '2026-01-01T00:00:00Z' });
+  assert('Las ofertas de PLACSP ganan a las de TED aunque TED sea más reciente',
+    integrarLote([], [tedMasReciente, conOfertas]).contratos[0].num_ofertas, OFERTAS_PLACSP);
+
+  const desierto = contrato(1, { num_ofertas: 0, fecha_actualizacion: '2026-01-01T00:00:00Z' });
+  assert('Un 0 de PLACSP (desierto) no se sustituye por las ofertas de TED',
+    integrarLote([], [tedMasReciente, desierto]).contratos[0].num_ofertas, 0);
+}
+
+{
   const desconocida = contrato(1, { fuente: 'fuente_nueva', fuentes: ['fuente_nueva'], fecha_actualizacion: '2026-07-01T00:00:00.000Z' });
   let error = null;
   try {

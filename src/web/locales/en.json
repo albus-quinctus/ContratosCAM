@@ -7,6 +7,10 @@
     "ranking": {
       "titulo": "Contractor Ranking — ContratosCAM",
       "descripcion": "Ranking of the companies and contractors that have received the most public contracts from the Community of Madrid, sorted by total amount."
+    },
+    "sobre": {
+      "titulo": "About this project — ContratosCAM",
+      "descripcion": "Goals, methodology, how to contribute and legal framework of ContratosCAM, an open-source project to audit public procurement in the Community of Madrid."
     }
   },
   "cabecera": {
@@ -19,7 +23,8 @@
     "ranking": "Ranking",
     "sobreDatos": "About the data",
     "github": "Code on GitHub",
-    "idiomaAria": "Language"
+    "idiomaAria": "Language",
+    "sobreProyecto": "About the project"
   },
   "actualizacion": {
     "cargando": "Loading update date…",
@@ -63,6 +68,10 @@
     "todosOrganismos": "All contracting bodies",
     "todosProcedimientos": "All procedures",
     "todosEstados": "All statuses",
+    "ute": "Joint ventures (UTE)",
+    "uteIncluir": "Include UTEs",
+    "uteSolo": "Only UTEs",
+    "uteExcluir": "Exclude UTEs",
     "importe": "Amount (€)",
     "importeMin": "Min.",
     "importeMax": "Max.",
@@ -97,7 +106,6 @@
     "en_licitacion": "Open for tender",
     "en_evaluacion": "Under evaluation",
     "pre_adjudicado": "Provisionally awarded",
-    "pre_adjudicacion": "Provisional award",
     "adjudicado": "Awarded",
     "formalizado": "Signed",
     "resuelto": "Resolved",
@@ -254,5 +262,18 @@
     "legalTexto": "The data is in the public domain. Its reuse is covered by <a href=\"https://www.boe.es/buscar/act.php?id=BOE-A-2007-19814\" target=\"_blank\" rel=\"noopener noreferrer\">Law 37/2007</a> on the reuse of public sector information and <a href=\"https://www.boe.es/buscar/act.php?id=BOE-A-2013-12887\" target=\"_blank\" rel=\"noopener noreferrer\">Law 19/2013</a> on transparency, access to public information and good governance.",
     "erroresTitulo": "Found an error?",
     "erroresTexto": "Open an <a href=\"https://github.com/albus-quinctus/ContratosCAM/issues\" target=\"_blank\" rel=\"noopener noreferrer\">issue on GitHub</a> or contact the author. The data is shown exactly as published by the official source; errors in the original data cannot be fixed from this project."
+  },
+  "proyecto": {
+    "antetitulo": "An open-source civic project",
+    "titulo": "About this project",
+    "entradilla": "ContratosCAM makes public procurement in the Community of Madrid auditable by anyone, with no technical knowledge and nothing to install.",
+    "objetivoTitulo": "Project goal",
+    "objetivoTexto": "ContratosCAM was created with a clear mission: <strong>to make public procurement auditable by anyone</strong>. The code is fully open: anyone can check how the data is downloaded, how it is processed and how it is displayed. The methodology is transparent by design.",
+    "objetivoLista": "<li><strong>For citizens:</strong> find out which companies receive public money and for what.</li><li><strong>For journalists:</strong> spot patterns, repeat contractors or unusual contracts.</li><li><strong>For researchers:</strong> access structured, exportable data for your own analysis.</li><li><strong>For developers:</strong> a reproducible open-source project that anyone can audit, replicate or adapt to another autonomous community.</li>",
+    "metodologiaTitulo": "Methodology",
+    "metodologiaDocs": "For more detail, see the <a href=\"https://github.com/albus-quinctus/ContratosCAM/blob/main/docs/fuentes-datos.md\" target=\"_blank\" rel=\"noopener noreferrer\">data sources guide</a> and the <a href=\"https://github.com/albus-quinctus/ContratosCAM/blob/main/plans/arquitectura.md\" target=\"_blank\" rel=\"noopener noreferrer\">technical architecture</a> on GitHub (in Spanish).",
+    "contribuirTitulo": "How to contribute",
+    "contribuirLista": "<li><strong>Check download URLs:</strong> the official sources change often.</li><li><strong>Improve the parsing:</strong> the CSV/XML formats of the public sources are inconsistent.</li><li><strong>Report data errors:</strong> if you find a contract that was processed wrongly, open an issue.</li><li><strong>Adapt the project:</strong> want to do the same for another autonomous community? The code is designed to be reusable.</li>",
+    "licenciaTexto": "The code is released under the <strong>MIT</strong> licence."
   }
 }

@@ -7,7 +7,9 @@
  * temporal, con feeds Atom de prueba, sin tocar los datos del proyecto.
  *
  * Comprueba que se conservan solo los contratos de la Comunidad de Madrid,
- * que se guardan todos los lotes adjudicados, que el histórico solo se lee
+ * que se guardan todos los lotes adjudicados, con su número de ofertas y su
+ * fecha de formalización (agregados por contrato: el máximo de ofertas y la
+ * fecha más antigua; 0 ofertas es un contrato desierto), que el histórico solo se lee
  * con --historico, de dentro de sus ZIP, y que cada feed, semanal o
  * histórico, anota su fuente.
  *
@@ -72,14 +74,17 @@ function transformados() {
 
 /**
  * Resultado de adjudicación de un lote.
- * @param {{lote: string, empresa: string, nif: string, importe: number}} datos
+ * Las ofertas y la formalización son opcionales: si no se indican, no se emiten
+ * sus etiquetas (el resultado queda sin esos datos).
+ * @param {{lote: string, empresa: string, nif: string, importe: number, ofertas?: number, formalizacion?: string}} datos
  * @returns {string}
  */
-function resultado({ lote, empresa, nif, importe }) {
+function resultado({ lote, empresa, nif, importe, ofertas, formalizacion }) {
   return `
       <cac:TenderResult>
         <cbc:ResultCode>8</cbc:ResultCode>
-        <cbc:AwardDate>2026-09-01</cbc:AwardDate>
+        <cbc:AwardDate>2026-09-01</cbc:AwardDate>${ofertas === undefined ? '' : `
+        <cbc:ReceivedTenderQuantity>${ofertas}</cbc:ReceivedTenderQuantity>`}
         <cac:WinningParty>
           <cac:PartyIdentification><cbc:ID schemeName="NIF">${nif}</cbc:ID></cac:PartyIdentification>
           <cac:PartyName><cbc:Name>${empresa}</cbc:Name></cac:PartyName>
@@ -90,7 +95,11 @@ function resultado({ lote, empresa, nif, importe }) {
             <cbc:TaxExclusiveAmount currencyID="EUR">${importe}</cbc:TaxExclusiveAmount>
             <cbc:PayableAmount currencyID="EUR">${importe * 1.21}</cbc:PayableAmount>
           </cac:LegalMonetaryTotal>
-        </cac:AwardedTenderedProject>
+        </cac:AwardedTenderedProject>${formalizacion === undefined ? '' : `
+        <cac:Contract>
+          <cbc:ID>CONTRATO-${lote}</cbc:ID>
+          <cbc:IssueDate>${formalizacion}</cbc:IssueDate>
+        </cac:Contract>`}
       </cac:TenderResult>`;
 }
 
@@ -168,6 +177,15 @@ function feed(entradas) {
 </feed>`;
 }
 
+// Número de ofertas y fecha de formalización de los resultados de prueba
+const OFERTAS_LOTE_1 = 3;
+const OFERTAS_LOTE_2 = 5;
+const OFERTAS_HISTORICO = 4;
+const OFERTAS_DESIERTO = 0;
+const FORMALIZACION_LOTE_1 = '2026-09-20';
+const FORMALIZACION_LOTE_2 = '2026-09-15';
+const FORMALIZACION_HISTORICO = '2026-09-25';
+
 const JERARQUIA_CAM = ['Sector Público', 'Comunidad de Madrid', 'Consejería de Prueba'];
 const JERARQUIA_OTRA = ['Sector Público', 'Comunidad Autónoma de Prueba'];
 
@@ -190,14 +208,20 @@ fs.writeFileSync(path.join(RAIZ, 'data/raw', ficheroSemanal(FEED_PERFILES)), fee
     expediente: 'CAM-LOTES',
     jerarquia: JERARQUIA_CAM,
     resultados: [
-      { lote: '1', empresa: 'Empresa Uno SL', nif: 'B11111111', importe: 1000 },
-      { lote: '2', empresa: 'Empresa Dos SA', nif: 'A22222222', importe: 2500.5 },
+      { lote: '1', empresa: 'Empresa Uno SL', nif: 'B11111111', importe: 1000, ofertas: OFERTAS_LOTE_1, formalizacion: FORMALIZACION_LOTE_1 },
+      { lote: '2', empresa: 'Empresa Dos SA', nif: 'A22222222', importe: 2500.5, ofertas: OFERTAS_LOTE_2, formalizacion: FORMALIZACION_LOTE_2 },
     ],
     // Publicado en 2025 aunque la entrada se modificó en 2026
     anuncios: [
       { tipo: 'DOC_CAN_ADJ', fechas: ['2026-09-02'] },
       { tipo: 'DOC_CN', fechas: ['2025-12-12', '2025-12-10'] },
     ],
+  }),
+  // Desierto: 0 ofertas y sin formalizar
+  entrada({
+    expediente: 'CAM-DESIERTO',
+    jerarquia: JERARQUIA_CAM,
+    resultados: [{ lote: '1', empresa: 'Empresa Cuatro SL', nif: 'B44444444', importe: 300, ofertas: OFERTAS_DESIERTO }],
   }),
   entrada({ expediente: 'OTRA-CCAA', jerarquia: JERARQUIA_OTRA }),
 ]), 'utf-8');
@@ -229,7 +253,10 @@ fs.writeFileSync(path.join(DIR_CONTENIDO_ZIP, 'historico.atom'), feed([
   entrada({
     expediente: 'CAM-HISTORICO',
     jerarquia: JERARQUIA_CAM,
-    resultados: [{ lote: '1', empresa: 'Empresa Tres SL', nif: 'B33333333', importe: 700 }],
+    resultados: [{
+      lote: '1', empresa: 'Empresa Tres SL', nif: 'B33333333', importe: 700,
+      ofertas: OFERTAS_HISTORICO, formalizacion: FORMALIZACION_HISTORICO,
+    }],
   }),
   entrada({
     expediente: 'CAM-CODIGO-ORGANO',
@@ -302,6 +329,15 @@ console.log('\n📋 Tests: parseo del feed semanal');
   assert('el adjudicatario general es el del primer resultado', conLotes.adjudicatario, 'Empresa Uno SL');
   assert('la fecha de publicación es la del primer anuncio, de cualquier tipo y medio', conLotes.fecha_publicacion, '2025-12-10');
   assert('…también con un solo anuncio', contratos['CAM-SEMANAL-AGREGADAS'].fecha_publicacion, '2026-09-20');
+  assertDeep('guarda las ofertas y la formalización de cada lote',
+    conLotes.adjudicaciones.map(a => [a.num_ofertas, a.fecha_formalizacion]),
+    [[OFERTAS_LOTE_1, FORMALIZACION_LOTE_1], [OFERTAS_LOTE_2, FORMALIZACION_LOTE_2]]);
+  assert('las ofertas del contrato son el máximo de los lotes', conLotes.num_ofertas, OFERTAS_LOTE_2);
+  assert('la formalización del contrato es la fecha más antigua de los lotes', conLotes.fecha_formalizacion, FORMALIZACION_LOTE_2);
+  assert('un contrato desierto tiene 0 ofertas', contratos['CAM-DESIERTO'].num_ofertas, OFERTAS_DESIERTO);
+  assert('…y ninguna formalización', contratos['CAM-DESIERTO'].fecha_formalizacion, null);
+  assert('sin resultados no hay ofertas', contratos['CAM-SEMANAL-AGREGADAS'].num_ofertas, null);
+  assert('…ni formalización', contratos['CAM-SEMANAL-AGREGADAS'].fecha_formalizacion, null);
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -328,9 +364,24 @@ console.log('\n📋 Tests: histórico y transformación');
   assertDeep('…con el importe de cada lote', conLotes.lotes.map(l => l.importe), [1000, 2500.5]);
   assert('…y como importe la suma', conLotes.importe, 3500.5);
   assert('transform guarda la fecha del primer anuncio', conLotes.fecha_publicacion, '2025-12-10');
+  assertDeep('…y las ofertas y la formalización de cada lote',
+    conLotes.lotes.map(l => [l.num_ofertas, l.fecha_formalizacion]),
+    [[OFERTAS_LOTE_1, FORMALIZACION_LOTE_1], [OFERTAS_LOTE_2, FORMALIZACION_LOTE_2]]);
+  assertDeep('…y como contrato el máximo de ofertas y la formalización más antigua',
+    [conLotes.num_ofertas, conLotes.fecha_formalizacion], [OFERTAS_LOTE_2, FORMALIZACION_LOTE_2]);
+  assert('con formalización el contrato está formalizado', conLotes.estado, 'formalizado');
+
+  const desierto = normalizados['CAM-DESIERTO'];
+  assert('transform conserva el 0 de un contrato desierto', desierto.num_ofertas, OFERTAS_DESIERTO);
+  assert('sin formalización, el adjudicado sigue adjudicado', desierto.estado, 'adjudicado');
+  assertDeep('sin resultados no hay ofertas ni formalización',
+    [normalizados['CAM-CODIGO-ORGANO'].num_ofertas, normalizados['CAM-CODIGO-ORGANO'].fecha_formalizacion], [null, null]);
 
   const historico = normalizados['CAM-HISTORICO'];
   assert('un contrato con un único resultado no lleva detalle de lotes', historico.lotes, null);
+  assertDeep('…y recoge sus ofertas y su formalización',
+    [historico.num_ofertas, historico.fecha_formalizacion], [OFERTAS_HISTORICO, FORMALIZACION_HISTORICO]);
+  assert('…y queda formalizado', historico.estado, 'formalizado');
   assert('sin anuncios, la fecha de publicación es la de la última modificación', historico.fecha_publicacion, '2026-10-05');
   assertDeep('el contrato del histórico conserva su fuente', [historico.fuente, historico.fuentes], [FEED_AGREGADAS.fuente, [FEED_AGREGADAS.fuente]]);
 

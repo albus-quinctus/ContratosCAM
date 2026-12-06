@@ -12,9 +12,15 @@
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://albus-quinctus.github.io/ContratosCAM" />
   <meta property="og:site_name" content="ContratosCAM" />
-  <meta name="twitter:card" content="summary" />
+  <meta property="og:image" content="https://albus-quinctus.github.io/ContratosCAM/img/compartir.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Portada de ContratosCAM: buscador y cifras de la contratación pública de la Comunidad de Madrid" />
+  <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="ContratosCAM — Contratación pública de la Comunidad de Madrid" />
   <meta name="twitter:description" content="Busca, filtra y explora los contratos públicos de la Comunidad de Madrid. Datos oficiales, actualizados semanalmente." />
+  <meta name="twitter:image" content="https://albus-quinctus.github.io/ContratosCAM/img/compartir.png" />
+  <meta name="twitter:image:alt" content="Portada de ContratosCAM: buscador y cifras de la contratación pública de la Comunidad de Madrid" />
 
   <!-- Seguridad -->
   <meta http-equiv="X-Content-Type-Options" content="nosniff" />
@@ -60,6 +66,7 @@
         <a href="#buscador" class="nav-link" aria-current="page" data-i18n="nav.contratos">Contratos</a>
         <a href="ranking.html" class="nav-link" data-i18n="nav.ranking">Ranking</a>
         <button id="btn-sobre-datos" class="nav-link nav-link--btn" type="button" data-i18n="nav.sobreDatos">Sobre los datos</button>
+        <a href="sobre.html" class="nav-link" data-i18n="nav.sobreProyecto">Sobre el proyecto</a>
         <a href="https://github.com/albus-quinctus/ContratosCAM" class="nav-link nav-link--github" target="_blank" rel="noopener noreferrer">
           <span data-i18n="nav.github">Código en GitHub</span> ↗
         </a>
@@ -168,6 +175,11 @@
           <select id="filtro-estado" class="filter-select">
             <option value="" data-i18n="filtros.todosEstados">Todos los estados</option>
           </select>
+        </div>
+
+        <div class="filter-group">
+          <label class="filter-label" for="filtro-ute" data-i18n="filtros.ute">UTEs</label>
+          <select id="filtro-ute" class="filter-select"></select>
         </div>
 
         <div class="filter-group filter-group--range">

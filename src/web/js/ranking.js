@@ -281,6 +281,7 @@ function obtenerFiltros() {
     tipo:       document.getElementById('filtro-tipo').value,
     categoria:  document.getElementById('filtro-categoria').value,
     organismo:  document.getElementById('filtro-organismo').value,
+    ute:        document.getElementById('filtro-ute').value,
     ordenarPor: document.getElementById('ordenar-por').value,
   };
 }
@@ -301,6 +302,7 @@ function aplicarFiltros() {
     if (f.tipo      && !entrada.tipos.includes(f.tipo))           return false;
     if (f.categoria && !entrada.categorias.includes(f.categoria)) return false;
     if (f.organismo && !entrada.organismos.includes(f.organismo)) return false;
+    if (!DatosCAM.admiteFiltroUte(f.ute, entrada.esUte)) return false;
     return true;
   });
 
@@ -913,6 +915,7 @@ async function init() {
   mostrarFechaActualizacion(meta);
 
   // 2. Inicializar filtros con valores únicos del ranking
+  DatosCAM.poblarFiltroUte('filtro-ute');
   inicializarFiltros();
 
   // 3. Renderizado inicial
@@ -931,6 +934,7 @@ async function init() {
     aplicarFiltros();
   });
   document.getElementById('filtro-organismo').addEventListener('change', aplicarFiltros);
+  document.getElementById('filtro-ute').addEventListener('change', aplicarFiltros);
   document.getElementById('ordenar-por').addEventListener('change', aplicarFiltros);
 
   // 4b. Toggle de estimación UTEs
@@ -947,6 +951,7 @@ async function init() {
     ['input-busqueda', 'filtro-tipo', 'filtro-categoria', 'filtro-organismo'].forEach(id => {
       document.getElementById(id).value = '';
     });
+    document.getElementById('filtro-ute').value = DatosCAM.FILTRO_UTE_POR_DEFECTO;
     document.getElementById('ordenar-por').value = 'importe';
     // Reset toggle UTE
     const toggleUteLimpiar = document.getElementById('toggle-ute');

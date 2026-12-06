@@ -13,7 +13,7 @@
 import { opcion } from './lib/argumentos.js';
 import { PUBLICADO_DIR, hayContratosEn, leerIndice, leerContratosDe } from './lib/almacen-contratos.js';
 import {
-  CAMPOS_COMPLETITUD, CAMPOS_SOLO_INFORME, calcularCompletitud, calcularAdjudicadosSinNif,
+  calcularCompletitud, calcularAdjudicadosSinNif,
   adjudicadosSinNifPorAnio, iconoCompletitud, formatearNumero, formatearPct, tablaMarkdown,
 } from './lib/completitud.js';
 
@@ -37,7 +37,7 @@ function main() {
   console.log(`# Completitud de los datos (${formatearNumero(contratos.length)} contratos)\n`);
   console.log(`Carpeta: \`${dir}\`. Última carga del índice: ${ultimaCarga ?? 'sin registro'}.\n`);
 
-  const completitud = calcularCompletitud(contratos, [...CAMPOS_COMPLETITUD, ...CAMPOS_SOLO_INFORME]);
+  const completitud = calcularCompletitud(contratos);
   console.log('## Campos con valor\n');
   console.log(tablaMarkdown(
     ['Campo', 'Contratos', '%', ''],

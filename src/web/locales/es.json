@@ -7,6 +7,10 @@
     "ranking": {
       "titulo": "Ranking de Adjudicatarios — ContratosCAM",
       "descripcion": "Ranking de empresas y adjudicatarios que más contratos públicos han recibido de la Comunidad de Madrid, ordenados por importe total."
+    },
+    "sobre": {
+      "titulo": "Sobre este proyecto — ContratosCAM",
+      "descripcion": "Objetivo, metodología, cómo contribuir y marco legal de ContratosCAM, un proyecto de código abierto para auditar la contratación pública de la Comunidad de Madrid."
     }
   },
   "cabecera": {
@@ -19,7 +23,8 @@
     "ranking": "Ranking",
     "sobreDatos": "Sobre los datos",
     "github": "Código en GitHub",
-    "idiomaAria": "Idioma"
+    "idiomaAria": "Idioma",
+    "sobreProyecto": "Sobre el proyecto"
   },
   "actualizacion": {
     "cargando": "Cargando fecha de actualización…",
@@ -63,6 +68,10 @@
     "todosOrganismos": "Todos los organismos",
     "todosProcedimientos": "Todos los procedimientos",
     "todosEstados": "Todos los estados",
+    "ute": "UTEs",
+    "uteIncluir": "Incluir UTEs",
+    "uteSolo": "Solo UTEs",
+    "uteExcluir": "Excluir UTEs",
     "importe": "Importe (€)",
     "importeMin": "Mín.",
     "importeMax": "Máx.",
@@ -97,7 +106,6 @@
     "en_licitacion": "En licitación",
     "en_evaluacion": "En evaluación",
     "pre_adjudicado": "Pre-adjudicado",
-    "pre_adjudicacion": "Pre-adjudicación",
     "adjudicado": "Adjudicado",
     "formalizado": "Formalizado",
     "resuelto": "Resuelto",
@@ -254,5 +262,18 @@
     "legalTexto": "Los datos son de dominio público. Su reutilización está amparada por la <a href=\"https://www.boe.es/buscar/act.php?id=BOE-A-2007-19814\" target=\"_blank\" rel=\"noopener noreferrer\">Ley 37/2007</a> sobre reutilización de la información del sector público y la <a href=\"https://www.boe.es/buscar/act.php?id=BOE-A-2013-12887\" target=\"_blank\" rel=\"noopener noreferrer\">Ley 19/2013</a> de transparencia, acceso a la información pública y buen gobierno.",
     "erroresTitulo": "¿Encontraste un error?",
     "erroresTexto": "Abre un <a href=\"https://github.com/albus-quinctus/ContratosCAM/issues\" target=\"_blank\" rel=\"noopener noreferrer\">issue en GitHub</a> o contacta con el autor. Los datos se muestran tal como los publica la fuente oficial; los errores en los datos originales no pueden corregirse desde este proyecto."
+  },
+  "proyecto": {
+    "antetitulo": "Un proyecto cívico de código abierto",
+    "titulo": "Sobre este proyecto",
+    "entradilla": "ContratosCAM hace que la contratación pública de la Comunidad de Madrid sea auditable por cualquier persona, sin conocimientos técnicos ni instalar nada.",
+    "objetivoTitulo": "Objetivo del proyecto",
+    "objetivoTexto": "ContratosCAM nace con una misión clara: <strong>hacer que la contratación pública sea auditable por cualquier persona</strong>. El código es completamente abierto: cualquiera puede revisar cómo se descargan los datos, cómo se procesan y cómo se muestran. La metodología es transparente por diseño.",
+    "objetivoLista": "<li><strong>Para ciudadanos:</strong> saber qué empresas reciben dinero público y por qué concepto.</li><li><strong>Para periodistas:</strong> detectar patrones, adjudicatarios recurrentes o contratos inusuales.</li><li><strong>Para investigadores:</strong> acceder a datos estructurados y exportables para análisis propios.</li><li><strong>Para desarrolladores:</strong> un proyecto open source reproducible que cualquiera puede auditar, replicar o adaptar a otra comunidad autónoma.</li>",
+    "metodologiaTitulo": "Metodología",
+    "metodologiaDocs": "Para más detalle, consulta la <a href=\"https://github.com/albus-quinctus/ContratosCAM/blob/main/docs/fuentes-datos.md\" target=\"_blank\" rel=\"noopener noreferrer\">guía de fuentes de datos</a> y la <a href=\"https://github.com/albus-quinctus/ContratosCAM/blob/main/plans/arquitectura.md\" target=\"_blank\" rel=\"noopener noreferrer\">arquitectura técnica</a> en GitHub.",
+    "contribuirTitulo": "Cómo contribuir",
+    "contribuirLista": "<li><strong>Verificar URLs de descarga:</strong> las fuentes oficiales cambian con frecuencia.</li><li><strong>Mejorar el parseo:</strong> los formatos CSV/XML de las fuentes públicas son inconsistentes.</li><li><strong>Reportar errores en los datos:</strong> si encuentras un contrato mal procesado, abre un issue.</li><li><strong>Adaptar el proyecto:</strong> ¿quieres hacer lo mismo para otra comunidad autónoma? El código está diseñado para ser reutilizable.</li>",
+    "licenciaTexto": "El código se publica con licencia <strong>MIT</strong>."
   }
 }

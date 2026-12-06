@@ -44,7 +44,8 @@
     "serve": "npx serve . --listen 3000",
     "dev": "npm run serve",
     "build:web": "node scripts/build-web.js",
-    "preview:web": "npm run build:web && npx serve _site --listen 3000"
+    "preview:web": "npm run build:web && npx serve _site --listen 3000",
+    "capturas": "node scripts/capturar-web.js"
   },
   "dependencies": {
     "fast-xml-parser": "^5.12.1",

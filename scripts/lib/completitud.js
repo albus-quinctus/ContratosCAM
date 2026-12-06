@@ -9,18 +9,15 @@
 
 import { anioDe, ETIQUETA_SIN_FECHA } from './almacen-contratos.js';
 
-/** Campos cuya completitud se vigila al validar (y se informa en completitud.js) */
+/** Campos cuya completitud se vigila al validar y se informa en completitud.js */
 export const CAMPOS_COMPLETITUD = Object.freeze([
   'expediente', 'objeto', 'tipo', 'subtipo', 'procedimiento', 'estado',
   'estado_xml', 'organismo',
   'importe', 'importe_iva', 'valor_estimado', 'cpv', 'cpv_descripcion',
   'duracion_meses', 'num_lotes', 'adjudicatario', 'nif_adjudicatario',
-  'fecha_publicacion', 'fecha_adjudicacion', 'url_origen', 'fuente',
+  'fecha_publicacion', 'fecha_adjudicacion', 'fecha_formalizacion', 'url_origen', 'fuente',
   'num_ofertas', 'ted_publication_number', 'criterios_adjudicacion',
 ]);
-
-/** Campos que solo se incluyen en el informe de completitud, no en la validación */
-export const CAMPOS_SOLO_INFORME = Object.freeze(['fecha_formalizacion']);
 
 /** Campos que definen un contrato adjudicado y su identificación fiscal */
 export const CAMPO_ADJUDICACION = Object.freeze({

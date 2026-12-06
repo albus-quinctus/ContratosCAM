@@ -27,6 +27,16 @@ El código es completamente abierto. Cualquiera puede revisar cómo se descargan
 
 > 🌐 Disponible en [`https://albus-quinctus.github.io/ContratosCAM`](https://albus-quinctus.github.io/ContratosCAM)
 
+### Capturas
+
+![Portada: buscador, cifras clave y tabla de contratos](docs/capturas/portada.png)
+
+![Ranking de adjudicatarios por importe total](docs/capturas/ranking.png)
+
+![Ficha detallada de un contrato](docs/capturas/ficha.png)
+
+Se regeneran con `npm run capturas`.
+
 ---
 
 ## ✨ Funcionalidades
@@ -42,6 +52,7 @@ El código es completamente abierto. Cualquiera puede revisar cómo se descargan
 - 🔄 **Actualización automática** semanal de los datos
 - 🌐 **Acceso público** sin registro ni instalación
 - 🇬🇧 **Versión en inglés** en `/en/`
+- ℹ️ **Página "Sobre este proyecto"** (español e inglés) — objetivo cívico, metodología, cómo contribuir y marco legal
 
 ---
 
@@ -57,6 +68,7 @@ contratoscam/
 │   ├── trabajo/           # Copia de trabajo pendiente de validar y publicar (no se sube a git)
 │   └── db/                # Base de datos SQLite local (para desarrollo)
 ├── docs/                  # Documentación adicional
+│   ├── capturas/          # Capturas de la web para el README (npm run capturas)
 │   └── fuentes-datos.md   # Guía de fuentes de datos oficiales
 ├── plans/                 # Arquitectura técnica y hoja de ruta
 │   ├── arquitectura.md    # Decisiones técnicas y diagramas
@@ -71,11 +83,14 @@ contratoscam/
 │   ├── import-db.js       # Importa a SQLite y genera meta.json
 │   ├── validate.js        # Valida la copia de trabajo y la compara con lo publicado
 │   ├── publicar-datos.js  # Publica la copia validada (exige confirmación)
+│   ├── capturar-web.js    # Genera las capturas de la web con Playwright
 │   └── lib/               # Utilidades compartidas (almacén, integración de lotes, feeds…)
 ├── src/web/               # Frontend de la aplicación (HTML + CSS + JS Vanilla)
 │   ├── index.html         # Página principal: buscador, filtros, tabla, gráficas
 │   ├── ranking.html       # Página de ranking de adjudicatarios
+│   ├── sobre.html         # Página "Sobre este proyecto" (objetivo, metodología, contribuir, marco legal)
 │   ├── css/styles.css     # Estilos responsive (breakpoints 900/600/400px)
+│   ├── img/               # Imagen para compartir en redes (compartir.png)
 │   ├── js/
 │   │   ├── app.js         # Lógica del buscador principal
 │   │   ├── ranking.js     # Lógica del ranking de adjudicatarios
@@ -136,6 +151,7 @@ npm run serve
 | `npm run etl` | Ejecuta todo el pipeline (download → parse → transform → import-db → validate) y muestra qué se publicaría |
 | `npm run etl:validate` | Pipeline completo + validación |
 | `node scripts/medir-pasos.js <script>` | Ejecuta `npm run <script>` y apunta su duración; con `--resumen` muestra la tabla de tiempos (los workflows la publican en su resumen) |
+| `npm run capturas` | Regenera con Playwright las capturas de `docs/capturas/` y la imagen para compartir en redes (`src/web/img/compartir.png`); necesita el sitio servido en local (`npm run preview:web`) |
 | `npm run serve` | Sirve el proyecto en `localhost:3000` (frontend en `/src/web/`) |
 | `npm run dev` | Alias de `serve` para desarrollo local |
 
