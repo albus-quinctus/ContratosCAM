@@ -1,8 +1,8 @@
 # Plan: Mejora de Cobertura, Calidad y Estado de Contratos — ContratosCAM
 
-**Fecha:** Agosto 2026  
-**Estado:** Pendiente de implementación  
-**Contexto:** 2.899 contratos en `contratos-normalizados.json`, fuentes PLACSP + TED
+**Fecha:** Agosto 2026 (actualizado diciembre 2026)  
+**Estado:** Parcialmente implementado (Bloque G reevaluado)  
+**Contexto:** 66.921 contratos (~92 MB, un fichero por año) tras la carga histórica; fuentes PLACSP + TED; datos publicados a 30-11-2026
 
 ---
 
@@ -11,9 +11,9 @@
 | Problema | Impacto | Estado actual |
 |---|---|---|
 | Solo ~2.900 contratos (feed rolling, no histórico) | 🔴 Muy alto | `download:full` implementado pero sin ejecutar |
-| `fecha_formalizacion` al 0% | 🔴 Alto | PLACE en 404, sin alternativa activa |
+| `fecha_formalizacion` al 0% | 🔴 Alto | PLACE en 404; extracción desde PLACSP implementada en esta sesión, pendiente de fusionar (valor tras la próxima ETL) |
 | `estado` existe en el XML pero no se muestra en el frontend | 🟡 Alto | Mapeado en `transform.js` pero sin filtro UI |
-| `nif_adjudicatario` al ~40% | 🟡 Medio | `enrich-nif.js` implementado pero sin ejecutar |
+| `nif_adjudicatario` al 81,7 % (5,9 % de los adjudicados sin NIF: 3.410 de 58.088) | 🟡 Bajo | `enrich-nif.js` probado sin resultados; ver Bloque G |
 | PLACSP CSV avanzado sin investigar | 🟡 Medio | Puede tener campos extra o más cobertura |
 | PLACE histórico (2008–presente) en 404 | 🔴 Alto | URLs caducadas, alternativas sin explorar |
 
@@ -103,7 +103,7 @@ Para completar este bloque, se necesita acceso manual al portal:
 - `importe_definitivo` — puede diferir del presupuesto de licitación
 - `duracion_real` — duración ejecutada vs. prevista
 - `modificaciones` — si hubo modificados contractuales
-- `NIF completo` — puede mejorar el 54% actual
+- `NIF completo` — puede mejorar el 81,7 % actual
 
 ### Si el CSV tiene campos nuevos útiles
 
@@ -281,16 +281,27 @@ Y estado_verificado_en < hace 7 días (o null)
 
 ---
 
-## Bloque G — Ejecutar enriquecimiento de NIFs
+## Bloque G — Enriquecimiento de NIFs (reevaluado)
 
-`scripts/enrich-nif.js` ya está implementado y listo. Solo hay que ejecutarlo.
+**Reevaluado (diciembre 2026).** `scripts/enrich-nif.js` está implementado y la prueba inicial ya se hizo, sin resultados: `data/processed/nif-cache.json` contiene 142 consultas y las 142 son `no_encontrado` (0 % de éxito, por debajo del umbral del 30 % que fija la tarea 3). Por eso no se ejecuta sin límite ni se programa en el workflow.
+
+Además, el problema es mucho menor de lo que se estimó: con los datos publicados a 30-11-2026 solo falta el NIF del 5,9 % de los contratos adjudicados (3.410 de 58.088, medido con `npm run completitud`). De esos 3.410, unos 700 son UTE (698 con `es_ute`), que son un caso aparte: el NIF de una UTE no es el de sus miembros.
 
 ### Tareas
 
-1. Ejecutar `npm run enrich:nif -- --max=200` (prueba inicial con 200 contratos)
-2. Verificar resultados: tasa de éxito, errores, caché generada
-3. Si la tasa es aceptable (>30%): ejecutar sin límite `npm run enrich:nif`
-4. Programar ejecución semanal en el workflow de GitHub Actions
+1. [x] Prueba inicial de `npm run enrich:nif`: la caché registra 142 consultas, ninguna con resultado
+2. [x] Verificar resultados: tasa de éxito 0 %, por debajo del 30 %
+3. [ ] ~~Ejecutar `npm run enrich:nif` sin límite~~ — descartado mientras la tasa de éxito no supere el 30 %
+4. [ ] ~~Programar ejecución semanal en el workflow de GitHub Actions~~ — descartado por lo mismo
+
+### Alternativa sin red a evaluar
+
+Completar el NIF a partir de otros contratos del mismo adjudicatario, buscando por nombre normalizado (`claveEmpresa` de `scripts/lib/entity-resolver.js`). Medición de solo lectura sobre los datos publicados a 30-11-2026:
+
+- De los 3.410 contratos adjudicados sin NIF, 1.566 (45,9 %) tienen un adjudicatario cuyo nombre normalizado aparece en otros contratos con un único NIF; 25 coinciden con más de un NIF distinto (ambiguos) y 1.819 no coinciden con ninguno.
+- Entre los 698 contratos de UTE sin NIF, solo 168 se cubrirían.
+
+Riesgos a decidir antes de implementarlo: homónimos (108 de los 11.010 nombres con NIF ya tienen más de un NIF distinto, y habría que descartarlos), personas físicas (en torno a 1.150 de los contratos sin NIF tienen un adjudicatario sin forma societaria reconocible; un mismo nombre puede ser personas distintas) y UTE (el NIF de una UTE no es el de sus miembros). Habría que marcar el origen del NIF completado para distinguirlo del declarado en PLACSP.
 
 ---
 
@@ -311,7 +322,7 @@ Y estado_verificado_en < hace 7 días (o null)
 | 1º | **A** — `download:full` | Cero código, máximo impacto en cobertura |
 | 2º | **D** — campo `estado` | Mejora la calidad sin dependencias externas |
 | 3º | **E** — filtro UI estado | Depende de D, alta visibilidad para usuarios |
-| 4º | **G** — `enrich-nif` | Ya implementado, solo ejecutar |
+| 4º | **G** — `enrich-nif` | Reevaluado: prueba sin resultados; pendiente de decidir la alternativa sin red |
 | 5º | **B** — PLACSP CSV | Requiere investigación manual primero |
 | 6º | **F** — `update-estados.js` | Nuevo script, depende de D |
 | 7º | **C** — PLACE histórico | Investigación, resultado incierto |
@@ -329,4 +340,4 @@ Y estado_verificado_en < hace 7 días (o null)
 | D: Estado derivado | Todos | Campo `estado` fiable y trazable |
 | E: Filtro UI estado | — | Usabilidad para periodistas y ciudadanos |
 | F: Update estados | ~30% (en licitacion >30 días) | Estados actualizados semanalmente |
-| G: Enrich NIFs | ~200–400 contratos adjudicados | `nif_adjudicatario` +20–30% |
+| G: Enrich NIFs (reevaluado) | 3.410 contratos adjudicados sin NIF (5,9 %) | `nif_adjudicatario` hasta +5,9 puntos sobre adjudicados; sin ejecutar mientras la prueba dé 0 % |

@@ -25,6 +25,7 @@
     "resolve:rebuild": "node scripts/resolve-entities.js --rebuild",
     "import-db": "node scripts/import-db.js",
     "validate": "node scripts/validate.js",
+    "completitud": "node scripts/completitud.js",
     "publicar": "node scripts/publicar-datos.js",
     "descartar": "node scripts/publicar-datos.js --descartar",
     "eliminar": "node scripts/eliminar-contratos.js",

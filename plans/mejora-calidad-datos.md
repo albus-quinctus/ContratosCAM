@@ -1,26 +1,26 @@
 # Plan de Mejora de Calidad de Datos — ContratosCAM
 
-**Fecha:** Julio 2026 (actualizado agosto 2026)
+**Fecha:** Julio 2026 (actualizado diciembre 2026)
 **Estado:** Parcialmente implementado
-**Contexto:** 2.970 contratos en `contratos-normalizados.json`, fuentes PLACSP + TED
+**Contexto:** 66.921 contratos (~92 MB, un fichero por año en `data/processed/contratos/`), fuentes PLACSP (perfiles del contratante y plataformas agregadas) + TED; datos publicados a 30-11-2026
 
 ---
 
 ## 1. Diagnóstico: Campos con Baja Completitud
 
-### Estimación de completitud actual
+### Completitud medida (datos publicados a 30-11-2026, `npm run completitud`)
 
-| Campo | Completitud estimada | Causa raíz |
-|-------|---------------------|------------|
-| `adjudicatario` | ~50% | Normal: contratos en estado `publicado`/`en_evaluacion` aún no adjudicados |
-| `nif_adjudicatario` | ~40% | PLACSP omite el NIF en el feed Atom; contratos sin adjudicatario tampoco tienen NIF |
-| `procedimiento` | ~85% | Algunos contratos carecen de `procedimiento_code` en el XML |
-| `tipo` | ~90% | Códigos desconocidos no mapeados en `TIPOS_CONTRATO` |
-| `fecha_adjudicacion` | ~50% | Solo disponible cuando el contrato está adjudicado |
-| `fecha_formalizacion` | 0% | No disponible en el feed Atom (solo en PLACE histórico) |
-| `num_ofertas` | 0% | Solo disponible en TED (integración pendiente de ejecutar) |
-| `cpv` | 0% | Campo no extraído del XML aunque está disponible |
-| `duracion` | 0% | Campo no extraído del XML aunque está disponible |
+| Campo | Completitud | Causa raíz |
+|-------|-------------|------------|
+| `adjudicatario` | 86,8 % | Normal: los contratos aún no adjudicados no tienen adjudicatario |
+| `nif_adjudicatario` | 81,7 % | Falta sobre todo en adjudicados (5,9 % de los adjudicados sin NIF: 3.410 de 58.088); los contratos sin adjudicatario tampoco tienen NIF |
+| `procedimiento` | 98,1 % | Algunos contratos carecen de `procedimiento_code` en el XML |
+| `tipo` | 98,9 % | Códigos desconocidos no mapeados en `TIPOS_CONTRATO` |
+| `fecha_adjudicacion` | 71,2 % | Solo disponible cuando el contrato está adjudicado |
+| `fecha_formalizacion` | 0 % | Extracción desde PLACSP implementada en esta sesión, pendiente de fusionar; tendrá valor tras la próxima ETL |
+| `num_ofertas` | 0,1 % | Extracción desde PLACSP implementada en esta sesión, pendiente de fusionar; tendrá valor tras la próxima ETL (hoy solo lo aporta TED) |
+| `cpv` | 98,4 % | Ya se extrae del XML |
+| `duracion_meses` | 93,5 % | Ya se extrae del XML |
 
 ### Distinción importante sobre el NIF
 
@@ -29,7 +29,7 @@ El NIF falta por **dos razones distintas** que requieren soluciones distintas:
 1. **Contrato no adjudicado** → no hay adjudicatario → no hay NIF → **correcto, no hay nada que buscar**
 2. **Contrato adjudicado pero sin NIF** → PLACSP lo omitió en el XML → **aquí hay que buscar**
 
-Solo el caso 2 es accionable. Estimación: ~30-40% de los contratos adjudicados carecen de NIF.
+Solo el caso 2 es accionable. Medido a 30-11-2026: el 5,9 % de los contratos adjudicados carece de NIF (3.410 de 58.088).
 
 ---
 
@@ -299,7 +299,7 @@ Semana 3:
 |-------|--------------------|--------------------|
 | A: Campos XML adicionales | 1.640 (todos) | +6 campos nuevos (CPV, duración, lotes...) |
 | B: Activar TED | ~200/año | `num_ofertas`, datos enriquecidos |
-| C: Enriquecimiento NIF | ~200-400 contratos adjudicados sin NIF | `nif_adjudicatario` +20-30% |
+| C: Enriquecimiento NIF | 3.410 contratos adjudicados sin NIF (5,9 % de los adjudicados, medido a 30-11-2026) | `nif_adjudicatario` hasta +5,9 puntos sobre adjudicados |
 | D: PLACE histórico | Potencialmente miles | Cobertura histórica 2008-presente |
 
 ---
