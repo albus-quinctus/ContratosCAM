@@ -8,6 +8,7 @@
  * Uso: npm run test:web
  */
 
+import fs from 'fs';
 import { test, expect } from '@playwright/test';
 
 // Páginas del sitio y el dato que solo aparece cuando han cargado los contratos
@@ -17,6 +18,14 @@ const PAGINAS = [
   { ruta: '/en/', idioma: 'en', estadistica: '#stat-total' },
   { ruta: '/en/ranking.html', idioma: 'en', estadistica: '#stat-total-adj' },
 ];
+
+// Páginas de contenido estático: sin datos que cargar, solo idioma y textos
+const PAGINAS_SIN_DATOS = [
+  { ruta: '/sobre.html', idioma: 'es' },
+  { ruta: '/en/sobre.html', idioma: 'en' },
+];
+// Elemento de la página cuyo texto viene de locales/<idioma>.json
+const TITULO_SOBRE = '[data-i18n="proyecto.titulo"]';
 
 // Valor de las estadísticas antes de cargar los datos (ver src/web/*.html)
 const SIN_DATOS = '—';
@@ -46,6 +55,21 @@ for (const pagina of PAGINAS) {
     const errores = vigilarErrores(page);
     await page.goto(pagina.ruta);
     await comprobarDatosCargados(page, pagina);
+    expect(errores).toEqual([]);
+  });
+}
+
+/** Textos de src/web/locales/<idioma>.json, la fuente de las traducciones. */
+function leerTraducciones(idioma) {
+  return JSON.parse(fs.readFileSync(`src/web/locales/${idioma}.json`, 'utf8'));
+}
+
+for (const pagina of PAGINAS_SIN_DATOS) {
+  test(`${pagina.ruta} se muestra traducida y sin errores`, async ({ page }) => {
+    const errores = vigilarErrores(page);
+    await page.goto(pagina.ruta);
+    await expect(page.locator('html')).toHaveAttribute('lang', pagina.idioma);
+    await expect(page.locator(TITULO_SOBRE)).toHaveText(leerTraducciones(pagina.idioma).proyecto.titulo);
     expect(errores).toEqual([]);
   });
 }
