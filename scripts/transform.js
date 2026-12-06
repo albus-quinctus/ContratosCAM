@@ -255,6 +255,8 @@ function transformarLotes(adjudicaciones) {
     importe: normalizarImporte(a.importe_adjudicacion),
     importe_iva: normalizarImporte(a.importe_adjudicacion_iva),
     fecha_adjudicacion: normalizarFecha(a.fecha_adjudicacion),
+    num_ofertas: a.num_ofertas ?? null,
+    fecha_formalizacion: normalizarFecha(a.fecha_formalizacion),
   }));
 }
 
@@ -272,6 +274,7 @@ function transformarContrato(crudo) {
   // La del primer anuncio; si no trae anuncios, la de la última modificación
   const fechaPub = normalizarFecha(crudo.fecha_publicacion) || normalizarFecha(crudo.fecha_actualizacion);
   const fechaAdj = normalizarFecha(crudo.fecha_adjudicacion);
+  const fechaForm = normalizarFecha(crudo.fecha_formalizacion);
   const adjudicatarioLimpio = limpiarVacio(crudo.adjudicatario);
 
   // Derivar estado inteligente
@@ -279,7 +282,7 @@ function transformarContrato(crudo) {
     estadoXml: crudo.estado,
     adjudicatario: adjudicatarioLimpio,
     fechaAdjudicacion: fechaAdj,
-    fechaFormalizacion: null, // No disponible en el feed Atom
+    fechaFormalizacion: fechaForm,
     fechaPublicacion: fechaPub,
   });
 
@@ -306,14 +309,15 @@ function transformarContrato(crudo) {
     nif_adjudicatario: normalizarNIF(crudo.nif_adjudicatario),
     fecha_publicacion: fechaPub,
     fecha_adjudicacion: fechaAdj,
-    fecha_formalizacion: null, // No disponible en el feed Atom
+    fecha_formalizacion: fechaForm,
     url_origen: limpiarVacio(crudo.url_origen),
     fuente: crudo.fuente,
     fuentes: [crudo.fuente],
     // Última modificación en origen: decide qué versión gana al integrar
     fecha_actualizacion: normalizarFechaVersion(crudo.fecha_actualizacion),
-    // Campos enriquecidos (se rellenan si hay datos de TED)
-    num_ofertas: null,
+    // 0 es un dato real (contrato desierto): se conserva con ??
+    num_ofertas: crudo.num_ofertas ?? null,
+    // Campo enriquecido: se rellena si hay datos de TED
     ted_publication_number: null,
   };
 }
