@@ -93,7 +93,6 @@ function badgeEstado(estadoVal) {
     'en_licitacion':         'badge--estado-licitacion',
     'en_evaluacion':         'badge--estado-evaluacion',
     'pre_adjudicado':        'badge--estado-evaluacion',
-    'pre_adjudicacion':      'badge--estado-evaluacion',
     'adjudicado':            'badge--estado-adjudicado',
     'formalizado':           'badge--estado-formalizado',
     'resuelto':              'badge--estado-resuelto',
@@ -748,7 +747,7 @@ function inicializarFiltros() {
 
   // Poblar selector de estado con etiquetas legibles (en orden lógico del ciclo de vida)
   const ORDEN_ESTADOS = [
-    'en_licitacion', 'en_evaluacion', 'pre_adjudicado', 'pre_adjudicacion',
+    'en_licitacion', 'en_evaluacion', 'pre_adjudicado',
     'adjudicado', 'formalizado', 'resuelto', 'anulado', 'posiblemente_resuelto', 'publicado',
   ];
   const estadosPresentes = new Set(estado.datos.map(d => d.estado).filter(Boolean));

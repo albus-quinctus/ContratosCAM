@@ -20,6 +20,7 @@ import fs from 'fs';
 import path from 'path';
 import { claveContrato } from './lib/clave-contrato.js';
 import { FUENTE, FUENTES_VALIDAS } from './lib/fuentes.js';
+import { ESTADOS_VALIDOS } from './lib/estados.js';
 import {
   dirVigente, leerIndice, leerContratosDe, hayContratosEn, compararConPublicado, mostrarCambios,
   leerEliminacionesAutorizadas, marcarTrabajoValidado, PUBLICADO_DIR, TRABAJO_DIR,
@@ -31,13 +32,6 @@ import {
 
 const TIPOS_VALIDOS = ['obras', 'servicios', 'suministros', 'administrativo_especial', 'privado', 'concesion_obras', 'concesion_servicios', 'patrimonial', 'otros'];
 const PROCEDIMIENTOS_VALIDOS = ['abierto', 'restringido', 'negociado', 'dialogo_competitivo', 'asociacion_innovacion', 'abierto_simplificado', 'basado_acuerdo_marco', 'menor', 'negociado_sin_publicidad', 'abierto_simplificado_sumario'];
-const ESTADOS_VALIDOS = [
-  // Estados derivados (nuevos, preferidos)
-  'en_licitacion', 'en_evaluacion', 'pre_adjudicado', 'adjudicado',
-  'formalizado', 'resuelto', 'anulado', 'posiblemente_resuelto',
-  // Estados legacy (del histórico, antes de derivarEstado)
-  'publicado', 'pre_adjudicacion',
-];
 
 const FECHA_REGEX = /^\d{4}-\d{2}-\d{2}$/;
 const URL_REGEX = /^https?:\/\/.+/;

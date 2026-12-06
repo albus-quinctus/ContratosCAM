@@ -28,6 +28,7 @@ import { fileURLToPath } from 'url';
 import { dirVigente, leerContratos, guardarContratos, tamanoContratosKb, idsEliminados, TRABAJO_DIR, TIPO_CARGA } from './lib/almacen-contratos.js';
 import { integrarLote, ordenarContratos, idDeContrato, normalizarFechaVersion } from './lib/integrar-lote.js';
 import { FUENTE } from './lib/fuentes.js';
+import { ESTADOS_XML, derivarEstado } from './lib/estados.js';
 import { esDeCAM } from './lib/filtro-cam.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -69,18 +70,6 @@ const PROCEDIMIENTOS = {
   '8': 'menor',
   '9': 'negociado_sin_publicidad',
   '100': 'abierto_simplificado_sumario',
-};
-
-/**
- * Estados del contrato — mapeo del código XML a valor legible
- */
-const ESTADOS_XML = {
-  'PUB': 'publicado',
-  'EV': 'en_evaluacion',
-  'ADJ': 'adjudicado',
-  'RES': 'resuelto',
-  'ANUL': 'anulado',
-  'PRE': 'pre_adjudicacion',
 };
 
 // Nota: La normalización de organismos y la canonización de adjudicatarios
@@ -137,53 +126,6 @@ const CPV_DIVISIONES = {
   '92': 'Servicios recreativos y culturales',
   '98': 'Otros servicios comunitarios',
 };
-
-// ─────────────────────────────────────────────────────────────────────────────
-// Derivación inteligente de estado
-// ─────────────────────────────────────────────────────────────────────────────
-
-/**
- * Deriva el estado más probable de un contrato a partir de los datos disponibles.
- * El estado del feed Atom refleja el momento de la descarga, no el estado actual.
- * Esta función infiere un estado más fiable combinando el código XML con otros campos.
- *
- * @param {object} params
- * @param {string|null} params.estadoXml - Código de estado del XML (PUB, EV, ADJ, RES, ANUL, PRE)
- * @param {string|null} params.adjudicatario - Nombre del adjudicatario (si existe)
- * @param {string|null} params.fechaAdjudicacion - Fecha de adjudicación ISO
- * @param {string|null} params.fechaFormalizacion - Fecha de formalización ISO (si disponible)
- * @param {string|null} params.fechaPublicacion - Fecha de publicación ISO
- * @returns {string} Estado derivado normalizado
- */
-function derivarEstado({ estadoXml, adjudicatario, fechaAdjudicacion, fechaFormalizacion, fechaPublicacion }) {
-  // Prioridad 1: Estados terminales del XML
-  if (estadoXml === 'ANUL') return 'anulado';
-  if (estadoXml === 'RES') return 'resuelto';
-
-  // Prioridad 2: Si tiene fecha de formalización → formalizado
-  if (fechaFormalizacion) return 'formalizado';
-
-  // Prioridad 3: Si tiene adjudicatario y fecha de adjudicación → adjudicado
-  if (adjudicatario && fechaAdjudicacion) return 'adjudicado';
-
-  // Prioridad 4: Estados intermedios del XML
-  if (estadoXml === 'ADJ') return 'adjudicado';
-  if (estadoXml === 'PRE') return 'pre_adjudicado';
-  if (estadoXml === 'EV') return 'en_evaluacion';
-
-  // Prioridad 5: Si es PUB (publicado) pero tiene mucha antigüedad → posiblemente resuelto
-  if (estadoXml === 'PUB' || !estadoXml) {
-    if (fechaPublicacion) {
-      const fechaPub = new Date(fechaPublicacion);
-      const ahora = new Date();
-      const mesesTranscurridos = (ahora - fechaPub) / (1000 * 60 * 60 * 24 * 30);
-      if (mesesTranscurridos > 6) return 'posiblemente_resuelto';
-    }
-    return 'en_licitacion';
-  }
-
-  return 'en_licitacion';
-}
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Funciones de transformación
