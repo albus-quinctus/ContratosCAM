@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title data-i18n="meta.sobre.titulo">Sobre este proyecto — ContratosCAM</title>
+  <meta name="description" data-i18n-content="meta.sobre.descripcion" content="Objetivo, metodología, cómo contribuir y marco legal de ContratosCAM, un proyecto de código abierto para auditar la contratación pública de la Comunidad de Madrid." />
+
+  <!-- Open Graph -->
+  <meta property="og:title" content="Sobre este proyecto — ContratosCAM" />
+  <meta property="og:description" content="Objetivo, metodología, cómo contribuir y marco legal de ContratosCAM, un proyecto de código abierto para auditar la contratación pública de la Comunidad de Madrid." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://albus-quinctus.github.io/ContratosCAM/sobre.html" />
+  <meta property="og:site_name" content="ContratosCAM" />
+  <meta property="og:image" content="https://albus-quinctus.github.io/ContratosCAM/img/compartir.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Portada de ContratosCAM: buscador y cifras de la contratación pública de la Comunidad de Madrid" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Sobre este proyecto — ContratosCAM" />
+  <meta name="twitter:description" content="Objetivo, metodología, cómo contribuir y marco legal de ContratosCAM, un proyecto de código abierto para auditar la contratación pública de la Comunidad de Madrid." />
+  <meta name="twitter:image" content="https://albus-quinctus.github.io/ContratosCAM/img/compartir.png" />
+  <meta name="twitter:image:alt" content="Portada de ContratosCAM: buscador y cifras de la contratación pública de la Comunidad de Madrid" />
+
+  <!-- Seguridad -->
+  <meta http-equiv="X-Content-Type-Options" content="nosniff" />
+  <meta name="referrer" content="no-referrer" />
+
+  <!-- Favicon -->
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' fill='%23faf8f3'/><text x='16' y='25' font-family='Georgia,serif' font-size='26' font-weight='700' text-anchor='middle' fill='%23c8102e'>C</text></svg>" />
+
+  <!-- i18next + detector de idioma, servidos desde el propio sitio: sin ellos
+       la página no arranca, así que no deben depender de un CDN externo -->
+  <script src="js/vendor/i18next-26.4.2/i18next.min.js"></script>
+  <script src="js/vendor/i18next-browser-languagedetector-8.2.1/i18nextBrowserLanguageDetector.min.js"></script>
+  <!-- Síncrono: redirige a /en/ antes de pintar si el idioma preferido es inglés -->
+  <script src="js/i18n.js"></script>
+
+  <!-- Estilos propios -->
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+
+  <!-- ═══════════════════════════════════════════════ CABECERA (MANCHETA) -->
+  <header class="site-header">
+    <div class="container">
+      <div class="header-top">
+        <p class="header-lema" data-i18n="cabecera.lema">Datos abiertos · Proyecto de código abierto</p>
+        <span class="nav-idioma" role="group" aria-label="Idioma" data-i18n-aria-label="nav.idiomaAria">
+          <a class="nav-link--idioma" data-idioma="es" hreflang="es" lang="es">ES</a>
+          <a class="nav-link--idioma" data-idioma="en" hreflang="en" lang="en">EN</a>
+        </span>
+      </div>
+      <div class="header-brand">
+        <h1 class="header-title">Contratos<span class="header-title-acento">CAM</span></h1>
+        <p class="header-subtitle" data-i18n="cabecera.subtitulo">Contratación pública de la Comunidad de Madrid</p>
+      </div>
+      <nav class="header-nav" aria-label="Navegación principal" data-i18n-aria-label="nav.aria">
+        <a href="index.html" class="nav-link" data-i18n="nav.contratos">Contratos</a>
+        <a href="ranking.html" class="nav-link" data-i18n="nav.ranking">Ranking</a>
+        <a href="sobre.html" class="nav-link" aria-current="page" data-i18n="nav.sobreProyecto">Sobre el proyecto</a>
+        <a href="https://github.com/albus-quinctus/ContratosCAM" class="nav-link nav-link--github" target="_blank" rel="noopener noreferrer">
+          <span data-i18n="nav.github">Código en GitHub</span> ↗
+        </a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container pagina-sobre">
+
+    <!-- ══════════════════════════════════════════ APERTURA -->
+    <p class="antetitulo" data-i18n="proyecto.antetitulo">Un proyecto cívico de código abierto</p>
+    <h2 class="apertura-titular" data-i18n="proyecto.titulo">Sobre este proyecto</h2>
+    <p class="entradilla" data-i18n="proyecto.entradilla">ContratosCAM hace que la contratación pública de la Comunidad de Madrid sea auditable por cualquier persona, sin conocimientos técnicos ni instalar nada.</p>
+
+    <!-- ══════════════════════════════════════════ OBJETIVO -->
+    <section aria-labelledby="sobre-objetivo">
+      <h2 class="section-title" id="sobre-objetivo" data-i18n="proyecto.objetivoTitulo">Objetivo del proyecto</h2>
+      <div class="modal-sobre-content">
+        <p data-i18n-html="proyecto.objetivoTexto">ContratosCAM nace con una misión clara: <strong>hacer que la contratación pública sea auditable por cualquier persona</strong>. El código es completamente abierto: cualquiera puede revisar cómo se descargan los datos, cómo se procesan y cómo se muestran. La metodología es transparente por diseño.</p>
+        <ul data-i18n-html="proyecto.objetivoLista">
+          <li><strong>Para ciudadanos:</strong> saber qué empresas reciben dinero público y por qué concepto.</li>
+          <li><strong>Para periodistas:</strong> detectar patrones, adjudicatarios recurrentes o contratos inusuales.</li>
+          <li><strong>Para investigadores:</strong> acceder a datos estructurados y exportables para análisis propios.</li>
+          <li><strong>Para desarrolladores:</strong> un proyecto open source reproducible que cualquiera puede auditar, replicar o adaptar a otra comunidad autónoma.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ══════════════════════════════════════════ METODOLOGÍA -->
+    <section aria-labelledby="sobre-metodologia">
+      <h2 class="section-title" id="sobre-metodologia" data-i18n="proyecto.metodologiaTitulo">Metodología</h2>
+      <div class="modal-sobre-content">
+        <h3 data-i18n="sobre.origenTitulo">¿De dónde vienen los datos?</h3>
+        <p data-i18n-html="sobre.origenTexto">
+          Los contratos provienen de la
+          <a href="https://contrataciondelestado.es" target="_blank" rel="noopener noreferrer">Plataforma de Contratación del Sector Público (PLACSP)</a>,
+          el portal oficial del Ministerio de Hacienda donde todos los organismos públicos están obligados a publicar sus licitaciones
+          desde la entrada en vigor de la <strong>Ley 9/2017 de Contratos del Sector Público</strong>.
+        </p>
+        <h3 data-i18n="sobre.procesoTitulo">¿Cómo se procesan?</h3>
+        <p data-i18n-html="sobre.procesoTexto">
+          Un pipeline automatizado descarga semanalmente el feed Atom de PLACSP, filtra los contratos de la
+          <strong>Comunidad de Madrid</strong>, normaliza los campos (fechas, importes, nombres de organismos),
+          elimina duplicados y genera el archivo JSON que carga esta web. Todo el código es público y auditable en
+          <a href="https://github.com/albus-quinctus/ContratosCAM" target="_blank" rel="noopener noreferrer">GitHub</a>.
+        </p>
+        <h3 data-i18n="sobre.alcanceTitulo">¿Qué contratos incluye?</h3>
+        <ul data-i18n-html="sobre.alcanceLista">
+          <li>Contratos publicados en PLACSP por organismos de la Comunidad de Madrid.</li>
+          <li>Todos los procedimientos: abierto, negociado, restringido, menor, etc.</li>
+          <li>Incluye licitaciones en curso (sin adjudicatario aún) y contratos adjudicados.</li>
+          <li><strong>No incluye</strong> contratos menores no publicados en PLACSP (por debajo de los umbrales de publicación).</li>
+        </ul>
+        <p data-i18n-html="proyecto.metodologiaDocs">
+          Para más detalle, consulta la
+          <a href="https://github.com/albus-quinctus/ContratosCAM/blob/main/docs/fuentes-datos.md" target="_blank" rel="noopener noreferrer">guía de fuentes de datos</a>
+          y la
+          <a href="https://github.com/albus-quinctus/ContratosCAM/blob/main/plans/arquitectura.md" target="_blank" rel="noopener noreferrer">arquitectura técnica</a>
+          en GitHub.
+        </p>
+      </div>
+    </section>
+
+    <!-- ══════════════════════════════════════════ CÓMO CONTRIBUIR -->
+    <section aria-labelledby="sobre-contribuir">
+      <h2 class="section-title" id="sobre-contribuir" data-i18n="proyecto.contribuirTitulo">Cómo contribuir</h2>
+      <div class="modal-sobre-content">
+        <ul data-i18n-html="proyecto.contribuirLista">
+          <li><strong>Verificar URLs de descarga:</strong> las fuentes oficiales cambian con frecuencia.</li>
+          <li><strong>Mejorar el parseo:</strong> los formatos CSV/XML de las fuentes públicas son inconsistentes.</li>
+          <li><strong>Reportar errores en los datos:</strong> si encuentras un contrato mal procesado, abre un issue.</li>
+          <li><strong>Adaptar el proyecto:</strong> ¿quieres hacer lo mismo para otra comunidad autónoma? El código está diseñado para ser reutilizable.</li>
+        </ul>
+        <h3 data-i18n="sobre.erroresTitulo">¿Encontraste un error?</h3>
+        <p data-i18n-html="sobre.erroresTexto">
+          Abre un <a href="https://github.com/albus-quinctus/ContratosCAM/issues" target="_blank" rel="noopener noreferrer">issue en GitHub</a>
+          o contacta con el autor. Los datos se muestran tal como los publica la fuente oficial; los errores en los datos originales
+          no pueden corregirse desde este proyecto.
+        </p>
+      </div>
+    </section>
+
+    <!-- ══════════════════════════════════════════ MARCO LEGAL -->
+    <section aria-labelledby="sobre-legal">
+      <h2 class="section-title" id="sobre-legal" data-i18n="sobre.legalTitulo">Marco legal</h2>
+      <div class="modal-sobre-content">
+        <p data-i18n-html="sobre.legalTexto">
+          Los datos son de dominio público. Su reutilización está amparada por la
+          <a href="https://www.boe.es/buscar/act.php?id=BOE-A-2007-19814" target="_blank" rel="noopener noreferrer">Ley 37/2007</a>
+          sobre reutilización de la información del sector público y la
+          <a href="https://www.boe.es/buscar/act.php?id=BOE-A-2013-12887" target="_blank" rel="noopener noreferrer">Ley 19/2013</a>
+          de transparencia, acceso a la información pública y buen gobierno.
+        </p>
+        <p data-i18n-html="proyecto.licenciaTexto">El código se publica con licencia <strong>MIT</strong>.</p>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ═══════════════════════════════════════════════════════════════ FOOTER -->
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-content">
+        <p class="footer-text" data-i18n-html="footer.fuentes">
+          Datos procedentes del
+          <a href="https://contrataciondelestado.es" target="_blank" rel="noopener noreferrer">Portal de Contratación del Estado</a>
+          y del
+          <a href="https://www.comunidad.madrid/transparencia" target="_blank" rel="noopener noreferrer">Portal de Transparencia de la CAM</a>.
+          Reutilización amparada por la
+          <a href="https://www.boe.es/buscar/act.php?id=BOE-A-2007-19814" target="_blank" rel="noopener noreferrer">Ley 37/2007</a>.
+        </p>
+        <p class="footer-text" data-i18n-html="footer.autoria">
+          Proyecto de código abierto por
+          <a href="https://github.com/albus-quinctus" target="_blank" rel="noopener noreferrer">Albus Quinctus</a>.
+          Inspirado en <a href="https://contratosdecantabria.es" target="_blank" rel="noopener noreferrer">contratosdecantabria.es</a>
+          de <a href="https://github.com/JaimeObregon" target="_blank" rel="noopener noreferrer">Jaime Gómez-Obregón</a>.
+        </p>
+      </div>
+    </div>
+  </footer>
+
+</body>
+</html>
