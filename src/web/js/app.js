@@ -414,17 +414,17 @@ function abrirModal(c) {
     '<div class="modal-field-value">' + formatearFecha(c.fecha_adjudicacion) + '</div></div>' +
     '<div class="modal-field"><div class="modal-field-label">' + esc(t('indice.detalle.fechaFormalizacion')) + '</div>' +
     '<div class="modal-field-value">' + formatearFecha(c.fecha_formalizacion) + '</div></div>' +
+    (c.num_ofertas != null
+      ? '<div class="modal-field"><div class="modal-field-label">' + esc(t('indice.detalle.ofertas')) + '</div>' +
+        '<div class="modal-field-value">' + c.num_ofertas + '</div></div>'
+      : '') +
     '</div>' +
     // Sección de datos enriquecidos TED-UE (solo si hay datos)
-    ((c.num_ofertas || c.criterios_adjudicacion || c.ted_publication_number)
+    ((c.criterios_adjudicacion || c.ted_publication_number)
       ? '<hr class="modal-divider" />' +
         '<div class="modal-field"><div class="modal-field-label">' +
         '<span class="badge badge--ted">' + esc(t('indice.detalle.tedBadge')) + '</span></div></div>' +
         '<div class="modal-grid">' +
-        (c.num_ofertas
-          ? '<div class="modal-field"><div class="modal-field-label">' + esc(t('indice.detalle.ofertas')) + '</div>' +
-            '<div class="modal-field-value modal-field-value--importe">' + c.num_ofertas + '</div></div>'
-          : '') +
         (c.ted_publication_number
           ? '<div class="modal-field"><div class="modal-field-label">' + esc(t('indice.detalle.numTed')) + '</div>' +
             '<div class="modal-field-value"><a href="https://ted.europa.eu/es/notice/' + esc(c.ted_publication_number) + '/html" target="_blank" rel="noopener noreferrer">' + esc(c.ted_publication_number) + ' ↗</a></div></div>'

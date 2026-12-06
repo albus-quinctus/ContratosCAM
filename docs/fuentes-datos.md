@@ -66,6 +66,8 @@ El feed Atom usa el estándar CODICE (Common Data Interface for Contracting Enti
 | `cbc:CPVCode` | `cpv` | Código CPV de la categoría de compra |
 | `cbc:DurationMeasure` | `duracion_meses` | Duración del contrato en meses |
 | `cbc:EstimatedOverallContractAmount` | `valor_estimado` | Valor estimado total |
+| `cac:TenderResult/cbc:ReceivedTenderQuantity` | `num_ofertas` | Ofertas recibidas; con varios lotes, el máximo de los lotes. 0 = desierto |
+| `cac:TenderResult/cac:Contract/cbc:IssueDate` | `fecha_formalizacion` | Fecha de formalización; con varios lotes, la más antigua |
 
 ### Estado del contrato (`estado`)
 
@@ -216,7 +218,7 @@ TED no sustituye a PLACSP sino que lo **enriquece** con datos adicionales:
 
 | Campo TED | Descripción | Disponible en PLACSP |
 |-----------|-------------|---------------------|
-| `num_ofertas` | Número de ofertas recibidas | ❌ No |
+| `num_ofertas` | Número de ofertas recibidas | Sí (`cbc:ReceivedTenderQuantity` por lote) |
 | `criterios_adjudicacion` | Criterios y ponderaciones | ❌ No (solo código de procedimiento) |
 | `subcontratacion` | Porcentaje subcontratado | ❌ No |
 | `ofertas_rechazadas` | Número de ofertas excluidas | ❌ No |
@@ -323,7 +325,7 @@ DESCARTADAS:
 Deduplicación:
 └── Clave: expediente + organismo (normalizado)
 └── Prioridad de datos: PLACSP base + TED enriquece campos exclusivos
-└── TED no sobreescribe campos de PLACSP; solo añade num_ofertas, criterios, ted_publication_number
+└── TED no sobreescribe campos de PLACSP; solo añade criterios, ted_publication_number y num_ofertas si PLACSP no lo trae
 └── Acumulación incremental: cada ejecución semanal añade contratos nuevos sin perder histórico
 ```
 

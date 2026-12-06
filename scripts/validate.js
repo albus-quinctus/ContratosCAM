@@ -214,12 +214,12 @@ function validarContrato(contrato, index) {
   }
 
   // ─── Campos enriquecidos (TED) ──────────────────────────────────────────
-  // num_ofertas: debe ser entero positivo si existe
+  // num_ofertas: entero no negativo (PLACSP o TED); 0 es un contrato desierto
   if (contrato.num_ofertas != null) {
     if (typeof contrato.num_ofertas !== 'number' || !Number.isInteger(contrato.num_ofertas)) {
       errores.push(`${prefix} 'num_ofertas' debe ser entero, es ${typeof contrato.num_ofertas}: ${contrato.num_ofertas}`);
-    } else if (contrato.num_ofertas < 1) {
-      errores.push(`${prefix} 'num_ofertas' debe ser >= 1, es ${contrato.num_ofertas}`);
+    } else if (contrato.num_ofertas < 0) {
+      errores.push(`${prefix} 'num_ofertas' debe ser >= 0, es ${contrato.num_ofertas}`);
     }
   }
 
@@ -356,7 +356,7 @@ async function main() {
     'estado_xml', 'organismo',
     'importe', 'importe_iva', 'valor_estimado', 'cpv', 'cpv_descripcion',
     'duracion_meses', 'num_lotes', 'adjudicatario', 'nif_adjudicatario',
-    'fecha_publicacion', 'fecha_adjudicacion', 'url_origen', 'fuente',
+    'fecha_publicacion', 'fecha_adjudicacion', 'fecha_formalizacion', 'url_origen', 'fuente',
     'num_ofertas', 'ted_publication_number', 'criterios_adjudicacion',
   ];
 
