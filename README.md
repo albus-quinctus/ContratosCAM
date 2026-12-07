@@ -140,10 +140,11 @@ npm run serve
 | `npm run transform` | Limpia y normaliza los datos |
 | `npm run import-db` | Importa a SQLite y genera el JSON para el frontend |
 | `npm run validate` | Valida la copia de trabajo y la compara con lo publicado |
+| `npm run completitud` | Informe de solo lectura, en Markdown, de la completitud de cada campo y de los adjudicados sin NIF por año; con `-- --dir=RUTA` mide otra carpeta de contratos |
 | `npm run publicar` | Muestra los cambios de la copia de trabajo validada; con `-- --confirmar=N` la publica en `data/processed/contratos/` |
 | `npm run descartar` | Muestra qué se descartaría; con `-- --confirmar=N` descarta la copia de trabajo sin publicarla |
 | `npm run eliminar` | Elimina contratos de forma explícita (pide `--motivo` y `--confirmar=N`) |
-| `npm test` | Ejecuta todas las suites de pruebas (`scripts/_qa-*.js`): deduplicación, almacén de contratos, flujo de publicación y parseo de los feeds |
+| `npm test` | Ejecuta todas las suites de pruebas (`scripts/_qa-*.js`): deduplicación, almacén de contratos, completitud, flujo de publicación y parseo de los feeds |
 | `npm run test:web` | Prueba de humo de la web con Playwright: construye el sitio, lo sirve en local y comprueba que cada página (también `/en/`) carga los datos sin errores |
 | `npm run lint` | Revisa el JavaScript con ESLint (reglas recomendadas: variables sin usar, globales sin definir, etc.) |
 | `npm run check` | Comprueba la sintaxis de todo el JavaScript (`node --check`), pasa `npm run lint` y ejecuta `npm test` |
@@ -254,7 +255,7 @@ El proyecto sigue una **estrategia de escalado progresivo**:
 ### Fase actual — JSON estático por años
 Los datos procesados se publican como archivos JSON en el repositorio, un fichero por año más `indice.json`, y se sirven directamente desde GitHub Pages. Sin servidor, sin base de datos en la nube, sin coste. La web solo descarga los años que se seleccionan.
 
-**Volumen actual (noviembre de 2026):** 65.671 contratos de 2016 a 2026, unos 91 MB de JSON. Los años más recientes pesan más de 20 MB cada uno, así que ya toca evaluar la fase siguiente.
+**Volumen actual (datos publicados a 30-11-2026):** 66.921 contratos de 2016 a 2026, unos 92 MB de JSON. Los años más recientes pesan más de 20 MB cada uno, así que ya toca evaluar la fase siguiente.
 
 ### Fase futura — Turso (SQLite en la nube)
 Cuando el volumen de datos históricos supere lo manejable con JSON estático, se migrará a [Turso](https://turso.tech): SQLite gestionado en la nube, sin pausas por inactividad, con tier gratuito de 9 GB y compatible con el esquema ya diseñado.
@@ -274,6 +275,8 @@ Cuando el volumen de datos históricos supere lo manejable con JSON estático, s
 | [TED](https://ted.europa.eu) — Diario Oficial de la UE | Contratos que superan los umbrales europeos: número de ofertas y criterios de adjudicación | API v3, XML |
 
 El Portal de Transparencia y Datos Abiertos de la Comunidad de Madrid se estudiaron como fuente, pero no publican contratos individuales descargables. Ver [`docs/fuentes-datos.md`](docs/fuentes-datos.md).
+
+**Completitud de los datos** (publicados a 30-11-2026, medida con `npm run completitud`): `adjudicatario` 86,8 % (el resto son contratos aún sin adjudicar), `nif_adjudicatario` 81,7 % (solo falta el NIF del 5,9 % de los contratos adjudicados: 3.410 de 58.088), `cpv` 98,4 %, `procedimiento` 98,1 %, `tipo` 98,9 %, `duracion_meses` 93,5 %, `fecha_adjudicacion` 71,2 %, `num_ofertas` 0,1 % y `fecha_formalizacion` 0 %. El comando imprime en Markdown la tabla completa por campo y los adjudicados sin NIF por año.
 
 Los datos son de **dominio público** y su reutilización está amparada por la [Ley 37/2007](https://www.boe.es/buscar/act.php?id=BOE-A-2007-19814) sobre reutilización de la información del sector público y la [Ley 19/2013](https://www.boe.es/buscar/act.php?id=BOE-A-2013-12887) de transparencia.
 
@@ -311,10 +314,10 @@ Ver [`plans/roadmap.md`](plans/roadmap.md) para el plan completo de desarrollo.
 - [x] Fase 3 — Web pública en GitHub Pages (MVP) con buscador, filtros, gráficas y diseño responsive
 - [x] Fase 4 — Visualizaciones, estadísticas y **página de ranking de adjudicatarios**
 - [x] Fase 5 — Automatización y actualización semanal (cron + notificación de errores + verificación de salud)
-- [x] Fase 5b — Datos históricos de PLACSP desde 2017 (65.671 contratos, web por años)
+- [x] Fase 5b — Datos históricos de PLACSP desde 2017 (66.921 contratos, web por años)
 - [x] Fase 5c — Integración TED-UE (contratos europeos enriquecidos)
 - [x] Fase 5d — Estado del contrato y actualización incremental
-- [ ] Fase 5e — Ampliación de cobertura (CSV de búsqueda avanzada, NIF de adjudicatarios)
+- [ ] Fase 5e — Ampliación de cobertura (CSV de búsqueda avanzada; NIF: solo falta el 5,9 % de los adjudicados, enriquecimiento por red reevaluado)
 - [ ] Fase 6 — Migración a Turso para datos históricos completos
 - [ ] Fase 7 — Pulido, dominio propio y difusión
 

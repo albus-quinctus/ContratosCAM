@@ -21,6 +21,7 @@ import path from 'path';
 import { claveContrato } from './lib/clave-contrato.js';
 import { FUENTE, FUENTES_VALIDAS } from './lib/fuentes.js';
 import { ESTADOS_VALIDOS } from './lib/estados.js';
+import { calcularCompletitud, iconoCompletitud } from './lib/completitud.js';
 import {
   dirVigente, leerIndice, leerContratosDe, hayContratosEn, compararConPublicado, mostrarCambios,
   leerEliminacionesAutorizadas, marcarTrabajoValidado, PUBLICADO_DIR, TRABAJO_DIR,
@@ -345,23 +346,10 @@ async function main() {
 
   // Calcular completitud
   console.log('\n📊 Completitud de campos:');
-  const campos = [
-    'expediente', 'objeto', 'tipo', 'subtipo', 'procedimiento', 'estado',
-    'estado_xml', 'organismo',
-    'importe', 'importe_iva', 'valor_estimado', 'cpv', 'cpv_descripcion',
-    'duracion_meses', 'num_lotes', 'adjudicatario', 'nif_adjudicatario',
-    'fecha_publicacion', 'fecha_adjudicacion', 'fecha_formalizacion', 'url_origen', 'fuente',
-    'num_ofertas', 'ted_publication_number', 'criterios_adjudicacion',
-  ];
-
-  const completitud = {};
-  for (const campo of campos) {
-    const count = datos.filter(c => c[campo] != null && c[campo] !== '').length;
-    const pct = ((count / datos.length) * 100).toFixed(1);
-    completitud[campo] = { count, pct: parseFloat(pct) };
+  const completitud = calcularCompletitud(datos);
+  for (const [campo, { count, pct }] of Object.entries(completitud)) {
     const bar = '█'.repeat(Math.round(pct / 5)) + '░'.repeat(20 - Math.round(pct / 5));
-    const icon = pct >= 90 ? '✅' : pct >= 50 ? '⚠️' : '❌';
-    console.log(`  ${icon} ${campo.padEnd(24)} ${bar} ${pct}% (${count}/${datos.length})`);
+    console.log(`  ${iconoCompletitud(pct)} ${campo.padEnd(24)} ${bar} ${pct.toFixed(1)}% (${count}/${datos.length})`);
   }
 
   // Estadísticas por fuente
