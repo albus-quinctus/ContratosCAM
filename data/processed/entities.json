@@ -2529,7 +2529,8 @@
         "URVIOS CONSTRUCCIÓN Y SERVICIOS S.L.,",
         "SERANCO, S.A.U. - ASCAN, S.A.",
         "Seranco, S.A.",
-        "SERANCO CONSTRUCCIONES S.A"
+        "SERANCO CONSTRUCCIONES S.A",
+        "SERANCO, S.A.U"
       ],
       "fuente": "auto"
     },
@@ -3039,7 +3040,8 @@
         "MONROY SPORT",
         "Monroy Sport, S.L.",
         "Monroy Sport, S.L",
-        "Monroy Sport S. L."
+        "Monroy Sport S. L.",
+        "MONROY SPORT, S.L"
       ],
       "fuente": "auto"
     },
@@ -6646,7 +6648,8 @@
         "IBERDROLA CLIENTES, S.A.U",
         "IBERDROLA CLIENTES S.A.U",
         "IBERDROLA CLIENTES SA",
-        "IBERDROLA CLIENTES,S.A.U."
+        "IBERDROLA CLIENTES,S.A.U.",
+        "IBERDROLA CLIENTES, S.A."
       ],
       "fuente": "auto"
     },
@@ -6870,7 +6873,8 @@
         "GERALVEZ PROYECTOS CONTRAC, SL",
         "GERALVEZ PROYECTOS Y CONTRARC S.L.",
         "GERALVEZ PROYECTOS CONTRACT S.L",
-        "GERALVEZ PROYECTOS CONTRACT, S.L."
+        "GERALVEZ PROYECTOS CONTRACT, S.L.",
+        "GERALVEZ PROYECTOS SL"
       ],
       "fuente": "auto"
     },
@@ -9739,7 +9743,8 @@
       "aliases": [
         "SECOPSA",
         "FOMENTO VALENCIA MANTENIMIENTO Y LIMPIEZA S.A.U.",
-        "FOMENTO VALENCIA MANTENIMIENTO Y LIMPIEZA S.A."
+        "FOMENTO VALENCIA MANTENIMIENTO Y LIMPIEZA S.A.",
+        "FOVASA MANTENIMIENTO Y LIMPIEZA S.A.U."
       ],
       "fuente": "auto"
     },
@@ -10432,7 +10437,9 @@
         "MOMO ART INTERIORISMO S.L.",
         "MOMO ART INTERIORISMO",
         "MOMO ART-INTERIORISMO, S.L.",
-        "MOMO ART INTERIORISMO SL"
+        "MOMO ART INTERIORISMO SL",
+        "INDUSTRIAS HIDRÁULICAS PARDO, S.L.",
+        "Momo Art-Interiorismo, SL"
       ],
       "fuente": "auto"
     },
@@ -13638,7 +13645,8 @@
         "CESPA GESTION DE RESIDUOS, S. A.",
         "CESPA GR",
         "CESPA GESTIÓN DE RESIDUOS",
-        "CESPA, Gestión de Residuos, S.A."
+        "CESPA, Gestión de Residuos, S.A.",
+        "PREZERO, GESTIÓN DE RESIDUOS, S.A."
       ],
       "fuente": "auto"
     },
@@ -15107,7 +15115,8 @@
         "EXTERION MEDIA SPAIN, S. A.",
         "GLOBAL MEDIA & ENTERTAINMENT, S.A.U. (anteriormente denominada EXTERION MEDIA SPAIN, S.A.U.)",
         "Exterion Media Spain, S.A",
-        "EXTERION MEDIA SPAIN, S.A.U."
+        "EXTERION MEDIA SPAIN, S.A.U.",
+        "GLOBAL & MEDIA ENTERTAINMENT, S.A.U"
       ],
       "fuente": "auto"
     },
@@ -17182,7 +17191,8 @@
         "AIR LIQUIDE HEALTHCARE ESPAÑA",
         "AIR LIQUIDE HEALTHCARE ESPAÑA S.L",
         "AIR LIQUIDE HEALTHCARE SL",
-        "AIR LIQUIDE HEALTHCARE ESPAÑA, S.L"
+        "AIR LIQUIDE HEALTHCARE ESPAÑA, S.L",
+        "AIR LIQUIDE HEALTHCARE ESPAÑA SL"
       ],
       "fuente": "auto"
     },
@@ -18812,7 +18822,8 @@
         "CURIUM PHARMA SPAIN,SA(ANTES IBA MOL)",
         "Curium Pharma Spain,S.A.",
         "Curium Pharma S.A",
-        "CURIUM PHARMA SPAIN SA."
+        "CURIUM PHARMA SPAIN SA.",
+        "CURIUM PHARMA S.A.,"
       ],
       "fuente": "auto"
     },
@@ -22759,7 +22770,9 @@
     },
     "B88554472": {
       "nombre_canonico": "MILLAFINAL, S.L.",
-      "aliases": [],
+      "aliases": [
+        "MILLAFINAL S.L."
+      ],
       "fuente": "auto"
     },
     "B08362089": {
@@ -23671,7 +23684,8 @@
         "INSTITUTO TECNICO DE MATERIALES Y CONSTRUCCIONES, S.A.",
         "Instituto Tecnico de Materiales Y Construcciones, S.A.,",
         "INSTITUTO TÉCNICO DE MATERIALES Y CONSTRUCCIONES, S.A. (INTEMAC, S.A.)",
-        "INSTITUTO TÉCNICO DE MATERIALES Y CONSTRUCCIONES, S.A."
+        "INSTITUTO TÉCNICO DE MATERIALES Y CONSTRUCCIONES, S.A.",
+        "INSTITUTO TÉCNICO DE MATERIALES Y CONSTRUCCIONES (INTEMAC), S.A."
       ],
       "fuente": "auto"
     },
@@ -24029,7 +24043,8 @@
     "B83608604": {
       "nombre_canonico": "Laboratorios Urgo, S.L.",
       "aliases": [
-        "LABORATORIOS URGO S.L"
+        "LABORATORIOS URGO S.L",
+        "LABORATORIOS URGO, S.L."
       ],
       "fuente": "auto"
     },
@@ -24329,7 +24344,8 @@
         "CIUDAD ZEN MÚSICAS, S.L.",
         "CIUDAD ZEN MUSICAS, S.L.",
         "CIUDAD ZEN MUSICAS, S.L",
-        "Ciudad Zen Músicas S.L."
+        "Ciudad Zen Músicas S.L.",
+        "CIUDAD ZEN MUSICAS SL"
       ],
       "fuente": "auto"
     },
@@ -24779,7 +24795,8 @@
       "nombre_canonico": "INDUSTRIAS HIDRAULICAS PARDO, S.L.",
       "aliases": [
         "Industrias Hidraulicas Pardo, S.L.",
-        "Industrias Hidráulicas Pardo, S.L."
+        "Industrias Hidráulicas Pardo, S.L.",
+        "INDUSTRIAS HIDRÁULICAS PARDO,SL"
       ],
       "fuente": "auto"
     },
@@ -25051,7 +25068,8 @@
       "aliases": [
         "Terumo BCT España, S.L.U.",
         "Terumo BCT España, S.L.",
-        "TERUMO BCT ESPAÑA, S.LU."
+        "TERUMO BCT ESPAÑA, S.LU.",
+        "TERUMO BCT ESPAÑA, S.L.U."
       ],
       "fuente": "auto"
     },
@@ -25455,7 +25473,8 @@
       "nombre_canonico": "YPSOMED DIABETES, S.L.U.",
       "aliases": [
         "YPSOMED DIABETES, S.L.U",
-        "MYLIFE DIABETES CARE, S.L.U,"
+        "MYLIFE DIABETES CARE, S.L.U,",
+        "MYLIFE DIABETES CARE, S.L."
       ],
       "fuente": "auto"
     },
@@ -30449,7 +30468,8 @@
     "B75038000": {
       "nombre_canonico": "EUN SISTEMAS, S.L.",
       "aliases": [
-        "EUN SISTEMAS SL"
+        "EUN SISTEMAS SL",
+        "EUN SISTEMAS S.L."
       ],
       "fuente": "auto"
     },
@@ -37880,7 +37900,8 @@
     "A28610889": {
       "nombre_canonico": "SANROSAN, S.A.",
       "aliases": [
-        "Sanrosan, S.A."
+        "Sanrosan, S.A.",
+        "SANROSAN, S.A"
       ],
       "fuente": "auto"
     },
@@ -39585,7 +39606,8 @@
       "nombre_canonico": "DEBLA 2020, S.L.",
       "aliases": [
         "DEBLA2020 S.L.",
-        "DEBLA2020, S.L."
+        "DEBLA2020, S.L.",
+        "DEBLA 2020, S.L"
       ],
       "fuente": "auto"
     },
@@ -39634,7 +39656,8 @@
     "B62756945": {
       "nombre_canonico": "BIOCABLAN, S.L. B62756945",
       "aliases": [
-        "BIOCABLAN"
+        "BIOCABLAN",
+        "BIOCABLAN, S.L."
       ],
       "fuente": "auto"
     },
@@ -39730,7 +39753,8 @@
     "B98470685": {
       "nombre_canonico": "SERVICIOS TRIBUTARIOS INTEGRALES, S.L.",
       "aliases": [
-        "Servicios Tributarios Integrales S.L."
+        "Servicios Tributarios Integrales S.L.",
+        "Servicios Tributarios Integrales, S.L."
       ],
       "fuente": "auto"
     },
@@ -44941,7 +44965,8 @@
     "B80012644": {
       "nombre_canonico": "COLABORACION ADMINISTRATIVA PARA SEGURIDAD VIAL SLU",
       "aliases": [
-        "COLABORACIÓN ADMINISTRATIVA PARA SEGURIDAD VIAL SLU"
+        "COLABORACIÓN ADMINISTRATIVA PARA SEGURIDAD VIAL SLU",
+        "CGi21, S.L."
       ],
       "fuente": "auto"
     },
@@ -48436,7 +48461,9 @@
     },
     "B78664299": {
       "nombre_canonico": "Ecobook S.L.",
-      "aliases": [],
+      "aliases": [
+        "Ecobook SL"
+      ],
       "fuente": "auto"
     },
     "74678328L": {
@@ -50275,8 +50302,10 @@
       "fuente": "auto"
     },
     "A28519072": {
-      "nombre_canonico": "SAFITRA SA",
-      "aliases": [],
+      "nombre_canonico": "Safitra, SA",
+      "aliases": [
+        "SAFITRA SA"
+      ],
       "fuente": "auto"
     },
     "B83030262": {
@@ -50404,7 +50433,8 @@
     "A28229813": {
       "nombre_canonico": "VIAJES EL CORTE INGLES SA",
       "aliases": [
-        "VIAJES EL CORTE INGLÉS, S.A."
+        "VIAJES EL CORTE INGLÉS, S.A.",
+        "Viajes El Corte Ingles"
       ],
       "fuente": "auto"
     },
@@ -51203,7 +51233,8 @@
     "B05371158": {
       "nombre_canonico": "TUNIVAN S.L.",
       "aliases": [
-        "EVENTOS TUNIVAN SL"
+        "EVENTOS TUNIVAN SL",
+        "EVENTOS TUNIVAN S.L."
       ],
       "fuente": "auto"
     },
@@ -62262,8 +62293,10 @@
       "fuente": "auto"
     },
     "B45462629": {
-      "nombre_canonico": "ACRE SOLUCIONES TOPOGRÁFICAS ALQUILER Y VENTA S.L",
-      "aliases": [],
+      "nombre_canonico": "ACRE SOLUCIONES TOPOGRÁFICAS ALQUILER Y VENTA S.L.",
+      "aliases": [
+        "ACRE SOLUCIONES TOPOGRÁFICAS ALQUILER Y VENTA S.L"
+      ],
       "fuente": "auto"
     },
     "B65230062": {
@@ -69850,6 +69883,76 @@
       "nombre_canonico": "UTE TEMA INGENIERÍA SL-IPLAN MOVILIDAD SL",
       "aliases": [],
       "fuente": "auto"
+    },
+    "B95660338": {
+      "nombre_canonico": "IDEABLE SOLUTIONS, S.L.",
+      "aliases": [],
+      "fuente": "auto"
+    },
+    "B78674041": {
+      "nombre_canonico": "INVAFI, S.L",
+      "aliases": [],
+      "fuente": "auto"
+    },
+    "B88611173": {
+      "nombre_canonico": "SANEAMIENTO Y CONSTRUCCION, S.L",
+      "aliases": [],
+      "fuente": "auto"
+    },
+    "B86753886": {
+      "nombre_canonico": "Aplicaciones Tecnológicas a la Ingeniería y Cirugía",
+      "aliases": [],
+      "fuente": "auto"
+    },
+    "24203106E": {
+      "nombre_canonico": "EMILIO CARREÑO, S.L",
+      "aliases": [],
+      "fuente": "auto"
+    },
+    "A55103008": {
+      "nombre_canonico": "GRIFOLS MOVACO S.A",
+      "aliases": [],
+      "fuente": "auto"
+    },
+    "B88345194": {
+      "nombre_canonico": "YACERO OBRAS Y MANTENIMIENTOS S.L.",
+      "aliases": [],
+      "fuente": "auto"
+    },
+    "B87887147": {
+      "nombre_canonico": "BIONICOS PARA NEURORREHABILITACION SL",
+      "aliases": [],
+      "fuente": "auto"
+    },
+    "B81500092": {
+      "nombre_canonico": "MADRID HOSTELERIA DE SUMINISTROS S.L",
+      "aliases": [],
+      "fuente": "auto"
+    },
+    "B09326000": {
+      "nombre_canonico": "SERVITEC MEDIOAMBIENTE, SL.",
+      "aliases": [],
+      "fuente": "auto"
+    },
+    "B21780267": {
+      "nombre_canonico": "TIMING ACADEMY SL",
+      "aliases": [],
+      "fuente": "auto"
+    },
+    "B87993622": {
+      "nombre_canonico": "INFOSER NEW TECHNOLOGIES SL",
+      "aliases": [],
+      "fuente": "auto"
+    },
+    "A28283067": {
+      "nombre_canonico": "CLEMENT, S.A.",
+      "aliases": [],
+      "fuente": "auto"
+    },
+    "B56481914": {
+      "nombre_canonico": "IREMA INGENIERIA, S.L.",
+      "aliases": [],
+      "fuente": "auto"
     }
   },
   "aliases_sin_nif": {
@@ -70531,7 +70634,8 @@
     "maria teresa selles linares": "25129567C",
     "asfaltados y pavimentos asfalvias sl": "B86644788",
     "colectivo claris sdad coop": "F58026022",
-    "pork associacao cultural": "PT51330291"
+    "pork associacao cultural": "PT51330291",
+    "fatima gomez fernandez": "34978719C"
   },
   "organismos": {
     "consejeria_sanidad": {

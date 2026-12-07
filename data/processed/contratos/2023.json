@@ -11056,58 +11056,6 @@
     "categoria_organismo": "distritos_madrid"
   },
   {
-    "id": "cfdca04d3d54",
-    "expediente": "175/2022",
-    "objeto": "Servicios de verificación de la instrumentación del proceso y mantenimiento preventivo de equipamiento de vigilancia y control en la línea de biogás en las estaciones depuradoras de aguas residuales gestionadas por Canal de Isabel II, Sociedad Anónima, M.P",
-    "tipo": "servicios",
-    "subtipo": null,
-    "procedimiento": "abierto",
-    "estado": "resuelto",
-    "estado_xml": "resuelto",
-    "estado_verificado_en": null,
-    "organismo": "Canal de Isabel II",
-    "importe": 946215.2,
-    "importe_iva": null,
-    "valor_estimado": 1410237.4,
-    "cpv": "50000000",
-    "cpv_descripcion": "Servicios de reparación y mantenimiento",
-    "duracion_meses": 3,
-    "num_lotes": null,
-    "lotes": [
-      {
-        "lote": "1",
-        "adjudicatario": "SIENERG INSTRUMENTACION, S.L.",
-        "nif_adjudicatario": "B82268327",
-        "importe": 665826.6,
-        "importe_iva": null,
-        "fecha_adjudicacion": null
-      },
-      {
-        "lote": "2",
-        "adjudicatario": "SIENERG INSTRUMENTACION, S.L",
-        "nif_adjudicatario": "B82268327",
-        "importe": 280388.6,
-        "importe_iva": null,
-        "fecha_adjudicacion": null
-      }
-    ],
-    "adjudicatario": "SIENERG INSTRUMENTACION, S.L.",
-    "nif_adjudicatario": "B82268327",
-    "fecha_publicacion": "2023-12-22",
-    "fecha_adjudicacion": null,
-    "fecha_formalizacion": null,
-    "url_origen": "https://contratos-publicos.comunidad.madrid/contrato-publico/servicios-verificacion-instrumentacion-proceso-mantenimiento-preventivo",
-    "fuente": "placsp_agregadas",
-    "fuentes": [
-      "placsp_agregadas"
-    ],
-    "fecha_actualizacion": "2023-12-22T12:26:15.767Z",
-    "num_ofertas": null,
-    "ted_publication_number": null,
-    "entity_id": "B82268327",
-    "categoria_organismo": "otros"
-  },
-  {
     "id": "d63559be5de9",
     "expediente": "CS-03/2021",
     "objeto": "Asesoría y asistencia jurídica en materia de contratación pública a la Empresa Municipal del Suelo y Vivienda de Boadilla del Monte, S.A.U.",
@@ -23019,6 +22967,74 @@
     "categoria_organismo": "ayto_madrid"
   },
   {
+    "id": "cf578b3dbc86",
+    "expediente": "C-241A/003-23 (A/SER-022855/2023)",
+    "objeto": "Diseño, desarrollo y evaluación de un Programa de formación con compromiso de&nbsp;contratación e inserción sobre la demanda de profesionales formados en tecnologías de fabricantes\nde software en el ámbito de la Comunidad de Madrid, cuyo objetivo es la realización de una serie&nbsp;de actuaciones para la mejora de la empleabilidad y promoción de la inserción profesional (4 lotes).",
+    "tipo": "servicios",
+    "subtipo": null,
+    "procedimiento": "abierto",
+    "estado": "resuelto",
+    "estado_xml": "resuelto",
+    "estado_verificado_en": null,
+    "organismo": "Consejería de Economía, Hacienda y Empleo",
+    "importe": 18018000,
+    "importe_iva": null,
+    "valor_estimado": 20000000,
+    "cpv": "80531200",
+    "cpv_descripcion": "Servicios de educación y formación",
+    "duracion_meses": 18,
+    "num_lotes": 4,
+    "lotes": [
+      {
+        "lote": "1",
+        "adjudicatario": "EXPERIS MANPOWERGROUP S.L.U.",
+        "nif_adjudicatario": "B82062266",
+        "importe": 3965000,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      },
+      {
+        "lote": "2",
+        "adjudicatario": "EXPERIS MANPOWERGROUP S.L.U.",
+        "nif_adjudicatario": "B82062266",
+        "importe": 4415000,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      },
+      {
+        "lote": "3",
+        "adjudicatario": "EXPERIS MANPOWERGROUP S.L.U.",
+        "nif_adjudicatario": "B82062266",
+        "importe": 4640000,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      },
+      {
+        "lote": "4",
+        "adjudicatario": "CAS TRAINING S.L.",
+        "nif_adjudicatario": "B83133629",
+        "importe": 4998000,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      }
+    ],
+    "adjudicatario": "EXPERIS MANPOWERGROUP, S.L.U.",
+    "nif_adjudicatario": "B82062266",
+    "fecha_publicacion": "2023-12-15",
+    "fecha_adjudicacion": null,
+    "fecha_formalizacion": null,
+    "url_origen": "https://contratos-publicos.comunidad.madrid/contrato-publico/diseno-desarrollo-evaluacion-programa-formacion-compromiso-contratacion-e",
+    "fuente": "placsp_agregadas",
+    "fuentes": [
+      "placsp_agregadas"
+    ],
+    "fecha_actualizacion": "2026-12-01T10:11:32.219Z",
+    "num_ofertas": null,
+    "ted_publication_number": null,
+    "entity_id": "B82062266",
+    "categoria_organismo": "consejerias"
+  },
+  {
     "id": "cf7aaa9147b1",
     "expediente": "CB 013/2023",
     "objeto": "Adquisición de 2 switches de comunicación para la Empresa Municipal de la Vivienda y Suelo de Madrid, S.A. (EMVS)",
@@ -25575,7 +25591,7 @@
     "fuentes": [
       "placsp_agregadas"
     ],
-    "fecha_actualizacion": "2026-11-24T07:56:02.057Z",
+    "fecha_actualizacion": "2026-12-03T08:56:08.861Z",
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": "A08023145",
@@ -59788,6 +59804,41 @@
     "categoria_organismo": "aytos_junta"
   },
   {
+    "id": "5e159dc2067f",
+    "expediente": "ST2023-4-07",
+    "objeto": "Contrato de servicios de mantenimiento del acelerador lineal robotizado marca ACCURAY instalado en el Hospital Universitario Ramón y Cajal.",
+    "tipo": "servicios",
+    "subtipo": null,
+    "procedimiento": "negociado",
+    "estado": "resuelto",
+    "estado_xml": "resuelto",
+    "estado_verificado_en": null,
+    "organismo": "Hospital Universitario Ramón y Cajal",
+    "importe": 763847,
+    "importe_iva": null,
+    "valor_estimado": 1910216.4,
+    "cpv": "50421000",
+    "cpv_descripcion": "Servicios de reparación y mantenimiento",
+    "duracion_meses": 24,
+    "num_lotes": 1,
+    "lotes": null,
+    "adjudicatario": "ACCURAY INTERNATIONAL, SARL",
+    "nif_adjudicatario": null,
+    "fecha_publicacion": "2023-11-10",
+    "fecha_adjudicacion": null,
+    "fecha_formalizacion": null,
+    "url_origen": "https://contratos-publicos.comunidad.madrid/contrato-publico/servicios-mantenimiento-acelerador-lineal-robotizado-marca-accuray-instalado",
+    "fuente": "placsp_agregadas",
+    "fuentes": [
+      "placsp_agregadas"
+    ],
+    "fecha_actualizacion": "2026-12-03T10:26:25.879Z",
+    "num_ofertas": null,
+    "ted_publication_number": null,
+    "entity_id": "accuray international sarl",
+    "categoria_organismo": "salud"
+  },
+  {
     "id": "651f0d8826d1",
     "expediente": "E 6568 EDUSIAH",
     "objeto": "Suministro, instalación y puesta en servicio de aparcamientos seguros para bicicletas cofinanciado por FEDER al 50%, dentro del programa operativo Plurirregional de España 2014-2020 de Alcalá de Henares.",
@@ -72236,6 +72287,41 @@
     ]
   },
   {
+    "id": "8fa30db78371",
+    "expediente": "P.A.S.A. 46/2023 HUP",
+    "objeto": "Servicio de asistencia técnica y mantenimiento del densitómetro óseo marca Hologic modelo Horizon WI, que se detalla en el PPT, instalado en el Hospital Universitario de La Princesa.&nbsp;",
+    "tipo": "servicios",
+    "subtipo": null,
+    "procedimiento": null,
+    "estado": "resuelto",
+    "estado_xml": "resuelto",
+    "estado_verificado_en": null,
+    "organismo": "Hospital Universitario de La Princesa",
+    "importe": 3900,
+    "importe_iva": null,
+    "valor_estimado": 23862.8,
+    "cpv": "50420000",
+    "cpv_descripcion": "Servicios de reparación y mantenimiento",
+    "duracion_meses": 12,
+    "num_lotes": null,
+    "lotes": null,
+    "adjudicatario": "EMSOR, S.L.",
+    "nif_adjudicatario": "B78923034",
+    "fecha_publicacion": "2023-10-31",
+    "fecha_adjudicacion": null,
+    "fecha_formalizacion": null,
+    "url_origen": "https://contratos-publicos.comunidad.madrid/contrato-publico/servicio-asistencia-tecnica-mantenimiento-densitometro-oseo-marca-hologic-modelo",
+    "fuente": "placsp_agregadas",
+    "fuentes": [
+      "placsp_agregadas"
+    ],
+    "fecha_actualizacion": "2026-12-02T09:26:33.517Z",
+    "num_ofertas": null,
+    "ted_publication_number": null,
+    "entity_id": "B78923034",
+    "categoria_organismo": "salud"
+  },
+  {
     "id": "99a8e3f53655",
     "expediente": "2021/INF/004",
     "objeto": "Suministro de una solución hiperconvergente",
@@ -84013,41 +84099,6 @@
     "ted_publication_number": null,
     "entity_id": "B86348653",
     "categoria_organismo": "aytos_junta"
-  },
-  {
-    "id": "936a50059082",
-    "expediente": "300/2023/00273",
-    "objeto": "Contrato de servicios para el mantenimiento de los equipos y sistemas de seguridad del edificio sede del Organismo autónomo Informática del Ayuntamiento de Madrid.",
-    "tipo": "servicios",
-    "subtipo": "1",
-    "procedimiento": "negociado_sin_publicidad",
-    "estado": "resuelto",
-    "estado_xml": "resuelto",
-    "estado_verificado_en": null,
-    "organismo": "Organismo Autónomo Informática del Ayuntamiento de Madrid",
-    "importe": 12700,
-    "importe_iva": 15367,
-    "valor_estimado": 51000,
-    "cpv": "50610000",
-    "cpv_descripcion": "Servicios de reparación y mantenimiento",
-    "duracion_meses": 24,
-    "num_lotes": null,
-    "lotes": null,
-    "adjudicatario": "INNOVACIÓN GLOBAL DE SEGURIDAD,S.A.",
-    "nif_adjudicatario": "A86376803",
-    "fecha_publicacion": "2023-10-19",
-    "fecha_adjudicacion": "2023-10-13",
-    "fecha_formalizacion": null,
-    "url_origen": "https://contrataciondelestado.es/wps/poc?uri=deeplink:detalle_licitacion&idEvl=PfWDKueyd9y8ebB%2FXTwy0A%3D%3D",
-    "fuente": "placsp",
-    "fuentes": [
-      "placsp"
-    ],
-    "fecha_actualizacion": "2023-10-19T06:43:06.838Z",
-    "num_ofertas": null,
-    "ted_publication_number": null,
-    "entity_id": "A86376803",
-    "categoria_organismo": "ayto_madrid"
   },
   {
     "id": "9479ad20c9fc",
@@ -105699,7 +105750,7 @@
     "importe": 31020,
     "importe_iva": 40946.4,
     "valor_estimado": 31020,
-    "cpv": "72263000",
+    "cpv": "72262000",
     "cpv_descripcion": "Servicios informáticos y TI",
     "duracion_meses": 24,
     "num_lotes": null,
@@ -105714,7 +105765,7 @@
     "fuentes": [
       "placsp"
     ],
-    "fecha_actualizacion": "2023-09-28T09:55:14.736Z",
+    "fecha_actualizacion": "2026-11-23T09:36:07.691Z",
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": "B39665567",
@@ -109038,6 +109089,41 @@
     "ted_publication_number": null,
     "entity_id": "09098919G",
     "categoria_organismo": "aytos_alcaldia"
+  },
+  {
+    "id": "5d67ff98d087",
+    "expediente": "2023000065",
+    "objeto": "Servicio de mantenimiento y desarrollo de nuevas funcionalidades de la Plataforma de Presupuestos Participativos y consultas ciudadanas basada en CONSUL",
+    "tipo": "servicios",
+    "subtipo": "7",
+    "procedimiento": "negociado_sin_publicidad",
+    "estado": "resuelto",
+    "estado_xml": "resuelto",
+    "estado_verificado_en": null,
+    "organismo": "Junta de Gobierno del Ayuntamiento de Getafe",
+    "importe": 16551.94,
+    "importe_iva": 20027.85,
+    "valor_estimado": 61776,
+    "cpv": "72260000",
+    "cpv_descripcion": "Servicios informáticos y TI",
+    "duracion_meses": 2,
+    "num_lotes": null,
+    "lotes": null,
+    "adjudicatario": "TICSMART SL",
+    "nif_adjudicatario": "B93275675",
+    "fecha_publicacion": "2023-09-26",
+    "fecha_adjudicacion": "2023-12-22",
+    "fecha_formalizacion": null,
+    "url_origen": "https://contrataciondelestado.es/wps/poc?uri=deeplink:detalle_licitacion&idEvl=3ytWIXHm7alrSd8H4b2soA%3D%3D",
+    "fuente": "placsp",
+    "fuentes": [
+      "placsp"
+    ],
+    "fecha_actualizacion": "2026-11-23T12:17:28.430Z",
+    "num_ofertas": null,
+    "ted_publication_number": null,
+    "entity_id": "B93275675",
+    "categoria_organismo": "aytos_junta"
   },
   {
     "id": "6292a2614796",
@@ -128156,6 +128242,41 @@
     "categoria_organismo": "aytos_junta"
   },
   {
+    "id": "936a50059082",
+    "expediente": "300/2023/00273",
+    "objeto": "Contrato de servicios para el mantenimiento de los equipos y sistemas de seguridad del edificio sede del Organismo autónomo Informática del Ayuntamiento de Madrid.",
+    "tipo": "servicios",
+    "subtipo": "1",
+    "procedimiento": "negociado_sin_publicidad",
+    "estado": "resuelto",
+    "estado_xml": "resuelto",
+    "estado_verificado_en": null,
+    "organismo": "Organismo Autónomo Informática del Ayuntamiento de Madrid",
+    "importe": 12700,
+    "importe_iva": 15367,
+    "valor_estimado": 51000,
+    "cpv": "50610000",
+    "cpv_descripcion": "Servicios de reparación y mantenimiento",
+    "duracion_meses": 24,
+    "num_lotes": null,
+    "lotes": null,
+    "adjudicatario": "INNOVACIÓN GLOBAL DE SEGURIDAD,S.A.",
+    "nif_adjudicatario": "A86376803",
+    "fecha_publicacion": "2023-09-07",
+    "fecha_adjudicacion": "2023-10-13",
+    "fecha_formalizacion": null,
+    "url_origen": "https://contrataciondelestado.es/wps/poc?uri=deeplink:detalle_licitacion&idEvl=PfWDKueyd9y8ebB%2FXTwy0A%3D%3D",
+    "fuente": "placsp",
+    "fuentes": [
+      "placsp"
+    ],
+    "fecha_actualizacion": "2026-11-23T11:50:46.030Z",
+    "num_ofertas": null,
+    "ted_publication_number": null,
+    "entity_id": "A86376803",
+    "categoria_organismo": "ayto_madrid"
+  },
+  {
     "id": "9604910aea53",
     "expediente": "11CON/2023",
     "objeto": "suministro e instalación de protectores en vallado perimetral de dos campos de fútbol 11 y un campo de fútbol 7 del Polideportivo Municipal del ayuntamiento de Collado Villalba",
@@ -136274,6 +136395,41 @@
     "categoria_organismo": "universidades"
   },
   {
+    "id": "5ebfc57f7f4c",
+    "expediente": "PA SER-32/2023 (A/SER-031232/2023)",
+    "objeto": "Centro de inteligencia analítica e información de salud\nEl objeto del contrato es crear un conjunto de servicios integrados y colaborativos entre sí y que, a su vez, se integren con el resto de centros de competencias de la Consejería de Sanidad y el Servicio Madrileño de Salud para identificar casos de uso digitales, desarrollo de modelos basados en IA, y maximizar el valor de los datos y su explotación.",
+    "tipo": "servicios",
+    "subtipo": null,
+    "procedimiento": "abierto",
+    "estado": "resuelto",
+    "estado_xml": "resuelto",
+    "estado_verificado_en": null,
+    "organismo": "Consejería de Digitalización",
+    "importe": 3465663.33,
+    "importe_iva": null,
+    "valor_estimado": 8194289.07,
+    "cpv": "72000000",
+    "cpv_descripcion": "Servicios informáticos y TI",
+    "duracion_meses": 36,
+    "num_lotes": null,
+    "lotes": null,
+    "adjudicatario": "ATOS IT SOLUTIONS AND SERVICES IBERIA, S.L.",
+    "nif_adjudicatario": "B85908093",
+    "fecha_publicacion": "2023-08-29",
+    "fecha_adjudicacion": null,
+    "fecha_formalizacion": null,
+    "url_origen": "https://contratos-publicos.comunidad.madrid/contrato-publico/centro-inteligencia-analitica-e-informacion-salud",
+    "fuente": "placsp_agregadas",
+    "fuentes": [
+      "placsp_agregadas"
+    ],
+    "fecha_actualizacion": "2026-12-03T08:56:08.747Z",
+    "num_ofertas": null,
+    "ted_publication_number": null,
+    "entity_id": "B85908093",
+    "categoria_organismo": "consejerias"
+  },
+  {
     "id": "670ce5d28400",
     "expediente": "2023/0004036",
     "objeto": "Suministro de láser de diodo Instrumento de Espectroscopia Mejorado",
@@ -136558,6 +136714,41 @@
     "ted_publication_number": null,
     "entity_id": "A83709873",
     "categoria_organismo": "ayto_madrid"
+  },
+  {
+    "id": "a4b66d3f0aca",
+    "expediente": "SARA-SER 014/23",
+    "objeto": "El objeto del presente contrato es la contratación del servicio de mantenimiento integral de los equipos de&nbsp;ecografía del Hospital Universitario Fundación Alcorcón",
+    "tipo": "servicios",
+    "subtipo": null,
+    "procedimiento": "abierto",
+    "estado": "resuelto",
+    "estado_xml": "resuelto",
+    "estado_verificado_en": null,
+    "organismo": "Hospital Universitario Fundación Alcorcón",
+    "importe": 654441.72,
+    "importe_iva": null,
+    "valor_estimado": 1456000,
+    "cpv": "50420000",
+    "cpv_descripcion": "Servicios de reparación y mantenimiento",
+    "duracion_meses": 36,
+    "num_lotes": 1,
+    "lotes": null,
+    "adjudicatario": "GENERAL ELECTRIC HEALTHCARE ESPAÑA, S.A.U.",
+    "nif_adjudicatario": "A28061737",
+    "fecha_publicacion": "2023-08-29",
+    "fecha_adjudicacion": null,
+    "fecha_formalizacion": null,
+    "url_origen": "https://contratos-publicos.comunidad.madrid/contrato-publico/servicio-mantenimiento-integral-equipos-ecografia-hospital-universitario-fundacion",
+    "fuente": "placsp_agregadas",
+    "fuentes": [
+      "placsp_agregadas"
+    ],
+    "fecha_actualizacion": "2026-12-03T08:26:33.491Z",
+    "num_ofertas": null,
+    "ted_publication_number": null,
+    "entity_id": "A28061737",
+    "categoria_organismo": "salud"
   },
   {
     "id": "b55ce4581ec3",
@@ -155446,6 +155637,41 @@
     "categoria_organismo": "aytos_pleno"
   },
   {
+    "id": "64dde97a5e16",
+    "expediente": "2023000055",
+    "objeto": "Prueba detección patógenos infecciones transmisión sexual, para el Servicio de Microbiología del Hospital Universitario Ramon y Cajal&nbsp;",
+    "tipo": "suministros",
+    "subtipo": null,
+    "procedimiento": "abierto",
+    "estado": "resuelto",
+    "estado_xml": "resuelto",
+    "estado_verificado_en": null,
+    "organismo": "Hospital Universitario Ramón y Cajal",
+    "importe": 567936,
+    "importe_iva": null,
+    "valor_estimado": 977961.6,
+    "cpv": "33696500",
+    "cpv_descripcion": "Equipamiento médico y farmacéutico",
+    "duracion_meses": 36,
+    "num_lotes": null,
+    "lotes": null,
+    "adjudicatario": "Abbott Laboratories, S.A.",
+    "nif_adjudicatario": "A08099681",
+    "fecha_publicacion": "2023-08-02",
+    "fecha_adjudicacion": null,
+    "fecha_formalizacion": null,
+    "url_origen": "https://contratos-publicos.comunidad.madrid/contrato-publico/prueba-deteccion-patogenos-infecciones-transmision-sexual",
+    "fuente": "placsp_agregadas",
+    "fuentes": [
+      "placsp_agregadas"
+    ],
+    "fecha_actualizacion": "2026-12-02T07:26:12.450Z",
+    "num_ofertas": null,
+    "ted_publication_number": null,
+    "entity_id": "A08099681",
+    "categoria_organismo": "salud"
+  },
+  {
     "id": "793f5c37aacb",
     "expediente": "711/2022/01393-L3-CB03",
     "objeto": "Renovación de calzadas en Plaza de El Pardo y otras. Distrito de Fuencarral-El Pardo.&#xD;",
@@ -159055,6 +159281,58 @@
     "es_ute": true
   },
   {
+    "id": "e2ee29822cbd",
+    "expediente": "S-25/23",
+    "objeto": "Suministro de uniformidad y calzado para el personal de Administración y Servicios laboral de la Universidad Autónoma de Madrid",
+    "tipo": "suministros",
+    "subtipo": "2",
+    "procedimiento": "abierto",
+    "estado": "resuelto",
+    "estado_xml": "resuelto",
+    "estado_verificado_en": null,
+    "organismo": "Rectorado de la Universidad Autónoma de Madrid",
+    "importe": 77513.85,
+    "importe_iva": 93791.75,
+    "valor_estimado": 168490.33,
+    "cpv": "18100000",
+    "cpv_descripcion": "Prendas de vestir y accesorios",
+    "duracion_meses": 1,
+    "num_lotes": 2,
+    "lotes": [
+      {
+        "lote": "1",
+        "adjudicatario": "PALOMEQUE, S.L.",
+        "nif_adjudicatario": "B85991917",
+        "importe": 52873.97,
+        "importe_iva": 63977.5,
+        "fecha_adjudicacion": "2023-10-02"
+      },
+      {
+        "lote": "2",
+        "adjudicatario": "PALOMEQUE, S.L.",
+        "nif_adjudicatario": "B85991917",
+        "importe": 24639.88,
+        "importe_iva": 29814.25,
+        "fecha_adjudicacion": "2023-10-02"
+      }
+    ],
+    "adjudicatario": "PALOMEQUE, S.L.",
+    "nif_adjudicatario": "B85991917",
+    "fecha_publicacion": "2023-07-31",
+    "fecha_adjudicacion": "2023-10-02",
+    "fecha_formalizacion": null,
+    "url_origen": "https://contrataciondelestado.es/wps/poc?uri=deeplink:detalle_licitacion&idEvl=TbwzgDQEjL2HCIsjvJ3rhQ%3D%3D",
+    "fuente": "placsp",
+    "fuentes": [
+      "placsp"
+    ],
+    "fecha_actualizacion": "2026-11-23T12:01:34.692Z",
+    "num_ofertas": null,
+    "ted_publication_number": null,
+    "entity_id": "B85991917",
+    "categoria_organismo": "universidades"
+  },
+  {
     "id": "f3d2b01595e4",
     "expediente": "SFC/2021/00057",
     "objeto": "Contratación de los servicios de auditoría de renovación, de ampliación del alcance y seguimiento del seguimiento del Sistema de Gestión de calidad de la EMPRESA MUNICIPAL DE SERVICIOS FUNERARIOS Y CEMENTERIOS DE MADRID, S.A.",
@@ -161444,7 +161722,7 @@
     "fuentes": [
       "placsp_agregadas"
     ],
-    "fecha_actualizacion": "2026-11-19T11:42:30.882Z",
+    "fecha_actualizacion": "2026-12-02T11:56:29.012Z",
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": "R2900079A",
@@ -162548,6 +162826,41 @@
     "ted_publication_number": null,
     "entity_id": "B84947944",
     "categoria_organismo": "aytos_alcaldia"
+  },
+  {
+    "id": "47340a583d64",
+    "expediente": "92-2023",
+    "objeto": "Trabajos de mantenimiento extraordinario de obra civil en instalaciones gestionadas por Canal de Isabel II, S.A., M.P. en el T.M. de Cáceres",
+    "tipo": "obras",
+    "subtipo": null,
+    "procedimiento": "negociado_sin_publicidad",
+    "estado": "resuelto",
+    "estado_xml": "resuelto",
+    "estado_verificado_en": null,
+    "organismo": "Canal de Isabel II",
+    "importe": 80377.23,
+    "importe_iva": null,
+    "valor_estimado": 177590,
+    "cpv": "45220000",
+    "cpv_descripcion": "Trabajos de construcción",
+    "duracion_meses": 2,
+    "num_lotes": null,
+    "lotes": null,
+    "adjudicatario": "SERVEO SERVICIOS, S.A.U.",
+    "nif_adjudicatario": "A80241789",
+    "fecha_publicacion": "2023-07-26",
+    "fecha_adjudicacion": null,
+    "fecha_formalizacion": null,
+    "url_origen": "https://contratos-publicos.comunidad.madrid/contrato-publico/mantenimiento-extraordinario-obra-civil-instalaciones-gestionadas-canal-isabel-ii",
+    "fuente": "placsp_agregadas",
+    "fuentes": [
+      "placsp_agregadas"
+    ],
+    "fecha_actualizacion": "2026-12-01T12:26:17.031Z",
+    "num_ofertas": null,
+    "ted_publication_number": null,
+    "entity_id": "A80241789",
+    "categoria_organismo": "otros"
   },
   {
     "id": "5fe81cd09861",
@@ -166479,6 +166792,58 @@
     "categoria_organismo": "distritos_madrid"
   },
   {
+    "id": "971239fc7c6e",
+    "expediente": "PA SER 29/2022",
+    "objeto": "Dirección facultativa de las obras, coordinación de seguridad y salud en las obras y control de calidad de las obras de urbanización para la construcción de un paso inferior bajo las vías ferroviarias que separan el Hospital Universitario Infanta Leonor del barrio de Santa Eugenia (3 lotes)",
+    "tipo": "servicios",
+    "subtipo": null,
+    "procedimiento": "abierto",
+    "estado": "resuelto",
+    "estado_xml": "resuelto",
+    "estado_verificado_en": null,
+    "organismo": "Servicio Madrileño de Salud",
+    "importe": 48457.6,
+    "importe_iva": null,
+    "valor_estimado": 209000,
+    "cpv": "71000000",
+    "cpv_descripcion": "Servicios de arquitectura e ingeniería",
+    "duracion_meses": 9,
+    "num_lotes": null,
+    "lotes": [
+      {
+        "lote": null,
+        "adjudicatario": "INGENIERIA Y PREVENCION DE RIESGOS, S.L.",
+        "nif_adjudicatario": null,
+        "importe": 15897.6,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      },
+      {
+        "lote": null,
+        "adjudicatario": "CENTRO DE ESTUDIOS DE MATERIALES Y CONTROL DE OBRA, S.A. (CEMOSA)",
+        "nif_adjudicatario": null,
+        "importe": 32560,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      }
+    ],
+    "adjudicatario": "INGENIERÍA Y PREVENCIÓN DE RIESGOS, S.L.",
+    "nif_adjudicatario": null,
+    "fecha_publicacion": "2023-07-21",
+    "fecha_adjudicacion": null,
+    "fecha_formalizacion": null,
+    "url_origen": "https://contratos-publicos.comunidad.madrid/contrato-publico/direccion-facultativa-obras-coordinacion-seguridad-salud-obras-control-calidad",
+    "fuente": "placsp_agregadas",
+    "fuentes": [
+      "placsp_agregadas"
+    ],
+    "fecha_actualizacion": "2026-12-02T09:56:31.628Z",
+    "num_ofertas": null,
+    "ted_publication_number": null,
+    "entity_id": "B81470841",
+    "categoria_organismo": "salud"
+  },
+  {
     "id": "9f887b86c373",
     "expediente": "SER-50/23 ML (Exp. princ SER-34/22 ML)",
     "objeto": "Prórroga del servicio de mantenimiento de sistemas Eléctricos, Sistemas de Protección Contra Incendios y Climatización Técnica de varios Data Centers de la UPM",
@@ -168207,7 +168572,7 @@
         "fecha_adjudicacion": "2023-06-09"
       }
     ],
-    "adjudicatario": "ACRE SOLUCIONES TOPOGRÁFICAS ALQUILER Y VENTA S.L",
+    "adjudicatario": "ACRE SOLUCIONES TOPOGRÁFICAS ALQUILER Y VENTA S.L.",
     "nif_adjudicatario": "B45462629",
     "fecha_publicacion": "2023-07-19",
     "fecha_adjudicacion": "2023-06-09",
@@ -217144,7 +217509,7 @@
     "fuentes": [
       "placsp_agregadas"
     ],
-    "fecha_actualizacion": "2026-11-03T13:56:20.856Z",
+    "fecha_actualizacion": "2026-12-02T12:41:18.445Z",
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": "B82246422",
@@ -225931,6 +226296,41 @@
     "categoria_organismo": "universidades"
   },
   {
+    "id": "840135843e2b",
+    "expediente": "15-2023",
+    "objeto": "Proyecto y obra de ampliación de la EDAR La Estación (T.M. Santa Maria de La Alameda) y mejoras en la EDAR Valdemaqueda (T.M. Valdemaqueda)",
+    "tipo": "obras",
+    "subtipo": null,
+    "procedimiento": "abierto",
+    "estado": "resuelto",
+    "estado_xml": "resuelto",
+    "estado_verificado_en": null,
+    "organismo": "Canal de Isabel II",
+    "importe": 4566679.04,
+    "importe_iva": null,
+    "valor_estimado": 5662004.75,
+    "cpv": "45232420",
+    "cpv_descripcion": "Trabajos de construcción",
+    "duracion_meses": 38,
+    "num_lotes": null,
+    "lotes": null,
+    "adjudicatario": "ARPO EMPRESA CONSTRUCTORA, S.A.",
+    "nif_adjudicatario": "A78424900",
+    "fecha_publicacion": "2023-05-22",
+    "fecha_adjudicacion": null,
+    "fecha_formalizacion": null,
+    "url_origen": "https://contratos-publicos.comunidad.madrid/contrato-publico/proyecto-obra-ampliacion-edar-estacion-tm-santa-maria-alameda-mejoras-edar",
+    "fuente": "placsp_agregadas",
+    "fuentes": [
+      "placsp_agregadas"
+    ],
+    "fecha_actualizacion": "2026-12-02T07:26:12.074Z",
+    "num_ofertas": null,
+    "ted_publication_number": null,
+    "entity_id": "A78424900",
+    "categoria_organismo": "otros"
+  },
+  {
     "id": "86b691249045",
     "expediente": "17/2023",
     "objeto": "Montaje, desmontaje, apertura y cierre del corral y vallado, dirección y organización de la manga del encierro durante la Feria Turina de las Fiestas Patronales 2023",
@@ -228314,7 +228714,7 @@
     "fuentes": [
       "placsp_agregadas"
     ],
-    "fecha_actualizacion": "2026-11-26T08:56:17.431Z",
+    "fecha_actualizacion": "2026-12-02T13:11:21.842Z",
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": "B86075785",
@@ -245719,6 +246119,58 @@
     "categoria_organismo": "ayto_madrid"
   },
   {
+    "id": "cfdca04d3d54",
+    "expediente": "175/2022",
+    "objeto": "Servicios de verificación de la instrumentación del proceso y mantenimiento preventivo de equipamiento de vigilancia y control en la línea de biogás en las estaciones depuradoras de aguas residuales gestionadas por Canal de Isabel II, Sociedad Anónima, M.P",
+    "tipo": "servicios",
+    "subtipo": null,
+    "procedimiento": "abierto",
+    "estado": "resuelto",
+    "estado_xml": "resuelto",
+    "estado_verificado_en": null,
+    "organismo": "Canal de Isabel II",
+    "importe": 946215.2,
+    "importe_iva": null,
+    "valor_estimado": 1410237.4,
+    "cpv": "50000000",
+    "cpv_descripcion": "Servicios de reparación y mantenimiento",
+    "duracion_meses": 3,
+    "num_lotes": 2,
+    "lotes": [
+      {
+        "lote": "1",
+        "adjudicatario": "SIENERG INSTRUMENTACION, S.L.",
+        "nif_adjudicatario": "B82268327",
+        "importe": 665826.6,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      },
+      {
+        "lote": "2",
+        "adjudicatario": "SIENERG INSTRUMENTACION, S.L",
+        "nif_adjudicatario": "B82268327",
+        "importe": 280388.6,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      }
+    ],
+    "adjudicatario": "SIENERG INSTRUMENTACION, S.L.",
+    "nif_adjudicatario": "B82268327",
+    "fecha_publicacion": "2023-04-28",
+    "fecha_adjudicacion": null,
+    "fecha_formalizacion": null,
+    "url_origen": "https://contratos-publicos.comunidad.madrid/contrato-publico/servicios-verificacion-instrumentacion-proceso-mantenimiento-preventivo",
+    "fuente": "placsp_agregadas",
+    "fuentes": [
+      "placsp_agregadas"
+    ],
+    "fecha_actualizacion": "2026-12-03T09:26:42.215Z",
+    "num_ofertas": null,
+    "ted_publication_number": null,
+    "entity_id": "B82268327",
+    "categoria_organismo": "otros"
+  },
+  {
     "id": "d261a4c1aa0c",
     "expediente": "PA 6973/2022",
     "objeto": "La prestación del servicio de Teleasistencia, que se desarrollará en los municipios de Torrelodones, Hoyo de Manzanares, Alpedrete y Moralzarzal como municipios integrantes de la Mancomunidad de Servicios Sociales THAM, en su modalidad fija y móvil.",
@@ -251543,6 +251995,58 @@
     "categoria_organismo": "ayto_madrid"
   },
   {
+    "id": "c93e870de514",
+    "expediente": "PAPC 2023-1-16",
+    "objeto": "Monitorización Continua de Glucosa para Conexión a Bomba de Infusión de Insulina&nbsp;",
+    "tipo": "suministros",
+    "subtipo": null,
+    "procedimiento": "abierto",
+    "estado": "resuelto",
+    "estado_xml": "resuelto",
+    "estado_verificado_en": null,
+    "organismo": "Hospital Universitario de Getafe",
+    "importe": 722392.88,
+    "importe_iva": null,
+    "valor_estimado": 1589264.34,
+    "cpv": "33140000",
+    "cpv_descripcion": "Equipamiento médico y farmacéutico",
+    "duracion_meses": 24,
+    "num_lotes": 1,
+    "lotes": [
+      {
+        "lote": "1",
+        "adjudicatario": "AIR LIQUIDE HEALTHCARE ESPAÑA SL",
+        "nif_adjudicatario": "B84745801",
+        "importe": 82676.88,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      },
+      {
+        "lote": "1",
+        "adjudicatario": "MEDTRONIC IBERICA SA",
+        "nif_adjudicatario": "A28389484",
+        "importe": 639716,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      }
+    ],
+    "adjudicatario": "AIR LIQUIDE HEALTHCARE ESPAÑA, S.L.",
+    "nif_adjudicatario": "B84745801",
+    "fecha_publicacion": "2023-04-25",
+    "fecha_adjudicacion": null,
+    "fecha_formalizacion": null,
+    "url_origen": "https://contratos-publicos.comunidad.madrid/contrato-publico/suministro-monitorizacion-continua-glucosa-conexion-bomba-infusion-insulina",
+    "fuente": "placsp_agregadas",
+    "fuentes": [
+      "placsp_agregadas"
+    ],
+    "fecha_actualizacion": "2026-11-30T08:56:32.856Z",
+    "num_ofertas": null,
+    "ted_publication_number": null,
+    "entity_id": "B84745801",
+    "categoria_organismo": "salud"
+  },
+  {
     "id": "cf5b0d5e4f74",
     "expediente": "21/019/2",
     "objeto": "suministro de material de repuesto de la marca bosch (automoción) mediante descuento sobre la tarifa oficial vigente",
@@ -256371,6 +256875,41 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": "B84947944",
+    "categoria_organismo": "ayto_madrid"
+  },
+  {
+    "id": "43946d69970a",
+    "expediente": "018/2023",
+    "objeto": "Obras de construcción de la promoción denominada \"Olivos Fase 4\", situada en el Distrito de Latina, Madrid.",
+    "tipo": "obras",
+    "subtipo": "4500",
+    "procedimiento": "abierto",
+    "estado": "resuelto",
+    "estado_xml": "resuelto",
+    "estado_verificado_en": null,
+    "organismo": "Empresa Municipal de la Vivienda y Suelo de Madrid, S.A.",
+    "importe": 6695291.78,
+    "importe_iva": 7364820.96,
+    "valor_estimado": 8066616.6,
+    "cpv": "45211340",
+    "cpv_descripcion": "Trabajos de construcción",
+    "duracion_meses": 25,
+    "num_lotes": null,
+    "lotes": null,
+    "adjudicatario": "TABLEROS Y PUENTES,S.A.",
+    "nif_adjudicatario": "A33615931",
+    "fecha_publicacion": "2023-04-20",
+    "fecha_adjudicacion": "2023-08-16",
+    "fecha_formalizacion": null,
+    "url_origen": "https://contrataciondelestado.es/wps/poc?uri=deeplink:detalle_licitacion&idEvl=MaxUQ%2Buxirh4zIRvjBVCSw%3D%3D",
+    "fuente": "placsp",
+    "fuentes": [
+      "placsp"
+    ],
+    "fecha_actualizacion": "2026-11-30T10:45:10.956Z",
+    "num_ofertas": null,
+    "ted_publication_number": null,
+    "entity_id": "A33615931",
     "categoria_organismo": "ayto_madrid"
   },
   {
@@ -266819,8 +267358,8 @@
     "lotes": [
       {
         "lote": "1",
-        "adjudicatario": "SMITH & NEPHEW, S.A.",
-        "nif_adjudicatario": "A28123297",
+        "adjudicatario": "JOHNSON Y JOHNSON, S.A.",
+        "nif_adjudicatario": "A28218675",
         "importe": null,
         "importe_iva": null,
         "fecha_adjudicacion": null
@@ -266829,6 +267368,14 @@
         "lote": "1",
         "adjudicatario": "ZIMMER BIOMET SPAIN, S.L.U.",
         "nif_adjudicatario": "B29060381",
+        "importe": null,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      },
+      {
+        "lote": "1",
+        "adjudicatario": "SMITH & NEPHEW, S.A.",
+        "nif_adjudicatario": "A28123297",
         "importe": null,
         "importe_iva": null,
         "fecha_adjudicacion": null
@@ -266848,18 +267395,10 @@
         "importe": null,
         "importe_iva": null,
         "fecha_adjudicacion": null
-      },
-      {
-        "lote": "1",
-        "adjudicatario": "JOHNSON Y JOHNSON, S.A.",
-        "nif_adjudicatario": "A28218675",
-        "importe": null,
-        "importe_iva": null,
-        "fecha_adjudicacion": null
       }
     ],
-    "adjudicatario": "SMITH & NEPHEW, S.A.U.",
-    "nif_adjudicatario": "A28123297",
+    "adjudicatario": "JOHNSON & JOHNSON, S.A.",
+    "nif_adjudicatario": "A28218675",
     "fecha_publicacion": "2023-04-10",
     "fecha_adjudicacion": null,
     "fecha_formalizacion": null,
@@ -266868,10 +267407,10 @@
     "fuentes": [
       "placsp_agregadas"
     ],
-    "fecha_actualizacion": "2026-11-25T10:26:41.676Z",
+    "fecha_actualizacion": "2026-12-02T08:26:25.793Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": "A28123297",
+    "entity_id": "A28218675",
     "categoria_organismo": "salud"
   },
   {
@@ -276925,6 +277464,41 @@
     "ted_publication_number": null,
     "entity_id": "B83086611",
     "categoria_organismo": "aytos_alcaldia"
+  },
+  {
+    "id": "a89c4806e5d5",
+    "expediente": "ECON/000020/2023",
+    "objeto": "Acuerdo marco de servicios y suministros de nube de innovación para soportar la transformación digital de la Comunidad de Madrid (2 lotes)",
+    "tipo": "suministros",
+    "subtipo": null,
+    "procedimiento": "abierto",
+    "estado": "resuelto",
+    "estado_xml": "resuelto",
+    "estado_verificado_en": null,
+    "organismo": "Agencia para la Administración Digital de la Comunidad de Madrid",
+    "importe": 36363636,
+    "importe_iva": null,
+    "valor_estimado": 80000000,
+    "cpv": "72220000",
+    "cpv_descripcion": "Servicios informáticos y TI",
+    "duracion_meses": 24,
+    "num_lotes": null,
+    "lotes": null,
+    "adjudicatario": "Ver Resolución Adjudicación",
+    "nif_adjudicatario": null,
+    "fecha_publicacion": "2023-03-27",
+    "fecha_adjudicacion": null,
+    "fecha_formalizacion": null,
+    "url_origen": "https://contratos-publicos.comunidad.madrid/contrato-publico/acuerdo-marco-servicios-suministros-nube-innovacion-soportar-transformacion",
+    "fuente": "placsp_agregadas",
+    "fuentes": [
+      "placsp_agregadas"
+    ],
+    "fecha_actualizacion": "2026-11-30T09:12:03.261Z",
+    "num_ofertas": null,
+    "ted_publication_number": null,
+    "entity_id": "ver resolucion adjudicacion",
+    "categoria_organismo": "entes_cam"
   },
   {
     "id": "b41ac87ed904",
@@ -325661,6 +326235,41 @@
     "categoria_organismo": "aytos_alcaldia"
   },
   {
+    "id": "8bbf306baac4",
+    "expediente": "PAPC 2023-8-4 (AHC)",
+    "objeto": "Servicio de Tratamiento Archivístico de Historias Clínicas de Pacientes para el Hospital Universitario de Getafe",
+    "tipo": "servicios",
+    "subtipo": null,
+    "procedimiento": "abierto",
+    "estado": "resuelto",
+    "estado_xml": "resuelto",
+    "estado_verificado_en": null,
+    "organismo": "Hospital Universitario de Getafe",
+    "importe": 212211.79,
+    "importe_iva": null,
+    "valor_estimado": 495461.6,
+    "cpv": "79560000",
+    "cpv_descripcion": "Servicios empresariales y consultoría",
+    "duracion_meses": 24,
+    "num_lotes": null,
+    "lotes": null,
+    "adjudicatario": "ONTIME TRANSPORTE Y LOGÍSTICA, S.L.",
+    "nif_adjudicatario": "B85720290",
+    "fecha_publicacion": "2023-02-10",
+    "fecha_adjudicacion": null,
+    "fecha_formalizacion": null,
+    "url_origen": "https://contratos-publicos.comunidad.madrid/contrato-publico/servicio-tratamiento-archivistico-historias-clinicas-pacientes-hospital",
+    "fuente": "placsp_agregadas",
+    "fuentes": [
+      "placsp_agregadas"
+    ],
+    "fecha_actualizacion": "2026-12-02T18:41:07.767Z",
+    "num_ofertas": null,
+    "ted_publication_number": null,
+    "entity_id": "B85720290",
+    "categoria_organismo": "salud"
+  },
+  {
     "id": "8f0c0f06384c",
     "expediente": "2022/0004664",
     "objeto": "6G-DATADRIVEN: Arquitecturas de explotación de datos industriales por servicios analíticos y aplicación con AGVs en el marco del Plan de Recuperación, Transformación y Resiliencia – financiado por la Unión Europea – NextGenerationEU",
@@ -341538,41 +342147,6 @@
     "ted_publication_number": null,
     "entity_id": "B81663791",
     "categoria_organismo": "distritos_madrid"
-  },
-  {
-    "id": "34dc92aba020",
-    "expediente": "CSV-01/22",
-    "objeto": "Contratación de servicio para auditoría de las cuentas anuales de EMSV San Sebastián de los Reyes para los ejercicios, 2022, 2023, 2024, 2025 y prorrogable para el ejercicio 2026.",
-    "tipo": "servicios",
-    "subtipo": "9",
-    "procedimiento": "abierto",
-    "estado": "resuelto",
-    "estado_xml": "resuelto",
-    "estado_verificado_en": null,
-    "organismo": "Consejero Delegado de la Empresa Municipal de Suelo y Vivienda de San Sebastián de los Reyes, S.A.U.",
-    "importe": 17500,
-    "importe_iva": 21175,
-    "valor_estimado": 36000,
-    "cpv": "79212100",
-    "cpv_descripcion": "Servicios empresariales y consultoría",
-    "duracion_meses": 4,
-    "num_lotes": null,
-    "lotes": null,
-    "adjudicatario": "GNC AUDIT & CONSULTANCY SL",
-    "nif_adjudicatario": "B56130271",
-    "fecha_publicacion": "2023-01-25",
-    "fecha_adjudicacion": "2023-01-02",
-    "fecha_formalizacion": null,
-    "url_origen": "https://contrataciondelestado.es/wps/poc?uri=deeplink:detalle_licitacion&idEvl=f3Vh%2Bc%2FAUdOXQV0WE7lYPw%3D%3D",
-    "fuente": "placsp",
-    "fuentes": [
-      "placsp"
-    ],
-    "fecha_actualizacion": "2023-01-25T16:07:14.806Z",
-    "num_ofertas": null,
-    "ted_publication_number": null,
-    "entity_id": "B56130271",
-    "categoria_organismo": "empresas_municipales"
   },
   {
     "id": "4622c7fcd993",
@@ -358180,14 +358754,14 @@
     "tipo": "suministros",
     "subtipo": null,
     "procedimiento": "restringido",
-    "estado": "en_evaluacion",
-    "estado_xml": "en_evaluacion",
+    "estado": "posiblemente_resuelto",
+    "estado_xml": "publicado",
     "estado_verificado_en": null,
     "organismo": "Canal de Isabel II",
     "importe": 42273355.56,
     "importe_iva": null,
     "valor_estimado": 84546711.12,
-    "cpv": "24311900",
+    "cpv": "24314100",
     "cpv_descripcion": "Productos químicos",
     "duracion_meses": 2,
     "num_lotes": null,
@@ -358202,7 +358776,7 @@
     "fuentes": [
       "placsp_agregadas"
     ],
-    "fecha_actualizacion": "2026-11-19T11:41:53.020Z",
+    "fecha_actualizacion": "2026-11-30T13:11:42.178Z",
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": null,

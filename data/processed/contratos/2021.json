@@ -185,7 +185,7 @@
     "fuentes": [
       "placsp_agregadas"
     ],
-    "fecha_actualizacion": "2026-11-27T13:12:32.836Z",
+    "fecha_actualizacion": "2026-12-02T13:26:29.693Z",
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": "A33117995",
@@ -2942,6 +2942,98 @@
     "ted_publication_number": null,
     "entity_id": "B13007414",
     "categoria_organismo": "ayto_madrid"
+  },
+  {
+    "id": "f5cd292344dc",
+    "expediente": "2021000057",
+    "objeto": "Suministro de Material Sanitario Común sondas para varios servicios del Hospital Universitario Ramón y Cajal.",
+    "tipo": "suministros",
+    "subtipo": null,
+    "procedimiento": "abierto",
+    "estado": "adjudicado",
+    "estado_xml": "adjudicado",
+    "estado_verificado_en": null,
+    "organismo": "Hospital Universitario Ramón y Cajal",
+    "importe": 222001.56,
+    "importe_iva": null,
+    "valor_estimado": 662026.15,
+    "cpv": "33140000",
+    "cpv_descripcion": "Equipamiento médico y farmacéutico",
+    "duracion_meses": 24,
+    "num_lotes": 7,
+    "lotes": [
+      {
+        "lote": "2",
+        "adjudicatario": "GARRIC MEDICA, S.L.",
+        "nif_adjudicatario": "B80196934",
+        "importe": 28996,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      },
+      {
+        "lote": "3",
+        "adjudicatario": "COLOPLAST PRODUCTOS MEDICOS, S.A.",
+        "nif_adjudicatario": "A28899003",
+        "importe": 24753.6,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      },
+      {
+        "lote": "4",
+        "adjudicatario": "TELEFLEX MEDICAL, S.A.",
+        "nif_adjudicatario": "A03142114",
+        "importe": 5456,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      },
+      {
+        "lote": "5",
+        "adjudicatario": "TELEFLEX MEDICAL, S.A.",
+        "nif_adjudicatario": "A03142114",
+        "importe": 12992,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      },
+      {
+        "lote": "6",
+        "adjudicatario": "OXIGEM, S.L.",
+        "nif_adjudicatario": "B80213788",
+        "importe": 7239.96,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      },
+      {
+        "lote": "7",
+        "adjudicatario": "CONVATEC, S.L.",
+        "nif_adjudicatario": "B08380602",
+        "importe": 120064,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      },
+      {
+        "lote": "9",
+        "adjudicatario": "CONVATEC, S.L.",
+        "nif_adjudicatario": "B08380602",
+        "importe": 22500,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      }
+    ],
+    "adjudicatario": "GARRIC MEDICA, S.L.",
+    "nif_adjudicatario": "B80196934",
+    "fecha_publicacion": "2021-12-09",
+    "fecha_adjudicacion": null,
+    "fecha_formalizacion": null,
+    "url_origen": "https://contratos-publicos.comunidad.madrid/contrato-publico/suministro-material-sanitario-comun-sondas-varios-servicios-hospital-universitario",
+    "fuente": "placsp_agregadas",
+    "fuentes": [
+      "placsp_agregadas"
+    ],
+    "fecha_actualizacion": "2026-12-03T11:41:00.095Z",
+    "num_ofertas": null,
+    "ted_publication_number": null,
+    "entity_id": "B80196934",
+    "categoria_organismo": "salud"
   },
   {
     "id": "7522464d6876",
@@ -25560,6 +25652,41 @@
     "ted_publication_number": null,
     "entity_id": "B80690910",
     "categoria_organismo": "ayto_madrid"
+  },
+  {
+    "id": "67336724694d",
+    "expediente": "02.07.01.01 2021/9-SS_REYES",
+    "objeto": "Servicios de entidad bancaria colaboradora a la recaudación y coordinación de otras entidades bancarias colaboradoras, edición y distribución de instrumentos y aviso de pago y servicios financieros conexos.",
+    "tipo": "servicios",
+    "subtipo": "27",
+    "procedimiento": "abierto",
+    "estado": "resuelto",
+    "estado_xml": "resuelto",
+    "estado_verificado_en": null,
+    "organismo": "Junta de Gobierno del Ayuntamiento de San Sebastián de los Reyes",
+    "importe": 96406.4,
+    "importe_iva": 113182.54,
+    "valor_estimado": 212094.08,
+    "cpv": "66100000",
+    "cpv_descripcion": "Servicios financieros y de seguros",
+    "duracion_meses": 2,
+    "num_lotes": null,
+    "lotes": null,
+    "adjudicatario": "Caixabank, S.A.",
+    "nif_adjudicatario": "A08663619",
+    "fecha_publicacion": "2021-05-25",
+    "fecha_adjudicacion": "2021-08-23",
+    "fecha_formalizacion": null,
+    "url_origen": "https://contrataciondelestado.es/wps/poc?uri=deeplink:detalle_licitacion&idEvl=hRkT1D4I3cN7h85%2Fpmmsfw%3D%3D",
+    "fuente": "placsp",
+    "fuentes": [
+      "placsp"
+    ],
+    "fecha_actualizacion": "2026-11-30T11:09:03.641Z",
+    "num_ofertas": null,
+    "ted_publication_number": null,
+    "entity_id": "A08663619",
+    "categoria_organismo": "aytos_junta"
   },
   {
     "id": "7f10c5022009",

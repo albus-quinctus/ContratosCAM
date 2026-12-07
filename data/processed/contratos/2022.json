@@ -3121,7 +3121,7 @@
     "fuentes": [
       "placsp_agregadas"
     ],
-    "fecha_actualizacion": "2026-11-20T08:11:18.059Z",
+    "fecha_actualizacion": "2026-11-30T09:26:30.486Z",
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": "A58710740",
@@ -22137,6 +22137,66 @@
     "ted_publication_number": null,
     "entity_id": null,
     "categoria_organismo": "mancomunidades"
+  },
+  {
+    "id": "20cf1dd4d455",
+    "expediente": "2022000039",
+    "objeto": "Suministro de material necesario para los tratamientos de pacientes con bombas de insulina para el Servicio de Endocrinología-Nutrición y el Servicio de Pediatría del Hospital Universitario Ramón y Cajal.",
+    "tipo": "suministros",
+    "subtipo": null,
+    "procedimiento": "abierto",
+    "estado": "resuelto",
+    "estado_xml": "resuelto",
+    "estado_verificado_en": null,
+    "organismo": "Hospital Universitario Ramón y Cajal",
+    "importe": 1997954.4,
+    "importe_iva": null,
+    "valor_estimado": 9829008,
+    "cpv": "33140000",
+    "cpv_descripcion": "Equipamiento médico y farmacéutico",
+    "duracion_meses": 12,
+    "num_lotes": 3,
+    "lotes": [
+      {
+        "lote": "1",
+        "adjudicatario": "MEDTRONIC IBERICA, S.A.",
+        "nif_adjudicatario": "A28389484",
+        "importe": 1545360,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      },
+      {
+        "lote": "2",
+        "adjudicatario": "AIR LIQUIDE HEALTHCARE ESPAÑA, S.L.",
+        "nif_adjudicatario": "B84745801",
+        "importe": 389258.4,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      },
+      {
+        "lote": "3",
+        "adjudicatario": "ROCHE DIABETES CARE SPAIN, S.L.",
+        "nif_adjudicatario": "B66428632",
+        "importe": 63336,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      }
+    ],
+    "adjudicatario": "MEDTRONIC IBERICA, S.A.",
+    "nif_adjudicatario": "A28389484",
+    "fecha_publicacion": "2022-12-09",
+    "fecha_adjudicacion": null,
+    "fecha_formalizacion": null,
+    "url_origen": "https://contratos-publicos.comunidad.madrid/contrato-publico/suministro-material-necesario-tratamientos-pacientes-bombas-insulina-servicio",
+    "fuente": "placsp_agregadas",
+    "fuentes": [
+      "placsp_agregadas"
+    ],
+    "fecha_actualizacion": "2026-12-03T11:11:04.208Z",
+    "num_ofertas": null,
+    "ted_publication_number": null,
+    "entity_id": "A28389484",
+    "categoria_organismo": "salud"
   },
   {
     "id": "267e8d495e29",
@@ -66418,6 +66478,41 @@
     "categoria_organismo": "ayto_madrid"
   },
   {
+    "id": "34dc92aba020",
+    "expediente": "CSV-01/22",
+    "objeto": "Contratación de servicio para auditoría de las cuentas anuales de EMSV San Sebastián de los Reyes para los ejercicios, 2022, 2023, 2024, 2025 y prorrogable para el ejercicio 2026.",
+    "tipo": "servicios",
+    "subtipo": "9",
+    "procedimiento": "abierto",
+    "estado": "resuelto",
+    "estado_xml": "resuelto",
+    "estado_verificado_en": null,
+    "organismo": "Consejero Delegado de la Empresa Municipal de Suelo y Vivienda de San Sebastián de los Reyes, S.A.U.",
+    "importe": 17500,
+    "importe_iva": 21175,
+    "valor_estimado": 36000,
+    "cpv": "79212100",
+    "cpv_descripcion": "Servicios empresariales y consultoría",
+    "duracion_meses": 4,
+    "num_lotes": null,
+    "lotes": null,
+    "adjudicatario": "GNC AUDIT & CONSULTANCY SL",
+    "nif_adjudicatario": "B56130271",
+    "fecha_publicacion": "2022-10-31",
+    "fecha_adjudicacion": "2023-01-02",
+    "fecha_formalizacion": null,
+    "url_origen": "https://contrataciondelestado.es/wps/poc?uri=deeplink:detalle_licitacion&idEvl=f3Vh%2Bc%2FAUdOXQV0WE7lYPw%3D%3D",
+    "fuente": "placsp",
+    "fuentes": [
+      "placsp"
+    ],
+    "fecha_actualizacion": "2026-11-23T08:59:23.835Z",
+    "num_ofertas": null,
+    "ted_publication_number": null,
+    "entity_id": "B56130271",
+    "categoria_organismo": "empresas_municipales"
+  },
+  {
     "id": "3972a3ba983b",
     "expediente": "26/2019",
     "objeto": "Servicio de Prevención Ajeno para las especialidades técnicas en materia de prevención de riesgos laborales: Seguridad en el trabajo y vigilancia de la salud-medicina del trabajo",
@@ -84457,6 +84552,67 @@
     "categoria_organismo": "ayto_madrid"
   },
   {
+    "id": "b107c214a398",
+    "expediente": "A/SER-005070/2022",
+    "objeto": "Servicios de mantenimiento de lasinstalaciones semafóricas y luminosas, del alumbrado exterior y del equipamiento de control de la red de carreteras de la Comunidad de Madrid. Años 2022-2025.",
+    "tipo": "servicios",
+    "subtipo": null,
+    "procedimiento": "abierto",
+    "estado": "resuelto",
+    "estado_xml": "resuelto",
+    "estado_verificado_en": null,
+    "organismo": "Consejería de Vivienda, Transportes e Infraestructuras",
+    "importe": 13254082.48,
+    "importe_iva": null,
+    "valor_estimado": 16025516.15,
+    "cpv": "50232000",
+    "cpv_descripcion": "Servicios de reparación y mantenimiento",
+    "duracion_meses": 36,
+    "num_lotes": 2,
+    "lotes": [
+      {
+        "lote": "1",
+        "adjudicatario": "UTE ELAYCO COMSA",
+        "nif_adjudicatario": null,
+        "importe": 3963219.18,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      },
+      {
+        "lote": "1",
+        "adjudicatario": "UTE ELAYCO - COMSA SAU",
+        "nif_adjudicatario": null,
+        "importe": 3963219.18,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      },
+      {
+        "lote": "2",
+        "adjudicatario": "IMESAPI, S.A. NITLUX, S.A.U.",
+        "nif_adjudicatario": null,
+        "importe": 5327644.12,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      }
+    ],
+    "adjudicatario": "UTE ELAYCO COMSA",
+    "nif_adjudicatario": null,
+    "fecha_publicacion": "2022-09-28",
+    "fecha_adjudicacion": null,
+    "fecha_formalizacion": null,
+    "url_origen": "https://contratos-publicos.comunidad.madrid/contrato-publico/servicios-mantenimiento-instalaciones-semaforicas-luminosas-alumbrado-exterior",
+    "fuente": "placsp_agregadas",
+    "fuentes": [
+      "placsp_agregadas"
+    ],
+    "fecha_actualizacion": "2026-12-03T12:56:24.726Z",
+    "num_ofertas": null,
+    "ted_publication_number": null,
+    "entity_id": "ute elayco comsa",
+    "categoria_organismo": "consejerias",
+    "es_ute": true
+  },
+  {
     "id": "bac236f263c5",
     "expediente": "559/2022",
     "objeto": "Servicio de colaboración con la recaudación ejecutiva del Ayuntamiento de Quijorna (Madrid)",
@@ -90300,6 +90456,41 @@
     "categoria_organismo": "distritos_madrid"
   },
   {
+    "id": "401d37deef41",
+    "expediente": "135/2022",
+    "objeto": "Servicios de auditoría externa de las cuentas anuales de Canal de Isabel II, S.A. y sociedades dependientes, Fundación Canal de Isabel II y Ente Público Canal de Isabel II para los ejercicios 2023, 2024 y 2025",
+    "tipo": "servicios",
+    "subtipo": null,
+    "procedimiento": "abierto",
+    "estado": "resuelto",
+    "estado_xml": "resuelto",
+    "estado_verificado_en": null,
+    "organismo": "Canal de Isabel II",
+    "importe": 2383203,
+    "importe_iva": null,
+    "valor_estimado": 4052100,
+    "cpv": "79210000",
+    "cpv_descripcion": "Servicios empresariales y consultoría",
+    "duracion_meses": 3,
+    "num_lotes": null,
+    "lotes": null,
+    "adjudicatario": "ERNST & YOUNG, S.L.",
+    "nif_adjudicatario": "B78970506",
+    "fecha_publicacion": "2022-08-29",
+    "fecha_adjudicacion": null,
+    "fecha_formalizacion": null,
+    "url_origen": "https://contratos-publicos.comunidad.madrid/contrato-publico/servicios-auditoria-externa-cuentas-anuales-canal-isabel-ii-sa-sociedades-0",
+    "fuente": "placsp_agregadas",
+    "fuentes": [
+      "placsp_agregadas"
+    ],
+    "fecha_actualizacion": "2026-12-02T12:11:37.245Z",
+    "num_ofertas": null,
+    "ted_publication_number": null,
+    "entity_id": "B78970506",
+    "categoria_organismo": "otros"
+  },
+  {
     "id": "4ee294399963",
     "expediente": "EXP33.2022",
     "objeto": "Acuerdo Marco para la contratación del suministro de furgonetas de propulsión eléctrica de gran tamaño.",
@@ -90612,6 +90803,42 @@
     "ted_publication_number": null,
     "entity_id": "A78571353",
     "categoria_organismo": "distritos_madrid"
+  },
+  {
+    "id": "4a9c9f965155",
+    "expediente": "281/2020",
+    "objeto": "Servicios de asistencia técnica para el proyecto de construcción de rejas automáticas y tratamiento de alivios en tres EDAR de las cuencas de los ríos Guadarrama y manzanares (EDAR Serranillos del Valle, EDAR Colmenarejo Oeste y EDAR Las Rozas)",
+    "tipo": "servicios",
+    "subtipo": null,
+    "procedimiento": "abierto",
+    "estado": "resuelto",
+    "estado_xml": "resuelto",
+    "estado_verificado_en": null,
+    "organismo": "Canal de Isabel II",
+    "importe": 290103.2,
+    "importe_iva": null,
+    "valor_estimado": 802793.43,
+    "cpv": "71310000",
+    "cpv_descripcion": "Servicios de arquitectura e ingeniería",
+    "duracion_meses": 29,
+    "num_lotes": null,
+    "lotes": null,
+    "adjudicatario": "UTE PRACSYS SEGURIDAD Y SALUD, S.L. – DYNAQUA MEDIO AMBIENTE, S.L.",
+    "nif_adjudicatario": "U19420751",
+    "fecha_publicacion": "2022-08-25",
+    "fecha_adjudicacion": null,
+    "fecha_formalizacion": null,
+    "url_origen": "https://contratos-publicos.comunidad.madrid/contrato-publico/servicios-asistencia-tecnica-proyecto-construccion-rejas-automaticas-tratamiento",
+    "fuente": "placsp_agregadas",
+    "fuentes": [
+      "placsp_agregadas"
+    ],
+    "fecha_actualizacion": "2026-12-01T13:26:22.975Z",
+    "num_ofertas": null,
+    "ted_publication_number": null,
+    "entity_id": "U19420751",
+    "categoria_organismo": "otros",
+    "es_ute": true
   },
   {
     "id": "5a352faaf648",
@@ -105059,6 +105286,67 @@
     "categoria_organismo": "empresas_municipales"
   },
   {
+    "id": "604307cb1d83",
+    "expediente": "141/2021",
+    "objeto": "Servicios para la ejecución de las actuaciones urgentes de renovación, reparación, mantenimiento, explotación y mejora en la red de abastecimiento y reutilización del Canal de Isabel II, S.A. para las Áreas de Conservación Sistema Sierra Norte, Torrelaguna y Santillana",
+    "tipo": "servicios",
+    "subtipo": null,
+    "procedimiento": "abierto",
+    "estado": "resuelto",
+    "estado_xml": "resuelto",
+    "estado_verificado_en": null,
+    "organismo": "Canal de Isabel II",
+    "importe": 54153767.86,
+    "importe_iva": null,
+    "valor_estimado": 55241417.72,
+    "cpv": "65130000",
+    "cpv_descripcion": "Servicios públicos (agua, energía)",
+    "duracion_meses": 4,
+    "num_lotes": 3,
+    "lotes": [
+      {
+        "lote": "1",
+        "adjudicatario": "UTE GESTIÓN Y TÉCNICAS DEL AGUA, S.A. (GESTAGUA) – AQUATERRA SERVICIOS INFRAESTRUCTURAS, S.L. – CONSTRUCCIONES RUBAU, S.A.",
+        "nif_adjudicatario": null,
+        "importe": 21674785.88,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      },
+      {
+        "lote": "2",
+        "adjudicatario": "SUMINISTROS Y MONTAJES INDUSTRIALES, S.A.",
+        "nif_adjudicatario": "A28009389",
+        "importe": 16178761.17,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      },
+      {
+        "lote": "3",
+        "adjudicatario": "PACSA SERVICIOS URBANOS Y DEL MEDIO NATURAL, S.L.",
+        "nif_adjudicatario": "B85187292",
+        "importe": 16300220.81,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      }
+    ],
+    "adjudicatario": "UTE GESTIÓN Y TÉCNICAS DEL AGUA, S.A. (GESTAGUA) – AQUATERRA SERVICIOS INFRAESTRUCTURAS, S.L. – CONSTRUCCIONES RUBAU, S.A.",
+    "nif_adjudicatario": null,
+    "fecha_publicacion": "2022-05-24",
+    "fecha_adjudicacion": null,
+    "fecha_formalizacion": null,
+    "url_origen": "https://contratos-publicos.comunidad.madrid/contrato-publico/servicios-ejecucion-actuaciones-urgentes-renovacion-reparacion-mantenimiento",
+    "fuente": "placsp_agregadas",
+    "fuentes": [
+      "placsp_agregadas"
+    ],
+    "fecha_actualizacion": "2026-11-30T09:56:30.949Z",
+    "num_ofertas": null,
+    "ted_publication_number": null,
+    "entity_id": "ute gestion y tecnicas del agua sa (gestagua) – aquaterra servicios infraestructuras sl – construcciones rubau sa",
+    "categoria_organismo": "otros",
+    "es_ute": true
+  },
+  {
     "id": "76267033daca",
     "expediente": "22/2022",
     "objeto": "Servicio de apoyo a la gestión de la comunicación corporativa de GISA, en concreto  Campaña de promoción 50 aniversario Galeria Oeste.San Isidro.",
@@ -110262,6 +110550,41 @@
     "ted_publication_number": null,
     "entity_id": "B83540112",
     "categoria_organismo": "entes_cam"
+  },
+  {
+    "id": "ef4c1686cbdc",
+    "expediente": "289/2021",
+    "objeto": "Servicios de supervisión y gestión de alarmas e incidencias en redes de comunicaciones y sistemas asociados operados por Canal de Isabel II, S.A.",
+    "tipo": "servicios",
+    "subtipo": null,
+    "procedimiento": "abierto",
+    "estado": "resuelto",
+    "estado_xml": "resuelto",
+    "estado_verificado_en": null,
+    "organismo": "Canal de Isabel II",
+    "importe": 1797256.8,
+    "importe_iva": null,
+    "valor_estimado": 2942248.3,
+    "cpv": "50332000",
+    "cpv_descripcion": "Servicios de reparación y mantenimiento",
+    "duracion_meses": 4,
+    "num_lotes": null,
+    "lotes": null,
+    "adjudicatario": "UNIFY COMMUNICATIONS, S.A.U.",
+    "nif_adjudicatario": "A84809953",
+    "fecha_publicacion": "2022-04-06",
+    "fecha_adjudicacion": null,
+    "fecha_formalizacion": null,
+    "url_origen": "https://contratos-publicos.comunidad.madrid/contrato-publico/servicios-supervision-gestion-alarmas-e-incidencias-redes-comunicaciones-sistemas",
+    "fuente": "placsp_agregadas",
+    "fuentes": [
+      "placsp_agregadas"
+    ],
+    "fecha_actualizacion": "2026-11-30T13:41:51.813Z",
+    "num_ofertas": null,
+    "ted_publication_number": null,
+    "entity_id": "A84809953",
+    "categoria_organismo": "otros"
   },
   {
     "id": "0c98a5a22710",
