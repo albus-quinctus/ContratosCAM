@@ -139,4 +139,108 @@ assertDeep('Nombre null devuelve []', extraerMiembrosUTE(null), []);
 assertDeep('Nombre vacío devuelve []', extraerMiembrosUTE(''), []);
 assertDeep('Solo el prefijo UTE devuelve []', extraerMiembrosUTE('UTE'), []);
 
+// ─────────────────────────────────────────────────────────────────────────────
+// Formatos ampliados: normalización, limpiezas, separadores "–" y "/",
+// paréntesis final y validación de miembros. Nombres reales de los datos.
+// Cada caso: [descripción, nombre, miembros esperados]
+// ─────────────────────────────────────────────────────────────────────────────
+
+const CASOS_FORMATOS_AMPLIADOS = [
+  // Guion largo
+  ['Guion largo con espacios',
+    'UTE FERROVIAL SERVICIOS, S.A. – FERROVIAL CONSTRUCCIÓN, S.A.',
+    ['FERROVIAL SERVICIOS, S.A.', 'FERROVIAL CONSTRUCCIÓN, S.A.']],
+  ['Raya (—) pegada se trata como guion largo',
+    'UTE ACSA, OBRAS E INFRAESTRUCTURAS, S.A.—ELDU ELECTROAPLICACIONES, S.A.',
+    ['ACSA, OBRAS E INFRAESTRUCTURAS, S.A.', 'ELDU ELECTROAPLICACIONES, S.A.']],
+  ['Guion largo con tres miembros',
+    'UTE TXT INGENIERÍA, S.L. – PROYECTOS DE INGENIERÍA GLOBAL, S.L. – PIEDRA DE TACO, S.L.',
+    ['TXT INGENIERÍA, S.L.', 'PROYECTOS DE INGENIERÍA GLOBAL, S.L.', 'PIEDRA DE TACO, S.L.']],
+  ['Guion largo sin prefijo y con sufijo UNION TEMPORAL',
+    'SERRAZAR, S.L. – TRENASA, S.A., UNIÓN TEMPORAL DE EMPRESAS, LEY 18/1982',
+    ['SERRAZAR, S.L.', 'TRENASA, S.A.']],
+
+  // Barra
+  ['Barra con espacios',
+    'UTE FIRMES Y ASFALTOS DEL SUR S.L. / ESTUDIO INTEGRAL TECNICO DE MOVIMIENTOS DE TIERRA, S.L.U',
+    ['FIRMES Y ASFALTOS DEL SUR S.L.', 'ESTUDIO INTEGRAL TECNICO DE MOVIMIENTOS DE TIERRA, S.L.U']],
+  ['Barra sin espacios y cuatro miembros',
+    'UTE CENTRALIA GLOBAL, S.R.L / CENTRALIA SERVICIOS INTEGRALES,S.L./CENTRALIA TECNOLOGÍA, S.L. / PROINTEX SERVICIOS CONTRAINCENDIOS, S.L.',
+    ['CENTRALIA GLOBAL, S.R.L', 'CENTRALIA SERVICIOS INTEGRALES,S.L.', 'CENTRALIA TECNOLOGÍA, S.L.', 'PROINTEX SERVICIOS CONTRAINCENDIOS, S.L.']],
+  ['Barra entre personas, con sufijo Union Temporal y Ley',
+    'Sofía Álvarez Sanz/María Josefa Alvarez Piqueras, Union Temporal de Empresas, Ley 18/1982, 26 Mayo',
+    ['Sofía Álvarez Sanz', 'María Josefa Alvarez Piqueras']],
+  ['Barra entre cifras de un expediente: no separa',
+    'UTE ACUERDO MARCO EMVS-ALQUILERES (EXP 028/2023)',
+    []],
+  ['Barra entre cifras de un código: no separa',
+    'UTE A.M. EMVS ALQUILER 064/2025',
+    []],
+
+  // Limpiezas nuevas
+  ['"denominada abreviadamente" se corta',
+    'UTE AZVI, S.A.U. – LICUAS, S.A., denominada abreviadamente UTE Madrid Centro',
+    ['AZVI, S.A.U.', 'LICUAS, S.A.']],
+  ['"(abreviadamente ...)" entre paréntesis se corta',
+    'MARTINEZ SEGOVIA, FERNÁDEZ PALLÁS Y ASOCIADOS, S.A. Y SEGULA TECNOLOGÍAS ESPAÑA, S.A.U. (abreviadamente UTE SFPA SÉGULA – LAS TABLAS o el adjudicatario).',
+    ['MARTINEZ SEGOVIA, FERNÁDEZ PALLÁS Y ASOCIADOS, S.A.', 'SEGULA TECNOLOGÍAS ESPAÑA, S.A.U.']],
+  ['Prefijo "UTE -" no deja guion delante del primer miembro',
+    'UTE - DATEK SISTEMAS - AVENET IT - SPHERA DITI - HIBERUS IT DEVELOPMENT SERVICES',
+    ['DATEK SISTEMAS', 'AVENET IT', 'SPHERA DITI', 'HIBERUS IT DEVELOPMENT SERVICES']],
+  ['Prefijo "UTE-" pegado',
+    'UTE-INTER. BUSINESS LIMOUSINES/TRANSP. ACCES.',
+    ['INTER. BUSINESS LIMOUSINES', 'TRANSP. ACCES.']],
+  ['Prefijo "(UTE)" y paréntesis que envuelven todo el nombre',
+    'UTE (TICSMART S.L. – TECHHEROX MADRID 112, Ley 18/82 de 26 de mayo, Unión Temporal de Empresa)',
+    ['TICSMART S.L.', 'TECHHEROX MADRID 112']],
+  ['Alias final "(UTE ...)" se quita',
+    'UTE AQUATEC, PROYECTOS PARA EL SECTOR DEL AGUA, S.A.U.- LABAQUA, S.A.U. (UTE VERTIDOS INDUSTRIALES 2022)',
+    ['AQUATEC, PROYECTOS PARA EL SECTOR DEL AGUA, S.A.U.', 'LABAQUA, S.A.U.']],
+  ['NIF y porcentajes de participación se quitan',
+    'UTE TÉCNICA Y PROYECTOS, S.A. (TYPSA), NIF A28171288 (70 %) – ARDANUY INGENIERIA, S.A., NIF A80480759 (30 %)',
+    ['TÉCNICA Y PROYECTOS, S.A. (TYPSA)', 'ARDANUY INGENIERIA, S.A.']],
+  ['Sufijo de expediente se quita',
+    'UTE DELOITTE CONSULTING, S.L.U.-DELOITTE TECHNOLOGYTRANSFORMATIONS, S.L.U. EXPEDIENTE 2021/16',
+    ['DELOITTE CONSULTING, S.L.U.', 'DELOITTE TECHNOLOGYTRANSFORMATIONS, S.L.U.']],
+  ['Comillas tipográficas se quitan',
+    'UTE “GESTIONA DESARROLLO DE SERVICIOS INTEGRALES S.L.U y GRUMASER SERVICIOS INTEGRALES S.L. UNION TEMPORAL DE EMPRESAS, Ley 18/1982, de 26 de mayo”',
+    ['GESTIONA DESARROLLO DE SERVICIOS INTEGRALES S.L.U', 'GRUMASER SERVICIOS INTEGRALES S.L.']],
+  ['Espacios repetidos se colapsan',
+    'UTE LANTANIA  S.A.U. - VARESER  96, S.L.',
+    ['LANTANIA S.A.U.', 'VARESER 96, S.L.']],
+  ['Doble guion no deja guion delante del segundo miembro',
+    'UTE SERVEO SERVICIOS, S.A.U. -- CUERVA ENERGÍA, S.L.U.',
+    ['SERVEO SERVICIOS, S.A.U.', 'CUERVA ENERGÍA, S.L.U.']],
+
+  // Paréntesis final con la lista de miembros
+  ['Nombre propio con miembros en el paréntesis final',
+    'UTE EL CERRILLO (ACCIONA MEDIO AMBIENTE SAU - ACCIONA CONSTRUCCION SA)',
+    ['ACCIONA MEDIO AMBIENTE SAU', 'ACCIONA CONSTRUCCION SA']],
+
+  // Validación: mejor sin miembros que con miembros erróneos
+  ['Paréntesis anidados con porcentajes: sin miembros',
+    'UTE Estación Antequera — Granada (Comsa, S.A.80 % — Martín Casillas, S.L. 20 %)',
+    []],
+  ['Paréntesis sin cerrar: sin miembros',
+    'BG FACILITY U.T.E. (GINKGO GESTIÓN S.L. Y BRICK O´CLOK S.L.U.',
+    []],
+  ['Fragmento sin letras suficientes: sin miembros',
+    'UTE AVENET IT - IT 2023',
+    []],
+  ['Miembro que contiene otra UTE: sin miembros',
+    'VIALES Y OBRAS PÚBLICAS, S.A, UTE MISTURAS, OBRAS E PROXECTOS, S.A - CYOPSA-SISOCIA, S.A, SERRAZAR, S.L.',
+    []],
+
+  // Limitación conocida: siglas separadas por barra se parten
+  ['Siglas con barra se parten (limitación conocida)',
+    'UTE TdE/TME 2025-2027',
+    ['TdE', 'TME 2025-2027']],
+];
+
+console.log('\n📋 Tests: formatos ampliados de extraerMiembrosUTE()');
+
+for (const [descripcion, nombre, esperado] of CASOS_FORMATOS_AMPLIADOS) {
+  assertDeep(descripcion, extraerMiembrosUTE(nombre), esperado);
+}
+
 terminar();
