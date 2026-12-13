@@ -17,8 +17,8 @@
 | `procedimiento` | 98,1 % | Algunos contratos carecen de `procedimiento_code` en el XML |
 | `tipo` | 98,9 % | Códigos desconocidos no mapeados en `TIPOS_CONTRATO` |
 | `fecha_adjudicacion` | 71,2 % | Solo disponible cuando el contrato está adjudicado |
-| `fecha_formalizacion` | 0 % | Extracción desde PLACSP implementada en esta sesión, pendiente de fusionar; tendrá valor tras la próxima ETL |
-| `num_ofertas` | 0,1 % | Extracción desde PLACSP implementada en esta sesión, pendiente de fusionar; tendrá valor tras la próxima ETL (hoy solo lo aporta TED) |
+| `fecha_formalizacion` | 0 % | La extracción desde PLACSP ya existe; tendrá valor tras la próxima ETL |
+| `num_ofertas` | 0,1 % | La extracción desde PLACSP ya existe; tendrá valor tras la próxima ETL (hoy solo lo aporta TED) |
 | `cpv` | 98,4 % | Ya se extrae del XML |
 | `duracion_meses` | 93,5 % | Ya se extrae del XML |
 
