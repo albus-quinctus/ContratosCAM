@@ -22,6 +22,7 @@ import { esDeCAM } from './lib/filtro-cam.js';
 import { EXTENSION_ZIP, FEEDS_HISTORICO, HISTORICO_DIR, feedDeFicheroSemanal } from './lib/feeds-placsp.js';
 import { atomsDeZip, leerDeZip } from './lib/zip.js';
 import { entero, texto } from './lib/xml.js';
+import { esFechaImposible } from './lib/fechas.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const RAW_DIR = path.join(__dirname, '../data/raw');
@@ -112,12 +113,13 @@ function maximo(valores) {
 }
 
 /**
- * Fecha más temprana de una lista (las fechas ISO se ordenan como texto).
+ * Fecha más temprana de una lista (las fechas ISO se ordenan como texto), sin
+ * contar las imposibles: una errata como 0003-03-30 no gana por orden de texto.
  * @param {(string|null)[]} fechas
  * @returns {string|null} null si no hay ninguna fecha
  */
 function fechaMasTemprana(fechas) {
-  const ordenadas = fechas.filter(Boolean).sort();
+  const ordenadas = fechas.filter(f => f && !esFechaImposible(f)).sort();
   return ordenadas[0] ?? null;
 }
 

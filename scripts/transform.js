@@ -28,6 +28,7 @@ import { fileURLToPath } from 'url';
 import { dirVigente, leerContratos, guardarContratos, tamanoContratosKb, idsEliminados, TRABAJO_DIR, TIPO_CARGA } from './lib/almacen-contratos.js';
 import { integrarLote, ordenarContratos, idDeContrato, normalizarFechaVersion } from './lib/integrar-lote.js';
 import { FUENTE } from './lib/fuentes.js';
+import { esFechaImposible } from './lib/fechas.js';
 import { ESTADOS_XML, derivarEstado } from './lib/estados.js';
 import { esDeCAM } from './lib/filtro-cam.js';
 
@@ -146,12 +147,12 @@ function normalizarNIF(nif) {
 }
 
 /**
- * Normaliza una fecha a formato ISO 8601 (YYYY-MM-DD).
+ * Da formato ISO 8601 (YYYY-MM-DD) a una fecha, sin juzgar si es posible.
  * Acepta formatos: YYYY-MM-DD, DD/MM/YYYY, YYYY-MM-DDTHH:mm:ss
  * @param {string|null} fecha
  * @returns {string|null}
  */
-function normalizarFecha(fecha) {
+function formatearFecha(fecha) {
   if (!fecha) return null;
 
   // Ya es ISO 8601 con hora
@@ -171,6 +172,17 @@ function normalizarFecha(fecha) {
   }
 
   return null;
+}
+
+/**
+ * Normaliza una fecha a formato ISO 8601 (YYYY-MM-DD), descartando las
+ * imposibles (años fuera de rango o días que no existen; ver lib/fechas.js).
+ * @param {string|null} fecha
+ * @returns {string|null}
+ */
+function normalizarFecha(fecha) {
+  const dia = formatearFecha(fecha);
+  return dia && !esFechaImposible(dia) ? dia : null;
 }
 
 /**
@@ -373,8 +385,9 @@ function transformarContratoTED(crudo) {
     url_origen: limpiarVacio(crudo.url_origen),
     fuente: FUENTE.TED,
     fuentes: [FUENTE.TED],
-    // TED no da fecha de modificación: se usa la de publicación del anuncio
-    fecha_actualizacion: fechaPub,
+    // TED no da fecha de modificación: se usa la de publicación del anuncio,
+    // aunque sea imposible, para que nunca quede vacía
+    fecha_actualizacion: formatearFecha(crudo.fecha_publicacion),
     // Campos enriquecidos exclusivos de TED
     // 0 es un dato real (contrato desierto): se conserva con ??
     num_ofertas: crudo.num_ofertas ?? null,

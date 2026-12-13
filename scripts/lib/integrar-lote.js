@@ -7,7 +7,9 @@
  * Garantías (comprobadas en scripts/_qa-almacen.js):
  * - Nunca se pierde un contrato: integrar solo añade o fusiona.
  * - Nunca se sustituye un valor por uno vacío (salvo la fecha de comprobación
- *   de un campo verificado, que se vacía para que se vuelva a comprobar).
+ *   de un campo verificado, que se vacía para que se vuelva a comprobar, y las
+ *   fechas imposibles, lib/fechas.js, que no son un dato: se anulan al
+ *   integrar, también las ya almacenadas).
  * - Integrar dos veces el mismo lote no cambia nada (idempotencia).
  * - El resultado no depende del orden de carga. Cada versión de un contrato
  *   tiene un rango: primero la prioridad de su fuente y, a igualdad, su fecha
@@ -36,6 +38,7 @@
 import crypto from 'crypto';
 import { claveContrato } from './clave-contrato.js';
 import { prioridadDe } from './fuentes.js';
+import { FECHA_SOLO_DIA, LONGITUD_DIA, anularFechasImposibles } from './fechas.js';
 
 /** Campo donde se anota la versión de origen de los campos rellenados */
 export const CAMPO_ORIGEN = 'origen_campos';
@@ -79,7 +82,8 @@ const REGLAS_CAMPO = Object.freeze({
   fecha_actualizacion: principal => principal.fecha_actualizacion,
   // La del primer anuncio no cambia entre versiones: se queda la más antigua.
   // Así se corrigen al recargar las que se guardaron con la de la última
-  // modificación, que nunca es anterior.
+  // modificación, que nunca es anterior. Ya no ve fechas imposibles: se
+  // anulan antes de fusionar (ver integrarLote y prepararNuevo).
   fecha_publicacion: (principal, secundaria) => fechaMasAntigua(principal.fecha_publicacion, secundaria.fecha_publicacion),
 });
 
@@ -109,12 +113,6 @@ export function fuentesDe(contrato) {
 export function esVacio(valor) {
   return valor === null || valor === undefined || valor === '' || (Array.isArray(valor) && valor.length === 0);
 }
-
-/** Fecha sin hora (AAAA-MM-DD) */
-const FECHA_SOLO_DIA = /^\d{4}-\d{2}-\d{2}$/;
-
-/** Longitud de la parte de día de una fecha ISO (AAAA-MM-DD) */
-const LONGITUD_DIA = 10;
 
 /**
  * Normaliza una fecha de modificación en origen para poder compararla con
@@ -295,7 +293,7 @@ function aplicarVerificacion(fusionado, origen, campo, campoFecha, versiones) {
  */
 function prepararNuevo(contrato) {
   const conNulos = Object.fromEntries(Object.entries(contrato).map(([campo, valor]) => [campo, valor ?? null]));
-  return { ...conNulos, id: contrato.id || idDeContrato(contrato), fuentes: fuentesDe(contrato) };
+  return anularFechasImposibles({ ...conNulos, id: contrato.id || idDeContrato(contrato), fuentes: fuentesDe(contrato) });
 }
 
 /**
@@ -312,6 +310,7 @@ export function integrarLote(existentes, lote) {
     mapa.set(contrato.id, mapa.has(contrato.id) ? fusionarContrato(mapa.get(contrato.id), contrato) : contrato);
   }
   const antes = new Map([...mapa].map(([id, c]) => [id, JSON.stringify(c)]));
+  for (const [id, contrato] of mapa) mapa.set(id, anularFechasImposibles(contrato));
 
   for (const contrato of lote) {
     const nuevo = prepararNuevo(contrato);

@@ -13,6 +13,8 @@
  * con --historico, de dentro de sus ZIP, y que cada feed, semanal o
  * histórico, anota su fuente. También parsea anuncios de TED (parse-ted.js)
  * para comprobar que el 0 de ofertas de TED llega intacto hasta transform.
+ * Comprueba también que las fechas imposibles (0003-03-30, 2023-02-30…) no
+ * llegan a los contratos ni cuentan como la fecha de publicación más antigua.
  *
  * Uso: node scripts/_qa-parse.js
  */
@@ -24,6 +26,7 @@ import { execFileSync, spawnSync } from 'child_process';
 import { fileURLToPath } from 'url';
 import { FEEDS_HISTORICO, feedDeFicheroSemanal, feedPorClave, periodosHistorico, urlAtomSemanal, urlZip } from './lib/feeds-placsp.js';
 import { FUENTE } from './lib/fuentes.js';
+import { ANIO_MINIMO_FECHA, ANIO_MAXIMO_FECHA } from './lib/fechas.js';
 import { assert, assertDeep, terminar } from './lib/qa.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -42,6 +45,7 @@ const FEED_PERFILES = feedPorClave('perfiles');
 const FEED_AGREGADAS = feedPorClave('agregadas');
 const DIR_HISTORICO = path.join(RAIZ, 'data/raw/historico', FEED_AGREGADAS.clave);
 const ZIP_HISTORICO = path.join(DIR_HISTORICO, '2019.zip');
+const DIR_TRABAJO = path.join(RAIZ, 'data/trabajo/contratos');
 const SALIDA_PARSE = path.join(RAIZ, 'data/raw/parsed-licitaciones.json');
 const DIR_TED = path.join(RAIZ, 'data/raw/ted');
 const SALIDA_PARSE_TED = path.join(RAIZ, 'data/raw/parsed-ted.json');
@@ -69,10 +73,15 @@ function parseadosTED() {
   return Object.fromEntries(contratos.map(c => [c.expediente, c]));
 }
 
+/** Índice de la copia de trabajo de transform.js */
+function indiceTrabajo() {
+  return JSON.parse(fs.readFileSync(path.join(DIR_TRABAJO, 'indice.json'), 'utf-8'));
+}
+
 /** Contratos de la copia de trabajo de transform.js, por expediente */
 function transformados() {
-  const dir = path.join(RAIZ, 'data/trabajo/contratos');
-  const { archivos } = JSON.parse(fs.readFileSync(path.join(dir, 'indice.json'), 'utf-8'));
+  const dir = DIR_TRABAJO;
+  const { archivos } = indiceTrabajo();
   const contratos = archivos.flatMap(({ archivo }) => JSON.parse(fs.readFileSync(path.join(dir, archivo), 'utf-8')));
   return Object.fromEntries(contratos.map(c => [c.expediente, c]));
 }
@@ -81,18 +90,24 @@ function transformados() {
 // Feeds Atom de prueba (estructura CODICE de PLACSP)
 // ─────────────────────────────────────────────────────────────────────────────
 
+/** Fecha de adjudicación de los resultados de prueba que no indican otra */
+const ADJUDICACION_POR_DEFECTO = '2026-09-01';
+
+/** Día de la última modificación (<updated>) de las entradas y del feed de prueba */
+const DIA_ACTUALIZACION = '2026-10-05';
+
 /**
  * Resultado de adjudicación de un lote.
  * Las ofertas y la formalización son opcionales: si no se indican, no se emiten
  * sus etiquetas (el resultado queda sin esos datos).
- * @param {{lote: string, empresa: string, nif: string, importe: number, ofertas?: number, formalizacion?: string}} datos
+ * @param {{lote: string, empresa: string, nif: string, importe: number, ofertas?: number, formalizacion?: string, adjudicacion?: string}} datos
  * @returns {string}
  */
-function resultado({ lote, empresa, nif, importe, ofertas, formalizacion }) {
+function resultado({ lote, empresa, nif, importe, ofertas, formalizacion, adjudicacion = ADJUDICACION_POR_DEFECTO }) {
   return `
       <cac:TenderResult>
         <cbc:ResultCode>8</cbc:ResultCode>
-        <cbc:AwardDate>2026-09-01</cbc:AwardDate>${ofertas === undefined ? '' : `
+        <cbc:AwardDate>${adjudicacion}</cbc:AwardDate>${ofertas === undefined ? '' : `
         <cbc:ReceivedTenderQuantity>${ofertas}</cbc:ReceivedTenderQuantity>`}
         <cac:WinningParty>
           <cac:PartyIdentification><cbc:ID schemeName="NIF">${nif}</cbc:ID></cac:PartyIdentification>
@@ -147,7 +162,7 @@ function entrada({ expediente, jerarquia, identificadores = [], resultados = [],
     <id>https://contrataciondelestado.es/sindicacion/licitacion/${expediente}</id>
     <link href="https://contrataciondelestado.es/qa/${expediente}"/>
     <title>Contrato ${expediente}</title>
-    <updated>2026-10-05T09:00:00.000+02:00</updated>
+    <updated>${DIA_ACTUALIZACION}T09:00:00.000+02:00</updated>
     <cac-place-ext:ContractFolderStatus>
       <cbc:ContractFolderID>${expediente}</cbc:ContractFolderID>
       <cbc-place-ext:ContractFolderStatusCode>ADJ</cbc-place-ext:ContractFolderStatusCode>
@@ -182,7 +197,7 @@ function feed(entradas) {
       xmlns:cac-place-ext="urn:dgpe:names:draft:codice-place-ext:schema:xsd:CommonAggregateComponents-2"
       xmlns:cbc-place-ext="urn:dgpe:names:draft:codice-place-ext:schema:xsd:CommonBasicComponents-2">
   <title>Feed de prueba</title>
-  <updated>2026-10-05T09:00:00.000+02:00</updated>${entradas.join('')}
+  <updated>${DIA_ACTUALIZACION}T09:00:00.000+02:00</updated>${entradas.join('')}
 </feed>`;
 }
 
@@ -194,6 +209,14 @@ const OFERTAS_DESIERTO = 0;
 const FORMALIZACION_LOTE_1 = '2026-09-20';
 const FORMALIZACION_LOTE_2 = '2026-09-15';
 const FORMALIZACION_HISTORICO = '2026-09-25';
+
+// Fechas imposibles de prueba: año fuera de rango y día que no existe
+const FECHA_IMPOSIBLE_ANIO = '0003-03-30';
+const FECHA_IMPOSIBLE_ADJUDICACION = '0001-01-03';
+const FECHA_IMPOSIBLE_CALENDARIO = '2023-02-30';
+const PUBLICACION_VALIDA = '2026-08-06';
+const EXPEDIENTE_FECHA_IMPOSIBLE = 'CAM-FECHA-IMPOSIBLE';
+const EXPEDIENTE_SOLO_FECHA_IMPOSIBLE = 'CAM-SOLO-FECHA-IMPOSIBLE';
 
 const JERARQUIA_CAM = ['Sector Público', 'Comunidad de Madrid', 'Consejería de Prueba'];
 const JERARQUIA_OTRA = ['Sector Público', 'Comunidad Autónoma de Prueba'];
@@ -231,6 +254,25 @@ fs.writeFileSync(path.join(RAIZ, 'data/raw', ficheroSemanal(FEED_PERFILES)), fee
     expediente: 'CAM-DESIERTO',
     jerarquia: JERARQUIA_CAM,
     resultados: [{ lote: '1', empresa: 'Empresa Cuatro SL', nif: 'B44444444', importe: 300, ofertas: OFERTAS_DESIERTO }],
+  }),
+  // Fechas imposibles: la errata del primer anuncio no es la fecha de publicación
+  entrada({
+    expediente: EXPEDIENTE_FECHA_IMPOSIBLE,
+    jerarquia: JERARQUIA_CAM,
+    resultados: [{
+      lote: '1', empresa: 'Empresa Cinco SL', nif: 'B55555555', importe: 400,
+      adjudicacion: FECHA_IMPOSIBLE_ADJUDICACION, formalizacion: FECHA_IMPOSIBLE_CALENDARIO,
+    }],
+    anuncios: [
+      { tipo: 'DOC_CN', fechas: [FECHA_IMPOSIBLE_ANIO] },
+      { tipo: 'DOC_CAN_ADJ', fechas: [PUBLICACION_VALIDA] },
+    ],
+  }),
+  // Su único anuncio es una errata: sin fecha de publicación
+  entrada({
+    expediente: EXPEDIENTE_SOLO_FECHA_IMPOSIBLE,
+    jerarquia: JERARQUIA_CAM,
+    anuncios: [{ tipo: 'DOC_CN', fechas: [FECHA_IMPOSIBLE_ANIO] }],
   }),
   entrada({ expediente: 'OTRA-CCAA', jerarquia: JERARQUIA_OTRA }),
 ]), 'utf-8');
@@ -404,6 +446,13 @@ console.log('\n📋 Tests: parseo del feed semanal');
   assert('…y ninguna formalización', contratos['CAM-DESIERTO'].fecha_formalizacion, null);
   assert('sin resultados no hay ofertas', contratos['CAM-SEMANAL-AGREGADAS'].num_ofertas, null);
   assert('…ni formalización', contratos['CAM-SEMANAL-AGREGADAS'].fecha_formalizacion, null);
+
+  assert('una fecha de anuncio imposible no es la más temprana',
+    contratos[EXPEDIENTE_FECHA_IMPOSIBLE].fecha_publicacion, PUBLICACION_VALIDA);
+  assert('…y si es la única, no hay fecha de publicación',
+    contratos[EXPEDIENTE_SOLO_FECHA_IMPOSIBLE].fecha_publicacion, null);
+  assert('una formalización imposible no cuenta como la más temprana',
+    contratos[EXPEDIENTE_FECHA_IMPOSIBLE].fecha_formalizacion, null);
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -462,12 +511,21 @@ console.log('\n📋 Tests: histórico y transformación');
   assertDeep('…y recoge sus ofertas y su formalización',
     [historico.num_ofertas, historico.fecha_formalizacion], [OFERTAS_HISTORICO, FORMALIZACION_HISTORICO]);
   assert('…y queda formalizado', historico.estado, 'formalizado');
-  assert('sin anuncios, la fecha de publicación es la de la última modificación', historico.fecha_publicacion, '2026-10-05');
+  assert('sin anuncios, la fecha de publicación es la de la última modificación', historico.fecha_publicacion, DIA_ACTUALIZACION);
   assertDeep('el contrato del histórico conserva su fuente', [historico.fuente, historico.fuentes], [FEED_AGREGADAS.fuente, [FEED_AGREGADAS.fuente]]);
 
   assertDeep('transform conserva las ofertas de TED, también el 0',
     [TED_CON_OFERTAS, TED_DESIERTO, TED_SIN_OFERTAS].map(expediente => normalizados[expediente].num_ofertas),
     [OFERTAS_TED, OFERTAS_TED_DESIERTO, null]);
+
+  const conFechaImposible = normalizados[EXPEDIENTE_FECHA_IMPOSIBLE];
+  assertDeep('transform descarta las fechas imposibles y conserva la publicación válida',
+    [conFechaImposible.fecha_publicacion, conFechaImposible.fecha_adjudicacion, conFechaImposible.fecha_formalizacion],
+    [PUBLICACION_VALIDA, null, null]);
+  assert('sin ninguna fecha de publicación válida, es la de la última modificación',
+    normalizados[EXPEDIENTE_SOLO_FECHA_IMPOSIBLE].fecha_publicacion, DIA_ACTUALIZACION);
+  assert('ningún año del índice de trabajo queda fuera de rango',
+    indiceTrabajo().archivos.every(({ anio }) => anio === null || (Number(anio) >= ANIO_MINIMO_FECHA && Number(anio) <= ANIO_MAXIMO_FECHA)), true);
 
   assert('validate aprueba la copia de trabajo', ejecutar('validate.js').codigo, 0);
 }

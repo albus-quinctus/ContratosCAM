@@ -21,6 +21,7 @@ import path from 'path';
 import { claveContrato } from './lib/clave-contrato.js';
 import { FUENTE, FUENTES_VALIDAS } from './lib/fuentes.js';
 import { ESTADOS_VALIDOS } from './lib/estados.js';
+import { CAMPOS_FECHA, FECHA_SOLO_DIA, ANIO_MINIMO_FECHA, ANIO_MAXIMO_FECHA, fechasImposibles } from './lib/fechas.js';
 import { calcularCompletitud, iconoCompletitud } from './lib/completitud.js';
 import {
   dirVigente, leerIndice, leerContratosDe, hayContratosEn, compararConPublicado, mostrarCambios,
@@ -34,7 +35,6 @@ import {
 const TIPOS_VALIDOS = ['obras', 'servicios', 'suministros', 'administrativo_especial', 'privado', 'concesion_obras', 'concesion_servicios', 'patrimonial', 'otros'];
 const PROCEDIMIENTOS_VALIDOS = ['abierto', 'restringido', 'negociado', 'dialogo_competitivo', 'asociacion_innovacion', 'abierto_simplificado', 'basado_acuerdo_marco', 'menor', 'negociado_sin_publicidad', 'abierto_simplificado_sumario'];
 
-const FECHA_REGEX = /^\d{4}-\d{2}-\d{2}$/;
 const URL_REGEX = /^https?:\/\/.+/;
 const NIF_REGEX = /^[A-Z0-9]{8,10}$/;
 const TED_PUB_REGEX = /^\d+-\d{4}$/; // Formato: 239313-2016
@@ -66,6 +66,8 @@ function prefijo(contrato, index) {
 /**
  * Valida los campos de los que depende integrar cargas en el almacén
  * (ver lib/integrar-lote.js). Un error aquí impide siempre publicar.
+ * Las fechas imposibles cuentan aquí porque fecha_publicacion decide el
+ * fichero del almacén y la integración garantiza que no quedan.
  * @param {object} contrato
  * @param {number} index
  * @returns {string[]} Array de errores encontrados
@@ -83,6 +85,9 @@ function validarIntegridad(contrato, index) {
   }
   if (!contrato.fecha_actualizacion) {
     errores.push(`${prefix} Campo 'fecha_actualizacion' es requerido (decide qué versión gana al integrar)`);
+  }
+  for (const { ruta, valor } of fechasImposibles(contrato)) {
+    errores.push(`${prefix} '${ruta}' es una fecha imposible: "${valor}" (años válidos: ${ANIO_MINIMO_FECHA}–${ANIO_MAXIMO_FECHA})`);
   }
 
   return errores;
@@ -130,14 +135,10 @@ function validarContrato(contrato, index) {
   }
 
   // Formatos
-  if (contrato.fecha_publicacion && !FECHA_REGEX.test(contrato.fecha_publicacion)) {
-    errores.push(`${prefix} 'fecha_publicacion' formato inválido: "${contrato.fecha_publicacion}" (esperado: YYYY-MM-DD)`);
-  }
-  if (contrato.fecha_adjudicacion && !FECHA_REGEX.test(contrato.fecha_adjudicacion)) {
-    errores.push(`${prefix} 'fecha_adjudicacion' formato inválido: "${contrato.fecha_adjudicacion}"`);
-  }
-  if (contrato.fecha_formalizacion && !FECHA_REGEX.test(contrato.fecha_formalizacion)) {
-    errores.push(`${prefix} 'fecha_formalizacion' formato inválido: "${contrato.fecha_formalizacion}"`);
+  for (const campo of CAMPOS_FECHA) {
+    if (contrato[campo] && !FECHA_SOLO_DIA.test(contrato[campo])) {
+      errores.push(`${prefix} '${campo}' formato inválido: "${contrato[campo]}" (esperado: YYYY-MM-DD)`);
+    }
   }
 
   // URLs seguras
@@ -423,7 +424,7 @@ async function main() {
 
   // Resultado final
   if (erroresIntegridad.length > 0) {
-    console.log(`❌ VALIDACIÓN FALLIDA — ${erroresIntegridad.length} errores de integridad (id, fuentes o fecha de versión). No se puede publicar`);
+    console.log(`❌ VALIDACIÓN FALLIDA — ${erroresIntegridad.length} errores de integridad (id, fuentes, fecha de versión o fechas imposibles). No se puede publicar`);
     process.exit(1);
   } else if (todosErrores.length === 0 && camposCriticosFallidos.length === 0) {
     console.log('🎉 VALIDACIÓN EXITOSA — Todos los contratos son válidos');
