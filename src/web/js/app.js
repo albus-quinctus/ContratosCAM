@@ -25,6 +25,8 @@ const CONFIG = Object.freeze({
 // Identificador de la fuente TED en los contratos. Debe coincidir con
 // FUENTE.TED de scripts/lib/fuentes.js (lo comprueba scripts/_qa-fuentes.js)
 const FUENTE_TED = 'ted_ue';
+// Sección de index.html que contiene las gráficas
+const ID_SECCION_GRAFICAS = 'estadisticas';
 
 const { COLORES, COLOR_PRINCIPAL, COLOR_RELLENO, COLOR_FONDO } = window.Presentacion;
 
@@ -543,6 +545,7 @@ function crearOActualizarChart(canvasId, tipo, data, opciones) {
 }
 
 function renderizarGraficas() {
+  if (!Presentacion.graficasDisponibles(document.getElementById(ID_SECCION_GRAFICAS))) return;
   const datos = estado.filtrados;
 
   // Gráfica 1: Contratos por tipo (donut)

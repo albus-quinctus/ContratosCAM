@@ -57,8 +57,21 @@ function mostrarImporteDestacado(el, valor, exacto) {
 }
 
 /**
+ * Indica si Chart.js ha cargado. Se carga desde un CDN, así que puede faltar
+ * (bloqueadores, CDN caído): en ese caso se oculta la sección de las gráficas
+ * y el resto de la página sigue funcionando.
+ * @param {HTMLElement} seccion - Sección que contiene las gráficas
+ * @returns {boolean}
+ */
+function graficasDisponibles(seccion) {
+  const disponibles = typeof window.Chart === 'function';
+  if (!disponibles) seccion.hidden = true;
+  return disponibles;
+}
+
+/**
  * Aplica a Chart.js la tipografía y los colores de la web. Se llama antes de
- * crear cada gráfica (Chart.js se carga desde un CDN).
+ * crear cada gráfica.
  */
 function aplicarEstiloGraficas() {
   Chart.defaults.font.family = FUENTE_GRAFICAS;
@@ -72,6 +85,7 @@ window.Presentacion = Object.freeze({
   COLOR_RELLENO,
   COLOR_FONDO,
   mostrarImporteDestacado,
+  graficasDisponibles,
   aplicarEstiloGraficas,
 });
 

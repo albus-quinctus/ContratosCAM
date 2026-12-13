@@ -490,7 +490,7 @@ function actualizarEstadisticas() {
 
 function renderizarGrafica() {
   const canvas = document.getElementById('chart-top10');
-  if (!canvas) return;
+  if (!canvas || !Presentacion.graficasDisponibles(canvas.closest('section'))) return;
 
   const esContratos = estado.metricaGrafica === 'contratos';
   const top10       = estado.rankingFiltrado.slice(0, CONFIG.TOP_CHART);

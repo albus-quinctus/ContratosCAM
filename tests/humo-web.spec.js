@@ -11,12 +11,13 @@
 import fs from 'fs';
 import { test, expect } from '@playwright/test';
 
-// Páginas del sitio y el dato que solo aparece cuando han cargado los contratos
+// Páginas del sitio, el dato que solo aparece cuando han cargado los contratos
+// y la sección que contiene sus gráficas
 const PAGINAS = [
-  { ruta: '/', idioma: 'es', estadistica: '#stat-total' },
-  { ruta: '/ranking.html', idioma: 'es', estadistica: '#stat-total-adj' },
-  { ruta: '/en/', idioma: 'en', estadistica: '#stat-total' },
-  { ruta: '/en/ranking.html', idioma: 'en', estadistica: '#stat-total-adj' },
+  { ruta: '/', idioma: 'es', estadistica: '#stat-total', graficas: '#estadisticas' },
+  { ruta: '/ranking.html', idioma: 'es', estadistica: '#stat-total-adj', graficas: '.chart-section-ranking' },
+  { ruta: '/en/', idioma: 'en', estadistica: '#stat-total', graficas: '#estadisticas' },
+  { ruta: '/en/ranking.html', idioma: 'en', estadistica: '#stat-total-adj', graficas: '.chart-section-ranking' },
 ];
 
 // Páginas de contenido estático: sin datos que cargar, solo idioma y textos
@@ -32,6 +33,10 @@ const SIN_DATOS = '—';
 const IDIOMA_INGLES = PAGINAS.find(p => p.idioma === 'en');
 // CDN de Chart.js: la web debe seguir mostrando los datos si no carga
 const CDN_GRAFICAS = '**/cdn.jsdelivr.net/**';
+// Búsqueda que no coincide con ningún contrato: deja las estadísticas a cero
+const BUSQUEDA_SIN_RESULTADOS = 'zzqxjwv';
+const CERO_RESULTADOS = '0';
+const PAGINAS_ESPANOL = PAGINAS.filter(p => p.idioma === 'es');
 
 /** Apunta los errores de JavaScript y de consola de la página. */
 function vigilarErrores(page) {
@@ -83,8 +88,16 @@ test('con el navegador en inglés, la portada redirige a /en/', async ({ browser
   await contexto.close();
 });
 
-test('sin el CDN de las gráficas, la portada sigue mostrando los datos', async ({ page }) => {
-  await page.route(CDN_GRAFICAS, ruta => ruta.abort());
-  await page.goto(PAGINAS[0].ruta);
-  await comprobarDatosCargados(page, PAGINAS[0]);
-});
+for (const pagina of PAGINAS_ESPANOL) {
+  test(`sin el CDN de las gráficas, ${pagina.ruta} oculta las gráficas y los filtros funcionan`, async ({ page }) => {
+    const erroresJs = [];
+    page.on('pageerror', error => erroresJs.push(error.message));
+    await page.route(CDN_GRAFICAS, ruta => ruta.abort());
+    await page.goto(pagina.ruta);
+    await comprobarDatosCargados(page, pagina);
+    await expect(page.locator(pagina.graficas)).toBeHidden();
+    await page.locator('#input-busqueda').fill(BUSQUEDA_SIN_RESULTADOS);
+    await expect(page.locator(pagina.estadistica)).toHaveText(CERO_RESULTADOS);
+    expect(erroresJs).toEqual([]);
+  });
+}
