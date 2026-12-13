@@ -512,26 +512,60 @@ const PATRONES_NOMBRE_UTE = Object.freeze([
 ]);
 
 /**
- * Limpiezas que se aplican en orden al nombre de la UTE antes de buscar
- * separadores: prefijos, sufijos "abreviadamente", sufijos UTE / UNION TEMPORAL
- * y referencias legales. El orden importa: cada limpieza opera sobre el
- * resultado de la anterior.
- * @type {ReadonlyArray<{ descripcion: string, patron: RegExp }>}
+ * Guion que sustituye a todas las variantes tipográficas de guion largo
+ * (‒ – — ―) para que los separadores solo tengan que reconocer una.
+ * @type {string}
  */
-const LIMPIEZAS_NOMBRE_UTE = Object.freeze([
-  { descripcion: 'prefijo UTE', patron: /^U\.?T\.?E\.?\s*[:.]?\s*/i },
-  { descripcion: 'prefijo UNION TEMPORAL DE EMPRESAS', patron: /^UNI[OÓ]N TEMPORAL DE EMPRESAS\s*/i },
-  { descripcion: 'sufijo "abreviadamente ..."', patron: /,?\s*abreviadamente\s+.*/i },
-  { descripcion: 'sufijo UNION TEMPORAL DE EMPRESAS', patron: /,?\s*UNI[OÓ]N TEMPORAL DE EMPRESAS.*$/i },
-  { descripcion: 'sufijo U.T.E.', patron: /,?\s*U\.?T\.?E\.?\s*$/i },
-  { descripcion: 'sufijo UTE', patron: /,?\s*\bUTE\b\s*$/i },
-  { descripcion: 'referencia legal "LEY n/n"', patron: /,?\s*LEY\s+\d+\/\d+.*/i },
+const GUION_LARGO = '–';
+
+/**
+ * Normalizaciones que se aplican al nombre de la UTE antes de limpiarlo:
+ * unifican comillas, guiones y espacios para que limpiezas y separadores
+ * no tengan que contemplar cada variante tipográfica.
+ * @type {ReadonlyArray<{ descripcion: string, patron: RegExp, reemplazo: string }>}
+ */
+const NORMALIZACIONES_NOMBRE_UTE = Object.freeze([
+  { descripcion: 'comillas', patron: /[“”"«»]/g, reemplazo: '' },
+  { descripcion: 'variantes de guion largo', patron: /[‒–—―]/g, reemplazo: GUION_LARGO },
+  { descripcion: 'espacios repetidos', patron: /\s+/g, reemplazo: ' ' },
 ]);
 
 /**
- * Separadores de miembros de una UTE. El orden importa: se usa el primero
- * cuyas condiciones `detecta` se cumplan todas (aunque luego no produzca al
- * menos dos partes), igual que una cadena if / else if.
+ * Limpiezas que se aplican en orden al nombre ya normalizado antes de buscar
+ * separadores: prefijos, alias entre paréntesis, sufijos "abreviadamente",
+ * sufijos UTE / UNION TEMPORAL, referencias legales, expedientes, NIF y
+ * porcentajes de participación. El orden importa: cada limpieza opera sobre
+ * el resultado de la anterior. Sin `reemplazo`, lo encontrado se elimina.
+ * @type {ReadonlyArray<{ descripcion: string, patron: RegExp, reemplazo?: string }>}
+ */
+const LIMPIEZAS_NOMBRE_UTE = Object.freeze([
+  { descripcion: 'prefijo UTE, (UTE), UTE: o UTE -', patron: /^\(?U\.?T\.?E\.?\)?\s*[:.\-–]?\s*/i },
+  { descripcion: 'prefijo UNION TEMPORAL DE EMPRESAS', patron: /^UNI[OÓ]N TEMPORAL DE EMPRESAS\s*/i },
+  { descripcion: 'paréntesis que envuelven todo el nombre', patron: /^\((.*)\)$/, reemplazo: '$1' },
+  { descripcion: 'alias final entre paréntesis con UTE', patron: /\s*\([^()]*\bU\.?T\.?E\b[^()]*\)\s*$/i },
+  { descripcion: 'sufijo "(denominada / en denominación) abreviadamente ..."', patron: /,?\s*\(?\s*(?:en\s+)?(?:denominada|denominaci[oó]n)?\s*abrevia\w*\b.*$/i },
+  { descripcion: 'sufijo UNION TEMPORAL DE EMPRESA(S)', patron: /,?\s*UNI[OÓ]N\s+TEMPORAL\s+DE\s+EMPRESAS?.*$/i },
+  { descripcion: 'referencia legal "LEY n/n"', patron: /,?\s*LEY\s+\d+\/\d+.*/i },
+  { descripcion: 'sufijo de expediente', patron: /,?\s*\b(?:EXPTE?|EXPEDIENTE)\b\.?.*$/i },
+  { descripcion: 'NIF de un miembro', patron: /,?\s*NIF\s*[A-Z]?\d{7,8}[A-Z]?/gi },
+  { descripcion: 'porcentaje de participación "(70 %)"', patron: /\s*\(\s*\d+(?:[.,]\d+)?\s*%\s*\)/g },
+  { descripcion: 'sufijo U.T.E.', patron: /,?\s*U\.?T\.?E\.?\s*$/i },
+  { descripcion: 'sufijo UTE', patron: /,?\s*\bUTE\b\s*$/i },
+]);
+
+/**
+ * Captura el contenido de un paréntesis final precedido de un nombre propio:
+ * "NOMBRE PROPIO (MIEMBRO A - MIEMBRO B)". Ese contenido es el segundo
+ * candidato del que extraer miembros.
+ * @type {RegExp}
+ */
+const PATRON_PARENTESIS_FINAL = /^[^(]+\((.+)\)$/;
+
+/**
+ * Separadores de miembros de una UTE, en orden de preferencia. Se prueba
+ * cada uno cuyas condiciones `detecta` se cumplan todas y se acepta el
+ * primero que produzca al menos dos miembros válidos (ver
+ * VALIDACIONES_MIEMBRO_UTE).
  * Los patrones `detecta` no llevan flag `g` para que `test()` no conserve
  * estado entre llamadas.
  * @type {ReadonlyArray<{ descripcion: string, detecta: ReadonlyArray<RegExp>, divide: RegExp }>}
@@ -543,9 +577,20 @@ const SEPARADORES_MIEMBROS_UTE = Object.freeze([
     divide: /\s+-\s+/,
   },
   {
+    descripcion: 'guion largo, con o sin espacios',
+    detecta: [new RegExp(GUION_LARGO)],
+    divide: new RegExp(`\\s*${GUION_LARGO}\\s*`),
+  },
+  {
     descripcion: 'guion pegado tras punto o coma (".-"), conservando el punto',
     detecta: [/[.,]\s*-\s*/],
     divide: /(?<=[.,])\s*-\s*/,
+  },
+  {
+    // Solo entre letras: no parte "EXP 028/2023" ni "LEY 18/1982"
+    descripcion: 'barra "/" entre letras',
+    detecta: [/[^\d\s]\s*\/\s*[^\d\s]/],
+    divide: /\s*\/\s*/,
   },
   {
     // Solo si precede forma societaria: evita falsos positivos como "OBRAS Y SERVICIOS"
@@ -563,6 +608,41 @@ const SEPARADORES_MIEMBROS_UTE = Object.freeze([
     descripcion: 'conjuncion minuscula " y " / " e " sin coma tras forma con puntos',
     detecta: [/\bS\.[AL]\.[UL]?\.?\s+[ye]\s+/],
     divide: /(?<=\bS\.[AL]\.[UL]?\.?)\s+[ye]\s+/,
+  },
+]);
+
+/**
+ * Restos que se recortan de los extremos de cada miembro: comas, espacios y,
+ * al principio, guiones sobrantes ("SERVEO, S.A.U. -- CUERVA ...").
+ * @type {RegExp}
+ */
+const PATRON_RESTOS_MIEMBRO = /^[,\s-]+|[,\s]+$/g;
+
+/** Mínimo de letras para que un fragmento cuente como nombre de miembro. */
+const MIN_LETRAS_MIEMBRO = 3;
+
+/**
+ * Condiciones que debe cumplir cada miembro para aceptar un reparto. Si un
+ * solo miembro falla, el reparto se descarta: es preferible dejar la UTE
+ * sin miembros a mostrar miembros erróneos.
+ * @type {ReadonlyArray<{ descripcion: string, valida: (miembro: string) => boolean }>}
+ */
+const VALIDACIONES_MIEMBRO_UTE = Object.freeze([
+  {
+    descripcion: `al menos ${MIN_LETRAS_MIEMBRO} letras`,
+    valida: miembro => (miembro.match(/\p{L}/gu) || []).length >= MIN_LETRAS_MIEMBRO,
+  },
+  {
+    descripcion: 'paréntesis equilibrados',
+    valida: miembro => (miembro.match(/\(/g) || []).length === (miembro.match(/\)/g) || []).length,
+  },
+  {
+    descripcion: 'sin la palabra UTE (señal de alias o de nombre sin partir)',
+    valida: miembro => !/\bU\.?T\.?E\b/i.test(miembro),
+  },
+  {
+    descripcion: 'sin restos de porcentaje',
+    valida: miembro => !miembro.includes('%'),
   },
 ]);
 
@@ -589,8 +669,34 @@ export function detectarUTE(nombre, nif) {
 }
 
 /**
+ * Reparte un texto en miembros con el primer separador aplicable cuyo
+ * resultado tenga al menos dos miembros y todos válidos.
+ *
+ * @param {string} texto - Nombre de la UTE ya normalizado y limpio
+ * @returns {string[]} Miembros, o array vacío si ningún separador sirve
+ */
+function repartirMiembros(texto) {
+  for (const { detecta, divide } of SEPARADORES_MIEMBROS_UTE) {
+    if (!detecta.every(patron => patron.test(texto))) continue;
+
+    const miembros = texto
+      .split(divide)
+      .map(parte => parte.replace(PATRON_RESTOS_MIEMBRO, '').trim())
+      .filter(Boolean);
+
+    const repartoValido = miembros.length >= 2 && miembros.every(
+      miembro => VALIDACIONES_MIEMBRO_UTE.every(({ valida }) => valida(miembro))
+    );
+    if (repartoValido) return miembros;
+  }
+  return [];
+}
+
+/**
  * Intenta extraer los nombres de las empresas miembro de una UTE a partir
- * de su nombre. Devuelve array vacío si no se pueden identificar.
+ * de su nombre: normaliza, limpia y reparte primero el texto completo y,
+ * si no sale un reparto válido, el contenido de su paréntesis final.
+ * Devuelve array vacío si no se pueden identificar con seguridad.
  *
  * @param {string} nombre - Nombre completo de la UTE
  * @returns {string[]} Array de nombres de empresas miembro (puede estar vacío)
@@ -598,23 +704,19 @@ export function detectarUTE(nombre, nif) {
 export function extraerMiembrosUTE(nombre) {
   if (!nombre) return [];
 
-  const texto = LIMPIEZAS_NOMBRE_UTE
-    .reduce((acc, { patron }) => acc.replace(patron, ''), nombre.trim())
+  const normalizado = NORMALIZACIONES_NOMBRE_UTE
+    .reduce((acc, { patron, reemplazo }) => acc.replace(patron, reemplazo), nombre)
     .trim();
+  const texto = LIMPIEZAS_NOMBRE_UTE
+    .reduce((acc, { patron, reemplazo = '' }) => acc.replace(patron, reemplazo).trim(), normalizado);
   if (!texto) return [];
 
-  const separador = SEPARADORES_MIEMBROS_UTE.find(
-    ({ detecta }) => detecta.every(patron => patron.test(texto))
-  );
-  if (!separador) return [];
+  const parentesisFinal = texto.match(PATRON_PARENTESIS_FINAL);
+  const candidatos = parentesisFinal ? [texto, parentesisFinal[1]] : [texto];
 
-  const partes = texto.split(separador.divide);
-  if (partes.length < 2) return [];
-
-  // Limpiar cada parte
-  return partes
-    .map(p => p.trim())
-    .filter(p => p.length > 2)
-    .map(p => p.replace(/^[,\s]+|[,\s]+$/g, '').trim())
-    .filter(p => p.length > 2);
+  for (const candidato of candidatos) {
+    const miembros = repartirMiembros(candidato);
+    if (miembros.length > 0) return miembros;
+  }
+  return [];
 }

@@ -55,19 +55,21 @@ Salida: { esUte: boolean, miembros: string[] }
 2. Si `nombre` empieza por `UTE `, `U.T.E.`, contiene ` UTE `, termina en ` UTE`, o contiene `UNION TEMPORAL DE EMPRESAS` → `esUte = true`
 3. En otro caso → `esUte = false`
 
-**Algoritmo de extracción de miembros** (solo si `esUte = true`):
+**Algoritmo de extracción de miembros** (solo si `esUte = true`). Son cinco etapas, cada una gobernada por una tabla de configuración en `entity-resolver.js`:
 
-```
-1. Limpiar prefijo: quitar "UTE ", "U.T.E. "
-2. Limpiar sufijo: quitar ", abreviadamente ..." y todo lo que siga
-3. Limpiar sufijo: quitar "UTE", "U.T.E.", "UNION TEMPORAL DE EMPRESAS ..."
-4. Intentar split por separadores (en orden de prioridad):
-   a. " - " (guión con espacios)
-   b. "- " (guión pegado a la izquierda)  
-   c. " y " / " e " (conjunciones, solo si no están dentro de un nombre de empresa)
-5. Si se obtienen ≥2 fragmentos → miembros = fragmentos.map(trim)
-6. Si se obtiene 1 fragmento → miembros = [] (nombre propio, no se puede descomponer)
-```
+| Etapa | Tabla | Qué hace |
+|-------|-------|----------|
+| 1. Normalizar | `NORMALIZACIONES_NOMBRE_UTE` | Quita comillas (“ ” « » "), unifica las variantes de guion largo (‒ – — ―) y colapsa espacios |
+| 2. Limpiar | `LIMPIEZAS_NOMBRE_UTE` | Quita prefijos (`UTE`, `U.T.E.`, `(UTE)`, `UTE:`, `UTE -`), paréntesis que envuelven todo, alias final `(UTE …)`, `(denominada / en denominación) abreviadamente …`, sufijos `UNION TEMPORAL …`, `LEY n/n`, expedientes, `NIF …` y porcentajes `(70 %)` |
+| 3. Candidatos | `PATRON_PARENTESIS_FINAL` | Primero el texto limpio y, si no sale un reparto válido, el contenido del paréntesis final (`NOMBRE PROPIO (A - B)`) |
+| 4. Separar | `SEPARADORES_MIEMBROS_UTE` | ` - `, guion largo, `.-`, `/` entre letras y las variantes de ` y ` / ` e ` tras forma societaria, en ese orden de preferencia |
+| 5. Validar | `VALIDACIONES_MIEMBRO_UTE` | Cada miembro debe tener al menos 3 letras, paréntesis equilibrados, no contener la palabra UTE ni `%` |
+
+Un reparto solo se acepta si da al menos dos miembros y **todos** pasan la validación. Si no, se prueba el siguiente separador y después el siguiente candidato. Si nada vale, `miembros = []`.
+
+**Principio: mejor sin miembros que con miembros erróneos.** Los miembros se muestran en el modal y alimentan el buscador, así que un miembro falso hace más daño que uno ausente.
+
+**Cómo añadir un formato nuevo:** una fila en la tabla que corresponda (limpieza, separador o validación) y un caso con un nombre real en el bloque "Formatos ampliados" de `scripts/_qa-utes.js`. La validación impide que un separador nuevo estropee repartos que ya funcionaban.
 
 **Problema con ` y `**: La conjunción "y" aparece tanto como separador de miembros (`PACSA ... y OBRAS ...`) como dentro de nombres de empresa (`OBRAS Y SERVICIOS TAGA`). La heurística es:
 - Si ` y ` está en minúscula → probablemente separador de miembros
@@ -161,6 +163,12 @@ Añadir un checkbox o filtro "Incluir UTEs" / "Solo UTEs" / "Excluir UTEs" en am
 | NIF U pero sin "UTE" en nombre | `APAREGRA` (NIF: U02784700) | `es_ute: true`, `miembros_ute: []` |
 | Separador `.-` (sin espacio) | `UTE EULEN, S.A.- INLLAMA` | Normalizar `.-` → ` - ` antes de split |
 | Separador ` e ` | `Imesapi S.A. e INGENIERIA...` | Tratar como ` y ` |
+| Guion largo `–` / `—` | `UTE FERROVIAL SERVICIOS, S.A. – FERROVIAL CONSTRUCCIÓN, S.A.` | Separador propio, con o sin espacios |
+| Barra `/` | `UTE FIRMES Y ASFALTOS DEL SUR S.L. / ESTUDIO INTEGRAL …` | Separa solo entre letras: `EXP 028/2023` y `LEY 18/1982` no se parten |
+| Miembros en el paréntesis final | `UTE EL CERRILLO (ACCIONA MEDIO AMBIENTE SAU - ACCIONA CONSTRUCCION SA)` | Se reparte el contenido del paréntesis |
+| Restos tras el nombre | `… (UTE VERTIDOS INDUSTRIALES 2022)`, `NIF A28171288 (70 %)`, `EXPEDIENTE 2021/16` | Se limpian antes de separar |
+| Reparto dudoso | `UTE Estación Antequera — Granada (Comsa, S.A.80 % — …)` | Falla la validación: `miembros_ute: []` |
+| Limitación conocida | `UTE TdE/TME 2025-2027` | Las siglas con barra se parten; no hay forma de distinguirlas de dos miembros |
 
 ---
 
