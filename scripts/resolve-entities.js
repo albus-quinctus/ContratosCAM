@@ -27,7 +27,7 @@ import {
   construirRegistro,
   aplicarResolucion,
   categorizarOrganismo,
-  detectarUTE,
+  marcarUTE,
 } from './lib/entity-resolver.js';
 import { dirVigente, leerContratos, guardarContratos, tamanoContratosKb, TRABAJO_DIR, PUBLICADO_DIR } from './lib/almacen-contratos.js';
 
@@ -326,15 +326,9 @@ async function main() {
   let conteoUtes = 0;
   let conteoConMiembros = 0;
   for (const c of resueltos) {
-    const { esUte, miembros } = detectarUTE(c.adjudicatario, c.nif_adjudicatario);
-    if (esUte) {
-      c.es_ute = true;
-      conteoUtes++;
-      if (miembros.length > 0) {
-        c.miembros_ute = miembros;
-        conteoConMiembros++;
-      }
-    }
+    const { esUte, miembros } = marcarUTE(c);
+    if (esUte) conteoUtes++;
+    if (miembros.length > 0) conteoConMiembros++;
   }
   console.log(`   ${conteoUtes} contratos de UTEs detectados`);
   console.log(`   ${conteoConMiembros} con miembros extraídos`);
