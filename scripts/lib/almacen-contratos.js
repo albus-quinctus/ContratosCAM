@@ -48,7 +48,7 @@ const ELIMINACIONES_FILE = path.join(TRABAJO_RAIZ, 'eliminaciones-autorizadas.js
 export const INDICE_ARCHIVO = 'indice.json';
 
 /** Nombre del fichero para los contratos sin fecha de publicación */
-const ARCHIVO_SIN_FECHA = 'sin-fecha.json';
+export const ARCHIVO_SIN_FECHA = 'sin-fecha.json';
 
 /** Etiqueta de los contratos sin fecha de publicación en los informes por año */
 export const ETIQUETA_SIN_FECHA = 'sin fecha';
