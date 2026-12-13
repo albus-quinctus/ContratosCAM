@@ -350,6 +350,115 @@ completos por año.
 
 ---
 
+## 9. Medidas en navegador (Fase 6.1, línea base)
+
+Medido el 13-12-2026, antes de cualquier cambio.
+
+- **Datos:** los de `data/processed/contratos/` de la rama `develop`, con
+  65.671 contratos en 11 años (2016-2026), según su `indice.json`. No son los de
+  `main` (66.921 contratos), que se midieron en §2.
+- **Entorno:** Chromium 158 headless (Playwright) en el contenedor de desarrollo
+  (4 núcleos), con un servidor local `serve` que comprime con gzip.
+
+| Escenario | Transf. total (MB) | Transf. datos, comprimida (MB) | Datos descomprimidos (MB) | Peticiones de datos | Parseo JSON (ms) | Hasta pintar la tabla (ms) | Heap JS (MB) |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| A. Sin ralentizar | 7,66 | 7,56 | 49,44 | 4 | 82 (81–82) | 706 (685–727) | 36,1 |
+| B. CPU 4× | 7,66 | 7,56 | 49,44 | 4 | 373 (351–378) | 2.723 (2.446–2.787) | 36,1 |
+| C. CPU 6× | 7,67 | 7,56 | 49,44 | 4 | 571 (524–592) | 3.947 (3.938–3.994) | 36,1 |
+| D. 4G + CPU 4× | 7,66 | 7,56 | 49,44 | 4 | 347 (334–351) | 7.416 (7.387–7.520) | 36,2 |
+| E. 4G + CPU 6× | 7,66 | 7,56 | 49,44 | 4 | 538 (487–552) | 8.008 (7.822–8.035) | 36,2 |
+| F. Botón "Todos" (adicional, sin ralentizar) | +6,02 | +6,02 | +41,21 | +9 | 63 | 688 (hasta actualizar `#stat-total`) | 36,1 (antes del clic) |
+| Ranking (`/ranking.html`, sin ralentizar) | 7,66 | 7,56 | 49,44 | 4 | 82 (82–84) | 705 (660–717) | 39,3 |
+
+Medianas de 3 repeticiones (mín–máx entre paréntesis). Las 4 peticiones de datos
+son `indice.json`, `meta.json` y los dos años por defecto (2025 y 2026). Las
+cifras de parseo y de pintado de los escenarios con ralentización de CPU son
+medidas del navegador con la CPU emulada, no de un móvil real.
+
+> **Cabeceras de GitHub Pages: no comprobadas;** el contenedor no tiene acceso a
+> albus-quinctus.github.io (bloqueado por la red de la sesión). Pendiente de
+> comprobar con `curl -sI -H 'Accept-Encoding: gzip, br' <url de un JSON de datos>`.
+> El servidor local devuelve `Content-Encoding: gzip` con `Accept-Encoding: gzip`
+> y `br` con `gzip, br` (en una petición `HEAD` no devuelve `Content-Encoding`).
+
+**Método**
+- Transferencia: suma de `encodedDataLength` (CDP `Network.loadingFinished`) de
+  todas las respuestas; "datos" son las de la ruta `/data/`. Descomprimidos:
+  suma de `Network.dataReceived`.
+- Parseo JSON: la web usa `res.json()`. En la medida se sustituye
+  `Response.prototype.json` por `text()` + `JSON.parse` (mismo resultado) y se
+  suma solo el tiempo de `JSON.parse`; la lectura del cuerpo (red) queda fuera.
+- Pintar la tabla: `performance.now()` desde el inicio de la navegación hasta que
+  `#tabla-body tr` es visible y `#stat-total` contiene un dígito.
+- Heap JS: `Runtime.getHeapUsage` tras forzar un GC al final de la carga (memoria
+  retenida, no el pico).
+- Navegador forzado a `Accept-Encoding: gzip` (lo que documenta GitHub Pages),
+  caché desactivada y un contexto nuevo en cada repetición.
+- CDN de Chart.js (`cdn.jsdelivr.net`) bloqueado en todas las medidas: las
+  gráficas no se cargan, para que no meta ruido.
+- Red 4G: latencia 100 ms, bajada 10 Mbit/s, subida 3 Mbit/s. CPU: `Emulation.setCPUThrottlingRate`
+  con 4 o 6.
+
+### 9.x Después de 6.2–6.4
+
+Medido el 13-12-2026 con el mismo método, el mismo entorno y los mismos datos
+(65.671 contratos), sobre el sitio generado con los datos web optimizados: la
+tabla, los filtros y el ranking leen un listado reducido por año, y el resto de
+campos se pide en trozos de 500 contratos (`data/web/`) solo al abrir una
+ficha o exportar el CSV. Las 4 peticiones de datos son `indice.json` (el nuevo,
+de `data/web/`), `meta.json` y los listados de 2025 y 2026.
+
+| Escenario | Transf. total (MB) | Transf. datos, comprimida (MB) | Datos descomprimidos (MB) | Peticiones de datos | Parseo JSON (ms) | Hasta pintar la tabla (ms) | Heap JS (MB) |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| A. Sin ralentizar | 4,17 | 4,07 | 18,31 | 4 | 39 (37–41) | 570 (562–675) | 19,3 |
+| B. CPU 4× | 4,17 | 4,07 | 18,31 | 4 | 161 (160–165) | 2.093 (1.992–2.244) | 19,2 |
+| C. CPU 6× | 4,17 | 4,07 | 18,31 | 4 | 261 (227–283) | 3.525 (2.975–3.643) | 19,2 |
+| D. 4G + CPU 4× | 4,17 | 4,07 | 18,31 | 4 | 183 (158–184) | 5.219 (4.866–5.234) | 18,6 |
+| E. 4G + CPU 6× | 4,17 | 4,07 | 18,31 | 4 | 246 (242–267) | 5.799 (5.746–5.842) | 18,6 |
+| F. Botón "Todos" (adicional, sin ralentizar) | n/d | +3,28 | +15,69 | +9 | 42 | 435 (hasta actualizar `#stat-total`) | 19,2 (antes del clic) |
+| Ranking (`/ranking.html`, sin ralentizar) | 4,17 | 4,07 | 18,31 | 4 | 42 (41–43) | 668 (648–680) | 22,6 |
+
+Medianas de 3 repeticiones (mín–máx entre paréntesis).
+
+**Antes / Después** (medianas, escenarios A, C y E):
+
+| Escenario | Medida | Antes | Después | Cambio |
+|---|---|---:|---:|---:|
+| A. Sin ralentizar | Datos comprimidos (MB) | 7,56 | 4,07 | −46 % |
+| | Datos descomprimidos (MB) | 49,44 | 18,31 | −63 % |
+| | Parseo JSON (ms) | 82 | 39 | −52 % |
+| | Hasta pintar la tabla (ms) | 706 | 570 | −19 % |
+| | Heap JS (MB) | 36,1 | 19,3 | −47 % |
+| C. CPU 6× | Datos comprimidos (MB) | 7,56 | 4,07 | −46 % |
+| | Datos descomprimidos (MB) | 49,44 | 18,31 | −63 % |
+| | Parseo JSON (ms) | 571 | 261 | −54 % |
+| | Hasta pintar la tabla (ms) | 3.947 | 3.525 | −11 % |
+| | Heap JS (MB) | 36,1 | 19,2 | −47 % |
+| E. 4G + CPU 6× | Datos comprimidos (MB) | 7,56 | 4,07 | −46 % |
+| | Datos descomprimidos (MB) | 49,44 | 18,31 | −63 % |
+| | Parseo JSON (ms) | 538 | 246 | −54 % |
+| | Hasta pintar la tabla (ms) | 8.008 | 5.799 | −28 % |
+| | Heap JS (MB) | 36,2 | 18,6 | −49 % |
+
+Botón "Todos": de +6,02 MB comprimidos, +41,21 MB descomprimidos y 63 ms de
+parseo a +3,28 MB, +15,69 MB y 42 ms.
+
+**Coste de lo que ahora se pide bajo demanda** (sin ralentizar, 3 repeticiones,
+red local; en el "antes" ya estaba todo cargado y no costaba descarga):
+
+| Acción | Trozos de detalle | Descarga comprimida (KB) | Tiempo (ms) |
+|---|---:|---:|---:|
+| Abrir una ficha | 1 | 19,3 | 59 |
+| Exportar el CSV por defecto (2025 + 2026, 35.221 contratos) | 71 | 1.356,8 | 372 |
+| Exportar el CSV con todos los años (65.671 contratos) | 137 | 2.427,2 | 640 |
+
+En la línea base, el CSV por defecto se preparaba en unos 230 ms y el de todos
+los años en unos 340 ms, sin descargas adicionales. El modal de una empresa del
+ranking pide los trozos de sus 20 contratos de mayor importe: según cómo se
+reparten, de 1 a 20 trozos (15 en la empresa de mayor importe).
+
+---
+
 ## Anexo: método de medida
 
 - Datos: `data/processed/contratos/*.json` de la rama `main`, 66.921 contratos.

@@ -4,7 +4,10 @@
  * Carga de los datos estáticos de ContratosCAM, compartida por index.html
  * (app.js) y ranking.html (ranking.js). Los contratos se cargan por años:
  * al abrir la página, los más recientes, y el resto al marcarlos en el
- * selector de años.
+ * selector de años. De cada año se carga el listado (lo que necesitan la
+ * tabla, los filtros y el ranking); el resto de campos de un contrato
+ * (detalle) se pide en trozos solo cuando hace falta: al abrir su ficha o
+ * exportar el CSV.
  *
  * Si los contratos no se pueden cargar, no se inventan datos: la página
  * muestra un mensaje de error en la tabla (ver mostrarErrorCarga).
@@ -17,11 +20,14 @@
 // - Producción (GitHub Pages): data/ está en la raíz del sitio (también desde /en/)
 // - Desarrollo local (serve desde raíz): data/ está en la raíz del proyecto
 //
-// Los contratos están repartidos en un fichero por año (ver
-// scripts/lib/almacen-contratos.js); indice.json dice qué ficheros hay.
-const CONTRATOS_DIRS = Object.freeze([
-  window.I18n.urlRaiz + 'data/processed/contratos/',
-  '/data/processed/contratos/',
+// Los datos de los contratos los genera scripts/build-web.js (formato en
+// scripts/lib/datos-web.js); indice.json dice qué listados y trozos de detalle
+// hay. Esta ruta debe coincidir con RUTA_DATOS_WEB de esa librería (lo
+// comprueba scripts/_qa-datos-web.js).
+const RUTA_DATOS_WEB = 'data/web/';
+const DATOS_WEB_DIRS = Object.freeze([
+  window.I18n.urlRaiz + RUTA_DATOS_WEB,
+  '/' + RUTA_DATOS_WEB,
 ]);
 const INDICE_ARCHIVO = 'indice.json';
 const META_URLS = Object.freeze([
@@ -58,19 +64,24 @@ const ANIOS_POR_DEFECTO = 2;
 // Índice de contratos ya pedido (se pide una sola vez por página)
 let indicePedido = null;
 
-// Contratos de cada fichero ya pedido, por nombre de fichero
-const contratosPorArchivo = new Map();
+// Listados y trozos de detalle ya pedidos (su promesa), por ruta
+const peticionesPorArchivo = new Map();
+
+// De dónde salió cada contrato del listado: su entrada del índice y su
+// posición en el listado de ese año (ver cargarDetalle)
+const ubicaciones = new WeakMap();
 
 /**
- * Busca el índice de ficheros de contratos en las rutas posibles.
+ * Busca el índice de los datos de la web en las rutas posibles.
  * @returns {Promise<{dir: string, indice: object}>} Carpeta donde está y su contenido
  * @throws {Error} Si no se encuentra el índice o no tiene ficheros
  */
 function cargarIndice() {
   if (!indicePedido) {
     indicePedido = cargarPrimeraUrl(
-      CONTRATOS_DIRS.map(dir => dir + INDICE_ARCHIVO),
-      json => Array.isArray(json && json.archivos) && json.archivos.length > 0)
+      DATOS_WEB_DIRS.map(dir => dir + INDICE_ARCHIVO),
+      json => Array.isArray(json && json.archivos) && json.archivos.length > 0
+        && Number.isInteger(json.tamanoTrozo))
       .then(encontrado => {
         if (!encontrado) throw new Error('No se encontró el índice de contratos');
         return { dir: encontrado.url.slice(0, -INDICE_ARCHIVO.length), indice: encontrado.json };
@@ -90,27 +101,71 @@ function archivosPorDefecto(indice) {
 }
 
 /**
- * Carga los contratos de los ficheros del índice indicados. Cada fichero se
- * pide una sola vez: volver a seleccionar un año no lo descarga de nuevo.
+ * Pide un fichero de datos. Cada fichero se pide una sola vez: se guarda su
+ * promesa, así que pedirlo de nuevo (o a la vez) no lo descarga otra vez.
+ * @param {string} dir - Carpeta de los datos (la del índice)
+ * @param {string} archivo - Ruta del fichero dentro de esa carpeta
+ * @param {(json: *) => *} [alLlegar] - Transforma el JSON recibido (se guarda ya transformado)
+ * @returns {Promise<*>}
+ * @throws {Error} Si falla la descarga
+ */
+function pedirArchivo(dir, archivo, alLlegar = json => json) {
+  if (!peticionesPorArchivo.has(archivo)) {
+    const pedido = fetch(dir + archivo).then(res => {
+      if (!res.ok) throw new Error(`No se pudo cargar ${archivo}: HTTP ${res.status}`);
+      return res.json();
+    }).then(alLlegar);
+    // Si falla, se podrá volver a pedir
+    pedido.catch(() => peticionesPorArchivo.delete(archivo));
+    peticionesPorArchivo.set(archivo, pedido);
+  }
+  return peticionesPorArchivo.get(archivo);
+}
+
+/**
+ * Carga los listados de contratos de los ficheros del índice indicados, y
+ * anota de dónde sale cada contrato para poder pedir luego su detalle.
  * @param {Array<{archivo: string}>} archivos - Entradas del índice
  * @returns {Promise<Array>}
  * @throws {Error} Si falla algún fichero
  */
 async function cargarContratos(archivos) {
   const { dir } = await cargarIndice();
-  const porArchivo = await Promise.all(archivos.map(({ archivo }) => {
-    if (!contratosPorArchivo.has(archivo)) {
-      const pedido = fetch(dir + archivo).then(res => {
-        if (!res.ok) throw new Error(`No se pudo cargar ${archivo}: HTTP ${res.status}`);
-        return res.json();
-      });
-      // Si falla, se podrá volver a pedir
-      pedido.catch(() => contratosPorArchivo.delete(archivo));
-      contratosPorArchivo.set(archivo, pedido);
-    }
-    return contratosPorArchivo.get(archivo);
-  }));
+  const porArchivo = await Promise.all(archivos.map(entrada =>
+    pedirArchivo(dir, entrada.archivo, listado => {
+      listado.forEach((contrato, posicion) => ubicaciones.set(contrato, { entrada, posicion }));
+      return listado;
+    })));
   return porArchivo.flat();
+}
+
+/**
+ * Carga el contrato completo: su listado más los campos del detalle, que se
+ * piden en el trozo donde está (un trozo se pide una sola vez aunque lo
+ * necesiten varios contratos).
+ * @param {object} contrato - Contrato del listado devuelto por cargarSeleccion
+ * @returns {Promise<object>}
+ * @throws {Error} Si el contrato no viene del listado, o no se puede cargar su trozo o no está en él
+ */
+async function cargarDetalle(contrato) {
+  const ubicacion = ubicaciones.get(contrato);
+  if (!ubicacion) throw new Error(`El contrato ${contrato.id} no viene de un listado cargado`);
+  const { dir, indice } = await cargarIndice();
+  const trozo = ubicacion.entrada.detalle[Math.floor(ubicacion.posicion / indice.tamanoTrozo)];
+  if (!trozo) throw new Error(`No hay trozo de detalle para ${contrato.id} en ${ubicacion.entrada.archivo}`);
+  const detalles = await pedirArchivo(dir, trozo);
+  if (!Object.hasOwn(detalles, contrato.id)) throw new Error(`${trozo} no tiene el contrato ${contrato.id}`);
+  return { ...contrato, ...detalles[contrato.id] };
+}
+
+/**
+ * Carga los contratos completos de varios contratos del listado.
+ * @param {object[]} contratos
+ * @returns {Promise<object[]>} Los contratos completos, en el mismo orden
+ * @throws {Error} Si falla alguno (ver cargarDetalle)
+ */
+function cargarDetalles(contratos) {
+  return Promise.all(contratos.map(cargarDetalle));
 }
 
 // Número de la última selección de años pedida (ver cargarSeleccion)
@@ -295,6 +350,8 @@ function restaurarValores(valores) {
 window.DatosCAM = Object.freeze({
   cargarIndice,
   cargarSeleccion,
+  cargarDetalle,
+  cargarDetalles,
   cargarMeta,
   montarSelectorAnios,
   mostrarPeriodo,

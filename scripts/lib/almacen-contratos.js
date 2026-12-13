@@ -6,7 +6,8 @@
  *
  * Los contratos se guardan en un fichero por año de publicación para que
  * ninguno supere el límite de tamaño por fichero de GitHub cuando crezca el
- * histórico. La web carga los mismos ficheros (src/web/js/datos.js).
+ * histórico. La web carga una versión reducida de los mismos ficheros
+ * (scripts/lib/datos-web.js).
  *
  * Escritura en dos fases, para no publicar nunca datos a medias:
  *
@@ -93,6 +94,21 @@ export function leerIndice(dir) {
 }
 
 /**
+ * Lee los contratos de un fichero del índice de una carpeta.
+ * @param {string} dir
+ * @param {string} archivo - Nombre del fichero (p. ej. "2026.json")
+ * @returns {object[]}
+ * @throws {Error} Si no se puede leer el fichero
+ */
+export function leerArchivoContratos(dir, archivo) {
+  try {
+    return JSON.parse(fs.readFileSync(path.join(dir, archivo), 'utf-8'));
+  } catch (err) {
+    throw new Error(`No se pudo leer ${archivo}: ${err.message}`, { cause: err });
+  }
+}
+
+/**
  * Lee todos los contratos de una carpeta, en el orden de los ficheros del índice.
  * @param {string} dir
  * @returns {object[]}
@@ -100,13 +116,7 @@ export function leerIndice(dir) {
  */
 export function leerContratosDe(dir) {
   const { archivos } = leerIndice(dir);
-  return archivos.flatMap(({ archivo }) => {
-    try {
-      return JSON.parse(fs.readFileSync(path.join(dir, archivo), 'utf-8'));
-    } catch (err) {
-      throw new Error(`No se pudo leer ${archivo}: ${err.message}`, { cause: err });
-    }
-  });
+  return archivos.flatMap(({ archivo }) => leerArchivoContratos(dir, archivo));
 }
 
 /**

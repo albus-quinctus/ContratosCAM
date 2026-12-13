@@ -32,19 +32,46 @@ const TITULO_SOBRE = '[data-i18n="proyecto.titulo"]';
 const SIN_DATOS = '—';
 const IDIOMA_INGLES = PAGINAS.find(p => p.idioma === 'en');
 // CDN de Chart.js: la web debe seguir mostrando los datos si no carga
-const CDN_GRAFICAS = '**/cdn.jsdelivr.net/**';
+const HOST_CDN = 'cdn.jsdelivr.net';
+const CDN_GRAFICAS = `**/${HOST_CDN}/**`;
+// Detalle de los contratos: se pide al abrir una ficha (ver src/web/js/datos.js)
+const DETALLE_CONTRATOS = '**/data/web/detalle/**';
+// Enlace al anuncio original dentro de una ficha
+const ENLACE_ANUNCIO = '#modal-content a[href^="http"]';
+// Celda del enlace al anuncio de cada contrato del modal del ranking
+const CELDA_ENLACE_RANKING = 'td.modal-contrato-link';
+// Columnas del CSV exportado, tal como se publican (se escriben aquí a propósito:
+// el test avisa si cambian)
+const CABECERA_CSV = 'expediente;objeto;tipo;procedimiento;organismo;importe;importe_iva;adjudicatario;nif_adjudicatario;fecha_publicacion;fecha_adjudicacion;url_origen';
+// Una fila del CSV con la URL del anuncio al final (campo url_origen)
+const FILA_CSV_CON_URL = /;https?:\/\/[^;\r\n]+\r?$/m;
+const BOM = '\uFEFF';
 // Búsqueda que no coincide con ningún contrato: deja las estadísticas a cero
 const BUSQUEDA_SIN_RESULTADOS = 'zzqxjwv';
 const CERO_RESULTADOS = '0';
 const PAGINAS_ESPANOL = PAGINAS.filter(p => p.idioma === 'es');
 
-/** Apunta los errores de JavaScript y de consola de la página. */
-function vigilarErrores(page) {
+/**
+ * Apunta los errores de JavaScript y de consola de la página.
+ * @param {import('@playwright/test').Page} page
+ * @param {string} [urlIgnorada] - No apunta los errores de consola de recursos cuya URL la contenga
+ */
+function vigilarErrores(page, urlIgnorada) {
   const errores = [];
   page.on('pageerror', error => errores.push(error.message));
   page.on('console', mensaje => {
-    if (mensaje.type() === 'error') errores.push(mensaje.text());
+    if (mensaje.type() !== 'error') return;
+    if (urlIgnorada && mensaje.location().url.includes(urlIgnorada)) return;
+    errores.push(mensaje.text());
   });
+  return errores;
+}
+
+/** Abre una página con el CDN de las gráficas cortado, apuntando sus errores. */
+async function abrirSinCdn(page, ruta) {
+  const errores = vigilarErrores(page, HOST_CDN);
+  await page.route(CDN_GRAFICAS, cortar => cortar.abort());
+  await page.goto(ruta);
   return errores;
 }
 
@@ -101,3 +128,89 @@ for (const pagina of PAGINAS_ESPANOL) {
     expect(erroresJs).toEqual([]);
   });
 }
+
+const PAGINAS_RANKING = PAGINAS.filter(p => p.estadistica === '#stat-total-adj');
+const PAGINAS_INDICE = PAGINAS.filter(p => p.estadistica === '#stat-total');
+
+for (const pagina of PAGINAS_INDICE) {
+  test(`${pagina.ruta}: la ficha de un contrato carga su detalle y enlaza al anuncio`, async ({ page }) => {
+    const errores = await abrirSinCdn(page, pagina.ruta);
+    await comprobarDatosCargados(page, pagina);
+    await page.locator('#tabla-body tr').first().click();
+    await expect(page.locator(ENLACE_ANUNCIO)).toHaveText(leerTraducciones(pagina.idioma).indice.detalle.verAnuncio);
+    expect(errores).toEqual([]);
+  });
+}
+
+/** Respuestas con las que falla el detalle: sin conexión o sin el contrato pedido */
+const FALLOS_DETALLE = [
+  { nombre: 'sin conexión', responder: ruta => ruta.abort() },
+  { nombre: 'sin el contrato en su trozo', responder: ruta => ruta.fulfill({ json: {} }) },
+];
+
+for (const { nombre, responder } of FALLOS_DETALLE) {
+  test(`si falla el detalle (${nombre}), la ficha lo avisa y no muestra enlaces`, async ({ page }) => {
+    const errores = [];
+    page.on('pageerror', error => errores.push(error.message));
+    await page.route(DETALLE_CONTRATOS, responder);
+    await page.route(CDN_GRAFICAS, cortar => cortar.abort());
+    await page.goto(PAGINAS[0].ruta);
+    await comprobarDatosCargados(page, PAGINAS[0]);
+    await page.locator('#tabla-body tr').first().click();
+    await expect(page.locator('#modal-content')).toContainText(leerTraducciones(PAGINAS[0].idioma).comun.errorCargaDetalle);
+    await expect(page.locator(ENLACE_ANUNCIO)).toHaveCount(0);
+    expect(errores).toEqual([]);
+  });
+}
+
+for (const pagina of PAGINAS_RANKING) {
+  test(`${pagina.ruta}: el modal de una empresa carga los enlaces a sus anuncios`, async ({ page }) => {
+    const errores = await abrirSinCdn(page, pagina.ruta);
+    await comprobarDatosCargados(page, pagina);
+    await page.locator('#tabla-body tr').first().click();
+    await expect(page.locator(`${CELDA_ENLACE_RANKING} a[href^="http"]`).first()).toBeVisible();
+    expect(errores).toEqual([]);
+  });
+}
+
+test('si falla el detalle, el modal del ranking lo avisa y no muestra enlaces', async ({ page }) => {
+  const errores = [];
+  page.on('pageerror', error => errores.push(error.message));
+  await page.route(DETALLE_CONTRATOS, ruta => ruta.abort());
+  await page.route(CDN_GRAFICAS, cortar => cortar.abort());
+  const pagina = PAGINAS_RANKING[0];
+  await page.goto(pagina.ruta);
+  await comprobarDatosCargados(page, pagina);
+  await page.locator('#tabla-body tr').first().click();
+  await expect(page.locator('#modal-content')).toContainText(leerTraducciones(pagina.idioma).comun.errorCargaDetalle);
+  await expect(page.locator(`${CELDA_ENLACE_RANKING} a`)).toHaveCount(0);
+  expect(errores).toEqual([]);
+});
+
+test('el CSV exportado incluye las columnas del detalle', async ({ page }) => {
+  const errores = await abrirSinCdn(page, PAGINAS_INDICE[0].ruta);
+  await comprobarDatosCargados(page, PAGINAS_INDICE[0]);
+  const [descarga] = await Promise.all([
+    page.waitForEvent('download'),
+    page.locator('#btn-exportar').click(),
+  ]);
+  const csv = fs.readFileSync(await descarga.path(), 'utf8').replace(BOM, '');
+  expect(csv.split(/\r?\n/)[0]).toBe(CABECERA_CSV);
+  expect(csv).toMatch(FILA_CSV_CON_URL);
+  await expect(page.locator('#btn-exportar')).toBeEnabled();
+  await expect(page.locator('#btn-exportar')).toHaveText(leerTraducciones(PAGINAS_INDICE[0].idioma).comun.exportarCsv);
+  expect(errores).toEqual([]);
+});
+
+test('si falla el detalle, el botón del CSV lo indica', async ({ page }) => {
+  const errores = [];
+  page.on('pageerror', error => errores.push(error.message));
+  await page.route(DETALLE_CONTRATOS, ruta => ruta.abort());
+  await page.route(CDN_GRAFICAS, cortar => cortar.abort());
+  await page.goto(PAGINAS_INDICE[0].ruta);
+  await comprobarDatosCargados(page, PAGINAS_INDICE[0]);
+  await page.locator('#btn-exportar').click();
+  await expect(page.locator('#btn-exportar')).toHaveText(leerTraducciones(PAGINAS_INDICE[0].idioma).comun.errorCsv);
+  await expect(page.locator('#btn-exportar')).toBeEnabled();
+  expect(errores).toEqual([]);
+});

@@ -22,9 +22,13 @@ const CONFIG = Object.freeze({
   DEBOUNCE_MS: 300,
 });
 
-// Identificador de la fuente TED en los contratos. Debe coincidir con
-// FUENTE.TED de scripts/lib/fuentes.js (lo comprueba scripts/_qa-fuentes.js)
-const FUENTE_TED = 'ted_ue';
+// Columnas del CSV exportado, en orden (también son las claves de cada contrato)
+const CAMPOS_CSV = Object.freeze([
+  'expediente', 'objeto', 'tipo', 'procedimiento', 'organismo',
+  'importe', 'importe_iva', 'adjudicatario', 'nif_adjudicatario',
+  'fecha_publicacion', 'fecha_adjudicacion', 'url_origen',
+]);
+
 // Sección de index.html que contiene las gráficas
 const ID_SECCION_GRAFICAS = 'estadisticas';
 
@@ -234,8 +238,8 @@ function aplicarFiltros() {
     if (f.procedimiento && c.procedimiento !== f.procedimiento) return false;
     if (f.estadoFiltro && c.estado !== f.estadoFiltro) return false;
     if (!DatosCAM.admiteFiltroUte(f.ute, c.es_ute)) return false;
-    if (f.importeMin !== null && (c.importe === null || c.importe < f.importeMin)) return false;
-    if (f.importeMax !== null && (c.importe === null || c.importe > f.importeMax)) return false;
+    if (f.importeMin !== null && (c.importe == null || c.importe < f.importeMin)) return false;
+    if (f.importeMax !== null && (c.importe == null || c.importe > f.importeMax)) return false;
     if (f.fechaDesde && (!c.fecha_publicacion || c.fecha_publicacion < f.fechaDesde)) return false;
     if (f.fechaHasta && (!c.fecha_publicacion || c.fecha_publicacion > f.fechaHasta)) return false;
     return true;
@@ -332,7 +336,7 @@ function renderizarTabla() {
     '<td class="col-organismo"><div class="cell-organismo">' + (resaltar(c.organismo) || '—') + '</div></td>' +
     '<td class="col-tipo">' +
       '<span class="badge ' + badgeClass(c.tipo) + '">' + (esc(c.tipo) || '—') + '</span>' +
-      (c.ted_publication_number || c.fuente === FUENTE_TED ? ' <span class="badge badge--ted" title="' + esc(t('indice.tedTitulo')) + '">TED</span>' : '') +
+      (c.ted ? ' <span class="badge badge--ted" title="' + esc(t('indice.tedTitulo')) + '">TED</span>' : '') +
     '</td>' +
     '<td class="col-estado"><span class="badge ' + est.cls + '">' + esc(est.label) + '</span></td>' +
     '<td class="col-importe"><span class="cell-importe">' + formatearImporte(c.importe) + '</span></td>' +
@@ -368,11 +372,29 @@ function renderizarPaginacion() {
 // Modal de detalle
 // ─────────────────────────────────────────────────────────────────────────────
 
-function abrirModal(c) {
-  const overlay = document.getElementById('modal-overlay');
-  const contenido = document.getElementById('modal-content');
+// Número de la última ficha pedida: si mientras se carga su detalle se abre
+// otra ficha o se cierra el modal, la respuesta ya no vale
+let ultimaFicha = 0;
 
+/**
+ * Muestra un mensaje en el cuerpo del modal (en vez de una ficha).
+ * @param {HTMLElement} contenido - Cuerpo del modal
+ * @param {string} texto
+ * @param {boolean} [cargando] - Si es true, con indicador de carga
+ */
+function mostrarEstadoModal(contenido, texto, cargando = false) {
   contenido.innerHTML =
+    '<div class="empty-state">' + (cargando ? '<div class="loading-spinner"></div>' : '') + '<p></p></div>';
+  contenido.querySelector('p').textContent = texto;
+}
+
+/**
+ * HTML de la ficha de un contrato completo (listado y detalle).
+ * @param {object} c
+ * @returns {string}
+ */
+function htmlFicha(c) {
+  return (
     '<div class="modal-field">' +
     '<div class="modal-field-label">' + esc(t('indice.colObjeto')) + '</div>' +
     '<div class="modal-field-value modal-field-value--large">' + (esc(c.objeto) || '—') + '</div>' +
@@ -443,14 +465,42 @@ function abrirModal(c) {
       ? '<hr class="modal-divider" />' +
         '<div class="modal-field"><div class="modal-field-label">' + esc(t('indice.detalle.fuente')) + '</div>' +
         '<div class="modal-field-value"><a href="' + esc(sanitizarUrl(c.url_origen)) + '" target="_blank" rel="noopener noreferrer">' + esc(t('indice.detalle.verAnuncio')) + '</a></div></div>'
-      : '');
+      : ''));
+}
 
+/**
+ * Abre la ficha de un contrato: el modal aparece enseguida y, cuando llega su
+ * detalle, se pinta la ficha.
+ * @param {object} c - Contrato del listado
+ */
+async function abrirModal(c) {
+  const peticion = ++ultimaFicha;
+  const overlay = document.getElementById('modal-overlay');
+  const contenido = document.getElementById('modal-content');
+
+  mostrarEstadoModal(contenido, t('comun.cargandoDetalle'), true);
+  contenido.setAttribute('aria-busy', 'true');
   overlay.hidden = false;
   document.body.style.overflow = 'hidden';
   document.getElementById('modal-close').focus();
+
+  let ficha;
+  try {
+    ficha = htmlFicha(await DatosCAM.cargarDetalle(c));
+  } catch (err) {
+    console.error(err);
+    if (peticion !== ultimaFicha) return;
+    mostrarEstadoModal(contenido, t('comun.errorCargaDetalle'));
+    contenido.removeAttribute('aria-busy');
+    return;
+  }
+  if (peticion !== ultimaFicha) return;
+  contenido.innerHTML = ficha;
+  contenido.removeAttribute('aria-busy');
 }
 
 function cerrarModal() {
+  ultimaFicha++;
   document.getElementById('modal-overlay').hidden = true;
   document.body.style.overflow = '';
 }
@@ -459,13 +509,11 @@ function cerrarModal() {
 // Exportar CSV
 // ─────────────────────────────────────────────────────────────────────────────
 
-function exportarCsv() {
-  const campos = [
-    'expediente', 'objeto', 'tipo', 'procedimiento', 'organismo',
-    'importe', 'importe_iva', 'adjudicatario', 'nif_adjudicatario',
-    'fecha_publicacion', 'fecha_adjudicacion', 'url_origen',
-  ];
-
+/**
+ * Descarga como CSV los contratos dados (completos, con su detalle).
+ * @param {object[]} contratos
+ */
+function descargarCsv(contratos) {
   /**
    * Escapa un valor para CSV de forma segura:
    * - Envuelve en comillas si contiene separador, comillas o saltos de línea
@@ -486,9 +534,9 @@ function exportarCsv() {
   }
 
   const filas = [
-    campos.join(';'),
-    ...estado.filtrados.map(c =>
-      campos.map(k => escaparCsv(c[k])).join(';')
+    CAMPOS_CSV.join(';'),
+    ...contratos.map(c =>
+      CAMPOS_CSV.map(k => escaparCsv(c[k])).join(';')
     ),
   ];
 
@@ -499,6 +547,29 @@ function exportarCsv() {
   a.download = 'contratoscam-' + new Date().toISOString().split('T')[0] + '.csv';
   a.click();
   URL.revokeObjectURL(url);
+}
+
+/**
+ * Exporta a CSV los contratos filtrados. Algunas columnas están en el detalle,
+ * así que primero se piden los trozos que haga falta, avisándolo en el botón;
+ * si falla, el botón lo indica y pulsarlo de nuevo reintenta.
+ */
+async function exportarCsv() {
+  const boton = document.getElementById('btn-exportar');
+  const contratos = [...estado.filtrados];
+
+  boton.disabled = true;
+  boton.textContent = t('comun.preparandoCsv');
+  try {
+    const completos = await DatosCAM.cargarDetalles(contratos);
+    boton.textContent = t('comun.exportarCsv');
+    descargarCsv(completos);
+  } catch (err) {
+    console.error(err);
+    boton.textContent = t('comun.errorCsv');
+  } finally {
+    boton.disabled = false;
+  }
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
