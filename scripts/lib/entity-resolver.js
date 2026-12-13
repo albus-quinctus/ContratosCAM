@@ -397,6 +397,28 @@ export function aplicarResolucion(contratos, resolver) {
   };
 }
 
+/**
+ * Recalcula desde cero las marcas de UTE de un contrato (es_ute y
+ * miembros_ute) a partir de su adjudicatario. Quita las marcas que ya no
+ * correspondan, como las heredadas de otra versión del contrato.
+ *
+ * @param {object} contrato - Contrato a marcar (se modifica)
+ * @returns {{ esUte: boolean, miembros: string[] }} Resultado de detectarUTE
+ */
+export function marcarUTE(contrato) {
+  const deteccion = detectarUTE(contrato.adjudicatario, contrato.nif_adjudicatario);
+  const { esUte, miembros } = deteccion;
+
+  // Se asigna sobre el campo existente para no cambiar el orden de los campos
+  if (esUte) contrato.es_ute = true;
+  else delete contrato.es_ute;
+
+  if (miembros.length > 0) contrato.miembros_ute = miembros;
+  else delete contrato.miembros_ute;
+
+  return deteccion;
+}
+
 // ─────────────────────────────────────────────────────────────────────────────
 // Categorización de organismos
 // ─────────────────────────────────────────────────────────────────────────────
