@@ -11,7 +11,7 @@
 | Problema | Impacto | Estado actual |
 |---|---|---|
 | Solo ~2.900 contratos (feed rolling, no histórico) | 🔴 Muy alto | `download:full` implementado pero sin ejecutar |
-| `fecha_formalizacion` al 0% | 🔴 Alto | PLACE en 404; extracción desde PLACSP implementada en esta sesión, pendiente de fusionar (valor tras la próxima ETL) |
+| `fecha_formalizacion` al 0% | 🔴 Alto | PLACE en 404; la extracción desde PLACSP ya existe (valor tras la próxima ETL) |
 | `estado` existe en el XML pero no se muestra en el frontend | 🟡 Alto | Mapeado en `transform.js` pero sin filtro UI |
 | `nif_adjudicatario` al 81,7 % (5,9 % de los adjudicados sin NIF: 3.410 de 58.088) | 🟡 Bajo | `enrich-nif.js` probado sin resultados; ver Bloque G |
 | PLACSP CSV avanzado sin investigar | 🟡 Medio | Puede tener campos extra o más cobertura |

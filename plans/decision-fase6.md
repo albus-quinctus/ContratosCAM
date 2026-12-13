@@ -1,8 +1,9 @@
 # Decisión Fase 6: Turso o JSON estático optimizado
 
-> **Estado:** propuesta pendiente de decisión. Este documento compara las
-> opciones y recomienda una, pero **la decisión la toma el responsable del
-> proyecto**. No se ha implementado nada.
+> **Estado:** decidido: opción (b), JSON estático optimizado. El responsable del
+> proyecto aprobó la recomendación de la §5. La decisión está registrada en el
+> roadmap, `arquitectura.md` y el `PRD.md` (fase 6.0 de §7); las fases 6.1 a 6.5
+> están pendientes.
 >
 > **Fecha de las medidas:** 5 de diciembre de 2026, sobre los datos publicados en
 > `main` (último cambio en `data/processed/contratos/`: 30-11-2026).
@@ -21,7 +22,7 @@ Los planes fijan cuándo pasar del JSON estático a Turso:
 | [`PRD.md`](PRD.md) NF-10 | 50.000 contratos con JSON estático; Turso si supera 20 MB | 66.921 contratos; 2024, 2025 y 2026 superan 20 MB cada uno |
 | [`arquitectura.md`](arquitectura.md) (Fase 1) | Suficiente hasta ~50.000 contratos (~25 MB de JSON comprimido) | 14,55 MB gzip **en total**; 8,15 MB gzip por visita |
 | [`arquitectura.md`](arquitectura.md) (Fase 2) | Migrar cuando el JSON supere ~20 MB o haya varios años | Hay datos de 2016 a 2026 |
-| [`roadmap.md`](roadmap.md) Fase 6 | Igual que arquitectura | El roadmap aún dice 65.671 contratos / ~91 MB (desfasado) |
+| [`roadmap.md`](roadmap.md) Fase 6 | Igual que arquitectura | Umbral superado: 2025 y 2026 pesan más de 20 MB cada uno |
 
 Los umbrales **brutos** (número de contratos y MB sin comprimir) están superados.
 El umbral **comprimido** (~25 MB) no. Pero el umbral que importa es lo que

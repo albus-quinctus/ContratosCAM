@@ -142,7 +142,7 @@ Una **web pública, gratuita y sin registro** que:
 | NF-07 | **Disponibilidad** | 99.9% (garantizada por CDN de GitHub Pages) |
 | NF-08 | **Legalidad** | Cumple Ley 37/2007 y Ley 19/2013; respeta robots.txt |
 | NF-09 | **Mantenibilidad** | Sin frameworks, sin build step, código legible por cualquier desarrollador junior |
-| NF-10 | **Escalabilidad** | Soporta hasta 50.000 contratos con JSON estático; migración a Turso si supera 20 MB. Hoy hay 66.921 contratos (~92 MB, un fichero por año; datos publicados a 30-11-2026): el umbral está superado y la decisión se toma en la Fase 6 |
+| NF-10 | **Escalabilidad** | JSON estático optimizado (decisión de la Fase 6, ver `plans/decision-fase6.md`). Hoy hay 66.921 contratos (96,9 MB, un fichero por año; datos publicados a 30-11-2026). Turso solo se reconsidera si se cumple un disparador: listado de la visita por defecto > 10 MB gzip, parseo de la visita por defecto en móvil de gama media > 1 s, listado de todos los años > 25 MB gzip, o necesidad funcional (búsqueda con relevancia o variantes en todos los años, o API para terceros) pedida por usuarios reales |
 
 ---
 
