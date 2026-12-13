@@ -11,7 +11,8 @@
  * fecha de formalización (agregados por contrato: el máximo de ofertas y la
  * fecha más antigua; 0 ofertas es un contrato desierto), que el histórico solo se lee
  * con --historico, de dentro de sus ZIP, y que cada feed, semanal o
- * histórico, anota su fuente.
+ * histórico, anota su fuente. También parsea anuncios de TED (parse-ted.js)
+ * para comprobar que el 0 de ofertas de TED llega intacto hasta transform.
  *
  * Uso: node scripts/_qa-parse.js
  */
@@ -42,6 +43,8 @@ const FEED_AGREGADAS = feedPorClave('agregadas');
 const DIR_HISTORICO = path.join(RAIZ, 'data/raw/historico', FEED_AGREGADAS.clave);
 const ZIP_HISTORICO = path.join(DIR_HISTORICO, '2019.zip');
 const SALIDA_PARSE = path.join(RAIZ, 'data/raw/parsed-licitaciones.json');
+const DIR_TED = path.join(RAIZ, 'data/raw/ted');
+const SALIDA_PARSE_TED = path.join(RAIZ, 'data/raw/parsed-ted.json');
 
 /**
  * Ejecuta un script del pipeline en la copia temporal.
@@ -57,6 +60,12 @@ function ejecutar(script, args = []) {
 /** Contratos que ha dejado parse.js, por expediente */
 function parseados() {
   const contratos = JSON.parse(fs.readFileSync(SALIDA_PARSE, 'utf-8'));
+  return Object.fromEntries(contratos.map(c => [c.expediente, c]));
+}
+
+/** Contratos que ha dejado parse-ted.js, por expediente */
+function parseadosTED() {
+  const contratos = JSON.parse(fs.readFileSync(SALIDA_PARSE_TED, 'utf-8'));
   return Object.fromEntries(contratos.map(c => [c.expediente, c]));
 }
 
@@ -272,6 +281,63 @@ fs.writeFileSync(path.join(DIR_CONTENIDO_ZIP, 'historico.atom'), feed([
 execFileSync('zip', ['-q', '-j', ZIP_HISTORICO, ...fs.readdirSync(DIR_CONTENIDO_ZIP).map(f => path.join(DIR_CONTENIDO_ZIP, f))]);
 
 // ─────────────────────────────────────────────────────────────────────────────
+// Anuncios de adjudicación de TED de prueba (formulario F03 de 2014)
+// ─────────────────────────────────────────────────────────────────────────────
+
+const OFERTAS_TED = 6;
+const OFERTAS_TED_DESIERTO = 0;
+const TED_CON_OFERTAS = 'TED-OFERTAS';
+const TED_DESIERTO = 'TED-DESIERTO';
+const TED_SIN_OFERTAS = 'TED-SIN-OFERTAS';
+
+/**
+ * Anuncio de adjudicación de TED de un contrato de Madrid. El número de ofertas
+ * es opcional: si no se indica, no se emite su etiqueta.
+ * @param {{ofertas?: number}} datos
+ * @returns {string}
+ */
+function anuncioTED({ ofertas }) {
+  return `<?xml version="1.0" encoding="UTF-8"?>
+<TED_EXPORT>
+  <CODED_DATA_SECTION>
+    <REF_OJS><DATE_PUB>20260901</DATE_PUB></REF_OJS>
+    <NOTICE_DATA>
+      <ISO_COUNTRY VALUE="ES"/>
+      <ORIGINAL_NUTS CODE="ES300"/>
+    </NOTICE_DATA>
+    <CODIF_DATA>
+      <DS_DATE_DISPATCH>20260828</DS_DATE_DISPATCH>
+      <TD_DOCUMENT_TYPE CODE="7"/>
+      <NC_CONTRACT_NATURE CODE="4"/>
+      <PR_PROC CODE="1"/>
+    </CODIF_DATA>
+  </CODED_DATA_SECTION>
+  <FORM_SECTION>
+    <F03_2014>
+      <CONTRACTING_BODY>
+        <ADDRESS_CONTRACTING_BODY><OFFICIALNAME>Consejería de Prueba</OFFICIALNAME></ADDRESS_CONTRACTING_BODY>
+      </CONTRACTING_BODY>
+      <OBJECT_CONTRACT><TITLE><P>Servicio de prueba de TED</P></TITLE></OBJECT_CONTRACT>
+      <AWARD_CONTRACT>
+        <AWARDED_CONTRACT>${ofertas === undefined ? '' : `
+          <NB_TENDERS_RECEIVED>${ofertas}</NB_TENDERS_RECEIVED>`}
+          <CONTRACTOR>
+            <ADDRESS_CONTRACTOR><OFFICIALNAME>Empresa TED SL</OFFICIALNAME></ADDRESS_CONTRACTOR>
+          </CONTRACTOR>
+        </AWARDED_CONTRACT>
+      </AWARD_CONTRACT>
+    </F03_2014>
+  </FORM_SECTION>
+</TED_EXPORT>`;
+}
+
+// parse-ted.js usa el número de publicación (el nombre del fichero) como expediente
+fs.mkdirSync(DIR_TED, { recursive: true });
+fs.writeFileSync(path.join(DIR_TED, `ted-${TED_CON_OFERTAS}.xml`), anuncioTED({ ofertas: OFERTAS_TED }), 'utf-8');
+fs.writeFileSync(path.join(DIR_TED, `ted-${TED_DESIERTO}.xml`), anuncioTED({ ofertas: OFERTAS_TED_DESIERTO }), 'utf-8');
+fs.writeFileSync(path.join(DIR_TED, `ted-${TED_SIN_OFERTAS}.xml`), anuncioTED({}), 'utf-8');
+
+// ─────────────────────────────────────────────────────────────────────────────
 // Tests: periodos y URL del histórico
 // ─────────────────────────────────────────────────────────────────────────────
 
@@ -341,6 +407,20 @@ console.log('\n📋 Tests: parseo del feed semanal');
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
+// Tests: parseo de TED
+// ─────────────────────────────────────────────────────────────────────────────
+
+console.log('\n📋 Tests: parseo de TED');
+
+{
+  assert('parse-ted termina sin errores', ejecutar('parse-ted.js').codigo, 0);
+  const contratos = parseadosTED();
+  assert('guarda el número de ofertas de TED', contratos[TED_CON_OFERTAS].num_ofertas, OFERTAS_TED);
+  assert('conserva el 0 de ofertas de TED (desierto)', contratos[TED_DESIERTO].num_ofertas, OFERTAS_TED_DESIERTO);
+  assert('sin el dato no hay ofertas', contratos[TED_SIN_OFERTAS].num_ofertas, null);
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
 // Tests: parseo del histórico y transformación
 // ─────────────────────────────────────────────────────────────────────────────
 
@@ -384,6 +464,10 @@ console.log('\n📋 Tests: histórico y transformación');
   assert('…y queda formalizado', historico.estado, 'formalizado');
   assert('sin anuncios, la fecha de publicación es la de la última modificación', historico.fecha_publicacion, '2026-10-05');
   assertDeep('el contrato del histórico conserva su fuente', [historico.fuente, historico.fuentes], [FEED_AGREGADAS.fuente, [FEED_AGREGADAS.fuente]]);
+
+  assertDeep('transform conserva las ofertas de TED, también el 0',
+    [TED_CON_OFERTAS, TED_DESIERTO, TED_SIN_OFERTAS].map(expediente => normalizados[expediente].num_ofertas),
+    [OFERTAS_TED, OFERTAS_TED_DESIERTO, null]);
 
   assert('validate aprueba la copia de trabajo', ejecutar('validate.js').codigo, 0);
 }

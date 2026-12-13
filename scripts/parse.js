@@ -21,6 +21,7 @@ import { XMLParser } from 'fast-xml-parser';
 import { esDeCAM } from './lib/filtro-cam.js';
 import { EXTENSION_ZIP, FEEDS_HISTORICO, HISTORICO_DIR, feedDeFicheroSemanal } from './lib/feeds-placsp.js';
 import { atomsDeZip, leerDeZip } from './lib/zip.js';
+import { entero, texto } from './lib/xml.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const RAW_DIR = path.join(__dirname, '../data/raw');
@@ -88,21 +89,6 @@ function get(obj, ...keys) {
 }
 
 /**
- * Extrae el texto de un nodo XML que puede ser string o {#text: string, @_attr: ...}
- * @param {*} node
- * @returns {string|null}
- */
-function texto(node) {
-  if (node == null) return null;
-  if (typeof node === 'string') return node.trim() || null;
-  if (typeof node === 'number') return String(node);
-  if (typeof node === 'object' && node['#text'] != null) {
-    return String(node['#text']).trim() || null;
-  }
-  return null;
-}
-
-/**
  * Extrae un importe numérico de un nodo XML.
  * @param {*} node
  * @returns {number|null}
@@ -112,18 +98,6 @@ function importe(node) {
   if (val == null) return null;
   const num = parseFloat(val);
   return isNaN(num) ? null : num;
-}
-
-/**
- * Extrae un número entero de un nodo XML.
- * @param {*} node
- * @returns {number|null} null si el nodo no existe o no es un entero
- */
-function entero(node) {
-  const val = texto(node);
-  if (val == null) return null;
-  const num = Number(val);
-  return Number.isInteger(num) ? num : null;
 }
 
 /**

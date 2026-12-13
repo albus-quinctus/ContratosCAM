@@ -38,7 +38,7 @@
     "etl:ted": "npm run download:ted && npm run parse:ted",
     "etl:all": "npm run download && npm run download:ted && npm run parse && npm run parse:ted && npm run transform && npm run resolve && npm run import-db && npm run validate && npm run publicar",
     "etl:validate": "npm run etl:all && npm run validate",
-    "etl:full": "npm run etl:all && npm run enrich:nif && npm run validate && npm run publicar",
+    "etl:full": "npm run etl:all && npm run validate && npm run publicar",
     "update:estados": "node scripts/update-estados.js",
     "update:estados:dry": "node scripts/update-estados.js --dry-run",
     "serve": "npx serve . --listen 3000",

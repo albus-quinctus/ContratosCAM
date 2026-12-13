@@ -62,7 +62,7 @@ El feed Atom usa el estándar CODICE (Common Data Interface for Contracting Enti
 | `cac:PartyName/cbc:Name` | `organismo` | Nombre del órgano de contratación |
 | `cbc:TaxExclusiveAmount` | `importe` | Importe sin IVA |
 | `cbc:TaxInclusiveAmount` | `importe_iva` | Importe con IVA |
-| `cbc:StatusCode` | `estado_xml` | Código de estado original del feed |
+| `cbc:StatusCode` | `estado_xml` | Estado del feed traducido (`ADJ` → `adjudicado`); si el código no se reconoce, se guarda tal cual |
 | `cbc:CPVCode` | `cpv` | Código CPV de la categoría de compra |
 | `cbc:DurationMeasure` | `duracion_meses` | Duración del contrato en meses |
 | `cbc:EstimatedOverallContractAmount` | `valor_estimado` | Valor estimado total |
@@ -73,7 +73,7 @@ El feed Atom usa el estándar CODICE (Common Data Interface for Contracting Enti
 
 El campo `estado` es un valor **derivado** calculado por `scripts/transform.js` a partir del código XML y los datos disponibles. No se toma directamente del feed; se infiere con la función `derivarEstado()`:
 
-| Código XML (`estado_xml`) | Datos adicionales | Estado derivado |
+| Código XML (`cbc:StatusCode`) | Datos adicionales | Estado derivado |
 |--------------------------|-------------------|-----------------|
 | `ANUL` | — | `anulado` |
 | `RES` | — | `resuelto` |
@@ -85,7 +85,7 @@ El campo `estado` es un valor **derivado** calculado por `scripts/transform.js` 
 | `PUB` o vacío | publicado hace >6 meses | `posiblemente_resuelto` |
 | `PUB` o vacío | publicado hace ≤6 meses | `en_licitacion` |
 
-El campo `estado_xml` conserva el código original del feed para auditoría. El campo `estado_verificado_en` registra la fecha en que se verificó el estado actual contra la web de PLACSP (mediante `scripts/update-estados.js`).
+El campo `estado_xml` guarda el estado del feed traducido a texto (`PUB` → `publicado`, `ADJ` → `adjudicado`…, según `ESTADOS_XML` de `scripts/transform.js`); solo conserva el código original si no está en esa tabla. El campo `estado_verificado_en` registra la fecha en que se verificó el estado actual contra la web de PLACSP (mediante `scripts/update-estados.js`).
 
 ---
 
@@ -347,7 +347,7 @@ Estos son los problemas más frecuentes que el script `scripts/transform.js` deb
 | Campos con saltos de línea dentro de comillas | Baja | Usar `relax_column_count: true` en csv-parse |
 | Importes negativos (correcciones) | Baja | Registrar como `null` con nota en logs |
 | Estado obsoleto (feed captura estado al descargar) | Alta | `derivarEstado()` infiere estado con lógica combinada; `update-estados.js` verifica contra web PLACSP |
-| NIF del adjudicatario ausente (~61%) | Alta | `scripts/enrich-nif.js` busca NIF en ficha PLACSP y OpenCorporates |
+| NIF del adjudicatario ausente (~6 % de los adjudicados, dic-2026) | Baja | El NIF viene del feed; `scripts/enrich-nif.js` (manual, fuera de `etl:full`) no encontró ninguno en 142 consultas |
 | `cpv` y `duracion_meses` ausentes en contratos antiguos | Media | Extraídos del XML CODICE cuando disponibles; null si no |
 
 ---
