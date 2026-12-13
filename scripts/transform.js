@@ -376,7 +376,8 @@ function transformarContratoTED(crudo) {
     // TED no da fecha de modificación: se usa la de publicación del anuncio
     fecha_actualizacion: fechaPub,
     // Campos enriquecidos exclusivos de TED
-    num_ofertas: crudo.num_ofertas || null,
+    // 0 es un dato real (contrato desierto): se conserva con ??
+    num_ofertas: crudo.num_ofertas ?? null,
     ted_publication_number: crudo.ted_publication_number || null,
     criterios_adjudicacion: limpiarVacio(crudo.criterios_adjudicacion) || null,
   };
@@ -547,7 +548,7 @@ async function main() {
     }
 
     // Campos enriquecidos de TED
-    const conOfertas = contratos.filter(c => c.num_ofertas).length;
+    const conOfertas = contratos.filter(c => c.num_ofertas != null).length;
     if (conOfertas > 0) {
       console.log(`\n  🇪🇺 Datos enriquecidos TED:`);
       console.log(`     • Con num_ofertas: ${conOfertas}`);

@@ -18,6 +18,7 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 import { XMLParser } from 'fast-xml-parser';
 import { FUENTE } from './lib/fuentes.js';
+import { entero, texto } from './lib/xml.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const RAW_DIR = path.join(__dirname, '../data/raw/ted');
@@ -82,19 +83,6 @@ function get(obj, ...keys) {
     current = current[key];
   }
   return current;
-}
-
-/**
- * Extrae texto de un nodo que puede ser string, number, o {#text: ...}
- */
-function texto(node) {
-  if (node == null) return null;
-  if (typeof node === 'string') return node.trim() || null;
-  if (typeof node === 'number') return String(node);
-  if (typeof node === 'object' && node['#text'] != null) {
-    return String(node['#text']).trim() || null;
-  }
-  return null;
 }
 
 /**
@@ -323,7 +311,7 @@ function extraerContratoTED(parsed, publicationNumber) {
         if (nbTenders) {
           const ac = Array.isArray(nbTenders) ? nbTenders[0] : nbTenders;
           const nb = get(ac, 'NB_TENDERS_RECEIVED');
-          if (nb != null) numOfertas = parseInt(texto(nb)) || null;
+          numOfertas = entero(nb);
 
           // Adjudicatario
           const contractors = get(ac, 'CONTRACTOR') || get(ac, 'CONTRACTORS');
@@ -565,7 +553,7 @@ async function main() {
   // Estadísticas
   if (contratos.length > 0) {
     const conAdjudicatario = contratos.filter(c => c.adjudicatario).length;
-    const conOfertas = contratos.filter(c => c.num_ofertas).length;
+    const conOfertas = contratos.filter(c => c.num_ofertas != null).length;
     const conImporte = contratos.filter(c => c.importe_total).length;
     const conCriterios = contratos.filter(c => c.criterios_adjudicacion).length;
     console.log(`\n📈 Estadísticas:`);
