@@ -2,14 +2,15 @@
  * scripts/_qa-utes.js
  *
  * Suite de tests unitarios para la detección de UTEs y la extracción de sus
- * miembros (detectarUTE y extraerMiembrosUTE, scripts/lib/entity-resolver.js).
+ * miembros (detectarUTE, extraerMiembrosUTE y marcarUTE,
+ * scripts/lib/entity-resolver.js).
  * Cubre los casos de la sección 5 de plans/diseno-utes.md, cada separador
  * de miembros y los falsos positivos.
  *
  * Uso: node scripts/_qa-utes.js
  */
 
-import { detectarUTE, extraerMiembrosUTE } from './lib/entity-resolver.js';
+import { detectarUTE, extraerMiembrosUTE, marcarUTE } from './lib/entity-resolver.js';
 import { assertDeep, terminar } from './lib/qa.js';
 
 // Cada caso: [descripción, nombre, NIF, resultado esperado de detectarUTE]
@@ -98,6 +99,34 @@ console.log('\n📋 Tests: detectarUTE()');
 for (const [descripcion, nombre, nif, esperado] of CASOS_DETECCION) {
   assertDeep(descripcion, detectarUTE(nombre, nif), esperado);
 }
+
+console.log('\n📋 Tests: marcarUTE()');
+
+// Cada caso: [descripción, contrato de entrada, contrato esperado tras marcar]
+const CASOS_MARCADO = [
+  ['Quita la marca heredada si el adjudicatario no es UTE',
+    { adjudicatario: 'INCO, ESTUDIO TÉCNICO, S.L.', nif_adjudicatario: null, es_ute: true, miembros_ute: ['ALFA, S.A.', 'BETA, S.L.'] },
+    { adjudicatario: 'INCO, ESTUDIO TÉCNICO, S.L.', nif_adjudicatario: null }],
+  ['Quita los miembros que el nombre ya no respalda',
+    { adjudicatario: 'UTE ESPACIOS PUBLICOS CHAMARTIN 2023', nif_adjudicatario: 'U12345678', es_ute: true, miembros_ute: ['ALFA, S.A.'] },
+    { adjudicatario: 'UTE ESPACIOS PUBLICOS CHAMARTIN 2023', nif_adjudicatario: 'U12345678', es_ute: true }],
+  ['Marca una UTE nueva con sus miembros',
+    { adjudicatario: 'UTE ALFA, S.A. Y BETA, S.L.', nif_adjudicatario: null },
+    { adjudicatario: 'UTE ALFA, S.A. Y BETA, S.L.', nif_adjudicatario: null, es_ute: true, miembros_ute: ['ALFA, S.A.', 'BETA, S.L.'] }],
+  ['No cambia un contrato sin UTE ni marcas',
+    { adjudicatario: 'OBRAS Y SERVICIOS TAGA, S.A.', nif_adjudicatario: 'A12345678' },
+    { adjudicatario: 'OBRAS Y SERVICIOS TAGA, S.A.', nif_adjudicatario: 'A12345678' }],
+];
+
+for (const [descripcion, contrato, esperado] of CASOS_MARCADO) {
+  marcarUTE(contrato);
+  assertDeep(descripcion, contrato, esperado);
+}
+
+const contratoOrdenado = { es_ute: true, miembros_ute: [], adjudicatario: 'UTE ALFA, S.A. Y BETA, S.L.' };
+marcarUTE(contratoOrdenado);
+assertDeep('Conserva el orden de los campos ya presentes',
+  Object.keys(contratoOrdenado), ['es_ute', 'miembros_ute', 'adjudicatario']);
 
 console.log('\n📋 Tests: extraerMiembrosUTE()');
 
