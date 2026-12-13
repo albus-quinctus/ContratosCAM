@@ -94,7 +94,7 @@ contratoscam/
 │   ├── js/
 │   │   ├── app.js         # Lógica del buscador principal
 │   │   ├── ranking.js     # Lógica del ranking de adjudicatarios
-│   │   ├── datos.js       # Carga de los contratos por años y selector de años
+│   │   ├── datos.js       # Carga del listado por años, detalle bajo demanda y selector de años
 │   │   ├── i18n.js        # Traducciones (español e inglés)
 │   │   └── presentacion.js # Formato de importes, fechas y etiquetas
 │   └── locales/           # Textos de la web en español e inglés
@@ -125,9 +125,9 @@ npm install
 # 3. Ejecuta el pipeline completo de datos
 npm run etl
 
-# 4. Sirve el frontend localmente
-npm run serve
-# Abre http://localhost:3000/src/web/ en tu navegador
+# 4. Genera y sirve el sitio localmente
+npm run preview:web
+# Abre http://localhost:3000/ en tu navegador
 ```
 
 ### Scripts disponibles
@@ -152,8 +152,8 @@ npm run serve
 | `npm run etl:validate` | Pipeline completo + validación |
 | `node scripts/medir-pasos.js <script>` | Ejecuta `npm run <script>` y apunta su duración; con `--resumen` muestra la tabla de tiempos (los workflows la publican en su resumen) |
 | `npm run capturas` | Regenera con Playwright las capturas de `docs/capturas/` y la imagen para compartir en redes (`src/web/img/compartir.png`); necesita el sitio servido en local (`npm run preview:web`) |
-| `npm run serve` | Sirve el proyecto en `localhost:3000` (frontend en `/src/web/`) |
-| `npm run dev` | Alias de `serve` para desarrollo local |
+| `npm run serve` | Sirve la raíz del proyecto en `localhost:3000`; la web no tiene datos (los genera `npm run build:web`), usa `npm run preview:web` |
+| `npm run dev` | Alias de `serve` (misma limitación: usa `npm run preview:web`) |
 
 ---
 

@@ -23,6 +23,11 @@ const CONFIG = Object.freeze({
   TOP_CHART: 10,
 });
 
+// Contratos que lista el modal de una empresa (los de mayor importe)
+const MAX_CONTRATOS_MODAL = 20;
+// Texto de la celda del enlace al anuncio cuando no hay enlace
+const SIN_ENLACE = '—';
+
 const { COLOR_PRINCIPAL } = window.Presentacion;
 
 // Mapa de criterio de ordenación → función comparadora
@@ -545,7 +550,53 @@ function renderizarGrafica() {
 // Modal de detalle de empresa
 // ─────────────────────────────────────────────────────────────────────────────
 
+// Número del último modal abierto: si mientras se cargan los enlaces de sus
+// contratos se abre otro modal o se cierra, la respuesta ya no vale
+let ultimoModal = 0;
+
+/**
+ * HTML de la celda del enlace al anuncio oficial de un contrato.
+ * @param {string|null|undefined} url - url_origen del contrato
+ * @returns {string}
+ */
+function htmlEnlace(url) {
+  const urlSegura = sanitizarUrl(url);
+  return urlSegura
+    ? '<a href="' + esc(urlSegura) + '" target="_blank" rel="noopener noreferrer" title="' + esc(t('ranking.detalle.verAnuncioOficial')) + '">↗</a>'
+    : SIN_ENLACE;
+}
+
+/**
+ * Pide el detalle de los contratos del modal y rellena la celda de enlace de
+ * cada uno. Si falla, deja las celdas sin enlace y lo avisa bajo la tabla.
+ * @param {object[]} contratos - Contratos del listado, en el orden de las filas
+ * @param {number} peticion - Número del modal que los pide (ver ultimoModal)
+ */
+async function rellenarEnlaces(contratos, peticion) {
+  const contenido = document.getElementById('modal-content');
+  const celdas = [...contenido.querySelectorAll('td.modal-contrato-link')];
+  let completos;
+  try {
+    completos = await DatosCAM.cargarDetalles(contratos);
+  } catch (err) {
+    console.error(err);
+  }
+  if (peticion !== ultimoModal) return;
+  celdas.forEach((celda, i) => {
+    celda.innerHTML = completos ? htmlEnlace(completos[i].url_origen) : SIN_ENLACE;
+    celda.removeAttribute('aria-busy');
+    celda.removeAttribute('title');
+  });
+  if (!completos) {
+    const nota = document.createElement('p');
+    nota.className = 'modal-more-note';
+    nota.textContent = t('comun.errorCargaDetalle');
+    contenido.querySelector('.modal-tabla-wrapper').after(nota);
+  }
+}
+
 function abrirModal(entrada) {
+  const peticion = ++ultimoModal;
   const overlay   = document.getElementById('modal-overlay');
   const contenido = document.getElementById('modal-content');
 
@@ -572,25 +623,22 @@ function abrirModal(entrada) {
       '</div>'
     ).join('');
 
-  // Tabla de contratos (máx. 20 por importe)
-  const contratosHtml = contratosOrdenados.slice(0, 20).map(c => {
-    const urlSegura = sanitizarUrl(c.url_origen);
+  // Tabla de contratos (los de mayor importe). El enlace al anuncio está en el
+  // detalle, que se pide después (ver rellenarEnlaces)
+  const contratosModal = contratosOrdenados.slice(0, MAX_CONTRATOS_MODAL);
+  const contratosHtml = contratosModal.map(c => {
     return (
       '<tr>' +
       '<td class="modal-contrato-objeto">'   + esc(c.objeto   || '—') + '</td>' +
       '<td class="modal-contrato-organismo">' + esc(c.organismo || '—') + '</td>' +
       '<td class="modal-contrato-importe">'  + formatearImporte(c.importe) + '</td>' +
       '<td class="modal-contrato-fecha">'    + formatearFecha(c.fecha_publicacion) + '</td>' +
-      '<td class="modal-contrato-link">' +
-        (urlSegura
-          ? '<a href="' + esc(urlSegura) + '" target="_blank" rel="noopener noreferrer" title="' + esc(t('ranking.detalle.verAnuncioOficial')) + '">↗</a>'
-          : '—') +
-      '</td>' +
+      '<td class="modal-contrato-link" aria-busy="true" title="' + esc(t('comun.cargandoDetalle')) + '">…</td>' +
       '</tr>'
     );
   }).join('');
 
-  const masContratos = contratosOrdenados.length > 20
+  const masContratos = contratosOrdenados.length > MAX_CONTRATOS_MODAL
     ? '<p class="modal-more-note">' +
       esc(t('ranking.detalle.masContratos', { total: contratosOrdenados.length })) + '</p>'
     : '';
@@ -679,9 +727,11 @@ function abrirModal(entrada) {
   overlay.hidden = false;
   document.body.style.overflow = 'hidden';
   document.getElementById('modal-close').focus();
+  rellenarEnlaces(contratosModal, peticion);
 }
 
 function cerrarModal() {
+  ultimoModal++;
   document.getElementById('modal-overlay').hidden = true;
   document.body.style.overflow = '';
 }

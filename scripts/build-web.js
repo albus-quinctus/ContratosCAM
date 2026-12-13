@@ -5,6 +5,9 @@
  *
  * - Copia el frontend (src/web/) y los JSON procesados (data/processed/,
  *   incluidos los contratos por año de data/processed/contratos/).
+ * - Genera los datos que lee la web (_site/data/web/): el listado de cada año
+ *   y su detalle en trozos (ver scripts/lib/datos-web.js). Solo escribe en
+ *   _site/; los datos de data/ no se modifican.
  * - Genera las páginas de cada idioma traducido (p. ej. _site/en/) a partir
  *   de las páginas en español: mismo HTML con su `lang` y las rutas a los
  *   recursos compartidos subidas un nivel. Los textos se traducen en el
@@ -19,6 +22,8 @@
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
+import { PUBLICADO_DIR, INDICE_ARCHIVO, leerIndice, leerArchivoContratos } from './lib/almacen-contratos.js';
+import { RUTA_DATOS_WEB, datosWebDeArchivo, indiceWeb } from './lib/datos-web.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const RAIZ = path.join(__dirname, '..');
@@ -26,6 +31,9 @@ const WEB_DIR = path.join(RAIZ, 'src/web');
 const DATA_DIR = path.join(RAIZ, 'data/processed');
 const SALIDA_DIR = path.join(RAIZ, '_site');
 const SALIDA_DATA_DIR = path.join(SALIDA_DIR, 'data/processed');
+const SALIDA_DATOS_WEB_DIR = path.join(SALIDA_DIR, RUTA_DATOS_WEB);
+
+const BYTES_POR_MB = 1024 * 1024;
 
 // Idioma de las páginas de src/web/ y de los idiomas con subdirectorio propio
 const IDIOMA_ORIGEN = 'es';
@@ -65,6 +73,42 @@ function copiarWebYDatos() {
   return numJsons;
 }
 
+/**
+ * Escribe un JSON minificado, creando las carpetas que falten.
+ * @param {string} ruta
+ * @param {*} datos
+ * @returns {number} Bytes escritos
+ */
+function escribirJson(ruta, datos) {
+  const texto = JSON.stringify(datos);
+  fs.mkdirSync(path.dirname(ruta), { recursive: true });
+  fs.writeFileSync(ruta, texto);
+  return Buffer.byteLength(texto);
+}
+
+/**
+ * Genera en _site/ los datos de la web (listados y trozos de detalle de cada
+ * año, más su índice) a partir de los contratos publicados.
+ * @returns {{ numListados: number, numTrozos: number, bytes: number }}
+ */
+function generarDatosWeb() {
+  let bytes = 0;
+  let numTrozos = 0;
+  const entradasIndice = [];
+
+  for (const entrada of leerIndice(PUBLICADO_DIR).archivos) {
+    const { entradaIndice, ficheros } = datosWebDeArchivo(entrada, leerArchivoContratos(PUBLICADO_DIR, entrada.archivo));
+    for (const { ruta, contenido } of ficheros) {
+      bytes += escribirJson(path.join(SALIDA_DATOS_WEB_DIR, ruta), contenido);
+    }
+    numTrozos += entradaIndice.detalle.length;
+    entradasIndice.push(entradaIndice);
+  }
+
+  bytes += escribirJson(path.join(SALIDA_DATOS_WEB_DIR, INDICE_ARCHIVO), indiceWeb(entradasIndice));
+  return { numListados: entradasIndice.length, numTrozos, bytes };
+}
+
 function generarPaginaTraducida(html, idioma, nombrePagina) {
   let resultado = html;
   for (const { buscar, reemplazar } of transformaciones(idioma)) {
@@ -91,10 +135,12 @@ function generarIdiomas() {
 
 function main() {
   const numJsons = copiarWebYDatos();
+  const datosWeb = generarDatosWeb();
   const paginas = generarIdiomas();
 
   console.log(`✅ Sitio generado en ${path.relative(RAIZ, SALIDA_DIR)}/`);
   console.log(`   Datos: ${numJsons} JSON copiados`);
+  console.log(`   Datos web: ${datosWeb.numListados} listados, ${datosWeb.numTrozos} trozos de detalle (${(datosWeb.bytes / BYTES_POR_MB).toFixed(1)} MB)`);
   for (const idioma of IDIOMAS_TRADUCIDOS) {
     console.log(`   /${idioma}/: ${paginas.join(', ')}`);
   }
