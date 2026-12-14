@@ -23,6 +23,7 @@ import { FUENTE, FUENTES_VALIDAS } from './lib/fuentes.js';
 import { ESTADOS_VALIDOS } from './lib/estados.js';
 import { CAMPOS_FECHA, FECHA_SOLO_DIA, ANIO_MINIMO_FECHA, ANIO_MAXIMO_FECHA, fechasImposibles } from './lib/fechas.js';
 import { calcularCompletitud, iconoCompletitud } from './lib/completitud.js';
+import { ESTADO_NIF, estadoNif } from './lib/nif.js';
 import {
   dirVigente, leerIndice, leerContratosDe, hayContratosEn, compararConPublicado, mostrarCambios,
   leerEliminacionesAutorizadas, marcarTrabajoValidado, PUBLICADO_DIR, TRABAJO_DIR,
@@ -38,6 +39,16 @@ const PROCEDIMIENTOS_VALIDOS = ['abierto', 'restringido', 'negociado', 'dialogo_
 const URL_REGEX = /^https?:\/\/.+/;
 const NIF_REGEX = /^[A-Z0-9]{8,10}$/;
 const TED_PUB_REGEX = /^\d+-\d{4}$/; // Formato: 239313-2016
+
+/**
+ * Estados de NIF que se avisan en el informe (no bloquean la publicación):
+ * el contrato no se puede agrupar por su NIF.
+ */
+const AVISOS_NIF = Object.freeze([
+  { estado: ESTADO_NIF.CONTROL_ERRONEO, texto: 'con NIF de control incorrecto' },
+  { estado: ESTADO_NIF.RELLENO, texto: 'con NIF de relleno' },
+  { estado: ESTADO_NIF.FORMATO_DESCONOCIDO, texto: 'con NIF de formato desconocido' },
+]);
 
 /** Tamaño a partir del cual se advierte de que un fichero de contratos es grande (MB) */
 const UMBRAL_TAMANO_MB = 20;
@@ -387,6 +398,18 @@ async function main() {
     console.log(`  ⚠️  ${duplicados} posibles duplicados (misma clave de contrato)`);
   } else {
     console.log('  ✅ No se encontraron duplicados');
+  }
+
+  // Avisar de los NIF que no identifican a una empresa
+  console.log('\n🪪 Comprobando NIF...');
+  const estadosNif = datos.filter(c => c.nif_adjudicatario).map(c => estadoNif(c.nif_adjudicatario));
+  const avisosNif = AVISOS_NIF
+    .map(({ estado, texto }) => ({ texto, total: estadosNif.filter(e => e === estado).length }))
+    .filter(({ total }) => total > 0);
+  if (avisosNif.length > 0) {
+    avisosNif.forEach(({ texto, total }) => console.log(`  ⚠️  ${total} contratos ${texto}`));
+  } else {
+    console.log('  ✅ Todos los NIF son fiables');
   }
 
   // Resumen

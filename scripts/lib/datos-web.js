@@ -50,6 +50,10 @@ export const CAMPOS_LISTADO = Object.freeze([
 export const DERIVADOS_LISTADO = Object.freeze({
   // Si el contrato aparece en TED (la tabla muestra su insignia)
   ted: contrato => Boolean(contrato.ted_publication_number || contrato.fuente === FUENTE.TED),
+  // Nombre que publicó la fuente, solo si difiere del que se muestra (la búsqueda lo incluye)
+  adjudicatario_original: contrato => (
+    contrato.adjudicatario_original !== contrato.adjudicatario ? contrato.adjudicatario_original : null
+  ),
 });
 
 /** Campos de cada contrato que solo se piden al abrir su ficha o al exportar el CSV */

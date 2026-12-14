@@ -151,6 +151,23 @@ console.log('\n📋 Tests: indicador TED del listado');
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
+// Tests: nombre original del adjudicatario
+// ─────────────────────────────────────────────────────────────────────────────
+
+console.log('\n📋 Tests: nombre original del listado');
+
+{
+  const listadoDe = cambios => compactar(contrato(1, cambios), CAMPOS_LISTADO, DERIVADOS_LISTADO);
+  assert('Si difiere del adjudicatario, se publica',
+    listadoDe({ adjudicatario: 'Nombre Canónico SL', adjudicatario_original: 'Nombre Original SL' }).adjudicatario_original,
+    'Nombre Original SL');
+  assert('Si coincide con el adjudicatario, no aparece',
+    'adjudicatario_original' in listadoDe({ adjudicatario: 'Empresa 1', adjudicatario_original: 'Empresa 1' }), false);
+  assert('Si el contrato no lo tiene, no aparece',
+    'adjudicatario_original' in listadoDe({ adjudicatario_original: undefined }), false);
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
 // Tests: sin fecha y datos incorrectos
 // ─────────────────────────────────────────────────────────────────────────────
 

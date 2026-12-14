@@ -499,6 +499,7 @@ console.log('\n📋 Tests: histórico y transformación');
   assertDeep('…y como contrato el máximo de ofertas y la formalización más antigua',
     [conLotes.num_ofertas, conLotes.fecha_formalizacion], [OFERTAS_LOTE_2, FORMALIZACION_LOTE_2]);
   assert('con formalización el contrato está formalizado', conLotes.estado, 'formalizado');
+  assert('transform guarda el nombre de la fuente como adjudicatario_original', conLotes.adjudicatario_original, conLotes.adjudicatario);
 
   const desierto = normalizados['CAM-DESIERTO'];
   assert('transform conserva el 0 de un contrato desierto', desierto.num_ofertas, OFERTAS_DESIERTO);

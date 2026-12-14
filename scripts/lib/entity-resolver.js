@@ -7,13 +7,26 @@
  * determinar a qué entidad canónica pertenece y devolver su entity_id + nombre canónico.
  *
  * Estrategias de resolución (en cascada):
- *   1. NIF exacto → lookup en registro maestro
- *   2. Clave normalizada del nombre → lookup en índice de aliases
+ *   1. NIF fiable (formato reconocido y control correcto) → lookup en registro maestro
+ *   2. Clave normalizada del nombre → lookup en índice de nombres, solo si
+ *      apunta a un único NIF fiable (candidato único)
  *   3. Sin match → devuelve null (candidato para revisión futura)
+ *
+ * Un NIF no fiable (control erróneo, formato desconocido o de relleno, ver
+ * lib/nif.js) no se usa para aprender nombres ni para agrupar contratos. Si el
+ * contrato trae uno, se agrupa por nombre solo cuando el nombre apunta a un
+ * único NIF fiable; en cualquier otro caso se deja con su NIF y se anota para
+ * revisión. Los nombres de NOMBRES_SIN_ASIGNAR nunca se asignan por nombre.
+ *
+ * El nombre que publica la fuente se conserva en `adjudicatario_original`
+ * cuando la resolución lo sustituye por el canónico.
  *
  * Este módulo NO tiene efectos secundarios (no lee/escribe archivos).
  * Los datos se pasan como parámetros.
  */
+
+import { nifFiable, estadoNif } from './nif.js';
+import { NOMBRES_SIN_ASIGNAR } from './empresas-conocidas.js';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Funciones de normalización
@@ -97,6 +110,89 @@ export function diceCoefficient(a, b) {
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
+// Índice de nombres, vías de resolución y motivos de revisión
+// ─────────────────────────────────────────────────────────────────────────────
+
+/** Vía por la que se ha resuelto la entidad de un contrato */
+export const VIA_RESOLUCION = Object.freeze({
+  NIF: 'nif',                       // NIF fiable
+  NIF_AGRUPADO: 'nif_agrupado',     // NIF no fiable, agrupado por un nombre con candidato único
+  NOMBRE: 'nombre',                 // Sin NIF, agrupado por un nombre con candidato único
+  NIF_NO_VALIDO: 'nif_no_valido',   // NIF no fiable sin agrupar: se queda con su NIF
+  SIN_MATCH: 'sin_match',           // Sin NIF y sin candidato único: id provisional
+});
+
+/** Motivo por el que un contrato queda anotado para revisión manual */
+export const MOTIVO_REVISION = Object.freeze({
+  NIF_NO_VALIDO_NOMBRE_AMBIGUO: 'nif_no_valido_nombre_ambiguo',
+  NIF_NO_VALIDO_SIN_CANDIDATO: 'nif_no_valido_sin_candidato',
+  SIN_NIF_NOMBRE_AMBIGUO: 'sin_nif_nombre_ambiguo',
+});
+
+/**
+ * Condiciones de revisión: la primera regla que aplique al resultado de
+ * resolverEmpresa da el motivo de la fila.
+ * @type {ReadonlyArray<{ motivo: string, aplica: (resultado: { via: string, candidatos: string[] }) => boolean }>}
+ */
+const REGLAS_REVISION = Object.freeze([
+  {
+    motivo: MOTIVO_REVISION.NIF_NO_VALIDO_NOMBRE_AMBIGUO,
+    aplica: ({ via, candidatos }) => via === VIA_RESOLUCION.NIF_NO_VALIDO && candidatos.length > 1,
+  },
+  {
+    motivo: MOTIVO_REVISION.NIF_NO_VALIDO_SIN_CANDIDATO,
+    aplica: ({ via, candidatos }) => via === VIA_RESOLUCION.NIF_NO_VALIDO && candidatos.length === 0,
+  },
+  {
+    motivo: MOTIVO_REVISION.SIN_NIF_NOMBRE_AMBIGUO,
+    aplica: ({ via, candidatos }) => via === VIA_RESOLUCION.SIN_MATCH && candidatos.length > 1,
+  },
+]);
+
+/**
+ * Nombre del adjudicatario tal como lo publicó la fuente: el original si
+ * se conservó al resolver y, si no, el que trae el contrato.
+ *
+ * @param {object} contrato
+ * @returns {string|null}
+ */
+export function nombreDeFuente(contrato) {
+  return contrato.adjudicatario_original ?? contrato.adjudicatario;
+}
+
+/**
+ * Índice de nombres → NIF fiables que los usan, con el nombre canónico y los
+ * alias de cada empresa del registro y con los aliases_sin_nif. Ignora los
+ * NIF no fiables y las claves de los nombres excluidos. Es la única fuente
+ * de las agrupaciones por nombre (resolución y registro).
+ *
+ * @param {object} registro - Registro maestro (empresas y aliases_sin_nif)
+ * @param {ReadonlyArray<string>} [nombresExcluidos] - Nombres que nunca se asignan por nombre
+ * @returns {Map<string, Set<string>>} clave de claveEmpresa → NIF
+ */
+export function indiceNifsPorNombre(registro, nombresExcluidos = NOMBRES_SIN_ASIGNAR) {
+  const clavesExcluidas = new Set(nombresExcluidos.map(claveEmpresa));
+  const indice = new Map();
+
+  const anotar = (clave, nif) => {
+    if (clavesExcluidas.has(clave)) return;
+    if (!indice.has(clave)) indice.set(clave, new Set());
+    indice.get(clave).add(nif);
+  };
+
+  for (const [nif, empresa] of Object.entries(registro.empresas || {})) {
+    if (!nifFiable(nif)) continue;
+    for (const nombre of [empresa.nombre_canonico, ...(empresa.aliases || [])]) {
+      anotar(claveEmpresa(nombre), nif);
+    }
+  }
+  for (const [clave, nif] of Object.entries(registro.aliases_sin_nif || {})) {
+    if (nifFiable(nif)) anotar(clave, nif);
+  }
+  return indice;
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
 // Clase EntityResolver
 // ─────────────────────────────────────────────────────────────────────────────
 
@@ -105,7 +201,7 @@ export function diceCoefficient(a, b) {
  *
  * Uso:
  *   const resolver = new EntityResolver(registro);
- *   const { entityId, nombreCanónico } = resolver.resolver('RECIO, S.L.', null);
+ *   const { entityId, nombreCanónico } = resolver.resolverEmpresa('RECIO, S.L.', null);
  */
 export class EntityResolver {
   /**
@@ -113,25 +209,17 @@ export class EntityResolver {
    * @param {object} registro.empresas - Map NIF → { nombre_canonico, aliases[] }
    * @param {object} registro.aliases_sin_nif - Map clave_normalizada → NIF
    * @param {object} registro.organismos - Map clave → { nombre_canonico, aliases[] }
+   * @param {object} [opciones]
+   * @param {ReadonlyArray<string>} [opciones.nombresExcluidos] - Nombres que nunca se asignan por nombre
    */
-  constructor(registro = { empresas: {}, aliases_sin_nif: {}, organismos: {} }) {
+  constructor(
+    registro = { empresas: {}, aliases_sin_nif: {}, organismos: {} },
+    { nombresExcluidos = NOMBRES_SIN_ASIGNAR } = {}
+  ) {
     this.registro = registro;
 
-    // Índice: clave normalizada → NIF (para lookup rápido)
-    this._indiceClave = new Map();
-    for (const [nif, empresa] of Object.entries(registro.empresas)) {
-      // Indexar el nombre canónico
-      this._indiceClave.set(claveEmpresa(empresa.nombre_canonico), nif);
-      // Indexar todos los aliases
-      for (const alias of (empresa.aliases || [])) {
-        this._indiceClave.set(claveEmpresa(alias), nif);
-      }
-    }
-
-    // Índice de aliases sin NIF (ya normalizados en el registro)
-    for (const [clave, nif] of Object.entries(registro.aliases_sin_nif || {})) {
-      this._indiceClave.set(clave, nif);
-    }
+    // Índice: clave normalizada → NIF fiables que usan ese nombre
+    this._nifsPorClave = indiceNifsPorNombre(registro, nombresExcluidos);
 
     // Índice de organismos
     this._indiceOrganismos = new Map();
@@ -145,40 +233,64 @@ export class EntityResolver {
   }
 
   /**
+   * Nombre canónico de la empresa de un NIF, o el nombre dado si no está en el registro.
+   *
+   * @param {string} nif
+   * @param {string} nombre
+   * @returns {string}
+   */
+  _canonicoDe(nif, nombre) {
+    return this.registro.empresas[nif]?.nombre_canonico ?? nombre;
+  }
+
+  /**
    * Resuelve la identidad de un adjudicatario.
    *
-   * @param {string|null} adjudicatario - Nombre del adjudicatario
+   * 1. NIF fiable: es la entidad (vía NIF).
+   * 2. Si no, se buscan los NIF fiables que usan ese nombre (candidatos). Con
+   *    un único candidato se agrupa con él (NIF_AGRUPADO si el contrato traía
+   *    un NIF no fiable, NOMBRE si no traía NIF). Se aplica igual a un NIF de
+   *    formato desconocido o de relleno, que tampoco identifican a nadie.
+   * 3. NIF no fiable y sin candidato único: se queda con su NIF (NIF_NO_VALIDO).
+   * 4. Sin NIF y sin candidato único: sin entidad (SIN_MATCH).
+   *
+   * @param {string|null} adjudicatario - Nombre del adjudicatario (el de la fuente)
    * @param {string|null} nif - NIF del adjudicatario (si disponible)
-   * @returns {{ entityId: string|null, nombreCanónico: string|null }}
+   * @returns {{ entityId: string|null, nombreCanónico: string|null, via: string|null, candidatos: string[] }}
    */
   resolverEmpresa(adjudicatario, nif) {
-    if (!adjudicatario) return { entityId: null, nombreCanónico: null };
+    if (!adjudicatario) return { entityId: null, nombreCanónico: null, via: null, candidatos: [] };
 
-    // Estrategia 1: NIF exacto
-    if (nif && this.registro.empresas[nif]) {
+    if (nifFiable(nif)) {
       return {
         entityId: nif,
-        nombreCanónico: this.registro.empresas[nif].nombre_canonico,
+        nombreCanónico: this._canonicoDe(nif, adjudicatario),
+        via: VIA_RESOLUCION.NIF,
+        candidatos: [],
       };
     }
 
-    // Estrategia 2: clave normalizada del nombre
-    const clave = claveEmpresa(adjudicatario);
-    const nifEncontrado = this._indiceClave.get(clave);
-    if (nifEncontrado && this.registro.empresas[nifEncontrado]) {
+    const candidatos = [...(this._nifsPorClave.get(claveEmpresa(adjudicatario)) ?? [])].sort();
+    if (candidatos.length === 1) {
+      const [candidato] = candidatos;
       return {
-        entityId: nifEncontrado,
-        nombreCanónico: this.registro.empresas[nifEncontrado].nombre_canonico,
+        entityId: candidato,
+        nombreCanónico: this._canonicoDe(candidato, adjudicatario),
+        via: nif ? VIA_RESOLUCION.NIF_AGRUPADO : VIA_RESOLUCION.NOMBRE,
+        candidatos,
       };
     }
 
-    // Estrategia 3: NIF proporcionado pero no en registro → usar NIF como entityId
     if (nif) {
-      return { entityId: nif, nombreCanónico: adjudicatario };
+      return {
+        entityId: nif,
+        nombreCanónico: this._canonicoDe(nif, adjudicatario),
+        via: VIA_RESOLUCION.NIF_NO_VALIDO,
+        candidatos,
+      };
     }
 
-    // Sin match: usar clave como entityId provisional
-    return { entityId: null, nombreCanónico: null };
+    return { entityId: null, nombreCanónico: null, via: VIA_RESOLUCION.SIN_MATCH, candidatos };
   }
 
   /**
@@ -204,11 +316,18 @@ export class EntityResolver {
  * Detecta automáticamente empresas con múltiples variantes de nombre por NIF
  * y genera aliases. También agrupa contratos sin NIF por clave suave.
  *
+ * Lee el nombre de la fuente (nombreDeFuente), no el canónico ya aplicado, y
+ * solo aprende alias de NIF fiables: las entradas de NIF no fiable no
+ * acumulan alias. Los aliases_sin_nif se recalculan desde cero en cada
+ * ejecución y solo incluyen nombres que apuntan a un único NIF fiable.
+ *
  * @param {object[]} contratos - Array de contratos normalizados
  * @param {object} registroExistente - Registro previo para preservar datos manuales
+ * @param {object} [opciones]
+ * @param {ReadonlyArray<string>} [opciones.nombresExcluidos] - Nombres que nunca se asignan por nombre
  * @returns {object} Registro maestro actualizado
  */
-export function construirRegistro(contratos, registroExistente = null) {
+export function construirRegistro(contratos, registroExistente = null, { nombresExcluidos = NOMBRES_SIN_ASIGNAR } = {}) {
   const registro = registroExistente
     ? JSON.parse(JSON.stringify(registroExistente))
     : { empresas: {}, aliases_sin_nif: {}, organismos: {} };
@@ -217,16 +336,17 @@ export function construirRegistro(contratos, registroExistente = null) {
   const porNIF = new Map(); // nif → Map(nombre → frecuencia)
 
   for (const c of contratos) {
-    if (!c.nif_adjudicatario || !c.adjudicatario) continue;
+    const nombreFuente = nombreDeFuente(c);
+    if (!c.nif_adjudicatario || !nombreFuente) continue;
     if (!porNIF.has(c.nif_adjudicatario)) porNIF.set(c.nif_adjudicatario, new Map());
     const freq = porNIF.get(c.nif_adjudicatario);
-    freq.set(c.adjudicatario, (freq.get(c.adjudicatario) || 0) + 1);
+    freq.set(nombreFuente, (freq.get(nombreFuente) || 0) + 1);
   }
 
   // Crear/actualizar entradas en el registro
   for (const [nif, freq] of porNIF) {
     const nombre = nombreCanónico(freq);
-    const aliases = [...freq.keys()].filter(n => n !== nombre);
+    const aliases = nifFiable(nif) ? [...freq.keys()].filter(n => n !== nombre) : [];
 
     if (!registro.empresas[nif]) {
       registro.empresas[nif] = {
@@ -247,40 +367,17 @@ export function construirRegistro(contratos, registroExistente = null) {
   }
 
   // ── Paso 2: Agrupar contratos sin NIF por clave suave ──────────────────────
-  const porClave = new Map(); // clave → Map(nombre → frecuencia)
+  // Se recalcula desde cero: una clave solo apunta a un NIF si ese nombre lo
+  // usa un único NIF fiable del registro.
+  registro.aliases_sin_nif = {};
+  const nifsPorClave = indiceNifsPorNombre(registro, nombresExcluidos);
 
   for (const c of contratos) {
-    if (c.nif_adjudicatario || !c.adjudicatario) continue;
-    const clave = claveEmpresa(c.adjudicatario);
-    if (!porClave.has(clave)) porClave.set(clave, new Map());
-    const freq = porClave.get(clave);
-    freq.set(c.adjudicatario, (freq.get(c.adjudicatario) || 0) + 1);
-  }
-
-  // Para cada grupo sin NIF, verificar si algún alias coincide con una empresa conocida
-  for (const [clave] of porClave) {
-    // ¿Ya existe en el índice de aliases?
-    if (registro.aliases_sin_nif[clave]) continue;
-
-    // ¿Coincide con alguna empresa del registro por clave?
-    let nifEncontrado = null;
-    for (const [nif, empresa] of Object.entries(registro.empresas)) {
-      if (claveEmpresa(empresa.nombre_canonico) === clave) {
-        nifEncontrado = nif;
-        break;
-      }
-      for (const alias of (empresa.aliases || [])) {
-        if (claveEmpresa(alias) === clave) {
-          nifEncontrado = nif;
-          break;
-        }
-      }
-      if (nifEncontrado) break;
-    }
-
-    if (nifEncontrado) {
-      registro.aliases_sin_nif[clave] = nifEncontrado;
-    }
+    const nombreFuente = nombreDeFuente(c);
+    if (c.nif_adjudicatario || !nombreFuente) continue;
+    const clave = claveEmpresa(nombreFuente);
+    const nifs = nifsPorClave.get(clave);
+    if (nifs?.size === 1) registro.aliases_sin_nif[clave] = [...nifs][0];
   }
 
   // ── Paso 3: Detectar variantes de organismos automáticamente ────────────────
@@ -345,35 +442,77 @@ export function construirRegistro(contratos, registroExistente = null) {
  * Aplica la resolución de entidades a un array de contratos.
  * Asigna entity_id y unifica nombres de adjudicatario y organismo.
  *
+ * Resuelve a partir del nombre de la fuente (nombreDeFuente). Si el nombre
+ * resultante difiere, guarda el de la fuente en `adjudicatario_original`. El
+ * NIF del contrato nunca se modifica. Es idempotente.
+ *
  * @param {object[]} contratos - Array de contratos normalizados
  * @param {EntityResolver} resolver - Instancia del resolver
- * @returns {{ contratos: object[], stats: { resueltos: number, sinResolver: number, organismosNormalizados: number } }}
+ * @returns {{
+ *   contratos: object[],
+ *   stats: { resueltos: number, agrupados: number, sinResolver: number, organismosNormalizados: number },
+ *   cambios: object[],
+ *   revision: object[]
+ * }} `cambios` lista los contratos cuyo entity_id o adjudicatario cambian, o que
+ *   ganan adjudicatario_original; `revision`, los que requieren revisión manual
  */
 export function aplicarResolucion(contratos, resolver) {
   let resueltos = 0;
+  let agrupados = 0;
   let sinResolver = 0;
   let organismosNormalizados = 0;
+  const cambios = [];
+  const revision = [];
 
   const resultado = contratos.map(c => {
     const copia = { ...c };
 
     // Resolver empresa
     if (c.adjudicatario) {
-      const { entityId, nombreCanónico: nombre } = resolver.resolverEmpresa(
-        c.adjudicatario,
-        c.nif_adjudicatario
-      );
+      const nombreFuente = nombreDeFuente(c);
+      const r = resolver.resolverEmpresa(nombreFuente, c.nif_adjudicatario);
+      const nombreFinal = r.nombreCanónico ?? nombreFuente;
 
-      if (entityId) {
-        copia.entity_id = entityId;
-        if (nombre && nombre !== c.adjudicatario) {
-          copia.adjudicatario = nombre;
-        }
+      if (r.entityId) {
+        copia.entity_id = r.entityId;
         resueltos++;
+        if (r.via === VIA_RESOLUCION.NIF_AGRUPADO) agrupados++;
       } else {
         // Usar clave suave como entity_id provisional para agrupar variantes
-        copia.entity_id = claveEmpresa(c.adjudicatario);
+        copia.entity_id = claveEmpresa(nombreFuente);
         sinResolver++;
+      }
+      copia.adjudicatario = nombreFinal;
+      if (nombreFinal !== nombreFuente) copia.adjudicatario_original = nombreFuente;
+
+      const estado = c.nif_adjudicatario ? estadoNif(c.nif_adjudicatario) : null;
+      const ganaOriginal = copia.adjudicatario_original !== c.adjudicatario_original;
+      if (copia.entity_id !== c.entity_id || copia.adjudicatario !== c.adjudicatario || ganaOriginal) {
+        cambios.push({
+          id: c.id,
+          via: r.via,
+          nif_adjudicatario: c.nif_adjudicatario ?? null,
+          estado_nif: estado,
+          nombre_fuente: nombreFuente,
+          entity_id_antes: c.entity_id ?? null,
+          entity_id_despues: copia.entity_id,
+          adjudicatario_antes: c.adjudicatario,
+          adjudicatario_despues: copia.adjudicatario,
+          gana_original: ganaOriginal,
+          candidatos: r.candidatos,
+        });
+      }
+      const regla = REGLAS_REVISION.find(({ aplica }) => aplica(r));
+      if (regla) {
+        revision.push({
+          id: c.id,
+          adjudicatario: nombreFuente,
+          nif_adjudicatario: c.nif_adjudicatario ?? null,
+          estado_nif: estado,
+          entity_id: copia.entity_id,
+          candidatos: r.candidatos,
+          motivo: regla.motivo,
+        });
       }
     } else {
       copia.entity_id = null;
@@ -393,7 +532,9 @@ export function aplicarResolucion(contratos, resolver) {
 
   return {
     contratos: resultado,
-    stats: { resueltos, sinResolver, organismosNormalizados },
+    stats: { resueltos, agrupados, sinResolver, organismosNormalizados },
+    cambios,
+    revision,
   };
 }
 
@@ -517,6 +658,16 @@ export function obtenerMapaCategorias() {
  * @type {RegExp}
  */
 const PATRON_NIF_UTE = /^U\d/i;
+
+/**
+ * Indica si un NIF es el de una UTE (empieza por U seguida de dígito).
+ *
+ * @param {string|null} nif
+ * @returns {boolean}
+ */
+export function esNifDeUte(nif) {
+  return !!nif && PATRON_NIF_UTE.test(nif.trim());
+}
 
 /**
  * Patrones que detectan una UTE por el nombre. Se aplican sobre el nombre
@@ -680,7 +831,7 @@ export function detectarUTE(nombre, nif) {
 
   const upper = nombre.toUpperCase().trim();
 
-  const nifEsUte = !!nif && PATRON_NIF_UTE.test(nif.trim());
+  const nifEsUte = esNifDeUte(nif);
   const nombreEsUte = PATRONES_NOMBRE_UTE.some(patron => patron.test(upper));
 
   const esUte = nifEsUte || nombreEsUte;
