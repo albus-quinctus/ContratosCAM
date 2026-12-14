@@ -146,6 +146,59 @@ function mostrarFechaActualizacion(meta) {
 // ─────────────────────────────────────────────────────────────────────────────
 
 /**
+ * Normaliza un nombre de empresa para compararlo (minúsculas, sin tildes ni
+ * puntuación societaria). Misma normalización que `claveEmpresa`
+ * (scripts/lib/entity-resolver.js), con la que el ETL crea el entity_id
+ * provisional de las empresas sin NIF.
+ * @param {string} nombre
+ * @returns {string}
+ */
+function claveNombre(nombre) {
+  return nombre.toLowerCase()
+    .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+    .replace(/[.,;]/g, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+/**
+ * Clave de agrupación de una empresa adjudicataria: entity_id > NIF > nombre
+ * normalizado.
+ * @param {{ entity_id?: string, nif_adjudicatario?: string, adjudicatario: string }} empresa
+ * @returns {string}
+ */
+function claveEntidad(empresa) {
+  return empresa.entity_id || empresa.nif_adjudicatario || claveNombre(empresa.adjudicatario);
+}
+
+/**
+ * Empresas a las que se atribuye un contrato y el importe de cada una. Un
+ * contrato sin reparto de lotes es de su adjudicatario por entero; con
+ * reparto, cada empresa recibe solo lo que suman sus lotes (lo que no consta
+ * no se atribuye a nadie).
+ * @param {object} c - Contrato del listado
+ * @returns {Array<{ empresa: object, importe: number }>} Vacío si no tiene adjudicatario
+ */
+function participaciones(c) {
+  if (!c.adjudicatario) return [];
+  if (!c.reparto_lotes) return [{ empresa: c, importe: c.importe || 0 }];
+  return [
+    { empresa: c, importe: c.reparto_lotes.importe_propio || 0 },
+    ...c.reparto_lotes.otros.map(empresa => ({ empresa, importe: empresa.importe || 0 })),
+  ];
+}
+
+/**
+ * Importe de un contrato atribuido a una empresa del ranking.
+ * @param {object} entrada - Empresa del ranking
+ * @param {object} c - Contrato de la empresa
+ * @returns {number}
+ */
+function importeDe(entrada, c) {
+  return entrada.importePorContrato.get(c);
+}
+
+/**
  * Agrupa los contratos por adjudicatario y calcula métricas por empresa.
  *
  * Estrategia de agrupación (en orden de preferencia):
@@ -156,7 +209,8 @@ function mostrarFechaActualizacion(meta) {
  *      tildes, sin puntuación societaria).
  *
  * El nombre mostrado es el más frecuente dentro del grupo (empate → más largo).
- * Solo incluye contratos con adjudicatario definido.
+ * Solo incluye contratos con adjudicatario definido. Un contrato con lotes
+ * adjudicados a varias empresas cuenta en cada una con el importe de sus lotes.
  *
  * @param {Array} contratos
  * @returns {Array} ranking ordenado por importe total desc
@@ -165,57 +219,53 @@ function construirRanking(contratos) {
   const mapa = new Map();
 
   for (const c of contratos) {
-    if (!c.adjudicatario) continue;
+    for (const { empresa, importe } of participaciones(c)) {
+      const clave = claveEntidad(empresa);
 
-    // Clave de agrupación: entity_id > NIF > nombre normalizado
-    let clave;
-    if (c.entity_id) {
-      clave = 'EID:' + c.entity_id;
-    } else if (c.nif_adjudicatario) {
-      clave = 'NIF:' + c.nif_adjudicatario;
-    } else {
-      clave = 'NOMBRE:' + c.adjudicatario.toLowerCase()
-        .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
-        .replace(/[.,;]/g, '')
-        .replace(/\s+/g, ' ')
-        .trim();
-    }
-
-    if (!mapa.has(clave)) {
-      mapa.set(clave, {
-        nif: c.nif_adjudicatario || null,
-        frecuenciaNombres: new Map(),
-        contratos: [],
-        importeTotal: 0,
-        tipos: new Set(),
-        organismos: new Set(),
-        categorias: new Set(),
-        esUte: false,
-        miembrosUte: [],
-      });
-    }
-
-    const entrada = mapa.get(clave);
-
-    if (!entrada.nif && c.nif_adjudicatario) entrada.nif = c.nif_adjudicatario;
-    if (c.es_ute) {
-      entrada.esUte = true;
-      if (c.miembros_ute && c.miembros_ute.length > 0 && entrada.miembrosUte.length === 0) {
-        entrada.miembrosUte = c.miembros_ute;
+      if (!mapa.has(clave)) {
+        mapa.set(clave, {
+          nif: empresa.nif_adjudicatario || null,
+          frecuenciaNombres: new Map(),
+          contratos: [],
+          importePorContrato: new Map(),
+          importeTotal: 0,
+          tipos: new Set(),
+          organismos: new Set(),
+          categorias: new Set(),
+          esUte: false,
+          miembrosUte: [],
+        });
       }
+
+      const entrada = mapa.get(clave);
+      entrada.importeTotal += importe;
+
+      // Una empresa con varios lotes del mismo contrato cuenta el contrato una vez
+      if (entrada.importePorContrato.has(c)) {
+        entrada.importePorContrato.set(c, entrada.importePorContrato.get(c) + importe);
+        continue;
+      }
+      entrada.importePorContrato.set(c, importe);
+
+      if (!entrada.nif && empresa.nif_adjudicatario) entrada.nif = empresa.nif_adjudicatario;
+      if (empresa.es_ute) {
+        entrada.esUte = true;
+        if (empresa.miembros_ute && empresa.miembros_ute.length > 0 && entrada.miembrosUte.length === 0) {
+          entrada.miembrosUte = empresa.miembros_ute;
+        }
+      }
+
+      const nombreLimpio = empresa.adjudicatario.trim();
+      entrada.frecuenciaNombres.set(
+        nombreLimpio,
+        (entrada.frecuenciaNombres.get(nombreLimpio) || 0) + 1
+      );
+
+      entrada.contratos.push(c);
+      if (c.tipo) entrada.tipos.add(c.tipo);
+      if (c.organismo) entrada.organismos.add(c.organismo);
+      if (c.categoria_organismo) entrada.categorias.add(c.categoria_organismo);
     }
-
-    const nombreLimpio = c.adjudicatario.trim();
-    entrada.frecuenciaNombres.set(
-      nombreLimpio,
-      (entrada.frecuenciaNombres.get(nombreLimpio) || 0) + 1
-    );
-
-    entrada.contratos.push(c);
-    entrada.importeTotal += c.importe || 0;
-    if (c.tipo) entrada.tipos.add(c.tipo);
-    if (c.organismo) entrada.organismos.add(c.organismo);
-    if (c.categoria_organismo) entrada.categorias.add(c.categoria_organismo);
   }
 
   const ranking = [...mapa.values()].map(entrada => {
@@ -233,6 +283,7 @@ function construirRanking(contratos) {
       organismos: [...entrada.organismos].sort(),
       categorias: [...entrada.categorias].sort(),
       contratos: entrada.contratos,
+      importePorContrato: entrada.importePorContrato,
       esUte: entrada.esUte,
       miembrosUte: entrada.miembrosUte,
       // Participaciones en UTEs (se calcula después)
@@ -324,7 +375,7 @@ function aplicarFiltros() {
         return true;
       });
       const n = contratosFiltrados.length;
-      const importeTotal = contratosFiltrados.reduce((s, c) => s + (c.importe || 0), 0);
+      const importeTotal = contratosFiltrados.reduce((s, c) => s + importeDe(entrada, c), 0);
       return Object.assign({}, entrada, {
         numContratos: n,
         importeTotal: importeTotal,
@@ -477,7 +528,7 @@ function actualizarEstadisticas() {
     datos.length.toLocaleString(locale);
 
   document.getElementById('stat-total-contratos').textContent =
-    datos.reduce((s, e) => s + e.numContratos, 0).toLocaleString(locale);
+    new Set(datos.flatMap(e => e.contratosFiltrados || e.contratos)).size.toLocaleString(locale);
 
   const importeTotal = datos.reduce((s, e) => s + e.importeTotal, 0);
   Presentacion.mostrarImporteDestacado(
@@ -605,13 +656,13 @@ function abrirModal(entrada) {
 
   // Si hay filtros activos, usar los contratos filtrados; si no, todos
   const contratosRelevantes = entrada.contratosFiltrados || entrada.contratos;
-  const contratosOrdenados = [...contratosRelevantes].sort((a, b) => (b.importe || 0) - (a.importe || 0));
+  const contratosOrdenados = [...contratosRelevantes].sort((a, b) => importeDe(entrada, b) - importeDe(entrada, a));
 
   // Importe acumulado por tipo (un solo bucle)
   const importePorTipo = {};
   for (const c of contratosRelevantes) {
     const tipo = c.tipo || t('comun.sinClasificar');
-    importePorTipo[tipo] = (importePorTipo[tipo] || 0) + (c.importe || 0);
+    importePorTipo[tipo] = (importePorTipo[tipo] || 0) + importeDe(entrada, c);
   }
 
   const tiposHtml = Object.entries(importePorTipo)
@@ -631,7 +682,7 @@ function abrirModal(entrada) {
       '<tr>' +
       '<td class="modal-contrato-objeto">'   + esc(c.objeto   || '—') + '</td>' +
       '<td class="modal-contrato-organismo">' + esc(c.organismo || '—') + '</td>' +
-      '<td class="modal-contrato-importe">'  + formatearImporte(c.importe) + '</td>' +
+      '<td class="modal-contrato-importe">'  + formatearImporte(importeDe(entrada, c)) + '</td>' +
       '<td class="modal-contrato-fecha">'    + formatearFecha(c.fecha_publicacion) + '</td>' +
       '<td class="modal-contrato-link" aria-busy="true" title="' + esc(t('comun.cargandoDetalle')) + '">…</td>' +
       '</tr>'

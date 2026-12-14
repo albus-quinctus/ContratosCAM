@@ -137,6 +137,7 @@
     "otros": "Otros"
   },
   "indice": {
+    "adjudicatariosMas": "y {{count, number}} más",
     "statsAria": "Resumen de datos",
     "antetitulo": "Transparencia",
     "titular": "¿En qué gasta la Comunidad de Madrid?",

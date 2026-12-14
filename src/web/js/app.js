@@ -172,6 +172,10 @@ function debounce(fn, ms) {
   };
 }
 
+function otrosAdjudicatarios(c) {
+  return c.reparto_lotes ? c.reparto_lotes.otros : [];
+}
+
 function valoresUnicos(datos, campo) {
   return [...new Set(datos.map(d => d[campo]).filter(Boolean))].sort();
 }
@@ -225,9 +229,10 @@ function aplicarFiltros() {
 
   estado.filtrados = estado.datos.filter(c => {
     if (terminos.length > 0) {
-      // Incluir NIF, nombre original de la fuente y miembros de UTE en el texto de búsqueda
+      // Incluir NIF, nombre original de la fuente, miembros de UTE y adjudicatarios de los lotes en el texto de búsqueda
       const texto = [c.objeto, c.organismo, c.adjudicatario, c.adjudicatario_original, c.nif_adjudicatario, c.expediente,
-        ...(c.miembros_ute || [])]
+        ...(c.miembros_ute || []),
+        ...otrosAdjudicatarios(c).flatMap(e => [e.adjudicatario, e.nif_adjudicatario])]
         .join(' ').toLowerCase();
       // Todos los términos deben aparecer (AND)
       if (!terminos.every(t => texto.includes(t))) return false;
@@ -310,6 +315,13 @@ function actualizarBotonFiltros() {
 // Renderizado de tabla
 // ─────────────────────────────────────────────────────────────────────────────
 
+function htmlOtrosAdjudicatarios(c) {
+  const otros = otrosAdjudicatarios(c);
+  if (otros.length === 0) return '';
+  return '<div class="adjudicatarios-mas" title="' + esc(otros.map(e => e.adjudicatario).join(', ')) + '">' +
+    esc(t('indice.adjudicatariosMas', { count: otros.length })) + '</div>';
+}
+
 function renderizarTabla() {
   const tbody = document.getElementById('tabla-body');
   const inicio = (estado.paginaActual - 1) * CONFIG.PAGE_SIZE;
@@ -341,7 +353,8 @@ function renderizarTabla() {
     '<td class="col-estado"><span class="badge ' + est.cls + '">' + esc(est.label) + '</span></td>' +
     '<td class="col-importe"><span class="cell-importe">' + formatearImporte(c.importe) + '</span></td>' +
     '<td class="col-fecha"><span class="cell-fecha">' + formatearFecha(c.fecha_publicacion) + '</span></td>' +
-    '<td class="col-adjudicatario"><div class="cell-adjudicatario">' + (resaltar(c.adjudicatario) || '—') + (c.es_ute ? ' <span class="badge badge--ute" title="' + esc(t('comun.ute')) + '">UTE</span>' : '') + '</div></td>' +
+    '<td class="col-adjudicatario"><div class="cell-adjudicatario">' + (resaltar(c.adjudicatario) || '—') + (c.es_ute ? ' <span class="badge badge--ute" title="' + esc(t('comun.ute')) + '">UTE</span>' : '') + '</div>' +
+      htmlOtrosAdjudicatarios(c) + '</td>' +
     '</tr>';
   }).join('');
 

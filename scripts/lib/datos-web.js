@@ -17,10 +17,16 @@
  *
  * Los campos sin valor (null, undefined, false o lista vacía) no se publican;
  * la web ya los trata como ausentes.
+ *
+ * Los contratos con lotes adjudicados a empresas distintas llevan en el
+ * listado `reparto_lotes` (ver repartoLotes): la web atribuye a cada empresa
+ * solo su parte y no tiene que interpretar los lotes.
  */
 
 import path from 'path';
 import { FUENTE } from './fuentes.js';
+import { claveEmpresa, detectarUTE } from './entity-resolver.js';
+import { sumarImportes } from './importes.js';
 
 /** Carpeta de los datos de la web dentro del sitio (también la usa src/web/js/datos.js) */
 export const RUTA_DATOS_WEB = 'data/web';
@@ -46,6 +52,87 @@ export const CAMPOS_LISTADO = Object.freeze([
   'es_ute', 'miembros_ute', 'entity_id',
 ]);
 
+/** Campos de cada empresa de `reparto_lotes.otros`, con los nombres que tienen en el contrato */
+export const CAMPOS_EMPRESA_LOTE = Object.freeze([
+  'adjudicatario', 'nif_adjudicatario', 'importe', 'es_ute', 'miembros_ute',
+]);
+
+/**
+ * Clave que identifica a la empresa adjudicataria de un lote: su NIF o, si no
+ * lo tiene, su nombre normalizado.
+ * @param {{ adjudicatario: string, nif_adjudicatario?: string|null }} lote
+ * @returns {string}
+ */
+function claveLote(lote) {
+  return lote.nif_adjudicatario || claveEmpresa(lote.adjudicatario);
+}
+
+/**
+ * Lotes con adjudicatario, sin las repeticiones exactas (mismo número de
+ * lote, misma empresa y mismo importe). Los lotes sin número no se comparan.
+ * @param {object[]} lotes
+ * @returns {object[]}
+ */
+function lotesAdjudicados(lotes) {
+  const vistos = new Set();
+  return lotes.filter(lote => {
+    if (!lote.adjudicatario) return false;
+    if (lote.lote == null) return true;
+    const huella = [lote.lote, claveLote(lote), lote.importe].join('|');
+    if (vistos.has(huella)) return false;
+    vistos.add(huella);
+    return true;
+  });
+}
+
+/**
+ * Reparto de un contrato con lotes entre las empresas que se los adjudican.
+ * Se empareja cada lote con la empresa del contrato por NIF o por nombre
+ * normalizado (el primer lote no siempre es el de la empresa del contrato).
+ *
+ * @param {object} contrato - Contrato completo
+ * @returns {{ importe_propio?: number, otros: object[] }|null} `importe_propio`
+ *   es lo que suman los lotes de la empresa del contrato y `otros` las demás
+ *   empresas, por orden de primera aparición, con la suma de sus lotes. Los
+ *   importes que no constan se omiten. null si el contrato no tiene lotes, si
+ *   todos son de la misma empresa o si ninguno es de la empresa del contrato.
+ */
+export function repartoLotes(contrato) {
+  if (!contrato.adjudicatario || !contrato.lotes) return null;
+
+  const lotes = lotesAdjudicados(contrato.lotes);
+  if (new Set(lotes.map(claveLote)).size < 2) return null;
+
+  const esPropio = lote =>
+    (Boolean(lote.nif_adjudicatario) && lote.nif_adjudicatario === contrato.nif_adjudicatario)
+    || claveEmpresa(lote.adjudicatario) === claveEmpresa(contrato.adjudicatario);
+  const propios = lotes.filter(esPropio);
+  if (propios.length === 0) return null;
+
+  const lotesPorEmpresa = new Map();
+  for (const lote of lotes.filter(l => !esPropio(l))) {
+    const clave = claveLote(lote);
+    lotesPorEmpresa.set(clave, [...(lotesPorEmpresa.get(clave) || []), lote]);
+  }
+
+  const otros = [...lotesPorEmpresa.values()].map(deLaEmpresa => {
+    const { adjudicatario, nif_adjudicatario } = deLaEmpresa[0];
+    const { esUte, miembros } = detectarUTE(adjudicatario, nif_adjudicatario);
+    return compactar({
+      adjudicatario,
+      nif_adjudicatario,
+      importe: sumarImportes(deLaEmpresa.map(l => l.importe)),
+      es_ute: esUte,
+      miembros_ute: miembros,
+    }, CAMPOS_EMPRESA_LOTE);
+  });
+
+  if (otros.length === 0) return null;
+
+  const importePropio = sumarImportes(propios.map(l => l.importe));
+  return importePropio == null ? { otros } : { importe_propio: importePropio, otros };
+}
+
 /** Campos que se calculan al generar el listado a partir del contrato completo */
 export const DERIVADOS_LISTADO = Object.freeze({
   // Si el contrato aparece en TED (la tabla muestra su insignia)
@@ -54,6 +141,8 @@ export const DERIVADOS_LISTADO = Object.freeze({
   adjudicatario_original: contrato => (
     contrato.adjudicatario_original !== contrato.adjudicatario ? contrato.adjudicatario_original : null
   ),
+  // Reparto de los lotes entre empresas (solo si hay más de una)
+  reparto_lotes: repartoLotes,
 });
 
 /** Campos de cada contrato que solo se piden al abrir su ficha o al exportar el CSV */

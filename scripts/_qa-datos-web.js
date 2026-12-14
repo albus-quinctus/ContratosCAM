@@ -13,8 +13,10 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 import {
   RUTA_DATOS_WEB, CAMPOS_LISTADO, DERIVADOS_LISTADO, CAMPOS_DETALLE,
-  compactar, nombreTrozo, datosWebDeArchivo, indiceWeb,
+  compactar, nombreTrozo, datosWebDeArchivo, indiceWeb, repartoLotes,
 } from './lib/datos-web.js';
+import { claveEmpresa } from './lib/entity-resolver.js';
+import { sumarImportes } from './lib/importes.js';
 import { ARCHIVO_SIN_FECHA } from './lib/almacen-contratos.js';
 import { FUENTE } from './lib/fuentes.js';
 import { assert, assertDeep, terminar } from './lib/qa.js';
@@ -165,6 +167,99 @@ console.log('\n📋 Tests: nombre original del listado');
     'adjudicatario_original' in listadoDe({ adjudicatario: 'Empresa 1', adjudicatario_original: 'Empresa 1' }), false);
   assert('Si el contrato no lo tiene, no aparece',
     'adjudicatario_original' in listadoDe({ adjudicatario_original: undefined }), false);
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Tests: reparto de los lotes
+// ─────────────────────────────────────────────────────────────────────────────
+
+console.log('\n📋 Tests: importes (scripts/lib/importes.js)');
+
+{
+  assert('sumarImportes suma los importes conocidos', sumarImportes([1, null, 2]), 3);
+  assert('sumarImportes sin ningún importe conocido da null', sumarImportes([null, null]), null);
+  assert('sumarImportes de una lista vacía da null', sumarImportes([]), null);
+  assert('sumarImportes redondea a céntimos', sumarImportes([0.1, 0.2]), 0.3);
+}
+
+console.log('\n📋 Tests: reparto de los lotes entre empresas');
+
+{
+  const PROPIA = Object.freeze({ adjudicatario: 'Propia, S.A.', nif_adjudicatario: 'A11111111' });
+  const OTRA = Object.freeze({ adjudicatario: 'Otra, S.L.', nif_adjudicatario: 'B22222222' });
+  const TERCERA = Object.freeze({ adjudicatario: 'Tercera, S.L.', nif_adjudicatario: 'B33333333' });
+  const UTE = Object.freeze({ adjudicatario: 'UTE ALFA, S.A. - BETA, S.L.', nif_adjudicatario: 'U44444444' });
+  const lote = (numero, empresa, importe) => ({ lote: numero, ...empresa, importe });
+  const conLotes = (lotes, cambios = {}) => contrato(1, { ...PROPIA, lotes, ...cambios });
+  const listadoDe = c => compactar(c, CAMPOS_LISTADO, DERIVADOS_LISTADO);
+
+  assert('Sin lotes no hay reparto', repartoLotes(contrato(1)), null);
+  assert('Sin adjudicatario no hay reparto',
+    repartoLotes(conLotes([lote(1, PROPIA, 5), lote(2, OTRA, 5)], { adjudicatario: null })), null);
+  assert('Varios lotes de la misma empresa no hacen reparto',
+    repartoLotes(conLotes([lote(1, PROPIA, 5), lote(2, PROPIA, 7)])), null);
+  assert('Si ningún lote es de la empresa del contrato no hay reparto',
+    repartoLotes(conLotes([lote(1, OTRA, 5), lote(2, TERCERA, 7)])), null);
+
+  assertDeep('Dos empresas: cada una con el importe de sus lotes',
+    repartoLotes(conLotes([lote(1, PROPIA, 100), lote(2, OTRA, 40.5)])),
+    { importe_propio: 100, otros: [{ adjudicatario: OTRA.adjudicatario, nif_adjudicatario: OTRA.nif_adjudicatario, importe: 40.5 }] });
+  assertDeep('Dos lotes de otra empresa son una entrada con la suma y las otras salen por orden de aparición',
+    repartoLotes(conLotes([lote(1, OTRA, 10), lote(2, PROPIA, 100), lote(3, TERCERA, 1), lote(4, OTRA, 20)])).otros
+      .map(e => [e.adjudicatario, e.importe]),
+    [[OTRA.adjudicatario, 30], [TERCERA.adjudicatario, 1]]);
+  assertDeep('El lote de la empresa del contrato no tiene por qué ser el primero',
+    repartoLotes(conLotes([lote(1, OTRA, 10), lote(2, PROPIA, 100)])).importe_propio, 100);
+
+  const todosNulos = repartoLotes(conLotes([lote(1, PROPIA, null), lote(2, OTRA, null)]));
+  assert('Con todos los importes nulos no hay importe_propio', 'importe_propio' in todosNulos, false);
+  assert('Con todos los importes nulos la otra empresa no lleva importe', 'importe' in todosNulos.otros[0], false);
+  const algunosNulos = repartoLotes(conLotes([lote(1, PROPIA, 100), lote(2, PROPIA, null), lote(3, OTRA, 5), lote(4, OTRA, null)]));
+  assert('Con algunos importes nulos se suman solo los conocidos (propia)', algunosNulos.importe_propio, 100);
+  assert('Con algunos importes nulos se suman solo los conocidos (otra)', algunosNulos.otros[0].importe, 5);
+
+  const sinNif = { adjudicatario: 'PROPIA SA' };
+  assertDeep('Un lote sin NIF con el mismo nombre normalizado es de la empresa del contrato',
+    repartoLotes(conLotes([lote(1, sinNif, 100), lote(2, OTRA, 40)], { adjudicatario: 'Propia, S.A.' })).importe_propio, 100);
+
+  assert('Un lote repetido exactamente (mismo número, empresa e importe) cuenta una vez',
+    repartoLotes(conLotes([lote(1, PROPIA, 100), lote(2, OTRA, 40), lote(2, OTRA, 40)])).otros[0].importe, 40);
+  assert('El mismo importe en otro lote se suma',
+    repartoLotes(conLotes([lote(1, PROPIA, 100), lote(2, OTRA, 40), lote(3, OTRA, 40)])).otros[0].importe, 80);
+  assert('Sin número de lote no se quita ninguna repetición',
+    repartoLotes(conLotes([lote(null, PROPIA, 100), lote(null, OTRA, 40), lote(null, OTRA, 40)])).otros[0].importe, 80);
+
+  assertDeep('Los lotes sin adjudicatario se ignoran',
+    repartoLotes(conLotes([lote(1, PROPIA, 100), lote(2, { adjudicatario: null }, 9), lote(3, OTRA, 40)])).otros
+      .map(e => e.adjudicatario),
+    [OTRA.adjudicatario]);
+  assert('Si solo queda una empresa con adjudicatario no hay reparto',
+    repartoLotes(conLotes([lote(1, PROPIA, 100), lote(2, { adjudicatario: null }, 9)])), null);
+
+  const [ute] = repartoLotes(conLotes([lote(1, PROPIA, 100), lote(2, UTE, 40)])).otros;
+  assert('Otra empresa con NIF de UTE se marca como UTE', ute.es_ute, true);
+  assertDeep('Se publican los miembros de la UTE', ute.miembros_ute, ['ALFA, S.A.', 'BETA, S.L.']);
+  assert('Una empresa que no es UTE no lleva es_ute',
+    'es_ute' in repartoLotes(conLotes([lote(1, PROPIA, 100), lote(2, OTRA, 40)])).otros[0], false);
+
+  assert('El listado de un contrato con reparto lo incluye',
+    listadoDe(conLotes([lote(1, PROPIA, 100), lote(2, OTRA, 40)])).reparto_lotes.otros.length, 1);
+  assert('El listado de un contrato sin reparto no lleva reparto_lotes',
+    'reparto_lotes' in listadoDe(conLotes([lote(1, PROPIA, 100)])), false);
+  assert('El detalle no lleva reparto_lotes ni lotes',
+    CAMPOS_DETALLE.some(campo => ['reparto_lotes', 'lotes'].includes(campo)), false);
+}
+
+console.log('\n📋 Tests: la normalización de nombres del ranking es la de claveEmpresa');
+
+{
+  // ranking.js (código de navegador) no puede importar el módulo: se evalúa su función
+  const declaracion = leerJsWeb('ranking.js').match(/function claveNombre\(nombre\) \{[\s\S]*?\n\}/);
+  assert('Se encuentra claveNombre en ranking.js', declaracion !== null, true);
+  const claveNombre = new Function(`${declaracion[0]}; return claveNombre;`)();
+  for (const nombre of ['RECIO, S.L.', 'Recio S.L.', 'Ñandú  Médica; S.A.', '  UTE  Alfa-Beta ', 'Acción.Verde']) {
+    assert(`claveNombre y claveEmpresa coinciden con «${nombre}»`, claveNombre(nombre), claveEmpresa(nombre));
+  }
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
