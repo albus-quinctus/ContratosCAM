@@ -23,6 +23,8 @@ import { assert, assertDeep, terminar } from './lib/qa.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const JS_WEB_DIR = path.join(__dirname, '../src/web/js');
+const LOCALES_DIR = path.join(__dirname, '../src/web/locales');
+const TRANSFORM_JS = path.join(__dirname, 'transform.js');
 const leerJsWeb = nombre => fs.readFileSync(path.join(JS_WEB_DIR, nombre), 'utf-8');
 
 /**
@@ -328,5 +330,26 @@ console.log('\n📋 Tests: ruta de los datos en la web (src/web/js/datos.js)');
 // datos.js lleva la ruta con barra final; la librería, sin ella
 assert('RUTA_DATOS_WEB de datos.js coincide con la de scripts/lib/datos-web.js',
   valorConstante(leerJsWeb('datos.js'), 'RUTA_DATOS_WEB'), `${RUTA_DATOS_WEB}/`);
+
+console.log('\n📋 Tests: etiquetas de tipo y procedimiento (src/web/locales)');
+
+/**
+ * Valores de una tabla de mapeo de transform.js (código PLACSP → valor).
+ * @param {string} constante - Nombre de la constante (objeto literal)
+ * @returns {string[]} Los valores, ordenados
+ */
+function valoresDeTabla(constante) {
+  const declaracion = fs.readFileSync(TRANSFORM_JS, 'utf-8').match(new RegExp(`const ${constante} = (\\{[^}]*\\});`));
+  assert(`Se encuentra ${constante} en transform.js`, declaracion !== null, true);
+  return Object.values(new Function(`return ${declaracion[1]};`)()).sort();
+}
+
+for (const idioma of ['es', 'en']) {
+  const locale = JSON.parse(fs.readFileSync(path.join(LOCALES_DIR, `${idioma}.json`), 'utf-8'));
+  assertDeep(`locales/${idioma}.json: tipos == TIPOS_CONTRATO de transform.js`,
+    Object.keys(locale.tipos).sort(), valoresDeTabla('TIPOS_CONTRATO'));
+  assertDeep(`locales/${idioma}.json: procedimientos == PROCEDIMIENTOS de transform.js`,
+    Object.keys(locale.procedimientos).sort(), valoresDeTabla('PROCEDIMIENTOS'));
+}
 
 terminar();

@@ -326,25 +326,35 @@ function admiteFiltroUte(valor, esUte) {
 }
 
 /**
- * Valores elegidos en unos selectores.
+ * Valores elegidos en unos selectores, con el texto de la opción elegida.
  * @param {string[]} ids - Ids de los <select>
- * @returns {Map<string, string>} Valor de cada selector, por id
+ * @returns {Map<string, {valor: string, texto: string}>} Elección de cada selector, por id
  */
 function leerValores(ids) {
-  return new Map(ids.map(id => [id, document.getElementById(id).value]));
+  return new Map(ids.map(id => {
+    const select = document.getElementById(id);
+    const opcion = select.selectedOptions[0];
+    return [id, { valor: select.value, texto: opcion ? opcion.textContent : '' }];
+  }));
 }
 
 /**
  * Vuelve a elegir en cada selector el valor guardado con leerValores, si sigue
  * entre sus opciones; si no, la primera opción ("todos").
- * @param {Map<string, string>} valores
+ * @param {Map<string, {valor: string, texto: string}>} valores
+ * @returns {Array<{id: string, texto: string}>} Selectores con una elección que ya no existe
  */
 function restaurarValores(valores) {
-  for (const [id, valor] of valores) {
+  const perdidos = [];
+  for (const [id, { valor, texto }] of valores) {
     const select = document.getElementById(id);
     select.value = valor;
-    if (select.value !== valor) select.selectedIndex = 0;
+    if (select.value !== valor) {
+      select.selectedIndex = 0;
+      perdidos.push({ id, texto });
+    }
   }
+  return perdidos;
 }
 
 window.DatosCAM = Object.freeze({

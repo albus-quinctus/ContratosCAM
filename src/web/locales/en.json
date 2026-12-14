@@ -33,6 +33,8 @@
     "frecuencia": "Updated every week"
   },
   "comun": {
+    "fueraDeAnios": "Only the selected years are searched. There may be results in other years.",
+    "buscarTodosAnios": "Search all years",
     "contratos": "Contracts",
     "importeTotal": "Total amount",
     "millones": "€{{cifra}}M",
@@ -62,6 +64,9 @@
     "miembrosUte": "Member companies of the UTE"
   },
   "filtros": {
+    "quitados_one": "A filter was removed because the selected years have no contracts with that value: {{lista}}",
+    "quitados_other": "{{count}} filters were removed because the selected years have no contracts with those values: {{lista}}",
+    "importeRangoInvalido": "The minimum amount is greater than the maximum; the amount filter is not applied.",
     "todosTipos": "All types",
     "boton": "Filters",
     "botonActivos_one": "Filters ({{count}})",
@@ -116,6 +121,29 @@
     "anulado": "Cancelled",
     "posiblemente_resuelto": "Possibly resolved",
     "publicado": "Published"
+  },
+  "tipos": {
+    "servicios": "Services",
+    "suministros": "Supplies",
+    "obras": "Works",
+    "administrativo_especial": "Special administrative",
+    "privado": "Private",
+    "concesion_obras": "Works concession",
+    "concesion_servicios": "Services concession",
+    "patrimonial": "Property",
+    "otros": "Other"
+  },
+  "procedimientos": {
+    "abierto": "Open",
+    "abierto_simplificado": "Simplified open",
+    "abierto_simplificado_sumario": "Fast-track simplified open",
+    "restringido": "Restricted",
+    "negociado": "Negotiated",
+    "negociado_sin_publicidad": "Negotiated without publication",
+    "dialogo_competitivo": "Competitive dialogue",
+    "asociacion_innovacion": "Innovation partnership",
+    "basado_acuerdo_marco": "Based on a framework agreement",
+    "menor": "Minor contract"
   },
   "categorias": {
     "universidades": "Universities",
