@@ -318,6 +318,7 @@ function transformarContrato(crudo) {
     num_lotes: crudo.num_lotes || null,
     lotes: transformarLotes(crudo.adjudicaciones),
     adjudicatario: adjudicatarioLimpio,
+    adjudicatario_original: adjudicatarioLimpio,
     nif_adjudicatario: normalizarNIF(crudo.nif_adjudicatario),
     fecha_publicacion: fechaPub,
     fecha_adjudicacion: fechaAdj,
@@ -378,6 +379,7 @@ function transformarContratoTED(crudo) {
     duracion_meses: null,
     num_lotes: null,
     adjudicatario: adjudicatarioLimpio,
+    adjudicatario_original: adjudicatarioLimpio,
     nif_adjudicatario: null, // TED no proporciona NIF español
     fecha_publicacion: fechaPub,
     fecha_adjudicacion: fechaAdj,

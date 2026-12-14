@@ -225,8 +225,8 @@ function aplicarFiltros() {
 
   estado.filtrados = estado.datos.filter(c => {
     if (terminos.length > 0) {
-      // Incluir NIF y miembros de UTE en el texto de búsqueda
-      const texto = [c.objeto, c.organismo, c.adjudicatario, c.nif_adjudicatario, c.expediente,
+      // Incluir NIF, nombre original de la fuente y miembros de UTE en el texto de búsqueda
+      const texto = [c.objeto, c.organismo, c.adjudicatario, c.adjudicatario_original, c.nif_adjudicatario, c.expediente,
         ...(c.miembros_ute || [])]
         .join(' ').toLowerCase();
       // Todos los términos deben aparecer (AND)
