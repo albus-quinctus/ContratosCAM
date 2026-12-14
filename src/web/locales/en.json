@@ -137,6 +137,7 @@
     "otros": "Other"
   },
   "indice": {
+    "adjudicatariosMas": "and {{count, number}} more",
     "statsAria": "Data summary",
     "antetitulo": "Transparency",
     "titular": "What does the Community of Madrid spend its money on?",

@@ -50,6 +50,13 @@ const BOM = '\uFEFF';
 const BUSQUEDA_SIN_RESULTADOS = 'zzqxjwv';
 const CERO_RESULTADOS = '0';
 const PAGINAS_ESPANOL = PAGINAS.filter(p => p.idioma === 'es');
+// Índice de los datos de la web y su carpeta (ver scripts/lib/datos-web.js)
+const RUTA_INDICE = '/data/web/indice.json';
+const RUTA_DATOS = '/data/web/';
+// Marcador del número en los textos de las traducciones
+const MARCADOR_NUMERO = '{{count, number}}';
+// Texto con el que la web da formato a los importes (ver formatearImporte)
+const FORMATO_IMPORTE = { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 };
 
 /**
  * Apunta los errores de JavaScript y de consola de la página.
@@ -212,5 +219,49 @@ test('si falla el detalle, el botón del CSV lo indica', async ({ page }) => {
   await page.locator('#btn-exportar').click();
   await expect(page.locator('#btn-exportar')).toHaveText(leerTraducciones(PAGINAS_INDICE[0].idioma).comun.errorCsv);
   await expect(page.locator('#btn-exportar')).toBeEnabled();
+  expect(errores).toEqual([]);
+});
+
+/**
+ * Contrato con reparto de lotes que carga la web por defecto (el año más
+ * reciente): el de mayor importe de su empresa que tiene otros adjudicatarios
+ * con NIF. Se elige a partir de los datos publicados, no de un contrato fijo.
+ * @param {import('@playwright/test').APIRequestContext} request
+ */
+async function contratoConReparto(request) {
+  const indice = await (await request.get(RUTA_INDICE)).json();
+  const archivo = indice.archivos.find(a => a.anio).archivo;
+  const listado = await (await request.get(RUTA_DATOS + archivo)).json();
+  const candidatos = listado
+    .filter(c => c.reparto_lotes && c.reparto_lotes.otros.some(e => e.nif_adjudicatario))
+    .sort((a, b) => (b.reparto_lotes.importe_propio || 0) - (a.reparto_lotes.importe_propio || 0));
+  expect(candidatos.length).toBeGreaterThan(0);
+  const [caso] = candidatos;
+  return { caso, otroNif: caso.reparto_lotes.otros.find(e => e.nif_adjudicatario).nif_adjudicatario };
+}
+
+test('la portada encuentra un contrato por el NIF de otro adjudicatario y avisa de los demás', async ({ page, request }) => {
+  const { caso, otroNif } = await contratoConReparto(request);
+  const errores = await abrirSinCdn(page, PAGINAS_INDICE[0].ruta);
+  await comprobarDatosCargados(page, PAGINAS_INDICE[0]);
+  await page.locator('#input-busqueda').fill(`${otroNif} ${caso.expediente}`);
+  const fila = page.locator('#tabla-body tr').first();
+  await expect(fila.locator('.cell-adjudicatario')).toContainText(caso.adjudicatario);
+  const otros = caso.reparto_lotes.otros;
+  await expect(fila.locator('.adjudicatarios-mas')).toHaveText(
+    leerTraducciones(PAGINAS_INDICE[0].idioma).indice.adjudicatariosMas.replace(MARCADOR_NUMERO, String(otros.length)));
+  expect(errores).toEqual([]);
+});
+
+test('el modal del ranking muestra a cada empresa solo el importe de sus lotes', async ({ page, request }) => {
+  const { caso } = await contratoConReparto(request);
+  const pagina = PAGINAS_RANKING[0];
+  const errores = await abrirSinCdn(page, pagina.ruta);
+  await comprobarDatosCargados(page, pagina);
+  await page.locator('#input-busqueda').fill(caso.nif_adjudicatario);
+  await page.locator('#tabla-body tr').first().click();
+  const importe = page.locator('#modal-content tr', { hasText: caso.objeto }).locator('.modal-contrato-importe');
+  await expect(importe).toHaveText(caso.reparto_lotes.importe_propio.toLocaleString('es-ES', FORMATO_IMPORTE));
+  await expect(importe).not.toHaveText(caso.importe.toLocaleString('es-ES', FORMATO_IMPORTE));
   expect(errores).toEqual([]);
 });

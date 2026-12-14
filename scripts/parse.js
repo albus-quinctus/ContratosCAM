@@ -23,6 +23,7 @@ import { EXTENSION_ZIP, FEEDS_HISTORICO, HISTORICO_DIR, feedDeFicheroSemanal } f
 import { atomsDeZip, leerDeZip } from './lib/zip.js';
 import { entero, texto } from './lib/xml.js';
 import { esFechaImposible } from './lib/fechas.js';
+import { sumarImportes } from './lib/importes.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const RAW_DIR = path.join(__dirname, '../data/raw');
@@ -121,17 +122,6 @@ function maximo(valores) {
 function fechaMasTemprana(fechas) {
   const ordenadas = fechas.filter(f => f && !esFechaImposible(f)).sort();
   return ordenadas[0] ?? null;
-}
-
-/**
- * Suma los importes conocidos de una lista.
- * @param {(number|null)[]} importes
- * @returns {number|null} null si no hay ningún importe conocido
- */
-function sumarImportes(importes) {
-  const conocidos = importes.filter(i => i != null);
-  if (conocidos.length === 0) return null;
-  return Math.round(conocidos.reduce((total, i) => total + i, 0) * 100) / 100;
 }
 
 /**
