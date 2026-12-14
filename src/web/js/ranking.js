@@ -29,6 +29,7 @@ const MAX_CONTRATOS_MODAL = 20;
 const SIN_ENLACE = '—';
 
 const { COLOR_PRINCIPAL } = window.Presentacion;
+const { Filtros } = window;
 
 // Mapa de criterio de ordenación → función comparadora
 const ORDENADORES = {
@@ -54,9 +55,13 @@ const CAMPO_METRICA = {
 // Selectores de filtro cuyas opciones salen de los contratos cargados
 const SELECTS_FILTRO = Object.freeze(['filtro-tipo', 'filtro-categoria', 'filtro-organismo']);
 
+// Campos que solo buscan en los años marcados
+const CAMPOS_FUERA_DE_ANIOS = Object.freeze(['input-busqueda']);
+
 const estado = {
   ranking: [],            // Array de entradas agregadas por adjudicatario
   rankingFiltrado: [],    // Subconjunto tras aplicar filtros/búsqueda
+  contratosRanking: [],   // Contratos distintos del ranking (alimentan los selectores de filtro)
   paginaActual: 1,
   metricaGrafica: 'importe',  // 'importe' | 'contratos'
   chartTop10: null,
@@ -370,7 +375,7 @@ function aplicarFiltros() {
     rankingRecalculado = resultado.map(entrada => {
       const contratosFiltrados = entrada.contratos.filter(c => {
         if (f.tipo && c.tipo !== f.tipo) return false;
-        if (f.categoria && (c.categoria_organismo || 'otros') !== f.categoria) return false;
+        if (f.categoria && (c.categoria_organismo || Filtros.CATEGORIA_SIN_CLASIFICAR) !== f.categoria) return false;
         if (f.organismo && c.organismo !== f.organismo) return false;
         return true;
       });
@@ -429,6 +434,7 @@ function renderizarTabla() {
       '<tr><td colspan="7"><div class="empty-state">' +
       '<p>' + esc(t('ranking.sinAdjudicatarios')) + '</p>' +
       '</div></td></tr>';
+    Filtros.sugerirTodosLosAnios(tbody.querySelector('.empty-state'), CAMPOS_FUERA_DE_ANIOS);
     return;
   }
 
@@ -444,7 +450,7 @@ function renderizarTabla() {
     const porcentaje = valorMax > 0 ? (entrada[campoMetrica] / valorMax) * 100 : 0;
     const tiposBadges = entrada.tipos
       .slice(0, 3)
-      .map(tipo => '<span class="badge ' + badgeClass(tipo) + '">' + esc(tipo) + '</span>')
+      .map(tipo => '<span class="badge ' + badgeClass(tipo) + '">' + esc(Filtros.etiquetaValor('tipo', tipo)) + '</span>')
       .join(' ');
     const numUtes = entrada.participacionesUte.length;
 
@@ -669,7 +675,7 @@ function abrirModal(entrada) {
     .sort((a, b) => b[1] - a[1])
     .map(([tipo, imp]) =>
       '<div class="modal-tipo-row">' +
-      '<span class="badge ' + badgeClass(tipo) + '">' + esc(tipo) + '</span>' +
+      '<span class="badge ' + badgeClass(tipo) + '">' + esc(Filtros.etiquetaValor('tipo', tipo)) + '</span>' +
       '<span class="modal-tipo-importe">' + formatearImporte(imp) + '</span>' +
       '</div>'
     ).join('');
@@ -831,142 +837,14 @@ function exportarCsv() {
 // Inicialización de selectores de filtro
 // ─────────────────────────────────────────────────────────────────────────────
 
-function poblarSelect(id, valores) {
-  const select  = document.getElementById(id);
-  const primera = select.querySelector('option');
-  select.innerHTML = '';
-  select.appendChild(primera);
-  for (const v of valores) {
-    const opt = document.createElement('option');
-    opt.value = v;
-    opt.textContent = v;
-    select.appendChild(opt);
-  }
-}
-
-/**
- * Etiqueta legible de una categoría de organismo (locales/*.json → categorias.<cat>).
- * Si la categoría no tiene traducción se muestra la clave tal cual.
- */
-function etiquetaCategoria(cat) {
-  return t('categorias.' + cat, { defaultValue: cat });
-}
-
-/**
- * Puebla el selector de organismos con optgroups agrupados por categoría.
- * Usa los contratos de todas las entradas del ranking para construir el mapa.
- */
-function poblarSelectOrganismoConOptgroup() {
-  const select = document.getElementById('filtro-organismo');
-  const primera = select.querySelector('option');
-  select.innerHTML = '';
-  select.appendChild(primera);
-
-  // Construir mapa categoría → Set<organismo> desde los contratos del ranking
-  const mapaCat = {};
-  for (const entrada of estado.ranking) {
-    for (const c of entrada.contratos) {
-      if (!c.organismo) continue;
-      const cat = c.categoria_organismo || 'otros';
-      if (!mapaCat[cat]) mapaCat[cat] = new Set();
-      mapaCat[cat].add(c.organismo);
-    }
-  }
-
-  const categoriasOrdenadas = Object.keys(mapaCat)
-    .filter(k => k !== 'otros')
-    .sort((a, b) => etiquetaCategoria(a).localeCompare(etiquetaCategoria(b), locale));
-  if (mapaCat['otros']) categoriasOrdenadas.push('otros');
-
-  for (const cat of categoriasOrdenadas) {
-    const organismos = [...mapaCat[cat]].sort((a, b) => a.localeCompare(b, 'es'));
-    const optgroup = document.createElement('optgroup');
-    optgroup.label = etiquetaCategoria(cat);
-    for (const org of organismos) {
-      const opt = document.createElement('option');
-      opt.value = org;
-      opt.textContent = org;
-      optgroup.appendChild(opt);
-    }
-    select.appendChild(optgroup);
-  }
-}
-
-/**
- * Puebla el selector de categorías con las categorías presentes en el ranking.
- */
-function poblarSelectCategoria() {
-  const select = document.getElementById('filtro-categoria');
-  const primera = select.querySelector('option');
-  select.innerHTML = '';
-  select.appendChild(primera);
-
-  const conteo = {};
-  for (const entrada of estado.ranking) {
-    for (const cat of entrada.categorias) {
-      conteo[cat] = (conteo[cat] || 0) + entrada.numContratos;
-    }
-  }
-
-  const categorias = Object.keys(conteo)
-    .filter(k => k !== 'otros')
-    .sort((a, b) => etiquetaCategoria(a).localeCompare(etiquetaCategoria(b), locale));
-  if (conteo['otros']) categorias.push('otros');
-
-  for (const cat of categorias) {
-    const opt = document.createElement('option');
-    opt.value = cat;
-    opt.textContent = etiquetaCategoria(cat) + ' (' + conteo[cat] + ')';
-    select.appendChild(opt);
-  }
-}
-
-/**
- * Filtra el selector de organismos cuando se selecciona una categoría.
- */
-function filtrarOrganismosPorCategoria(categoriaSeleccionada) {
-  const select = document.getElementById('filtro-organismo');
-  const valorActual = select.value;
-  const primera = select.querySelector('option') || document.createElement('option');
-  if (!primera.value) {
-    primera.value = '';
-    primera.textContent = t('filtros.todosOrganismos');
-  }
-  select.innerHTML = '';
-  select.appendChild(primera);
-
-  if (categoriaSeleccionada) {
-    const organismos = new Set();
-    for (const entrada of estado.ranking) {
-      for (const c of entrada.contratos) {
-        if (c.organismo && (c.categoria_organismo || 'otros') === categoriaSeleccionada) {
-          organismos.add(c.organismo);
-        }
-      }
-    }
-    const lista = [...organismos].sort((a, b) => a.localeCompare(b, 'es'));
-    for (const org of lista) {
-      const opt = document.createElement('option');
-      opt.value = org;
-      opt.textContent = org;
-      select.appendChild(opt);
-    }
-  } else {
-    poblarSelectOrganismoConOptgroup();
-    return;
-  }
-
-  if (valorActual && !select.querySelector('option[value="' + CSS.escape(valorActual) + '"]')) {
-    select.value = '';
-  }
-}
-
 function inicializarFiltros() {
-  const tipos = [...new Set(estado.ranking.flatMap(e => e.tipos))].sort();
+  // Contratos distintos del ranking: uno que reparte lotes entre varias empresas está en varias entradas
+  estado.contratosRanking = [...new Set(estado.ranking.flatMap(e => e.contratos))];
 
-  poblarSelect('filtro-tipo', tipos);
-  poblarSelectCategoria();
-  poblarSelectOrganismoConOptgroup();
+  Filtros.poblarSelect('filtro-tipo', Filtros.valoresUnicos(estado.contratosRanking, 'tipo'),
+    v => Filtros.etiquetaValor('tipo', v));
+  Filtros.poblarSelectCategoria(estado.contratosRanking);
+  Filtros.poblarSelectOrganismoConOptgroup(estado.contratosRanking);
 }
 
 /**
@@ -974,10 +852,10 @@ function inicializarFiltros() {
  * elegido si sigue disponible.
  */
 function repoblarFiltros() {
-  const valores = DatosCAM.leerValores(SELECTS_FILTRO);
-  inicializarFiltros();
-  filtrarOrganismosPorCategoria(valores.get('filtro-categoria'));
-  DatosCAM.restaurarValores(valores);
+  Filtros.repoblarConservando(SELECTS_FILTRO, valores => {
+    inicializarFiltros();
+    Filtros.filtrarOrganismosPorCategoria(estado.contratosRanking, valores.get('filtro-categoria').valor);
+  });
 }
 
 /**
@@ -1031,7 +909,7 @@ async function init() {
   document.getElementById('filtro-tipo').addEventListener('change', aplicarFiltros);
   document.getElementById('filtro-categoria').addEventListener('change', () => {
     const cat = document.getElementById('filtro-categoria').value;
-    filtrarOrganismosPorCategoria(cat);
+    Filtros.filtrarOrganismosPorCategoria(estado.contratosRanking, cat);
     aplicarFiltros();
   });
   document.getElementById('filtro-organismo').addEventListener('change', aplicarFiltros);
@@ -1049,6 +927,7 @@ async function init() {
 
   // 5. Limpiar filtros
   document.getElementById('btn-limpiar').addEventListener('click', () => {
+    document.getElementById('aviso-filtros').hidden = true;
     ['input-busqueda', 'filtro-tipo', 'filtro-categoria', 'filtro-organismo'].forEach(id => {
       document.getElementById(id).value = '';
     });
@@ -1060,7 +939,7 @@ async function init() {
       toggleUteLimpiar.checked = false;
       estado.incluirEstimacionUte = false;
     }
-    filtrarOrganismosPorCategoria('');
+    Filtros.filtrarOrganismosPorCategoria(estado.contratosRanking, '');
     aplicarFiltros();
   });
 

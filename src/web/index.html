@@ -185,10 +185,11 @@
         <div class="filter-group filter-group--range">
           <label class="filter-label" for="filtro-importe-min" data-i18n="filtros.importe">Importe (€)</label>
           <div class="range-inputs">
-            <input type="number" id="filtro-importe-min" class="filter-input" placeholder="Mín." data-i18n-placeholder="filtros.importeMin" min="0" aria-label="Importe mínimo" data-i18n-aria-label="filtros.importeMinAria" />
+            <input type="number" id="filtro-importe-min" class="filter-input" placeholder="Mín." data-i18n-placeholder="filtros.importeMin" min="0" aria-describedby="aviso-importe" aria-label="Importe mínimo" data-i18n-aria-label="filtros.importeMinAria" />
             <span class="range-separator">—</span>
-            <input type="number" id="filtro-importe-max" class="filter-input" placeholder="Máx." data-i18n-placeholder="filtros.importeMax" min="0" aria-label="Importe máximo" data-i18n-aria-label="filtros.importeMaxAria" />
+            <input type="number" id="filtro-importe-max" class="filter-input" placeholder="Máx." data-i18n-placeholder="filtros.importeMax" min="0" aria-describedby="aviso-importe" aria-label="Importe máximo" data-i18n-aria-label="filtros.importeMaxAria" />
           </div>
+          <p id="aviso-importe" class="filter-error" aria-live="polite" hidden></p>
         </div>
 
         <div class="filter-group filter-group--range">
@@ -208,6 +209,7 @@
     <section class="results-section" aria-label="Resultados de búsqueda" data-i18n-aria-label="indice.resultadosAria">
       <div class="results-header">
         <p class="results-count" id="results-count" aria-live="polite" data-i18n="comun.cargandoDatos">Cargando datos...</p>
+        <p class="aviso-filtros" id="aviso-filtros" role="status" hidden></p>
         <div class="results-actions">
           <button id="btn-exportar" class="btn btn--enlace" type="button" data-i18n="comun.exportarCsv">Descargar CSV</button>
         </div>
@@ -372,6 +374,7 @@
   </div>
 
   <script src="js/datos.js" defer></script>
+  <script src="js/filtros.js" defer></script>
   <script src="js/presentacion.js" defer></script>
   <script src="js/app.js" defer></script>
 </body>

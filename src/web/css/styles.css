@@ -398,6 +398,19 @@ a:hover { text-decoration: underline; text-underline-offset: 3px; }
 .range-inputs .filter-input { width: 90px; }
 .range-separator { color: var(--color-text-muted); font-size: .875rem; }
 
+.filter-error {
+  margin-top: .35rem;
+  font-size: .8rem;
+  color: var(--color-primary-dark);
+}
+.filter-error[hidden] { display: none; }
+
+.aviso-filtros {
+  font-size: .85rem;
+  color: var(--color-text-soft);
+}
+.aviso-filtros[hidden] { display: none; }
+
 /* ── Botones ─────────────────────────────────────────────────────────────── */
 .btn {
   display: inline-flex;
