@@ -2579,7 +2579,8 @@
         "SCRL CONSENUR SL",
         "SRCL CONSENUR, S.L",
         "SRCL CONSENUR S.L.",
-        "SRCL CONSENUR, SL"
+        "SRCL CONSENUR, SL",
+        "CONSENUR SANITARIOS SL"
       ],
       "fuente": "auto"
     },
@@ -2674,7 +2675,8 @@
       "nombre_canonico": "ENE PRODUCCIONES DE EVENTOS S.L",
       "aliases": [
         "ENE PRODUCCIONES DE EVENTOS S.L.",
-        "ENE PRODUCCIONES DE EVENTOS, S.L."
+        "ENE PRODUCCIONES DE EVENTOS, S.L.",
+        "ENE PRODUCCIONES DE EVENTOS SL"
       ],
       "fuente": "auto"
     },
@@ -3790,7 +3792,8 @@
         "AYTOS SOLUCIONES INFORMATICAS, S.L.U.",
         "SOLUCIONES INFORMÁTICAS, S.L.U",
         "AYTOS Soluciones Informáticas S.L.U",
-        "SAGE AYTOS S.L.U"
+        "SAGE AYTOS S.L.U",
+        "BL ESPAÑA SOFTWARE, SLU"
       ],
       "fuente": "auto"
     },
@@ -4357,7 +4360,8 @@
         "UTE INTEGRA SAGARDOY",
         "MÚLTIPLES HOMOLOGADOS",
         "UTE EULEN, S.A.- INLLAMA",
-        "UTE: IDEL-GIS"
+        "UTE: IDEL-GIS",
+        "UTE CPI IS-COPISA"
       ],
       "fuente": "auto"
     },
@@ -4448,7 +4452,8 @@
         "ORANGE ESPAGNE S.A.U.",
         "ORANGE ESPAÑA, S.A.",
         "ORANGE ESPAGNE SA",
-        "ORANGE ESPAGNA S.A.U."
+        "ORANGE ESPAGNA S.A.U.",
+        "ORANGE ESPAGNE S.A."
       ],
       "fuente": "auto"
     },
@@ -5649,7 +5654,8 @@
       "nombre_canonico": "SOLVENTIA INGENIERÍA Y CONSTRUCCIÓN S.L.U.",
       "aliases": [
         "Solventia Ingeniería y Construcción S.L.",
-        "SOLVENTIA INGENIERIA Y CONSTRUCCIÓN S.L."
+        "SOLVENTIA INGENIERIA Y CONSTRUCCIÓN S.L.",
+        "SOLVENTIA INGENIERIA Y CONSTRUCCION S.L"
       ],
       "fuente": "auto"
     },
@@ -6778,7 +6784,8 @@
     "B67974576": {
       "nombre_canonico": "CALIXTO ESCARIZ, S.L.U",
       "aliases": [
-        "CALIXTO ESCARIZ, S.L.U."
+        "CALIXTO ESCARIZ, S.L.U.",
+        "CALIXTO ESCARIZ SLU"
       ],
       "fuente": "auto"
     },
@@ -8310,7 +8317,8 @@
     "B19970474": {
       "nombre_canonico": "JPW FLOW, S.L",
       "aliases": [
-        "JPWFLOW SL"
+        "JPWFLOW SL",
+        "JPW FLOW, S.L."
       ],
       "fuente": "auto"
     },
@@ -8645,7 +8653,8 @@
         "ALLIANZ CIA DE SEGUROS Y REASEGUROS SA",
         "ALLIANZ, COMPAÑÍA DE SEGUROS Y REASEGUROS, S.A.",
         "ALLIANZ,COMPAÑÍA DE SEGUROS Y REASEGUROS S.A",
-        "ALLIANZ, COMPAÑIA DE SEGUROS Y REASEGUROS, S.A."
+        "ALLIANZ, COMPAÑIA DE SEGUROS Y REASEGUROS, S.A.",
+        "ALLIANZ COMPAÑIA DE SEGUROS Y REASEGUROS, S.A."
       ],
       "fuente": "auto"
     },
@@ -8723,7 +8732,8 @@
         "Leica microsistemas, S.L.U.",
         "LEICA MICROSISTEMAS, S.L",
         "Leica Microsistemas, S.L.",
-        "LEICA MICROSISTEMAS, SLU"
+        "LEICA MICROSISTEMAS, SLU",
+        "LEICA MICROSITEMAS S.L.U."
       ],
       "fuente": "auto"
     },
@@ -9150,7 +9160,9 @@
     },
     "A78476900": {
       "nombre_canonico": "Gastronomic S.A.U",
-      "aliases": [],
+      "aliases": [
+        "HOSTELERIA Y COLECTIVIDADES S A"
+      ],
       "fuente": "auto"
     },
     "B12733465": {
@@ -11566,7 +11578,8 @@
       "aliases": [
         "FERRETERIA FERAYU S.L.",
         "FERRETERÍA FERAYU S.L.",
-        "FERRETERIA FERAYU,S.L."
+        "FERRETERIA FERAYU,S.L.",
+        "FERRETERIA FERAYU, S.L."
       ],
       "fuente": "auto"
     },
@@ -15643,7 +15656,9 @@
         "NATURGY CLIENTES EMPRESAS SAU",
         ":NATURGY CLIENTES EMPRESAS, S.A.U.",
         "NATURGY CLIENTES EMPRESAS, S.A.U.",
-        "NATURGY IBERIA S.A"
+        "NATURGY IBERIA S.A",
+        "NATURGY CLIENTES EMPRESAS, S. A. U.",
+        "NATURGY CLIENTES EMPRESAS, S.A.U.,"
       ],
       "fuente": "auto"
     },
@@ -17891,7 +17906,8 @@
     "B87234555": {
       "nombre_canonico": "MEDIATALENT",
       "aliases": [
-        "MediaTalent SL"
+        "MediaTalent SL",
+        "Mediatalent S.L."
       ],
       "fuente": "auto"
     },
@@ -28336,7 +28352,8 @@
       "aliases": [
         "UNION 50, S.L.",
         "UNIÓN 50, S.L.",
-        "Union 50 SL"
+        "Union 50 SL",
+        "UNION 50 SL"
       ],
       "fuente": "auto"
     },
@@ -31072,7 +31089,9 @@
     },
     "B83382283": {
       "nombre_canonico": "VENCOMAUTO, SL",
-      "aliases": [],
+      "aliases": [
+        "VENCOMAUTO SL"
+      ],
       "fuente": "auto"
     },
     "B13400304": {
@@ -31325,7 +31344,9 @@
     },
     "A78294840": {
       "nombre_canonico": "COTA DE AUTOMOCION, S.A.",
-      "aliases": [],
+      "aliases": [
+        "COTA AUTOMOCION, S.A."
+      ],
       "fuente": "auto"
     },
     "W0094980J": {
@@ -32374,7 +32395,9 @@
     },
     "B36963577": {
       "nombre_canonico": "LA FIESTA ESCENICA S.L.U.",
-      "aliases": [],
+      "aliases": [
+        "LA FIESTA ESCENICA SLU"
+      ],
       "fuente": "auto"
     },
     "B86921459": {
@@ -36857,7 +36880,8 @@
       "nombre_canonico": "BMW IBERICA, S.A.",
       "aliases": [
         "BMW IBÉRICA S.A.",
-        "BMW IBERICA S.A."
+        "BMW IBERICA S.A.",
+        "BMW Ibérica S.A."
       ],
       "fuente": "auto"
     },
@@ -42193,7 +42217,8 @@
     "B78096203": {
       "nombre_canonico": "ESCUELA DE MUSICA CREATIVA S.L.",
       "aliases": [
-        "ESCUELA DE MUSICA CRAETIVA, SL"
+        "ESCUELA DE MUSICA CRAETIVA, SL",
+        "ESCUELA DE MUSICA CREATIVA, SL"
       ],
       "fuente": "auto"
     },
@@ -50434,7 +50459,8 @@
       "nombre_canonico": "VIAJES EL CORTE INGLES SA",
       "aliases": [
         "VIAJES EL CORTE INGLÉS, S.A.",
-        "Viajes El Corte Ingles"
+        "Viajes El Corte Ingles",
+        "VIAJES EL CORTE INGLÉS S.A."
       ],
       "fuente": "auto"
     },
@@ -52476,7 +52502,8 @@
     "B86959558": {
       "nombre_canonico": "OBRAS Y ACCESOS CIVILES, S.L.",
       "aliases": [
-        "OBRAS YA CCESOS CIVILES, S.L."
+        "OBRAS YA CCESOS CIVILES, S.L.",
+        "Obras y accesos civiles,S.L"
       ],
       "fuente": "auto"
     },
@@ -56115,8 +56142,10 @@
       "fuente": "auto"
     },
     "B87335196": {
-      "nombre_canonico": "HAWKEYE",
-      "aliases": [],
+      "nombre_canonico": "HAWKEYE MANAGEMENT SERVICES S.L.",
+      "aliases": [
+        "HAWKEYE"
+      ],
       "fuente": "auto"
     },
     "B42838805": {
@@ -59294,7 +59323,8 @@
       "nombre_canonico": "PARADDAX LAB, S.L.U.",
       "aliases": [
         "PARADDAX LAB, S.L.U",
-        "PARADDAX LAB, SLU"
+        "PARADDAX LAB, SLU",
+        "PARADDAX LAB S.L.U"
       ],
       "fuente": "auto"
     },
@@ -60169,7 +60199,9 @@
     },
     "B13626460": {
       "nombre_canonico": "SYNETIC GLOBAL SL",
-      "aliases": [],
+      "aliases": [
+        "SYNETIC GLOBAL, SL"
+      ],
       "fuente": "auto"
     },
     "U88348461": {
@@ -62105,7 +62137,9 @@
     },
     "B86588241": {
       "nombre_canonico": "Scent Spain, SL",
-      "aliases": [],
+      "aliases": [
+        "SCENT SPAIN SL"
+      ],
       "fuente": "auto"
     },
     "B23809981": {
@@ -67274,7 +67308,9 @@
     },
     "B85240356": {
       "nombre_canonico": "EXTERNAL LIVE RETURN S.L.",
-      "aliases": [],
+      "aliases": [
+        "External Live Return S.L"
+      ],
       "fuente": "auto"
     },
     "B13415344": {
@@ -69510,7 +69546,7 @@
       "fuente": "auto"
     },
     "B80067408": {
-      "nombre_canonico": "EQUINVEST, S.L.",
+      "nombre_canonico": "MARIA JOSÉ NUÑEZ VILLAR",
       "aliases": [],
       "fuente": "auto"
     },
@@ -69951,6 +69987,201 @@
     },
     "B56481914": {
       "nombre_canonico": "IREMA INGENIERIA, S.L.",
+      "aliases": [],
+      "fuente": "auto"
+    },
+    "B86497443": {
+      "nombre_canonico": "ELBA BENÍTEZ Y ASOCIADOS, S.L.",
+      "aliases": [],
+      "fuente": "auto"
+    },
+    "B45882974": {
+      "nombre_canonico": "COMPRESORES MADRID SLL",
+      "aliases": [],
+      "fuente": "auto"
+    },
+    "06035480G": {
+      "nombre_canonico": "MARGARITA CAROLINA ROMAN GONZALEZ",
+      "aliases": [],
+      "fuente": "auto"
+    },
+    "B19311281": {
+      "nombre_canonico": "CAMPOS TAURINOS FESTEJOS SL",
+      "aliases": [],
+      "fuente": "auto"
+    },
+    "V75568733": {
+      "nombre_canonico": "La Canción del Inviverno",
+      "aliases": [],
+      "fuente": "auto"
+    },
+    "B70217336": {
+      "nombre_canonico": "CONTRAPRODUCIÓNS, S.L.",
+      "aliases": [],
+      "fuente": "auto"
+    },
+    "B06816060": {
+      "nombre_canonico": "SOJO TEATRO S.L.",
+      "aliases": [],
+      "fuente": "auto"
+    },
+    "46997094K": {
+      "nombre_canonico": "Abel Iván Ferris Rodríguez",
+      "aliases": [],
+      "fuente": "auto"
+    },
+    "B81498222": {
+      "nombre_canonico": "GANADERIAS VALDEFRESNO SLU",
+      "aliases": [],
+      "fuente": "auto"
+    },
+    "B83160994": {
+      "nombre_canonico": "AXPO IBERIA, SL",
+      "aliases": [],
+      "fuente": "auto"
+    },
+    "B99497737": {
+      "nombre_canonico": "INGEOMET PRECISIÓN, S.L.",
+      "aliases": [],
+      "fuente": "auto"
+    },
+    "B75753350": {
+      "nombre_canonico": "CALEJO SERVICIOS INTEGRALES, S.L.U.",
+      "aliases": [],
+      "fuente": "auto"
+    },
+    "B86481744": {
+      "nombre_canonico": "DEHESA ZAMORANA S.L",
+      "aliases": [],
+      "fuente": "auto"
+    },
+    "E10997674": {
+      "nombre_canonico": "HERENCIA YACENTE DE DON VICTORIO ARTALEJO LOPEZ",
+      "aliases": [],
+      "fuente": "auto"
+    },
+    "B82719634": {
+      "nombre_canonico": "ZAVAMIENTOS S.L",
+      "aliases": [],
+      "fuente": "auto"
+    },
+    "B83762864": {
+      "nombre_canonico": "HNOS BLANCA EXCAVACIONES S.L",
+      "aliases": [],
+      "fuente": "auto"
+    },
+    "B86187424": {
+      "nombre_canonico": "CRAZYVITY SL",
+      "aliases": [],
+      "fuente": "auto"
+    },
+    "B12400305": {
+      "nombre_canonico": "LA FAM TEATRE, S.L.",
+      "aliases": [],
+      "fuente": "auto"
+    },
+    "B84959873": {
+      "nombre_canonico": "EXTENDIDOS ALCOCER, S.L.",
+      "aliases": [],
+      "fuente": "auto"
+    },
+    "B55693279": {
+      "nombre_canonico": "Salut i Educacio Emocional SL",
+      "aliases": [],
+      "fuente": "auto"
+    },
+    "F06997985": {
+      "nombre_canonico": "MIAN PRODUCCIONES S COOP AND",
+      "aliases": [],
+      "fuente": "auto"
+    },
+    "B41993569": {
+      "nombre_canonico": "FPLCEIC, s.l.",
+      "aliases": [],
+      "fuente": "auto"
+    },
+    "48282965P": {
+      "nombre_canonico": "TAMARA GÓMEZ MARTIN",
+      "aliases": [],
+      "fuente": "auto"
+    },
+    "B72413974": {
+      "nombre_canonico": "MELODANA SL",
+      "aliases": [],
+      "fuente": "auto"
+    },
+    "B65670861": {
+      "nombre_canonico": "ONSEDI SOLUCIONES, S.L.U.",
+      "aliases": [],
+      "fuente": "auto"
+    },
+    "G79979670": {
+      "nombre_canonico": "CLUB JUVENTUD TORREJÓN",
+      "aliases": [],
+      "fuente": "auto"
+    },
+    "B87065215": {
+      "nombre_canonico": "SPORT TECHNICAL MULTIJUEGOS S.L",
+      "aliases": [],
+      "fuente": "auto"
+    },
+    "B75929281": {
+      "nombre_canonico": "Kdb Door Business Spain sl",
+      "aliases": [],
+      "fuente": "auto"
+    },
+    "F26718692": {
+      "nombre_canonico": "VILLAS DEL TOMILLAR, S. COOP. MAD.",
+      "aliases": [],
+      "fuente": "auto"
+    },
+    "B81823767": {
+      "nombre_canonico": "COMPAÑIA URBANIZADORA DE PINTO, S.L.",
+      "aliases": [],
+      "fuente": "auto"
+    },
+    "B67531632": {
+      "nombre_canonico": "LLIBRERIA HISPANO AMERICANA S.L.",
+      "aliases": [],
+      "fuente": "auto"
+    },
+    "B30906606": {
+      "nombre_canonico": "Equidesa Group S.L.",
+      "aliases": [],
+      "fuente": "auto"
+    },
+    "B21571468": {
+      "nombre_canonico": "ACTIVIDADES CULTURALES RAMSES REY DE LOS REYES S.L.",
+      "aliases": [],
+      "fuente": "auto"
+    },
+    "B02877876": {
+      "nombre_canonico": "Agrup Lab SL",
+      "aliases": [],
+      "fuente": "auto"
+    },
+    "B86543873": {
+      "nombre_canonico": "SOLUCIONES PARA LA RESTAURACION Y REHABILITACION ARQUITECTONICA S.L.",
+      "aliases": [],
+      "fuente": "auto"
+    },
+    "U44922656": {
+      "nombre_canonico": "UTE CENTROS DE DIA Y RESIDENCIAS MUNICIPALES",
+      "aliases": [],
+      "fuente": "auto"
+    },
+    "B62756960": {
+      "nombre_canonico": "LEMA HABITAR",
+      "aliases": [],
+      "fuente": "auto"
+    },
+    "B85873941": {
+      "nombre_canonico": "5 ACCÉSIT LEMA: MADRID TE ENVUELVE - AR2V INGENIERÍA Y PROYECTOS, S.L.",
+      "aliases": [],
+      "fuente": "auto"
+    },
+    "B86454105": {
+      "nombre_canonico": "AZUCARILLOS Y AGUARDIENTE  SL",
       "aliases": [],
       "fuente": "auto"
     }
@@ -70635,7 +70866,16 @@
     "asfaltados y pavimentos asfalvias sl": "B86644788",
     "colectivo claris sdad coop": "F58026022",
     "pork associacao cultural": "PT51330291",
-    "fatima gomez fernandez": "34978719C"
+    "fatima gomez fernandez": "34978719C",
+    "itop training advanced sl": "B86766581",
+    "experiencias sensoriales slu": "B93718716",
+    "armando corella garcia": "51397362K",
+    "esmeralda fuentes gonzalez": "71524219S",
+    "eventual services produccion y eventos sl": "B09745449",
+    "recuperaciones capima sl": "B85419943",
+    "pavlin angelov parvanov": "X6447248A",
+    "pacheco am sl": "B83539585",
+    "alvaro garcia de la noceda": "33500340N"
   },
   "organismos": {
     "consejeria_sanidad": {
