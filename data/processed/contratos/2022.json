@@ -29819,7 +29819,7 @@
     "fuentes": [
       "placsp_agregadas"
     ],
-    "fecha_actualizacion": "2026-11-18T12:41:15.457Z",
+    "fecha_actualizacion": "2026-12-18T17:50:39.417Z",
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": "N0175242G",
@@ -41507,8 +41507,8 @@
     "importe": 501388.39,
     "importe_iva": null,
     "valor_estimado": 693334,
-    "cpv": "48900000",
-    "cpv_descripcion": "Software y sistemas informáticos",
+    "cpv": "72260000",
+    "cpv_descripcion": "Servicios informáticos y TI",
     "duracion_meses": 39,
     "num_lotes": null,
     "lotes": null,
@@ -41522,7 +41522,7 @@
     "fuentes": [
       "placsp_agregadas"
     ],
-    "fecha_actualizacion": "2026-11-20T10:41:14.633Z",
+    "fecha_actualizacion": "2026-12-18T18:02:27.222Z",
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": "A78053147",
@@ -85724,6 +85724,41 @@
     "categoria_organismo": "aytos_junta"
   },
   {
+    "id": "ed06ce084258",
+    "expediente": "6012200250",
+    "objeto": "Servicio de soporte técnico para el mantenimiento de la infraestructura tecnológica del Centro de Operaciones de Mantenimiento y de Monitorización de Instalaciones y Telecomunicaciones (COMMIT)",
+    "tipo": "servicios",
+    "subtipo": null,
+    "procedimiento": "abierto",
+    "estado": "resuelto",
+    "estado_xml": "resuelto",
+    "estado_verificado_en": null,
+    "organismo": "Metro de Madrid, S.A.",
+    "importe": 2587499.95,
+    "importe_iva": null,
+    "valor_estimado": 2925000,
+    "cpv": "50312000",
+    "cpv_descripcion": "Servicios de reparación y mantenimiento",
+    "duracion_meses": 46,
+    "num_lotes": null,
+    "lotes": null,
+    "adjudicatario": "ACCENTURE, S.L.U.",
+    "nif_adjudicatario": "B79217790",
+    "fecha_publicacion": "2022-09-21",
+    "fecha_adjudicacion": null,
+    "fecha_formalizacion": null,
+    "url_origen": "https://contratos-publicos.comunidad.madrid/contrato-publico/servicio-soporte-tecnico-mantenimiento-infraestructura-tecnologica-centro-1",
+    "fuente": "placsp_agregadas",
+    "fuentes": [
+      "placsp_agregadas"
+    ],
+    "fecha_actualizacion": "2026-12-18T17:46:56.306Z",
+    "num_ofertas": null,
+    "ted_publication_number": null,
+    "entity_id": "B79217790",
+    "categoria_organismo": "otros"
+  },
+  {
     "id": "0453d90419dd",
     "expediente": "SP22-00424",
     "objeto": "Patrocinio del Campaña de Comunicación  “VEN AL TEATRO, VIVE MADRID” de la Asociación de Productores y Teatros de Madrid",
@@ -90878,6 +90913,41 @@
     "categoria_organismo": "distritos_madrid"
   },
   {
+    "id": "bc1d870546e0",
+    "expediente": "50/2021",
+    "objeto": "Obras del proyecto de reparación del estanque de tormentas de la China (Madrid)",
+    "tipo": "obras",
+    "subtipo": null,
+    "procedimiento": "abierto",
+    "estado": "resuelto",
+    "estado_xml": "resuelto",
+    "estado_verificado_en": null,
+    "organismo": "Canal de Isabel II",
+    "importe": 8273707.08,
+    "importe_iva": null,
+    "valor_estimado": 11578095.55,
+    "cpv": "45259000",
+    "cpv_descripcion": "Trabajos de construcción",
+    "duracion_meses": 15,
+    "num_lotes": null,
+    "lotes": null,
+    "adjudicatario": "VIAS Y CONSTRUCCIONES SA",
+    "nif_adjudicatario": "A28017986",
+    "fecha_publicacion": "2022-08-25",
+    "fecha_adjudicacion": null,
+    "fecha_formalizacion": null,
+    "url_origen": "https://contratos-publicos.comunidad.madrid/contrato-publico/obras-proyecto-reparacion-estanque-tormentas-china-madrid",
+    "fuente": "placsp_agregadas",
+    "fuentes": [
+      "placsp_agregadas"
+    ],
+    "fecha_actualizacion": "2026-12-18T18:05:19.699Z",
+    "num_ofertas": null,
+    "ted_publication_number": null,
+    "entity_id": "A28017986",
+    "categoria_organismo": "otros"
+  },
+  {
     "id": "ce029d71d8f8",
     "expediente": "101/2018/06265_L3_CB26",
     "objeto": "Ejecución de las obras que se detallan en las edificaciones de centros educativos, edificios municipales, polideportivos e\ninstalaciones deportivas elementales así como en los espacios libres de parcela de dichas edificaciones, zonas verdes y obras en vía pública cuya competencia corresponda al Distrito, siempre que estén destinados al funcionamiento operativo de los servicios y/o al uso público",
@@ -91471,6 +91541,14 @@
       },
       {
         "lote": "5",
+        "adjudicatario": "B. BRAUN MEDICAL, S.A.",
+        "nif_adjudicatario": "A08092744",
+        "importe": 20101.9,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      },
+      {
+        "lote": "5",
         "adjudicatario": "FRESENIUS KABI ESPAÑA, S.A.",
         "nif_adjudicatario": "A08130502",
         "importe": 1774.8,
@@ -91482,14 +91560,6 @@
         "adjudicatario": "GRIFOLS MOVACO, S.A.",
         "nif_adjudicatario": "A58426008",
         "importe": 9931.4,
-        "importe_iva": null,
-        "fecha_adjudicacion": null
-      },
-      {
-        "lote": "5",
-        "adjudicatario": "B. BRAUN MEDICAL, S.A.",
-        "nif_adjudicatario": "A08092744",
-        "importe": 20101.9,
         "importe_iva": null,
         "fecha_adjudicacion": null
       },
@@ -91512,7 +91582,7 @@
     "fuentes": [
       "placsp_agregadas"
     ],
-    "fecha_actualizacion": "2026-11-26T08:41:10.152Z",
+    "fecha_actualizacion": "2026-12-18T17:38:57.944Z",
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": "A58426008",
@@ -92680,6 +92750,41 @@
     "categoria_organismo": "empresas_municipales"
   },
   {
+    "id": "b48c9b6d80a6",
+    "expediente": "163/2022",
+    "objeto": "Adquisición de un portal digital en la modalidad SAAS para el Consejo de Administración de Canal de Isabel II, S.A.",
+    "tipo": "suministros",
+    "subtipo": null,
+    "procedimiento": "negociado_sin_publicidad",
+    "estado": "resuelto",
+    "estado_xml": "resuelto",
+    "estado_verificado_en": null,
+    "organismo": "Canal de Isabel II",
+    "importe": 26000,
+    "importe_iva": null,
+    "valor_estimado": 106208,
+    "cpv": "48000000",
+    "cpv_descripcion": "Software y sistemas informáticos",
+    "duracion_meses": 2,
+    "num_lotes": null,
+    "lotes": null,
+    "adjudicatario": "DILITRUST IBERICA, S.L.,",
+    "nif_adjudicatario": "B87704789",
+    "fecha_publicacion": "2022-08-11",
+    "fecha_adjudicacion": null,
+    "fecha_formalizacion": null,
+    "url_origen": "https://contratos-publicos.comunidad.madrid/contrato-publico/adquisicion-portal-digital-modalidad-saas-consejo-administracion-canal-isabel-ii",
+    "fuente": "placsp_agregadas",
+    "fuentes": [
+      "placsp_agregadas"
+    ],
+    "fecha_actualizacion": "2026-12-18T17:52:52.659Z",
+    "num_ofertas": null,
+    "ted_publication_number": null,
+    "entity_id": "B87704789",
+    "categoria_organismo": "otros"
+  },
+  {
     "id": "00d85822228a",
     "expediente": "2505/2022",
     "objeto": "Contrato para instalar una barra de hostelería, para dispensar bebidas y comida  a ciudadanos en las fiestas de verano en el entorno a la Plaza Mayor de Collado Mediano. Contrato patrimonial de autorización demanial temporal para un uso privativo de un espacio de dominio público. En calle Baile lindando con la Plaza Mayor, cerca del edificio de la Policía Local y Biblioteca. Superficie de hasta un máximo de 8,50 metros lineales por 2,00 metros de ancho.",
@@ -93255,6 +93360,58 @@
     "ted_publication_number": null,
     "entity_id": "B59951319",
     "categoria_organismo": "empresas_municipales"
+  },
+  {
+    "id": "590e229680cb",
+    "expediente": "A/SUM-029541/2022",
+    "objeto": "Arrendamiento de 47 vehículos turismo ligero y 1 todo camino o todo terreno con destino a distintos servicios dependientes de la Gerencia Asistencial de Atención Primaria del Servicio Madrileño de Salud",
+    "tipo": "suministros",
+    "subtipo": null,
+    "procedimiento": "abierto",
+    "estado": "resuelto",
+    "estado_xml": "resuelto",
+    "estado_verificado_en": null,
+    "organismo": "Gerencia Asistencial de Atención Primaria",
+    "importe": 564588,
+    "importe_iva": null,
+    "valor_estimado": 1136972.63,
+    "cpv": "34100000",
+    "cpv_descripcion": "Vehículos y equipos de transporte",
+    "duracion_meses": 36,
+    "num_lotes": 2,
+    "lotes": [
+      {
+        "lote": "1",
+        "adjudicatario": "ALVEMACO RENTACAR S.L.",
+        "nif_adjudicatario": "B74085408",
+        "importe": 539748,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      },
+      {
+        "lote": "2",
+        "adjudicatario": "GUMAR RENTING S.L.",
+        "nif_adjudicatario": "B83999672",
+        "importe": 24840,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      }
+    ],
+    "adjudicatario": "ALVEMACO RENTACAR, S.L.",
+    "nif_adjudicatario": "B74085408",
+    "fecha_publicacion": "2022-08-08",
+    "fecha_adjudicacion": null,
+    "fecha_formalizacion": null,
+    "url_origen": "https://contratos-publicos.comunidad.madrid/contrato-publico/arrendamiento-47-vehiculos-turismo-ligero-1-todo-camino-o-todo-terreno-destino",
+    "fuente": "placsp_agregadas",
+    "fuentes": [
+      "placsp_agregadas"
+    ],
+    "fecha_actualizacion": "2026-12-18T18:01:15.202Z",
+    "num_ofertas": null,
+    "ted_publication_number": null,
+    "entity_id": "B74085408",
+    "categoria_organismo": "salud"
   },
   {
     "id": "71e4d44182fd",
@@ -96994,6 +97151,41 @@
     "categoria_organismo": "entes_cam"
   },
   {
+    "id": "e8d3b3c3c2a6",
+    "expediente": "107/2021",
+    "objeto": "Servicios de explotación y mantenimiento de la estación depuradora de aguas residuales (EDAR) Las Rejas",
+    "tipo": "servicios",
+    "subtipo": null,
+    "procedimiento": "abierto",
+    "estado": "resuelto",
+    "estado_xml": "resuelto",
+    "estado_verificado_en": null,
+    "organismo": "Canal de Isabel II",
+    "importe": 18603480.31,
+    "importe_iva": null,
+    "valor_estimado": 21443913.51,
+    "cpv": "90481000",
+    "cpv_descripcion": "Servicios medioambientales",
+    "duracion_meses": 5,
+    "num_lotes": 1,
+    "lotes": null,
+    "adjudicatario": "AQUAMBIENTE SERVICIOS PARA EL SECTOR DEL AGUA, S.A.U.",
+    "nif_adjudicatario": "A08332975",
+    "fecha_publicacion": "2022-07-18",
+    "fecha_adjudicacion": null,
+    "fecha_formalizacion": null,
+    "url_origen": "https://contratos-publicos.comunidad.madrid/contrato-publico/servicios-explotacion-mantenimiento-estacion-depuradora-aguas-residuales-edar-9",
+    "fuente": "placsp_agregadas",
+    "fuentes": [
+      "placsp_agregadas"
+    ],
+    "fecha_actualizacion": "2026-12-18T17:43:09.671Z",
+    "num_ofertas": null,
+    "ted_publication_number": null,
+    "entity_id": "A08332975",
+    "categoria_organismo": "otros"
+  },
+  {
     "id": "ed4b6a9e37e8",
     "expediente": "3621/2021",
     "objeto": "Servicio de gestión de recogida de residuos puerta a puerta, Lote 1 restos vegetales en viviendas particulares, Lote 2 recogida de enseres y residuos voluminosos en viviendas particulares y Lote 3 recogida selectiva en establecimientos comerciales y hosteleros del municipio de Collado Mediano",
@@ -98202,7 +98394,7 @@
     "fuentes": [
       "placsp_agregadas"
     ],
-    "fecha_actualizacion": "2026-11-18T13:41:05.304Z",
+    "fecha_actualizacion": "2026-12-18T17:50:37.373Z",
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": "A08099681",
@@ -98277,6 +98469,46 @@
     "ted_publication_number": null,
     "entity_id": "A78053147",
     "categoria_organismo": "entes_cam"
+  },
+  {
+    "id": "7316a4a4a44d",
+    "expediente": "172/2021",
+    "objeto": "Obras de actuaciones de mejora y sustitución del alumbrado exterior de la ETAP de Torrelaguna (T.M. Torrelaguna)",
+    "tipo": "obras",
+    "subtipo": null,
+    "procedimiento": "abierto",
+    "estado": "resuelto",
+    "estado_xml": "resuelto",
+    "estado_verificado_en": null,
+    "organismo": "Canal de Isabel II",
+    "importe": 13945973.74,
+    "importe_iva": null,
+    "valor_estimado": 19991361.44,
+    "cpv": "45252126",
+    "cpv_descripcion": "Trabajos de construcción",
+    "duracion_meses": 24,
+    "num_lotes": 1,
+    "lotes": null,
+    "adjudicatario": "U.T.E. ACCIONA CONSTRUCCIÓN, S.A. - ACCIONA AGUA, S.A.",
+    "nif_adjudicatario": "U44892396",
+    "fecha_publicacion": "2022-07-08",
+    "fecha_adjudicacion": null,
+    "fecha_formalizacion": null,
+    "url_origen": "https://contratos-publicos.comunidad.madrid/contrato-publico/obras-actuaciones-mejora-sustitucion-alumbrado-exterior-etap-torrelaguna-tm",
+    "fuente": "placsp_agregadas",
+    "fuentes": [
+      "placsp_agregadas"
+    ],
+    "fecha_actualizacion": "2026-12-18T17:52:53.263Z",
+    "num_ofertas": null,
+    "ted_publication_number": null,
+    "entity_id": "U44892396",
+    "categoria_organismo": "otros",
+    "es_ute": true,
+    "miembros_ute": [
+      "ACCIONA CONSTRUCCIÓN, S.A.",
+      "ACCIONA AGUA, S.A."
+    ]
   },
   {
     "id": "941c6e325610",
@@ -98452,6 +98684,41 @@
     "ted_publication_number": null,
     "entity_id": "B83418541",
     "categoria_organismo": "ayto_madrid"
+  },
+  {
+    "id": "0b78d4eb8e56",
+    "expediente": "2022-3-30",
+    "objeto": "Suministro de varios medicamentos de distribución exclusiva de la firma \"AMGEN, S.A.” para uso de pacientes del hospital,&nbsp; con destino al Servicio de Farmacia, del Hospital Universitario 12 de Octubre",
+    "tipo": "suministros",
+    "subtipo": null,
+    "procedimiento": "negociado",
+    "estado": "resuelto",
+    "estado_xml": "resuelto",
+    "estado_verificado_en": null,
+    "organismo": "Hospital Universitario 12 de Octubre",
+    "importe": 1835252.94,
+    "importe_iva": null,
+    "valor_estimado": 9543315.29,
+    "cpv": "33600000",
+    "cpv_descripcion": "Equipamiento médico y farmacéutico",
+    "duracion_meses": 12,
+    "num_lotes": 1,
+    "lotes": null,
+    "adjudicatario": "AMGEN, S.A.",
+    "nif_adjudicatario": "A59363655",
+    "fecha_publicacion": "2022-07-07",
+    "fecha_adjudicacion": null,
+    "fecha_formalizacion": null,
+    "url_origen": "https://contratos-publicos.comunidad.madrid/contrato-publico/suministro-varios-medicamentos-distribucion-exclusiva-firma-amgen-sa-uso-pacientes",
+    "fuente": "placsp_agregadas",
+    "fuentes": [
+      "placsp_agregadas"
+    ],
+    "fecha_actualizacion": "2026-12-18T17:47:44.203Z",
+    "num_ofertas": null,
+    "ted_publication_number": null,
+    "entity_id": "A59363655",
+    "categoria_organismo": "salud"
   },
   {
     "id": "289771ee79aa",
@@ -99973,6 +100240,69 @@
     "categoria_organismo": "universidades"
   },
   {
+    "id": "72a8e7d978f1",
+    "expediente": "7/2022",
+    "objeto": "Obras de instalación fotovoltaica en infraestructuras del Canal DE Isabel II, S.A. (PLAN SOLAR FASE I)",
+    "tipo": "obras",
+    "subtipo": null,
+    "procedimiento": "abierto",
+    "estado": "resuelto",
+    "estado_xml": "resuelto",
+    "estado_verificado_en": null,
+    "organismo": "Canal de Isabel II",
+    "importe": 17237181.16,
+    "importe_iva": null,
+    "valor_estimado": 20568770.2,
+    "cpv": "9331200",
+    "cpv_descripcion": "Trabajos de construcción",
+    "duracion_meses": 18,
+    "num_lotes": 2,
+    "lotes": [
+      {
+        "lote": "1",
+        "adjudicatario": "UTE FERROVIAL CONSTRUCCIÓN, S.A.-SIEMSA INDUSTRIA, S.A.",
+        "nif_adjudicatario": "U72840812",
+        "importe": 8874813.07,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      },
+      {
+        "lote": "2",
+        "adjudicatario": "UTE ASCH INFRAESTRUCTURAS Y SERVICIOS, S.A.- GRUPO RENDER INDUSTRIAL INGENIERÍA Y MONTAJES S.L.",
+        "nif_adjudicatario": "U44550945",
+        "importe": 8362368.09,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      }
+    ],
+    "adjudicatario": "UTE FERROVIAL CONSTRUCCIÓN, S.A.-SIEMSA INDUSTRIA, S.A.",
+    "nif_adjudicatario": "U72840812",
+    "fecha_publicacion": "2022-06-30",
+    "fecha_adjudicacion": null,
+    "fecha_formalizacion": null,
+    "url_origen": "https://contratos-publicos.comunidad.madrid/contrato-publico/obras-instalacion-fotovoltaica-infraestructuras-canal-isabel-ii-sa-plan-solar-fase",
+    "fuente": "placsp_agregadas",
+    "fuentes": [
+      "placsp_agregadas"
+    ],
+    "fecha_actualizacion": "2026-12-18T18:03:10.041Z",
+    "num_ofertas": null,
+    "ted_publication_number": null,
+    "origen_campos": {
+      "cpv_descripcion": {
+        "fuente": "placsp_agregadas",
+        "fecha_actualizacion": "2026-03-16T09:26:27.579Z"
+      }
+    },
+    "entity_id": "U72840812",
+    "categoria_organismo": "otros",
+    "es_ute": true,
+    "miembros_ute": [
+      "FERROVIAL CONSTRUCCIÓN, S.A",
+      "SIEMSA INDUSTRIA, S.A."
+    ]
+  },
+  {
     "id": "8bfcc3b44ded",
     "expediente": "ECON/000199/2021",
     "objeto": "Suministro e instalación de estores en la Agencia para Administración Digital de la Comunidad de Madrid",
@@ -101285,6 +101615,82 @@
     "ted_publication_number": null,
     "entity_id": null,
     "categoria_organismo": "empresas_municipales"
+  },
+  {
+    "id": "094d2c7915d0",
+    "expediente": "293/2021",
+    "objeto": "Suministro e instalación de sistemas electrónicos de seguridad en infraestructuras del Canal de Isabel II, S.A. (Fase I)",
+    "tipo": "suministros",
+    "subtipo": null,
+    "procedimiento": "abierto",
+    "estado": "resuelto",
+    "estado_xml": "resuelto",
+    "estado_verificado_en": null,
+    "organismo": "Canal de Isabel II",
+    "importe": 8748196.23,
+    "importe_iva": null,
+    "valor_estimado": 9721507.12,
+    "cpv": "45312200",
+    "cpv_descripcion": "Trabajos de construcción",
+    "duracion_meses": 48,
+    "num_lotes": 5,
+    "lotes": [
+      {
+        "lote": "1",
+        "adjudicatario": "SAIMA SEGURIDAD, S.A.",
+        "nif_adjudicatario": "A80573629",
+        "importe": 1748235.79,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      },
+      {
+        "lote": "2",
+        "adjudicatario": "PROSEGUR SOLUCIONES INTEGRALES DE SEGURIDAD ESPAÑA, S.L.",
+        "nif_adjudicatario": "B87222014",
+        "importe": 1692276.23,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      },
+      {
+        "lote": "3",
+        "adjudicatario": "INNOVACIÓN GLOBAL DE SEGURIDAD, S.A.",
+        "nif_adjudicatario": "A86376803",
+        "importe": 1739198.33,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      },
+      {
+        "lote": "4",
+        "adjudicatario": "SEGURISA SERVICIOS INTEGRALES DE SEGURIDAD, S.A.",
+        "nif_adjudicatario": "A78798998",
+        "importe": 1823968.41,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      },
+      {
+        "lote": "5",
+        "adjudicatario": "EULEN SEGURIDAD, S.A.",
+        "nif_adjudicatario": "A28369395",
+        "importe": 1744517.47,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      }
+    ],
+    "adjudicatario": "SAIMA SEGURIDAD S.A.",
+    "nif_adjudicatario": "A80573629",
+    "fecha_publicacion": "2022-06-17",
+    "fecha_adjudicacion": null,
+    "fecha_formalizacion": null,
+    "url_origen": "https://contratos-publicos.comunidad.madrid/contrato-publico/suministro-e-instalacion-sistemas-electronicos-seguridad-infraestructuras-canal",
+    "fuente": "placsp_agregadas",
+    "fuentes": [
+      "placsp_agregadas"
+    ],
+    "fecha_actualizacion": "2026-12-18T17:52:38.708Z",
+    "num_ofertas": null,
+    "ted_publication_number": null,
+    "entity_id": "A80573629",
+    "categoria_organismo": "otros"
   },
   {
     "id": "9824e2d1078a",
@@ -103406,6 +103812,41 @@
     "ted_publication_number": null,
     "entity_id": "A62275680",
     "categoria_organismo": "aytos_junta"
+  },
+  {
+    "id": "c3e1e1d4375e",
+    "expediente": "125/2021",
+    "objeto": "Servicio de mantenimiento de diversas instalaciones técnicas y elementos constructivos correspondientes a la Sala de Arte IV Depósito",
+    "tipo": "servicios",
+    "subtipo": null,
+    "procedimiento": "abierto",
+    "estado": "resuelto",
+    "estado_xml": "resuelto",
+    "estado_verificado_en": null,
+    "organismo": "Canal de Isabel II",
+    "importe": 1137845.56,
+    "importe_iva": null,
+    "valor_estimado": 1632187,
+    "cpv": "50000000",
+    "cpv_descripcion": "Servicios de reparación y mantenimiento",
+    "duracion_meses": 4,
+    "num_lotes": null,
+    "lotes": null,
+    "adjudicatario": "ELECNOR SERVICIOS Y PROYECTOS, S.A.U.",
+    "nif_adjudicatario": "A79486833",
+    "fecha_publicacion": "2022-06-06",
+    "fecha_adjudicacion": null,
+    "fecha_formalizacion": null,
+    "url_origen": "https://contratos-publicos.comunidad.madrid/contrato-publico/servicio-mantenimiento-diversas-instalaciones-tecnicas-elementos-constructivos-4",
+    "fuente": "placsp_agregadas",
+    "fuentes": [
+      "placsp_agregadas"
+    ],
+    "fecha_actualizacion": "2026-12-18T17:47:49.711Z",
+    "num_ofertas": null,
+    "ted_publication_number": null,
+    "entity_id": "A79486833",
+    "categoria_organismo": "otros"
   },
   {
     "id": "1df32c739fe6",
@@ -106683,6 +107124,274 @@
     "categoria_organismo": "consejerias"
   },
   {
+    "id": "40721419e4d1",
+    "expediente": "AM-005/2022",
+    "objeto": "El Acuerdo Marco tiene por objeto determinar las condiciones del acompañamiento educativo y alojamiento para jóvenes de 18 a 21 años, en los términos definidos en este Pliego de Prescripciones Técnicas, en el que se especifican las necesidades administrativas a satisfacer y los factores de todo orden a tener en cuenta, así como establecer el procedimiento para su prestación mediante contratos basados en este Acuerdo Marco. El Acuerdo Marco y sus contratos basados son susceptibles de ser financiados por el Fondo Social Europeo, como parte de la respuesta de la Unión Europea a la pandemia de COVID-19 a través del eje prioritario R (REACT-UE).\nEn concreto, comprenderá el alojamiento, manutención, apoyo personal, seguimiento socio-educativo, inserción social, apoyo psicológico y ayuda económica para facilitar el tránsito a la vida adulta y autonomía a estos jóvenes.\nPrecio Plaza ocupada/día (sin IVA): 46,91 euros",
+    "tipo": "servicios",
+    "subtipo": null,
+    "procedimiento": "abierto",
+    "estado": "resuelto",
+    "estado_xml": "resuelto",
+    "estado_verificado_en": null,
+    "organismo": "Consejería de Familia, Juventud y Asuntos Sociales",
+    "importe": null,
+    "importe_iva": null,
+    "valor_estimado": 7201998.48,
+    "cpv": "85311000",
+    "cpv_descripcion": "Servicios sanitarios y sociales",
+    "duracion_meses": 15,
+    "num_lotes": null,
+    "lotes": [
+      {
+        "lote": null,
+        "adjudicatario": "ASOCIACIÓN NACIONAL DE HOGARES PARA NIÑOS PRIVADOS DE AMBIENTE",
+        "nif_adjudicatario": "G28309862",
+        "importe": null,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      },
+      {
+        "lote": null,
+        "adjudicatario": "YMCA",
+        "nif_adjudicatario": "G28659301",
+        "importe": null,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      },
+      {
+        "lote": null,
+        "adjudicatario": "FEDERACIÓN DE PLATAFORMAS SOCIALES PINARDI",
+        "nif_adjudicatario": "G83169524",
+        "importe": null,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      },
+      {
+        "lote": null,
+        "adjudicatario": "ASOCIACIÓN MURIALDO",
+        "nif_adjudicatario": "G80096449",
+        "importe": null,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      },
+      {
+        "lote": null,
+        "adjudicatario": "ASOCIACIÓN HORUELO",
+        "nif_adjudicatario": "G82851478",
+        "importe": null,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      },
+      {
+        "lote": null,
+        "adjudicatario": "FUNDACIÓN AMIGÓ",
+        "nif_adjudicatario": "G81454969",
+        "importe": null,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      },
+      {
+        "lote": null,
+        "adjudicatario": "ASOCIACIÓN EL OLIVAR",
+        "nif_adjudicatario": "G79391546",
+        "importe": null,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      },
+      {
+        "lote": null,
+        "adjudicatario": "FEDERACIÓN DE PLATAFORMAS SOCIALES PINARDI",
+        "nif_adjudicatario": "G83169524",
+        "importe": null,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      },
+      {
+        "lote": null,
+        "adjudicatario": "ASOCIACIÓN HORUELO",
+        "nif_adjudicatario": "G82851478",
+        "importe": null,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      },
+      {
+        "lote": null,
+        "adjudicatario": "FUNDACIÓN AMIGÓ",
+        "nif_adjudicatario": "G81454969",
+        "importe": null,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      },
+      {
+        "lote": null,
+        "adjudicatario": "CONGREGACIÓN DOMINICAS DEL SANTÍSIMO SACRAMENTO CURIA GENERAL",
+        "nif_adjudicatario": "R1100014H",
+        "importe": null,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      },
+      {
+        "lote": null,
+        "adjudicatario": "ASOCIACIÓN NACIONAL DE HOGARES PARA NIÑOS PRIVADOS DE AMBIENTE",
+        "nif_adjudicatario": "G28309862",
+        "importe": null,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      },
+      {
+        "lote": null,
+        "adjudicatario": "ASOCIACIÓN MURIALDO",
+        "nif_adjudicatario": "G80096449",
+        "importe": null,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      },
+      {
+        "lote": null,
+        "adjudicatario": "ASOCIACIÓN HORUELO",
+        "nif_adjudicatario": "G82851478",
+        "importe": null,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      },
+      {
+        "lote": null,
+        "adjudicatario": "FEDERACIÓN DE PLATAFORMAS SOCIALES PINARDI",
+        "nif_adjudicatario": "G83169524",
+        "importe": null,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      },
+      {
+        "lote": null,
+        "adjudicatario": "FUNDACIÓN AMIGÓ",
+        "nif_adjudicatario": "G81454969",
+        "importe": null,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      },
+      {
+        "lote": null,
+        "adjudicatario": "ASOCIACIÓN PARA LA INTEGRACIÓN DEL MENOR PAIDEIA",
+        "nif_adjudicatario": "G78437688",
+        "importe": null,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      },
+      {
+        "lote": null,
+        "adjudicatario": "MOVIMIENTO POR LA PAZ, EL DESARME Y LA LIBERTAD",
+        "nif_adjudicatario": "G28838001",
+        "importe": null,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      },
+      {
+        "lote": null,
+        "adjudicatario": "FUNDACIÓN ACRESCERE",
+        "nif_adjudicatario": "G85833341",
+        "importe": null,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      },
+      {
+        "lote": null,
+        "adjudicatario": "FUNDACIÓN CEPAIM ACCIÓN INTEGRAL CON MIGRANTES",
+        "nif_adjudicatario": "G73600553",
+        "importe": null,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      },
+      {
+        "lote": null,
+        "adjudicatario": "FUNDACIÓN ACRESCERE",
+        "nif_adjudicatario": "G85833341",
+        "importe": null,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      },
+      {
+        "lote": null,
+        "adjudicatario": "FUNDACIÓN AMIGÓ",
+        "nif_adjudicatario": "G81454969",
+        "importe": null,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      },
+      {
+        "lote": null,
+        "adjudicatario": "YMCA",
+        "nif_adjudicatario": "G28659301",
+        "importe": null,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      },
+      {
+        "lote": null,
+        "adjudicatario": "FUNDACIÓN RED DE APOYO A LA INTEGRACIÓN SOCIOLABORAL (RAIS)",
+        "nif_adjudicatario": "G83207712",
+        "importe": null,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      },
+      {
+        "lote": null,
+        "adjudicatario": "ASOCIACIÓN MURIALDO",
+        "nif_adjudicatario": "G80096449",
+        "importe": null,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      },
+      {
+        "lote": null,
+        "adjudicatario": "FUNDACIÓN RED DE APOYO A LA INTEGRACIÓN SOCIOLABORAL (RAIS)",
+        "nif_adjudicatario": "G83207712",
+        "importe": null,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      },
+      {
+        "lote": null,
+        "adjudicatario": "ASOCIACIÓN DUAL",
+        "nif_adjudicatario": "G82693821",
+        "importe": null,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      },
+      {
+        "lote": null,
+        "adjudicatario": "FEDERACIÓN DE PLATAFORMAS SOCIALES PINARDI",
+        "nif_adjudicatario": "G83169524",
+        "importe": null,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      },
+      {
+        "lote": null,
+        "adjudicatario": "ASOCIACIÓN NACIONAL DE HOGARES PARA NIÑOS PRIVADOS DE AMBIENTE",
+        "nif_adjudicatario": "G28309862",
+        "importe": null,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      }
+    ],
+    "adjudicatario": "ASOCIACIÓN NACIONAL DE HOGARES PARA NIÑOS PRIVADOS DE AMBIENTE",
+    "nif_adjudicatario": "G28309862",
+    "fecha_publicacion": "2022-05-13",
+    "fecha_adjudicacion": null,
+    "fecha_formalizacion": null,
+    "url_origen": "https://contratos-publicos.comunidad.madrid/contrato-publico/acuerdo-marco-acompanamiento-educativo-alojamiento-jovenes-18-21-anos-grave-riesgo",
+    "fuente": "placsp_agregadas",
+    "fuentes": [
+      "placsp_agregadas"
+    ],
+    "fecha_actualizacion": "2026-12-18T17:55:05.619Z",
+    "num_ofertas": null,
+    "ted_publication_number": null,
+    "entity_id": "G28309862",
+    "categoria_organismo": "consejerias"
+  },
+  {
     "id": "73fbc0d842b7",
     "expediente": "I.45.21/C",
     "objeto": "Suministro de licencias para el reinicio y restauración de los equipos informáticos del Club de Empleo del IMEPE.",
@@ -108707,6 +109416,41 @@
     "categoria_organismo": "empresas_municipales"
   },
   {
+    "id": "7ef7c488f3b3",
+    "expediente": "191/2020",
+    "objeto": "Servicios de desarrollo y mantenimiento de aplicaciones sobre plataforma Liferay y Alfresco de Canal de Isabel II, S.A.",
+    "tipo": "servicios",
+    "subtipo": null,
+    "procedimiento": "abierto",
+    "estado": "resuelto",
+    "estado_xml": "resuelto",
+    "estado_verificado_en": null,
+    "organismo": "Canal de Isabel II",
+    "importe": 2520601.01,
+    "importe_iva": null,
+    "valor_estimado": 4046377.04,
+    "cpv": "72000000",
+    "cpv_descripcion": "Servicios informáticos y TI",
+    "duracion_meses": 4,
+    "num_lotes": 1,
+    "lotes": null,
+    "adjudicatario": "BABEL SISTEMAS DE INFORMACIÓN, S.L.",
+    "nif_adjudicatario": "B83603191",
+    "fecha_publicacion": "2022-04-28",
+    "fecha_adjudicacion": null,
+    "fecha_formalizacion": null,
+    "url_origen": "https://contratos-publicos.comunidad.madrid/contrato-publico/servicios-desarrollo-mantenimiento-aplicaciones-plataforma-liferay-alfresco-canal",
+    "fuente": "placsp_agregadas",
+    "fuentes": [
+      "placsp_agregadas"
+    ],
+    "fecha_actualizacion": "2026-12-18T17:38:59.225Z",
+    "num_ofertas": null,
+    "ted_publication_number": null,
+    "entity_id": "B83603191",
+    "categoria_organismo": "otros"
+  },
+  {
     "id": "3a6ee0612f4e",
     "expediente": "056/2022(A/SER-042743/2021)",
     "objeto": "La entrega de notificaciones y citaciones de los Acuerdos y Resoluciones de la Comisión de Tutela del Menor en los que se asume una medida de Tutela, de las Resoluciones de los vocales de la Comisión de Tutela del Menor, así como la entrega y notificación de Acuerdos y Resoluciones en materia de protección de menores de la Comunidad de Madrid que, por su naturaleza y contenido, deban de notificarse de forma inmediata.\n\nLa presentación de la documentación necesaria para las inscripciones de nacimiento de los menores de renuncia hospitalaria, ordinarias y fuera de plazo.\n\nEs igualmente objeto de este contrato el traslado de menores y su cuidado personal durante el trayecto dentro del ámbito territorial de la Comunidad de Madrid, cuando sea preciso para la ejecución material de los citados Acuerdos y Resoluciones en materia de protección de menores.",
@@ -109708,6 +110452,58 @@
     "ted_publication_number": null,
     "entity_id": null,
     "categoria_organismo": "empresas_municipales"
+  },
+  {
+    "id": "36f2dd1dc00c",
+    "expediente": "089/2022 (A/SER-006625/2022)",
+    "objeto": "Ofrecer una atención educativa y de inserción sociolaboral mediante el acompañamiento a jóvenes, mayores de edad, que hayan tenido una medida de protección y que se encuentran en riesgo o en situación de exclusión social en su transición a la vida adulta, mediante el desarrollo de procesos de inserción sociolaboral individualizados",
+    "tipo": "servicios",
+    "subtipo": null,
+    "procedimiento": "abierto",
+    "estado": "resuelto",
+    "estado_xml": "resuelto",
+    "estado_verificado_en": null,
+    "organismo": "Consejería de Familia, Juventud y Asuntos Sociales",
+    "importe": 1347391.44,
+    "importe_iva": null,
+    "valor_estimado": 1958000,
+    "cpv": "85312000",
+    "cpv_descripcion": "Servicios sanitarios y sociales",
+    "duracion_meses": 24,
+    "num_lotes": null,
+    "lotes": [
+      {
+        "lote": null,
+        "adjudicatario": "Fundación ISOS",
+        "nif_adjudicatario": "G85429058",
+        "importe": 752032.43,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      },
+      {
+        "lote": null,
+        "adjudicatario": "FUNDACIÓN ISOS",
+        "nif_adjudicatario": "G85429058",
+        "importe": 595359.01,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      }
+    ],
+    "adjudicatario": "FUNDACIÓN ISOS",
+    "nif_adjudicatario": "G85429058",
+    "fecha_publicacion": "2022-04-20",
+    "fecha_adjudicacion": null,
+    "fecha_formalizacion": null,
+    "url_origen": "https://contratos-publicos.comunidad.madrid/contrato-publico/programa-insercion-sociolaboral-jovenes-18-21-anos-grave-riesgo-exclusion-social",
+    "fuente": "placsp_agregadas",
+    "fuentes": [
+      "placsp_agregadas"
+    ],
+    "fecha_actualizacion": "2026-12-18T17:39:24.715Z",
+    "num_ofertas": null,
+    "ted_publication_number": null,
+    "entity_id": "G85429058",
+    "categoria_organismo": "consejerias"
   },
   {
     "id": "6db3dced4670",
@@ -111850,6 +112646,93 @@
     "categoria_organismo": "empresas_municipales"
   },
   {
+    "id": "eda1902169ce",
+    "expediente": "235/2021",
+    "objeto": "Servicios de renting de detectores portátiles de gases y consejero de seguridad para Canal de Isabel II, S.A.",
+    "tipo": "servicios",
+    "subtipo": null,
+    "procedimiento": "abierto",
+    "estado": "resuelto",
+    "estado_xml": "resuelto",
+    "estado_verificado_en": null,
+    "organismo": "Canal de Isabel II",
+    "importe": 236544,
+    "importe_iva": null,
+    "valor_estimado": 356933.47,
+    "cpv": "71317210",
+    "cpv_descripcion": "Servicios de arquitectura e ingeniería",
+    "duracion_meses": 4,
+    "num_lotes": 2,
+    "lotes": [
+      {
+        "lote": "1",
+        "adjudicatario": "CASELLA ESPAÑA, S.A.",
+        "nif_adjudicatario": "A79800652",
+        "importe": 200184,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      },
+      {
+        "lote": "2",
+        "adjudicatario": "FERGA ASESORES Y FORMACIÓN, S.L.",
+        "nif_adjudicatario": "B84844646",
+        "importe": 36360,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      }
+    ],
+    "adjudicatario": "CASELLA ESPAÑA, S.A.",
+    "nif_adjudicatario": "A79800652",
+    "fecha_publicacion": "2022-03-31",
+    "fecha_adjudicacion": null,
+    "fecha_formalizacion": null,
+    "url_origen": "https://contratos-publicos.comunidad.madrid/contrato-publico/servicios-renting-detectores-portatiles-gases-consejero-seguridad-canal-isabel-ii",
+    "fuente": "placsp_agregadas",
+    "fuentes": [
+      "placsp_agregadas"
+    ],
+    "fecha_actualizacion": "2026-12-18T17:54:14.725Z",
+    "num_ofertas": null,
+    "ted_publication_number": null,
+    "entity_id": "A79800652",
+    "categoria_organismo": "otros"
+  },
+  {
+    "id": "6ff5aabcbd56",
+    "expediente": "192/2021",
+    "objeto": "Servicios de mantenimiento del cableado estructurado de Canal de Isabel II, S.A.",
+    "tipo": "servicios",
+    "subtipo": null,
+    "procedimiento": "abierto",
+    "estado": "resuelto",
+    "estado_xml": "resuelto",
+    "estado_verificado_en": null,
+    "organismo": "Canal de Isabel II",
+    "importe": 1447588,
+    "importe_iva": null,
+    "valor_estimado": 2027342.7,
+    "cpv": "50000000",
+    "cpv_descripcion": "Servicios de reparación y mantenimiento",
+    "duracion_meses": 4,
+    "num_lotes": null,
+    "lotes": null,
+    "adjudicatario": "REVENGA INGENIEROS, S.A.",
+    "nif_adjudicatario": "A28301729",
+    "fecha_publicacion": "2022-03-30",
+    "fecha_adjudicacion": null,
+    "fecha_formalizacion": null,
+    "url_origen": "https://contratos-publicos.comunidad.madrid/contrato-publico/servicios-mantenimiento-cableado-estructurado-canal-isabel-ii-sa-0",
+    "fuente": "placsp_agregadas",
+    "fuentes": [
+      "placsp_agregadas"
+    ],
+    "fecha_actualizacion": "2026-12-18T17:52:51.938Z",
+    "num_ofertas": null,
+    "ted_publication_number": null,
+    "entity_id": "A28301729",
+    "categoria_organismo": "otros"
+  },
+  {
     "id": "726d1d0032dc",
     "expediente": "EXP 23.2019",
     "objeto": "Servicios veterinarios del centro de protección de animales (CPA)",
@@ -113358,6 +114241,41 @@
     "categoria_organismo": "aytos_pleno"
   },
   {
+    "id": "298b1aa6627f",
+    "expediente": "A/SER-037438/2021 (8-C/22)",
+    "objeto": "Evaluación de la Red de Seguimiento de la Evolución Sanitaria de las Masas Forestales de la Comunidad de Madrid (Red SESMAF) y contaminación en pinares. Años 2022-2023",
+    "tipo": "servicios",
+    "subtipo": null,
+    "procedimiento": "abierto",
+    "estado": "resuelto",
+    "estado_xml": "resuelto",
+    "estado_verificado_en": null,
+    "organismo": "Consejería de Medio Ambiente, Agricultura e Interior",
+    "importe": 107822.71,
+    "importe_iva": null,
+    "valor_estimado": 276468.48,
+    "cpv": "77231500",
+    "cpv_descripcion": "Servicios agrícolas y forestales",
+    "duracion_meses": 24,
+    "num_lotes": 1,
+    "lotes": null,
+    "adjudicatario": "TECMENA, S.L.",
+    "nif_adjudicatario": "B79178059",
+    "fecha_publicacion": "2022-03-21",
+    "fecha_adjudicacion": null,
+    "fecha_formalizacion": null,
+    "url_origen": "https://contratos-publicos.comunidad.madrid/contrato-publico/evaluacion-red-seguimiento-evolucion-sanitaria-masas-forestales-comunidad-madrid",
+    "fuente": "placsp_agregadas",
+    "fuentes": [
+      "placsp_agregadas"
+    ],
+    "fecha_actualizacion": "2026-12-18T18:02:16.217Z",
+    "num_ofertas": null,
+    "ted_publication_number": null,
+    "entity_id": "B79178059",
+    "categoria_organismo": "consejerias"
+  },
+  {
     "id": "47f6a74d6d34",
     "expediente": "2022-013-PASS",
     "objeto": "Suministro, instalación y mantenimiento de un sistema de control y registro de jornada laboral para la plantilla del Instituto Municipal de Suelo Móstoles, S.A., de acuerdo con lo establecido en los pliegos de licitación.",
@@ -113900,6 +114818,42 @@
     "categoria_organismo": "distritos_madrid"
   },
   {
+    "id": "09c3d5d46d19",
+    "expediente": "120/2021",
+    "objeto": "Servicios de gestión indirecta para la gestión de lodos de las EDAR del Ayuntamiento de Madrid y la explotación de la Planta de Secado Térmico con Cogeneración de Sur",
+    "tipo": "servicios",
+    "subtipo": null,
+    "procedimiento": "abierto",
+    "estado": "resuelto",
+    "estado_xml": "resuelto",
+    "estado_verificado_en": null,
+    "organismo": "Canal de Isabel II",
+    "importe": 23119062.3,
+    "importe_iva": null,
+    "valor_estimado": 38216578.46,
+    "cpv": "90513800",
+    "cpv_descripcion": "Servicios medioambientales",
+    "duracion_meses": 3,
+    "num_lotes": 1,
+    "lotes": null,
+    "adjudicatario": "UTE TÉCNICAS DE DESALINIZACIÓN DE AGUAS, S.A. (TEDAGUA) – MONCOBRA, S.A.",
+    "nif_adjudicatario": null,
+    "fecha_publicacion": "2022-03-14",
+    "fecha_adjudicacion": null,
+    "fecha_formalizacion": null,
+    "url_origen": "https://contratos-publicos.comunidad.madrid/contrato-publico/servicios-gestion-indirecta-gestion-lodos-edar-ayuntamiento-madrid-explotacion",
+    "fuente": "placsp_agregadas",
+    "fuentes": [
+      "placsp_agregadas"
+    ],
+    "fecha_actualizacion": "2026-12-18T18:07:58.648Z",
+    "num_ofertas": null,
+    "ted_publication_number": null,
+    "entity_id": "ute tecnicas de desalinizacion de aguas sa (tedagua) – moncobra sa",
+    "categoria_organismo": "otros",
+    "es_ute": true
+  },
+  {
     "id": "6282d8c83941",
     "expediente": "A/3/2/2022",
     "objeto": "Suministro de equipos de protección individual para el personal adscrito a diversos servicios gestionados por la Empresa de Servicios Municipales de Arganda, S.A.",
@@ -113968,6 +114922,66 @@
     "ted_publication_number": null,
     "entity_id": null,
     "categoria_organismo": "empresas_municipales"
+  },
+  {
+    "id": "a88e2122484b",
+    "expediente": "162/2020",
+    "objeto": "Servicios de mantenimiento y mejora de obra civil y edificaciones de Estaciones Depuradoras de Aguas Residuales.",
+    "tipo": "servicios",
+    "subtipo": null,
+    "procedimiento": "abierto",
+    "estado": "resuelto",
+    "estado_xml": "resuelto",
+    "estado_verificado_en": null,
+    "organismo": "Canal de Isabel II",
+    "importe": 16251338.82,
+    "importe_iva": null,
+    "valor_estimado": 20372623.21,
+    "cpv": "50000000",
+    "cpv_descripcion": "Servicios de reparación y mantenimiento",
+    "duracion_meses": 4,
+    "num_lotes": 3,
+    "lotes": [
+      {
+        "lote": "1",
+        "adjudicatario": "ELECNOR SERVICIOS Y PROYECTOS, S.A.U",
+        "nif_adjudicatario": "A79486833",
+        "importe": 6114248.76,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      },
+      {
+        "lote": "2",
+        "adjudicatario": "DRACE GEOCISA, S.A.",
+        "nif_adjudicatario": "A84864941",
+        "importe": 3443191.16,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      },
+      {
+        "lote": "3",
+        "adjudicatario": "UTE OPS INFRAESTRUCTURAS Y SERVICIOS HIDRÁULICOS, S.L. - AXIAL MANTENIEMIENTO, S.L.",
+        "nif_adjudicatario": null,
+        "importe": 6693898.9,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      }
+    ],
+    "adjudicatario": "ELECNOR SERVICIOS Y PROYECTOS, S.A.U.",
+    "nif_adjudicatario": "A79486833",
+    "fecha_publicacion": "2022-03-14",
+    "fecha_adjudicacion": null,
+    "fecha_formalizacion": null,
+    "url_origen": "https://contratos-publicos.comunidad.madrid/contrato-publico/servicios-mantenimiento-mejora-obra-civil-edificaciones-estaciones-depuradoras",
+    "fuente": "placsp_agregadas",
+    "fuentes": [
+      "placsp_agregadas"
+    ],
+    "fecha_actualizacion": "2026-12-18T18:04:18.905Z",
+    "num_ofertas": null,
+    "ted_publication_number": null,
+    "entity_id": "A79486833",
+    "categoria_organismo": "otros"
   },
   {
     "id": "b524b6f8f17a",
@@ -117429,6 +118443,41 @@
     "categoria_organismo": "ayto_madrid"
   },
   {
+    "id": "f7dd027a5d8f",
+    "expediente": "6012200038",
+    "objeto": "Servicio de reparación de equipos del sistema de control de estaciones del fabricante Schneider.",
+    "tipo": "servicios",
+    "subtipo": null,
+    "procedimiento": "abierto",
+    "estado": "resuelto",
+    "estado_xml": "resuelto",
+    "estado_verificado_en": null,
+    "organismo": "Metro de Madrid, S.A.",
+    "importe": 174870,
+    "importe_iva": null,
+    "valor_estimado": 219262.5,
+    "cpv": "50000000",
+    "cpv_descripcion": "Servicios de reparación y mantenimiento",
+    "duracion_meses": 48,
+    "num_lotes": null,
+    "lotes": null,
+    "adjudicatario": "SCHNEIDER ELECTRIC ESPAÑA, S.A.U.",
+    "nif_adjudicatario": "A08008450",
+    "fecha_publicacion": "2022-02-16",
+    "fecha_adjudicacion": null,
+    "fecha_formalizacion": null,
+    "url_origen": "https://contratos-publicos.comunidad.madrid/contrato-publico/servicio-reparacion-equipos-sistema-control-estaciones-fabricante-schneider-0",
+    "fuente": "placsp_agregadas",
+    "fuentes": [
+      "placsp_agregadas"
+    ],
+    "fecha_actualizacion": "2026-12-18T18:07:38.006Z",
+    "num_ofertas": null,
+    "ted_publication_number": null,
+    "entity_id": "A08008450",
+    "categoria_organismo": "otros"
+  },
+  {
     "id": "252d71f990f8",
     "expediente": "300/2020/00733/MADRIDDESTINO-SP21-00469-002",
     "objeto": "Suministro de equipos de protección individual y equipos sanitarios",
@@ -117514,6 +118563,41 @@
     "ted_publication_number": null,
     "entity_id": "B65552432",
     "categoria_organismo": "empresas_municipales"
+  },
+  {
+    "id": "6ce7453f8fb8",
+    "expediente": "P.A. 26/2022 HUP",
+    "objeto": "Servicio de asistencia técnica y mantenimiento preventivo y correctivo de los equipos quirúrgicos de la marca Stryker del Hospital Universitario de La Princesa.",
+    "tipo": "servicios",
+    "subtipo": null,
+    "procedimiento": "abierto",
+    "estado": "resuelto",
+    "estado_xml": "resuelto",
+    "estado_verificado_en": null,
+    "organismo": "Hospital Universitario de La Princesa",
+    "importe": 38789.92,
+    "importe_iva": null,
+    "valor_estimado": 69828.1,
+    "cpv": "50420000",
+    "cpv_descripcion": "Servicios de reparación y mantenimiento",
+    "duracion_meses": 20,
+    "num_lotes": 1,
+    "lotes": null,
+    "adjudicatario": "STRYKER IBERIA, S.L.",
+    "nif_adjudicatario": "B82173451",
+    "fecha_publicacion": "2022-02-15",
+    "fecha_adjudicacion": null,
+    "fecha_formalizacion": null,
+    "url_origen": "https://contratos-publicos.comunidad.madrid/contrato-publico/servicio-asistencia-tecnica-mantenimiento-preventivo-correctivo-equipos",
+    "fuente": "placsp_agregadas",
+    "fuentes": [
+      "placsp_agregadas"
+    ],
+    "fecha_actualizacion": "2026-12-18T18:07:55.979Z",
+    "num_ofertas": null,
+    "ted_publication_number": null,
+    "entity_id": "B82173451",
+    "categoria_organismo": "salud"
   },
   {
     "id": "6e4382c8dda3",
@@ -118747,6 +119831,41 @@
     "categoria_organismo": "ayto_madrid"
   },
   {
+    "id": "532f258a046a",
+    "expediente": "6012100138",
+    "objeto": "Servicio de renovación del SCADA de Control de Tráfico Centralizado e implementación de nuevas funcionalidades de explotación ferroviaria (CTC 2.0) cofinanciable al 40% con cargo al Programa Operativo 2021-2027 FEDER de la Comunidad de Madrid",
+    "tipo": "servicios",
+    "subtipo": null,
+    "procedimiento": "negociado",
+    "estado": "resuelto",
+    "estado_xml": "resuelto",
+    "estado_verificado_en": null,
+    "organismo": "Metro de Madrid, S.A.",
+    "importe": 5758684.87,
+    "importe_iva": null,
+    "valor_estimado": 6910421.84,
+    "cpv": "72263000",
+    "cpv_descripcion": "Servicios informáticos y TI",
+    "duracion_meses": 28,
+    "num_lotes": 1,
+    "lotes": null,
+    "adjudicatario": "SIEMENS RAIL AUTOMATION, S.A.U.",
+    "nif_adjudicatario": "A28512598",
+    "fecha_publicacion": "2022-02-02",
+    "fecha_adjudicacion": null,
+    "fecha_formalizacion": null,
+    "url_origen": "https://contratos-publicos.comunidad.madrid/contrato-publico/servicio-renovacion-scada-control-trafico-centralizado-e-implementacion-nuevas",
+    "fuente": "placsp_agregadas",
+    "fuentes": [
+      "placsp_agregadas"
+    ],
+    "fecha_actualizacion": "2026-12-18T18:02:33.147Z",
+    "num_ofertas": null,
+    "ted_publication_number": null,
+    "entity_id": "A28512598",
+    "categoria_organismo": "otros"
+  },
+  {
     "id": "623fa04c1df8",
     "expediente": "2020029SER",
     "objeto": "Servicio de compra de espacios en medios de comunicación para la difusión de campañas de publicidad institucional",
@@ -119253,7 +120372,7 @@
     "fuentes": [
       "placsp_agregadas"
     ],
-    "fecha_actualizacion": "2026-11-23T13:55:57.308Z",
+    "fecha_actualizacion": "2026-12-18T18:05:30.147Z",
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": "A48022461",
@@ -119948,6 +121067,41 @@
     "categoria_organismo": "aytos_junta"
   },
   {
+    "id": "9b449ae52061",
+    "expediente": "A/OBR-036452/2021",
+    "objeto": "Construcción de ampliación de la línea 11 del metro de Madrid. Tramo Plaza Elíptica - Conde de Casal",
+    "tipo": "obras",
+    "subtipo": null,
+    "procedimiento": "abierto",
+    "estado": "resuelto",
+    "estado_xml": "resuelto",
+    "estado_verificado_en": null,
+    "organismo": "Consejería de Vivienda, Transportes e Infraestructuras",
+    "importe": 413759993.29,
+    "importe_iva": null,
+    "valor_estimado": 554204701.36,
+    "cpv": "45234129",
+    "cpv_descripcion": "Trabajos de construcción",
+    "duracion_meses": 48,
+    "num_lotes": null,
+    "lotes": null,
+    "adjudicatario": "ACCIONA CONSTRUCCIÓN, S.A.",
+    "nif_adjudicatario": "A81638108",
+    "fecha_publicacion": "2022-01-24",
+    "fecha_adjudicacion": null,
+    "fecha_formalizacion": null,
+    "url_origen": "https://contratos-publicos.comunidad.madrid/contrato-publico/construccion-ampliacion-linea-11-metro-madrid-tramo-plaza-eliptica-conde-casal",
+    "fuente": "placsp_agregadas",
+    "fuentes": [
+      "placsp_agregadas"
+    ],
+    "fecha_actualizacion": "2026-12-18T18:00:16.839Z",
+    "num_ofertas": null,
+    "ted_publication_number": null,
+    "entity_id": "A81638108",
+    "categoria_organismo": "consejerias"
+  },
+  {
     "id": "a48cb1d419ed",
     "expediente": "2021-050-PASS",
     "objeto": "Suministro e instalación de luminarias de emergencia en diferentes promociones ubicadas en Móstoles, propiedad del Instituto Municipal de Suelo Móstoles, S.A.",
@@ -120121,6 +121275,41 @@
     "ted_publication_number": null,
     "entity_id": null,
     "categoria_organismo": "consejerias"
+  },
+  {
+    "id": "59d27e4d470c",
+    "expediente": "271/2021",
+    "objeto": "Servicios de mantenimiento y adecuación a la normativa de seguridad de las torres de telecomunicaciones de Canal de Isabel II, S.A.",
+    "tipo": "servicios",
+    "subtipo": null,
+    "procedimiento": "abierto",
+    "estado": "resuelto",
+    "estado_xml": "resuelto",
+    "estado_verificado_en": null,
+    "organismo": "Canal de Isabel II",
+    "importe": 1497136.72,
+    "importe_iva": null,
+    "valor_estimado": 1976058.76,
+    "cpv": "50332000",
+    "cpv_descripcion": "Servicios de reparación y mantenimiento",
+    "duracion_meses": 4,
+    "num_lotes": null,
+    "lotes": null,
+    "adjudicatario": "COMSA INSTALACIONES Y SISTEMAS INDUSTRIALES, S.A.U.",
+    "nif_adjudicatario": "A64381072",
+    "fecha_publicacion": "2022-01-20",
+    "fecha_adjudicacion": null,
+    "fecha_formalizacion": null,
+    "url_origen": "https://contratos-publicos.comunidad.madrid/contrato-publico/servicios-mantenimiento-adecuacion-normativa-seguridad-torres-telecomunicaciones-0",
+    "fuente": "placsp_agregadas",
+    "fuentes": [
+      "placsp_agregadas"
+    ],
+    "fecha_actualizacion": "2026-12-18T17:45:12.287Z",
+    "num_ofertas": null,
+    "ted_publication_number": null,
+    "entity_id": "A64381072",
+    "categoria_organismo": "otros"
   },
   {
     "id": "8dd056333098",
@@ -122834,6 +124023,41 @@
     "ted_publication_number": null,
     "entity_id": "B85665669",
     "categoria_organismo": "investigacion"
+  },
+  {
+    "id": "ce6bd5752e14",
+    "expediente": "35/2019",
+    "objeto": "Servicios de renovación y mantenimiento integral de máquinas multifunción y apoyo al servicio de reprografía para Canal de Isabel II, S.A.",
+    "tipo": "servicios",
+    "subtipo": null,
+    "procedimiento": "abierto",
+    "estado": "resuelto",
+    "estado_xml": "resuelto",
+    "estado_verificado_en": null,
+    "organismo": "Canal de Isabel II",
+    "importe": 716480.27,
+    "importe_iva": null,
+    "valor_estimado": 1448260.27,
+    "cpv": "30120000",
+    "cpv_descripcion": "Equipos informáticos y suministros",
+    "duracion_meses": 4,
+    "num_lotes": null,
+    "lotes": null,
+    "adjudicatario": "SHARP ELECTRONICS EUROPE LIMITED SUCURSAL EN ESPAÑA",
+    "nif_adjudicatario": "W8263042G",
+    "fecha_publicacion": "2022-01-04",
+    "fecha_adjudicacion": null,
+    "fecha_formalizacion": null,
+    "url_origen": "https://contratos-publicos.comunidad.madrid/contrato-publico/servicios-renovacion-mantenimiento-integral-maquinas-multifuncion-apoyo-servicio",
+    "fuente": "placsp_agregadas",
+    "fuentes": [
+      "placsp_agregadas"
+    ],
+    "fecha_actualizacion": "2026-12-18T18:08:57.967Z",
+    "num_ofertas": null,
+    "ted_publication_number": null,
+    "entity_id": "W8263042G",
+    "categoria_organismo": "otros"
   },
   {
     "id": "fdad6ac3de6d",

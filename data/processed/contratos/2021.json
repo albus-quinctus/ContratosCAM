@@ -1596,7 +1596,7 @@
     "duracion_meses": 0,
     "num_lotes": null,
     "lotes": null,
-    "adjudicatario": "Proa Sur S.L",
+    "adjudicatario": "PROA SUR, S.L.",
     "nif_adjudicatario": "B33256181",
     "fecha_publicacion": "2021-12-20",
     "fecha_adjudicacion": "2021-12-07",
@@ -2098,6 +2098,76 @@
     "categoria_organismo": "ayto_madrid"
   },
   {
+    "id": "5a6e5419287e",
+    "expediente": "060/2022 (A/SER-040819/2021)",
+    "objeto": "El presente contrato tiene por objeto proporcionar información, asesoramiento, atención, seguimiento y orientación jurídica gratuita a las mujeres residentes en la Comunidad de Madrid que así lo soliciten, sobre aspectos jurídicos relativos a todos los órdenes jurisdiccionales, especialmente, en el ámbito de familia, violencia de género, civil, penal, laboral, extranjería, fiscal y administrativo.",
+    "tipo": "servicios",
+    "subtipo": null,
+    "procedimiento": "abierto",
+    "estado": "resuelto",
+    "estado_xml": "resuelto",
+    "estado_verificado_en": null,
+    "organismo": "Consejería de Familia, Juventud y Asuntos Sociales",
+    "importe": 89963.54,
+    "importe_iva": null,
+    "valor_estimado": 247420.8,
+    "cpv": "79100000",
+    "cpv_descripcion": "Servicios empresariales y consultoría",
+    "duracion_meses": 24,
+    "num_lotes": null,
+    "lotes": null,
+    "adjudicatario": "ASOCIACION NEXO POR LA INTEGRACION",
+    "nif_adjudicatario": "G98615115",
+    "fecha_publicacion": "2021-12-15",
+    "fecha_adjudicacion": null,
+    "fecha_formalizacion": null,
+    "url_origen": "https://contratos-publicos.comunidad.madrid/contrato-publico/servicio-orientacion-juridica-mujeres-comunidad-madrid-0",
+    "fuente": "placsp_agregadas",
+    "fuentes": [
+      "placsp_agregadas"
+    ],
+    "fecha_actualizacion": "2026-12-18T17:42:20.038Z",
+    "num_ofertas": null,
+    "ted_publication_number": null,
+    "entity_id": "G98615115",
+    "categoria_organismo": "consejerias"
+  },
+  {
+    "id": "7a2a3005baaf",
+    "expediente": "6012100334",
+    "objeto": "Servicio de mantenimiento integral de sistemas de seguridad en sacos y recintos",
+    "tipo": "servicios",
+    "subtipo": null,
+    "procedimiento": "abierto",
+    "estado": "resuelto",
+    "estado_xml": "resuelto",
+    "estado_verificado_en": null,
+    "organismo": "Metro de Madrid, S.A.",
+    "importe": 823226.83,
+    "importe_iva": null,
+    "valor_estimado": 1553914.33,
+    "cpv": "50610000",
+    "cpv_descripcion": "Servicios de reparación y mantenimiento",
+    "duracion_meses": 4,
+    "num_lotes": null,
+    "lotes": null,
+    "adjudicatario": "INETUM ELECTRONIC SECURITY, S.A.",
+    "nif_adjudicatario": "A02781904",
+    "fecha_publicacion": "2021-12-15",
+    "fecha_adjudicacion": null,
+    "fecha_formalizacion": null,
+    "url_origen": "https://contratos-publicos.comunidad.madrid/contrato-publico/servicio-mantenimiento-integral-sistemas-seguridad-sacos-recintos",
+    "fuente": "placsp_agregadas",
+    "fuentes": [
+      "placsp_agregadas"
+    ],
+    "fecha_actualizacion": "2026-12-18T18:02:38.253Z",
+    "num_ofertas": null,
+    "ted_publication_number": null,
+    "entity_id": "A02781904",
+    "categoria_organismo": "otros"
+  },
+  {
     "id": "aabaf9e46669",
     "expediente": "300/2018/02005_CB_24",
     "objeto": "Contrato basado 24 del Acuerdo Marco para el suministro de material de oficios para la Agencia para el Empleo de Madrid – LOTE: 3 Materiales de jardinería y maquinaria de jardín para el correcto desarrollo del Taller de Formación y Empleo “Jardinería”, código 21TFY144/1.",
@@ -2376,6 +2446,46 @@
     "ted_publication_number": null,
     "entity_id": "B12733465",
     "categoria_organismo": "ayto_madrid"
+  },
+  {
+    "id": "57101c0b5be5",
+    "expediente": "178/2021",
+    "objeto": "Servicios de gestión y control documental en materia de prevención de riesgos laborales de empresas contratistas de Canal de Isabel II, S.A.",
+    "tipo": "servicios",
+    "subtipo": null,
+    "procedimiento": "abierto",
+    "estado": "resuelto",
+    "estado_xml": "resuelto",
+    "estado_verificado_en": null,
+    "organismo": "Canal de Isabel II",
+    "importe": 360672,
+    "importe_iva": null,
+    "valor_estimado": 510000,
+    "cpv": "72512000",
+    "cpv_descripcion": "Servicios informáticos y TI",
+    "duracion_meses": 4,
+    "num_lotes": null,
+    "lotes": null,
+    "adjudicatario": "UTE INGENIERÍA Y PREVENCIÓN DE RIESGOS, S.L. - MNEMO EVOLUTION & INTEGRATION SERVICES, S.A.",
+    "nif_adjudicatario": null,
+    "fecha_publicacion": "2021-12-13",
+    "fecha_adjudicacion": null,
+    "fecha_formalizacion": null,
+    "url_origen": "https://contratos-publicos.comunidad.madrid/contrato-publico/servicios-gestion-control-documental-materia-prevencion-riesgos-laborales-0",
+    "fuente": "placsp_agregadas",
+    "fuentes": [
+      "placsp_agregadas"
+    ],
+    "fecha_actualizacion": "2026-12-18T17:52:58.403Z",
+    "num_ofertas": null,
+    "ted_publication_number": null,
+    "entity_id": "ute ingenieria y prevencion de riesgos sl - mnemo evolution & integration services sa",
+    "categoria_organismo": "otros",
+    "es_ute": true,
+    "miembros_ute": [
+      "INGENIERÍA Y PREVENCIÓN DE RIESGOS, S.L.",
+      "MNEMO EVOLUTION & INTEGRATION SERVICES, S.A."
+    ]
   },
   {
     "id": "6b916af9333d",
@@ -5500,6 +5610,82 @@
     "ted_publication_number": null,
     "entity_id": "A92904697",
     "categoria_organismo": "ayto_madrid"
+  },
+  {
+    "id": "7f0ca3f736f5",
+    "expediente": "189/2021",
+    "objeto": "Servicios de mantenimiento preventivo y correctivo de las instalaciones de protección contra incendios en instalaciones de Canal de Isabel II, S.A.",
+    "tipo": "servicios",
+    "subtipo": null,
+    "procedimiento": "abierto",
+    "estado": "resuelto",
+    "estado_xml": "resuelto",
+    "estado_verificado_en": null,
+    "organismo": "Canal de Isabel II",
+    "importe": 778799.48,
+    "importe_iva": null,
+    "valor_estimado": 1285203.05,
+    "cpv": "50413200",
+    "cpv_descripcion": "Servicios de reparación y mantenimiento",
+    "duracion_meses": 4,
+    "num_lotes": 5,
+    "lotes": [
+      {
+        "lote": "1",
+        "adjudicatario": "GENERA QUATRO, S.L.",
+        "nif_adjudicatario": "B97207567",
+        "importe": 213374,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      },
+      {
+        "lote": "2",
+        "adjudicatario": "SPV SISTEMAS, S.A.",
+        "nif_adjudicatario": "A80715618",
+        "importe": 177670.9,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      },
+      {
+        "lote": "3",
+        "adjudicatario": "SPV SISTEMAS, S.A.",
+        "nif_adjudicatario": "A80715618",
+        "importe": 135473.6,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      },
+      {
+        "lote": "4",
+        "adjudicatario": "SPV SISTEMAS, S.A.",
+        "nif_adjudicatario": "A80715618",
+        "importe": 140819.31,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      },
+      {
+        "lote": "5",
+        "adjudicatario": "IMESAPI, S.A.",
+        "nif_adjudicatario": "A28010478",
+        "importe": 111461.67,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      }
+    ],
+    "adjudicatario": "Genera Quatro, S.L.",
+    "nif_adjudicatario": "B97207567",
+    "fecha_publicacion": "2021-11-18",
+    "fecha_adjudicacion": null,
+    "fecha_formalizacion": null,
+    "url_origen": "https://contratos-publicos.comunidad.madrid/contrato-publico/servicios-mantenimiento-preventivo-correctivo-instalaciones-proteccion-incendios",
+    "fuente": "placsp_agregadas",
+    "fuentes": [
+      "placsp_agregadas"
+    ],
+    "fecha_actualizacion": "2026-12-18T18:09:07.523Z",
+    "num_ofertas": null,
+    "ted_publication_number": null,
+    "entity_id": "B97207567",
+    "categoria_organismo": "otros"
   },
   {
     "id": "c64651263e34",
@@ -9256,6 +9442,71 @@
     "categoria_organismo": "empresas_municipales"
   },
   {
+    "id": "e8eb3653b054",
+    "expediente": "6012100270",
+    "objeto": "Obras del plan de reforma y modernización de los centros de tracción de Línea 6, cofinanciable al 40% con cargo al programa operativo 2021-2027 FEDER de la Comunidad de Madrid",
+    "tipo": "obras",
+    "subtipo": null,
+    "procedimiento": "abierto",
+    "estado": "resuelto",
+    "estado_xml": "resuelto",
+    "estado_verificado_en": null,
+    "organismo": "Metro de Madrid, S.A.",
+    "importe": 23958415.02,
+    "importe_iva": null,
+    "valor_estimado": 36060518.94,
+    "cpv": "45315600",
+    "cpv_descripcion": "Trabajos de construcción",
+    "duracion_meses": 24,
+    "num_lotes": 3,
+    "lotes": [
+      {
+        "lote": "1",
+        "adjudicatario": "ENERSUB 1 U.T.E. (ELECTREN, S.A. Y SYNEOX RAIL, S.L. (anteriormente CONTROL Y MONTAJES INDUSTRIALES CYMI, S.A.))",
+        "nif_adjudicatario": "U72744436",
+        "importe": 12518899.56,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      },
+      {
+        "lote": "2",
+        "adjudicatario": "ENERSUB 2 U.T.E. (ELECTREN, S.A. Y SYNEOX RAIL, S.L. (anteriormente CONTROL Y MONTAJES INDUSTRIALES CYMI, S.A.))",
+        "nif_adjudicatario": "U72747694",
+        "importe": 9283922.28,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      },
+      {
+        "lote": "3",
+        "adjudicatario": "UTE ALIMENTACIÓN L-6 MM (ELECNOR SERVICIOS Y PROYECTOS, S.A.U. Y SYNEOX RAIL, S.L. (anteriormente COBRA INSTALACIONES Y SERVICIOS, S.A.))",
+        "nif_adjudicatario": "U72727985",
+        "importe": 2155593.18,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      }
+    ],
+    "adjudicatario": "ENERSUB 1 U.T.E. (ELECTREN, S.A. Y SYNEOX RAIL, S.L. (anteriormente CONTROL Y MONTAJES INDUSTRIALES CYMI, S.A.))",
+    "nif_adjudicatario": "U72744436",
+    "fecha_publicacion": "2021-10-13",
+    "fecha_adjudicacion": null,
+    "fecha_formalizacion": null,
+    "url_origen": "https://contratos-publicos.comunidad.madrid/contrato-publico/obras-plan-reforma-modernizacion-centros-traccion-linea-6-cofinanciable-40-cargo",
+    "fuente": "placsp_agregadas",
+    "fuentes": [
+      "placsp_agregadas"
+    ],
+    "fecha_actualizacion": "2026-12-18T18:02:22.840Z",
+    "num_ofertas": null,
+    "ted_publication_number": null,
+    "entity_id": "U72744436",
+    "categoria_organismo": "otros",
+    "es_ute": true,
+    "miembros_ute": [
+      "ENERSUB 1 U.T.E. (ELECTREN, S.A.",
+      "SYNEOX RAIL, S.L. (anteriormente CONTROL Y MONTAJES INDUSTRIALES CYMI, S.A.))"
+    ]
+  },
+  {
     "id": "f54306c9d19b",
     "expediente": "SP21-00414",
     "objeto": "Servicio de creación de un stand para la Feria profesional de Turismo IBTM WORLD 2021, asi como el montaje, desmontaje y mantenimiento del mismo.",
@@ -11053,6 +11304,74 @@
     "categoria_organismo": "aytos_junta"
   },
   {
+    "id": "a7db8519eed8",
+    "expediente": "164/2021",
+    "objeto": "Servicios jurídicos profesionales de asesoramiento jurídico en materia laboral y seguridad social y de asistencia, representación y defensa en juicio",
+    "tipo": "servicios",
+    "subtipo": null,
+    "procedimiento": "abierto",
+    "estado": "resuelto",
+    "estado_xml": "resuelto",
+    "estado_verificado_en": null,
+    "organismo": "Canal de Isabel II",
+    "importe": 554216.14,
+    "importe_iva": null,
+    "valor_estimado": 1507400,
+    "cpv": "79110000",
+    "cpv_descripcion": "Servicios empresariales y consultoría",
+    "duracion_meses": 2,
+    "num_lotes": 4,
+    "lotes": [
+      {
+        "lote": "1",
+        "adjudicatario": "ECIJA LEGAL, S.L.U.",
+        "nif_adjudicatario": "B83810812",
+        "importe": 53760,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      },
+      {
+        "lote": "2",
+        "adjudicatario": "MURO 1 ABOGADOS, S.L.U.P.",
+        "nif_adjudicatario": "B76237767",
+        "importe": 48048,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      },
+      {
+        "lote": "3",
+        "adjudicatario": "URÍA MENÉNDEZ ABOGADOS, S.L.P.",
+        "nif_adjudicatario": "B28563963",
+        "importe": 258072.14,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      },
+      {
+        "lote": "4",
+        "adjudicatario": "ECIJA LEGAL, S.L.U.",
+        "nif_adjudicatario": "B83810812",
+        "importe": 194336,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      }
+    ],
+    "adjudicatario": "ECIJA LEGAL, S.L.U.",
+    "nif_adjudicatario": "B83810812",
+    "fecha_publicacion": "2021-09-27",
+    "fecha_adjudicacion": null,
+    "fecha_formalizacion": null,
+    "url_origen": "https://contratos-publicos.comunidad.madrid/contrato-publico/servicios-juridicos-profesionales-asesoramiento-juridico-materia-laboral-seguridad",
+    "fuente": "placsp_agregadas",
+    "fuentes": [
+      "placsp_agregadas"
+    ],
+    "fecha_actualizacion": "2026-12-18T17:42:11.221Z",
+    "num_ofertas": null,
+    "ted_publication_number": null,
+    "entity_id": "B83810812",
+    "categoria_organismo": "otros"
+  },
+  {
     "id": "f0fff92803b2",
     "expediente": "PR21-0139",
     "objeto": "Servicio de la creación, organización y desarrollo de una representación artística única IV FESTIVAL IBEROAMERICANO DE CIRCO (FIRCO 2021) en Teatro Circo Price de Madrid",
@@ -11086,6 +11405,41 @@
     "ted_publication_number": null,
     "entity_id": "B16664104",
     "categoria_organismo": "ayto_madrid"
+  },
+  {
+    "id": "35a1c336383e",
+    "expediente": "P.N. s/p 22/2021 HUP",
+    "objeto": "Servicio de mantenimiento de los equipos marca Olympus pertenecientes a los Servicios de endoscopias y quirófanos de Digestivos, Neumología, Urología y O.R.L. instalados en el Hospital Universitario de la Princesa",
+    "tipo": "servicios",
+    "subtipo": null,
+    "procedimiento": "negociado",
+    "estado": "resuelto",
+    "estado_xml": "resuelto",
+    "estado_verificado_en": null,
+    "organismo": "Hospital Universitario de La Princesa",
+    "importe": 864075,
+    "importe_iva": null,
+    "valor_estimado": 73376.53,
+    "cpv": "50420000",
+    "cpv_descripcion": "Servicios de reparación y mantenimiento",
+    "duracion_meses": 36,
+    "num_lotes": 1,
+    "lotes": null,
+    "adjudicatario": "OLYMPUS IBERIA, S.A.U.",
+    "nif_adjudicatario": "A08214157",
+    "fecha_publicacion": "2021-09-24",
+    "fecha_adjudicacion": null,
+    "fecha_formalizacion": null,
+    "url_origen": "https://contratos-publicos.comunidad.madrid/contrato-publico/servicio-mantenimiento-equipos-marca-olympus-pertenecientes-servicios-endoscopias",
+    "fuente": "placsp_agregadas",
+    "fuentes": [
+      "placsp_agregadas"
+    ],
+    "fecha_actualizacion": "2026-12-18T18:06:46.526Z",
+    "num_ofertas": null,
+    "ted_publication_number": null,
+    "entity_id": "A08214157",
+    "categoria_organismo": "salud"
   },
   {
     "id": "4eba25b5954e",
@@ -12836,6 +13190,41 @@
     "categoria_organismo": "entes_cam"
   },
   {
+    "id": "99c36a674d6e",
+    "expediente": "119/2021",
+    "objeto": "Garantizar la continuidad asistencial de personas adultas con discapacidad intelectual, gravemente afectadas, a través de 7 plazas de residencia con centro de día, en el Centro Asistencial San Juan de Dios (Málaga) que se pondrán a disposición de la Administración, el día 1 de septiembre de 2021, fecha proyectada para su inicio de vigencia. Si se produjese la baja de algún usuario en la plaza que ocupa, se amortizará automáticamente, reduciéndose el número de plazas contratadas a medida que se vayan produciendo las bajas.",
+    "tipo": "servicios",
+    "subtipo": null,
+    "procedimiento": null,
+    "estado": "resuelto",
+    "estado_xml": "resuelto",
+    "estado_verificado_en": null,
+    "organismo": "Consejería de Familia, Juventud y Asuntos Sociales",
+    "importe": 580003.2,
+    "importe_iva": null,
+    "valor_estimado": 966319.2,
+    "cpv": "85311000",
+    "cpv_descripcion": "Servicios sanitarios y sociales",
+    "duracion_meses": 36,
+    "num_lotes": null,
+    "lotes": null,
+    "adjudicatario": "CENTRO ASISTENCIAL SAN JUAN DE DIOS DE MÁLAGA",
+    "nif_adjudicatario": "R2900103I",
+    "fecha_publicacion": "2021-09-10",
+    "fecha_adjudicacion": null,
+    "fecha_formalizacion": null,
+    "url_origen": "https://contratos-publicos.comunidad.madrid/contrato-publico/atencion-residencial-centro-dia-personas-adultas-discapacidad-intelectual-11",
+    "fuente": "placsp_agregadas",
+    "fuentes": [
+      "placsp_agregadas"
+    ],
+    "fecha_actualizacion": "2026-12-18T17:43:58.371Z",
+    "num_ofertas": null,
+    "ted_publication_number": null,
+    "entity_id": "R2900103I",
+    "categoria_organismo": "consejerias"
+  },
+  {
     "id": "cc35f55a74d9",
     "expediente": "ECON/000154/2019",
     "objeto": "Mantenimiento de licencias del software de monitorización pandora FMS para su uso en Madrid Digital",
@@ -13141,6 +13530,41 @@
     "categoria_organismo": "ayto_madrid"
   },
   {
+    "id": "d6d8162f867a",
+    "expediente": "102/2021",
+    "objeto": "Garantizar la continuidad asistencial de personas adultas con discapacidad intelectual, gravemente afectadas, a través de 4 plazas de residencia con centro de día, en el Centro Asistencial San Juan de Dios (Palencia) que se pondrán a disposición de la Administración, el día 1 de septiembre de 2021, fecha proyectada para su inicio de vigencia. Si se produjese la baja de algún usuario en la plaza que ocupa, se amortizará automáticamente, reduciéndose el número de plazas contratadas a medida que se vayan produciendo las bajas.",
+    "tipo": "servicios",
+    "subtipo": null,
+    "procedimiento": null,
+    "estado": "resuelto",
+    "estado_xml": "resuelto",
+    "estado_verificado_en": null,
+    "organismo": "Consejería de Familia, Juventud y Asuntos Sociales",
+    "importe": 328712.32,
+    "importe_iva": null,
+    "valor_estimado": 547653.92,
+    "cpv": "85311000",
+    "cpv_descripcion": "Servicios sanitarios y sociales",
+    "duracion_meses": 36,
+    "num_lotes": null,
+    "lotes": null,
+    "adjudicatario": "CENTRO ASISTENCIAL SAN JUAN DE DIOS DEPALENCIA",
+    "nif_adjudicatario": "R3400087G",
+    "fecha_publicacion": "2021-09-08",
+    "fecha_adjudicacion": null,
+    "fecha_formalizacion": null,
+    "url_origen": "https://contratos-publicos.comunidad.madrid/contrato-publico/atencion-residencial-centro-dia-personas-adultas-discapacidad-intelectual-10",
+    "fuente": "placsp_agregadas",
+    "fuentes": [
+      "placsp_agregadas"
+    ],
+    "fecha_actualizacion": "2026-12-18T17:43:57.966Z",
+    "num_ofertas": null,
+    "ted_publication_number": null,
+    "entity_id": "R3400087G",
+    "categoria_organismo": "consejerias"
+  },
+  {
     "id": "1ac509f47eaf",
     "expediente": "PR21-0165",
     "objeto": "Prestación de los servicios de dirección de escena del espectáculo teatral único “¿Que no…?”; para su representación en la Nave 11 Sala Fernando Arrabal de las Naves del Español en Matadero del 22 de septiembre al 21 de octubre de 2021",
@@ -13231,344 +13655,8 @@
     "lotes": [
       {
         "lote": "1",
-        "adjudicatario": "Rosalba Gestión, S.A.(C3368)",
-        "nif_adjudicatario": "A84847524",
-        "importe": null,
-        "importe_iva": null,
-        "fecha_adjudicacion": null
-      },
-      {
-        "lote": "1",
         "adjudicatario": "Clínica Geriátrica Los Ángeles, S.L.(C2367)",
         "nif_adjudicatario": "B82010604",
-        "importe": null,
-        "importe_iva": null,
-        "fecha_adjudicacion": null
-      },
-      {
-        "lote": "1",
-        "adjudicatario": "Serviger XXI Alcalá, S.L.(C3757)",
-        "nif_adjudicatario": "B47764238",
-        "importe": null,
-        "importe_iva": null,
-        "fecha_adjudicacion": null
-      },
-      {
-        "lote": "1",
-        "adjudicatario": "Asociación Colegio de Huérfanos Ferroviarios(C3149)",
-        "nif_adjudicatario": "G28255958",
-        "importe": null,
-        "importe_iva": null,
-        "fecha_adjudicacion": null
-      },
-      {
-        "lote": "1",
-        "adjudicatario": "Albertia Servicios Sociosanitarios, S.A.(C2619)",
-        "nif_adjudicatario": "A99327686",
-        "importe": null,
-        "importe_iva": null,
-        "fecha_adjudicacion": null
-      },
-      {
-        "lote": "1",
-        "adjudicatario": "La Solana Servicios Asistenciales, S.L.(C1993)",
-        "nif_adjudicatario": "B87260360",
-        "importe": null,
-        "importe_iva": null,
-        "fecha_adjudicacion": null
-      },
-      {
-        "lote": "1",
-        "adjudicatario": "Sanitas Mayores, S.L.(C3242)",
-        "nif_adjudicatario": "B58937178",
-        "importe": null,
-        "importe_iva": null,
-        "fecha_adjudicacion": null
-      },
-      {
-        "lote": "1",
-        "adjudicatario": "Real Asociación de Hidalgos de España(C1146)",
-        "nif_adjudicatario": "G28493211",
-        "importe": null,
-        "importe_iva": null,
-        "fecha_adjudicacion": null
-      },
-      {
-        "lote": "1",
-        "adjudicatario": "Fundación Catalina Laboure(C0760)",
-        "nif_adjudicatario": "G78577103",
-        "importe": null,
-        "importe_iva": null,
-        "fecha_adjudicacion": null
-      },
-      {
-        "lote": "1",
-        "adjudicatario": "Intercentros Ballesol, S.A(C0261)",
-        "nif_adjudicatario": "A79370599",
-        "importe": null,
-        "importe_iva": null,
-        "fecha_adjudicacion": null
-      },
-      {
-        "lote": "1",
-        "adjudicatario": "Centro para Mayores Santa Isabel,S.L.(C1978)",
-        "nif_adjudicatario": "B81210171",
-        "importe": null,
-        "importe_iva": null,
-        "fecha_adjudicacion": null
-      },
-      {
-        "lote": "1",
-        "adjudicatario": "Asociación Edad Dorada Mensajeros de la Paz Madrid(C0707)",
-        "nif_adjudicatario": "G83038794",
-        "importe": null,
-        "importe_iva": null,
-        "fecha_adjudicacion": null
-      },
-      {
-        "lote": "1",
-        "adjudicatario": "Rosalba Gestión, S.A.(C1824)",
-        "nif_adjudicatario": "A84847524",
-        "importe": null,
-        "importe_iva": null,
-        "fecha_adjudicacion": null
-      },
-      {
-        "lote": "1",
-        "adjudicatario": "Geriatel, S.A.(C4276)",
-        "nif_adjudicatario": "A81233579",
-        "importe": null,
-        "importe_iva": null,
-        "fecha_adjudicacion": null
-      },
-      {
-        "lote": "1",
-        "adjudicatario": "Intercentros Ballesol, S.A(C2037)",
-        "nif_adjudicatario": "A79370599",
-        "importe": null,
-        "importe_iva": null,
-        "fecha_adjudicacion": null
-      },
-      {
-        "lote": "1",
-        "adjudicatario": "Tar 2022 Gestión Madrid, S.L.(C0160)",
-        "nif_adjudicatario": "B06937221",
-        "importe": null,
-        "importe_iva": null,
-        "fecha_adjudicacion": null
-      },
-      {
-        "lote": "1",
-        "adjudicatario": "Intercentros Ballesol, S.A.(C2296)",
-        "nif_adjudicatario": "A79370599",
-        "importe": null,
-        "importe_iva": null,
-        "fecha_adjudicacion": null
-      },
-      {
-        "lote": "1",
-        "adjudicatario": "Tosande, S. Coop. Mad.(C3293)",
-        "nif_adjudicatario": "F84667161",
-        "importe": null,
-        "importe_iva": null,
-        "fecha_adjudicacion": null
-      },
-      {
-        "lote": "1",
-        "adjudicatario": "Vitalia Suite, S.L.U. (C2452)",
-        "nif_adjudicatario": "B99136558",
-        "importe": null,
-        "importe_iva": null,
-        "fecha_adjudicacion": null
-      },
-      {
-        "lote": "1",
-        "adjudicatario": "Rl Senior 2000 S.L.U.(C2866)",
-        "nif_adjudicatario": "B82572413",
-        "importe": null,
-        "importe_iva": null,
-        "fecha_adjudicacion": null
-      },
-      {
-        "lote": "1",
-        "adjudicatario": "Fund R A Mª Leonor y Legado de los Pobres Hdez Muriel(C0695)",
-        "nif_adjudicatario": "G28626471",
-        "importe": null,
-        "importe_iva": null,
-        "fecha_adjudicacion": null
-      },
-      {
-        "lote": "1",
-        "adjudicatario": "R Nava Real, S.L.(C0724)",
-        "nif_adjudicatario": "B87346169",
-        "importe": null,
-        "importe_iva": null,
-        "fecha_adjudicacion": null
-      },
-      {
-        "lote": "1",
-        "adjudicatario": "Monte Hermoso, S.A.(C2811)",
-        "nif_adjudicatario": "A28210771",
-        "importe": null,
-        "importe_iva": null,
-        "fecha_adjudicacion": null
-      },
-      {
-        "lote": "1",
-        "adjudicatario": "Servicios Integrales de Atención Geriátrica, S.L.(C0287)",
-        "nif_adjudicatario": "B84192269",
-        "importe": null,
-        "importe_iva": null,
-        "fecha_adjudicacion": null
-      },
-      {
-        "lote": "1",
-        "adjudicatario": "Casablanca Griñón(C5071)",
-        "nif_adjudicatario": "B02960045",
-        "importe": null,
-        "importe_iva": null,
-        "fecha_adjudicacion": null
-      },
-      {
-        "lote": "1",
-        "adjudicatario": "Sogerasa, S.L.(C0468)",
-        "nif_adjudicatario": "B80314982",
-        "importe": null,
-        "importe_iva": null,
-        "fecha_adjudicacion": null
-      },
-      {
-        "lote": "1",
-        "adjudicatario": "Intercentros Ballesol, S.A(C0288)",
-        "nif_adjudicatario": "A79370599",
-        "importe": null,
-        "importe_iva": null,
-        "fecha_adjudicacion": null
-      },
-      {
-        "lote": "1",
-        "adjudicatario": "Sanyres sur,S.L.(C2622)",
-        "nif_adjudicatario": "B14601413",
-        "importe": null,
-        "importe_iva": null,
-        "fecha_adjudicacion": null
-      },
-      {
-        "lote": "1",
-        "adjudicatario": "Fundación Summa Humanitate(C2280)",
-        "nif_adjudicatario": "G84657295",
-        "importe": null,
-        "importe_iva": null,
-        "fecha_adjudicacion": null
-      },
-      {
-        "lote": "1",
-        "adjudicatario": "Monte Hermoso, S.A.(C3085)",
-        "nif_adjudicatario": "A28210771",
-        "importe": null,
-        "importe_iva": null,
-        "fecha_adjudicacion": null
-      },
-      {
-        "lote": "1",
-        "adjudicatario": "Vitalia Suite, S.L.U. (C7806)",
-        "nif_adjudicatario": "B99136558",
-        "importe": null,
-        "importe_iva": null,
-        "fecha_adjudicacion": null
-      },
-      {
-        "lote": "1",
-        "adjudicatario": "Montesalud, S.A.(C0219)",
-        "nif_adjudicatario": "A78382132",
-        "importe": null,
-        "importe_iva": null,
-        "fecha_adjudicacion": null
-      },
-      {
-        "lote": "1",
-        "adjudicatario": "Rl Senior 2000 S.L.U.(C1737)",
-        "nif_adjudicatario": "B82572413",
-        "importe": null,
-        "importe_iva": null,
-        "fecha_adjudicacion": null
-      },
-      {
-        "lote": "1",
-        "adjudicatario": "Clinica Madrid, S.A.(C2737)",
-        "nif_adjudicatario": "A78139268",
-        "importe": null,
-        "importe_iva": null,
-        "fecha_adjudicacion": null
-      },
-      {
-        "lote": "1",
-        "adjudicatario": "Mial, S.L.(C3740)",
-        "nif_adjudicatario": "B78823200",
-        "importe": null,
-        "importe_iva": null,
-        "fecha_adjudicacion": null
-      },
-      {
-        "lote": "1",
-        "adjudicatario": "Sanyres sur,S.L.(C3286)",
-        "nif_adjudicatario": "B14601413",
-        "importe": null,
-        "importe_iva": null,
-        "fecha_adjudicacion": null
-      },
-      {
-        "lote": "1",
-        "adjudicatario": "Fundación Basílica de Colmenar Viejo(C0763)",
-        "nif_adjudicatario": "G78271434",
-        "importe": null,
-        "importe_iva": null,
-        "fecha_adjudicacion": null
-      },
-      {
-        "lote": "1",
-        "adjudicatario": "Tar 2022 Gestión Madrid, S.L.(C0159)",
-        "nif_adjudicatario": "B06937221",
-        "importe": null,
-        "importe_iva": null,
-        "fecha_adjudicacion": null
-      },
-      {
-        "lote": "1",
-        "adjudicatario": "Asociación Edad Dorada Mensajeros de la Paz(C2362)",
-        "nif_adjudicatario": "G81594962",
-        "importe": null,
-        "importe_iva": null,
-        "fecha_adjudicacion": null
-      },
-      {
-        "lote": "1",
-        "adjudicatario": "R Geriatrica Bellas Vistas, S.L.(C0716)",
-        "nif_adjudicatario": "B81113862",
-        "importe": null,
-        "importe_iva": null,
-        "fecha_adjudicacion": null
-      },
-      {
-        "lote": "1",
-        "adjudicatario": "Sanitas Mayores, S.L.(C2620)",
-        "nif_adjudicatario": "B58937178",
-        "importe": null,
-        "importe_iva": null,
-        "fecha_adjudicacion": null
-      },
-      {
-        "lote": "1",
-        "adjudicatario": "Sanyres sur,S.L.(C2263)",
-        "nif_adjudicatario": "B14601413",
-        "importe": null,
-        "importe_iva": null,
-        "fecha_adjudicacion": null
-      },
-      {
-        "lote": "1",
-        "adjudicatario": "Primar Centro Geriátrico, S.L.(C2646)",
-        "nif_adjudicatario": "B81885360",
         "importe": null,
         "importe_iva": null,
         "fecha_adjudicacion": null
@@ -13583,15 +13671,15 @@
       },
       {
         "lote": "1",
-        "adjudicatario": "Asociación Edad Dorada Mensajeros de la Paz(C0099)",
-        "nif_adjudicatario": "G81594962",
+        "adjudicatario": "Fund R A Mª Leonor y Legado de los Pobres Hdez Muriel(C0695)",
+        "nif_adjudicatario": "G28626471",
         "importe": null,
         "importe_iva": null,
         "fecha_adjudicacion": null
       },
       {
         "lote": "1",
-        "adjudicatario": "Rl Senior 2000 S.L.U.(C2878)",
+        "adjudicatario": "Rl Senior 2000 S.L.U.(C3322)",
         "nif_adjudicatario": "B82572413",
         "importe": null,
         "importe_iva": null,
@@ -13599,32 +13687,24 @@
       },
       {
         "lote": "1",
-        "adjudicatario": "Visiboleo Gestión, S.L.(C0636)",
-        "nif_adjudicatario": "B84567148",
+        "adjudicatario": "Albertia Servicios Sociosanitarios, S.A.(C2619)",
+        "nif_adjudicatario": "A99327686",
         "importe": null,
         "importe_iva": null,
         "fecha_adjudicacion": null
       },
       {
         "lote": "1",
-        "adjudicatario": "Las Celindas R para Mayores, S.L.(C3422)",
-        "nif_adjudicatario": "B83924019",
+        "adjudicatario": "Tar 2022 Gestión Madrid, S.L.(C0160)",
+        "nif_adjudicatario": "B06937221",
         "importe": null,
         "importe_iva": null,
         "fecha_adjudicacion": null
       },
       {
         "lote": "1",
-        "adjudicatario": "Sucesores de Gancedo Rodríguez, S.A.(C0082)",
-        "nif_adjudicatario": "A28029692",
-        "importe": null,
-        "importe_iva": null,
-        "fecha_adjudicacion": null
-      },
-      {
-        "lote": "1",
-        "adjudicatario": "Asermut S. Coop(C1730)",
-        "nif_adjudicatario": "F79011003",
+        "adjudicatario": "R Geriatrica Bellas Vistas, S.L.(C0716)",
+        "nif_adjudicatario": "B81113862",
         "importe": null,
         "importe_iva": null,
         "fecha_adjudicacion": null
@@ -13639,32 +13719,64 @@
       },
       {
         "lote": "1",
-        "adjudicatario": "Centro Geriátrico Madre Maravillas, S.A.(C0018)",
-        "nif_adjudicatario": "A78679669",
+        "adjudicatario": "Asociación Edad Dorada Mensajeros de la Paz(C3340)",
+        "nif_adjudicatario": "G81594962",
         "importe": null,
         "importe_iva": null,
         "fecha_adjudicacion": null
       },
       {
         "lote": "1",
-        "adjudicatario": "Fundación R de Ancianos San Miguel Arcángel(C2268)",
-        "nif_adjudicatario": "G79285409",
+        "adjudicatario": "Rl Nogales XXI, S.A.(C0453)",
+        "nif_adjudicatario": "A84546696",
         "importe": null,
         "importe_iva": null,
         "fecha_adjudicacion": null
       },
       {
         "lote": "1",
-        "adjudicatario": "Quavitae Servicios Asistenciales, S.A.U.(C2617)",
-        "nif_adjudicatario": "A80106842",
+        "adjudicatario": "Montesalud, S.A.(C0219)",
+        "nif_adjudicatario": "A78382132",
         "importe": null,
         "importe_iva": null,
         "fecha_adjudicacion": null
       },
       {
         "lote": "1",
-        "adjudicatario": "Casablanca Valdemoro, S.L.(C2436)",
-        "nif_adjudicatario": "B02960763",
+        "adjudicatario": "Intercentros Ballesol, S.A.(C2869)",
+        "nif_adjudicatario": "A79370599",
+        "importe": null,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      },
+      {
+        "lote": "1",
+        "adjudicatario": "Inarejos 2010,S.L.U.(C0722)",
+        "nif_adjudicatario": "B85993632",
+        "importe": null,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      },
+      {
+        "lote": "1",
+        "adjudicatario": "Centro para Mayores Santa Isabel,S.L.(C1978)",
+        "nif_adjudicatario": "B81210171",
+        "importe": null,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      },
+      {
+        "lote": "1",
+        "adjudicatario": "Monte Hermoso, S.A.(C2811)",
+        "nif_adjudicatario": "A28210771",
+        "importe": null,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      },
+      {
+        "lote": "1",
+        "adjudicatario": "Asociación Edad Dorada Mensajeros de la Paz(C0099)",
+        "nif_adjudicatario": "G81594962",
         "importe": null,
         "importe_iva": null,
         "fecha_adjudicacion": null
@@ -13687,16 +13799,32 @@
       },
       {
         "lote": "1",
-        "adjudicatario": "Rl Nogales XXI, S.A.(C1606)",
-        "nif_adjudicatario": "A84546696",
+        "adjudicatario": "Serviger XXI Alcalá, S.L.(C3757)",
+        "nif_adjudicatario": "B47764238",
         "importe": null,
         "importe_iva": null,
         "fecha_adjudicacion": null
       },
       {
         "lote": "1",
-        "adjudicatario": "Sanyres sur,S.L.(C2422)",
-        "nif_adjudicatario": "B14601413",
+        "adjudicatario": "Centro Geriátrico Madre Maravillas, S.A.(C0018)",
+        "nif_adjudicatario": "A78679669",
+        "importe": null,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      },
+      {
+        "lote": "1",
+        "adjudicatario": "Intercentros Ballesol, S.A(C0288)",
+        "nif_adjudicatario": "A79370599",
+        "importe": null,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      },
+      {
+        "lote": "1",
+        "adjudicatario": "Casablanca Griñón(C5071)",
+        "nif_adjudicatario": "B02960045",
         "importe": null,
         "importe_iva": null,
         "fecha_adjudicacion": null
@@ -13711,23 +13839,7 @@
       },
       {
         "lote": "1",
-        "adjudicatario": "R para mayores Altagracia, S.L.(C4333)",
-        "nif_adjudicatario": "B85958486",
-        "importe": null,
-        "importe_iva": null,
-        "fecha_adjudicacion": null
-      },
-      {
-        "lote": "1",
-        "adjudicatario": "Geriatel, S.A.(C1078)",
-        "nif_adjudicatario": "A81233579",
-        "importe": null,
-        "importe_iva": null,
-        "fecha_adjudicacion": null
-      },
-      {
-        "lote": "1",
-        "adjudicatario": "Rl Senior 2000 S.L.U.(C3322)",
+        "adjudicatario": "Rl Senior 2000 S.L.U.(C2561)",
         "nif_adjudicatario": "B82572413",
         "importe": null,
         "importe_iva": null,
@@ -13735,40 +13847,16 @@
       },
       {
         "lote": "1",
-        "adjudicatario": "Inarejos 2010,S.L.U.(C0722)",
-        "nif_adjudicatario": "B85993632",
+        "adjudicatario": "R Nuestra Señora del Rosario, S.L.(C2184)",
+        "nif_adjudicatario": "B82810706",
         "importe": null,
         "importe_iva": null,
         "fecha_adjudicacion": null
       },
       {
         "lote": "1",
-        "adjudicatario": "Gecovaz, S.L.(C1572)",
-        "nif_adjudicatario": "B80844301",
-        "importe": null,
-        "importe_iva": null,
-        "fecha_adjudicacion": null
-      },
-      {
-        "lote": "1",
-        "adjudicatario": "Mial, S.L.(C7869)",
-        "nif_adjudicatario": "B78823200",
-        "importe": null,
-        "importe_iva": null,
-        "fecha_adjudicacion": null
-      },
-      {
-        "lote": "1",
-        "adjudicatario": "R 3ª Edad Las Matas, S.A.(C1285)",
-        "nif_adjudicatario": "A80966419",
-        "importe": null,
-        "importe_iva": null,
-        "fecha_adjudicacion": null
-      },
-      {
-        "lote": "1",
-        "adjudicatario": "Gersmile, S.L.(C1750)",
-        "nif_adjudicatario": "B45886652",
+        "adjudicatario": "Fundación Basílica de Colmenar Viejo(C0763)",
+        "nif_adjudicatario": "G78271434",
         "importe": null,
         "importe_iva": null,
         "fecha_adjudicacion": null
@@ -13783,24 +13871,8 @@
       },
       {
         "lote": "1",
-        "adjudicatario": "Servicios Sanitarios y Sociales Galdama, S.L.(C3077)",
-        "nif_adjudicatario": "B82370446",
-        "importe": null,
-        "importe_iva": null,
-        "fecha_adjudicacion": null
-      },
-      {
-        "lote": "1",
-        "adjudicatario": "Rl Senior 2000 S.L.U.(C2753)",
-        "nif_adjudicatario": "B82572413",
-        "importe": null,
-        "importe_iva": null,
-        "fecha_adjudicacion": null
-      },
-      {
-        "lote": "1",
-        "adjudicatario": "Quavitae Servicios Asistenciales, S.A.U.(C0124)",
-        "nif_adjudicatario": "A80106842",
+        "adjudicatario": "Casablanca Valdemoro, S.L.(C2436)",
+        "nif_adjudicatario": "B02960763",
         "importe": null,
         "importe_iva": null,
         "fecha_adjudicacion": null
@@ -13815,8 +13887,96 @@
       },
       {
         "lote": "1",
-        "adjudicatario": "Geriátricos del Principado, S.A.(C3323)",
-        "nif_adjudicatario": "A33923533",
+        "adjudicatario": "Sanyres sur,S.L.(C2622)",
+        "nif_adjudicatario": "B14601413",
+        "importe": null,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      },
+      {
+        "lote": "1",
+        "adjudicatario": "Visiboleo Gestión, S.L.(C0636)",
+        "nif_adjudicatario": "B84567148",
+        "importe": null,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      },
+      {
+        "lote": "1",
+        "adjudicatario": "Intercentros Ballesol, S.A(C2037)",
+        "nif_adjudicatario": "A79370599",
+        "importe": null,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      },
+      {
+        "lote": "1",
+        "adjudicatario": "Sanitas Mayores, S.L.(C2762)",
+        "nif_adjudicatario": "B58937178",
+        "importe": null,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      },
+      {
+        "lote": "1",
+        "adjudicatario": "Rl Nogales XXI, S.A.(C1606)",
+        "nif_adjudicatario": "A84546696",
+        "importe": null,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      },
+      {
+        "lote": "1",
+        "adjudicatario": "Asociación Edad Dorada Mensajeros de la Paz Madrid(C0707)",
+        "nif_adjudicatario": "G83038794",
+        "importe": null,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      },
+      {
+        "lote": "1",
+        "adjudicatario": "María del Carmen Martín Jiménez(C0779)",
+        "nif_adjudicatario": "07487228S",
+        "importe": null,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      },
+      {
+        "lote": "1",
+        "adjudicatario": "Primar Centro Geriátrico, S.L.(C2646)",
+        "nif_adjudicatario": "B81885360",
+        "importe": null,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      },
+      {
+        "lote": "1",
+        "adjudicatario": "Sanyres sur,S.L.(C2422)",
+        "nif_adjudicatario": "B14601413",
+        "importe": null,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      },
+      {
+        "lote": "1",
+        "adjudicatario": "WSenior Asistencia Integral 1, SL(C2394)",
+        "nif_adjudicatario": "B88240502",
+        "importe": null,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      },
+      {
+        "lote": "1",
+        "adjudicatario": "Sanyres sur,S.L.(C2263)",
+        "nif_adjudicatario": "B14601413",
+        "importe": null,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      },
+      {
+        "lote": "1",
+        "adjudicatario": "Tosande, S. Coop. Mad.(C3293)",
+        "nif_adjudicatario": "F84667161",
         "importe": null,
         "importe_iva": null,
         "fecha_adjudicacion": null
@@ -13831,40 +13991,8 @@
       },
       {
         "lote": "1",
-        "adjudicatario": "Planiger, S.A.(C1999)",
-        "nif_adjudicatario": "A83151977",
-        "importe": null,
-        "importe_iva": null,
-        "fecha_adjudicacion": null
-      },
-      {
-        "lote": "1",
-        "adjudicatario": "Sereni Orizzonti 1 S.P.A.Sucursal España(C2151)",
-        "nif_adjudicatario": "W0057832H",
-        "importe": null,
-        "importe_iva": null,
-        "fecha_adjudicacion": null
-      },
-      {
-        "lote": "1",
-        "adjudicatario": "Asociación Edad Dorada Mensajeros de la Paz(C3340)",
-        "nif_adjudicatario": "G81594962",
-        "importe": null,
-        "importe_iva": null,
-        "fecha_adjudicacion": null
-      },
-      {
-        "lote": "1",
-        "adjudicatario": "Gesresan Siglo XXI, S.A.(C0667)",
-        "nif_adjudicatario": "A82522988",
-        "importe": null,
-        "importe_iva": null,
-        "fecha_adjudicacion": null
-      },
-      {
-        "lote": "1",
-        "adjudicatario": "Fundación Santa Lucia(C2279)",
-        "nif_adjudicatario": "G28801553",
+        "adjudicatario": "Intercentros Ballesol, S.A.(C1849)",
+        "nif_adjudicatario": "A79370599",
         "importe": null,
         "importe_iva": null,
         "fecha_adjudicacion": null
@@ -13879,24 +14007,32 @@
       },
       {
         "lote": "1",
-        "adjudicatario": "Intercentros Ballesol, S.A.(C2869)",
-        "nif_adjudicatario": "A79370599",
+        "adjudicatario": "Geriatel, S.A.(C4276)",
+        "nif_adjudicatario": "A81233579",
         "importe": null,
         "importe_iva": null,
         "fecha_adjudicacion": null
       },
       {
         "lote": "1",
-        "adjudicatario": "Centro de Mayores Avenida de Andalucía,S.L.(C0519)",
-        "nif_adjudicatario": "B88188909",
+        "adjudicatario": "Tar 2022 Gestión Madrid, S.L.(C0159)",
+        "nif_adjudicatario": "B06937221",
         "importe": null,
         "importe_iva": null,
         "fecha_adjudicacion": null
       },
       {
         "lote": "1",
-        "adjudicatario": "Fundación Catalina Laboure(C0203)",
-        "nif_adjudicatario": "G78577103",
+        "adjudicatario": "La Solana Servicios Asistenciales, S.L.(C1993)",
+        "nif_adjudicatario": "B87260360",
+        "importe": null,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      },
+      {
+        "lote": "1",
+        "adjudicatario": "Rosalba Gestión, S.A.(C3368)",
+        "nif_adjudicatario": "A84847524",
         "importe": null,
         "importe_iva": null,
         "fecha_adjudicacion": null
@@ -13919,54 +14055,6 @@
       },
       {
         "lote": "1",
-        "adjudicatario": "Ecoplar Serranillos, S.A.(C2369)",
-        "nif_adjudicatario": "A82659442",
-        "importe": null,
-        "importe_iva": null,
-        "fecha_adjudicacion": null
-      },
-      {
-        "lote": "1",
-        "adjudicatario": "R Nuestra Señora del Rosario, S.L.(C2184)",
-        "nif_adjudicatario": "B82810706",
-        "importe": null,
-        "importe_iva": null,
-        "fecha_adjudicacion": null
-      },
-      {
-        "lote": "1",
-        "adjudicatario": "Alba II R Geriátrica, S.L.(C2469)",
-        "nif_adjudicatario": "B81794265",
-        "importe": null,
-        "importe_iva": null,
-        "fecha_adjudicacion": null
-      },
-      {
-        "lote": "1",
-        "adjudicatario": "R 3ª edad La Merced de los Peñascales, S.L.(C0637)",
-        "nif_adjudicatario": "B78860004",
-        "importe": null,
-        "importe_iva": null,
-        "fecha_adjudicacion": null
-      },
-      {
-        "lote": "1",
-        "adjudicatario": "Intercentros Ballesol, S.A.(C1849)",
-        "nif_adjudicatario": "A79370599",
-        "importe": null,
-        "importe_iva": null,
-        "fecha_adjudicacion": null
-      },
-      {
-        "lote": "1",
-        "adjudicatario": "Servicios Sanitarios y Sociales Galdama, S.L.(C4318)",
-        "nif_adjudicatario": "B82370446",
-        "importe": null,
-        "importe_iva": null,
-        "fecha_adjudicacion": null
-      },
-      {
-        "lote": "1",
         "adjudicatario": "UTE Asispa / Asispa S.L.(C2212)",
         "nif_adjudicatario": "U09626706",
         "importe": null,
@@ -13975,96 +14063,16 @@
       },
       {
         "lote": "1",
-        "adjudicatario": "WSenior Asistencia Integral 1, SL(C2394)",
-        "nif_adjudicatario": "B88240502",
+        "adjudicatario": "Gecovaz, S.L.(C1572)",
+        "nif_adjudicatario": "B80844301",
         "importe": null,
         "importe_iva": null,
         "fecha_adjudicacion": null
       },
       {
         "lote": "1",
-        "adjudicatario": "Rl Nogales XXI, S.A.(C0453)",
-        "nif_adjudicatario": "A84546696",
-        "importe": null,
-        "importe_iva": null,
-        "fecha_adjudicacion": null
-      },
-      {
-        "lote": "1",
-        "adjudicatario": "Sanitas Mayores, S.L.(C3031)",
-        "nif_adjudicatario": "B58937178",
-        "importe": null,
-        "importe_iva": null,
-        "fecha_adjudicacion": null
-      },
-      {
-        "lote": "1",
-        "adjudicatario": "Sanitas Mayores, S.L.(C2762)",
-        "nif_adjudicatario": "B58937178",
-        "importe": null,
-        "importe_iva": null,
-        "fecha_adjudicacion": null
-      },
-      {
-        "lote": "1",
-        "adjudicatario": "Centro Geriátrico Campodon, S.A.(C2069)",
-        "nif_adjudicatario": "A85026888",
-        "importe": null,
-        "importe_iva": null,
-        "fecha_adjudicacion": null
-      },
-      {
-        "lote": "1",
-        "adjudicatario": "Centro Asistencial Médico Geriátrico,S.A.(C3145)",
-        "nif_adjudicatario": "A85026888",
-        "importe": null,
-        "importe_iva": null,
-        "fecha_adjudicacion": null
-      },
-      {
-        "lote": "1",
-        "adjudicatario": "Sanitas Mayores, S.L.(C0248)",
-        "nif_adjudicatario": "B58937178",
-        "importe": null,
-        "importe_iva": null,
-        "fecha_adjudicacion": null
-      },
-      {
-        "lote": "1",
-        "adjudicatario": "Edificios Gerontológicos, S.A.(C2493)",
-        "nif_adjudicatario": "A83000133",
-        "importe": null,
-        "importe_iva": null,
-        "fecha_adjudicacion": null
-      },
-      {
-        "lote": "1",
-        "adjudicatario": "Rl Senior 2000 S.L.U.(C2561)",
-        "nif_adjudicatario": "B82572413",
-        "importe": null,
-        "importe_iva": null,
-        "fecha_adjudicacion": null
-      },
-      {
-        "lote": "1",
-        "adjudicatario": "Vitalia Home, S.L.U.(C2453)",
-        "nif_adjudicatario": "B99438806",
-        "importe": null,
-        "importe_iva": null,
-        "fecha_adjudicacion": null
-      },
-      {
-        "lote": "1",
-        "adjudicatario": "Geriátricos del Principado, S.A.(C2470)",
-        "nif_adjudicatario": "A33923533",
-        "importe": null,
-        "importe_iva": null,
-        "fecha_adjudicacion": null
-      },
-      {
-        "lote": "1",
-        "adjudicatario": "Rl Nogales XXI, S.A.(C5125)",
-        "nif_adjudicatario": "A84546696",
+        "adjudicatario": "Mial, S.L.(C3740)",
+        "nif_adjudicatario": "B78823200",
         "importe": null,
         "importe_iva": null,
         "fecha_adjudicacion": null
@@ -14079,8 +14087,272 @@
       },
       {
         "lote": "1",
+        "adjudicatario": "Edificios Gerontológicos, S.A.(C2493)",
+        "nif_adjudicatario": "A83000133",
+        "importe": null,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      },
+      {
+        "lote": "1",
+        "adjudicatario": "Vitalia Suite, S.L.U. (C2452)",
+        "nif_adjudicatario": "B99136558",
+        "importe": null,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      },
+      {
+        "lote": "1",
+        "adjudicatario": "Planiger, S.A.(C1999)",
+        "nif_adjudicatario": "A83151977",
+        "importe": null,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      },
+      {
+        "lote": "1",
+        "adjudicatario": "Centro Geriátrico Campodon, S.A.(C2069)",
+        "nif_adjudicatario": "A85026888",
+        "importe": null,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      },
+      {
+        "lote": "1",
+        "adjudicatario": "Servicios Integrales de Atención Geriátrica, S.L.(C0287)",
+        "nif_adjudicatario": "B84192269",
+        "importe": null,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      },
+      {
+        "lote": "1",
+        "adjudicatario": "Sanitas Mayores, S.L.(C3242)",
+        "nif_adjudicatario": "B58937178",
+        "importe": null,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      },
+      {
+        "lote": "1",
+        "adjudicatario": "Rl Senior 2000 S.L.U.(C2753)",
+        "nif_adjudicatario": "B82572413",
+        "importe": null,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      },
+      {
+        "lote": "1",
+        "adjudicatario": "Las Celindas R para Mayores, S.L.(C3422)",
+        "nif_adjudicatario": "B83924019",
+        "importe": null,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      },
+      {
+        "lote": "1",
+        "adjudicatario": "Rl Senior 2000 S.L.U.(C2866)",
+        "nif_adjudicatario": "B82572413",
+        "importe": null,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      },
+      {
+        "lote": "1",
+        "adjudicatario": "Rl Nogales XXI, S.A.(C5125)",
+        "nif_adjudicatario": "A84546696",
+        "importe": null,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      },
+      {
+        "lote": "1",
+        "adjudicatario": "R Nava Real, S.L.(C0724)",
+        "nif_adjudicatario": "B87346169",
+        "importe": null,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      },
+      {
+        "lote": "1",
+        "adjudicatario": "Mayorus, S.L.(C3484)",
+        "nif_adjudicatario": "B63634562",
+        "importe": null,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      },
+      {
+        "lote": "1",
+        "adjudicatario": "Asociación Colegio de Huérfanos Ferroviarios(C3149)",
+        "nif_adjudicatario": "G28255958",
+        "importe": null,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      },
+      {
+        "lote": "1",
+        "adjudicatario": "Alba II R Geriátrica, S.L.(C2469)",
+        "nif_adjudicatario": "B81794265",
+        "importe": null,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      },
+      {
+        "lote": "1",
+        "adjudicatario": "Sereni Orizzonti 1 S.P.A.Sucursal España(C2151)",
+        "nif_adjudicatario": "W0057832H",
+        "importe": null,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      },
+      {
+        "lote": "1",
+        "adjudicatario": "Sogerasa, S.L.(C0468)",
+        "nif_adjudicatario": "B80314982",
+        "importe": null,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      },
+      {
+        "lote": "1",
+        "adjudicatario": "Real Asociación de Hidalgos de España(C1146)",
+        "nif_adjudicatario": "G28493211",
+        "importe": null,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      },
+      {
+        "lote": "1",
+        "adjudicatario": "Geriátricos del Principado, S.A.(C3323)",
+        "nif_adjudicatario": "A33923533",
+        "importe": null,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      },
+      {
+        "lote": "1",
+        "adjudicatario": "Asociación Edad Dorada Mensajeros de la Paz(C2362)",
+        "nif_adjudicatario": "G81594962",
+        "importe": null,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      },
+      {
+        "lote": "1",
         "adjudicatario": "Florje, S.L.(C0719)",
         "nif_adjudicatario": "B80772817",
+        "importe": null,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      },
+      {
+        "lote": "1",
+        "adjudicatario": "Quavitae Servicios Asistenciales, S.A.U.(C0124)",
+        "nif_adjudicatario": "A80106842",
+        "importe": null,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      },
+      {
+        "lote": "1",
+        "adjudicatario": "Servicios Sanitarios y Sociales Galdama, S.L.(C4318)",
+        "nif_adjudicatario": "B82370446",
+        "importe": null,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      },
+      {
+        "lote": "1",
+        "adjudicatario": "Rosalba Gestión, S.A.(C1824)",
+        "nif_adjudicatario": "A84847524",
+        "importe": null,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      },
+      {
+        "lote": "1",
+        "adjudicatario": "Vitalia Suite, S.L.U. (C7806)",
+        "nif_adjudicatario": "B99136558",
+        "importe": null,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      },
+      {
+        "lote": "1",
+        "adjudicatario": "Centro de Mayores Avenida de Andalucía,S.L.(C0519)",
+        "nif_adjudicatario": "B88188909",
+        "importe": null,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      },
+      {
+        "lote": "1",
+        "adjudicatario": "Intercentros Ballesol, S.A.(C2296)",
+        "nif_adjudicatario": "A79370599",
+        "importe": null,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      },
+      {
+        "lote": "1",
+        "adjudicatario": "Rl Senior 2000 S.L.U.(C2878)",
+        "nif_adjudicatario": "B82572413",
+        "importe": null,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      },
+      {
+        "lote": "1",
+        "adjudicatario": "Fundación Catalina Laboure(C0760)",
+        "nif_adjudicatario": "G78577103",
+        "importe": null,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      },
+      {
+        "lote": "1",
+        "adjudicatario": "Servicios Sanitarios y Sociales Galdama, S.L.(C3077)",
+        "nif_adjudicatario": "B82370446",
+        "importe": null,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      },
+      {
+        "lote": "1",
+        "adjudicatario": "Rl Senior 2000 S.L.U.(C1737)",
+        "nif_adjudicatario": "B82572413",
+        "importe": null,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      },
+      {
+        "lote": "1",
+        "adjudicatario": "Sanitas Mayores, S.L.(C2620)",
+        "nif_adjudicatario": "B58937178",
+        "importe": null,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      },
+      {
+        "lote": "1",
+        "adjudicatario": "Sanitas Mayores, S.L.(C0248)",
+        "nif_adjudicatario": "B58937178",
+        "importe": null,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      },
+      {
+        "lote": "1",
+        "adjudicatario": "Fundación R de Ancianos San Miguel Arcángel(C2268)",
+        "nif_adjudicatario": "G79285409",
+        "importe": null,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      },
+      {
+        "lote": "1",
+        "adjudicatario": "Clinica Madrid, S.A.(C2737)",
+        "nif_adjudicatario": "A78139268",
         "importe": null,
         "importe_iva": null,
         "fecha_adjudicacion": null
@@ -14095,23 +14367,175 @@
       },
       {
         "lote": "1",
-        "adjudicatario": "María del Carmen Martín Jiménez(C0779)",
-        "nif_adjudicatario": "07487228S",
+        "adjudicatario": "Fundación Catalina Laboure(C0203)",
+        "nif_adjudicatario": "G78577103",
         "importe": null,
         "importe_iva": null,
         "fecha_adjudicacion": null
       },
       {
         "lote": "1",
-        "adjudicatario": "Mayorus, S.L.(C3484)",
-        "nif_adjudicatario": "B63634562",
+        "adjudicatario": "Sanyres sur,S.L.(C3286)",
+        "nif_adjudicatario": "B14601413",
+        "importe": null,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      },
+      {
+        "lote": "1",
+        "adjudicatario": "Geriátricos del Principado, S.A.(C2470)",
+        "nif_adjudicatario": "A33923533",
+        "importe": null,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      },
+      {
+        "lote": "1",
+        "adjudicatario": "Ecoplar Serranillos, S.A.(C2369)",
+        "nif_adjudicatario": "A82659442",
+        "importe": null,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      },
+      {
+        "lote": "1",
+        "adjudicatario": "Gesresan Siglo XXI, S.A.(C0667)",
+        "nif_adjudicatario": "A82522988",
+        "importe": null,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      },
+      {
+        "lote": "1",
+        "adjudicatario": "Sucesores de Gancedo Rodríguez, S.A.(C0082)",
+        "nif_adjudicatario": "A28029692",
+        "importe": null,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      },
+      {
+        "lote": "1",
+        "adjudicatario": "R para mayores Altagracia, S.L.(C4333)",
+        "nif_adjudicatario": "B85958486",
+        "importe": null,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      },
+      {
+        "lote": "1",
+        "adjudicatario": "Monte Hermoso, S.A.(C3085)",
+        "nif_adjudicatario": "A28210771",
+        "importe": null,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      },
+      {
+        "lote": "1",
+        "adjudicatario": "Asermut S. Coop(C1730)",
+        "nif_adjudicatario": "F79011003",
+        "importe": null,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      },
+      {
+        "lote": "1",
+        "adjudicatario": "Sanitas Mayores, S.L.(C3031)",
+        "nif_adjudicatario": "B58937178",
+        "importe": null,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      },
+      {
+        "lote": "1",
+        "adjudicatario": "Geriatel, S.A.(C1078)",
+        "nif_adjudicatario": "A81233579",
+        "importe": null,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      },
+      {
+        "lote": "1",
+        "adjudicatario": "Mial, S.L.(C7869)",
+        "nif_adjudicatario": "B78823200",
+        "importe": null,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      },
+      {
+        "lote": "1",
+        "adjudicatario": "Gersmile, S.L.(C1750)",
+        "nif_adjudicatario": "B45886652",
+        "importe": null,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      },
+      {
+        "lote": "1",
+        "adjudicatario": "R 3ª edad La Merced de los Peñascales, S.L.(C0637)",
+        "nif_adjudicatario": "B78860004",
+        "importe": null,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      },
+      {
+        "lote": "1",
+        "adjudicatario": "Intercentros Ballesol, S.A(C0261)",
+        "nif_adjudicatario": "A79370599",
+        "importe": null,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      },
+      {
+        "lote": "1",
+        "adjudicatario": "Fundación Summa Humanitate(C2280)",
+        "nif_adjudicatario": "G84657295",
+        "importe": null,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      },
+      {
+        "lote": "1",
+        "adjudicatario": "Vitalia Home, S.L.U.(C2453)",
+        "nif_adjudicatario": "B99438806",
+        "importe": null,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      },
+      {
+        "lote": "1",
+        "adjudicatario": "R 3ª Edad Las Matas, S.A.(C1285)",
+        "nif_adjudicatario": "A80966419",
+        "importe": null,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      },
+      {
+        "lote": "1",
+        "adjudicatario": "Quavitae Servicios Asistenciales, S.A.U.(C2617)",
+        "nif_adjudicatario": "A80106842",
+        "importe": null,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      },
+      {
+        "lote": "1",
+        "adjudicatario": "Fundación Santa Lucia(C2279)",
+        "nif_adjudicatario": "G28801553",
+        "importe": null,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      },
+      {
+        "lote": "1",
+        "adjudicatario": "Centro Asistencial Médico Geriátrico,S.A.(C3145)",
+        "nif_adjudicatario": "A85026888",
         "importe": null,
         "importe_iva": null,
         "fecha_adjudicacion": null
       }
     ],
-    "adjudicatario": "Rosalba Gestión, S.A.(C3368)",
-    "nif_adjudicatario": "A84847524",
+    "adjudicatario": "Clínica Geriátrica Los Ángeles, S.L.(C2367)",
+    "nif_adjudicatario": "B82010604",
     "fecha_publicacion": "2021-09-06",
     "fecha_adjudicacion": null,
     "fecha_formalizacion": null,
@@ -14120,10 +14544,10 @@
     "fuentes": [
       "placsp_agregadas"
     ],
-    "fecha_actualizacion": "2026-11-24T09:11:42.644Z",
+    "fecha_actualizacion": "2026-12-18T17:50:48.435Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": "A84847524",
+    "entity_id": "B82010604",
     "categoria_organismo": "consejerias"
   },
   {
@@ -20819,6 +21243,41 @@
     "categoria_organismo": "ayto_madrid"
   },
   {
+    "id": "f9fb553a2ac4",
+    "expediente": "278/2020",
+    "objeto": "servicios de explotación y mantenimiento de las estaciones depuradoras de aguas residuales (EDAR) del Grupo Alberche",
+    "tipo": "servicios",
+    "subtipo": null,
+    "procedimiento": "abierto",
+    "estado": "resuelto",
+    "estado_xml": "resuelto",
+    "estado_verificado_en": null,
+    "organismo": "Canal de Isabel II",
+    "importe": 18546945.01,
+    "importe_iva": null,
+    "valor_estimado": 21734104.75,
+    "cpv": "90481000",
+    "cpv_descripcion": "Servicios medioambientales",
+    "duracion_meses": 5,
+    "num_lotes": 1,
+    "lotes": null,
+    "adjudicatario": "AQUAMBIENTE SERVICIOS PARA EL SECTOR DEL AGUA, S.A.U.",
+    "nif_adjudicatario": "A08332975",
+    "fecha_publicacion": "2021-07-05",
+    "fecha_adjudicacion": null,
+    "fecha_formalizacion": null,
+    "url_origen": "https://contratos-publicos.comunidad.madrid/contrato-publico/servicios-explotacion-mantenimiento-estaciones-depuradoras-aguas-residuales-13",
+    "fuente": "placsp_agregadas",
+    "fuentes": [
+      "placsp_agregadas"
+    ],
+    "fecha_actualizacion": "2026-12-18T18:07:53.873Z",
+    "num_ofertas": null,
+    "ted_publication_number": null,
+    "entity_id": "A08332975",
+    "categoria_organismo": "otros"
+  },
+  {
     "id": "322b6fcdecb6",
     "expediente": "12/2021",
     "objeto": "Suministro, instalación y puesta en marcha de equipos de climatización ( con desmontaje y retirada de los existentes) en local en calle Rosa  de Luxemburgo,5, LOCAL 9-GETAFE( MADRID).",
@@ -20852,6 +21311,130 @@
     "ted_publication_number": null,
     "entity_id": "B81238867",
     "categoria_organismo": "consejerias"
+  },
+  {
+    "id": "499c9e0d177b",
+    "expediente": "P.A. 37/2021 HUP",
+    "objeto": "Suministro de catéteres balón de angioplastia coronaria y otros catéteres para Hemodinámica",
+    "tipo": "suministros",
+    "subtipo": null,
+    "procedimiento": "abierto",
+    "estado": "resuelto",
+    "estado_xml": "resuelto",
+    "estado_verificado_en": null,
+    "organismo": "Hospital Universitario de La Princesa",
+    "importe": 939706,
+    "importe_iva": null,
+    "valor_estimado": 1922512,
+    "cpv": "33141210",
+    "cpv_descripcion": "Equipamiento médico y farmacéutico",
+    "duracion_meses": 24,
+    "num_lotes": 11,
+    "lotes": [
+      {
+        "lote": "1",
+        "adjudicatario": "TERUMO EUROPE ESPAÑA, S.L.",
+        "nif_adjudicatario": "B83524769",
+        "importe": 57600,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      },
+      {
+        "lote": "10",
+        "adjudicatario": "ORBUSNEICH MEDICAL, S.L.",
+        "nif_adjudicatario": "B66829698",
+        "importe": 36600,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      },
+      {
+        "lote": "11",
+        "adjudicatario": "MERCE V ELECTROMEDICINA, S.L.",
+        "nif_adjudicatario": "B96056023",
+        "importe": 127656,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      },
+      {
+        "lote": "2",
+        "adjudicatario": "IZASA HOSPITAL, S.L.U.",
+        "nif_adjudicatario": "B08438731",
+        "importe": 95000,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      },
+      {
+        "lote": "3",
+        "adjudicatario": "MEDTRONIC IBÉRICA, S.A.",
+        "nif_adjudicatario": "A28389484",
+        "importe": 74900,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      },
+      {
+        "lote": "4",
+        "adjudicatario": "SAHAJANAND MEDICAL TECHNOLOGIES IBERIA, S.L.",
+        "nif_adjudicatario": "B97592000",
+        "importe": 164150,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      },
+      {
+        "lote": "5",
+        "adjudicatario": "PRIM, S.A.",
+        "nif_adjudicatario": "A28165587",
+        "importe": 32400,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      },
+      {
+        "lote": "6",
+        "adjudicatario": "ABBOTT MEDICAL ESPAÑA, S.A.",
+        "nif_adjudicatario": "A79658845",
+        "importe": 52200,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      },
+      {
+        "lote": "7",
+        "adjudicatario": "ABBOTT MEDICAL ESPAÑA, S.A.",
+        "nif_adjudicatario": "A79658845",
+        "importe": 142200,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      },
+      {
+        "lote": "8",
+        "adjudicatario": "TERUMO EUROPE ESPAÑA, S.L.",
+        "nif_adjudicatario": "B83524769",
+        "importe": 77000,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      },
+      {
+        "lote": "9",
+        "adjudicatario": "BIOTRONIK SPAIN, S.A.",
+        "nif_adjudicatario": "A28985034",
+        "importe": 80000,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      }
+    ],
+    "adjudicatario": "TERUMO EUROPE ESPAÑA, S.L.",
+    "nif_adjudicatario": "B83524769",
+    "fecha_publicacion": "2021-07-02",
+    "fecha_adjudicacion": null,
+    "fecha_formalizacion": null,
+    "url_origen": "https://contratos-publicos.comunidad.madrid/contrato-publico/cateteres-balon-angioplastia-coronaria-otros-cateteres-hemodinamica-hospital",
+    "fuente": "placsp_agregadas",
+    "fuentes": [
+      "placsp_agregadas"
+    ],
+    "fecha_actualizacion": "2026-12-18T18:02:42.791Z",
+    "num_ofertas": null,
+    "ted_publication_number": null,
+    "entity_id": "B83524769",
+    "categoria_organismo": "salud"
   },
   {
     "id": "82aa896b38a0",
@@ -20992,6 +21575,41 @@
     "ted_publication_number": null,
     "entity_id": "A80465792",
     "categoria_organismo": "otros"
+  },
+  {
+    "id": "735dabb8fdeb",
+    "expediente": "111/2021",
+    "objeto": "Garantizar la continuidad asistencial de personas adultas con discapacidad intelectual, gravemente afectadas, a través de 1 plaza de residencia con centro de día, en el Centro Villa Santa Teresa de Gotarrendura (Ávila)",
+    "tipo": "servicios",
+    "subtipo": null,
+    "procedimiento": null,
+    "estado": "resuelto",
+    "estado_xml": "resuelto",
+    "estado_verificado_en": null,
+    "organismo": "Consejería de Familia, Juventud y Asuntos Sociales",
+    "importe": 82178.08,
+    "importe_iva": null,
+    "valor_estimado": 136913.48,
+    "cpv": "85311000",
+    "cpv_descripcion": "Servicios sanitarios y sociales",
+    "duracion_meses": 36,
+    "num_lotes": null,
+    "lotes": null,
+    "adjudicatario": "RR. ESCLAVAS VIRGEN DOLOROSA",
+    "nif_adjudicatario": "R0500306F",
+    "fecha_publicacion": "2021-07-01",
+    "fecha_adjudicacion": null,
+    "fecha_formalizacion": null,
+    "url_origen": "https://contratos-publicos.comunidad.madrid/contrato-publico/servicio-atencion-residencial-centro-dia-personas-adultas-discapacidad-intelectual",
+    "fuente": "placsp_agregadas",
+    "fuentes": [
+      "placsp_agregadas"
+    ],
+    "fecha_actualizacion": "2026-12-18T17:43:06.194Z",
+    "num_ofertas": null,
+    "ted_publication_number": null,
+    "entity_id": "R0500306F",
+    "categoria_organismo": "consejerias"
   },
   {
     "id": "79d42929a48d",
@@ -28479,6 +29097,74 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": "B84044205",
+    "categoria_organismo": "otros"
+  },
+  {
+    "id": "272d1c98e47c",
+    "expediente": "279/2019",
+    "objeto": "Servicios de eficiencia y sostenibilidad energética ante el cambio climático",
+    "tipo": "servicios",
+    "subtipo": null,
+    "procedimiento": "abierto",
+    "estado": "resuelto",
+    "estado_xml": "resuelto",
+    "estado_verificado_en": null,
+    "organismo": "Canal de Isabel II",
+    "importe": 3878461.83,
+    "importe_iva": null,
+    "valor_estimado": 5836194.12,
+    "cpv": "51112200",
+    "cpv_descripcion": "Servicios de instalación",
+    "duracion_meses": 5,
+    "num_lotes": 4,
+    "lotes": [
+      {
+        "lote": "1",
+        "adjudicatario": "ELECTROMONTAJES ACOEMAN, S.L.",
+        "nif_adjudicatario": "B02357077",
+        "importe": 1040479.33,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      },
+      {
+        "lote": "2",
+        "adjudicatario": "ELECTROMONTAJES ACOEMAN, S.L.",
+        "nif_adjudicatario": "B02357077",
+        "importe": 1041390.05,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      },
+      {
+        "lote": "3",
+        "adjudicatario": "MYTRA CONTROL, S.L.",
+        "nif_adjudicatario": "B87090999",
+        "importe": 1076744.95,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      },
+      {
+        "lote": "4",
+        "adjudicatario": "MYTRA CONTROL, S.L.",
+        "nif_adjudicatario": "B87090999",
+        "importe": 719847.5,
+        "importe_iva": null,
+        "fecha_adjudicacion": null
+      }
+    ],
+    "adjudicatario": "ELECTROMONTAJES ACOEMAN, S.L.",
+    "nif_adjudicatario": "B02357077",
+    "fecha_publicacion": "2021-04-28",
+    "fecha_adjudicacion": null,
+    "fecha_formalizacion": null,
+    "url_origen": "https://contratos-publicos.comunidad.madrid/contrato-publico/servicios-eficiencia-sostenibilidad-energetica-cambio-climatico",
+    "fuente": "placsp_agregadas",
+    "fuentes": [
+      "placsp_agregadas"
+    ],
+    "fecha_actualizacion": "2026-12-18T17:45:12.631Z",
+    "num_ofertas": null,
+    "ted_publication_number": null,
+    "entity_id": "B02357077",
     "categoria_organismo": "otros"
   },
   {

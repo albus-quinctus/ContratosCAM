@@ -1,0 +1,37 @@
+[
+  {
+    "id": "7b0394dd292c",
+    "expediente": "SG-4/2024",
+    "objeto": "El objeto del contrato consiste en la medición de indicadores de calidad del servicio prestado por las Oficinas de Gestión de la Tarjeta Transporte Público (en adelante OO.GG TTP) a los usuarios mediante la técnica de cliente misterioso. Además, en el contrato se incluirá un estudio de opinión a través de encuestas a la salida de las OOGG TTP a los usuarios que han sido atendidos. Concretamente se ha de evaluar la calidad de la atención recibida en las OOGG, así como la valoración global de las oficinas en cuanto a localización, limpieza, seguridad, etc. Adicionalmente, se desea conocer el estado y la evolución de la opinión de los usuarios de las OOGG respecto a la calidad de servicios en la red de transporte público de la Comunidad de Madrid.",
+    "tipo": "servicios",
+    "subtipo": null,
+    "procedimiento": "abierto",
+    "estado": "resuelto",
+    "estado_xml": "resuelto",
+    "estado_verificado_en": null,
+    "organismo": "Organismo Autónomo Consorcio Regional de Transportes Regulares de Madrid.",
+    "importe": 78196.19,
+    "importe_iva": null,
+    "valor_estimado": 208523.18,
+    "cpv": "79300000",
+    "cpv_descripcion": "Servicios empresariales y consultoría",
+    "duracion_meses": 2,
+    "num_lotes": null,
+    "lotes": null,
+    "adjudicatario": "FIELD WORK AND DATA S.L.",
+    "nif_adjudicatario": "B05329149",
+    "fecha_publicacion": "0202-11-25",
+    "fecha_adjudicacion": null,
+    "fecha_formalizacion": null,
+    "url_origen": "https://contratos-publicos.comunidad.madrid/contrato-publico/sg-42024-medicion-calidad-servicio-oficinas-gestion-tarjeta-transporte-publico",
+    "fuente": "placsp_agregadas",
+    "fuentes": [
+      "placsp_agregadas"
+    ],
+    "fecha_actualizacion": "2026-12-18T17:51:27.137Z",
+    "num_ofertas": null,
+    "ted_publication_number": null,
+    "entity_id": "B05329149",
+    "categoria_organismo": "ayto_madrid"
+  }
+]
