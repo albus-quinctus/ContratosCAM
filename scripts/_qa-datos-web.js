@@ -17,6 +17,8 @@ import {
 } from './lib/datos-web.js';
 import { claveEmpresa } from './lib/entity-resolver.js';
 import { sumarImportes } from './lib/importes.js';
+import { AVISO_IMPORTE } from './lib/marcas-importe.js';
+import { PROCEDIMIENTOS_VALIDOS } from './lib/procedimientos.js';
 import { ARCHIVO_SIN_FECHA } from './lib/almacen-contratos.js';
 import { FUENTE } from './lib/fuentes.js';
 import { assert, assertDeep, terminar } from './lib/qa.js';
@@ -24,6 +26,7 @@ import { assert, assertDeep, terminar } from './lib/qa.js';
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const JS_WEB_DIR = path.join(__dirname, '../src/web/js');
 const LOCALES_DIR = path.join(__dirname, '../src/web/locales');
+const SOBRE_HTML = path.join(__dirname, '../src/web/sobre.html');
 const TRANSFORM_JS = path.join(__dirname, 'transform.js');
 const leerJsWeb = nombre => fs.readFileSync(path.join(JS_WEB_DIR, nombre), 'utf-8');
 
@@ -69,6 +72,7 @@ function contrato(n, cambios = {}) {
     miembros_ute: ['Miembro A', 'Miembro B'],
     entity_id: `ent-${n}`,
     importe_iva: 1210 * n,
+    valor_estimado: 1000 * n,
     estado_xml: 'ADJ',
     fecha_adjudicacion: '2026-06-01',
     fecha_formalizacion: '2026-07-01',
@@ -265,6 +269,28 @@ console.log('\n📋 Tests: la normalización de nombres del ranking es la de cla
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
+// Tests: marcas de importe
+// ─────────────────────────────────────────────────────────────────────────────
+
+console.log('\n📋 Tests: marcas de importe del listado');
+
+{
+  const listadoDe = cambios => compactar(contrato(1, cambios), CAMPOS_LISTADO, DERIVADOS_LISTADO);
+  const normal = listadoDe();
+  assertDeep('Un contrato normal no lleva marcas',
+    ['acuerdo_marco', 'avisos_importe', 'fuera_de_totales'].filter(campo => campo in normal), []);
+  assert('Un acuerdo marco lleva acuerdo_marco',
+    listadoDe({ objeto: 'Acuerdo marco de suministro de papel' }).acuerdo_marco, true);
+  const escala = listadoDe({ importe: 100000000, valor_estimado: 1000000 });
+  assertDeep('Un error de escala lleva su aviso', escala.avisos_importe, [AVISO_IMPORTE.ERROR_ESCALA]);
+  assert('Un error de escala queda fuera de las sumas', escala.fuera_de_totales, true);
+  const simbolico = listadoDe({ importe: 1, valor_estimado: null });
+  assertDeep('Un importe simbólico lleva su aviso', simbolico.avisos_importe, [AVISO_IMPORTE.SIMBOLICO]);
+  assert('Un importe simbólico se suma', 'fuera_de_totales' in simbolico, false);
+  assert('El importe publicado no cambia', escala.importe, 100000000);
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
 // Tests: sin fecha y datos incorrectos
 // ─────────────────────────────────────────────────────────────────────────────
 
@@ -300,6 +326,13 @@ console.log('\n📋 Tests: ningún campo que use la web se queda fuera');
     assertDeep(`${nombre}: todos los campos que usa se publican`,
       [...usados].filter(campo => !publicados.has(campo)), []);
   }
+
+  // Las utilidades de importes de datos.js (el resto del archivo llama `c` a otras cosas)
+  const importesDatosJs = leerJsWeb('datos.js').split('// Importes: qué se suma')[1].split(' * Valores elegidos')[0];
+  const usadosEnImportes = new Set([...importesDatosJs.matchAll(CAMPO_DE_CONTRATO)].map(m => m[1]));
+  assert('datos.js: las utilidades de importes leen campos de contrato', usadosEnImportes.has('importe'), true);
+  assertDeep('datos.js: todos los campos que leen las utilidades de importes se publican',
+    [...usadosEnImportes].filter(campo => !publicados.has(campo)), []);
 
   const usadosEnTotal = new Set(['app.js', 'ranking.js']
     .flatMap(nombre => [...leerJsWeb(nombre).matchAll(CAMPO_DE_CONTRATO)].map(m => m[1])));
@@ -348,8 +381,54 @@ for (const idioma of ['es', 'en']) {
   const locale = JSON.parse(fs.readFileSync(path.join(LOCALES_DIR, `${idioma}.json`), 'utf-8'));
   assertDeep(`locales/${idioma}.json: tipos == TIPOS_CONTRATO de transform.js`,
     Object.keys(locale.tipos).sort(), valoresDeTabla('TIPOS_CONTRATO'));
-  assertDeep(`locales/${idioma}.json: procedimientos == PROCEDIMIENTOS de transform.js`,
-    Object.keys(locale.procedimientos).sort(), valoresDeTabla('PROCEDIMIENTOS'));
+  assertDeep(`locales/${idioma}.json: procedimientos == PROCEDIMIENTO de lib/procedimientos.js`,
+    Object.keys(locale.procedimientos).sort(), [...PROCEDIMIENTOS_VALIDOS].sort());
+}
+
+console.log('\n📋 Tests: marcas de importe en la web (locales y sobre.html)');
+
+/**
+ * Texto de una clave de traducción, aceptando sus formas de plural.
+ * @param {object} locale
+ * @param {string} clave - Clave con puntos (p. ej. 'notas.techo')
+ * @returns {string|undefined}
+ */
+function textoDeClave(locale, clave) {
+  const partes = clave.split('.');
+  const ultima = partes.pop();
+  const nodo = partes.reduce((n, parte) => (n ? n[parte] : undefined), locale);
+  return nodo ? (nodo[ultima] ?? nodo[`${ultima}_other`]) : undefined;
+}
+
+{
+  const AVISOS = Object.values(AVISO_IMPORTE);
+  // Claves de traducción con nombre en las utilidades compartidas de la web
+  // (los prefijos como 'avisosImporte.' se comprueban aparte, con AVISO_IMPORTE)
+  const CLAVE_LITERAL = /(?:clave|etiqueta): '([a-zA-Z.]*[a-zA-Z])'|\bt\('([a-zA-Z.]*[a-zA-Z])'/g;
+  const clavesUsadas = ['datos.js', 'presentacion.js']
+    .flatMap(nombre => [...leerJsWeb(nombre).matchAll(CLAVE_LITERAL)].map(m => m[1] || m[2]));
+  assert('Se encuentran las claves de traducción de datos.js y presentacion.js',
+    clavesUsadas.includes('notas.comoLeer'), true);
+
+  for (const idioma of ['es', 'en']) {
+    const locale = JSON.parse(fs.readFileSync(path.join(LOCALES_DIR, `${idioma}.json`), 'utf-8'));
+    assertDeep(`locales/${idioma}.json: avisosImporte == AVISO_IMPORTE de lib/marcas-importe.js`,
+      Object.keys(locale.avisosImporte).sort(), [...AVISOS].sort());
+    assertDeep(`locales/${idioma}.json: sobre.avisosTexto explica cada AVISO_IMPORTE`,
+      Object.keys(locale.sobre.avisosTexto).sort(), [...AVISOS].sort());
+    assertDeep(`locales/${idioma}.json: existen las claves que usan datos.js y presentacion.js`,
+      clavesUsadas.filter(clave => !textoDeClave(locale, clave)), []);
+  }
+
+  // Cada marca enlaza a un ancla de sobre.html que la explica
+  const datosJs = leerJsWeb('datos.js');
+  const sobre = fs.readFileSync(SOBRE_HTML, 'utf-8');
+  const anclas = new Set([...sobre.matchAll(/\bid="([^"]+)"/g)].map(m => m[1]));
+  assert('datos.js enlaza a sobre.html', valorConstante(datosJs, 'PAGINA_CIFRAS'), 'sobre.html');
+  const prefijo = valorConstante(datosJs, 'PREFIJO_ANCLA_AVISO');
+  assertDeep('sobre.html tiene el ancla de «Cómo leer las cifras», la de acuerdo marco y una por aviso',
+    [valorConstante(datosJs, 'ANCLA_COMO_LEER_CIFRAS'), valorConstante(datosJs, 'ANCLA_ACUERDO_MARCO'),
+      ...AVISOS.map(aviso => prefijo + aviso)].filter(ancla => !anclas.has(ancla)), []);
 }
 
 terminar();

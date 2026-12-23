@@ -61,7 +61,11 @@
     "sinClasificar": "Unclassified",
     "sinEspecificar": "Unspecified",
     "ute": "Temporary joint venture (UTE)",
-    "miembrosUte": "Member companies of the UTE"
+    "miembrosUte": "Member companies of the UTE",
+    "importeAdjudicado": "Awarded amount",
+    "techoAcuerdosMarco": "Framework agreement ceilings",
+    "techoAparte": "Separately: {{importe}} in framework agreement ceilings",
+    "acuerdoMarco": "Framework agreement"
   },
   "filtros": {
     "quitados_one": "A filter was removed because the selected years have no contracts with that value: {{lista}}",
@@ -96,7 +100,10 @@
     "ordenImporte": "Highest total amount",
     "ordenContratos": "Most contracts",
     "ordenMedia": "Highest average amount",
-    "ordenNombre": "Name (A-Z)"
+    "ordenNombre": "Name (A-Z)",
+    "vistaImporte": "Amount",
+    "vistaAdjudicado": "Awarded",
+    "vistaTecho": "Framework agreement ceilings"
   },
   "anios": {
     "titulo": "Years",
@@ -170,7 +177,7 @@
     "antetitulo": "Transparency",
     "titular": "What does the Community of Madrid spend its money on?",
     "entradilla": "The public contracts awarded by the Community, its bodies and the region's town councils, gathered from official sources and openly searchable.",
-    "notaImporte": "Sum of the amounts excluding VAT of the contracts that match the search and filters, in the selected years.",
+    "notaImporte": "Sum of the amounts excluding VAT of the contracts that match the search and filters, in the selected years, as published by the source. Framework agreement spending ceilings are added up separately.",
     "organismos": "Contracting bodies",
     "busquedaAria": "Search and filters",
     "busquedaPlaceholder": "Search by subject, contracting body, contractor, tax ID or file number...",
@@ -212,7 +219,9 @@
       "numTed": "TED publication no.",
       "criterios": "Award criteria",
       "fuente": "Official source",
-      "verAnuncio": "View original notice ↗"
+      "verAnuncio": "View original notice ↗",
+      "valorEstimado": "Estimated value",
+      "marcasImporte": "About this amount"
     }
   },
   "ranking": {
@@ -220,7 +229,7 @@
     "antetitulo": "Who gets the contracts",
     "titulo": "Contractor ranking",
     "descripcion": "Which companies receive the most public money from the Community of Madrid? Explore the contractor ranking sorted by total accumulated amount or by number of contracts.",
-    "notaImporte": "Sum of the amounts excluding VAT of the contracts of the contractors that match the filters, in the selected years.",
+    "notaImporte": "Sum of the amounts excluding VAT of the contracts of the contractors that match the filters, in the selected years, as published by the source. Awarded amounts and framework agreement spending ceilings are shown separately: choose under «Amount».",
     "statsAria": "Ranking summary",
     "adjudicatariosUnicos": "Unique contractors",
     "contratosAdjudicados": "Contracts awarded",
@@ -278,7 +287,18 @@
     "autoria": "Open-source project by <a href=\"https://github.com/albus-quinctus\" target=\"_blank\" rel=\"noopener noreferrer\">Albus Quinctus</a>. Inspired by <a href=\"https://contratosdecantabria.es\" target=\"_blank\" rel=\"noopener noreferrer\">contratosdecantabria.es</a> by <a href=\"https://github.com/JaimeObregon\" target=\"_blank\" rel=\"noopener noreferrer\">Jaime Gómez-Obregón</a>."
   },
   "notas": {
-    "fuente": "<strong>Source:</strong> Spanish Public Sector Procurement Platform and Transparency Portal of the Community of Madrid. Own elaboration."
+    "fuente": "<strong>Source:</strong> Spanish Public Sector Procurement Platform and Transparency Portal of the Community of Madrid. Own elaboration.",
+    "techo_one": "{{count}} framework agreement adds up separately to a ceiling of {{importe}}",
+    "techo_other": "{{count}} framework agreements add up separately to ceilings of {{importe}}",
+    "fueraDeTotales_one": "{{count}} contract is not added up because of an obvious source error",
+    "fueraDeTotales_other": "{{count}} contracts are not added up because of an obvious source error",
+    "sinImporte_one": "{{count}} contract publishes no amount",
+    "sinImporte_other": "{{count}} contracts publish no amount",
+    "sinRepartir_one": "{{count}} contract with lots for several companies does not say how much goes to each ({{importe}})",
+    "sinRepartir_other": "{{count}} contracts with lots for several companies do not say how much goes to each ({{importe}})",
+    "acuerdosMarcoAparte_one": "{{count}} framework agreement from these years is in the «Framework agreement ceilings» view",
+    "acuerdosMarcoAparte_other": "{{count}} framework agreements from these years are in the «Framework agreement ceilings» view",
+    "comoLeer": "How to read the figures"
   },
   "sobre": {
     "titulo": "About the data",
@@ -294,7 +314,19 @@
     "legalTitulo": "Legal framework",
     "legalTexto": "The data is in the public domain. Its reuse is covered by <a href=\"https://www.boe.es/buscar/act.php?id=BOE-A-2007-19814\" target=\"_blank\" rel=\"noopener noreferrer\">Law 37/2007</a> on the reuse of public sector information and <a href=\"https://www.boe.es/buscar/act.php?id=BOE-A-2013-12887\" target=\"_blank\" rel=\"noopener noreferrer\">Law 19/2013</a> on transparency, access to public information and good governance.",
     "erroresTitulo": "Found an error?",
-    "erroresTexto": "Open an <a href=\"https://github.com/albus-quinctus/ContratosCAM/issues\" target=\"_blank\" rel=\"noopener noreferrer\">issue on GitHub</a> or contact the author. The data is shown exactly as published by the official source; errors in the original data cannot be fixed from this project."
+    "erroresTexto": "Open an <a href=\"https://github.com/albus-quinctus/ContratosCAM/issues\" target=\"_blank\" rel=\"noopener noreferrer\">issue on GitHub</a> or contact the author. The data is shown exactly as published by the official source; errors in the original data cannot be fixed from this project.",
+    "cifrasTitulo": "How to read the figures",
+    "cifrasIntro": "Amounts are shown as published by the official source: excluding VAT and uncorrected. None are hidden or changed, but some must be read differently and carry a mark that links to this explanation. The downloadable CSV carries the same marks in the <code>acuerdo_marco</code> and <code>avisos_importe</code> columns.",
+    "acuerdoMarcoTexto": "A framework agreement sets the terms and a <strong>spending ceiling</strong> for several years, but is not spending in itself: actual spending comes later, through the contracts based on it, which are published separately. Adding up the ceiling and the based contracts would count the same money twice, so framework agreement ceilings are added up separately («Framework agreement ceilings») and are not part of the awarded amount. In the ranking you can see who holds the framework agreements with the highest ceilings by choosing that view under «Amount». They are recognised by their subject («framework agreement for…»); contracts based on or derived from a framework agreement count as awarded.",
+    "notasTitulo": "What is not added up",
+    "notasTexto": "Below the figures, a note says what has been left out of the sum: contracts that publish no amount, those set aside for an obvious error and, in the ranking, contracts with lots for several companies that do not say how much goes to each (they count as a contract of each company, but their amount is not attributed to any).",
+    "erroresCifrasTexto": "If you see a wrongly published amount, tell the public body that published it, which is who can correct it at the source, or <a href=\"https://github.com/albus-quinctus/ContratosCAM/issues\" target=\"_blank\" rel=\"noopener noreferrer\">open an issue on GitHub</a>.",
+    "avisosTexto": {
+      "error_escala": "The awarded amount is 100, 1,000 or more times the contract's estimated value, give or take less than 0.1%: almost certainly the figure was published with the zeros or the decimal point misplaced. It is shown as is, with this mark and its estimated value in the details, but it is <strong>not added</strong> to the totals, because a single figure like this can distort all the others. It is the only exception to adding up what the source publishes.",
+      "supera_valor_estimado": "The awarded amount is more than twice the contract's estimated value and exceeds it by €100,000 or more. It may be correct (extensions, modifications, a miscalculated estimated value) or a source error. It is added up as published by the source; the details show the estimated value for comparison.",
+      "simbolico": "The amount is under €10. This usually happens in contracts with no direct cost (concessions, contracts paid by users) or in unit prices published as if they were the total. It is added up as published by the source.",
+      "lotes_superan": "The amounts of the contract's lots add up to more than the contract's awarded amount. The source does not make clear which of the two figures is right. The contract's amount is the one added up."
+    }
   },
   "proyecto": {
     "antetitulo": "An open-source civic project",
@@ -308,5 +340,11 @@
     "contribuirTitulo": "How to contribute",
     "contribuirLista": "<li><strong>Check download URLs:</strong> the official sources change often.</li><li><strong>Improve the parsing:</strong> the CSV/XML formats of the public sources are inconsistent.</li><li><strong>Report data errors:</strong> if you find a contract that was processed wrongly, open an issue.</li><li><strong>Adapt the project:</strong> want to do the same for another autonomous community? The code is designed to be reusable.</li>",
     "licenciaTexto": "The code is released under the <strong>MIT</strong> licence."
+  },
+  "avisosImporte": {
+    "error_escala": "Obvious source error",
+    "supera_valor_estimado": "Exceeds estimated value",
+    "simbolico": "Token amount",
+    "lotes_superan": "Lots add up to more"
   }
 }

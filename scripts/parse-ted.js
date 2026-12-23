@@ -357,7 +357,8 @@ function extraerContratoTED(parsed, publicationNumber) {
     procedimiento_code: prCode,
     organismo,
     importe_sin_iva: importeTotal,
-    importe_total: importeTotal,
+    // TED da un solo importe y no dice si lleva IVA: no se repite como importe con IVA
+    importe_total: null,
     adjudicatario,
     fecha_publicacion: fechaPublicacion,
     fecha_adjudicacion: fechaAdjudicacion,

@@ -25,9 +25,13 @@ const CONFIG = Object.freeze({
 // Columnas del CSV exportado, en orden (también son las claves de cada contrato)
 const CAMPOS_CSV = Object.freeze([
   'expediente', 'objeto', 'tipo', 'procedimiento', 'organismo',
-  'importe', 'importe_iva', 'adjudicatario', 'nif_adjudicatario',
+  'importe', 'importe_iva', 'valor_estimado', 'acuerdo_marco', 'avisos_importe',
+  'adjudicatario', 'nif_adjudicatario',
   'fecha_publicacion', 'fecha_adjudicacion', 'url_origen',
 ]);
+
+// Separador de los valores de una columna con varios (avisos_importe)
+const SEPARADOR_LISTA_CSV = ' | ';
 
 // Sección de index.html que contiene las gráficas
 const ID_SECCION_GRAFICAS = 'estadisticas';
@@ -354,6 +358,30 @@ function htmlOtrosAdjudicatarios(c) {
     esc(t('indice.adjudicatariosMas', { count: otros.length })) + '</div>';
 }
 
+/**
+ * Marcas del importe bajo la cifra de una fila (la fila ya abre la ficha,
+ * así que van sin enlace).
+ * @param {object} c
+ * @returns {string}
+ */
+function htmlMarcasFila(c) {
+  const marcas = Presentacion.htmlMarcasImporte(c, esc);
+  return marcas ? '<div class="marcas-importe">' + marcas + '</div>' : '';
+}
+
+/**
+ * Marcas del importe en la ficha, cada una con enlace a su explicación.
+ * @param {object} c
+ * @returns {string}
+ */
+function htmlMarcasFicha(c) {
+  const marcas = Presentacion.htmlMarcasImporte(c, esc, { conEnlace: true });
+  return marcas
+    ? '<div class="modal-field"><div class="modal-field-label">' + esc(t('indice.detalle.marcasImporte')) + '</div>' +
+      '<div class="modal-field-value marcas-importe">' + marcas + '</div></div>'
+    : '';
+}
+
 function renderizarTabla() {
   const tbody = document.getElementById('tabla-body');
   const inicio = (estado.paginaActual - 1) * CONFIG.PAGE_SIZE;
@@ -384,7 +412,8 @@ function renderizarTabla() {
       (c.ted ? ' <span class="badge badge--ted" title="' + esc(t('indice.tedTitulo')) + '">TED</span>' : '') +
     '</td>' +
     '<td class="col-estado"><span class="badge ' + est.cls + '">' + esc(est.label) + '</span></td>' +
-    '<td class="col-importe"><span class="cell-importe">' + formatearImporte(c.importe) + '</span></td>' +
+    '<td class="col-importe"><span class="cell-importe">' + formatearImporte(c.importe) + '</span>' +
+      htmlMarcasFila(c) + '</td>' +
     '<td class="col-fecha"><span class="cell-fecha">' + formatearFecha(c.fecha_publicacion) + '</span></td>' +
     '<td class="col-adjudicatario"><div class="cell-adjudicatario">' + (resaltar(c.adjudicatario) || '—') + (c.es_ute ? ' <span class="badge badge--ute" title="' + esc(t('comun.ute')) + '">UTE</span>' : '') + '</div>' +
       htmlOtrosAdjudicatarios(c) + '</td>' +
@@ -453,7 +482,12 @@ function htmlFicha(c) {
       ? '<div class="modal-field"><div class="modal-field-label">' + esc(t('indice.detalle.importeConIva')) + '</div>' +
         '<div class="modal-field-value modal-field-value--importe">' + formatearImporte(c.importe_iva) + '</div></div>'
       : '') +
+    (c.valor_estimado
+      ? '<div class="modal-field"><div class="modal-field-label">' + esc(t('indice.detalle.valorEstimado')) + '</div>' +
+        '<div class="modal-field-value modal-field-value--importe">' + formatearImporte(c.valor_estimado) + '</div></div>'
+      : '') +
     '</div>' +
+    htmlMarcasFicha(c) +
     '<div class="modal-grid">' +
     '<div class="modal-field"><div class="modal-field-label">' + esc(t('comun.organismo')) + '</div>' +
     '<div class="modal-field-value">' + (esc(c.organismo) || '—') + '</div></div>' +
@@ -567,7 +601,7 @@ function descargarCsv(contratos) {
    * - Previene CSV injection: si empieza con =, +, -, @ se prefija con apóstrofe
    */
   function escaparCsv(valor) {
-    let v = String(valor ?? '');
+    let v = Array.isArray(valor) ? valor.join(SEPARADOR_LISTA_CSV) : String(valor ?? '');
     // Prevenir CSV injection (fórmulas en Excel)
     if (/^[=+\-@\t\r]/.test(v)) {
       v = "'" + v;
@@ -628,9 +662,12 @@ function actualizarEstadisticas() {
   document.getElementById('stat-total').textContent =
     datos.length.toLocaleString(locale);
 
-  const importeTotal = datos.reduce((s, c) => s + (c.importe || 0), 0);
+  // Lo adjudicado y el techo de los acuerdos marco no se mezclan (ver sobre.html)
+  const resumen = DatosCAM.resumenImportes(datos);
   Presentacion.mostrarImporteDestacado(
-    document.getElementById('stat-importe'), importeTotal, formatearImporte(importeTotal));
+    document.getElementById('stat-importe'), resumen.adjudicado, formatearImporte(resumen.adjudicado));
+  Presentacion.mostrarTecho(document.getElementById('stat-techo'), resumen.techo, formatearImporte);
+  Presentacion.mostrarNotaCifras(document.getElementById('nota-cifras'), resumen, formatearImporte);
 
   document.getElementById('stat-organismos').textContent =
     new Set(datos.map(c => c.organismo).filter(Boolean)).size.toLocaleString(locale);

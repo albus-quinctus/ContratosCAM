@@ -300,19 +300,28 @@ const OPCIONES_FILTRO_UTE = Object.freeze([
 const FILTRO_UTE_POR_DEFECTO = OPCIONES_FILTRO_UTE[0].valor;
 
 /**
- * Rellena el selector del filtro de UTEs con sus opciones traducidas.
+ * Rellena un selector con unas opciones traducidas.
  * Requiere las traducciones cargadas (window.I18n.listo).
  * @param {string} id - Id del <select>
+ * @param {ReadonlyArray<{ valor: string, clave: string }>} opciones
  */
-function poblarFiltroUte(id) {
+function poblarOpciones(id, opciones) {
   const select = document.getElementById(id);
   select.innerHTML = '';
-  for (const { valor, clave } of OPCIONES_FILTRO_UTE) {
+  for (const { valor, clave } of opciones) {
     const opt = document.createElement('option');
     opt.value = valor;
     opt.textContent = window.I18n.t(clave);
     select.appendChild(opt);
   }
+}
+
+/**
+ * Rellena el selector del filtro de UTEs con sus opciones traducidas.
+ * @param {string} id - Id del <select>
+ */
+function poblarFiltroUte(id) {
+  poblarOpciones(id, OPCIONES_FILTRO_UTE);
 }
 
 /**
@@ -323,6 +332,102 @@ function poblarFiltroUte(id) {
  */
 function admiteFiltroUte(valor, esUte) {
   return OPCIONES_FILTRO_UTE.find(opcion => opcion.valor === valor).admite(!!esUte);
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Importes: qué se suma (ver scripts/lib/marcas-importe.js y sobre.html)
+// ─────────────────────────────────────────────────────────────────────────────
+
+// Apartado de sobre.html que explica cómo leer las cifras, y prefijo del ancla
+// de cada aviso de importe dentro de él
+const PAGINA_CIFRAS = 'sobre.html';
+const ANCLA_COMO_LEER_CIFRAS = 'como-leer-cifras';
+const URL_COMO_LEER_CIFRAS = PAGINA_CIFRAS + '#' + ANCLA_COMO_LEER_CIFRAS;
+const ANCLA_ACUERDO_MARCO = 'acuerdo-marco';
+const PREFIJO_ANCLA_AVISO = 'aviso-';
+// Prefijo de la traducción del nombre de cada aviso (locales: avisosImporte)
+const PREFIJO_CLAVE_AVISO = 'avisosImporte.';
+
+/**
+ * Importes que puede sumar el ranking: lo adjudicado o el techo de gasto de
+ * los acuerdos marco, que no es gasto y no se mezcla con lo adjudicado. La
+ * primera es la de por defecto. `etiqueta`: cómo se llama su suma.
+ * @type {ReadonlyArray<{ valor: string, clave: string, etiqueta: string, admite: (c: object) => boolean }>}
+ */
+const OPCIONES_VISTA_IMPORTE = Object.freeze([
+  { valor: 'adjudicado', clave: 'filtros.vistaAdjudicado', etiqueta: 'comun.importeAdjudicado', admite: c => !c.acuerdo_marco },
+  { valor: 'techo', clave: 'filtros.vistaTecho', etiqueta: 'comun.techoAcuerdosMarco', admite: c => Boolean(c.acuerdo_marco) },
+]);
+
+// Vista de importes cuando no se ha elegido nada
+const VISTA_IMPORTE_POR_DEFECTO = OPCIONES_VISTA_IMPORTE[0].valor;
+
+/**
+ * Rellena el selector de la vista de importes con sus opciones traducidas.
+ * @param {string} id - Id del <select>
+ */
+function poblarVistaImporte(id) {
+  poblarOpciones(id, OPCIONES_VISTA_IMPORTE);
+}
+
+/**
+ * Opción de la vista de importes con un valor.
+ * @param {string} valor - Valor elegido en el selector
+ * @returns {{ valor: string, clave: string, etiqueta: string, admite: (c: object) => boolean }}
+ */
+function vistaImporte(valor) {
+  return OPCIONES_VISTA_IMPORTE.find(opcion => opcion.valor === valor);
+}
+
+/**
+ * Importe de un contrato (o de su parte) que entra en las sumas: el
+ * publicado, salvo un error evidente de la fuente, que se muestra pero no se
+ * suma.
+ * @param {object} c - Contrato del listado
+ * @param {number|null|undefined} importe - El del contrato o el de su parte (sin importe: 0)
+ * @returns {number}
+ */
+function importeSumable(c, importe) {
+  return c.fuera_de_totales ? 0 : (importe || 0);
+}
+
+/**
+ * Resumen de los importes de unos contratos: lo adjudicado y el techo de los
+ * acuerdos marco por separado, y cuántos no suman.
+ * @param {object[]} contratos - Contratos del listado
+ * @returns {{ adjudicado: number, techo: number, acuerdosMarco: number, sinImporte: number, fueraDeTotales: number }}
+ */
+function resumenImportes(contratos) {
+  const resumen = { adjudicado: 0, techo: 0, acuerdosMarco: 0, sinImporte: 0, fueraDeTotales: 0 };
+  for (const c of contratos) {
+    if (c.importe == null) resumen.sinImporte++;
+    if (c.fuera_de_totales) resumen.fueraDeTotales++;
+    if (c.acuerdo_marco) {
+      resumen.techo += importeSumable(c, c.importe);
+      resumen.acuerdosMarco++;
+    } else {
+      resumen.adjudicado += importeSumable(c, c.importe);
+    }
+  }
+  return resumen;
+}
+
+/**
+ * Marcas del importe de un contrato, con su texto y el ancla de sobre.html que
+ * las explica: primero si es un acuerdo marco y después sus avisos.
+ * Requiere las traducciones cargadas (window.I18n.listo).
+ * @param {object} c - Contrato del listado
+ * @returns {Array<{ texto: string, url: string }>}
+ */
+function marcasImporte(c) {
+  const { t } = window.I18n;
+  return [
+    ...(c.acuerdo_marco ? [{ texto: t('comun.acuerdoMarco'), url: PAGINA_CIFRAS + '#' + ANCLA_ACUERDO_MARCO }] : []),
+    ...(c.avisos_importe || []).map(aviso => ({
+      texto: t(PREFIJO_CLAVE_AVISO + aviso),
+      url: PAGINA_CIFRAS + '#' + PREFIJO_ANCLA_AVISO + aviso,
+    })),
+  ];
 }
 
 /**
@@ -371,6 +476,13 @@ window.DatosCAM = Object.freeze({
   FILTRO_UTE_POR_DEFECTO,
   poblarFiltroUte,
   admiteFiltroUte,
+  URL_COMO_LEER_CIFRAS,
+  VISTA_IMPORTE_POR_DEFECTO,
+  poblarVistaImporte,
+  vistaImporte,
+  importeSumable,
+  resumenImportes,
+  marcasImporte,
 });
 
 })();

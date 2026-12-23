@@ -21,6 +21,7 @@ import path from 'path';
 import { claveContrato } from './lib/clave-contrato.js';
 import { FUENTE, FUENTES_VALIDAS } from './lib/fuentes.js';
 import { ESTADOS_VALIDOS } from './lib/estados.js';
+import { PROCEDIMIENTOS_VALIDOS } from './lib/procedimientos.js';
 import { CAMPOS_FECHA, FECHA_SOLO_DIA, ANIO_MINIMO_FECHA, ANIO_MAXIMO_FECHA, fechasImposibles } from './lib/fechas.js';
 import { calcularCompletitud, iconoCompletitud } from './lib/completitud.js';
 import { ESTADO_NIF, estadoNif } from './lib/nif.js';
@@ -34,7 +35,6 @@ import {
 // ─────────────────────────────────────────────────────────────────────────────
 
 const TIPOS_VALIDOS = ['obras', 'servicios', 'suministros', 'administrativo_especial', 'privado', 'concesion_obras', 'concesion_servicios', 'patrimonial', 'otros'];
-const PROCEDIMIENTOS_VALIDOS = ['abierto', 'restringido', 'negociado', 'dialogo_competitivo', 'asociacion_innovacion', 'abierto_simplificado', 'basado_acuerdo_marco', 'menor', 'negociado_sin_publicidad', 'abierto_simplificado_sumario'];
 
 const URL_REGEX = /^https?:\/\/.+/;
 const NIF_REGEX = /^[A-Z0-9]{8,10}$/;

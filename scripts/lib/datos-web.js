@@ -21,12 +21,17 @@
  * Los contratos con lotes adjudicados a empresas distintas llevan en el
  * listado `reparto_lotes` (ver repartoLotes): la web atribuye a cada empresa
  * solo su parte y no tiene que interpretar los lotes.
+ *
+ * Las marcas de importe (ver lib/marcas-importe.js) también se calculan aquí:
+ * `acuerdo_marco` (su importe es un techo de gasto), `avisos_importe` y
+ * `fuera_de_totales`. El importe publicado no cambia nunca.
  */
 
 import path from 'path';
 import { FUENTE } from './fuentes.js';
 import { claveEmpresa, detectarUTE } from './entity-resolver.js';
 import { sumarImportes } from './importes.js';
+import { esAcuerdoMarco, avisosImporte, fueraDeTotales } from './marcas-importe.js';
 
 /** Carpeta de los datos de la web dentro del sitio (también la usa src/web/js/datos.js) */
 export const RUTA_DATOS_WEB = 'data/web';
@@ -143,11 +148,17 @@ export const DERIVADOS_LISTADO = Object.freeze({
   ),
   // Reparto de los lotes entre empresas (solo si hay más de una)
   reparto_lotes: repartoLotes,
+  // Su importe es un techo de gasto: la web lo suma aparte
+  acuerdo_marco: esAcuerdoMarco,
+  // Avisos sobre el importe (claves de AVISO_IMPORTE)
+  avisos_importe: avisosImporte,
+  // El importe se muestra pero no entra en las sumas (error evidente de la fuente)
+  fuera_de_totales: fueraDeTotales,
 });
 
 /** Campos de cada contrato que solo se piden al abrir su ficha o al exportar el CSV */
 export const CAMPOS_DETALLE = Object.freeze([
-  'importe_iva', 'estado_xml', 'fecha_adjudicacion', 'fecha_formalizacion',
+  'importe_iva', 'valor_estimado', 'estado_xml', 'fecha_adjudicacion', 'fecha_formalizacion',
   'url_origen', 'fuente', 'num_ofertas', 'ted_publication_number', 'criterios_adjudicacion',
 ]);
 

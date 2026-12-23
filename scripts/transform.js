@@ -32,6 +32,7 @@ import { esFechaImposible } from './lib/fechas.js';
 import { ESTADOS_XML, derivarEstado } from './lib/estados.js';
 import { esDeCAM } from './lib/filtro-cam.js';
 import { limpiarTexto } from './lib/texto.js';
+import { PROCEDIMIENTOS_PLACSP } from './lib/procedimientos.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const INPUT_FILE = path.join(__dirname, '../data/raw/parsed-licitaciones.json');
@@ -55,23 +56,6 @@ const TIPOS_CONTRATO = {
   '31': 'concesion_servicios',
   '40': 'patrimonial',
   '50': 'otros',
-};
-
-/**
- * Procedimientos de adjudicación según PLACSP SyndicationTenderingProcessCode
- * Fuente: https://contrataciondelestado.es/codice/cl/2.07/SyndicationTenderingProcessCode-2.07.gc
- */
-const PROCEDIMIENTOS = {
-  '1': 'abierto',
-  '2': 'restringido',
-  '3': 'negociado',
-  '4': 'dialogo_competitivo',
-  '5': 'asociacion_innovacion',
-  '6': 'abierto_simplificado',
-  '7': 'basado_acuerdo_marco',
-  '8': 'menor',
-  '9': 'negociado_sin_publicidad',
-  '100': 'abierto_simplificado_sumario',
 };
 
 // Nota: La normalización de organismos y la canonización de adjudicatarios
@@ -228,7 +212,7 @@ function normalizarTipo(code) {
  */
 function normalizarProcedimiento(code) {
   if (!code) return null;
-  return PROCEDIMIENTOS[code] || null;
+  return PROCEDIMIENTOS_PLACSP[code] || null;
 }
 
 /**

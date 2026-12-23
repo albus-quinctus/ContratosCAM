@@ -42,7 +42,7 @@ const ENLACE_ANUNCIO = '#modal-content a[href^="http"]';
 const CELDA_ENLACE_RANKING = 'td.modal-contrato-link';
 // Columnas del CSV exportado, tal como se publican (se escriben aquí a propósito:
 // el test avisa si cambian)
-const CABECERA_CSV = 'expediente;objeto;tipo;procedimiento;organismo;importe;importe_iva;adjudicatario;nif_adjudicatario;fecha_publicacion;fecha_adjudicacion;url_origen';
+const CABECERA_CSV = 'expediente;objeto;tipo;procedimiento;organismo;importe;importe_iva;valor_estimado;acuerdo_marco;avisos_importe;adjudicatario;nif_adjudicatario;fecha_publicacion;fecha_adjudicacion;url_origen';
 // Una fila del CSV con la URL del anuncio al final (campo url_origen)
 const FILA_CSV_CON_URL = /;https?:\/\/[^;\r\n]+\r?$/m;
 const BOM = '\uFEFF';
@@ -305,8 +305,11 @@ function categoriaMayoritaria(contratos) {
 for (const pagina of PAGINAS) {
   test(`${pagina.ruta}: el contador de cada categoría cuenta sus contratos`, async ({ page, request }) => {
     const contratos = await listadosPorDefecto(request);
-    // El ranking solo incluye contratos con adjudicatario, y cada uno cuenta una vez
-    const contados = PAGINAS_RANKING.includes(pagina) ? contratos.filter(c => c.adjudicatario) : contratos;
+    // El ranking solo incluye contratos con adjudicatario, y cada uno cuenta una
+    // vez; por defecto suma lo adjudicado, sin los acuerdos marco
+    const contados = PAGINAS_RANKING.includes(pagina)
+      ? contratos.filter(c => c.adjudicatario && !c.acuerdo_marco)
+      : contratos;
     const { categoria, total } = categoriaMayoritaria(contados);
     const errores = await abrirSinCdn(page, pagina.ruta);
     await comprobarDatosCargados(page, pagina);
@@ -439,6 +442,91 @@ for (const pagina of PAGINAS_INDICE) {
     await page.locator('#filtro-fecha-desde').fill(FECHA_DESDE_ANTIGUA);
     await page.locator('#filtro-fecha-hasta').fill(FECHA_HASTA_ANTIGUA);
     await expect(page.locator('.empty-state button', { hasText: leerTraducciones(pagina.idioma).comun.buscarTodosAnios })).toBeVisible();
+    expect(errores).toEqual([]);
+  });
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Importes: lo adjudicado y el techo de los acuerdos marco, por separado
+// ─────────────────────────────────────────────────────────────────────────────
+
+// Selector de la vista de importes del ranking y su opción del techo
+const VISTA_IMPORTE = '#vista-importe';
+const VISTA_TECHO = 'techo';
+const NOTA_CIFRAS = '#nota-cifras';
+const ENLACE_COMO_LEER = 'sobre.html#como-leer-cifras';
+
+// Locale de Intl de cada idioma, como en js/i18n.js
+const LOCALE_INTL = Object.freeze({ es: 'es-ES', en: 'en-GB' });
+
+/** Importe con el formato entero de la web, en el idioma de la página. */
+function formatear(valor, idioma) {
+  return valor.toLocaleString(LOCALE_INTL[idioma], FORMATO_IMPORTE);
+}
+
+for (const pagina of PAGINAS_INDICE) {
+  test(`${pagina.ruta}: el importe adjudicado no suma el techo de los acuerdos marco`, async ({ page, request }) => {
+    const contratos = await listadosPorDefecto(request);
+    const suma = lista => lista.filter(c => !c.fuera_de_totales).reduce((s, c) => s + (c.importe || 0), 0);
+    const acuerdosMarco = contratos.filter(c => c.acuerdo_marco);
+    expect(acuerdosMarco.length).toBeGreaterThan(0);
+    const errores = await abrirSinCdn(page, pagina.ruta);
+    await comprobarDatosCargados(page, pagina);
+    await expect(page.locator('#stat-importe')).toHaveAttribute('title',
+      formatear(suma(contratos.filter(c => !c.acuerdo_marco)), pagina.idioma));
+    await expect(page.locator('#stat-techo')).toHaveAttribute('title', formatear(suma(acuerdosMarco), pagina.idioma));
+    await expect(page.locator(`${NOTA_CIFRAS} a`)).toHaveAttribute('href', ENLACE_COMO_LEER);
+    expect(errores).toEqual([]);
+  });
+}
+
+/**
+ * Lo que suma el ranking de unos contratos: a cada empresa, su parte del
+ * importe (con lotes repartidos, la de sus lotes; un lote sin importe no
+ * suma), salvo los errores evidentes de la fuente.
+ */
+function sumaDelRanking(contratos) {
+  const partes = c => (c.reparto_lotes
+    ? [c.reparto_lotes.importe_propio, ...c.reparto_lotes.otros.map(e => e.importe)]
+    : [c.importe]);
+  return contratos
+    .filter(c => c.adjudicatario && !c.fuera_de_totales)
+    .flatMap(partes)
+    .reduce((s, importe) => s + (importe || 0), 0);
+}
+
+for (const pagina of PAGINAS_RANKING) {
+  test(`${pagina.ruta}: el importe del ranking reparte cada contrato sin contarlo dos veces`, async ({ page, request }) => {
+    const contratos = await listadosPorDefecto(request);
+    const errores = await abrirSinCdn(page, pagina.ruta);
+    await comprobarDatosCargados(page, pagina);
+    await expect(page.locator('#stat-importe-total')).toHaveAttribute('title',
+      formatear(sumaDelRanking(contratos.filter(c => !c.acuerdo_marco)), pagina.idioma));
+    await page.locator(VISTA_IMPORTE).selectOption(VISTA_TECHO);
+    await expect(page.locator('#stat-importe-total')).toHaveAttribute('title',
+      formatear(sumaDelRanking(contratos.filter(c => c.acuerdo_marco)), pagina.idioma));
+    expect(errores).toEqual([]);
+  });
+
+  test(`${pagina.ruta}: la vista del techo ordena los acuerdos marco`, async ({ page, request }) => {
+    const contratos = await listadosPorDefecto(request);
+    const acuerdosMarco = contratos.filter(c => c.acuerdo_marco && c.adjudicatario);
+    const { categoria, total } = categoriaMayoritaria(acuerdosMarco);
+    const traducciones = leerTraducciones(pagina.idioma);
+    const errores = await abrirSinCdn(page, pagina.ruta);
+    await comprobarDatosCargados(page, pagina);
+    await page.locator(VISTA_IMPORTE).selectOption(VISTA_TECHO);
+    await expect(page.locator('#stat-importe-etiqueta')).toHaveText(traducciones.comun.techoAcuerdosMarco);
+    await expect(page.locator(`#filtro-categoria option[value="${categoria}"]`)).toHaveText(new RegExp(`\\(${total}\\)$`));
+    // Cada contrato del modal es un acuerdo marco, con su marca enlazada a la explicación
+    await page.locator('#tabla-body tr').first().click();
+    await expect(page.locator('.modal-contrato-objeto a.badge--marca').first())
+      .toHaveText(traducciones.comun.acuerdoMarco);
+    await page.keyboard.press('Escape');
+    // «Limpiar» vuelve a lo adjudicado
+    await page.locator('#btn-limpiar').click();
+    await expect(page.locator(VISTA_IMPORTE)).not.toHaveValue(VISTA_TECHO);
+    await expect(page.locator('#stat-importe-etiqueta')).toHaveText(traducciones.comun.importeAdjudicado);
     expect(errores).toEqual([]);
   });
 }
