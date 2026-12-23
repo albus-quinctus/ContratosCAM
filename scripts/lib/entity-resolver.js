@@ -27,6 +27,7 @@
 
 import { nifFiable, estadoNif } from './nif.js';
 import { NOMBRES_SIN_ASIGNAR } from './empresas-conocidas.js';
+import { REGLAS_ORGANISMO } from './organismos-conocidos.js';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Funciones de normalización
@@ -74,6 +75,30 @@ export function claveOrganismo(nombre) {
 }
 
 /**
+ * Reescribe un nombre de organismo con las REGLAS_ORGANISMO, en orden.
+ *
+ * @example
+ *   aplicarReglasOrganismo("Ayuntamiento de Madrid, Distrito de Usera") → "Distrito de Usera"
+ *
+ * @param {string} nombre
+ * @returns {string}
+ */
+export function aplicarReglasOrganismo(nombre) {
+  return REGLAS_ORGANISMO.reduce((n, regla) => n.replace(regla.patron, regla.reemplazo), nombre);
+}
+
+/**
+ * Clave de comparación de un organismo una vez aplicadas las reglas de
+ * reescritura: dos nombres con la misma clave son el mismo organismo.
+ *
+ * @param {string} nombre
+ * @returns {string}
+ */
+function claveOrganismoReescrito(nombre) {
+  return claveOrganismo(aplicarReglasOrganismo(nombre));
+}
+
+/**
  * Dado un Map(nombre → frecuencia), devuelve el nombre canónico:
  * el más frecuente; en caso de empate, el más largo (más descriptivo).
  *
@@ -107,6 +132,60 @@ export function diceCoefficient(a, b) {
   for (const bg of bigramsA) if (bigramsB.has(bg)) interseccion++;
 
   return (2 * interseccion) / (bigramsA.size + bigramsB.size);
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Registro de organismos
+// ─────────────────────────────────────────────────────────────────────────────
+
+/** Origen de una entrada del registro de organismos (campo `fuente`) */
+export const FUENTE_ORGANISMO = Object.freeze({
+  AUTO: 'auto',       // detectada por construirRegistro a partir de los datos
+  MANUAL: 'manual',   // editada a mano en entities.json
+});
+
+/**
+ * Mezcla los organismos del código con los guardados en el registro.
+ * Prevalece el código: de una entrada guardada con la misma clave se
+ * conservan su nombre canónico y sus aliases como aliases de la entrada del
+ * código. De las guardadas que no están en el código se descartan las
+ * automáticas que contienen algún nombre ya cubierto por una entrada del
+ * código; las manuales y las demás se conservan.
+ *
+ * @param {Record<string, { nombre_canonico: string, aliases: string[] }>} conocidos - Organismos del código
+ * @param {Record<string, object>} [guardados] - Organismos del registro guardado
+ * @returns {Record<string, object>} Nuevo mapa; no modifica los argumentos
+ */
+export function mezclarOrganismos(conocidos, guardados = {}) {
+  // clave del nombre → clave de la entrada del código que lo cubre
+  const indiceCodigo = new Map();
+  for (const [propClave, org] of Object.entries(conocidos)) {
+    for (const nombre of [org.nombre_canonico, ...org.aliases]) {
+      indiceCodigo.set(claveOrganismoReescrito(nombre), propClave);
+    }
+  }
+
+  const mezcla = {};
+  for (const [propClave, org] of Object.entries(conocidos)) {
+    const guardado = guardados[propClave];
+    const claveCanonico = claveOrganismoReescrito(org.nombre_canonico);
+    const heredados = [guardado?.nombre_canonico, ...(guardado?.aliases || [])]
+      .filter(nombre => {
+        if (!nombre) return false;
+        const clave = claveOrganismoReescrito(nombre);
+        return clave !== claveCanonico && indiceCodigo.get(clave) === propClave;
+      });
+    mezcla[propClave] = { ...org, aliases: [...new Set([...org.aliases, ...heredados])] };
+  }
+
+  for (const [propClave, org] of Object.entries(guardados)) {
+    if (propClave in conocidos) continue;
+    const cubierto = [org.nombre_canonico, ...(org.aliases || [])]
+      .some(nombre => indiceCodigo.has(claveOrganismoReescrito(nombre)));
+    if (org.fuente === FUENTE_ORGANISMO.AUTO && cubierto) continue;
+    mezcla[propClave] = org;
+  }
+  return mezcla;
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -301,9 +380,8 @@ export class EntityResolver {
    */
   resolverOrganismo(nombre) {
     if (!nombre) return null;
-    const limpio = nombre.replace(/\s+/g, ' ').trim();
-    const clave = claveOrganismo(limpio);
-    return this._indiceOrganismos.get(clave) || limpio;
+    const reescrito = aplicarReglasOrganismo(nombre.replace(/\s+/g, ' ').trim());
+    return this._indiceOrganismos.get(claveOrganismo(reescrito)) || reescrito;
   }
 }
 
@@ -385,7 +463,7 @@ export function construirRegistro(contratos, registroExistente = null, { nombres
 
   for (const c of contratos) {
     if (!c.organismo) continue;
-    const limpio = c.organismo.replace(/\s+/g, ' ').trim();
+    const limpio = aplicarReglasOrganismo(c.organismo.replace(/\s+/g, ' ').trim());
     const clave = claveOrganismo(limpio);
     if (!porClaveOrg.has(clave)) porClaveOrg.set(clave, new Map());
     const freq = porClaveOrg.get(clave);
@@ -420,13 +498,13 @@ export function construirRegistro(contratos, registroExistente = null, { nombres
         registro.organismos[clave] = {
           nombre_canonico: nombre,
           aliases,
-          fuente: 'auto',
+          fuente: FUENTE_ORGANISMO.AUTO,
         };
         indiceClaveOrg.set(clave, clave);
       }
     } else {
       const entradaExistente = registro.organismos[propExistente];
-      if (entradaExistente.fuente !== 'manual') {
+      if (entradaExistente.fuente !== FUENTE_ORGANISMO.MANUAL) {
         // Actualizar aliases (preservar nombre canónico si fue establecido manualmente)
         const existentes = new Set(entradaExistente.aliases || []);
         for (const alias of aliases) existentes.add(alias);

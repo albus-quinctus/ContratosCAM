@@ -102,10 +102,11 @@ function cuerpoDe(codigo, patron) {
 }
 
 const codigoApp = fs.readFileSync(APP_JS, 'utf-8');
-const clavesClase = [...cuerpoDe(codigoApp, /const ESTADOS_CLASE = \{([^}]*)\}/).matchAll(/'([^']+)':/g)].map(m => m[1]);
-assertDeep('app.js: claves de ESTADOS_CLASE == ESTADOS_VALIDOS', ordenados(clavesClase), estadosValidosOrdenados);
+const clavesClase = [...cuerpoDe(codigoApp, /const CLASE_ESTADO = Object\.freeze\(\{([^}]*)\}\)/).matchAll(/^\s*(\w+):/gm)].map(m => m[1]);
+assertDeep('app.js: claves de CLASE_ESTADO == ESTADOS_VALIDOS', ordenados(clavesClase), estadosValidosOrdenados);
+assertDeep('app.js: CLASE_ESTADO sigue el orden de ESTADOS_VALIDOS (es el orden del selector)', clavesClase, [...ESTADOS_VALIDOS]);
 
-const ordenEstados = [...cuerpoDe(codigoApp, /const ORDEN_ESTADOS = \[([^\]]*)\]/).matchAll(/'([^']+)'/g)].map(m => m[1]);
-assertDeep('app.js: ORDEN_ESTADOS == ESTADOS_VALIDOS', ordenados(ordenEstados), estadosValidosOrdenados);
+assert('app.js: ORDEN_ESTADOS sale de las claves de CLASE_ESTADO',
+  /const ORDEN_ESTADOS = Object\.freeze\(Object\.keys\(CLASE_ESTADO\)\);/.test(codigoApp), true);
 
 terminar();

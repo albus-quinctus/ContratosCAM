@@ -33,6 +33,8 @@
     "frecuencia": "Se actualiza cada semana"
   },
   "comun": {
+    "fueraDeAnios": "Solo se busca en los años marcados. Puede haber resultados en otros años.",
+    "buscarTodosAnios": "Buscar en todos los años",
     "contratos": "Contratos",
     "importeTotal": "Importe total",
     "millones": "{{cifra}} M€",
@@ -62,6 +64,9 @@
     "miembrosUte": "Empresas miembro de la UTE"
   },
   "filtros": {
+    "quitados_one": "Se ha quitado un filtro porque los años elegidos no tienen contratos con ese valor: {{lista}}",
+    "quitados_other": "Se han quitado {{count}} filtros porque los años elegidos no tienen contratos con esos valores: {{lista}}",
+    "importeRangoInvalido": "El importe mínimo es mayor que el máximo; no se aplica el filtro de importe.",
     "todosTipos": "Todos los tipos",
     "boton": "Filtros",
     "botonActivos_one": "Filtros ({{count}})",
@@ -117,6 +122,29 @@
     "posiblemente_resuelto": "Posib. resuelto",
     "publicado": "Publicado"
   },
+  "tipos": {
+    "servicios": "Servicios",
+    "suministros": "Suministros",
+    "obras": "Obras",
+    "administrativo_especial": "Administrativo especial",
+    "privado": "Privado",
+    "concesion_obras": "Concesión de obras",
+    "concesion_servicios": "Concesión de servicios",
+    "patrimonial": "Patrimonial",
+    "otros": "Otros"
+  },
+  "procedimientos": {
+    "abierto": "Abierto",
+    "abierto_simplificado": "Abierto simplificado",
+    "abierto_simplificado_sumario": "Abierto simplificado sumario",
+    "restringido": "Restringido",
+    "negociado": "Negociado",
+    "negociado_sin_publicidad": "Negociado sin publicidad",
+    "dialogo_competitivo": "Diálogo competitivo",
+    "asociacion_innovacion": "Asociación para la innovación",
+    "basado_acuerdo_marco": "Basado en acuerdo marco",
+    "menor": "Contrato menor"
+  },
   "categorias": {
     "universidades": "Universidades",
     "distritos_madrid": "Distritos de Madrid",
@@ -137,6 +165,7 @@
     "otros": "Otros"
   },
   "indice": {
+    "adjudicatariosMas": "y {{count, number}} más",
     "statsAria": "Resumen de datos",
     "antetitulo": "Transparencia",
     "titular": "¿En qué gasta la Comunidad de Madrid?",

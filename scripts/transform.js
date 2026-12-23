@@ -31,6 +31,7 @@ import { FUENTE } from './lib/fuentes.js';
 import { esFechaImposible } from './lib/fechas.js';
 import { ESTADOS_XML, derivarEstado } from './lib/estados.js';
 import { esDeCAM } from './lib/filtro-cam.js';
+import { limpiarTexto } from './lib/texto.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const INPUT_FILE = path.join(__dirname, '../data/raw/parsed-licitaciones.json');
@@ -231,14 +232,13 @@ function normalizarProcedimiento(code) {
 }
 
 /**
- * Limpia el nombre de un organismo (solo espacios).
+ * Limpia el nombre de un organismo (entidades HTML y espacios).
  * La normalización semántica (variantes, tildes) se hace en resolve-entities.js.
  * @param {string|null} nombre
  * @returns {string|null}
  */
 function normalizarOrganismo(nombre) {
-  if (!nombre) return null;
-  return nombre.replace(/\s+/g, ' ').trim();
+  return limpiarTexto(nombre) || null;
 }
 
 /**
@@ -252,6 +252,15 @@ function limpiarVacio(valor) {
 }
 
 /**
+ * Limpia un texto libre de la fuente y convierte el resultado vacío a null.
+ * @param {*} valor
+ * @returns {*}
+ */
+function limpiarCampoTexto(valor) {
+  return limpiarVacio(limpiarTexto(valor));
+}
+
+/**
  * Normaliza las adjudicaciones de un contrato con varios lotes adjudicados.
  * Los datos generales del contrato ya recogen el primer adjudicatario y la
  * suma de los importes (ver parse.js); aquí se conserva el detalle por lote.
@@ -262,7 +271,7 @@ function transformarLotes(adjudicaciones) {
   if (!adjudicaciones || adjudicaciones.length < 2) return null;
   return adjudicaciones.map(a => ({
     lote: limpiarVacio(a.lote),
-    adjudicatario: limpiarVacio(a.adjudicatario),
+    adjudicatario: limpiarCampoTexto(a.adjudicatario),
     nif_adjudicatario: normalizarNIF(a.nif_adjudicatario),
     importe: normalizarImporte(a.importe_adjudicacion),
     importe_iva: normalizarImporte(a.importe_adjudicacion_iva),
@@ -287,7 +296,7 @@ function transformarContrato(crudo) {
   const fechaPub = normalizarFecha(crudo.fecha_publicacion) || normalizarFecha(crudo.fecha_actualizacion);
   const fechaAdj = normalizarFecha(crudo.fecha_adjudicacion);
   const fechaForm = normalizarFecha(crudo.fecha_formalizacion);
-  const adjudicatarioLimpio = limpiarVacio(crudo.adjudicatario);
+  const adjudicatarioLimpio = limpiarCampoTexto(crudo.adjudicatario);
 
   // Derivar estado inteligente
   const estadoDerivado = derivarEstado({
@@ -301,7 +310,7 @@ function transformarContrato(crudo) {
   return {
     id: null,
     expediente: limpiarVacio(crudo.expediente),
-    objeto: limpiarVacio(crudo.objeto),
+    objeto: limpiarCampoTexto(crudo.objeto),
     tipo: normalizarTipo(crudo.tipo_code),
     subtipo: limpiarVacio(crudo.subtipo_code),
     procedimiento: normalizarProcedimiento(crudo.procedimiento_code),
@@ -349,7 +358,7 @@ function transformarContratoTED(crudo) {
 
   const fechaPub = normalizarFecha(crudo.fecha_publicacion);
   const fechaAdj = normalizarFecha(crudo.fecha_adjudicacion);
-  const adjudicatarioLimpio = limpiarVacio(crudo.adjudicatario);
+  const adjudicatarioLimpio = limpiarCampoTexto(crudo.adjudicatario);
 
   // Derivar estado inteligente
   const estadoDerivado = derivarEstado({
@@ -363,7 +372,7 @@ function transformarContratoTED(crudo) {
   return {
     id: null,
     expediente: limpiarVacio(crudo.expediente),
-    objeto: limpiarVacio(crudo.objeto),
+    objeto: limpiarCampoTexto(crudo.objeto),
     tipo: tiposTED[crudo.tipo_code] || normalizarTipo(crudo.tipo_code) || 'otros',
     subtipo: null,
     procedimiento: procsTED[crudo.procedimiento_code] || normalizarProcedimiento(crudo.procedimiento_code) || 'abierto',
