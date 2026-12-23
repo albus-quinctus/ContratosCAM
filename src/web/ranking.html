@@ -103,7 +103,7 @@
         </div>
         <div class="stat-card">
           <span class="stat-number" id="stat-importe-total">—</span>
-          <span class="stat-label"><span data-i18n="comun.importeTotal">Importe total</span><sup class="llamada"><a href="#nota-importe">1</a></sup></span>
+          <span class="stat-label"><span id="stat-importe-etiqueta" data-i18n="comun.importeAdjudicado">Importe adjudicado</span><sup class="llamada"><a href="#nota-importe">1</a></sup></span>
         </div>
         <div class="stat-card">
           <span class="stat-number stat-number--texto" id="stat-top-empresa">—</span>
@@ -166,6 +166,11 @@
         <div class="filter-group">
           <label class="filter-label" for="filtro-ute" data-i18n="filtros.ute">UTEs</label>
           <select id="filtro-ute" class="filter-select"></select>
+        </div>
+
+        <div class="filter-group">
+          <label class="filter-label" for="vista-importe" data-i18n="filtros.vistaImporte">Importe</label>
+          <select id="vista-importe" class="filter-select"></select>
         </div>
 
         <div class="filter-group">
@@ -251,7 +256,8 @@
       <!-- Notas al pie de la tabla, como en un informe -->
       <footer class="notas">
         <p data-i18n-html="notas.fuente"><strong>Fuente:</strong> Plataforma de Contratación del Sector Público y Portal de Transparencia de la Comunidad de Madrid. Elaboración propia.</p>
-        <p id="nota-importe"><sup>1</sup> <span data-i18n="ranking.notaImporte">Suma de los importes sin IVA de los contratos de los adjudicatarios que cumplen los filtros, en los años seleccionados.</span></p>
+        <p id="nota-importe"><sup>1</sup> <span data-i18n="ranking.notaImporte">Suma de los importes sin IVA de los contratos de los adjudicatarios que cumplen los filtros, en los años seleccionados, tal como los publica la fuente. Lo adjudicado y el techo de gasto de los acuerdos marco se ven por separado: elígelo en «Importe».</span></p>
+        <p id="nota-cifras" hidden></p>
       </footer>
     </section>
 

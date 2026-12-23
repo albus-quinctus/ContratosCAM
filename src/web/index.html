@@ -96,7 +96,8 @@
         </div>
         <div class="stat-card">
           <span class="stat-number" id="stat-importe">—</span>
-          <span class="stat-label"><span data-i18n="comun.importeTotal">Importe total</span><sup class="llamada"><a href="#nota-importe">1</a></sup></span>
+          <span class="stat-label"><span data-i18n="comun.importeAdjudicado">Importe adjudicado</span><sup class="llamada"><a href="#nota-importe">1</a></sup></span>
+          <span class="stat-extra" id="stat-techo" hidden></span>
         </div>
         <div class="stat-card">
           <span class="stat-number" id="stat-organismos">—</span>
@@ -250,7 +251,8 @@
       <!-- Notas al pie de la tabla, como en un informe -->
       <footer class="notas">
         <p data-i18n-html="notas.fuente"><strong>Fuente:</strong> Plataforma de Contratación del Sector Público y Portal de Transparencia de la Comunidad de Madrid. Elaboración propia.</p>
-        <p id="nota-importe"><sup>1</sup> <span data-i18n="indice.notaImporte">Suma de los importes sin IVA de los contratos que cumplen la búsqueda y los filtros, en los años seleccionados.</span></p>
+        <p id="nota-importe"><sup>1</sup> <span data-i18n="indice.notaImporte">Suma de los importes sin IVA de los contratos que cumplen la búsqueda y los filtros, en los años seleccionados, tal como los publica la fuente. El techo de gasto de los acuerdos marco se suma aparte.</span></p>
+        <p id="nota-cifras" hidden></p>
       </footer>
     </section>
 

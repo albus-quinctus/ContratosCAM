@@ -331,6 +331,7 @@ const OFERTAS_TED_DESIERTO = 0;
 const TED_CON_OFERTAS = 'TED-OFERTAS';
 const TED_DESIERTO = 'TED-DESIERTO';
 const TED_SIN_OFERTAS = 'TED-SIN-OFERTAS';
+const IMPORTE_TED = 125000;
 
 /**
  * Anuncio de adjudicación de TED de un contrato de Madrid. El número de ofertas
@@ -366,6 +367,7 @@ function anuncioTED({ ofertas }) {
           <CONTRACTOR>
             <ADDRESS_CONTRACTOR><OFFICIALNAME>Empresa TED SL</OFFICIALNAME></ADDRESS_CONTRACTOR>
           </CONTRACTOR>
+          <VAL_TOTAL CURRENCY="EUR">${IMPORTE_TED}</VAL_TOTAL>
         </AWARDED_CONTRACT>
       </AWARD_CONTRACT>
     </F03_2014>
@@ -467,6 +469,8 @@ console.log('\n📋 Tests: parseo de TED');
   assert('guarda el número de ofertas de TED', contratos[TED_CON_OFERTAS].num_ofertas, OFERTAS_TED);
   assert('conserva el 0 de ofertas de TED (desierto)', contratos[TED_DESIERTO].num_ofertas, OFERTAS_TED_DESIERTO);
   assert('sin el dato no hay ofertas', contratos[TED_SIN_OFERTAS].num_ofertas, null);
+  assert('guarda el importe de adjudicación de TED', contratos[TED_CON_OFERTAS].importe_sin_iva, IMPORTE_TED);
+  assert('…y no lo repite como importe con IVA', contratos[TED_CON_OFERTAS].importe_total, null);
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -518,6 +522,8 @@ console.log('\n📋 Tests: histórico y transformación');
   assertDeep('transform conserva las ofertas de TED, también el 0',
     [TED_CON_OFERTAS, TED_DESIERTO, TED_SIN_OFERTAS].map(expediente => normalizados[expediente].num_ofertas),
     [OFERTAS_TED, OFERTAS_TED_DESIERTO, null]);
+  assertDeep('transform guarda el importe de TED sin inventar el importe con IVA',
+    [normalizados[TED_CON_OFERTAS].importe, normalizados[TED_CON_OFERTAS].importe_iva], [IMPORTE_TED, null]);
 
   const conFechaImposible = normalizados[EXPEDIENTE_FECHA_IMPOSIBLE];
   assertDeep('transform descarta las fechas imposibles y conserva la publicación válida',

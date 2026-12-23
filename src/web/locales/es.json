@@ -61,7 +61,11 @@
     "sinClasificar": "Sin clasificar",
     "sinEspecificar": "Sin especificar",
     "ute": "Unión Temporal de Empresas",
-    "miembrosUte": "Empresas miembro de la UTE"
+    "miembrosUte": "Empresas miembro de la UTE",
+    "importeAdjudicado": "Importe adjudicado",
+    "techoAcuerdosMarco": "Techo en acuerdos marco",
+    "techoAparte": "Aparte: {{importe}} de techo en acuerdos marco",
+    "acuerdoMarco": "Acuerdo marco"
   },
   "filtros": {
     "quitados_one": "Se ha quitado un filtro porque los años elegidos no tienen contratos con ese valor: {{lista}}",
@@ -96,7 +100,10 @@
     "ordenImporte": "Mayor importe total",
     "ordenContratos": "Más contratos",
     "ordenMedia": "Mayor importe medio",
-    "ordenNombre": "Nombre (A-Z)"
+    "ordenNombre": "Nombre (A-Z)",
+    "vistaImporte": "Importe",
+    "vistaAdjudicado": "Adjudicado",
+    "vistaTecho": "Techo en acuerdos marco"
   },
   "anios": {
     "titulo": "Años",
@@ -170,7 +177,7 @@
     "antetitulo": "Transparencia",
     "titular": "¿En qué gasta la Comunidad de Madrid?",
     "entradilla": "Los contratos públicos adjudicados por la Comunidad, sus organismos y los ayuntamientos de la región, reunidos a partir de fuentes oficiales y consultables en abierto.",
-    "notaImporte": "Suma de los importes sin IVA de los contratos que cumplen la búsqueda y los filtros, en los años seleccionados.",
+    "notaImporte": "Suma de los importes sin IVA de los contratos que cumplen la búsqueda y los filtros, en los años seleccionados, tal como los publica la fuente. El techo de gasto de los acuerdos marco se suma aparte.",
     "organismos": "Organismos",
     "busquedaAria": "Búsqueda y filtros",
     "busquedaPlaceholder": "Buscar por objeto, organismo, adjudicatario, NIF o expediente...",
@@ -212,7 +219,9 @@
       "numTed": "Nº publicación TED",
       "criterios": "Criterios de adjudicación",
       "fuente": "Fuente oficial",
-      "verAnuncio": "Ver anuncio original ↗"
+      "verAnuncio": "Ver anuncio original ↗",
+      "valorEstimado": "Valor estimado",
+      "marcasImporte": "Sobre este importe"
     }
   },
   "ranking": {
@@ -220,7 +229,7 @@
     "antetitulo": "Quién recibe los contratos",
     "titulo": "Ranking de adjudicatarios",
     "descripcion": "¿Qué empresas reciben más dinero público de la Comunidad de Madrid? Explora el ranking de adjudicatarios ordenado por importe total acumulado o por número de contratos.",
-    "notaImporte": "Suma de los importes sin IVA de los contratos de los adjudicatarios que cumplen los filtros, en los años seleccionados.",
+    "notaImporte": "Suma de los importes sin IVA de los contratos de los adjudicatarios que cumplen los filtros, en los años seleccionados, tal como los publica la fuente. Lo adjudicado y el techo de gasto de los acuerdos marco se ven por separado: elígelo en «Importe».",
     "statsAria": "Resumen del ranking",
     "adjudicatariosUnicos": "Adjudicatarios únicos",
     "contratosAdjudicados": "Contratos adjudicados",
@@ -278,7 +287,18 @@
     "autoria": "Proyecto de código abierto por <a href=\"https://github.com/albus-quinctus\" target=\"_blank\" rel=\"noopener noreferrer\">Albus Quinctus</a>. Inspirado en <a href=\"https://contratosdecantabria.es\" target=\"_blank\" rel=\"noopener noreferrer\">contratosdecantabria.es</a> de <a href=\"https://github.com/JaimeObregon\" target=\"_blank\" rel=\"noopener noreferrer\">Jaime Gómez-Obregón</a>."
   },
   "notas": {
-    "fuente": "<strong>Fuente:</strong> Plataforma de Contratación del Sector Público y Portal de Transparencia de la Comunidad de Madrid. Elaboración propia."
+    "fuente": "<strong>Fuente:</strong> Plataforma de Contratación del Sector Público y Portal de Transparencia de la Comunidad de Madrid. Elaboración propia.",
+    "techo_one": "{{count}} acuerdo marco suma aparte {{importe}} de techo",
+    "techo_other": "{{count}} acuerdos marco suman aparte {{importe}} de techo",
+    "fueraDeTotales_one": "{{count}} contrato no se suma por un error evidente de la fuente",
+    "fueraDeTotales_other": "{{count}} contratos no se suman por un error evidente de la fuente",
+    "sinImporte_one": "{{count}} contrato no publica importe",
+    "sinImporte_other": "{{count}} contratos no publican importe",
+    "sinRepartir_one": "{{count}} contrato con lotes de varias empresas no dice cuánto es de cada una ({{importe}})",
+    "sinRepartir_other": "{{count}} contratos con lotes de varias empresas no dicen cuánto es de cada una ({{importe}})",
+    "acuerdosMarcoAparte_one": "{{count}} acuerdo marco de estos años está en la vista «Techo en acuerdos marco»",
+    "acuerdosMarcoAparte_other": "{{count}} acuerdos marco de estos años están en la vista «Techo en acuerdos marco»",
+    "comoLeer": "Cómo leer las cifras"
   },
   "sobre": {
     "titulo": "Sobre los datos",
@@ -294,7 +314,19 @@
     "legalTitulo": "Marco legal",
     "legalTexto": "Los datos son de dominio público. Su reutilización está amparada por la <a href=\"https://www.boe.es/buscar/act.php?id=BOE-A-2007-19814\" target=\"_blank\" rel=\"noopener noreferrer\">Ley 37/2007</a> sobre reutilización de la información del sector público y la <a href=\"https://www.boe.es/buscar/act.php?id=BOE-A-2013-12887\" target=\"_blank\" rel=\"noopener noreferrer\">Ley 19/2013</a> de transparencia, acceso a la información pública y buen gobierno.",
     "erroresTitulo": "¿Encontraste un error?",
-    "erroresTexto": "Abre un <a href=\"https://github.com/albus-quinctus/ContratosCAM/issues\" target=\"_blank\" rel=\"noopener noreferrer\">issue en GitHub</a> o contacta con el autor. Los datos se muestran tal como los publica la fuente oficial; los errores en los datos originales no pueden corregirse desde este proyecto."
+    "erroresTexto": "Abre un <a href=\"https://github.com/albus-quinctus/ContratosCAM/issues\" target=\"_blank\" rel=\"noopener noreferrer\">issue en GitHub</a> o contacta con el autor. Los datos se muestran tal como los publica la fuente oficial; los errores en los datos originales no pueden corregirse desde este proyecto.",
+    "cifrasTitulo": "Cómo leer las cifras",
+    "cifrasIntro": "Los importes se muestran tal como los publica la fuente oficial: sin IVA y sin corregir. No se ocultan ni se cambian, pero algunos se leen de otra manera y llevan una marca que enlaza a esta explicación. El CSV descargable trae las mismas marcas en las columnas <code>acuerdo_marco</code> y <code>avisos_importe</code>.",
+    "acuerdoMarcoTexto": "Un acuerdo marco fija las condiciones y un <strong>techo de gasto</strong> durante varios años, pero no es un gasto en sí: el gasto real llega después, con los contratos basados en él, que se publican aparte. Sumar el techo y los contratos basados contaría dos veces el mismo dinero, así que el techo de los acuerdos marco se suma por separado («Techo en acuerdos marco») y no entra en el importe adjudicado. En el ranking puedes ver quién tiene los acuerdos marco de más techo eligiendo esa vista en «Importe». Se reconocen por su objeto («acuerdo marco para…»); los contratos basados o derivados de un acuerdo marco cuentan como adjudicado.",
+    "notasTitulo": "Lo que no se suma",
+    "notasTexto": "Bajo las cifras, una nota dice qué ha quedado fuera de la suma: los contratos que no publican importe, los apartados por un error evidente y, en el ranking, los contratos con lotes de varias empresas que no dicen cuánto es de cada una (cuentan como contrato de cada empresa, pero su importe no se atribuye a ninguna).",
+    "erroresCifrasTexto": "Si ves un importe mal publicado, avisa al organismo que lo publicó, que es quien puede corregirlo en la fuente, o <a href=\"https://github.com/albus-quinctus/ContratosCAM/issues\" target=\"_blank\" rel=\"noopener noreferrer\">abre un issue en GitHub</a>.",
+    "avisosTexto": {
+      "error_escala": "El importe adjudicado es 100, 1.000 o más veces el valor estimado del contrato, con menos de un 0,1 % de diferencia: casi seguro, la cifra se publicó con los ceros o la coma mal puestos. Se muestra tal cual, con esta marca y su valor estimado en la ficha, pero <strong>no se suma</strong> en los totales, porque una sola cifra así puede falsear todas las demás. Es la única excepción a sumar lo que publica la fuente.",
+      "supera_valor_estimado": "El importe adjudicado es más del doble del valor estimado del contrato y lo supera en 100.000 € o más. Puede ser correcto (prórrogas, modificados, un valor estimado mal calculado) o un error de la fuente. Se suma como lo publica la fuente; la ficha muestra el valor estimado para comparar.",
+      "simbolico": "El importe es menor de 10 €. Suele pasar en contratos sin coste directo (concesiones, contratos en los que paga el usuario) o en importes unitarios publicados como si fueran el total. Se suma como lo publica la fuente.",
+      "lotes_superan": "Los importes de los lotes del contrato suman más que el importe adjudicado del contrato. La fuente no deja claro cuál de las dos cifras es la buena. Se suma el importe del contrato."
+    }
   },
   "proyecto": {
     "antetitulo": "Un proyecto cívico de código abierto",
@@ -308,5 +340,11 @@
     "contribuirTitulo": "Cómo contribuir",
     "contribuirLista": "<li><strong>Verificar URLs de descarga:</strong> las fuentes oficiales cambian con frecuencia.</li><li><strong>Mejorar el parseo:</strong> los formatos CSV/XML de las fuentes públicas son inconsistentes.</li><li><strong>Reportar errores en los datos:</strong> si encuentras un contrato mal procesado, abre un issue.</li><li><strong>Adaptar el proyecto:</strong> ¿quieres hacer lo mismo para otra comunidad autónoma? El código está diseñado para ser reutilizable.</li>",
     "licenciaTexto": "El código se publica con licencia <strong>MIT</strong>."
+  },
+  "avisosImporte": {
+    "error_escala": "Error evidente de la fuente",
+    "supera_valor_estimado": "Supera el valor estimado",
+    "simbolico": "Importe simbólico",
+    "lotes_superan": "Los lotes suman más"
   }
 }
