@@ -68,8 +68,8 @@
     portada y en el ranking.
 - **Un valor de filtro que deja de existir al cambiar de años vuelve a
   «Todos».** No deja la tabla vacía, pero lo hace sin avisar (C2).
-- **Las fechas imposibles** («0003», «03/01/0001») ya están resueltas en la rama
-  `tarea/fechas-imposibles`, pendiente de fusionar.
+- **Las fechas imposibles** («0003», «03/01/0001») ya están resueltas (PR #62,
+  fusionada en `develop`).
 
 ---
 
