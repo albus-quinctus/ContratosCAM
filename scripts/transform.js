@@ -33,6 +33,7 @@ import { ESTADOS_XML, derivarEstado } from './lib/estados.js';
 import { esDeCAM } from './lib/filtro-cam.js';
 import { limpiarTexto } from './lib/texto.js';
 import { PROCEDIMIENTOS_PLACSP } from './lib/procedimientos.js';
+import { traducirCodigo } from './lib/traducir-codigo.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const INPUT_FILE = path.join(__dirname, '../data/raw/parsed-licitaciones.json');
@@ -57,6 +58,12 @@ const TIPOS_CONTRATO = {
   '40': 'patrimonial',
   '50': 'otros',
 };
+
+/**
+ * Códigos de procedimiento de PLACSP que PROCEDIMIENTOS_PLACSP no conoce, con
+ * su número de contratos: se avisa al terminar el paso 2.
+ */
+const procedimientosDesconocidos = {};
 
 // Nota: La normalización de organismos y la canonización de adjudicatarios
 // se realizan en scripts/resolve-entities.js (paso separado del pipeline).
@@ -208,11 +215,11 @@ function normalizarTipo(code) {
 /**
  * Normaliza el procedimiento de adjudicación.
  * @param {string|null} code
+ * @param {Record<string, number>} [desconocidos] - Donde anotar los códigos que no están en la tabla
  * @returns {string|null}
  */
-function normalizarProcedimiento(code) {
-  if (!code) return null;
-  return PROCEDIMIENTOS_PLACSP[code] || null;
+function normalizarProcedimiento(code, desconocidos) {
+  return traducirCodigo(PROCEDIMIENTOS_PLACSP, code, desconocidos);
 }
 
 /**
@@ -297,7 +304,9 @@ function transformarContrato(crudo) {
     objeto: limpiarCampoTexto(crudo.objeto),
     tipo: normalizarTipo(crudo.tipo_code),
     subtipo: limpiarVacio(crudo.subtipo_code),
-    procedimiento: normalizarProcedimiento(crudo.procedimiento_code),
+    procedimiento: normalizarProcedimiento(crudo.procedimiento_code, procedimientosDesconocidos),
+    // El código tal como viene: permite corregir la tabla sin volver a procesar
+    procedimiento_codigo: crudo.procedimiento_code || null,
     estado: estadoDerivado,
     estado_xml: ESTADOS_XML[crudo.estado] || crudo.estado || null,
     estado_verificado_en: null, // Se actualiza con scripts/update-estados.js
@@ -360,6 +369,8 @@ function transformarContratoTED(crudo) {
     tipo: tiposTED[crudo.tipo_code] || normalizarTipo(crudo.tipo_code) || 'otros',
     subtipo: null,
     procedimiento: procsTED[crudo.procedimiento_code] || normalizarProcedimiento(crudo.procedimiento_code) || 'abierto',
+    // Solo se guarda el código de PLACSP: el de TED es de otra lista
+    procedimiento_codigo: null,
     estado: estadoDerivado,
     estado_xml: ESTADOS_XML[crudo.estado] || crudo.estado || null,
     estado_verificado_en: null,
@@ -419,6 +430,9 @@ async function main() {
   // Paso 2: Transformar y normalizar PLACSP
   console.log('\n🔧 Paso 2: Normalizar campos PLACSP...');
   const contratosNormalizados = contratosCAM.map(transformarContrato);
+  for (const [codigo, total] of Object.entries(procedimientosDesconocidos)) {
+    console.warn(`   ⚠️  Código de procedimiento desconocido "${codigo}" en ${total} contratos: quedan sin procedimiento (revisa PROCEDIMIENTOS_PLACSP en lib/procedimientos.js)`);
+  }
 
   // ─── Fuente 2: TED-UE (opcional) ───────────────────────────────────────
   let contratosTED = [];
