@@ -441,6 +441,84 @@
       "anadidos": 207,
       "modificados": 689,
       "sin_cambios": 64775
+    },
+    {
+      "tipo": "correccion",
+      "fecha": "2026-12-24T09:22:10.381Z",
+      "motivo": "Procedimientos según la lista CODICE 2.13 (SyndicationTenderingProcessCode)",
+      "modificados": 63818,
+      "cambios": [
+        {
+          "antes": "abierto",
+          "codigo": "1",
+          "despues": "abierto",
+          "total": 30135
+        },
+        {
+          "antes": "negociado_sin_publicidad",
+          "codigo": "9",
+          "despues": "abierto_simplificado",
+          "total": 17071
+        },
+        {
+          "antes": "negociado",
+          "codigo": "3",
+          "despues": "negociado_sin_publicidad",
+          "total": 7499
+        },
+        {
+          "antes": "basado_acuerdo_marco",
+          "codigo": "7",
+          "despues": "basado_acuerdo_marco",
+          "total": 6327
+        },
+        {
+          "antes": "restringido",
+          "codigo": "2",
+          "despues": "restringido",
+          "total": 2414
+        },
+        {
+          "antes": "abierto_simplificado_sumario",
+          "codigo": "100",
+          "despues": "normas_internas",
+          "total": 316
+        },
+        {
+          "antes": "menor",
+          "codigo": "8",
+          "despues": "concurso_proyectos",
+          "total": 33
+        },
+        {
+          "antes": "dialogo_competitivo",
+          "codigo": "4",
+          "despues": "negociado_con_publicidad",
+          "total": 21
+        },
+        {
+          "antes": "asociacion_innovacion",
+          "codigo": "5",
+          "despues": "dialogo_competitivo",
+          "total": 2
+        }
+      ]
+    },
+    {
+      "tipo": "integracion",
+      "fecha": "2026-12-24T09:47:30.046Z",
+      "lote": {
+        "placsp": 0,
+        "ted_ue": 0
+      },
+      "periodo_origen": {
+        "desde": null,
+        "hasta": null
+      },
+      "recibidos": 0,
+      "anadidos": 0,
+      "modificados": 13,
+      "sin_cambios": 65658
     }
   ]
 }
