@@ -10,32 +10,46 @@
 export const PROCEDIMIENTO = Object.freeze({
   ABIERTO: 'abierto',
   RESTRINGIDO: 'restringido',
-  NEGOCIADO: 'negociado',
-  DIALOGO_COMPETITIVO: 'dialogo_competitivo',
-  ASOCIACION_INNOVACION: 'asociacion_innovacion',
-  ABIERTO_SIMPLIFICADO: 'abierto_simplificado',
-  BASADO_ACUERDO_MARCO: 'basado_acuerdo_marco',
-  MENOR: 'menor',
+  NEGOCIADO: 'negociado', // Solo TED: sus códigos antiguos no distinguen la publicidad
   NEGOCIADO_SIN_PUBLICIDAD: 'negociado_sin_publicidad',
-  ABIERTO_SIMPLIFICADO_SUMARIO: 'abierto_simplificado_sumario',
+  NEGOCIADO_CON_PUBLICIDAD: 'negociado_con_publicidad',
+  DIALOGO_COMPETITIVO: 'dialogo_competitivo',
+  MENOR: 'menor',
+  BASADO_ACUERDO_MARCO: 'basado_acuerdo_marco',
+  CONCURSO_PROYECTOS: 'concurso_proyectos',
+  ABIERTO_SIMPLIFICADO: 'abierto_simplificado',
+  ASOCIACION_INNOVACION: 'asociacion_innovacion',
+  DERIVADO_ASOCIACION_INNOVACION: 'derivado_asociacion_innovacion',
+  SISTEMA_DINAMICO: 'sistema_dinamico',
+  LICITACION_CON_NEGOCIACION: 'licitacion_con_negociacion',
+  ABIERTO_SIMPLIFICADO_ABREVIADO: 'abierto_simplificado_abreviado',
+  NORMAS_INTERNAS: 'normas_internas',
+  OTROS: 'otros',
 });
 
 /** Todos los procedimientos válidos */
 export const PROCEDIMIENTOS_VALIDOS = Object.freeze(Object.values(PROCEDIMIENTO));
 
 /**
- * Procedimientos de adjudicación según PLACSP SyndicationTenderingProcessCode
- * Fuente: https://contrataciondelestado.es/codice/cl/2.07/SyndicationTenderingProcessCode-2.07.gc
+ * Procedimientos de adjudicación según PLACSP SyndicationTenderingProcessCode.
+ * Fuente: https://contrataciondelestado.es/codice/cl/2.13/SyndicationTenderingProcessCode-2.13.gc
+ * (copia en tests/fixtures/codice/, comprobada en scripts/_qa-procedimientos.js)
  */
 export const PROCEDIMIENTOS_PLACSP = Object.freeze({
   '1': PROCEDIMIENTO.ABIERTO,
   '2': PROCEDIMIENTO.RESTRINGIDO,
-  '3': PROCEDIMIENTO.NEGOCIADO,
-  '4': PROCEDIMIENTO.DIALOGO_COMPETITIVO,
-  '5': PROCEDIMIENTO.ASOCIACION_INNOVACION,
-  '6': PROCEDIMIENTO.ABIERTO_SIMPLIFICADO,
+  '3': PROCEDIMIENTO.NEGOCIADO_SIN_PUBLICIDAD,
+  '4': PROCEDIMIENTO.NEGOCIADO_CON_PUBLICIDAD,
+  '5': PROCEDIMIENTO.DIALOGO_COMPETITIVO,
+  '6': PROCEDIMIENTO.MENOR,
   '7': PROCEDIMIENTO.BASADO_ACUERDO_MARCO,
-  '8': PROCEDIMIENTO.MENOR,
-  '9': PROCEDIMIENTO.NEGOCIADO_SIN_PUBLICIDAD,
-  '100': PROCEDIMIENTO.ABIERTO_SIMPLIFICADO_SUMARIO,
+  '8': PROCEDIMIENTO.CONCURSO_PROYECTOS,
+  '9': PROCEDIMIENTO.ABIERTO_SIMPLIFICADO,
+  '10': PROCEDIMIENTO.ASOCIACION_INNOVACION,
+  '11': PROCEDIMIENTO.DERIVADO_ASOCIACION_INNOVACION,
+  '12': PROCEDIMIENTO.SISTEMA_DINAMICO,
+  '13': PROCEDIMIENTO.LICITACION_CON_NEGOCIACION,
+  '14': PROCEDIMIENTO.ABIERTO_SIMPLIFICADO_ABREVIADO,
+  '100': PROCEDIMIENTO.NORMAS_INTERNAS,
+  '999': PROCEDIMIENTO.OTROS,
 });

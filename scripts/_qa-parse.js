@@ -15,6 +15,8 @@
  * para comprobar que el 0 de ofertas de TED llega intacto hasta transform.
  * Comprueba también que las fechas imposibles (0003-03-30, 2023-02-30…) no
  * llegan a los contratos ni cuentan como la fecha de publicación más antigua.
+ * Y que transform traduce los códigos de procedimiento con la lista CODICE
+ * vigente, guarda el código y avisa de los que no conoce.
  *
  * Uso: node scripts/_qa-parse.js
  */
@@ -26,6 +28,7 @@ import { execFileSync, spawnSync } from 'child_process';
 import { fileURLToPath } from 'url';
 import { FEEDS_HISTORICO, feedDeFicheroSemanal, feedPorClave, periodosHistorico, urlAtomSemanal, urlZip } from './lib/feeds-placsp.js';
 import { FUENTE } from './lib/fuentes.js';
+import { PROCEDIMIENTO } from './lib/procedimientos.js';
 import { ANIO_MINIMO_FECHA, ANIO_MAXIMO_FECHA } from './lib/fechas.js';
 import { assert, assertDeep, terminar } from './lib/qa.js';
 
@@ -147,10 +150,11 @@ function anuncio({ tipo, fechas }) {
 
 /**
  * Entrada de un feed Atom de PLACSP.
- * @param {{expediente: string, jerarquia: string[], identificadores?: {esquema: string, id: string}[], resultados?: object[], anuncios?: object[]}} datos
+ * El código de procedimiento es opcional: si no se indica, no se emite.
+ * @param {{expediente: string, jerarquia: string[], identificadores?: {esquema: string, id: string}[], resultados?: object[], anuncios?: object[], procedimiento?: string}} datos
  * @returns {string}
  */
-function entrada({ expediente, jerarquia, identificadores = [], resultados = [], anuncios = [] }) {
+function entrada({ expediente, jerarquia, identificadores = [], resultados = [], anuncios = [], procedimiento }) {
   // La jerarquía se anida de abajo arriba: el primer padre es el más cercano
   const padres = [...jerarquia].reverse().reduce((interior, nombre) => `
         <cac-place-ext:ParentLocatedParty>
@@ -179,7 +183,10 @@ ${identificadores.map(({ esquema, id }) => `
         <cac:BudgetAmount>
           <cbc:TaxExclusiveAmount currencyID="EUR">5000</cbc:TaxExclusiveAmount>
         </cac:BudgetAmount>
-      </cac:ProcurementProject>${resultados.map(resultado).join('')}${anuncios.map(anuncio).join('')}
+      </cac:ProcurementProject>${procedimiento === undefined ? '' : `
+      <cac:TenderingProcess>
+        <cbc:ProcedureCode>${procedimiento}</cbc:ProcedureCode>
+      </cac:TenderingProcess>`}${resultados.map(resultado).join('')}${anuncios.map(anuncio).join('')}
     </cac-place-ext:ContractFolderStatus>
   </entry>`;
 }
@@ -217,6 +224,15 @@ const FECHA_IMPOSIBLE_CALENDARIO = '2023-02-30';
 const PUBLICACION_VALIDA = '2026-08-06';
 const EXPEDIENTE_FECHA_IMPOSIBLE = 'CAM-FECHA-IMPOSIBLE';
 const EXPEDIENTE_SOLO_FECHA_IMPOSIBLE = 'CAM-SOLO-FECHA-IMPOSIBLE';
+
+// Códigos de procedimiento de prueba: dos que la tabla antigua traducía mal y
+// uno que no está en la lista oficial
+const PROCEDIMIENTO_ABIERTO_SIMPLIFICADO = '9';
+const PROCEDIMIENTO_SIMPLIFICADO_ABREVIADO = '14';
+const PROCEDIMIENTO_DESCONOCIDO = '15';
+const EXPEDIENTE_ABIERTO_SIMPLIFICADO = 'CAM-ABIERTO-SIMPLIFICADO';
+const EXPEDIENTE_SIMPLIFICADO_ABREVIADO = 'CAM-SIMPLIFICADO-ABREVIADO';
+const EXPEDIENTE_PROCEDIMIENTO_DESCONOCIDO = 'CAM-PROCEDIMIENTO-DESCONOCIDO';
 
 const JERARQUIA_CAM = ['Sector Público', 'Comunidad de Madrid', 'Consejería de Prueba'];
 const JERARQUIA_OTRA = ['Sector Público', 'Comunidad Autónoma de Prueba'];
@@ -274,6 +290,9 @@ fs.writeFileSync(path.join(RAIZ, 'data/raw', ficheroSemanal(FEED_PERFILES)), fee
     jerarquia: JERARQUIA_CAM,
     anuncios: [{ tipo: 'DOC_CN', fechas: [FECHA_IMPOSIBLE_ANIO] }],
   }),
+  entrada({ expediente: EXPEDIENTE_ABIERTO_SIMPLIFICADO, jerarquia: JERARQUIA_CAM, procedimiento: PROCEDIMIENTO_ABIERTO_SIMPLIFICADO }),
+  entrada({ expediente: EXPEDIENTE_SIMPLIFICADO_ABREVIADO, jerarquia: JERARQUIA_CAM, procedimiento: PROCEDIMIENTO_SIMPLIFICADO_ABREVIADO }),
+  entrada({ expediente: EXPEDIENTE_PROCEDIMIENTO_DESCONOCIDO, jerarquia: JERARQUIA_CAM, procedimiento: PROCEDIMIENTO_DESCONOCIDO }),
   entrada({ expediente: 'OTRA-CCAA', jerarquia: JERARQUIA_OTRA }),
 ]), 'utf-8');
 
@@ -489,8 +508,20 @@ console.log('\n📋 Tests: histórico y transformación');
   assert('…pero no por un NIF con el mismo prefijo', 'OTRA-CCAA-CODIGO-ORGANO' in contratos, false);
   assert('un contrato sin anuncios no tiene fecha de publicación', contratos['CAM-HISTORICO'].fecha_publicacion, null);
 
-  assert('transform termina sin errores', ejecutar('transform.js').codigo, 0);
+  const transformacion = ejecutar('transform.js');
+  assert('transform termina sin errores', transformacion.codigo, 0);
   const normalizados = transformados();
+
+  assertDeep('el código 9 es abierto simplificado, y se guarda el código',
+    [normalizados[EXPEDIENTE_ABIERTO_SIMPLIFICADO].procedimiento, normalizados[EXPEDIENTE_ABIERTO_SIMPLIFICADO].procedimiento_codigo],
+    [PROCEDIMIENTO.ABIERTO_SIMPLIFICADO, PROCEDIMIENTO_ABIERTO_SIMPLIFICADO]);
+  assert('el código 14 es abierto simplificado abreviado',
+    normalizados[EXPEDIENTE_SIMPLIFICADO_ABREVIADO].procedimiento, PROCEDIMIENTO.ABIERTO_SIMPLIFICADO_ABREVIADO);
+  assertDeep('un código desconocido queda sin procedimiento, pero se guarda el código',
+    [normalizados[EXPEDIENTE_PROCEDIMIENTO_DESCONOCIDO].procedimiento, normalizados[EXPEDIENTE_PROCEDIMIENTO_DESCONOCIDO].procedimiento_codigo],
+    [null, PROCEDIMIENTO_DESCONOCIDO]);
+  assert('…y transform avisa de él', transformacion.salida.includes(`desconocido "${PROCEDIMIENTO_DESCONOCIDO}" en 1 contratos`), true);
+  assert('sin código no hay procedimiento ni código', normalizados['CAM-LOTES'].procedimiento_codigo, null);
 
   const conLotes = normalizados['CAM-LOTES'];
   assert('el contrato con lotes guarda su detalle', conLotes.lotes.length, 2);

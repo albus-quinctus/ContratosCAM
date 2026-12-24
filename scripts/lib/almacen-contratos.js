@@ -58,6 +58,7 @@ export const ETIQUETA_SIN_FECHA = 'sin fecha';
 export const TIPO_CARGA = Object.freeze({
   INTEGRACION: 'integracion',   // transform.js integra un lote de una o varias fuentes
   ELIMINACION: 'eliminacion',   // eliminar-contratos.js borra contratos de forma explícita
+  CORRECCION: 'correccion',     // un script de corrección cambia contratos almacenados (p. ej. corregir-procedimientos.js)
 });
 
 // ─────────────────────────────────────────────────────────────────────────────
