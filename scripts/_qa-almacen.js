@@ -10,7 +10,7 @@
  * Uso: node scripts/_qa-almacen.js
  */
 
-import { integrarLote, fusionarContrato, ordenarContratos, idDeContrato, esVacio, normalizarFechaVersion, CAMPO_ORIGEN } from './lib/integrar-lote.js';
+import { integrarLote, fusionarContrato, ordenarContratos, idDeContrato, esVacio, normalizarFechaVersion, CAMPO_ORIGEN, CAMPOS_ADJUDICACION, CAMPOS_DURACION, BLOQUES } from './lib/integrar-lote.js';
 import { claveContrato } from './lib/clave-contrato.js';
 import { FUENTE } from './lib/fuentes.js';
 import { TIPO, TIPO_LEGACY } from './lib/tipos.js';
@@ -68,6 +68,26 @@ function barajar(array, azar) {
     [copia[i], copia[j]] = [copia[j], copia[i]];
   }
   return copia;
+}
+
+/** Valores de los campos de un bloque */
+function valoresDe(campos, c) {
+  return campos.map(campo => c[campo] ?? null);
+}
+
+/** Contrato 1 como lo deja transform.js: con todos los campos del bloque, aunque vacíos */
+function versionConBloque(campos, cambios) {
+  return contrato(1, { ...Object.fromEntries(campos.map(campo => [campo, null])), ...cambios });
+}
+
+/** Integra los contratos de uno en uno, en el orden dado */
+function integrarEnOrden(...cargas) {
+  return cargas.reduce((almacen, c) => integrarLote(almacen, [c]).contratos, []);
+}
+
+/** Resultados comparables de cargar dos contratos en cada orden */
+function enAmbosOrdenes(a, b) {
+  return [resultado(integrarEnOrden(a, b)), resultado(integrarEnOrden(b, a))];
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -251,6 +271,124 @@ console.log('\n📋 Tests: prioridad de fuentes');
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
+// Tests: la adjudicación va en bloque
+// ─────────────────────────────────────────────────────────────────────────────
+
+console.log('\n📋 Tests: adjudicación en bloque');
+
+{
+  const FECHA_ANTIGUA = '2019-01-01T00:00:00Z';
+  const FECHA_NUEVA = '2026-06-01T00:00:00Z';
+  const bloqueDe = c => valoresDe(CAMPOS_ADJUDICACION, c);
+  const version = cambios => versionConBloque(CAMPOS_ADJUDICACION, cambios);
+
+  const antigua = version({
+    fecha_actualizacion: FECHA_ANTIGUA,
+    lotes: [{ adjudicatario: 'Antigua SL', nif_adjudicatario: 'B12345678' }],
+    adjudicatario: 'Antigua SL',
+    adjudicatario_original: 'ANTIGUA, S.L.',
+    nif_adjudicatario: 'B12345678',
+    fecha_adjudicacion: '2018-12-01',
+    fecha_formalizacion: '2018-12-15',
+    num_ofertas: 3,
+  });
+
+  const conGanador = version({
+    fecha_actualizacion: FECHA_NUEVA,
+    lotes: [{ adjudicatario: 'Nueva SA', nif_adjudicatario: 'A87654321' }],
+    adjudicatario: 'Nueva SA',
+    nif_adjudicatario: 'A87654321',
+    fecha_adjudicacion: '2026-05-20',
+  });
+  const [sustituido] = integrarEnOrden(antigua, conGanador);
+  assertDeep('Una versión más nueva con ganador sustituye el bloque entero, con lotes y NIF',
+    bloqueDe(sustituido), bloqueDe(conGanador));
+  assert('…sin anotar origen de ningún campo del bloque',
+    CAMPOS_ADJUDICACION.some(campo => Object.hasOwn(sustituido[CAMPO_ORIGEN] || {}, campo)), false);
+  assert('…y da igual el orden de carga', ...enAmbosOrdenes(antigua, conGanador));
+
+  for (const [dato, cambios] of [['fecha de adjudicación', { fecha_adjudicacion: '2026-05-20' }], ['0 ofertas', { num_ofertas: 0 }]]) {
+    const sinGanador = version({ fecha_actualizacion: FECHA_NUEVA, ...cambios });
+    const [vaciado] = integrarEnOrden(antigua, sinGanador);
+    assertDeep(`Una versión más nueva con ${dato} y sin ganador no toma el de la antigua`,
+      bloqueDe(vaciado), bloqueDe(sinGanador));
+    assertDeep('…que queda sin adjudicatario, NIF ni lotes',
+      [vaciado.adjudicatario, vaciado.nif_adjudicatario, vaciado.lotes ?? null], [null, null, null]);
+    assert('…y da igual el orden de carga', ...enAmbosOrdenes(antigua, sinGanador));
+  }
+
+  const sinBloque = version({ fecha_actualizacion: FECHA_NUEVA });
+  const [conservado] = integrarEnOrden(antigua, sinBloque);
+  assertDeep('Una versión más nueva sin ningún campo del bloque conserva el almacenado',
+    bloqueDe(conservado), bloqueDe(antigua));
+  assertDeep('…anotando en todos sus campos la versión antigua',
+    CAMPOS_ADJUDICACION.map(campo => conservado[CAMPO_ORIGEN][campo]),
+    CAMPOS_ADJUDICACION.map(() => ({ fuente: antigua.fuente, fecha_actualizacion: antigua.fecha_actualizacion })));
+
+  const incompleta = version({ adjudicatario: 'Empresa SA' });
+  const reparseada = version({ adjudicatario: 'Empresa SA', num_ofertas: 4, fecha_formalizacion: '2026-04-20' });
+  const [rellenado] = integrarEnOrden(incompleta, reparseada);
+  assertDeep('La misma versión reparseada rellena las ofertas y la formalización',
+    [rellenado.adjudicatario, rellenado.num_ofertas, rellenado.fecha_formalizacion], ['Empresa SA', 4, '2026-04-20']);
+
+  for (const lote of [[antigua, conGanador], [antigua, sinBloque], [incompleta, reparseada]]) {
+    const almacen = integrarLote([], lote).contratos;
+    assertDeep('Repetir el mismo lote no cambia el bloque',
+      integrarLote(almacen, lote).resumen, { recibidos: 2, anadidos: 0, modificados: 0, sin_cambios: 1 });
+  }
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Tests: la duración va en bloque
+// ─────────────────────────────────────────────────────────────────────────────
+
+console.log('\n📋 Tests: duración en bloque');
+
+{
+  const FECHA_ANTIGUA = '2019-01-01T00:00:00Z';
+  const FECHA_NUEVA = '2026-06-01T00:00:00Z';
+  const bloqueDe = c => valoresDe(CAMPOS_DURACION, c);
+  const version = cambios => versionConBloque(CAMPOS_DURACION, cambios);
+  const duracion = (duracion_valor, duracion_unidad, duracion_meses) => ({ duracion_valor, duracion_unidad, duracion_meses });
+
+  // Almacenada antes de guardar valor y unidad: 4 años anotados como 4 meses
+  const soloMeses = contrato(1, { duracion_meses: 4 });
+  const reparseada = version(duracion(4, 'ANN', 48));
+  for (const [orden, cargas] of [['antigua primero', [soloMeses, reparseada]], ['reparseada primero', [reparseada, soloMeses]]]) {
+    assertDeep(`La misma versión con valor y unidad sustituye los meses antiguos (${orden})`,
+      bloqueDe(integrarEnOrden(...cargas)[0]), [4, 'ANN', 48]);
+  }
+
+  const antigua = version({ fecha_actualizacion: FECHA_ANTIGUA, ...duracion(3, 'ANN', 36) });
+  const nueva = version({ fecha_actualizacion: FECHA_NUEVA, ...duracion(2, 'MON', 2) });
+  assertDeep('Una versión más nueva con duración sustituye el bloque entero',
+    bloqueDe(integrarEnOrden(antigua, nueva)[0]), [2, 'MON', 2]);
+  assert('…y da igual el orden de carga', ...enAmbosOrdenes(antigua, nueva));
+
+  const sinDuracion = version({ fecha_actualizacion: FECHA_NUEVA });
+  const origenAntiguo = { fuente: antigua.fuente, fecha_actualizacion: FECHA_ANTIGUA };
+  for (const almacenada of [antigua, version({ fecha_actualizacion: FECHA_ANTIGUA, ...duracion(10, 'DAY', null) })]) {
+    const [conservado] = integrarEnOrden(almacenada, sinDuracion);
+    assertDeep('Una versión más nueva sin duración conserva la almacenada',
+      bloqueDe(conservado), bloqueDe(almacenada));
+    assertDeep('…anotando la versión antigua en sus campos con valor',
+      CAMPOS_DURACION.map(campo => conservado[CAMPO_ORIGEN][campo] ?? null),
+      CAMPOS_DURACION.map(campo => (esVacio(almacenada[campo]) ? null : origenAntiguo)));
+  }
+
+  const sinMeses = version({ fecha_actualizacion: FECHA_NUEVA, ...duracion(10, 'DAY', null) });
+  assertDeep('Una versión más nueva sin meses no toma los de la antigua',
+    bloqueDe(integrarEnOrden(antigua, sinMeses)[0]), [10, 'DAY', null]);
+  assert('…y da igual el orden de carga', ...enAmbosOrdenes(antigua, sinMeses));
+
+  for (const lote of [[soloMeses, reparseada], [antigua, nueva], [antigua, sinDuracion], [antigua, sinMeses]]) {
+    const almacen = integrarLote([], lote).contratos;
+    assertDeep('Repetir el mismo lote no cambia la duración',
+      integrarLote(almacen, lote).resumen, { recibidos: 2, anadidos: 0, modificados: 0, sin_cambios: 1 });
+  }
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
 // Tests: duplicados ya almacenados
 // ─────────────────────────────────────────────────────────────────────────────
 
@@ -273,7 +411,9 @@ console.log('\n📋 Tests: propiedades con cargas aleatorias');
 {
   const azar = aleatorio(20261005);
   const FECHAS = ['2019-01-01T00:00:00Z', '2022-06-15T00:00:00Z', '2024-02-01T00:00:00Z', '2026-05-01T10:00:00Z'];
-  const CAMPOS_VARIABLES = ['objeto', 'importe', 'adjudicatario', 'num_ofertas'];
+  // Campos que se fusionan cada uno por su cuenta (los de un bloque, no)
+  const CAMPOS_VARIABLES = ['objeto', 'importe'];
+  const UNIDADES_DURACION = ['DAY', 'MON', 'ANN'];
   const valorOVacio = (probVacio, valor) => (azar() < probVacio ? null : valor);
   // Campos que se fusionan emparejados: cada par final tiene que ser de una versión
   const PARES = [['tipo', 'tipo_codigo'], ['fecha_publicacion', 'origen_fecha_publicacion']];
@@ -286,7 +426,7 @@ console.log('\n📋 Tests: propiedades con cargas aleatorias');
     for (let v = 0; v < numVersiones; v++) {
       const deTed = azar() < 0.25;
       const fechaPublicacion = valorOVacio(0.2, FECHAS[Math.floor(azar() * FECHAS.length)].substring(0, 10));
-      versiones.push(contrato(n, {
+      const version = contrato(n, {
         tipo: valorOVacio(0.4, `Tipo ${n}-${v}`),
         tipo_codigo: valorOVacio(0.4, `Código ${n}-${v}`),
         origen_fecha_publicacion: fechaPublicacion && valorOVacio(0.3,
@@ -296,10 +436,27 @@ console.log('\n📋 Tests: propiedades con cargas aleatorias');
         fecha_actualizacion: FECHAS[v],
         objeto: valorOVacio(0.2, `Objeto ${n} v${v}${deTed ? ' TED' : ''}`),
         importe: valorOVacio(0.4, 1000 * n + v),
+        lotes: valorOVacio(0.8, [{ adjudicatario: `Empresa ${n}-${v}` }]),
         adjudicatario: valorOVacio(0.5, `Empresa ${n}-${v}`),
+        adjudicatario_original: valorOVacio(0.8, `EMPRESA ${n}-${v}`),
+        nif_adjudicatario: valorOVacio(0.7, `B${n}-${v}`),
+        fecha_adjudicacion: valorOVacio(0.6, FECHAS[v].substring(0, 10)),
+        fecha_formalizacion: valorOVacio(0.8, FECHAS[v].substring(0, 10)),
         num_ofertas: valorOVacio(0.7, v + 1),
+        duracion_valor: valorOVacio(0.35, v + 1),
+        duracion_unidad: valorOVacio(0.35, UNIDADES_DURACION[Math.floor(azar() * UNIDADES_DURACION.length)]),
+        duracion_meses: valorOVacio(0.4, 12 * (v + 1)),
         fecha_publicacion: fechaPublicacion,
-      }));
+      });
+      versiones.push(version);
+      // La misma versión parseada con otro código: le faltan datos de la adjudicación
+      if (azar() < 0.2) {
+        versiones.push({ ...version, ...Object.fromEntries(CAMPOS_ADJUDICACION.filter(() => azar() < 0.5).map(campo => [campo, null])) });
+      }
+      // La misma versión guardada antes de tener valor y unidad, con otros meses
+      if (version.duracion_valor && version.duracion_unidad && azar() < 0.4) {
+        versiones.push({ ...version, duracion_valor: null, duracion_unidad: null, duracion_meses: valorOVacio(0.3, v + 1) });
+      }
     }
   }
 
@@ -324,9 +481,25 @@ console.log('\n📋 Tests: propiedades con cargas aleatorias');
 
   // Cada campo debe tener el valor de la versión de mayor rango que lo traiga
   const rango = c => `${c.fuente === FUENTE.PLACSP ? 2 : 1}|${c.fecha_actualizacion}`;
+  const porRango = lista => [...lista].sort((a, b) => compararRango(rango(b), rango(a)));
+  const compararRango = (a, b) => Number(a > b) - Number(a < b);
+  // Cada bloque es el de la versión de mayor rango que traiga algo de él; entre
+  // las copias de esa versión, solo las que traen los campos de la fuente (si
+  // alguna los trae), completando huecos entre ellas
+  const bloqueEsperado = ({ campos, camposDeLaFuente }, suyas) => {
+    const conBloque = porRango(suyas).filter(v => campos.some(campo => !esVacio(v[campo])));
+    const delRango = conBloque.filter(v => rango(v) === rango(conBloque[0]));
+    const completas = delRango.filter(v => camposDeLaFuente.every(campo => !esVacio(v[campo])));
+    const validas = completas.length > 0 ? completas : delRango;
+    return JSON.stringify(campos.map(campo => validas.find(v => !esVacio(v[campo]))?.[campo] ?? null));
+  };
+  const bloquesCorrectos = (c, cargadas) => {
+    const suyas = cargadas.filter(v => v.url_origen === c.url_origen);
+    return BLOQUES.every(bloque => JSON.stringify(valoresDe(bloque.campos, c)) === bloqueEsperado(bloque, suyas));
+  };
   let campoCorrecto = true;
   for (const c of referencia) {
-    const suyas = versiones.filter(v => v.url_origen === c.url_origen).sort((a, b) => (rango(a) < rango(b) ? 1 : -1));
+    const suyas = porRango(versiones.filter(v => v.url_origen === c.url_origen));
     for (const campo of CAMPOS_VARIABLES) {
       const esperada = suyas.find(v => !esVacio(v[campo]));
       if ((esperada ? esperada[campo] : null) !== c[campo]) campoCorrecto = false;
@@ -334,6 +507,8 @@ console.log('\n📋 Tests: propiedades con cargas aleatorias');
     if (c.fecha_actualizacion !== suyas[0].fecha_actualizacion || c.fuente !== suyas[0].fuente) campoCorrecto = false;
   }
   assert('Cada campo tiene el valor de la versión más prioritaria y reciente que lo trae', campoCorrecto, true);
+  assert('Cada bloque sale entero de la versión más prioritaria y reciente que trae algo de él',
+    referencia.every(c => bloquesCorrectos(c, versiones)), true);
 
   const fechaPublicacionCorrecta = referencia.every(c => {
     const fechas = versiones.filter(v => v.url_origen === c.url_origen && !esVacio(v.fecha_publicacion)).map(v => v.fecha_publicacion).sort();
@@ -351,14 +526,19 @@ console.log('\n📋 Tests: propiedades con cargas aleatorias');
   // Ninguna carga hace desaparecer un contrato ni vacía un campo con valor
   // (origen_campos es una anotación: desaparece cuando ya no hace falta; el
   // código y el origen de la fecha acompañan a su valor, que puede pasar a
-  // venir de una versión que no los trae)
-  const CAMPOS_QUE_PUEDEN_VACIARSE = new Set([CAMPO_ORIGEN, ...PARES.map(([, acompanante]) => acompanante)]);
+  // venir de una versión que no los trae). Los de un bloque solo se vacían con
+  // el bloque: tras cada carga se comprueban los bloques enteros
+  const CAMPOS_QUE_PUEDEN_VACIARSE = new Set([CAMPO_ORIGEN, ...PARES.map(([, acompanante]) => acompanante),
+    ...BLOQUES.flatMap(({ campos }) => campos)]);
   let sinPerdidas = true;
+  let bloquesSinPerdidas = true;
   let almacen = [];
   for (let i = 0; i < versiones.length; i += 11) {
     const antes = new Map(almacen.map(c => [claveContrato(c), c]));
     almacen = integrarLote(almacen, versiones.slice(i, i + 11)).contratos;
     const despues = new Map(almacen.map(c => [claveContrato(c), c]));
+    const cargadas = versiones.slice(0, i + 11);
+    if (!almacen.every(c => bloquesCorrectos(c, cargadas))) bloquesSinPerdidas = false;
     for (const [clave, anterior] of antes) {
       const actual = despues.get(clave);
       if (!actual) { sinPerdidas = false; continue; }
@@ -368,6 +548,7 @@ console.log('\n📋 Tests: propiedades con cargas aleatorias');
     }
   }
   assert('Ninguna carga elimina contratos ni vacía campos con valor', sinPerdidas, true);
+  assert('Tras cada carga, cada bloque es el de las versiones cargadas hasta entonces', bloquesSinPerdidas, true);
   assert('Hay un contrato por clave', referencia.length, 80);
 
   const otraVez = integrarLote(referencia, versiones);
