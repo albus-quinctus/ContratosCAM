@@ -16,31 +16,33 @@
 > han guardado en el repositorio: cada cifra indica qué se contó, para poder
 > reproducirla.
 
+> **Actualización (24-12-2026, `develop` en `b662924`):** la columna «Estado / PR» del resumen recoge lo resuelto desde este informe. Las cifras de cada hallazgo son las medidas el 13-12-2026 y no se reescriben; las actuales están en [`docs/estado-datos.md`](../docs/estado-datos.md).
+
 ---
 
 ## Resumen
 
-| Gravedad | Código | Problema | Alcance medido |
-|---|---|---|---|
-| 🔴 Crítica | A1 | Contratos con lotes: todo el importe se atribuye a la empresa del primer lote | 5.712 contratos · **16.496 M€ (24 % del total)** mal repartidos en el ranking |
-| 🔴 Crítica | B1 | Un NIF con errata parte a una misma empresa en varias | 105 nombres con más de un NIF (2.582 contratos); Philips, GE Healthcare, Palex, Roche… |
-| 🔴 Crítica | B2 | Un NIF erróneo añade alias de otra empresa y renombra sus contratos | 367 alias dudosos; casos confirmados (ARBITRADE → GESTIÓN DE MÁQUINAS) |
-| 🟠 Alta | B3 | Nombres sin NIF asignados al azar entre varias empresas | 170 nombres ambiguos en el registro; 28 contratos (16 M€) |
-| 🟠 Alta | B4 | Organismos duplicados por variantes de nombre (distritos, hospitales…) | Decenas de casos; p. ej. 18 de los 21 distritos de Madrid, duplicados |
-| 🟠 Alta | A2 | Posibles contratos duplicados entre cargas | 267 grupos con el mismo organismo, expediente y objeto |
-| 🟠 Alta | A3 | Texto con entidades HTML sin decodificar (`&#xD;`, `&amp;`…) | 2.251 objetos y 3 adjudicatarios |
-| 🟠 Alta | C1 | Ranking: el número junto a cada categoría está inflado | p. ej. «Ayuntamiento de Madrid (14.358)», cuando son 7.220 |
-| 🟠 Alta | C2 | Un filtro elegido se borra sin aviso al cambiar de años | Probado: de 9 resultados se pasa a 19.399 |
-| 🟠 Alta | C3 | Buscar o filtrar por fechas de años no cargados da «Sin resultados», sin pista | Probado con fechas de 2019 y con el expediente 3770/2023 |
-| 🟡 Media | A4 | La «fecha de publicación» de PLACSP puede no ser la de la licitación | En 43.120 contratos es posterior a la adjudicación |
-| 🟡 Media | A5 | Estados incoherentes | 263 «adjudicado» sin adjudicatario; 14 «en evaluación» con adjudicatario |
-| 🟡 Media | A6 | Importes dudosos | Acuerdos marco por 10.766 M€; 55 contratos con el importe por encima del doble del valor estimado; 373 contratos de menos de 10 € |
-| 🟡 Media | B5 | NIF de persona física en sociedades y NIF de relleno | 19 sociedades con DNI; `A00000000`, `I99999999` y NIF parcialmente tachados (`XXXXX665H`) |
-| 🟡 Media | C4 | Los selectores de tipo y de procedimiento muestran claves internas, también en inglés | `negociado_sin_publicidad`, `basado_acuerdo_marco`… |
-| 🟡 Media | C5 | Combinaciones de filtros vacías sin aviso; importe mínimo mayor que el máximo | Probado |
-| 🔵 Baja | A7 | Campos que el código ya extrae pero que los datos de develop aún no traen | `fecha_formalizacion` 0 %, `num_ofertas` 0,1 % |
-| 🔵 Baja | C6 | La selección no se guarda en la URL y «Limpiar filtros» no toca los años | — |
-| 🔵 Baja | D1 | Lógica de los selectores duplicada en `app.js` y `ranking.js`; resolver con pocos tests | C1 es un fallo de esa divergencia |
+| Gravedad | Código | Problema | Alcance medido | Estado / PR |
+|---|---|---|---|---|
+| 🔴 Crítica | A1 | Contratos con lotes: todo el importe se atribuye a la empresa del primer lote | 5.712 contratos · **16.496 M€ (24 % del total)** mal repartidos en el ranking | Resuelto, #69 (`fa6c232`) |
+| 🔴 Crítica | B1 | Un NIF con errata parte a una misma empresa en varias | 105 nombres con más de un NIF (2.582 contratos); Philips, GE Healthcare, Palex, Roche… | Corregido en el código, #65 (`f5eb002`); sin volver a medir |
+| 🔴 Crítica | B2 | Un NIF erróneo añade alias de otra empresa y renombra sus contratos | 367 alias dudosos; casos confirmados (ARBITRADE → GESTIÓN DE MÁQUINAS) | Corregido en el código, #65 (`f5eb002`); sin verificar en los alias ya guardados |
+| 🟠 Alta | B3 | Nombres sin NIF asignados al azar entre varias empresas | 170 nombres ambiguos en el registro; 28 contratos (16 M€) | Resuelto, #65 |
+| 🟠 Alta | B4 | Organismos duplicados por variantes de nombre (distritos, hospitales…) | Decenas de casos; p. ej. 18 de los 21 distritos de Madrid, duplicados | Resuelto, #69 (`1e8f4c4`) |
+| 🟠 Alta | A2 | Posibles contratos duplicados entre cargas | 267 grupos con el mismo organismo, expediente y objeto | Aviso en `validate` (`8c79546`); los duplicados no se fusionan |
+| 🟠 Alta | A3 | Texto con entidades HTML sin decodificar (`&#xD;`, `&amp;`…) | 2.251 objetos y 3 adjudicatarios | Resuelto, #69 (`1e8f4c4`) y #80 |
+| 🟠 Alta | C1 | Ranking: el número junto a cada categoría está inflado | p. ej. «Ayuntamiento de Madrid (14.358)», cuando son 7.220 | Resuelto, #68 (`ac73550`) |
+| 🟠 Alta | C2 | Un filtro elegido se borra sin aviso al cambiar de años | Probado: de 9 resultados se pasa a 19.399 | Resuelto, #68 (`ac73550`) |
+| 🟠 Alta | C3 | Buscar o filtrar por fechas de años no cargados da «Sin resultados», sin pista | Probado con fechas de 2019 y con el expediente 3770/2023 | Resuelto, #68 (`ac73550`) |
+| 🟡 Media | A4 | La «fecha de publicación» de PLACSP puede no ser la de la licitación | En 43.120 contratos es posterior a la adjudicación | Parcial: `origen_fecha_publicacion` en el código (`8c79546`); el histórico espera a la recarga |
+| 🟡 Media | A5 | Estados incoherentes | 263 «adjudicado» sin adjudicatario; 14 «en evaluación» con adjudicatario | Pendiente: tarea 3.2 (fusionar la adjudicación como un bloque) |
+| 🟡 Media | A6 | Importes dudosos | Acuerdos marco por 10.766 M€; 55 contratos con el importe por encima del doble del valor estimado; 373 contratos de menos de 10 € | Marcado sin corregir importes, #70 (`36b26d8`) |
+| 🟡 Media | B5 | NIF de persona física en sociedades y NIF de relleno | 19 sociedades con DNI; `A00000000`, `I99999999` y NIF parcialmente tachados (`XXXXX665H`) | Resuelto, #81 (DNI y NIE enmascarados) y #65 (NIF de relleno) |
+| 🟡 Media | C4 | Los selectores de tipo y de procedimiento muestran claves internas, también en inglés | `negociado_sin_publicidad`, `basado_acuerdo_marco`… | Resuelto, #68 (`ac73550`) |
+| 🟡 Media | C5 | Combinaciones de filtros vacías sin aviso; importe mínimo mayor que el máximo | Probado | Parcial, #68 (avisa si el mínimo supera al máximo) |
+| 🔵 Baja | A7 | Campos que el código ya extrae pero que los datos de develop aún no traen | `fecha_formalizacion` 0 %, `num_ofertas` 0,1 % | Pendiente: las cargas semanales los rellenarán; el histórico espera a la recarga |
+| 🔵 Baja | C6 | La selección no se guarda en la URL y «Limpiar filtros» no toca los años | — | Pendiente |
+| 🔵 Baja | D1 | Lógica de los selectores duplicada en `app.js` y `ranking.js`; resolver con pocos tests | C1 es un fallo de esa divergencia | Resuelto, #68 (`filtros.js`) y #79 (`comun.js`) |
 
 ---
 
@@ -166,6 +168,14 @@ Esas dos últimas son etiquetas poco claras para el público.
 - **Por encima del valor estimado:** 55 contratos con el importe por encima
   del doble del valor estimado, con 4.959 M€ de exceso. Pueden ser lotes
   sumados o errores de la fuente.
+
+  Actualización (24-12-2026): desde #70, `scripts/lib/marcas-importe.js` marca
+  los importes que pasan del doble del valor estimado con al menos 100.000 € de
+  exceso (`SUPERA_VALOR_ESTIMADO`) y deja fuera de los totales los errores
+  evidentes de escala (`ERROR_ESCALA`: el importe es 100, 1.000… veces el valor
+  estimado), como el contrato que por sí solo aporta 4.448 M€ de exceso. Los
+  importes no se corrigen: se publican como los da la fuente.
+
 - **Importes de menos de 10 €:** 373 contratos (p. ej. «comedor para
   campamentos», 5 €). Probablemente son precios unitarios.
 - **Sin importe:** 1.287 contratos, que quedan fuera de las sumas sin aviso.

@@ -55,16 +55,19 @@ El feed Atom usa el estándar CODICE (Common Data Interface for Contracting Enti
 
 | Campo XML | Campo normalizado | Notas |
 |-----------|------------------|-------|
-| `cbc:ID` | `expediente` | Número de expediente |
-| `cbc:Description` | `objeto` | Descripción del contrato |
-| `cbc:ContractTypeCode` | `tipo` | Código de tipo de contrato |
+| `cbc:ContractFolderID` | `expediente` | Número de expediente |
+| `cac:ProcurementProject/cbc:Name` | `objeto` | Descripción del contrato |
+| `cac:ProcurementProject/cbc:TypeCode` | `tipo` | Código de tipo de contrato (ContractCode) |
+| `cac:ProcurementProject/cbc:SubTypeCode` | `subtipo` | Código de subtipo |
 | `cbc:ProcedureCode` | `procedimiento` | Código de procedimiento |
 | `cac:PartyName/cbc:Name` | `organismo` | Nombre del órgano de contratación |
 | `cbc:TaxExclusiveAmount` | `importe` | Importe sin IVA |
-| `cbc:TaxInclusiveAmount` | `importe_iva` | Importe con IVA |
-| `cbc:StatusCode` | `estado_xml` | Estado del feed traducido (`ADJ` → `adjudicado`); si el código no se reconoce, se guarda tal cual |
-| `cbc:CPVCode` | `cpv` | Código CPV de la categoría de compra |
-| `cbc:DurationMeasure` | `duracion_meses` | Duración del contrato en meses |
+| `cbc:TotalAmount` | `importe_iva` | Importe con IVA |
+| `cbc-place-ext:ContractFolderStatusCode` | `estado_xml` | Estado del feed traducido (`ADJ` → `adjudicado`); si el código no se reconoce, se guarda tal cual |
+| `cac:RequiredCommodityClassification/cbc:ItemClassificationCode` | `cpv` | Código CPV de la categoría de compra |
+| `cbc:DurationMeasure` | `duracion_valor` | Duración tal como la publica la fuente |
+| `cbc:DurationMeasure/@unitCode` | `duracion_unidad` | Unidad de la duración según CODICE PeriodUnitCode-1.04: `DAY`, `MON` o `ANN`; `MON` si no viene. Una unidad desconocida se conserva y `parse.js` avisa |
+| (calculado) | `duracion_meses` | Meses redondeados, con 30 días por mes y 12 meses por año (`scripts/lib/duracion.js`); `null` si dan 0 o la unidad es desconocida |
 | `cbc:EstimatedOverallContractAmount` | `valor_estimado` | Valor estimado total |
 | `cac:TenderResult/cbc:ReceivedTenderQuantity` | `num_ofertas` | Ofertas recibidas; con varios lotes, el máximo de los lotes. 0 = desierto |
 | `cac:TenderResult/cac:Contract/cbc:IssueDate` | `fecha_formalizacion` | Fecha de formalización; con varios lotes, la más antigua |
@@ -73,7 +76,7 @@ El feed Atom usa el estándar CODICE (Common Data Interface for Contracting Enti
 
 El campo `estado` es un valor **derivado** calculado por `scripts/transform.js` a partir del código XML y los datos disponibles. No se toma directamente del feed; se infiere con la función `derivarEstado()`:
 
-| Código XML (`cbc:StatusCode`) | Datos adicionales | Estado derivado |
+| Código XML (`cbc-place-ext:ContractFolderStatusCode`) | Datos adicionales | Estado derivado |
 |--------------------------|-------------------|-----------------|
 | `ANUL` | — | `anulado` |
 | `RES` | — | `resuelto` |
@@ -85,7 +88,7 @@ El campo `estado` es un valor **derivado** calculado por `scripts/transform.js` 
 | `PUB` o vacío | publicado hace >6 meses | `posiblemente_resuelto` |
 | `PUB` o vacío | publicado hace ≤6 meses | `en_licitacion` |
 
-El campo `estado_xml` guarda el estado del feed traducido a texto (`PUB` → `publicado`, `ADJ` → `adjudicado`…, según `ESTADOS_XML` de `scripts/transform.js`); solo conserva el código original si no está en esa tabla. El campo `estado_verificado_en` registra la fecha en que se verificó el estado actual contra la web de PLACSP (mediante `scripts/update-estados.js`).
+El campo `estado_xml` guarda el estado del feed traducido a texto (`PUB` → `publicado`, `ADJ` → `adjudicado`…, según `ESTADOS_XML` de `scripts/lib/estados.js`); solo conserva el código original si no está en esa tabla. El campo `estado_verificado_en` registra la fecha en que se verificó el estado actual contra la web de PLACSP (mediante `scripts/update-estados.js`).
 
 ### Contratos menores (sindicación 1143): no se cargan
 
@@ -97,7 +100,7 @@ PLACSP publica tres conjuntos de datos de licitaciones ([datos abiertos de PLACS
 | 1044 | Plataformas agregadas (como la de la Comunidad de Madrid), **sin contratos menores** | Sí (`FUENTE.PLACSP_AGREGADAS`) |
 | 1143 | **Contratos menores** de los perfiles alojados en PLACSP | No |
 
-Por tanto, **la base de datos no tiene contratos menores.** Los 33 contratos con procedimiento `menor` (diciembre de 2026) no lo son: llevan el código 8, que en la lista CODICE 2.13 es concurso de proyectos, y `PROCEDIMIENTOS_PLACSP` (`scripts/lib/procedimientos.js`) lo traduce como `menor`.
+Por tanto, **la base de datos no tiene contratos menores.** Antes de la corrección de procedimientos según CODICE 2.13 (#73), 33 contratos salían con procedimiento `menor` sin serlo: llevaban el código 8, que es concurso de proyectos. Hoy no hay ninguno.
 
 Además, PLACSP **no publica en ningún feed los menores de las plataformas agregadas**. Los de la administración autonómica que contrata desde su propia plataforma (consejerías, SERMAS y entes de la CAM, que llegan por la 1044) no se podrían cargar desde PLACSP aunque se añadiera la 1143.
 
@@ -121,7 +124,7 @@ https://contrataciondelsectorpublico.gob.es/sindicacion/sindicacion_1143/contrat
 
 Una sola página de medio día no permite estimar el volumen anual con fiabilidad. A ese ritmo serían decenas de menores al día del territorio de la Comunidad, del orden de miles al año, todos de entidades locales.
 
-**Para incorporarlos** (pendiente): una entrada nueva en `FEEDS_HISTORICO` (`scripts/lib/feeds-placsp.js`) y `FUENTE.PLACSP_MENORES` en `scripts/lib/fuentes.js`, después de corregir `PROCEDIMIENTOS_PLACSP` según CODICE 2.13: hoy el código 6 de los menores se guardaría como `abierto_simplificado`. Antes hay que decidir el alcance (entidades locales sí o no) y medir el coste de descargar el histórico sin repetir el bloqueo de IP por descarga masiva.
+**Para incorporarlos** (pendiente): una entrada nueva en `FEEDS_HISTORICO` (`scripts/lib/feeds-placsp.js`) y `FUENTE.PLACSP_MENORES` en `scripts/lib/fuentes.js`. Alcance decidido: se incorporarán los menores de todo el territorio de la Comunidad, entidades locales incluidas. Falta medir el coste de descargar el histórico sin repetir el bloqueo de IP por descarga masiva.
 
 ---
 
@@ -369,7 +372,7 @@ Prioridad 2: TED-UE (API REST v3) ✅ ACTIVO
 └── Contratos sobre umbrales europeos con datos enriquecidos
 └── Actualización: diaria (API en tiempo real)
 └── Automatizado en scripts/download-ted.js + parse-ted.js
-└── 599 contratos integrados (20,2% del dataset)
+└── Contratos integrados: ver docs/estado-datos.md (campo ted_publication_number)
 
 Prioridad 3: PLACE — Registro de Contratos (XML anuales) ❌ NO ACCESIBLE
 └── Contratos formalizados históricos (2008–presente)
@@ -409,6 +412,7 @@ Estos son los problemas más frecuentes que el script `scripts/transform.js` deb
 | Estado obsoleto (feed captura estado al descargar) | Alta | `derivarEstado()` infiere estado con lógica combinada; `update-estados.js` verifica contra web PLACSP |
 | NIF del adjudicatario ausente (~6 % de los adjudicados, dic-2026) | Baja | El NIF viene del feed; `scripts/enrich-nif.js` (manual, fuera de `etl:full`) no encontró ninguno en 142 consultas |
 | `cpv` y `duracion_meses` ausentes en contratos antiguos | Media | Extraídos del XML CODICE cuando disponibles; null si no |
+| Duración guardada antes de leer la unidad (dic-2026) | Media | Los contratos ya guardados no tienen `duracion_valor` ni `duracion_unidad`, y sus `duracion_meses` pueden ser años leídos como meses hasta la recarga del histórico. La corrección `005` (`npm run corregir`) deja en `null` los 0 meses guardados, que eran plazos de menos de 15 días |
 
 ---
 
