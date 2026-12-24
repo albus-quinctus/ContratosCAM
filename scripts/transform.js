@@ -31,7 +31,7 @@ import { FUENTE } from './lib/fuentes.js';
 import { esFechaImposible } from './lib/fechas.js';
 import { ESTADOS_XML, derivarEstado } from './lib/estados.js';
 import { esDeCAM } from './lib/filtro-cam.js';
-import { limpiarTexto } from './lib/texto.js';
+import { limpiarVacio, limpiarCampoTexto, normalizarOrganismo } from './lib/texto.js';
 import { PROCEDIMIENTOS_PLACSP } from './lib/procedimientos.js';
 import { traducirCodigo } from './lib/traducir-codigo.js';
 
@@ -223,35 +223,6 @@ function normalizarProcedimiento(code, desconocidos) {
 }
 
 /**
- * Limpia el nombre de un organismo (entidades HTML y espacios).
- * La normalización semántica (variantes, tildes) se hace en resolve-entities.js.
- * @param {string|null} nombre
- * @returns {string|null}
- */
-function normalizarOrganismo(nombre) {
-  return limpiarTexto(nombre) || null;
-}
-
-/**
- * Convierte un campo vacío o string vacío a null.
- * @param {*} valor
- * @returns {*}
- */
-function limpiarVacio(valor) {
-  if (valor === '' || valor === '-' || valor === 'N/A') return null;
-  return valor;
-}
-
-/**
- * Limpia un texto libre de la fuente y convierte el resultado vacío a null.
- * @param {*} valor
- * @returns {*}
- */
-function limpiarCampoTexto(valor) {
-  return limpiarVacio(limpiarTexto(valor));
-}
-
-/**
  * Normaliza las adjudicaciones de un contrato con varios lotes adjudicados.
  * Los datos generales del contrato ya recogen el primer adjudicatario y la
  * suma de los importes (ver parse.js); aquí se conserva el detalle por lote.
@@ -300,7 +271,7 @@ function transformarContrato(crudo) {
 
   return {
     id: null,
-    expediente: limpiarVacio(crudo.expediente),
+    expediente: limpiarCampoTexto(crudo.expediente),
     objeto: limpiarCampoTexto(crudo.objeto),
     tipo: normalizarTipo(crudo.tipo_code),
     subtipo: limpiarVacio(crudo.subtipo_code),
@@ -364,7 +335,7 @@ function transformarContratoTED(crudo) {
 
   return {
     id: null,
-    expediente: limpiarVacio(crudo.expediente),
+    expediente: limpiarCampoTexto(crudo.expediente),
     objeto: limpiarCampoTexto(crudo.objeto),
     tipo: tiposTED[crudo.tipo_code] || normalizarTipo(crudo.tipo_code) || 'otros',
     subtipo: null,
