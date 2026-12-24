@@ -636,6 +636,30 @@
       "anadidos": 0,
       "modificados": 17,
       "sin_cambios": 67588
+    },
+    {
+      "tipo": "correccion",
+      "fecha": "2026-12-24T13:11:33.872Z",
+      "motivo": "Limpieza de los textos libres guardados (entidades HTML, «&» rotos, etiquetas HTML, mojibake, saltos de línea y espacios)",
+      "modificados": 7473,
+      "cambios": [
+        {
+          "campo": "objeto",
+          "total": 7155
+        },
+        {
+          "campo": "adjudicatario",
+          "total": 248
+        },
+        {
+          "campo": "lotes[].adjudicatario",
+          "total": 70
+        },
+        {
+          "campo": "expediente",
+          "total": 50
+        }
+      ]
     }
   ]
 }

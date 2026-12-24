@@ -892,7 +892,7 @@
   {
     "id": "2d60b3298578",
     "expediente": "PC-MER/2020/00030-ORD",
-    "objeto": "Es objeto del contrato el suministro de Energía Eléctrica 100% renovable en las instalaciones de la Unidad Alimentaria MERCAMADRID y la Ampliación MERCAMADRID, que se llevará a cabo en los términos y condiciones establecidos en el Pliego de Condiciones Administrativas (PCP)  y en el Pliego de Prescripciones Técnicas (PPT).",
+    "objeto": "Es objeto del contrato el suministro de Energía Eléctrica 100% renovable en las instalaciones de la Unidad Alimentaria MERCAMADRID y la Ampliación MERCAMADRID, que se llevará a cabo en los términos y condiciones establecidos en el Pliego de Condiciones Administrativas (PCP) y en el Pliego de Prescripciones Técnicas (PPT).",
     "tipo": "suministros",
     "subtipo": "2",
     "procedimiento": "normas_internas",
@@ -1361,7 +1361,7 @@
   {
     "id": "3416e6c47cfc",
     "expediente": "300/2019/01489",
-    "objeto": "Prestación del servicio de mantenimiento del sistema de grabación y reproducción de audio y video de las\nsesiones plenarias de los distritos. El servicio comprende tanto el soporte técnico al software de grabación\ninstalado en las Juntas de Distrito, Xcriba, como el mantenimiento de los equipos y sistemas audiovisuales\npara la grabación, reproducción, generación y almacenamiento de video-actas de las sesiones plenarias de\nlas Juntas Municipales de distrito incluyendo altas y bajas de usuarios. El servicio deberá incluir el soporte\ntécnico in situ a las sesiones plenarias de las Juntas Municipales de Distrito, hasta un máximo de cuatro\nsesiones simultáneas, así como la sincronización de equipos de sala y servidores centrales. Asimismo,\nincluirá el desarrollo e implantación de nuevas funcionalidades del sistema y la formación, altas y bajas de\nlos usuarios del sistema.",
+    "objeto": "Prestación del servicio de mantenimiento del sistema de grabación y reproducción de audio y video de las sesiones plenarias de los distritos. El servicio comprende tanto el soporte técnico al software de grabación instalado en las Juntas de Distrito, Xcriba, como el mantenimiento de los equipos y sistemas audiovisuales para la grabación, reproducción, generación y almacenamiento de video-actas de las sesiones plenarias de las Juntas Municipales de distrito incluyendo altas y bajas de usuarios. El servicio deberá incluir el soporte técnico in situ a las sesiones plenarias de las Juntas Municipales de Distrito, hasta un máximo de cuatro sesiones simultáneas, así como la sincronización de equipos de sala y servidores centrales. Asimismo, incluirá el desarrollo e implantación de nuevas funcionalidades del sistema y la formación, altas y bajas de los usuarios del sistema.",
     "tipo": "servicios",
     "subtipo": "27",
     "procedimiento": "negociado_sin_publicidad",
@@ -1469,7 +1469,7 @@
   {
     "id": "92643ad461e6",
     "expediente": "PR20-0261-6",
-    "objeto": "Contrato de servicios de creación  y representación del espectáculo titulado La Llegada de los Reyes Magos: La Anunciación y entre la Tierra y el Cielo, dentro de la actividad cultural Cabalgata 2021.",
+    "objeto": "Contrato de servicios de creación y representación del espectáculo titulado La Llegada de los Reyes Magos: La Anunciación y entre la Tierra y el Cielo, dentro de la actividad cultural Cabalgata 2021.",
     "tipo": "servicios",
     "subtipo": "27",
     "procedimiento": "negociado_sin_publicidad",
@@ -1600,7 +1600,7 @@
   {
     "id": "a12e20b049f5",
     "expediente": "A/SER-023090/2020 (11F-20)",
-    "objeto": "Realización de las tareas de definición, implementación y seguimiento de la planificación estratégica en materia de mitigación y adaptación al cambio climático y mejora de la calidad del aire en la Comunidad de Madrid.\n\n&nbsp;",
+    "objeto": "Realización de las tareas de definición, implementación y seguimiento de la planificación estratégica en materia de mitigación y adaptación al cambio climático y mejora de la calidad del aire en la Comunidad de Madrid.",
     "tipo": "servicios",
     "subtipo": null,
     "procedimiento": "abierto",
@@ -1966,7 +1966,7 @@
   {
     "id": "5909764ef4f6",
     "expediente": "CS 04/2020",
-    "objeto": "El objeto del contrato será el servicio de reportaje gráfico -vídeo- en formato de recursos y piezas editadas para la elaboración de resúmenes de la actividad, piezas divulgativas, de comunicación, difusión, publicitarias o cualquiera otra que sea necesaria para el desarrollo de la estrategia de marketing y comunicación que haya sido determinada desde el departamento correspondiente, para la actividad del edificio o de los programas que gestiona la Fundación.\n\nEl servicio deberá ser prestado por profesionales con amplia experiencia en el ámbito de espectáculos, especialmente educativo y comprende, entre otros, la producción, grabación, realización y edición de vídeos de programas de eventos y actividades, para su divulgación por los medios y soportes que sean necesarios en cada caso.",
+    "objeto": "El objeto del contrato será el servicio de reportaje gráfico -vídeo- en formato de recursos y piezas editadas para la elaboración de resúmenes de la actividad, piezas divulgativas, de comunicación, difusión, publicitarias o cualquiera otra que sea necesaria para el desarrollo de la estrategia de marketing y comunicación que haya sido determinada desde el departamento correspondiente, para la actividad del edificio o de los programas que gestiona la Fundación. El servicio deberá ser prestado por profesionales con amplia experiencia en el ámbito de espectáculos, especialmente educativo y comprende, entre otros, la producción, grabación, realización y edición de vídeos de programas de eventos y actividades, para su divulgación por los medios y soportes que sean necesarios en cada caso.",
     "tipo": "servicios",
     "subtipo": "13",
     "procedimiento": "abierto_simplificado",
@@ -2357,7 +2357,7 @@
   {
     "id": "15130a0962ce",
     "expediente": "2543/2019",
-    "objeto": "Ejecución de eventos en festividades determinadas, horario de tarde-noche, en local municipal ubicado en Plaza Mayor número 6, su entrada por calle Baile, mediante cesión demanial. Organizado en 3 Lotes.\nLote 1:  noches de Navidad, Nochevieja y Reyes.\nLote 2: noche de Carnaval. Referencia de último día de febrero, si es sábado se realizará la actividad ese día, caso contrario se celebrará el sábado siguiente inmediato\nLote 3: noche de “Halloween”. Referencia el último día de octubre y se podrá celebrar esa noche si fuese el siguiente día festivo, de no serlo se celebrará el sábado siguiente inmediato.",
+    "objeto": "Ejecución de eventos en festividades determinadas, horario de tarde-noche, en local municipal ubicado en Plaza Mayor número 6, su entrada por calle Baile, mediante cesión demanial. Organizado en 3 Lotes. Lote 1: noches de Navidad, Nochevieja y Reyes. Lote 2: noche de Carnaval. Referencia de último día de febrero, si es sábado se realizará la actividad ese día, caso contrario se celebrará el sábado siguiente inmediato Lote 3: noche de “Halloween”. Referencia el último día de octubre y se podrá celebrar esa noche si fuese el siguiente día festivo, de no serlo se celebrará el sábado siguiente inmediato.",
     "tipo": "otros",
     "subtipo": "10",
     "procedimiento": "abierto_simplificado",
@@ -2665,7 +2665,7 @@
   {
     "id": "bc52ca2632d7",
     "expediente": "300/2018/01300_CB_69",
-    "objeto": "El objeto del presente contrato es la prestación de los servicios específicos en materia\nde seguridad y salud, tanto en la fase de proyecto (con la redacción de Estudios de\nSeguridad y Salud, o en su caso, Estudios Básicos, como durante la ejecución de las\nobras (con la coordinación de las mismas en materia de seguridad y salud) en las obras\nPUNTOS DE SUMINISTRO DE AGUA DE RECINTOS FERIALES a ejecutar por el Distrito de Centro, de acuerdo a las obligaciones del Promotor establecidas en las Disposiciones Mínimas de Seguridad y Salud en las Obras de Construcción, del Real Decreto 1627/1997, de 24 de octubre.",
+    "objeto": "El objeto del presente contrato es la prestación de los servicios específicos en materia de seguridad y salud, tanto en la fase de proyecto (con la redacción de Estudios de Seguridad y Salud, o en su caso, Estudios Básicos, como durante la ejecución de las obras (con la coordinación de las mismas en materia de seguridad y salud) en las obras PUNTOS DE SUMINISTRO DE AGUA DE RECINTOS FERIALES a ejecutar por el Distrito de Centro, de acuerdo a las obligaciones del Promotor establecidas en las Disposiciones Mínimas de Seguridad y Salud en las Obras de Construcción, del Real Decreto 1627/1997, de 24 de octubre.",
     "tipo": "servicios",
     "subtipo": "1",
     "procedimiento": "basado_acuerdo_marco",
@@ -2809,7 +2809,7 @@
   {
     "id": "3b6e715ea553",
     "expediente": "300201801350",
-    "objeto": "Servicio de mantenimiento preventivo y correctivo de diverso aparataje diagnóstico y analítico de los distintos centros\ndependientes del Organismo Autónomo Madrid Salud (6 lotes)",
+    "objeto": "Servicio de mantenimiento preventivo y correctivo de diverso aparataje diagnóstico y analítico de los distintos centros dependientes del Organismo Autónomo Madrid Salud (6 lotes)",
     "tipo": "servicios",
     "subtipo": "1",
     "procedimiento": "negociado_sin_publicidad",
@@ -2974,7 +2974,7 @@
     "estado": "en_evaluacion",
     "estado_xml": "en_evaluacion",
     "estado_verificado_en": null,
-    "organismo": "Organismo autónomo Boletín Oficial de la Comunidad de Madrid",
+    "organismo": "Organismo Autónomo Mercantil Boletín Oficial de la Comunidad de Madrid",
     "importe": 43350,
     "importe_iva": null,
     "valor_estimado": 86700,
@@ -3052,7 +3052,7 @@
     "estado": "en_evaluacion",
     "estado_xml": "en_evaluacion",
     "estado_verificado_en": null,
-    "organismo": "Organismo autónomo Boletín Oficial de la Comunidad de Madrid",
+    "organismo": "Organismo Autónomo Mercantil Boletín Oficial de la Comunidad de Madrid",
     "importe": 81549.16,
     "importe_iva": null,
     "valor_estimado": 81549.16,
@@ -4290,7 +4290,7 @@
   {
     "id": "899af5db8207",
     "expediente": "300/2020/00294",
-    "objeto": "Servicio de mensajería que la Agencia Tributaria Madrid, precisa tanto para el reparto y recogida diaria de documentación en distintas dependencias municipales, como la distribución masiva de solicitud de información en bancos y cajas de ahorros y la realización de otros servicios de mensajería.\nContrato RESERVADO A EMPRESAS DE INSERCIÓN DE LA DPA 4ª LCSP.",
+    "objeto": "Servicio de mensajería que la Agencia Tributaria Madrid, precisa tanto para el reparto y recogida diaria de documentación en distintas dependencias municipales, como la distribución masiva de solicitud de información en bancos y cajas de ahorros y la realización de otros servicios de mensajería. Contrato RESERVADO A EMPRESAS DE INSERCIÓN DE LA DPA 4ª LCSP.",
     "tipo": "servicios",
     "subtipo": "4",
     "procedimiento": "abierto_simplificado",
@@ -4362,7 +4362,7 @@
   {
     "id": "ea1b282486fd",
     "expediente": "Exp 05.2020",
-    "objeto": "Contratación del servicio de  pólizas de seguro de responsabilidad civil y daños materiales de la FPCM",
+    "objeto": "Contratación del servicio de pólizas de seguro de responsabilidad civil y daños materiales de la FPCM",
     "tipo": "servicios",
     "subtipo": "1",
     "procedimiento": "abierto",
@@ -4432,7 +4432,7 @@
     "duracion_meses": 12,
     "num_lotes": null,
     "lotes": null,
-    "adjudicatario": "Servicio de PreveServicio de Prevención, Formación y  Consultoría S.L.",
+    "adjudicatario": "Servicio de PreveServicio de Prevención, Formación y Consultoría S.L.",
     "nif_adjudicatario": "B85808335",
     "fecha_publicacion": "2020-11-26",
     "fecha_adjudicacion": "2020-11-03",
@@ -4974,7 +4974,7 @@
   {
     "id": "e1ad15dcbd44",
     "expediente": "300/2020/00394",
-    "objeto": "Prestación del servicio de mantenimiento de los sistemas anti intrusión, conexión de central receptora de alarmas y servicio de custodia de llaves y acuda de los edificios de la Agencia Tributaria Madrid que se relacionan a continuación:\n\nEdificio de la calle Sacramento 1.\nOAIC de la calle Hierro 27.\nOAIC de la calle Ramón Power 24.\nEdificio de la calle Sacramento 9.\nLocal de la calle Sacramento 7.\nDependencias en Calle Mayor 58.",
+    "objeto": "Prestación del servicio de mantenimiento de los sistemas anti intrusión, conexión de central receptora de alarmas y servicio de custodia de llaves y acuda de los edificios de la Agencia Tributaria Madrid que se relacionan a continuación: Edificio de la calle Sacramento 1. OAIC de la calle Hierro 27. OAIC de la calle Ramón Power 24. Edificio de la calle Sacramento 9. Local de la calle Sacramento 7. Dependencias en Calle Mayor 58.",
     "tipo": "servicios",
     "subtipo": "23",
     "procedimiento": "abierto_simplificado",
@@ -5151,7 +5151,7 @@
   {
     "id": "1fc5180a13de",
     "expediente": "300/2018/01300_CB_67",
-    "objeto": "El objeto del presente contrato es la prestación de los servicios específicos en materia\nde seguridad y salud, tanto en la fase de proyecto (con la redacción de Estudios de\nSeguridad y Salud, o en su caso, Estudios Básicos, como durante la ejecución de las\nobras (con la coordinación de las mismas en materia de seguridad y salud) en las obras\nJM. DISTRITO CENTRO. REPARACIÓN SOLADOS, ADAPTAR DESPACHOS Y\nVARIOS a ejecutar por el Distrito de Centro, de acuerdo a las obligaciones del Promotor\nestablecidas en las Disposiciones Mínimas de Seguridad y Salud en las Obras de\nConstrucción, del Real Decreto 1627/1997, de 24 de octubre.",
+    "objeto": "El objeto del presente contrato es la prestación de los servicios específicos en materia de seguridad y salud, tanto en la fase de proyecto (con la redacción de Estudios de Seguridad y Salud, o en su caso, Estudios Básicos, como durante la ejecución de las obras (con la coordinación de las mismas en materia de seguridad y salud) en las obras JM. DISTRITO CENTRO. REPARACIÓN SOLADOS, ADAPTAR DESPACHOS Y VARIOS a ejecutar por el Distrito de Centro, de acuerdo a las obligaciones del Promotor establecidas en las Disposiciones Mínimas de Seguridad y Salud en las Obras de Construcción, del Real Decreto 1627/1997, de 24 de octubre.",
     "tipo": "servicios",
     "subtipo": "27",
     "procedimiento": "basado_acuerdo_marco",
@@ -6042,7 +6042,7 @@
   {
     "id": "a60c3e7a53d0",
     "expediente": "PR20-0125",
-    "objeto": "Suministro en régimen de arrendamiento de material audiovisual (Lote 1), de iluminación (Lote 2) y sonido (Lote 3), a instalar con motivo de la celebración del espectáculo Circo Price en Navidad \n2020",
+    "objeto": "Suministro en régimen de arrendamiento de material audiovisual (Lote 1), de iluminación (Lote 2) y sonido (Lote 3), a instalar con motivo de la celebración del espectáculo Circo Price en Navidad 2020",
     "tipo": "suministros",
     "subtipo": "1",
     "procedimiento": "abierto_simplificado",
@@ -6213,7 +6213,7 @@
     "estado": "resuelto",
     "estado_xml": "resuelto",
     "estado_verificado_en": null,
-    "organismo": "Organismo Autónomo Consorcio Regional de Transportes Regulares de Madrid.",
+    "organismo": "Consorcio Regional de Transportes de Madrid",
     "importe": 1375000,
     "importe_iva": null,
     "valor_estimado": 1725240,
@@ -6236,7 +6236,7 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": "U16798878",
-    "categoria_organismo": "ayto_madrid",
+    "categoria_organismo": "entes_cam",
     "es_ute": true
   },
   {
@@ -7145,7 +7145,7 @@
   {
     "id": "f3bb93a5679b",
     "expediente": "300/2018/02005",
-    "objeto": "Acuerdo Marco de  suministro de materiales de oficios para la Agencia para el Empleo de Madrid, cofinanciado por el Fondo Social Europeo, a través del programa operativo correspondiente, (6 lotes).",
+    "objeto": "Acuerdo Marco de suministro de materiales de oficios para la Agencia para el Empleo de Madrid, cofinanciado por el Fondo Social Europeo, a través del programa operativo correspondiente, (6 lotes).",
     "tipo": "suministros",
     "subtipo": "2",
     "procedimiento": "abierto",
@@ -7967,9 +7967,13 @@
     "fecha_actualizacion": "2020-10-22T05:40:38.379Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": "U018859661",
+    "entity_id": "U01885961",
     "categoria_organismo": "ayto_madrid",
-    "es_ute": true
+    "es_ute": true,
+    "miembros_ute": [
+      "Factoria , Gestión Consultoría S.L.",
+      "Conurma"
+    ]
   },
   {
     "id": "3c86b1d5d4c4",
@@ -8171,7 +8175,7 @@
   {
     "id": "ece1f8f5be9d",
     "expediente": "105/2020",
-    "objeto": "servicio de asistencia jurídica, asesoramiento y gestión para  la Empresa Municipal de la Vivienda de Rivas Vaciamadrid, S.A.",
+    "objeto": "servicio de asistencia jurídica, asesoramiento y gestión para la Empresa Municipal de la Vivienda de Rivas Vaciamadrid, S.A.",
     "tipo": "servicios",
     "subtipo": "21",
     "procedimiento": "abierto",
@@ -9901,7 +9905,7 @@
   {
     "id": "3fd214792837",
     "expediente": "180202001266",
-    "objeto": "Servicio de apoyo técnico y logístico para las acciones y jornadas continuas de sensibilización, formación e información a la población madrileña frente al COVID-19, realizadas  en espacios públicos de los distritos de Madrid más afectados por la pandemia",
+    "objeto": "Servicio de apoyo técnico y logístico para las acciones y jornadas continuas de sensibilización, formación e información a la población madrileña frente al COVID-19, realizadas en espacios públicos de los distritos de Madrid más afectados por la pandemia",
     "tipo": "servicios",
     "subtipo": "27",
     "procedimiento": "negociado_sin_publicidad",
@@ -10261,7 +10265,7 @@
   {
     "id": "920a3c06118e",
     "expediente": "PR20-0126",
-    "objeto": "Ejecución y desarrollo de los conciertos de  “Rodrigo Cuevas”, “Ses”, “Julian Maheso”, “Javier Rubial+ Fetén Fetén”,”Delafé”Y “Joana Serrat” dentro del “Festival de Música Internacional” a exhibir en Teatro Fernán Gomez. Centro Cultural de la Villa",
+    "objeto": "Ejecución y desarrollo de los conciertos de “Rodrigo Cuevas”, “Ses”, “Julian Maheso”, “Javier Rubial+ Fetén Fetén”,”Delafé”Y “Joana Serrat” dentro del “Festival de Música Internacional” a exhibir en Teatro Fernán Gomez. Centro Cultural de la Villa",
     "tipo": "servicios",
     "subtipo": "27",
     "procedimiento": "negociado_sin_publicidad",
@@ -10710,7 +10714,7 @@
     "duracion_meses": null,
     "num_lotes": null,
     "lotes": null,
-    "adjudicatario": "MAPFRE ESPAÑA COMPAÑIA  DE SEGUROS Y REASEGUROS,S.A.",
+    "adjudicatario": "MAPFRE ESPAÑA COMPAÑIA DE SEGUROS Y REASEGUROS,S.A.",
     "nif_adjudicatario": "A28141935",
     "fecha_publicacion": "2020-09-28",
     "fecha_adjudicacion": "2020-09-01",
@@ -10765,7 +10769,7 @@
   {
     "id": "99f45aedefba",
     "expediente": "L002-2020",
-    "objeto": "El objeto del contrato es el de sustitución, verificación de geometría, reparación, rayado y recauchutado de las ruedas de la flota de ESMASA, que incluirá los servicios de montaje y desmontaje, según las necesidades de los vehículos, así como el suministro de neumáticos o llantas, si fuese preciso. \nEl contrato afecta principalmente a la conservación de las ruedas, por lo que las actuaciones a realizar incluirán el suministro, reparación, rayado y recauchutado de neumáticos, y según el caso",
+    "objeto": "El objeto del contrato es el de sustitución, verificación de geometría, reparación, rayado y recauchutado de las ruedas de la flota de ESMASA, que incluirá los servicios de montaje y desmontaje, según las necesidades de los vehículos, así como el suministro de neumáticos o llantas, si fuese preciso. El contrato afecta principalmente a la conservación de las ruedas, por lo que las actuaciones a realizar incluirán el suministro, reparación, rayado y recauchutado de neumáticos, y según el caso",
     "tipo": "servicios",
     "subtipo": "1",
     "procedimiento": "abierto",
@@ -11136,7 +11140,7 @@
   {
     "id": "87521098ad99",
     "expediente": "14/2020",
-    "objeto": "Suministro  mínimo de 1.350 garrafas de 5 litros de gel hidroalcoholico y 2.350 dispensadores individuales  para los establecimientos comerciales de Getafe",
+    "objeto": "Suministro mínimo de 1.350 garrafas de 5 litros de gel hidroalcoholico y 2.350 dispensadores individuales para los establecimientos comerciales de Getafe",
     "tipo": "suministros",
     "subtipo": "2",
     "procedimiento": "abierto_simplificado",
@@ -11393,7 +11397,7 @@
   {
     "id": "ead9499857c7",
     "expediente": "10/2020",
-    "objeto": "El objeto del contrato de servicio  es llevar a cabo la tramitación de Licencia o Autorización municipal, Dirección Facultativa y Coordinación en Materia de Seguridad y Salud de las obras recogidas en el proyecto de ejecución de “ACONDICIONAMIENTO E INSTALACIONES PARA ACTUALIZACION DE CENTRO DE EMPRESAS EN CALLE CARPINTEROS 7, GETAFE.\nDicho proyecto fue redactado por D. Carlos Humanes Lopez. Ingeniero Industrial del ICAI, colegiado nº 4.214/3.444\nLas obras recogidas en dicho proyecto, se realizarán en dos fases de acuerdo a lo establecido en el Pliego de Prescripciones Técnicas.",
+    "objeto": "El objeto del contrato de servicio es llevar a cabo la tramitación de Licencia o Autorización municipal, Dirección Facultativa y Coordinación en Materia de Seguridad y Salud de las obras recogidas en el proyecto de ejecución de “ACONDICIONAMIENTO E INSTALACIONES PARA ACTUALIZACION DE CENTRO DE EMPRESAS EN CALLE CARPINTEROS 7, GETAFE. Dicho proyecto fue redactado por D. Carlos Humanes Lopez. Ingeniero Industrial del ICAI, colegiado nº 4.214/3.444 Las obras recogidas en dicho proyecto, se realizarán en dos fases de acuerdo a lo establecido en el Pliego de Prescripciones Técnicas.",
     "tipo": "servicios",
     "subtipo": "12",
     "procedimiento": "abierto_simplificado",
@@ -11658,7 +11662,7 @@
   {
     "id": "cf22a152c157",
     "expediente": "CS01/2020",
-    "objeto": "Suscripción de un seguro de responsabilidad civil que cubra\ntodo daño, tanto propio como a terceros, causado por el mal uso de la superficie arrendada\no derivado de comportamientos negligentes o temerarios por parte de la Cámara de\nCuentas o del personal vinculado de cualquier forma a la misma.\nAsimismo, la cobertura de cuantos riesgos se deriven de la ocupación de la superficie\narrendada y de la actividad que en ella se desarrolle, incluidos los riesgos derivados de la\nrealización de obras en la superficie arrendada.",
+    "objeto": "Suscripción de un seguro de responsabilidad civil que cubra todo daño, tanto propio como a terceros, causado por el mal uso de la superficie arrendada o derivado de comportamientos negligentes o temerarios por parte de la Cámara de Cuentas o del personal vinculado de cualquier forma a la misma. Asimismo, la cobertura de cuantos riesgos se deriven de la ocupación de la superficie arrendada y de la actividad que en ella se desarrolle, incluidos los riesgos derivados de la realización de obras en la superficie arrendada.",
     "tipo": "servicios",
     "subtipo": "6",
     "procedimiento": "abierto_simplificado",
@@ -12167,7 +12171,7 @@
   {
     "id": "705e5905bdb4",
     "expediente": "300/2018/01300_CB_65",
-    "objeto": "El objeto del presente contrato es la prestación de los servicios específicos en materia\nde seguridad y salud, tanto en la fase de proyecto (con la redacción de Estudios de\nSeguridad y Salud, o en su caso, Estudios Básicos, como durante la ejecución de las\nobras (con la coordinación de las mismas en materia de seguridad y salud) en las obras\nCEIP PI I MARGALL. REPARACIÓN DE HUMEDADES EN COCINA Y ASEOS. a\nejecutar por el Distrito de Centro, de acuerdo a las obligaciones del Promotor\nestablecidas en las Disposiciones Mínimas de Seguridad y Salud en las Obras de\nConstrucción, del Real Decreto 1627/1997, de 24 de octubre.",
+    "objeto": "El objeto del presente contrato es la prestación de los servicios específicos en materia de seguridad y salud, tanto en la fase de proyecto (con la redacción de Estudios de Seguridad y Salud, o en su caso, Estudios Básicos, como durante la ejecución de las obras (con la coordinación de las mismas en materia de seguridad y salud) en las obras CEIP PI I MARGALL. REPARACIÓN DE HUMEDADES EN COCINA Y ASEOS. a ejecutar por el Distrito de Centro, de acuerdo a las obligaciones del Promotor establecidas en las Disposiciones Mínimas de Seguridad y Salud en las Obras de Construcción, del Real Decreto 1627/1997, de 24 de octubre.",
     "tipo": "servicios",
     "subtipo": "27",
     "procedimiento": "basado_acuerdo_marco",
@@ -12203,7 +12207,7 @@
   {
     "id": "e7630d1e2292",
     "expediente": "300/2018/01300_CB_66",
-    "objeto": "El objeto del presente contrato es la prestación de los servicios específicos en materia\nde seguridad y salud, tanto en la fase de proyecto (con la redacción de Estudios de\nSeguridad y Salud, o en su caso, Estudios Básicos, como durante la ejecución de las\nobras (con la coordinación de las mismas en materia de seguridad y salud) en las obras\nCEIP ISABEL LA CATOLICA. INTERVENCIONES VARIAS EN COCINA Y COMEDOR.\na ejecutar por el Distrito de Centro, de acuerdo a las obligaciones del Promotor\nestablecidas en las Disposiciones Mínimas de Seguridad y Salud en las Obras de\nConstrucción, del Real Decreto 1627/1997, de 24 de octubre.",
+    "objeto": "El objeto del presente contrato es la prestación de los servicios específicos en materia de seguridad y salud, tanto en la fase de proyecto (con la redacción de Estudios de Seguridad y Salud, o en su caso, Estudios Básicos, como durante la ejecución de las obras (con la coordinación de las mismas en materia de seguridad y salud) en las obras CEIP ISABEL LA CATOLICA. INTERVENCIONES VARIAS EN COCINA Y COMEDOR. a ejecutar por el Distrito de Centro, de acuerdo a las obligaciones del Promotor establecidas en las Disposiciones Mínimas de Seguridad y Salud en las Obras de Construcción, del Real Decreto 1627/1997, de 24 de octubre.",
     "tipo": "servicios",
     "subtipo": "27",
     "procedimiento": "basado_acuerdo_marco",
@@ -13522,7 +13526,7 @@
   {
     "id": "52b6d0b8a093",
     "expediente": "PR20-0169",
-    "objeto": "Contrato de servicos de coproducción del espectáculo teatral único \"LOS ASQUEROSOS\", de su exhibición en la sala principal del  Teatro Español y de su producción en gira.",
+    "objeto": "Contrato de servicos de coproducción del espectáculo teatral único \"LOS ASQUEROSOS\", de su exhibición en la sala principal del Teatro Español y de su producción en gira.",
     "tipo": "servicios",
     "subtipo": "27",
     "procedimiento": "negociado_sin_publicidad",
@@ -13738,7 +13742,7 @@
   {
     "id": "c9d8c4f9c196",
     "expediente": "180202004078",
-    "objeto": "suministro de kits para la toma de muestras nasofaríngeas (torunda+ tubo con medio preservante e inactivador de virus), necesarios para el diagnóstico del COVID-19 por el procedimiento de la reacción en cadena de la polimerasa  (PCR)",
+    "objeto": "suministro de kits para la toma de muestras nasofaríngeas (torunda+ tubo con medio preservante e inactivador de virus), necesarios para el diagnóstico del COVID-19 por el procedimiento de la reacción en cadena de la polimerasa (PCR)",
     "tipo": "suministros",
     "subtipo": "2",
     "procedimiento": "negociado_sin_publicidad",
@@ -14206,7 +14210,7 @@
   {
     "id": "a09fcb205488",
     "expediente": "SP20-00308",
-    "objeto": "Suministro en régimen de arrendamiento del escenario e infraestructuras adicionales, así como el personal técnico específico, a instalar con motivo  de los \"veranos de la Villa 2020\" en Conde Duque.",
+    "objeto": "Suministro en régimen de arrendamiento del escenario e infraestructuras adicionales, así como el personal técnico específico, a instalar con motivo de los \"veranos de la Villa 2020\" en Conde Duque.",
     "tipo": "suministros",
     "subtipo": "1",
     "procedimiento": "abierto_simplificado",
@@ -15866,7 +15870,7 @@
   {
     "id": "d0a22794b07a",
     "expediente": "300-2019-01494",
-    "objeto": "Prestar un servicio completo de información y orientación técnica para la realización de la declaración del impuesto de la renta de las personas físicas  (IRPF) del ejercicio fiscal 2019, mediante el empleo de las herramientas informáticas de la Agencia Estatal de la Administración Tributaria del Estado (AEAT), al igual que el realizado para los ejercicios fiscales 2005 a 2018, derivado del Convenio suscrito entre el Ayuntamiento de Madrid y la AEAT.",
+    "objeto": "Prestar un servicio completo de información y orientación técnica para la realización de la declaración del impuesto de la renta de las personas físicas (IRPF) del ejercicio fiscal 2019, mediante el empleo de las herramientas informáticas de la Agencia Estatal de la Administración Tributaria del Estado (AEAT), al igual que el realizado para los ejercicios fiscales 2005 a 2018, derivado del Convenio suscrito entre el Ayuntamiento de Madrid y la AEAT.",
     "tipo": "servicios",
     "subtipo": "27",
     "procedimiento": "abierto",
@@ -16831,7 +16835,7 @@
   {
     "id": "4003b90babfd",
     "expediente": "EXP17.2019",
-    "objeto": "Suministro de  adblue para los vehículos de la flota de LYMA",
+    "objeto": "Suministro de adblue para los vehículos de la flota de LYMA",
     "tipo": "suministros",
     "subtipo": "2",
     "procedimiento": "negociado_sin_publicidad",
@@ -17260,7 +17264,7 @@
     "estado": "resuelto",
     "estado_xml": "resuelto",
     "estado_verificado_en": null,
-    "organismo": "Organismo autónomo Boletín Oficial de la Comunidad de Madrid",
+    "organismo": "Organismo Autónomo Mercantil Boletín Oficial de la Comunidad de Madrid",
     "importe": 551676.55,
     "importe_iva": null,
     "valor_estimado": 796495.56,
@@ -17641,7 +17645,7 @@
     "estado": "resuelto",
     "estado_xml": "resuelto",
     "estado_verificado_en": null,
-    "organismo": "Organismo autónomo Boletín Oficial de la Comunidad de Madrid",
+    "organismo": "Organismo Autónomo Mercantil Boletín Oficial de la Comunidad de Madrid",
     "importe": 41718.56,
     "importe_iva": null,
     "valor_estimado": 49660,
@@ -18545,7 +18549,7 @@
   {
     "id": "be5a177e8cd1",
     "expediente": "180202000678",
-    "objeto": "Suministro de diversos elementos de seguridad (mobiliario, enseres y señalización)  para los centros del Organismo Autónomo Madrid Salud para la prevención del contagio del COVID 19",
+    "objeto": "Suministro de diversos elementos de seguridad (mobiliario, enseres y señalización) para los centros del Organismo Autónomo Madrid Salud para la prevención del contagio del COVID 19",
     "tipo": "suministros",
     "subtipo": "2",
     "procedimiento": "negociado_sin_publicidad",
@@ -19100,7 +19104,7 @@
   {
     "id": "51d494b46295",
     "expediente": "PC-MER/2018/00010-0RD",
-    "objeto": "El objeto de la contratación lo constituye la prestación de los servicios de asesoramiento jurídico y de defensa jurídica y asistencia letrada en juicio, que requiera Mercamadrid, S.A. para su normal funcionamiento.\n1.- La prestación de servicios de asesoría jurídica integral y continuada a Mercamadrid, S.A. \n2.- La defensa y asistencia letrada en juicio de Mercamadrid, S.A.",
+    "objeto": "El objeto de la contratación lo constituye la prestación de los servicios de asesoramiento jurídico y de defensa jurídica y asistencia letrada en juicio, que requiera Mercamadrid, S.A. para su normal funcionamiento. 1.- La prestación de servicios de asesoría jurídica integral y continuada a Mercamadrid, S.A. 2.- La defensa y asistencia letrada en juicio de Mercamadrid, S.A.",
     "tipo": "servicios",
     "subtipo": "1",
     "procedimiento": "normas_internas",
@@ -19421,7 +19425,7 @@
     "estado": "resuelto",
     "estado_xml": "resuelto",
     "estado_verificado_en": null,
-    "organismo": "Organismo autónomo Boletín Oficial de la Comunidad de Madrid",
+    "organismo": "Organismo Autónomo Mercantil Boletín Oficial de la Comunidad de Madrid",
     "importe": 40571.72,
     "importe_iva": null,
     "valor_estimado": 81143.44,
@@ -19732,7 +19736,7 @@
         "fecha_adjudicacion": null
       }
     ],
-    "adjudicatario": "MERCK SHARP &' || ' DOHME DE ESPAÑA, S.A.",
+    "adjudicatario": "MERCK SHARP & DOHME DE ESPAÑA, S.A.",
     "nif_adjudicatario": "A28211092",
     "fecha_publicacion": "2020-06-08",
     "fecha_adjudicacion": null,
@@ -20200,7 +20204,7 @@
   {
     "id": "2fb6b2f2f2f3",
     "expediente": "EC/22/20",
-    "objeto": "Servicio de mantenimiento integral y conservación de las instalaciones de climatización en edificios e instalaciones municipales de Boadilla del Monte&#xD;\n&#xD;",
+    "objeto": "Servicio de mantenimiento integral y conservación de las instalaciones de climatización en edificios e instalaciones municipales de Boadilla del Monte",
     "tipo": "servicios",
     "subtipo": "1",
     "procedimiento": "abierto",
@@ -20297,7 +20301,7 @@
   {
     "id": "675b82f528de",
     "expediente": "A/1/2/2020",
-    "objeto": "Suministro y entrega de papel de uso sanitario e higiénico para  los distintos servicios de limpieza de edificios gestionados por la Empresa de Servicios Municipales de Arganda, S.A.",
+    "objeto": "Suministro y entrega de papel de uso sanitario e higiénico para los distintos servicios de limpieza de edificios gestionados por la Empresa de Servicios Municipales de Arganda, S.A.",
     "tipo": "suministros",
     "subtipo": "2",
     "procedimiento": "abierto_simplificado",
@@ -21263,7 +21267,7 @@
   {
     "id": "1a90266dc106",
     "expediente": "Exp.9.2019",
-    "objeto": "Suministro de  Equipamiento de PCR a Tiempo Real de Alta Capacidad",
+    "objeto": "Suministro de Equipamiento de PCR a Tiempo Real de Alta Capacidad",
     "tipo": "suministros",
     "subtipo": "2",
     "procedimiento": "negociado_sin_publicidad",
@@ -21335,7 +21339,7 @@
   {
     "id": "5d7a333569ab",
     "expediente": "Exp 3.2019",
-    "objeto": "Contratación del suministro  de material fungible utilizado para secuenciación de DNA en los equipos Miseq y Nextseq.",
+    "objeto": "Contratación del suministro de material fungible utilizado para secuenciación de DNA en los equipos Miseq y Nextseq.",
     "tipo": "suministros",
     "subtipo": "2",
     "procedimiento": "negociado_sin_publicidad",
@@ -21673,7 +21677,7 @@
   {
     "id": "113847d2144a",
     "expediente": "180202004020",
-    "objeto": "Servicio de análisis  de las pruebas rápidas diagnósticas para el COVID-19 por el procedimiento de la reacción en cadena de la polimerasa (PCR).",
+    "objeto": "Servicio de análisis de las pruebas rápidas diagnósticas para el COVID-19 por el procedimiento de la reacción en cadena de la polimerasa (PCR).",
     "tipo": "servicios",
     "subtipo": "25",
     "procedimiento": "negociado_sin_publicidad",
@@ -21853,7 +21857,7 @@
   {
     "id": "7651e77a21e7",
     "expediente": "180202000536",
-    "objeto": "Suministro de material analítico y del servicio de análisis de las pruebas diagnósticas para el covid-19 por el procedimiento de la reacción en cadena de la polimerasa (PCR) y la realización de un estudio de  validación de las pruebas rápidas diagnosticas de dicho virus.",
+    "objeto": "Suministro de material analítico y del servicio de análisis de las pruebas diagnósticas para el covid-19 por el procedimiento de la reacción en cadena de la polimerasa (PCR) y la realización de un estudio de validación de las pruebas rápidas diagnosticas de dicho virus.",
     "tipo": "servicios",
     "subtipo": "25",
     "procedimiento": "negociado_sin_publicidad",
@@ -21997,7 +22001,7 @@
   {
     "id": "b97d59cca6bb",
     "expediente": "Exp 8.2019",
-    "objeto": "Contratación  del Suministro de Equipamiento Informático para la Sede de la Fundación Parque Científico De Madrid",
+    "objeto": "Contratación del Suministro de Equipamiento Informático para la Sede de la Fundación Parque Científico De Madrid",
     "tipo": "suministros",
     "subtipo": "2",
     "procedimiento": "abierto",
@@ -23202,7 +23206,7 @@
   {
     "id": "ad8435828a63",
     "expediente": "205-2020-15442",
-    "objeto": "Desconexión de equipos informáticos, embalaje, y transporte de una previsión en torno a 600\npuestos del Organismo Autónomo Agencia Tributaria Madrid a domicilio particular de los\nempleados públicos, como solución y finalidad de teletrabajo, comenzando la ejecución el 20\nde marzo de 2020, preservando la seguridad del personal de este Organismo, evitando el\nriesgo de contagio por Covid19.",
+    "objeto": "Desconexión de equipos informáticos, embalaje, y transporte de una previsión en torno a 600 puestos del Organismo Autónomo Agencia Tributaria Madrid a domicilio particular de los empleados públicos, como solución y finalidad de teletrabajo, comenzando la ejecución el 20 de marzo de 2020, preservando la seguridad del personal de este Organismo, evitando el riesgo de contagio por Covid19.",
     "tipo": "servicios",
     "subtipo": "2",
     "procedimiento": "negociado_sin_publicidad",
@@ -25165,7 +25169,7 @@
   {
     "id": "99beaa5a0a81",
     "expediente": "SP19-01126",
-    "objeto": "Suministro en régimen de adquisición, de equipos informáticos de alto rendimiento para edición y postproducción de vídeo profesional para la  Sociedad Mercantil Municipal Madrid Destino",
+    "objeto": "Suministro en régimen de adquisición, de equipos informáticos de alto rendimiento para edición y postproducción de vídeo profesional para la Sociedad Mercantil Municipal Madrid Destino",
     "tipo": "suministros",
     "subtipo": "2",
     "procedimiento": "abierto_simplificado",
@@ -26135,7 +26139,7 @@
   {
     "id": "80433c943066",
     "expediente": "300/2018/1300_CB_61",
-    "objeto": "Prestación de los servicios específicos de Seguridad y Salud, tanto en fase de proyecto como como durante la ejecución de las obras  a realizar en el EI El Olivar",
+    "objeto": "Prestación de los servicios específicos de Seguridad y Salud, tanto en fase de proyecto como como durante la ejecución de las obras a realizar en el EI El Olivar",
     "tipo": "servicios",
     "subtipo": "27",
     "procedimiento": "basado_acuerdo_marco",
@@ -26171,7 +26175,7 @@
   {
     "id": "f7d16b818908",
     "expediente": "300/2018/1300_CB_60",
-    "objeto": "Prestación de los servicios específicos de Seguridad y Salud, tanto en fase de proyecto como como durante la ejecución de las obras  a realizar en el CEIP Palacio Valdés",
+    "objeto": "Prestación de los servicios específicos de Seguridad y Salud, tanto en fase de proyecto como como durante la ejecución de las obras a realizar en el CEIP Palacio Valdés",
     "tipo": "servicios",
     "subtipo": "27",
     "procedimiento": "basado_acuerdo_marco",
@@ -26556,7 +26560,7 @@
     "estado": "resuelto",
     "estado_xml": "resuelto",
     "estado_verificado_en": null,
-    "organismo": "Organismo autónomo Boletín Oficial de la Comunidad de Madrid",
+    "organismo": "Organismo Autónomo Mercantil Boletín Oficial de la Comunidad de Madrid",
     "importe": 232563.14,
     "importe_iva": null,
     "valor_estimado": 550000,
@@ -26950,7 +26954,7 @@
   {
     "id": "4468d7c1b01a",
     "expediente": "300/2018/1300_CB_57",
-    "objeto": "Prestación de los servicios específicos de Seguridad y Salud, tanto en fase de proyecto como como durante la ejecución de las obras  a realizar en el EI El Duende.",
+    "objeto": "Prestación de los servicios específicos de Seguridad y Salud, tanto en fase de proyecto como como durante la ejecución de las obras a realizar en el EI El Duende.",
     "tipo": "servicios",
     "subtipo": "27",
     "procedimiento": "basado_acuerdo_marco",
@@ -26986,7 +26990,7 @@
   {
     "id": "595df585af91",
     "expediente": "300/2018/1300_CB_58",
-    "objeto": "Prestación de los servicios específicos de Seguridad y Salud, tanto en fase de proyecto como como durante la ejecución de las obras  a realizar en el CEIP Isabel la Católica.",
+    "objeto": "Prestación de los servicios específicos de Seguridad y Salud, tanto en fase de proyecto como como durante la ejecución de las obras a realizar en el CEIP Isabel la Católica.",
     "tipo": "servicios",
     "subtipo": "27",
     "procedimiento": "basado_acuerdo_marco",
@@ -27166,7 +27170,7 @@
   {
     "id": "f9678cb1137b",
     "expediente": "300/2018/1300_CB_59",
-    "objeto": "Prestación de los servicios específicos de Seguridad y Salud, tanto en fase de proyecto como como durante la ejecución de las obras  a realizar en el EI Osa Menor",
+    "objeto": "Prestación de los servicios específicos de Seguridad y Salud, tanto en fase de proyecto como como durante la ejecución de las obras a realizar en el EI Osa Menor",
     "tipo": "servicios",
     "subtipo": "27",
     "procedimiento": "basado_acuerdo_marco",
@@ -28515,7 +28519,7 @@
   {
     "id": "43432aa4b572",
     "expediente": "PC-MER/2018/00021-ORD",
-    "objeto": "El objeto del contrato a que se refiere este Pliego es la prestación a MERCAMADRID, S.A., de los Servicios de Mantenimiento y Conservación de las instalaciones eléctricas  pertenecientes a MERCAMADRID, S.A. en la Unidad Alimentaria MERCAMADRID  y en la  Ampliación Mercamadrid, abarcando los aspectos Preventivo, Correctivo, Predictivo, Mejorativo y Técnico-Legal de Inspecciones O.C.A.",
+    "objeto": "El objeto del contrato a que se refiere este Pliego es la prestación a MERCAMADRID, S.A., de los Servicios de Mantenimiento y Conservación de las instalaciones eléctricas pertenecientes a MERCAMADRID, S.A. en la Unidad Alimentaria MERCAMADRID y en la Ampliación Mercamadrid, abarcando los aspectos Preventivo, Correctivo, Predictivo, Mejorativo y Técnico-Legal de Inspecciones O.C.A.",
     "tipo": "servicios",
     "subtipo": "1",
     "procedimiento": "normas_internas",
@@ -28856,7 +28860,7 @@
   {
     "id": "39a052e05ae4",
     "expediente": "A/SER-018311/2019",
-    "objeto": "Asistencia técnica para la inspeccion del estado actual, propuestas de medidas correctoras, emisión de informes y anteproyectos de accesibilidad, de cinco edificios del patrimonio inmobiliario de la Agencia de Vivienda  Social de la Comunidad de Madrid",
+    "objeto": "Asistencia técnica para la inspeccion del estado actual, propuestas de medidas correctoras, emisión de informes y anteproyectos de accesibilidad, de cinco edificios del patrimonio inmobiliario de la Agencia de Vivienda Social de la Comunidad de Madrid",
     "tipo": "servicios",
     "subtipo": null,
     "procedimiento": "abierto",
@@ -29115,7 +29119,7 @@
     "estado": "resuelto",
     "estado_xml": "resuelto",
     "estado_verificado_en": null,
-    "organismo": "Organismo autónomo Boletín Oficial de la Comunidad de Madrid",
+    "organismo": "Organismo Autónomo Mercantil Boletín Oficial de la Comunidad de Madrid",
     "importe": 413251.35,
     "importe_iva": null,
     "valor_estimado": 457602.25,
@@ -29915,7 +29919,7 @@
   {
     "id": "458ce61b66ea",
     "expediente": "EXP 15.2019",
-    "objeto": "Suministro mediante renting  de tres (3) camiones volquete  para la recogida de residuos sólidos urbanos, limpieza viaria y mantenimiento de zonas verdes.",
+    "objeto": "Suministro mediante renting de tres (3) camiones volquete para la recogida de residuos sólidos urbanos, limpieza viaria y mantenimiento de zonas verdes.",
     "tipo": "suministros",
     "subtipo": "1",
     "procedimiento": "abierto",
@@ -30004,7 +30008,7 @@
   {
     "id": "642527bc04c1",
     "expediente": "EXP 26.2019",
-    "objeto": "Suministro mediante renting  y mantenimiento de equipos informáticos.",
+    "objeto": "Suministro mediante renting y mantenimiento de equipos informáticos.",
     "tipo": "suministros",
     "subtipo": "1",
     "procedimiento": "abierto_simplificado",
@@ -32625,7 +32629,7 @@
   {
     "id": "9514ed23711a",
     "expediente": "101/2018/06265_L3_CB_15",
-    "objeto": "Renovación instalaciones  de Climatización y Medidas contra Incendios en el Centro de Servicios Sociales Puerta de Toledo",
+    "objeto": "Renovación instalaciones de Climatización y Medidas contra Incendios en el Centro de Servicios Sociales Puerta de Toledo",
     "tipo": "obras",
     "subtipo": "4500",
     "procedimiento": "basado_acuerdo_marco",
@@ -32913,7 +32917,7 @@
   {
     "id": "be5af0ac8372",
     "expediente": "101/2018/06265_L3_CB_13",
-    "objeto": "Pintura en algunas zonas del edificio, sala pintura y manualidades. Poner zócalo en las paredes en el edificio de Centro Municipal de Mayores  \" Dos amigos\"",
+    "objeto": "Pintura en algunas zonas del edificio, sala pintura y manualidades. Poner zócalo en las paredes en el edificio de Centro Municipal de Mayores \" Dos amigos\"",
     "tipo": "obras",
     "subtipo": "4500",
     "procedimiento": "basado_acuerdo_marco",

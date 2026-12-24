@@ -38,7 +38,7 @@
   {
     "id": "8ad0735a978d",
     "expediente": "300201901011",
-    "objeto": "Programa de intervención y mediación intercultural dirigido a personas con adicciones de origen\nextranjero (en adelante “ISTMO”)",
+    "objeto": "Programa de intervención y mediación intercultural dirigido a personas con adicciones de origen extranjero (en adelante “ISTMO”)",
     "tipo": "servicios",
     "subtipo": "25",
     "procedimiento": "abierto",
@@ -496,7 +496,7 @@
   {
     "id": "c81111911c6d",
     "expediente": "300201901188",
-    "objeto": "Suministro de  envases de píldora postcoital para la anticoncepción de emergencia con destino al Servicio de Farmacia de Madrid Salud",
+    "objeto": "Suministro de envases de píldora postcoital para la anticoncepción de emergencia con destino al Servicio de Farmacia de Madrid Salud",
     "tipo": "suministros",
     "subtipo": "2",
     "procedimiento": "negociado_sin_publicidad",
@@ -693,7 +693,7 @@
   {
     "id": "38cd66e90b48",
     "expediente": "300201901155",
-    "objeto": "Suministro de las especialidades farmacéuticas CYANOKIT 5g Y METALYSE 10.000 U.I, para el Servicio de Farmacia de Madrid Salud, con destino a  SAMUR-Protección Civil, AÑO 2020 (Dos lotes)",
+    "objeto": "Suministro de las especialidades farmacéuticas CYANOKIT 5g Y METALYSE 10.000 U.I, para el Servicio de Farmacia de Madrid Salud, con destino a SAMUR-Protección Civil, AÑO 2020 (Dos lotes)",
     "tipo": "suministros",
     "subtipo": "2",
     "procedimiento": "negociado_sin_publicidad",
@@ -948,7 +948,7 @@
   {
     "id": "cff87396b61d",
     "expediente": "SP19-00970 / 00971 / 00972",
-    "objeto": "Servicios para los desarrollos evolutivos y el alojamiento de las páginas WEB de MCB,  Quinta de los Molinos,  City of Madrid Film Office para Madrid Destino Turismo Cultura y Negocio, S.A.",
+    "objeto": "Servicios para los desarrollos evolutivos y el alojamiento de las páginas WEB de MCB, Quinta de los Molinos, City of Madrid Film Office para Madrid Destino Turismo Cultura y Negocio, S.A.",
     "tipo": "servicios",
     "subtipo": "1",
     "procedimiento": "abierto",
@@ -2035,7 +2035,11 @@
     "ted_publication_number": null,
     "entity_id": "U88005376",
     "categoria_organismo": "ayto_madrid",
-    "es_ute": true
+    "es_ute": true,
+    "miembros_ute": [
+      "INGENIERÍA Y PREVENCIÓN DE RIESGOS, S.L.",
+      "PREVINTEGRA SERVICIOS INTEGRALES EN SEGURIDAD Y SALUD LABORAL, S.L."
+    ]
   },
   {
     "id": "06d5716307d0",
@@ -2694,7 +2698,7 @@
   {
     "id": "a9534b1de6df",
     "expediente": "ECON/000025/2019",
-    "objeto": "Servicios de red de distribución de contenidos (CDN) para los portales de &lt;a href=\"http://www.comunidad.madrid/\"&gt;&lt;font color=\"#0563c1\"&gt;www.comunidad.madrid&lt;/font&gt;&lt;/a&gt;",
+    "objeto": "Servicios de red de distribución de contenidos (CDN) para los portales de www.comunidad.madrid",
     "tipo": "servicios",
     "subtipo": null,
     "procedimiento": "abierto",
@@ -2783,7 +2787,7 @@
     "duracion_meses": 2,
     "num_lotes": null,
     "lotes": null,
-    "adjudicatario": "Servicio de PreveServicio de Prevención, Formación y  Consultoría S.L.",
+    "adjudicatario": "Servicio de PreveServicio de Prevención, Formación y Consultoría S.L.",
     "nif_adjudicatario": "B85808335",
     "fecha_publicacion": "2019-12-05",
     "fecha_adjudicacion": "2019-11-29",
@@ -3450,7 +3454,7 @@
   {
     "id": "cf4c0011a994",
     "expediente": "SP19-00307",
-    "objeto": "Suministro en régimen de adquisición, así como su  montaje, de elementos de señalización de emergencias para instalaciones gestionadas por Madrid Destino.",
+    "objeto": "Suministro en régimen de adquisición, así como su montaje, de elementos de señalización de emergencias para instalaciones gestionadas por Madrid Destino.",
     "tipo": "suministros",
     "subtipo": "2",
     "procedimiento": "abierto_simplificado",
@@ -3566,7 +3570,7 @@
     "estado": "resuelto",
     "estado_xml": "resuelto",
     "estado_verificado_en": null,
-    "organismo": "Organismo autónomo Boletín Oficial de la Comunidad de Madrid",
+    "organismo": "Organismo Autónomo Mercantil Boletín Oficial de la Comunidad de Madrid",
     "importe": 56302.4,
     "importe_iva": null,
     "valor_estimado": 161552,
@@ -3680,7 +3684,7 @@
     "estado": "resuelto",
     "estado_xml": "resuelto",
     "estado_verificado_en": null,
-    "organismo": "Organismo autónomo Boletín Oficial de la Comunidad de Madrid",
+    "organismo": "Organismo Autónomo Mercantil Boletín Oficial de la Comunidad de Madrid",
     "importe": 42500,
     "importe_iva": null,
     "valor_estimado": 85000,
@@ -3716,7 +3720,7 @@
     "estado": "resuelto",
     "estado_xml": "resuelto",
     "estado_verificado_en": null,
-    "organismo": "Organismo autónomo Boletín Oficial de la Comunidad de Madrid",
+    "organismo": "Organismo Autónomo Mercantil Boletín Oficial de la Comunidad de Madrid",
     "importe": 1324750,
     "importe_iva": null,
     "valor_estimado": 3393600,
@@ -3752,7 +3756,7 @@
     "estado": "resuelto",
     "estado_xml": "resuelto",
     "estado_verificado_en": null,
-    "organismo": "Organismo autónomo Boletín Oficial de la Comunidad de Madrid",
+    "organismo": "Organismo Autónomo Mercantil Boletín Oficial de la Comunidad de Madrid",
     "importe": 521130,
     "importe_iva": null,
     "valor_estimado": 1628380,
@@ -4066,7 +4070,7 @@
   {
     "id": "759f47c5e2a8",
     "expediente": "010/2019",
-    "objeto": "Prestación de Servicio de ejecución de acción formativa  conducente a la obtención de Certificado de Profesionalidad del Proyecto \"Reactiva tu empleo en Móstoles\" - IMAR0108 MONTAJE Y MANTENIMIENTO DE INSTALACIONES FRIGORÍFICAS.",
+    "objeto": "Prestación de Servicio de ejecución de acción formativa conducente a la obtención de Certificado de Profesionalidad del Proyecto \"Reactiva tu empleo en Móstoles\" - IMAR0108 MONTAJE Y MANTENIMIENTO DE INSTALACIONES FRIGORÍFICAS.",
     "tipo": "servicios",
     "subtipo": "24",
     "procedimiento": "abierto_simplificado",
@@ -4191,7 +4195,7 @@
   {
     "id": "3f7948709192",
     "expediente": "PR19-0297",
-    "objeto": "Concesión del servicio de gestión de la cafetería-restaurante  del Fernán Gómez. Centro Cultural de la Villa",
+    "objeto": "Concesión del servicio de gestión de la cafetería-restaurante del Fernán Gómez. Centro Cultural de la Villa",
     "tipo": null,
     "subtipo": null,
     "procedimiento": "abierto",
@@ -4926,7 +4930,7 @@
   {
     "id": "ee2e488aaf30",
     "expediente": "EXP 16.2019",
-    "objeto": "Suministro, en régimen de  alquiler de siete equipos de recogida de residuos a través de carga lateral para el servicio de RSU.",
+    "objeto": "Suministro, en régimen de alquiler de siete equipos de recogida de residuos a través de carga lateral para el servicio de RSU.",
     "tipo": "suministros",
     "subtipo": "1",
     "procedimiento": "abierto",
@@ -4998,7 +5002,7 @@
   {
     "id": "dd41570e9d83",
     "expediente": "ECON/000208/2018",
-    "objeto": "&lt;span&gt;Administración y soporte técnico del entorno SAP en la agencia para la Administración Digital de la Comunidad de Madrid&lt;/span&gt;&lt;p&gt;&amp;#160;&lt;/p&gt;",
+    "objeto": "Administración y soporte técnico del entorno SAP en la agencia para la Administración Digital de la Comunidad de Madrid",
     "tipo": "servicios",
     "subtipo": null,
     "procedimiento": "abierto",
@@ -5500,7 +5504,7 @@
   {
     "id": "c32ebb8b1559",
     "expediente": "04 2019",
-    "objeto": "Ejecución de dirección y coordinación de seguridad y salud de las Obras de edificación en la Parcela RMP 9 Barrio Soto Norte ,  Torrejon  de Ardoz",
+    "objeto": "Ejecución de dirección y coordinación de seguridad y salud de las Obras de edificación en la Parcela RMP 9 Barrio Soto Norte , Torrejon de Ardoz",
     "tipo": "servicios",
     "subtipo": "12",
     "procedimiento": "abierto",
@@ -5769,7 +5773,7 @@
   {
     "id": "ea71fd1bb128",
     "expediente": "300201901115",
-    "objeto": "Obra de reforma de la instalación de humectación de la sede de Madrid Salud, ubicada en la Av/ del Mediterráneo nº 62 de Madrid, incluyendo todas las actuaciones auxiliares necesarias y todo tipo de ayudas de albañilería, electricidad, fontanería, actuaciones en instalaciones de seguridad, pintura e  instalaciones contra incendios",
+    "objeto": "Obra de reforma de la instalación de humectación de la sede de Madrid Salud, ubicada en la Av/ del Mediterráneo nº 62 de Madrid, incluyendo todas las actuaciones auxiliares necesarias y todo tipo de ayudas de albañilería, electricidad, fontanería, actuaciones en instalaciones de seguridad, pintura e instalaciones contra incendios",
     "tipo": "obras",
     "subtipo": "4534",
     "procedimiento": "abierto_simplificado",
@@ -5822,7 +5826,7 @@
     "duracion_meses": 24,
     "num_lotes": null,
     "lotes": null,
-    "adjudicatario": "INFORHOUSE,  S.L.",
+    "adjudicatario": "INFORHOUSE, S.L.",
     "nif_adjudicatario": "B36112803",
     "fecha_publicacion": "2019-10-11",
     "fecha_adjudicacion": null,
@@ -6642,7 +6646,7 @@
   {
     "id": "c9bf0c3fb690",
     "expediente": "A/SER-008808/2019",
-    "objeto": "Asistencia técnica para la inspección del estado actual, propuesta de medidas correctoras, emisión de informes y actas, de los edificios del patrimonio inmobiliario de la Agencia de Vivienda Social de la Comunidad de Madrid.&lt;p&gt;&lt;/p&gt;",
+    "objeto": "Asistencia técnica para la inspección del estado actual, propuesta de medidas correctoras, emisión de informes y actas, de los edificios del patrimonio inmobiliario de la Agencia de Vivienda Social de la Comunidad de Madrid.",
     "tipo": "servicios",
     "subtipo": null,
     "procedimiento": "abierto_simplificado",
@@ -9073,11 +9077,7 @@
     "ted_publication_number": null,
     "entity_id": "U87749966",
     "categoria_organismo": "ayto_madrid",
-    "es_ute": true,
-    "miembros_ute": [
-      "BG FACILITY U.T.E. (GINKGO GESTIÓN S.L.",
-      "BRICK O´CLOK S.L.U."
-    ]
+    "es_ute": true
   },
   {
     "id": "1fc8ea25597b",
@@ -9190,7 +9190,7 @@
   {
     "id": "2ffc1229cdf1",
     "expediente": "ECON/000262/2014",
-    "objeto": "&lt;br /&gt;Análisis, diseño, construcción e implantación de un sistema de información para la gestión de expedientes de instalaciones y de las inspecciones realizadas por agentes colaboradores de la Dirección General de Industria, Energía y Minas.",
+    "objeto": "Análisis, diseño, construcción e implantación de un sistema de información para la gestión de expedientes de instalaciones y de las inspecciones realizadas por agentes colaboradores de la Dirección General de Industria, Energía y Minas.",
     "tipo": "servicios",
     "subtipo": null,
     "procedimiento": "abierto",
@@ -9430,7 +9430,7 @@
     "estado": "resuelto",
     "estado_xml": "resuelto",
     "estado_verificado_en": null,
-    "organismo": "Organismo autónomo Boletín Oficial de la Comunidad de Madrid",
+    "organismo": "Organismo Autónomo Mercantil Boletín Oficial de la Comunidad de Madrid",
     "importe": 912000,
     "importe_iva": null,
     "valor_estimado": 2704650,
@@ -9715,7 +9715,7 @@
   {
     "id": "77a314588b2c",
     "expediente": "COM.348/17",
-    "objeto": "&lt;br /&gt;Suministro y distribución de papel offtset superior blanco y de papel reciclado para fotocopiadoras e impresoras, de 80 gr/m2, formato A4, en paquetes de 500 hojas, empaquetados en cajas de 2.500 hojas.",
+    "objeto": "Suministro y distribución de papel offtset superior blanco y de papel reciclado para fotocopiadoras e impresoras, de 80 gr/m2, formato A4, en paquetes de 500 hojas, empaquetados en cajas de 2.500 hojas.",
     "tipo": "suministros",
     "subtipo": null,
     "procedimiento": "abierto",
@@ -9723,7 +9723,7 @@
     "estado": "resuelto",
     "estado_xml": "resuelto",
     "estado_verificado_en": null,
-    "organismo": "Organismo autónomo Boletín Oficial de la Comunidad de Madrid",
+    "organismo": "Organismo Autónomo Mercantil Boletín Oficial de la Comunidad de Madrid",
     "importe": 1170300,
     "importe_iva": null,
     "valor_estimado": 3235700,
@@ -9783,7 +9783,11 @@
     "ted_publication_number": null,
     "entity_id": "U87624516",
     "categoria_organismo": "ayto_madrid",
-    "es_ute": true
+    "es_ute": true,
+    "miembros_ute": [
+      "CONURMA INGENIEROS CONSULTORES",
+      "LA FACTORIA GESTION Y CONSULTORIA"
+    ]
   },
   {
     "id": "d1d3df8ac852",
@@ -10629,7 +10633,7 @@
   {
     "id": "0a88017d21c9",
     "expediente": "COL-175/16",
-    "objeto": "&lt;br /&gt;Impresión, personalización y distribución de títulos académicos y profesionales acreditativos de la superación de las enseñanzas regladas no universitarias y certificados de nivel de idiomas.",
+    "objeto": "Impresión, personalización y distribución de títulos académicos y profesionales acreditativos de la superación de las enseñanzas regladas no universitarias y certificados de nivel de idiomas.",
     "tipo": "suministros",
     "subtipo": null,
     "procedimiento": "abierto",
@@ -10637,7 +10641,7 @@
     "estado": "resuelto",
     "estado_xml": "resuelto",
     "estado_verificado_en": null,
-    "organismo": "Organismo autónomo Boletín Oficial de la Comunidad de Madrid",
+    "organismo": "Organismo Autónomo Mercantil Boletín Oficial de la Comunidad de Madrid",
     "importe": 266840,
     "importe_iva": null,
     "valor_estimado": 750152,
@@ -10736,7 +10740,7 @@
   {
     "id": "13de5df0b2c5",
     "expediente": "P-SER-007259/2016",
-    "objeto": "Servicio de aseguramiento de los riesgos de responsabilidad civil y daños materiales de la Agencia de Vivienda Social de la Comunidad de Madrid.&lt;br /&gt;",
+    "objeto": "Servicio de aseguramiento de los riesgos de responsabilidad civil y daños materiales de la Agencia de Vivienda Social de la Comunidad de Madrid.",
     "tipo": "servicios",
     "subtipo": null,
     "procedimiento": "abierto",
@@ -10772,7 +10776,7 @@
   {
     "id": "1935927ebc6f",
     "expediente": "EI/2018/0000004286",
-    "objeto": "Enajenación de un proindiviso de la parcela 2.38 B, situada en la unidad de ejecución número 2 del UZP 1.03 Ensanche de Vallecas, propiedad de la Agencia de Vivienda Social de la Comunidad de Madrid, mediante subasta pública.&lt;br /&gt;",
+    "objeto": "Enajenación de un proindiviso de la parcela 2.38 B, situada en la unidad de ejecución número 2 del UZP 1.03 Ensanche de Vallecas, propiedad de la Agencia de Vivienda Social de la Comunidad de Madrid, mediante subasta pública.",
     "tipo": null,
     "subtipo": null,
     "procedimiento": null,
@@ -10914,7 +10918,7 @@
   {
     "id": "436d9c68f998",
     "expediente": "A/SER-008932/2017",
-    "objeto": "&lt;br /&gt;Servicio de limpieza en las dependencias que el Boletín Oficial de la Comunidad de Madrid tiene en Alcobendas (calle Valportillo Primera, número 9) y en Madrid (calle Fortuny, número 51).",
+    "objeto": "Servicio de limpieza en las dependencias que el Boletín Oficial de la Comunidad de Madrid tiene en Alcobendas (calle Valportillo Primera, número 9) y en Madrid (calle Fortuny, número 51).",
     "tipo": "servicios",
     "subtipo": null,
     "procedimiento": "abierto",
@@ -10922,7 +10926,7 @@
     "estado": "resuelto",
     "estado_xml": "resuelto",
     "estado_verificado_en": null,
-    "organismo": "Organismo autónomo Boletín Oficial de la Comunidad de Madrid",
+    "organismo": "Organismo Autónomo Mercantil Boletín Oficial de la Comunidad de Madrid",
     "importe": 189700,
     "importe_iva": null,
     "valor_estimado": 448000,
@@ -11282,7 +11286,7 @@
     "estado": "resuelto",
     "estado_xml": "resuelto",
     "estado_verificado_en": null,
-    "organismo": "Organismo autónomo Boletín Oficial de la Comunidad de Madrid",
+    "organismo": "Organismo Autónomo Mercantil Boletín Oficial de la Comunidad de Madrid",
     "importe": 568077.2,
     "importe_iva": null,
     "valor_estimado": 1668839.52,
@@ -11395,7 +11399,7 @@
   {
     "id": "891f25e266ed",
     "expediente": "A/SER-000628/2018",
-    "objeto": "&lt;span style=\"font-size: 11pt; font-family: &amp;quot;Calibri&amp;quot;,sans-serif; mso-fareast-font-family: &amp;quot;Times New Roman&amp;quot;; mso-bidi-font-family: &amp;quot;Times New Roman&amp;quot;; mso-ansi-language: ES; mso-fareast-language: ES; mso-bidi-language: AR-SA\"&gt;CONSULTORIA PARA EL APOYO TÉCNICO A LA DIRECCIÓN DE EJECUCIÓN Y VIGILANCIA Y CONTROL DE LAS OBRAS DE 65 VIVIENDAS VPPA, LOCALES Y GARAJE EN LA PARCELA R1-S DEL PLAN PARCIAL DE REFORMA INTERIOR UVA DE HORTALEZA (MADRID)&lt;/span&gt;",
+    "objeto": "CONSULTORIA PARA EL APOYO TÉCNICO A LA DIRECCIÓN DE EJECUCIÓN Y VIGILANCIA Y CONTROL DE LAS OBRAS DE 65 VIVIENDAS VPPA, LOCALES Y GARAJE EN LA PARCELA R1-S DEL PLAN PARCIAL DE REFORMA INTERIOR UVA DE HORTALEZA (MADRID)",
     "tipo": "servicios",
     "subtipo": null,
     "procedimiento": "negociado_sin_publicidad",
@@ -11591,7 +11595,7 @@
   {
     "id": "b46633ab6597",
     "expediente": "ECON/000230/2018",
-    "objeto": "Mantenimiento de los aparatos&amp;#160;elevadores en la sede de la Agencia para la Administración Digital de la Comunidad de Madrid",
+    "objeto": "Mantenimiento de los aparatos elevadores en la sede de la Agencia para la Administración Digital de la Comunidad de Madrid",
     "tipo": "servicios",
     "subtipo": null,
     "procedimiento": "abierto_simplificado",
@@ -11663,7 +11667,7 @@
   {
     "id": "c1f51b79fb40",
     "expediente": "EI/2018/0000004284",
-    "objeto": "Enajenación de un proindiviso de la parcela TR-29 B1 situada en el PAU II-4 \"Sanchinarro”, propiedad e la Agencia de Vivienda Social de la Comunidad de Madrid, mediante subasta pública.&lt;br /&gt;",
+    "objeto": "Enajenación de un proindiviso de la parcela TR-29 B1 situada en el PAU II-4 \"Sanchinarro”, propiedad e la Agencia de Vivienda Social de la Comunidad de Madrid, mediante subasta pública.",
     "tipo": null,
     "subtipo": null,
     "procedimiento": null,
@@ -11706,7 +11710,7 @@
     "estado": "resuelto",
     "estado_xml": "resuelto",
     "estado_verificado_en": null,
-    "organismo": "Organismo autónomo Boletín Oficial de la Comunidad de Madrid",
+    "organismo": "Organismo Autónomo Mercantil Boletín Oficial de la Comunidad de Madrid",
     "importe": 247999.68,
     "importe_iva": null,
     "valor_estimado": 317600,
@@ -11806,7 +11810,7 @@
   {
     "id": "cc49761174d7",
     "expediente": "ECON/000247/2018",
-    "objeto": "&lt;span lang=\"ES-TRAD\" style=\"font-size: 11pt; font-family: &amp;quot;Arial&amp;quot;,sans-serif; line-height: 107%; mso-ansi-language: ES-TRAD; mso-fareast-font-family: Calibri; mso-fareast-language: EN-US; mso-bidi-language: AR-SA; mso-fareast-theme-font: minor-latin\"&gt;Mantenimiento de software, asistencia y soporte técnico a usuarios de los sistemas de gestión de muestras de la Comunidad de Madrid, basados en la Plataforma Oralims&lt;/span&gt;",
+    "objeto": "Mantenimiento de software, asistencia y soporte técnico a usuarios de los sistemas de gestión de muestras de la Comunidad de Madrid, basados en la Plataforma Oralims",
     "tipo": "servicios",
     "subtipo": null,
     "procedimiento": "negociado_sin_publicidad",
@@ -11850,7 +11854,7 @@
     "estado": "resuelto",
     "estado_xml": "resuelto",
     "estado_verificado_en": null,
-    "organismo": "Organismo autónomo Boletín Oficial de la Comunidad de Madrid",
+    "organismo": "Organismo Autónomo Mercantil Boletín Oficial de la Comunidad de Madrid",
     "importe": 89231.24,
     "importe_iva": null,
     "valor_estimado": 102000,
@@ -11915,7 +11919,7 @@
   {
     "id": "dda4ed178297",
     "expediente": "ECON/000021/2015",
-    "objeto": "&lt;br /&gt;Proyecto para la migración técnica del sistema operativo Windows XP a Windows 8 y evolución tecnológica de los equipos de usuario de la Comunidad de Madrid (2 lotes).",
+    "objeto": "Proyecto para la migración técnica del sistema operativo Windows XP a Windows 8 y evolución tecnológica de los equipos de usuario de la Comunidad de Madrid (2 lotes).",
     "tipo": "servicios",
     "subtipo": null,
     "procedimiento": "abierto",
@@ -12075,7 +12079,7 @@
   {
     "id": "e6bf3a72e354",
     "expediente": "ECON/000248/2018",
-    "objeto": "&lt;span style=\"font-size: 18pt; font-family: &amp;quot;Arial&amp;quot;,sans-serif; color: black; mso-fareast-font-family: Calibri; mso-ansi-language: ES; mso-fareast-language: EN-US; mso-bidi-language: AR-SA\"&gt;&lt;span style=\"font-size: 18pt; font-family: &amp;quot;Arial&amp;quot;,sans-serif; color: black; mso-fareast-font-family: Calibri; mso-ansi-language: ES; mso-fareast-language: EN-US; mso-bidi-language: AR-SA\"&gt;&lt;p&gt;&lt;span lang=\"ES-TRAD\" style=\"font-size: 11pt; font-family: &amp;quot;Arial&amp;quot;,sans-serif; line-height: 107%; mso-fareast-font-family: Calibri; mso-ansi-language: ES-TRAD; mso-fareast-language: EN-US; mso-bidi-language: AR-SA; mso-fareast-theme-font: minor-latin\"&gt;Mantenimiento del Sistema de Gestión de esperas QMATIC&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;/p&gt;",
+    "objeto": "Mantenimiento del Sistema de Gestión de esperas QMATIC",
     "tipo": "servicios",
     "subtipo": null,
     "procedimiento": "negociado_sin_publicidad",
@@ -12183,14 +12187,14 @@
   {
     "id": "ebc1afa2d0ba",
     "expediente": "ENA-3/17",
-    "objeto": "Enajenación mediante subasta pública de una rotativa propiedad del Organismo Autónomo Boletín Oficial de la Comunidad de Madrid.&lt;br /&gt;",
+    "objeto": "Enajenación mediante subasta pública de una rotativa propiedad del Organismo Autónomo Boletín Oficial de la Comunidad de Madrid.",
     "tipo": null,
     "subtipo": null,
     "procedimiento": null,
     "estado": "resuelto",
     "estado_xml": "resuelto",
     "estado_verificado_en": null,
-    "organismo": "Organismo autónomo Boletín Oficial de la Comunidad de Madrid",
+    "organismo": "Organismo Autónomo Mercantil Boletín Oficial de la Comunidad de Madrid",
     "importe": 381980.65,
     "importe_iva": null,
     "valor_estimado": 381980.65,
@@ -12657,7 +12661,7 @@
   {
     "id": "3abf531f0dcd",
     "expediente": "ECON/000017/2015",
-    "objeto": "&lt;br /&gt;Servicios de soporte técnico especializado en los ámbitos tecnológicos implantados en la Agencia de Informática y Comunicaciones de la Comunidad de Madrid.",
+    "objeto": "Servicios de soporte técnico especializado en los ámbitos tecnológicos implantados en la Agencia de Informática y Comunicaciones de la Comunidad de Madrid.",
     "tipo": "servicios",
     "subtipo": null,
     "procedimiento": "abierto",
@@ -12765,7 +12769,7 @@
   {
     "id": "5c5c7fff51c5",
     "expediente": "COL 453/15",
-    "objeto": "&lt;br /&gt;Impresión, personalización y distribución de títulos académicos y profesionales acreditativos de la superación de las enseñanzas regladas no universitarias y certificados de nivel de idiomas.",
+    "objeto": "Impresión, personalización y distribución de títulos académicos y profesionales acreditativos de la superación de las enseñanzas regladas no universitarias y certificados de nivel de idiomas.",
     "tipo": "suministros",
     "subtipo": null,
     "procedimiento": "abierto",
@@ -12773,7 +12777,7 @@
     "estado": "resuelto",
     "estado_xml": "resuelto",
     "estado_verificado_en": null,
-    "organismo": "Organismo autónomo Boletín Oficial de la Comunidad de Madrid",
+    "organismo": "Organismo Autónomo Mercantil Boletín Oficial de la Comunidad de Madrid",
     "importe": 223440,
     "importe_iva": null,
     "valor_estimado": 333476,
@@ -12844,7 +12848,7 @@
     "estado": "resuelto",
     "estado_xml": "resuelto",
     "estado_verificado_en": null,
-    "organismo": "Organismo autónomo Boletín Oficial de la Comunidad de Madrid",
+    "organismo": "Organismo Autónomo Mercantil Boletín Oficial de la Comunidad de Madrid",
     "importe": 449389,
     "importe_iva": null,
     "valor_estimado": 449389,
@@ -12908,7 +12912,7 @@
   {
     "id": "83b19d9c22c0",
     "expediente": "50-AT-38.4/2010",
-    "objeto": "&lt;p&gt;Control de calidad del proyecto y ejecución de las obras de construcción y seguimiento derivado de la afección de túnel de metro existente en la promoción de 65 viviendas VPPA, locales y garaje parcela R1-S Plan Parcial Reforma Interior \"UVA de Hortaleza\" (Madrid).&lt;/p&gt;",
+    "objeto": "Control de calidad del proyecto y ejecución de las obras de construcción y seguimiento derivado de la afección de túnel de metro existente en la promoción de 65 viviendas VPPA, locales y garaje parcela R1-S Plan Parcial Reforma Interior \"UVA de Hortaleza\" (Madrid).",
     "tipo": "obras",
     "subtipo": null,
     "procedimiento": "abierto",
@@ -13416,7 +13420,7 @@
   {
     "id": "9b90a7509ec9",
     "expediente": "300/2018/0646",
-    "objeto": "Contrato mixto servicios y suministro hardware, mantenimiento y desarrollo de aplicaciones informaticas (MOVIPOL,WEBMONITOR 2 Y GESAM 2) para gestion de policia y  agentes de movilidad, en dos lotes",
+    "objeto": "Contrato mixto servicios y suministro hardware, mantenimiento y desarrollo de aplicaciones informaticas (MOVIPOL,WEBMONITOR 2 Y GESAM 2) para gestion de policia y agentes de movilidad, en dos lotes",
     "tipo": "servicios",
     "subtipo": "7",
     "procedimiento": "abierto",
@@ -13601,7 +13605,7 @@
   {
     "id": "094bc07331e9",
     "expediente": "A/2/6/2019",
-    "objeto": "Suministro de vehículos en modalidad de renting, para los servicios de  limpieza de edificios y mantenimiento de centros educativos gestionados por la Empresa de Servicios Municipales de Arganda, S.A.",
+    "objeto": "Suministro de vehículos en modalidad de renting, para los servicios de limpieza de edificios y mantenimiento de centros educativos gestionados por la Empresa de Servicios Municipales de Arganda, S.A.",
     "tipo": "suministros",
     "subtipo": "1",
     "procedimiento": "abierto_simplificado",
@@ -14094,7 +14098,7 @@
   {
     "id": "7df59cfffb58",
     "expediente": "ECON/000097/2019",
-    "objeto": "&lt;span style=\"font-size: 10pt\"&gt;Soporte especializado para la definición de la estrategia de comunicaciones de la Comunidad de Madrid&lt;/span&gt;",
+    "objeto": "Soporte especializado para la definición de la estrategia de comunicaciones de la Comunidad de Madrid",
     "tipo": "servicios",
     "subtipo": null,
     "procedimiento": "abierto_simplificado",
@@ -14296,7 +14300,7 @@
   {
     "id": "c38a46098925",
     "expediente": "1731/2019",
-    "objeto": "Programa de Promoción de la Igualdad de Oportunidades  entre mujeres y hombres",
+    "objeto": "Programa de Promoción de la Igualdad de Oportunidades entre mujeres y hombres",
     "tipo": "servicios",
     "subtipo": "27",
     "procedimiento": "abierto_simplificado",
@@ -15799,7 +15803,7 @@
   {
     "id": "452a2588762a",
     "expediente": "5/2019",
-    "objeto": "Contrato de prestación de servicios para el cumplimiento normativo del  Reglamento General de Protección de Datos y Esquema Nacional de Seguridad para Getafe Iniciativas S.A y el Apeadero Urbano S.L",
+    "objeto": "Contrato de prestación de servicios para el cumplimiento normativo del Reglamento General de Protección de Datos y Esquema Nacional de Seguridad para Getafe Iniciativas S.A y el Apeadero Urbano S.L",
     "tipo": "servicios",
     "subtipo": "7",
     "procedimiento": "abierto_simplificado",
@@ -15835,7 +15839,7 @@
   {
     "id": "6d348440e248",
     "expediente": "300/2019/00989",
-    "objeto": "Servicio de mantenimiento y soporte de la suite  de productos Control-M del grupo de rendimiento de 0 a 120 Tier.",
+    "objeto": "Servicio de mantenimiento y soporte de la suite de productos Control-M del grupo de rendimiento de 0 a 120 Tier.",
     "tipo": "servicios",
     "subtipo": "1",
     "procedimiento": "abierto",
@@ -16300,7 +16304,7 @@
     "duracion_meses": 0,
     "num_lotes": null,
     "lotes": null,
-    "adjudicatario": "INFORHOUSE,  S.L.",
+    "adjudicatario": "INFORHOUSE, S.L.",
     "nif_adjudicatario": "B36112803",
     "fecha_publicacion": "2019-07-05",
     "fecha_adjudicacion": "2019-06-06",
@@ -18188,7 +18192,7 @@
   {
     "id": "35914080786d",
     "expediente": "2019CS06",
-    "objeto": "La contratación de una póliza de seguro colectivo de accidentes para el personal de la Fundación General de la UCM, MP,  adscrito al Convenio Colectivo de Enseñanza y Formación no reglada, y para la Orquesta Sinfonica de la UCM",
+    "objeto": "La contratación de una póliza de seguro colectivo de accidentes para el personal de la Fundación General de la UCM, MP, adscrito al Convenio Colectivo de Enseñanza y Formación no reglada, y para la Orquesta Sinfonica de la UCM",
     "tipo": "servicios",
     "subtipo": "6",
     "procedimiento": "abierto_simplificado",
@@ -18582,7 +18586,7 @@
     "duracion_meses": null,
     "num_lotes": null,
     "lotes": null,
-    "adjudicatario": "JIMENEZ PUERTAS ASESORIA DE EMPRESAS,  S.L.",
+    "adjudicatario": "JIMENEZ PUERTAS ASESORIA DE EMPRESAS, S.L.",
     "nif_adjudicatario": "B18422196",
     "fecha_publicacion": "2019-06-12",
     "fecha_adjudicacion": "2019-01-09",
@@ -18781,7 +18785,7 @@
   {
     "id": "f25676e8995b",
     "expediente": "SP18-01377",
-    "objeto": "Desarrollo evolutivo de esMADRID.com, esMADRIDpro, el sistema de información digital para los centros de Información Turística y Explora Madrid para Madrid Destino Cultura Turismo y \nNegocio, S.A.",
+    "objeto": "Desarrollo evolutivo de esMADRID.com, esMADRIDpro, el sistema de información digital para los centros de Información Turística y Explora Madrid para Madrid Destino Cultura Turismo y Negocio, S.A.",
     "tipo": "servicios",
     "subtipo": "7",
     "procedimiento": "abierto",
@@ -19141,7 +19145,7 @@
   {
     "id": "2ff47d36f512",
     "expediente": "PC-MER/2018/00012-ORD",
-    "objeto": "El mantenimiento y conservación de los sistemas de seguridad pertenecientes a MERCAMADRID, S.A. en la Unidad Alimentaria MERCAMADRID y su Ampliación, abarcará los aspectos preventivo/técnico-legal de inspecciones, correctivo y adaptativo.\nDentro del objeto del contrato se establece la ejecución de cuatro lotes de fusionado de 6 fibras ópticas cada uno con reflectrometría anuales, una bolsa de jornadas laborales anuales de uso de una plataforma elevadora y el suministro e instalación de nuevas cámaras digitales de CCTV. Estos trabajos se ejecutarían a petición del responsable del contrato y se facturarían y pagarían conforme a los precios unitarios aprobados en la licitación.",
+    "objeto": "El mantenimiento y conservación de los sistemas de seguridad pertenecientes a MERCAMADRID, S.A. en la Unidad Alimentaria MERCAMADRID y su Ampliación, abarcará los aspectos preventivo/técnico-legal de inspecciones, correctivo y adaptativo. Dentro del objeto del contrato se establece la ejecución de cuatro lotes de fusionado de 6 fibras ópticas cada uno con reflectrometría anuales, una bolsa de jornadas laborales anuales de uso de una plataforma elevadora y el suministro e instalación de nuevas cámaras digitales de CCTV. Estos trabajos se ejecutarían a petición del responsable del contrato y se facturarían y pagarían conforme a los precios unitarios aprobados en la licitación.",
     "tipo": "servicios",
     "subtipo": "1",
     "procedimiento": "normas_internas",
@@ -19830,7 +19834,7 @@
   {
     "id": "5255b3795e62",
     "expediente": "300/2018/01678",
-    "objeto": "Prestar un servicio completo de información y orientación técnica para la realización de la declaración del impuesto de la renta de las personas físicas  (IRPF) del ejercicio fiscal 2018, mediante el empleo de las herramientas informáticas de la Agencia Estatal de la Administración Tributaria del Estado (AEAT), al igual que el realizado para los ejercicios fiscales 2005 a 2017, derivado del Convenio suscrito entre el Ayuntamiento de Madrid y la AEAT.",
+    "objeto": "Prestar un servicio completo de información y orientación técnica para la realización de la declaración del impuesto de la renta de las personas físicas (IRPF) del ejercicio fiscal 2018, mediante el empleo de las herramientas informáticas de la Agencia Estatal de la Administración Tributaria del Estado (AEAT), al igual que el realizado para los ejercicios fiscales 2005 a 2017, derivado del Convenio suscrito entre el Ayuntamiento de Madrid y la AEAT.",
     "tipo": "servicios",
     "subtipo": "27",
     "procedimiento": "abierto",
@@ -20010,7 +20014,7 @@
   {
     "id": "82c5922bde07",
     "expediente": "SP18-01249 -01250",
-    "objeto": "Adquisición, instalación y puesta en marcha  de  nuevos elementos y sistemas de seguridad y videovigilancia, y nuevos elementos y sistemas de seguridad  de control de acceso y anti-intrusismo",
+    "objeto": "Adquisición, instalación y puesta en marcha de nuevos elementos y sistemas de seguridad y videovigilancia, y nuevos elementos y sistemas de seguridad de control de acceso y anti-intrusismo",
     "tipo": "suministros",
     "subtipo": "2",
     "procedimiento": "abierto",
@@ -21114,7 +21118,7 @@
   {
     "id": "043c17f1c8e0",
     "expediente": "A/SER-023647/2018",
-    "objeto": "Asistencia Técnica especializada y dirección de las obras de proyecto de urbanización colonia Alto del Arenal APD 14/2 y&amp;#160; estudio&amp;#160; de detalle 13/7. en API 13.03. Vallecas (Madrid).",
+    "objeto": "Asistencia Técnica especializada y dirección de las obras de proyecto de urbanización colonia Alto del Arenal APD 14/2 y estudio de detalle 13/7. en API 13.03. Vallecas (Madrid).",
     "tipo": "servicios",
     "subtipo": null,
     "procedimiento": "abierto_simplificado",
@@ -21186,7 +21190,7 @@
   {
     "id": "b514a1bc88b0",
     "expediente": "A/OBR-028778/2018",
-    "objeto": "Obras de 2 viviendas VPPA en el municipio de Madarcos. &lt;br /&gt;",
+    "objeto": "Obras de 2 viviendas VPPA en el municipio de Madarcos.",
     "tipo": "obras",
     "subtipo": null,
     "procedimiento": "abierto_simplificado",
@@ -21222,7 +21226,7 @@
   {
     "id": "f839c5af2a3d",
     "expediente": "A/OBR-028189/2018",
-    "objeto": "2 viviendas de protección pública para arrendamiento en el municipio de La Hiruela&lt;br /&gt;",
+    "objeto": "2 viviendas de protección pública para arrendamiento en el municipio de La Hiruela",
     "tipo": "obras",
     "subtipo": null,
     "procedimiento": "abierto_simplificado",
@@ -22087,7 +22091,7 @@
     "estado": "resuelto",
     "estado_xml": "resuelto",
     "estado_verificado_en": null,
-    "organismo": "Organismo autónomo Boletín Oficial de la Comunidad de Madrid",
+    "organismo": "Organismo Autónomo Mercantil Boletín Oficial de la Comunidad de Madrid",
     "importe": 509432.14,
     "importe_iva": null,
     "valor_estimado": 821785.2,
@@ -22106,7 +22110,7 @@
       },
       {
         "lote": null,
-        "adjudicatario": "FORMULARIOS  DEL CENTRO, S.A.",
+        "adjudicatario": "FORMULARIOS DEL CENTRO, S.A.",
         "nif_adjudicatario": "A28677110",
         "importe": 69050,
         "importe_iva": null,
@@ -22284,7 +22288,7 @@
   {
     "id": "5f745fe43646",
     "expediente": "AC0010/2019",
-    "objeto": "Servicios de cátering o suministro de comida de un máximo de  12.000 menús, 2.000 desayunos y servicios adicionales a servir en la Residencia Lucas Olazabal sita en la localidad de Cercedilla, tanto en  el Campamento Tecnológico UPM a celebrar en las fechas comprendidas desde el 30 de junio al 3  de agosto de 2019, como en los eventos formativos que se realicen en dicha Residencia durante un periodo de un año desde la fecha de firma de este contrato. Se considera menú cada servicio de comida y cada servicio de cena que se sirva.",
+    "objeto": "Servicios de cátering o suministro de comida de un máximo de 12.000 menús, 2.000 desayunos y servicios adicionales a servir en la Residencia Lucas Olazabal sita en la localidad de Cercedilla, tanto en el Campamento Tecnológico UPM a celebrar en las fechas comprendidas desde el 30 de junio al 3 de agosto de 2019, como en los eventos formativos que se realicen en dicha Residencia durante un periodo de un año desde la fecha de firma de este contrato. Se considera menú cada servicio de comida y cada servicio de cena que se sirva.",
     "tipo": "servicios",
     "subtipo": "1",
     "procedimiento": "abierto_simplificado",
@@ -22680,7 +22684,7 @@
   {
     "id": "c5520180e6a4",
     "expediente": "SP18-01287",
-    "objeto": "Suministro y mantenimiento de software de gestión integral de PRL para especialidades técnicas (SHE), la medicina del trabajo (MT), compatible con OHSAS 18001, LPRL, orden \nTIN/2504/2010, LOPD y LSSI",
+    "objeto": "Suministro y mantenimiento de software de gestión integral de PRL para especialidades técnicas (SHE), la medicina del trabajo (MT), compatible con OHSAS 18001, LPRL, orden TIN/2504/2010, LOPD y LSSI",
     "tipo": "suministros",
     "subtipo": "2",
     "procedimiento": "abierto",
@@ -23112,7 +23116,7 @@
   {
     "id": "9c39d6d9d1f0",
     "expediente": "A/SER-015859/2018 (9F/19)",
-    "objeto": "Apoyo a la gestión del proceso de concentración parcelaria de Torrelaguna (Madrid).\n\nA/SER-015859/2018 (9F/19).",
+    "objeto": "Apoyo a la gestión del proceso de concentración parcelaria de Torrelaguna (Madrid). A/SER-015859/2018 (9F/19).",
     "tipo": "servicios",
     "subtipo": null,
     "procedimiento": "abierto",
@@ -23220,7 +23224,7 @@
   {
     "id": "2ae49b015f07",
     "expediente": "180-2018-00012.1.10",
-    "objeto": "Contrato basado 1.10 denominado \"Campañas de difusión publicitaria\"  de la Empresa Municipal de la Vivienda y Suelo S.A., del Acuerdo Marco de servicios de mediación, inserción y asesoramiento de la difusión de la publicidad institucional declarada de gestión centralizada. Lote 1",
+    "objeto": "Contrato basado 1.10 denominado \"Campañas de difusión publicitaria\" de la Empresa Municipal de la Vivienda y Suelo S.A., del Acuerdo Marco de servicios de mediación, inserción y asesoramiento de la difusión de la publicidad institucional declarada de gestión centralizada. Lote 1",
     "tipo": "servicios",
     "subtipo": "13",
     "procedimiento": "basado_acuerdo_marco",
@@ -23732,7 +23736,7 @@
     "estado": "resuelto",
     "estado_xml": "resuelto",
     "estado_verificado_en": null,
-    "organismo": "Organismo autónomo Boletín Oficial de la Comunidad de Madrid",
+    "organismo": "Organismo Autónomo Mercantil Boletín Oficial de la Comunidad de Madrid",
     "importe": 65419.71,
     "importe_iva": null,
     "valor_estimado": 65419.71,
@@ -23760,7 +23764,7 @@
   {
     "id": "6b69ccf3f4c8",
     "expediente": "180-2018-00012-1.2",
-    "objeto": "Campaña de Turismo y Cultura de la sociedad Madrid Destino, Cultura, Turismo y Negocio S.A., Contrato basado del Acuerdo Marco de servicios de servicios de mediación, inserción y asesoramiento de la difusión de la publicidad institucional  declarada de gestión centralizada.",
+    "objeto": "Campaña de Turismo y Cultura de la sociedad Madrid Destino, Cultura, Turismo y Negocio S.A., Contrato basado del Acuerdo Marco de servicios de servicios de mediación, inserción y asesoramiento de la difusión de la publicidad institucional declarada de gestión centralizada.",
     "tipo": "servicios",
     "subtipo": "13",
     "procedimiento": "basado_acuerdo_marco",
@@ -24264,7 +24268,7 @@
   {
     "id": "2b12e8db51d8",
     "expediente": "EI/2019/0000005073",
-    "objeto": "Enajenación de una parcela situada en el API 18.09 Santa Luisa, calificada como Industrial, en el Término Municipal de Madrid, propiedad de la Agencia de Vivienda Social de la Comunidad de Madrid, mediante subasta pública.&lt;br /&gt;",
+    "objeto": "Enajenación de una parcela situada en el API 18.09 Santa Luisa, calificada como Industrial, en el Término Municipal de Madrid, propiedad de la Agencia de Vivienda Social de la Comunidad de Madrid, mediante subasta pública.",
     "tipo": "otros",
     "subtipo": null,
     "procedimiento": "abierto",
@@ -24857,7 +24861,7 @@
   {
     "id": "da772273767d",
     "expediente": "SP19-00151",
-    "objeto": "Servicios conceptualización, montaje, desmontaje, puesta en funcionamiento y mantenimiento del evento de presentación y traslado del trofeo de la final de la  UEFA CHAMPIONS LEAGUE en Madrid 2019.",
+    "objeto": "Servicios conceptualización, montaje, desmontaje, puesta en funcionamiento y mantenimiento del evento de presentación y traslado del trofeo de la final de la UEFA CHAMPIONS LEAGUE en Madrid 2019.",
     "tipo": "servicios",
     "subtipo": "27",
     "procedimiento": "abierto_simplificado",
@@ -24910,7 +24914,7 @@
     "duracion_meses": 2,
     "num_lotes": null,
     "lotes": null,
-    "adjudicatario": "Academia Líder System SL y Trainek Formación y Consultoría SLU  UTE LEY 18/1892 DE 26 MAYO NÚMERO 2",
+    "adjudicatario": "Academia Líder System SL y Trainek Formación y Consultoría SLU UTE LEY 18/1892 DE 26 MAYO NÚMERO 2",
     "nif_adjudicatario": "U88244280",
     "fecha_publicacion": "2019-04-16",
     "fecha_adjudicacion": "2018-12-26",
@@ -25700,7 +25704,7 @@
   {
     "id": "e17220185803",
     "expediente": "81/2018",
-    "objeto": "Auditoria Financiera y Auditoria de Cumplimiento de Getafe Iniciativas S.A y su empresa  El Apeadero Urbano S.L.",
+    "objeto": "Auditoria Financiera y Auditoria de Cumplimiento de Getafe Iniciativas S.A y su empresa El Apeadero Urbano S.L.",
     "tipo": "servicios",
     "subtipo": "9",
     "procedimiento": "abierto_simplificado",
@@ -26000,7 +26004,7 @@
   {
     "id": "8ae7e6064896",
     "expediente": "ECON/000182/2018",
-    "objeto": "&lt;p&gt;&lt;p&gt;&lt;span style=\"sans-serif: ; span: \"&gt;Mantenimiento de servidores de base de datos ORACLE&lt;/span&gt;&lt;/p&gt;&lt;/p&gt;",
+    "objeto": "Mantenimiento de servidores de base de datos ORACLE",
     "tipo": "servicios",
     "subtipo": null,
     "procedimiento": "negociado_sin_publicidad",
@@ -26257,7 +26261,7 @@
   {
     "id": "fc41de8dd87a",
     "expediente": "800/2018",
-    "objeto": "Enajenación de vivienda de proteccion oficial sita en la Avenida de la Dehesa nº 52 por precio fijo (125.000,00E) y adjudicacion mediante  sorteo",
+    "objeto": "Enajenación de vivienda de proteccion oficial sita en la Avenida de la Dehesa nº 52 por precio fijo (125.000,00E) y adjudicacion mediante sorteo",
     "tipo": "otros",
     "subtipo": "50",
     "procedimiento": "abierto",
@@ -27711,7 +27715,7 @@
   {
     "id": "369cc6c03a20",
     "expediente": "SP18-01097",
-    "objeto": "Suministro en régimen de adquisición, de productos de Merchandising y regalos publicitario para \nla sociedad mercantil municipal Madrid Destino Cultura Turismo y Negocio, S.A.",
+    "objeto": "Suministro en régimen de adquisición, de productos de Merchandising y regalos publicitario para la sociedad mercantil municipal Madrid Destino Cultura Turismo y Negocio, S.A.",
     "tipo": "suministros",
     "subtipo": "2",
     "procedimiento": "abierto_simplificado",
@@ -29240,7 +29244,7 @@
   {
     "id": "c0215336a77c",
     "expediente": "5/2018.03",
-    "objeto": "Suministro material de riego para obras de mejora de ajardinamiento de zonas verdes municipales de Arroyomolinos (Madrid) por lotes:\n- Lote 1: Tuberías, emisores y accesorios\n- Lote 2: Actuadores y programadores",
+    "objeto": "Suministro material de riego para obras de mejora de ajardinamiento de zonas verdes municipales de Arroyomolinos (Madrid) por lotes: - Lote 1: Tuberías, emisores y accesorios - Lote 2: Actuadores y programadores",
     "tipo": "suministros",
     "subtipo": "2",
     "procedimiento": "abierto",
@@ -29437,7 +29441,7 @@
   {
     "id": "c6813d184074",
     "expediente": "PC-MER/2019/00001-ORD",
-    "objeto": "Suministro e instalación de\tun grupo electrógeno de 110 Kva, un grupo electrógeno de 330 Kva y un depósito de 3.000 L",
+    "objeto": "Suministro e instalación de un grupo electrógeno de 110 Kva, un grupo electrógeno de 330 Kva y un depósito de 3.000 L",
     "tipo": "suministros",
     "subtipo": "2",
     "procedimiento": "normas_internas",
@@ -29689,7 +29693,7 @@
   {
     "id": "c66072a42f24",
     "expediente": "180/2018/00010.132",
-    "objeto": "&lt;ANIVERSARIO PRADO&gt;, contrato basado del Acuerdo Marco de Servicios de creación publicitaria declarada de gestión centralizada y de servicios de creación para las campañas institucionales de comunicación del Ayuntamiento de Madrid y sus Organismos Autónomos.",
+    "objeto": "<ANIVERSARIO PRADO>, contrato basado del Acuerdo Marco de Servicios de creación publicitaria declarada de gestión centralizada y de servicios de creación para las campañas institucionales de comunicación del Ayuntamiento de Madrid y sus Organismos Autónomos.",
     "tipo": "servicios",
     "subtipo": "13",
     "procedimiento": "basado_acuerdo_marco",
@@ -29725,7 +29729,7 @@
   {
     "id": "02af1a8407f4",
     "expediente": "A/2/12/2018",
-    "objeto": "Suministro  de vehículos en modalidad de renting, para el servicio de Mantenimiento Urbano gestionado por la Empresa de Servicios Municipales de Arganda, S.A.",
+    "objeto": "Suministro de vehículos en modalidad de renting, para el servicio de Mantenimiento Urbano gestionado por la Empresa de Servicios Municipales de Arganda, S.A.",
     "tipo": "suministros",
     "subtipo": "1",
     "procedimiento": "abierto_simplificado",
@@ -31328,7 +31332,7 @@
   {
     "id": "301a378567f1",
     "expediente": "SP18-01168",
-    "objeto": "servicios de alojamiento, streaming y CDN para la página web para la radio escuela municipal M21  Emisora de la Radio, así como lo desarrollos evolutivos necesarios para la creación de nuevas funcionalidades y/o adaptar y mejorar las ya existentes.",
+    "objeto": "servicios de alojamiento, streaming y CDN para la página web para la radio escuela municipal M21 Emisora de la Radio, así como lo desarrollos evolutivos necesarios para la creación de nuevas funcionalidades y/o adaptar y mejorar las ya existentes.",
     "tipo": "servicios",
     "subtipo": "7",
     "procedimiento": "abierto",
@@ -31509,7 +31513,7 @@
   {
     "id": "18d6766a7e4d",
     "expediente": "SP18-00741-1",
-    "objeto": "Contratación de las pólizas de responsabilidad civil  y de responsabilidad de administradores y directivos (D&O) de Madrid Destino cultura turismo y negocio, S.A.",
+    "objeto": "Contratación de las pólizas de responsabilidad civil y de responsabilidad de administradores y directivos (D&O) de Madrid Destino cultura turismo y negocio, S.A.",
     "tipo": "servicios",
     "subtipo": "6",
     "procedimiento": "abierto_simplificado",
@@ -32285,7 +32289,7 @@
   {
     "id": "59bc31d2582d",
     "expediente": "ECON/000363/2016",
-    "objeto": "Consultoría funcional especializada para la definición del sistema integral de empleo de la Consejería de Economía, Empleo y Hacienda de la Comunidad de Madrid.&lt;br /&gt;",
+    "objeto": "Consultoría funcional especializada para la definición del sistema integral de empleo de la Consejería de Economía, Empleo y Hacienda de la Comunidad de Madrid.",
     "tipo": "servicios",
     "subtipo": null,
     "procedimiento": "abierto",
@@ -32901,7 +32905,7 @@
   {
     "id": "328a4b4f38e1",
     "expediente": "113/2018",
-    "objeto": "servicio de mantenimiento  informático",
+    "objeto": "servicio de mantenimiento informático",
     "tipo": "servicios",
     "subtipo": "1",
     "procedimiento": "abierto",
@@ -33158,7 +33162,7 @@
   {
     "id": "f13e8f739756",
     "expediente": "111/2018",
-    "objeto": "servicio de mantenimiento  e inspección de ascensores",
+    "objeto": "servicio de mantenimiento e inspección de ascensores",
     "tipo": "servicios",
     "subtipo": "1",
     "procedimiento": "abierto",
