@@ -18,6 +18,7 @@
     "lema": "Datos abiertos · Proyecto de código abierto"
   },
   "nav": {
+    "saltarContenido": "Saltar al contenido",
     "aria": "Navegación principal",
     "contratos": "Contratos",
     "ranking": "Ranking",
@@ -33,6 +34,9 @@
     "frecuencia": "Se actualiza cada semana"
   },
   "comun": {
+    "verComoTabla": "Ver como tabla",
+    "etiquetaGrafica": "{{titulo}}. {{datos}}",
+    "datoGrafica": "{{etiqueta}}: {{valor}}",
     "fueraDeAnios": "Solo se busca en los años marcados. Puede haber resultados en otros años.",
     "buscarTodosAnios": "Buscar en todos los años",
     "contratos": "Contratos",
@@ -199,10 +203,10 @@
     "sinContratos": "No se encontraron contratos con los filtros aplicados.",
     "cargandoContratos": "Cargando contratos...",
     "paginacionAria": "Paginación de resultados",
-    "verDetalle": "Ver detalle",
     "colObjeto": "Objeto del contrato",
     "tedTitulo": "Datos europeos (TED-UE)",
     "graficas": {
+      "mes": "Mes",
       "aria": "Estadísticas y gráficas",
       "titulo": "Estadísticas",
       "porTipo": "Contratos por tipo",
@@ -267,7 +271,6 @@
     "adjudicatariosEncontrados_one": "{{count, number}} adjudicatario encontrado",
     "adjudicatariosEncontrados_other": "{{count, number}} adjudicatarios encontrados",
     "sinAdjudicatarios": "No se encontraron adjudicatarios con los filtros aplicados.",
-    "verDetalleDe": "Ver detalle de {{nombre}}",
     "verContratosDe": "Ver contratos de {{nombre}}",
     "ver": "Ver →",
     "participaUtes_one": "Participa en {{count}} UTE",

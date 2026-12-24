@@ -63,6 +63,21 @@ a:hover { text-decoration: underline; text-underline-offset: 3px; }
 
 :focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
 
+/* Enlace para saltar la cabecera: solo se ve al recibir el foco */
+.saltar-contenido {
+  position: absolute;
+  left: 1rem;
+  top: -10rem;
+  z-index: 300;
+  padding: .5rem 1rem;
+  background: var(--color-rule);
+  color: var(--color-surface);
+}
+
+.saltar-contenido:focus { top: 1rem; }
+
+main[tabindex="-1"]:focus { outline: none; }
+
 /* Cifras alineadas en columnas */
 .stat-number,
 .contratos-table td,
@@ -508,6 +523,21 @@ a:hover { text-decoration: underline; text-underline-offset: 3px; }
 
 .contratos-table th.sortable:hover { color: var(--color-primary); }
 
+/* La cabecera que ordena es un botón con el aspecto del resto */
+.boton-orden {
+  display: inline-flex;
+  align-items: center;
+  gap: .15rem;
+  min-height: 24px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
 .contratos-table th.sortable .sort-icon {
   opacity: .35;
   font-size: .7rem;
@@ -515,11 +545,10 @@ a:hover { text-decoration: underline; text-underline-offset: 3px; }
   transition: opacity var(--transition);
 }
 
-.contratos-table th.sorted-asc .sort-icon::after { content: '▲'; font-size: .6rem; }
-.contratos-table th.sorted-desc .sort-icon::after { content: '▼'; font-size: .6rem; }
+.contratos-table th[aria-sort="ascending"] .sort-icon::after { content: '▲'; font-size: .6rem; }
+.contratos-table th[aria-sort="descending"] .sort-icon::after { content: '▼'; font-size: .6rem; }
 
-.contratos-table th.sorted-asc .sort-icon,
-.contratos-table th.sorted-desc .sort-icon {
+.contratos-table th[aria-sort] .sort-icon {
   opacity: 1;
   font-size: 0; /* Oculta el ↕ original */
   color: var(--color-primary);
@@ -545,6 +574,19 @@ a:hover { text-decoration: underline; text-underline-offset: 3px; }
 .col-importe     { min-width: 110px; text-align: right; white-space: nowrap; }
 .col-fecha       { min-width: 95px; white-space: nowrap; }
 .col-adjudicatario { min-width: 160px; max-width: 220px; }
+
+/* El objeto es el botón que abre la ficha, con aspecto de texto */
+.btn-ficha {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
 
 .cell-objeto {
   font-weight: 500;
@@ -707,6 +749,12 @@ a.badge--marca { text-decoration: underline dotted; text-underline-offset: .15em
   text-underline-offset: 3px;
 }
 
+.pagination .btn,
+.selector-anios .btn--sm,
+.chart-toggle-btn { min-height: 24px; }
+
+.pagination .btn { min-width: 24px; }
+
 .pagination-info {
   font-size: .85rem;
   color: var(--color-text-muted);
@@ -778,30 +826,53 @@ a.badge--marca { text-decoration: underline dotted; text-underline-offset: .15em
   width: 100%;
 }
 
-/* ── Modal de detalle ────────────────────────────────────────────────────── */
-.modal-overlay {
-  position: fixed;
-  inset: 0;
-  background: rgba(22, 25, 31, .55);
-  z-index: 200;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 1rem;
+/* Datos de cada gráfica en una tabla desplegable */
+.tabla-grafica { margin-top: .5rem; font-size: .8rem; }
+
+.tabla-grafica summary {
+  min-height: 24px;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
-.modal-overlay[hidden] { display: none; }
+.tabla-grafica table { width: 100%; border-collapse: collapse; }
 
+.tabla-grafica th,
+.tabla-grafica td {
+  padding: .25rem 0;
+  border-bottom: 1px solid var(--color-border);
+  text-align: left;
+}
+
+.tabla-grafica tbody th { font-weight: 400; }
+
+.tabla-grafica td,
+.tabla-grafica thead th:last-child {
+  padding-left: .75rem;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ── Modal de detalle ────────────────────────────────────────────────────── */
+/* Diálogos nativos; margin: auto los centra pese al reset de márgenes */
 .modal {
   background: var(--color-bg);
+  color: var(--color-text);
+  border: none;
   border-top: 4px solid var(--color-primary);
+  margin: auto;
   max-width: 680px;
-  width: 100%;
+  width: calc(100% - 2rem);
   max-height: 90vh;
   overflow-y: auto;
-  position: relative;
   padding: 2rem;
 }
+
+.modal::backdrop { background: rgba(22, 25, 31, .55); }
+
+/* Con un diálogo abierto, la página no se desplaza */
+body:has(dialog.modal[open]) { overflow: hidden; }
 
 .modal-close {
   position: absolute;
@@ -813,6 +884,8 @@ a.badge--marca { text-decoration: underline dotted; text-underline-offset: .15em
   cursor: pointer;
   color: var(--color-text-muted);
   padding: .25rem .5rem;
+  min-width: 24px;
+  min-height: 24px;
   transition: color var(--transition);
 }
 
@@ -1455,4 +1528,14 @@ a.badge--marca { text-decoration: underline dotted; text-underline-offset: .15em
 .modal-ute-detalle {
   font-size: .78rem;
   color: var(--color-text-muted);
+}
+
+/* ── Movimiento reducido ─────────────────────────────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
 }

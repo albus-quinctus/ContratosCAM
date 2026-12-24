@@ -3,7 +3,8 @@
  *
  * Utilidades compartidas por index.html (app.js) y ranking.html (ranking.js):
  * formato de importes y fechas, escapado de HTML y URLs, clase del badge de
- * tipo, fecha de actualización, descarga de CSV y modal "Sobre los datos".
+ * tipo, fecha de actualización, descarga de CSV y diálogos (ficha de detalle y
+ * "Sobre los datos").
  */
 
 ;(function () {
@@ -37,11 +38,15 @@ const BOM = '\uFEFF';
 // Elementos del modal "Sobre los datos"
 const IDS_MODAL_SOBRE = Object.freeze({
   boton: 'btn-sobre-datos',
-  overlay: 'modal-sobre-overlay',
+  dialogo: 'modal-sobre',
   cerrar: 'modal-sobre-close',
 });
 
-const TECLA_CERRAR = 'Escape';
+// Elementos del diálogo de detalle (contrato en la portada, empresa en el ranking)
+const IDS_DIALOGO_DETALLE = Object.freeze({
+  dialogo: 'modal-detalle',
+  cerrar: 'modal-close',
+});
 
 function formatearImporte(valor) {
   if (valor === null || valor === undefined || isNaN(valor)) return SIN_DATO;
@@ -163,29 +168,73 @@ function descargarCsv(prefijo, cabecera, filas) {
 }
 
 /**
- * Abre y cierra el modal "Sobre los datos": con su botón, con el de cerrar,
- * pulsando fuera del cuadro y con Escape. No hace nada si la página no lo tiene.
+ * Indica si un clic cae fuera del cuadro del diálogo. Un clic en el fondo
+ * (::backdrop) llega con el propio diálogo como destino.
+ * @param {HTMLDialogElement} dialogo
+ * @param {MouseEvent} e
+ * @returns {boolean}
+ */
+function clicFueraDelCuadro(dialogo, e) {
+  const { left, right, top, bottom } = dialogo.getBoundingClientRect();
+  return e.clientX < left || e.clientX > right || e.clientY < top || e.clientY > bottom;
+}
+
+/**
+ * Prepara un diálogo modal: se cierra con su botón, pulsando fuera del cuadro
+ * y con Escape (nativo), y al cerrarse devuelve el foco a quien lo abrió.
+ * @param {HTMLDialogElement} dialogo
+ * @param {HTMLButtonElement} botonCerrar
+ * @param {() => void} [alCerrar] - Se llama cada vez que se cierra
+ * @returns {(disparador: HTMLElement) => void} Abre el diálogo
+ */
+function prepararDialogo(dialogo, botonCerrar, alCerrar = () => {}) {
+  let disparador = null;
+  botonCerrar.addEventListener('click', () => dialogo.close());
+  dialogo.addEventListener('click', e => {
+    if (e.target === dialogo && clicFueraDelCuadro(dialogo, e)) dialogo.close();
+  });
+  dialogo.addEventListener('close', () => {
+    alCerrar();
+    if (disparador?.isConnected) disparador.focus();
+    disparador = null;
+  });
+  return nuevoDisparador => {
+    disparador = nuevoDisparador;
+    if (!dialogo.open) dialogo.showModal();
+    botonCerrar.focus();
+  };
+}
+
+/**
+ * Prepara el diálogo de detalle de la página (ver prepararDialogo).
+ * @param {() => void} alCerrar
+ * @returns {(disparador: HTMLElement) => void}
+ */
+function prepararDialogoDetalle(alCerrar) {
+  return prepararDialogo(
+    document.getElementById(IDS_DIALOGO_DETALLE.dialogo),
+    document.getElementById(IDS_DIALOGO_DETALLE.cerrar),
+    alCerrar,
+  );
+}
+
+/**
+ * Abre el modal "Sobre los datos" con su botón. No hace nada si la página no
+ * lo tiene.
  */
 function inicializarModalSobre() {
   const boton = document.getElementById(IDS_MODAL_SOBRE.boton);
-  const overlay = document.getElementById(IDS_MODAL_SOBRE.overlay);
+  const dialogo = document.getElementById(IDS_MODAL_SOBRE.dialogo);
   const cerrar = document.getElementById(IDS_MODAL_SOBRE.cerrar);
-  if (!boton || !overlay || !cerrar) return;
+  if (!boton || !dialogo || !cerrar) return;
 
-  const abrirSobre = () => { overlay.hidden = false; document.body.style.overflow = 'hidden'; cerrar.focus(); };
-  const cerrarSobre = () => { overlay.hidden = true; document.body.style.overflow = ''; };
-  boton.addEventListener('click', abrirSobre);
-  cerrar.addEventListener('click', cerrarSobre);
-  overlay.addEventListener('click', e => { if (e.target === e.currentTarget) cerrarSobre(); });
-  document.addEventListener('keydown', e => {
-    if (e.key === TECLA_CERRAR && !overlay.hidden) cerrarSobre();
-  });
+  const abrir = prepararDialogo(dialogo, cerrar);
+  boton.addEventListener('click', () => abrir(boton));
 }
 
 window.Comun = Object.freeze({
   SIN_DATO,
   CLASE_BADGE_DEFECTO,
-  TECLA_CERRAR,
   formatearImporte,
   formatearFecha,
   esc,
@@ -194,6 +243,8 @@ window.Comun = Object.freeze({
   badgeClass,
   mostrarFechaActualizacion,
   descargarCsv,
+  prepararDialogo,
+  prepararDialogoDetalle,
   inicializarModalSobre,
 });
 
