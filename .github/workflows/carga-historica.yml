@@ -58,10 +58,10 @@ jobs:
       matriz: ${{ steps.matriz.outputs.matriz }}
     steps:
       - name: Checkout del repositorio
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Configurar Node.js
-        uses: actions/setup-node@v7
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: '.nvmrc'
 
@@ -102,10 +102,10 @@ jobs:
       matrix: ${{ fromJSON(needs.preparar.outputs.matriz) }}
     steps:
       - name: Checkout del repositorio
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Configurar Node.js
-        uses: actions/setup-node@v7
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: '.nvmrc'
           cache: 'npm'
@@ -121,7 +121,7 @@ jobs:
         run: node scripts/medir-pasos.js parse -- --historico
 
       - name: Guardar los contratos parseados
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: parseado-${{ matrix.feed }}-${{ matrix.anio }}
           path: data/raw/parsed-licitaciones.json
@@ -139,10 +139,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout del repositorio
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Configurar Node.js
-        uses: actions/setup-node@v7
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: '.nvmrc'
           cache: 'npm'
@@ -151,7 +151,7 @@ jobs:
         run: npm ci
 
       - name: Recuperar los contratos parseados
-        uses: actions/download-artifact@v8
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           pattern: parseado-*
           path: parseados
@@ -177,7 +177,7 @@ jobs:
         run: git log -1 --format=%H -- data/processed > "$COMMIT_BASE"
 
       - name: Guardar la copia validada
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: ${{ env.ARTEFACTO_CARGA }}
           path: |
@@ -251,10 +251,10 @@ jobs:
           fi
 
       - name: Checkout del repositorio
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Configurar Node.js
-        uses: actions/setup-node@v7
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: '.nvmrc'
           cache: 'npm'
@@ -263,7 +263,7 @@ jobs:
         run: npm ci
 
       - name: Recuperar la copia validada de la simulación
-        uses: actions/download-artifact@v8
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: ${{ env.ARTEFACTO_CARGA }}
           run-id: ${{ inputs.run_id }}
@@ -294,7 +294,7 @@ jobs:
           echo "total_contratos=$TOTAL" >> "$GITHUB_OUTPUT"
 
       - name: Commit y push de los datos
-        uses: stefanzweifel/git-auto-commit-action@v7
+        uses: stefanzweifel/git-auto-commit-action@ba8f12b1ba51822476f48735ae8e6308bd9f8be6 # v7.3.1
         with:
           commit_message: "data: carga histórica de contratos [skip ci]"
           file_pattern: "data/processed/*.json data/processed/contratos/*.json"
