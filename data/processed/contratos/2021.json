@@ -2135,7 +2135,7 @@
     "num_lotes": null,
     "lotes": null,
     "adjudicatario": "Francisco Azorín Palao",
-    "nif_adjudicatario": "29073606L",
+    "nif_adjudicatario": "***7360**",
     "fecha_publicacion": "2021-12-15",
     "fecha_adjudicacion": "2021-12-10",
     "fecha_formalizacion": null,
@@ -2147,7 +2147,7 @@
     "fecha_actualizacion": "2021-12-15T09:58:38.891Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": "29073606L",
+    "entity_id": "pf-00379",
     "categoria_organismo": "ayto_madrid"
   },
   {
@@ -2866,7 +2866,7 @@
     "num_lotes": null,
     "lotes": null,
     "adjudicatario": "Diego Xavier Caicedo Melchiade",
-    "nif_adjudicatario": "52039949B",
+    "nif_adjudicatario": "***3994**",
     "fecha_publicacion": "2021-12-10",
     "fecha_adjudicacion": "2021-11-30",
     "fecha_formalizacion": null,
@@ -2878,7 +2878,7 @@
     "fecha_actualizacion": "2021-12-10T10:56:31.150Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": "52039949B",
+    "entity_id": "pf-00399",
     "categoria_organismo": "ayto_madrid"
   },
   {
@@ -3612,7 +3612,7 @@
     "num_lotes": null,
     "lotes": null,
     "adjudicatario": "María del Mar Deutor Jiménez",
-    "nif_adjudicatario": "26224879A",
+    "nif_adjudicatario": "***2487**",
     "fecha_publicacion": "2021-12-03",
     "fecha_adjudicacion": "2021-04-03",
     "fecha_formalizacion": null,
@@ -3624,7 +3624,7 @@
     "fecha_actualizacion": "2021-12-03T12:11:25.473Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": "26224879A",
+    "entity_id": "pf-00819",
     "categoria_organismo": "ayto_madrid"
   },
   {
@@ -5216,7 +5216,7 @@
     "num_lotes": null,
     "lotes": null,
     "adjudicatario": "DAVID OJEDA ALBOLAFIA",
-    "nif_adjudicatario": "05277477N",
+    "nif_adjudicatario": "***7747**",
     "fecha_publicacion": "2021-11-22",
     "fecha_adjudicacion": "2021-11-15",
     "fecha_formalizacion": null,
@@ -5228,7 +5228,7 @@
     "fecha_actualizacion": "2021-11-22T12:04:06.126Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": "05277477N",
+    "entity_id": "pf-00916",
     "categoria_organismo": "ayto_madrid"
   },
   {
@@ -5290,7 +5290,7 @@
       {
         "lote": "1",
         "adjudicatario": "María Ascensión Andrade Cruz",
-        "nif_adjudicatario": "00799597W",
+        "nif_adjudicatario": "***9959**",
         "importe": 8904,
         "importe_iva": 8904,
         "fecha_adjudicacion": "2021-10-20"
@@ -5306,7 +5306,7 @@
       {
         "lote": "3",
         "adjudicatario": "Eva Castaño Franco",
-        "nif_adjudicatario": "02600903V",
+        "nif_adjudicatario": "***0090**",
         "importe": 7751.25,
         "importe_iva": 7751.25,
         "fecha_adjudicacion": "2021-10-20"
@@ -5322,7 +5322,7 @@
       {
         "lote": "5",
         "adjudicatario": "MARIA ANGELES VICENTE CLEMENTE.",
-        "nif_adjudicatario": "00822703Q",
+        "nif_adjudicatario": "***2270**",
         "importe": 2178.9,
         "importe_iva": 2178.9,
         "fecha_adjudicacion": "2021-10-20"
@@ -5361,7 +5361,7 @@
       }
     ],
     "adjudicatario": "María Ascensión Andrade Cruz",
-    "nif_adjudicatario": "00799597W",
+    "nif_adjudicatario": "***9959**",
     "fecha_publicacion": "2021-11-19",
     "fecha_adjudicacion": "2021-10-20",
     "fecha_formalizacion": null,
@@ -5373,7 +5373,7 @@
     "fecha_actualizacion": "2021-11-19T15:38:59.515Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": "00799597W",
+    "entity_id": "pf-00084",
     "categoria_organismo": "aytos_junta"
   },
   {
@@ -6522,7 +6522,7 @@
     "num_lotes": null,
     "lotes": null,
     "adjudicatario": "David González Bermejo",
-    "nif_adjudicatario": "70586663P",
+    "nif_adjudicatario": "***8666**",
     "fecha_publicacion": "2021-11-12",
     "fecha_adjudicacion": "2021-11-11",
     "fecha_formalizacion": null,
@@ -6534,7 +6534,7 @@
     "fecha_actualizacion": "2021-11-12T12:19:09.840Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": "70586663P",
+    "entity_id": "pf-00299",
     "categoria_organismo": "ayto_madrid"
   },
   {
@@ -7743,7 +7743,7 @@
     "num_lotes": null,
     "lotes": null,
     "adjudicatario": "NEREA GARCÍA PACUAL",
-    "nif_adjudicatario": "44133426Z",
+    "nif_adjudicatario": "***3342**",
     "fecha_publicacion": "2021-11-02",
     "fecha_adjudicacion": "2021-10-25",
     "fecha_formalizacion": null,
@@ -7755,7 +7755,7 @@
     "fecha_actualizacion": "2021-11-02T10:35:15.707Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": "44133426Z",
+    "entity_id": "pf-00639",
     "categoria_organismo": "ayto_madrid"
   },
   {
@@ -7815,7 +7815,7 @@
     "num_lotes": null,
     "lotes": null,
     "adjudicatario": "FRANKLIN FERNANDO SORIA ROMERO",
-    "nif_adjudicatario": "51525466S",
+    "nif_adjudicatario": "***2546**",
     "fecha_publicacion": "2021-11-02",
     "fecha_adjudicacion": "2021-09-24",
     "fecha_formalizacion": null,
@@ -7827,7 +7827,7 @@
     "fecha_actualizacion": "2021-11-02T10:03:53.860Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": "51525466S",
+    "entity_id": "pf-00915",
     "categoria_organismo": "aytos_junta"
   },
   {
@@ -8031,7 +8031,7 @@
     "num_lotes": null,
     "lotes": null,
     "adjudicatario": "Francisco Azorín Palao",
-    "nif_adjudicatario": "29073606L",
+    "nif_adjudicatario": "***7360**",
     "fecha_publicacion": "2021-10-28",
     "fecha_adjudicacion": "2021-10-25",
     "fecha_formalizacion": null,
@@ -8043,7 +8043,7 @@
     "fecha_actualizacion": "2021-10-28T09:13:01.628Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": "29073606L",
+    "entity_id": "pf-00379",
     "categoria_organismo": "ayto_madrid"
   },
   {
@@ -8824,7 +8824,7 @@
       {
         "lote": "2",
         "adjudicatario": "LIZARDO JOSE VILLAFRANCA CARNERO",
-        "nif_adjudicatario": "02672059B",
+        "nif_adjudicatario": "***7205**",
         "importe": 4520.51,
         "importe_iva": null,
         "fecha_adjudicacion": null
@@ -9199,7 +9199,7 @@
     "num_lotes": null,
     "lotes": null,
     "adjudicatario": "ADRIANA BILBAO ZARRAONANDIA",
-    "nif_adjudicatario": "78941433M",
+    "nif_adjudicatario": "***4143**",
     "fecha_publicacion": "2021-10-20",
     "fecha_adjudicacion": "2021-10-08",
     "fecha_formalizacion": null,
@@ -9211,7 +9211,7 @@
     "fecha_actualizacion": "2021-10-20T07:30:09.356Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": "78941433M",
+    "entity_id": "pf-00790",
     "categoria_organismo": "ayto_madrid"
   },
   {
@@ -9875,7 +9875,7 @@
     "num_lotes": null,
     "lotes": null,
     "adjudicatario": "Alejandro Barona Bustamante",
-    "nif_adjudicatario": "50848001S",
+    "nif_adjudicatario": "***4800**",
     "fecha_publicacion": "2021-10-11",
     "fecha_adjudicacion": "2021-10-05",
     "fecha_formalizacion": null,
@@ -9887,7 +9887,7 @@
     "fecha_actualizacion": "2021-10-11T12:11:56.086Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": "50848001S",
+    "entity_id": "pf-00282",
     "categoria_organismo": "ayto_madrid"
   },
   {
@@ -9911,7 +9911,7 @@
     "num_lotes": null,
     "lotes": null,
     "adjudicatario": "JESÚS RAMÓN ARBUÉS BIES",
-    "nif_adjudicatario": "18026947F",
+    "nif_adjudicatario": "***2694**",
     "fecha_publicacion": "2021-10-11",
     "fecha_adjudicacion": "2021-10-05",
     "fecha_formalizacion": null,
@@ -9923,7 +9923,7 @@
     "fecha_actualizacion": "2021-10-11T06:55:34.489Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": "18026947F",
+    "entity_id": "pf-00385",
     "categoria_organismo": "ayto_madrid"
   },
   {
@@ -12923,7 +12923,7 @@
       {
         "lote": "10",
         "adjudicatario": "Cursodeinstalador.com",
-        "nif_adjudicatario": "46939025G",
+        "nif_adjudicatario": "***3902**",
         "importe": 1150,
         "importe_iva": 1391.5,
         "fecha_adjudicacion": "2021-07-22"
@@ -12931,7 +12931,7 @@
       {
         "lote": "11",
         "adjudicatario": "Cursodeinstalador.com",
-        "nif_adjudicatario": "46939025G",
+        "nif_adjudicatario": "***3902**",
         "importe": 1750,
         "importe_iva": 2117.5,
         "fecha_adjudicacion": "2021-07-22"
@@ -12939,7 +12939,7 @@
       {
         "lote": "12",
         "adjudicatario": "Cursodeinstalador.com",
-        "nif_adjudicatario": "46939025G",
+        "nif_adjudicatario": "***3902**",
         "importe": 5900,
         "importe_iva": 7139,
         "fecha_adjudicacion": "2021-07-22"
@@ -12987,7 +12987,7 @@
       {
         "lote": "6",
         "adjudicatario": "Cursodeinstalador.com",
-        "nif_adjudicatario": "46939025G",
+        "nif_adjudicatario": "***3902**",
         "importe": 1150,
         "importe_iva": 1391.5,
         "fecha_adjudicacion": "2021-07-22"
@@ -13923,7 +13923,7 @@
     "num_lotes": null,
     "lotes": null,
     "adjudicatario": "JESÚS PANCRACIO PALACIO GARCÍA",
-    "nif_adjudicatario": "10763026S",
+    "nif_adjudicatario": "***6302**",
     "fecha_publicacion": "2021-09-07",
     "fecha_adjudicacion": "2021-09-03",
     "fecha_formalizacion": null,
@@ -13935,7 +13935,7 @@
     "fecha_actualizacion": "2021-09-07T09:46:52.948Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": "10763026S",
+    "entity_id": "pf-00141",
     "categoria_organismo": "ayto_madrid"
   },
   {
@@ -14277,7 +14277,7 @@
       {
         "lote": "1",
         "adjudicatario": "María del Carmen Martín Jiménez(C0779)",
-        "nif_adjudicatario": "07487228S",
+        "nif_adjudicatario": "***8722**",
         "importe": null,
         "importe_iva": null,
         "fecha_adjudicacion": null
@@ -16640,7 +16640,7 @@
     "num_lotes": null,
     "lotes": null,
     "adjudicatario": "Juan Antonio Fuentes Muñoz",
-    "nif_adjudicatario": "25346241B",
+    "nif_adjudicatario": "***4624**",
     "fecha_publicacion": "2021-08-17",
     "fecha_adjudicacion": "2021-07-23",
     "fecha_formalizacion": null,
@@ -16652,7 +16652,7 @@
     "fecha_actualizacion": "2021-08-17T13:32:49.014Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": "25346241B",
+    "entity_id": "pf-00233",
     "categoria_organismo": "ayto_madrid"
   },
   {
@@ -17197,7 +17197,7 @@
     "num_lotes": null,
     "lotes": null,
     "adjudicatario": "Guadalupe Lucas Escribano",
-    "nif_adjudicatario": "74504898D",
+    "nif_adjudicatario": "***0489**",
     "fecha_publicacion": "2021-08-06",
     "fecha_adjudicacion": "2020-08-04",
     "fecha_formalizacion": null,
@@ -17209,7 +17209,7 @@
     "fecha_actualizacion": "2021-08-06T11:57:50.099Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": "74504898D",
+    "entity_id": "pf-00031",
     "categoria_organismo": "aytos_junta"
   },
   {
@@ -17668,7 +17668,7 @@
     "num_lotes": null,
     "lotes": null,
     "adjudicatario": "LUIS MARTIN BARRIGA",
-    "nif_adjudicatario": "51872586L",
+    "nif_adjudicatario": "***7258**",
     "fecha_publicacion": "2021-08-02",
     "fecha_adjudicacion": "2021-07-30",
     "fecha_formalizacion": null,
@@ -17680,7 +17680,7 @@
     "fecha_actualizacion": "2021-08-02T09:41:42.721Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": "51872586L",
+    "entity_id": "pf-00077",
     "categoria_organismo": "ayto_madrid"
   },
   {
@@ -18357,7 +18357,7 @@
     "num_lotes": null,
     "lotes": null,
     "adjudicatario": "TANIA BALLÓ COLELL",
-    "nif_adjudicatario": "44023405W",
+    "nif_adjudicatario": "***2340**",
     "fecha_publicacion": "2021-07-30",
     "fecha_adjudicacion": "2021-07-29",
     "fecha_formalizacion": null,
@@ -18369,7 +18369,7 @@
     "fecha_actualizacion": "2021-07-30T11:32:48.676Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": "44023405W",
+    "entity_id": "pf-00879",
     "categoria_organismo": "ayto_madrid"
   },
   {
@@ -18731,7 +18731,7 @@
     "num_lotes": null,
     "lotes": null,
     "adjudicatario": "JAVIER BENEDICTO GARCIA",
-    "nif_adjudicatario": "51073564V",
+    "nif_adjudicatario": "***7356**",
     "fecha_publicacion": "2021-07-29",
     "fecha_adjudicacion": "2021-07-21",
     "fecha_formalizacion": null,
@@ -18743,7 +18743,7 @@
     "fecha_actualizacion": "2021-07-29T08:55:18.253Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": "51073564V",
+    "entity_id": "pf-00238",
     "categoria_organismo": "ayto_madrid"
   },
   {
@@ -19631,7 +19631,7 @@
     "num_lotes": null,
     "lotes": null,
     "adjudicatario": "LUCIA RODRIGUEZ MIRANDA",
-    "nif_adjudicatario": "71142547M",
+    "nif_adjudicatario": "***4254**",
     "fecha_publicacion": "2021-07-21",
     "fecha_adjudicacion": "2021-07-16",
     "fecha_formalizacion": null,
@@ -19643,7 +19643,7 @@
     "fecha_actualizacion": "2021-07-21T09:45:17.967Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": "71142547M",
+    "entity_id": "pf-00825",
     "categoria_organismo": "ayto_madrid"
   },
   {
@@ -20938,7 +20938,7 @@
     "num_lotes": null,
     "lotes": null,
     "adjudicatario": "JOSEP COMPTE",
-    "nif_adjudicatario": "46635049L",
+    "nif_adjudicatario": "***3504**",
     "fecha_publicacion": "2021-07-09",
     "fecha_adjudicacion": "2021-07-02",
     "fecha_formalizacion": null,
@@ -20950,7 +20950,7 @@
     "fecha_actualizacion": "2021-07-09T07:58:02.031Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": "46635049L",
+    "entity_id": "pf-00012",
     "categoria_organismo": "distritos_madrid"
   },
   {
@@ -21164,7 +21164,7 @@
       {
         "lote": "2",
         "adjudicatario": "Federica Freiria",
-        "nif_adjudicatario": "X1896031A",
+        "nif_adjudicatario": "****6031*",
         "importe": 6000,
         "importe_iva": 6000,
         "fecha_adjudicacion": "2021-06-28"
@@ -21524,7 +21524,7 @@
     "num_lotes": null,
     "lotes": null,
     "adjudicatario": "Martín Cuesta Gutiérrez",
-    "nif_adjudicatario": "10895511C",
+    "nif_adjudicatario": "***9551**",
     "fecha_publicacion": "2021-07-06",
     "fecha_adjudicacion": "2021-06-11",
     "fecha_formalizacion": null,
@@ -21536,7 +21536,7 @@
     "fecha_actualizacion": "2021-07-06T11:08:40.643Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": "10895511C",
+    "entity_id": "pf-00422",
     "categoria_organismo": "ayto_madrid"
   },
   {
@@ -22750,7 +22750,7 @@
     "num_lotes": null,
     "lotes": null,
     "adjudicatario": "Randy Novas Ortiz",
-    "nif_adjudicatario": "05459972W",
+    "nif_adjudicatario": "***5997**",
     "fecha_publicacion": "2021-06-28",
     "fecha_adjudicacion": "2021-06-23",
     "fecha_formalizacion": null,
@@ -22762,7 +22762,7 @@
     "fecha_actualizacion": "2021-06-28T10:14:36.950Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": "05459972W",
+    "entity_id": "pf-00360",
     "categoria_organismo": "empresas_municipales"
   },
   {
@@ -22991,7 +22991,7 @@
     "num_lotes": null,
     "lotes": null,
     "adjudicatario": "Natalia Menéndez Miquel",
-    "nif_adjudicatario": "07488397B",
+    "nif_adjudicatario": "***8839**",
     "fecha_publicacion": "2021-06-25",
     "fecha_adjudicacion": "2021-06-23",
     "fecha_formalizacion": null,
@@ -23003,7 +23003,7 @@
     "fecha_actualizacion": "2021-06-25T07:42:50.898Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": "07488397B",
+    "entity_id": "pf-00049",
     "categoria_organismo": "ayto_madrid"
   },
   {
@@ -23717,7 +23717,7 @@
     "num_lotes": null,
     "lotes": null,
     "adjudicatario": "LUIS LUQUE CABRERA",
-    "nif_adjudicatario": "50311043S",
+    "nif_adjudicatario": "***1104**",
     "fecha_publicacion": "2021-06-22",
     "fecha_adjudicacion": "2021-06-21",
     "fecha_formalizacion": null,
@@ -23729,7 +23729,7 @@
     "fecha_actualizacion": "2021-06-22T08:57:36.185Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": "50311043S",
+    "entity_id": "pf-00137",
     "categoria_organismo": "ayto_madrid"
   },
   {
@@ -23878,7 +23878,7 @@
     "num_lotes": null,
     "lotes": null,
     "adjudicatario": "JUAN IGNACIO FLORES TARANCON",
-    "nif_adjudicatario": "X0770758M",
+    "nif_adjudicatario": "****0758*",
     "fecha_publicacion": "2021-06-21",
     "fecha_adjudicacion": "2021-06-18",
     "fecha_formalizacion": null,
@@ -23890,7 +23890,7 @@
     "fecha_actualizacion": "2021-06-21T10:03:32.953Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": "X0770758M",
+    "entity_id": "pf-00907",
     "categoria_organismo": "ayto_madrid"
   },
   {
@@ -25910,7 +25910,7 @@
     "num_lotes": null,
     "lotes": null,
     "adjudicatario": "Marc Gil Van Beveren",
-    "nif_adjudicatario": "05206640S",
+    "nif_adjudicatario": "***0664**",
     "fecha_publicacion": "2021-06-02",
     "fecha_adjudicacion": "2021-05-13",
     "fecha_formalizacion": null,
@@ -25922,7 +25922,7 @@
     "fecha_actualizacion": "2021-06-02T11:35:17.471Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": "05206640S",
+    "entity_id": "pf-00040",
     "categoria_organismo": "investigacion"
   },
   {
@@ -26183,7 +26183,7 @@
     "num_lotes": null,
     "lotes": null,
     "adjudicatario": "LUIS PEÑUELAS FERNANDEZ",
-    "nif_adjudicatario": "50752579C",
+    "nif_adjudicatario": "***5257**",
     "fecha_publicacion": "2021-05-31",
     "fecha_adjudicacion": "2021-05-14",
     "fecha_formalizacion": null,
@@ -26195,7 +26195,7 @@
     "fecha_actualizacion": "2021-05-31T08:31:07.915Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": "50752579C",
+    "entity_id": "pf-00792",
     "categoria_organismo": "aytos_junta"
   },
   {
@@ -26221,7 +26221,7 @@
       {
         "lote": "1",
         "adjudicatario": "LIBRERÍA FRANCESA EL BOSQUE",
-        "nif_adjudicatario": "03812640E",
+        "nif_adjudicatario": "***1264**",
         "importe": 15,
         "importe_iva": 15,
         "fecha_adjudicacion": "2021-05-07"
@@ -26229,7 +26229,7 @@
       {
         "lote": "2",
         "adjudicatario": "CRISTINA GONZÁLEZ BOURRELLIS",
-        "nif_adjudicatario": "50750913X",
+        "nif_adjudicatario": "***5091**",
         "importe": 15,
         "importe_iva": 15,
         "fecha_adjudicacion": "2021-05-21"
@@ -26237,7 +26237,7 @@
       {
         "lote": "3",
         "adjudicatario": "CLARA ECHEVERRÍA RUBIO",
-        "nif_adjudicatario": "44151223D",
+        "nif_adjudicatario": "***5122**",
         "importe": 15,
         "importe_iva": 15,
         "fecha_adjudicacion": "2021-05-14"
@@ -26245,7 +26245,7 @@
       {
         "lote": "4",
         "adjudicatario": "FRANCISCO GARCÍA CAÑIZARES",
-        "nif_adjudicatario": "51338250L",
+        "nif_adjudicatario": "***3825**",
         "importe": 15,
         "importe_iva": 15,
         "fecha_adjudicacion": "2021-05-21"
@@ -26277,14 +26277,14 @@
       {
         "lote": "8",
         "adjudicatario": "TERESA PACHECO CANO",
-        "nif_adjudicatario": "51057498M",
+        "nif_adjudicatario": "***5749**",
         "importe": 15,
         "importe_iva": 15,
         "fecha_adjudicacion": "2021-05-14"
       }
     ],
     "adjudicatario": "LIBRERÍA FRANCESA EL BOSQUE",
-    "nif_adjudicatario": "03812640E",
+    "nif_adjudicatario": "***1264**",
     "fecha_publicacion": "2021-05-31",
     "fecha_adjudicacion": "2021-05-07",
     "fecha_formalizacion": null,
@@ -26296,7 +26296,7 @@
     "fecha_actualizacion": "2021-05-31T08:43:55.484Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": "03812640E",
+    "entity_id": "pf-00801",
     "categoria_organismo": "aytos_junta"
   },
   {
@@ -26614,7 +26614,7 @@
     "num_lotes": null,
     "lotes": null,
     "adjudicatario": "JAVIER MARTÍN JIMENEZ",
-    "nif_adjudicatario": "50871487H",
+    "nif_adjudicatario": "***7148**",
     "fecha_publicacion": "2021-05-27",
     "fecha_adjudicacion": "2021-05-20",
     "fecha_formalizacion": null,
@@ -26626,7 +26626,7 @@
     "fecha_actualizacion": "2021-05-27T06:36:47.802Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": "50871487H",
+    "entity_id": "pf-00182",
     "categoria_organismo": "ayto_madrid"
   },
   {
@@ -26758,7 +26758,7 @@
     "num_lotes": null,
     "lotes": null,
     "adjudicatario": "JOSE REYES GONZALEZ-PECELLIN LEDESMA",
-    "nif_adjudicatario": "02608375Z",
+    "nif_adjudicatario": "***0837**",
     "fecha_publicacion": "2021-05-26",
     "fecha_adjudicacion": "2021-05-14",
     "fecha_formalizacion": null,
@@ -26770,7 +26770,7 @@
     "fecha_actualizacion": "2021-05-26T08:09:12.165Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": "02608375Z",
+    "entity_id": "pf-00356",
     "categoria_organismo": "aytos_junta"
   },
   {
@@ -26830,7 +26830,7 @@
     "num_lotes": null,
     "lotes": null,
     "adjudicatario": "NURIA JUANA CASTEJÓN ROSADO",
-    "nif_adjudicatario": "50056821N",
+    "nif_adjudicatario": "***5682**",
     "fecha_publicacion": "2021-05-26",
     "fecha_adjudicacion": "2021-05-21",
     "fecha_formalizacion": null,
@@ -26842,7 +26842,7 @@
     "fecha_actualizacion": "2021-05-26T05:33:29.172Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": "50056821N",
+    "entity_id": "pf-00606",
     "categoria_organismo": "ayto_madrid"
   },
   {
@@ -27556,7 +27556,7 @@
     "num_lotes": null,
     "lotes": null,
     "adjudicatario": "JUAN IGNACIO CEACERO RUIZ",
-    "nif_adjudicatario": "75111962B",
+    "nif_adjudicatario": "***1196**",
     "fecha_publicacion": "2021-05-20",
     "fecha_adjudicacion": "2021-05-18",
     "fecha_formalizacion": null,
@@ -27568,7 +27568,7 @@
     "fecha_actualizacion": "2021-05-20T11:54:22.247Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": "75111962B",
+    "entity_id": "pf-00103",
     "categoria_organismo": "ayto_madrid"
   },
   {
@@ -28661,7 +28661,7 @@
       {
         "lote": "1",
         "adjudicatario": "Carlos Arranz Lopez",
-        "nif_adjudicatario": "00681989Q",
+        "nif_adjudicatario": "***8198**",
         "importe": 5500,
         "importe_iva": 5500,
         "fecha_adjudicacion": "2021-05-06"
@@ -28669,7 +28669,7 @@
       {
         "lote": "2",
         "adjudicatario": "Carlos Arranz Lopez",
-        "nif_adjudicatario": "00681989Q",
+        "nif_adjudicatario": "***8198**",
         "importe": 6875,
         "importe_iva": 6875,
         "fecha_adjudicacion": "2021-05-06"
@@ -28677,14 +28677,14 @@
       {
         "lote": "3",
         "adjudicatario": "Carlos Arranz Lopez",
-        "nif_adjudicatario": "00681989Q",
+        "nif_adjudicatario": "***8198**",
         "importe": 1375,
         "importe_iva": 1375,
         "fecha_adjudicacion": "2021-05-06"
       }
     ],
     "adjudicatario": "Carlos Arranz Lopez",
-    "nif_adjudicatario": "00681989Q",
+    "nif_adjudicatario": "***8198**",
     "fecha_publicacion": "2021-05-07",
     "fecha_adjudicacion": "2021-05-06",
     "fecha_formalizacion": null,
@@ -28696,7 +28696,7 @@
     "fecha_actualizacion": "2021-05-07T07:58:49.156Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": "00681989Q",
+    "entity_id": "pf-00317",
     "categoria_organismo": "universidades"
   },
   {
@@ -29098,7 +29098,7 @@
     "num_lotes": null,
     "lotes": null,
     "adjudicatario": "EDUARDO VASCO SAN MIGUEL",
-    "nif_adjudicatario": "08982072C",
+    "nif_adjudicatario": "***8207**",
     "fecha_publicacion": "2021-05-06",
     "fecha_adjudicacion": "2021-05-05",
     "fecha_formalizacion": null,
@@ -29110,7 +29110,7 @@
     "fecha_actualizacion": "2021-05-06T11:57:28.792Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": "08982072C",
+    "entity_id": "pf-00394",
     "categoria_organismo": "ayto_madrid"
   },
   {
@@ -29242,7 +29242,7 @@
     "num_lotes": null,
     "lotes": null,
     "adjudicatario": "Natalia Menéndez Miquel",
-    "nif_adjudicatario": "07488397B",
+    "nif_adjudicatario": "***8839**",
     "fecha_publicacion": "2021-05-04",
     "fecha_adjudicacion": "2021-02-22",
     "fecha_formalizacion": null,
@@ -29254,7 +29254,7 @@
     "fecha_actualizacion": "2021-05-04T09:26:27.616Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": "07488397B",
+    "entity_id": "pf-00049",
     "categoria_organismo": "ayto_madrid"
   },
   {
@@ -31834,7 +31834,7 @@
     "num_lotes": null,
     "lotes": null,
     "adjudicatario": "JOSÉ JOAQUIN NAVARRO RUBIO",
-    "nif_adjudicatario": "05126668Z",
+    "nif_adjudicatario": "***2666**",
     "fecha_publicacion": "2021-04-08",
     "fecha_adjudicacion": "2020-01-23",
     "fecha_formalizacion": null,
@@ -31846,7 +31846,7 @@
     "fecha_actualizacion": "2021-04-08T07:49:21.381Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": "05126668Z",
+    "entity_id": "pf-00389",
     "categoria_organismo": "otros"
   },
   {
@@ -32308,7 +32308,7 @@
     "num_lotes": null,
     "lotes": null,
     "adjudicatario": "ANGEL LUIS MURCIA CUENCA",
-    "nif_adjudicatario": "11932171R",
+    "nif_adjudicatario": "***3217**",
     "fecha_publicacion": "2021-03-31",
     "fecha_adjudicacion": "2021-03-04",
     "fecha_formalizacion": null,
@@ -32320,7 +32320,7 @@
     "fecha_actualizacion": "2021-03-31T13:39:27.493Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": "11932171R",
+    "entity_id": "pf-00207",
     "categoria_organismo": "ayto_madrid"
   },
   {
@@ -32993,7 +32993,7 @@
     "num_lotes": null,
     "lotes": null,
     "adjudicatario": "MARIA DOLORES BLASCO MENA",
-    "nif_adjudicatario": "48537063W",
+    "nif_adjudicatario": "***3706**",
     "fecha_publicacion": "2021-03-25",
     "fecha_adjudicacion": "2021-03-11",
     "fecha_formalizacion": null,
@@ -33005,7 +33005,7 @@
     "fecha_actualizacion": "2021-03-25T08:25:27.804Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": "48537063W",
+    "entity_id": "pf-00689",
     "categoria_organismo": "ayto_madrid"
   },
   {
@@ -33287,7 +33287,7 @@
     "num_lotes": null,
     "lotes": null,
     "adjudicatario": "MIGUEL ANGEL MARTIN GRCIA",
-    "nif_adjudicatario": "08030455M",
+    "nif_adjudicatario": "***3045**",
     "fecha_publicacion": "2021-03-24",
     "fecha_adjudicacion": "2021-01-21",
     "fecha_formalizacion": null,
@@ -33299,7 +33299,7 @@
     "fecha_actualizacion": "2021-03-24T13:29:20.770Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": "08030455M",
+    "entity_id": "pf-00478",
     "categoria_organismo": "empresas_municipales"
   },
   {
@@ -33359,7 +33359,7 @@
     "num_lotes": null,
     "lotes": null,
     "adjudicatario": "BEATRIZ DE TORRES MORENO",
-    "nif_adjudicatario": "33514080K",
+    "nif_adjudicatario": "***1408**",
     "fecha_publicacion": "2021-03-24",
     "fecha_adjudicacion": "2021-03-17",
     "fecha_formalizacion": null,
@@ -33371,7 +33371,7 @@
     "fecha_actualizacion": "2021-03-24T14:05:59.486Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": "33514080K",
+    "entity_id": "pf-00799",
     "categoria_organismo": "ayto_madrid"
   },
   {
@@ -35052,7 +35052,7 @@
     "num_lotes": null,
     "lotes": null,
     "adjudicatario": "QUEUE-IT APS",
-    "nif_adjudicatario": "33052901",
+    "nif_adjudicatario": "***5290*",
     "fecha_publicacion": "2021-03-10",
     "fecha_adjudicacion": null,
     "fecha_formalizacion": null,
@@ -35064,7 +35064,7 @@
     "fecha_actualizacion": "2021-03-10T21:10:23.269Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": "33052901",
+    "entity_id": "***5290*",
     "categoria_organismo": "entes_cam"
   },
   {
@@ -36183,7 +36183,7 @@
     "num_lotes": null,
     "lotes": null,
     "adjudicatario": "FERNANDO DE HAGO GARCÍA",
-    "nif_adjudicatario": "08983666G",
+    "nif_adjudicatario": "***8366**",
     "fecha_publicacion": "2021-03-09",
     "fecha_adjudicacion": "2021-02-26",
     "fecha_formalizacion": null,
@@ -36195,7 +36195,7 @@
     "fecha_actualizacion": "2021-03-09T13:15:15.717Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": "08983666G",
+    "entity_id": "pf-00692",
     "categoria_organismo": "aytos_junta"
   },
   {
@@ -40631,7 +40631,7 @@
     "num_lotes": null,
     "lotes": null,
     "adjudicatario": "CARLOS ORTIZ PEREZ",
-    "nif_adjudicatario": "28939972S",
+    "nif_adjudicatario": "***3997**",
     "fecha_publicacion": "2021-01-26",
     "fecha_adjudicacion": "2021-01-20",
     "fecha_formalizacion": null,
@@ -40643,7 +40643,7 @@
     "fecha_actualizacion": "2021-01-26T07:41:35.133Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": "28939972S",
+    "entity_id": "pf-00425",
     "categoria_organismo": "ayto_madrid"
   },
   {
@@ -40811,7 +40811,7 @@
     "num_lotes": null,
     "lotes": null,
     "adjudicatario": "Jose Cirugeda García",
-    "nif_adjudicatario": "51380862N",
+    "nif_adjudicatario": "***8086**",
     "fecha_publicacion": "2021-01-26",
     "fecha_adjudicacion": null,
     "fecha_formalizacion": null,
@@ -40823,7 +40823,7 @@
     "fecha_actualizacion": "2021-01-26T09:40:56.830Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": "51380862N",
+    "entity_id": "pf-00728",
     "categoria_organismo": "ayto_madrid"
   },
   {
@@ -41291,7 +41291,7 @@
     "num_lotes": null,
     "lotes": null,
     "adjudicatario": "LUIS MIGUEL COBO",
-    "nif_adjudicatario": "26488291L",
+    "nif_adjudicatario": "***8829**",
     "fecha_publicacion": "2021-01-20",
     "fecha_adjudicacion": "2020-12-22",
     "fecha_formalizacion": null,
@@ -41303,7 +41303,7 @@
     "fecha_actualizacion": "2021-01-20T13:38:05.868Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": "26488291L",
+    "entity_id": "pf-00442",
     "categoria_organismo": "ayto_madrid"
   },
   {
@@ -42847,7 +42847,7 @@
     "num_lotes": null,
     "lotes": null,
     "adjudicatario": "IGNACIO ARAQUE FERNÁNDEZ",
-    "nif_adjudicatario": "01804224N",
+    "nif_adjudicatario": "***0422**",
     "fecha_publicacion": "2021-01-04",
     "fecha_adjudicacion": "2020-12-11",
     "fecha_formalizacion": null,
@@ -42859,7 +42859,7 @@
     "fecha_actualizacion": "2021-01-04T12:41:05.188Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": "01804224N",
+    "entity_id": "pf-00636",
     "categoria_organismo": "aytos_junta"
   },
   {
@@ -42883,7 +42883,7 @@
     "num_lotes": null,
     "lotes": null,
     "adjudicatario": "ANGELA LLORCA SORIANO",
-    "nif_adjudicatario": "48326212S",
+    "nif_adjudicatario": "***2621**",
     "fecha_publicacion": "2021-01-04",
     "fecha_adjudicacion": "2020-12-18",
     "fecha_formalizacion": null,
@@ -42901,7 +42901,7 @@
         "fecha_actualizacion": "2020-12-21T18:27:17.054Z"
       }
     },
-    "entity_id": "48326212S",
+    "entity_id": "pf-00718",
     "categoria_organismo": "ayto_madrid"
   },
   {

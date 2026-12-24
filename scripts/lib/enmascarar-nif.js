@@ -1,0 +1,203 @@
+/**
+ * scripts/lib/enmascarar-nif.js
+ *
+ * Módulo puro para enmascarar los NIF de las personas físicas (DNI, NIE y
+ * NIF K/L/M) antes de publicarlos, como recomienda la AEPD en sus
+ * orientaciones para la disposición adicional séptima de la LOPDGDD
+ * (https://www.aepd.es/documento/orientaciones-da7.pdf): del DNI
+ * 12345678X se publica ***4567** y del NIE X1234567L, ****4567*.
+ *
+ * - Los campos de NIF se enmascaran siempre que tengan la forma de un NIF de
+ *   persona física, aunque su control sea erróneo o les falte la letra.
+ * - En el texto libre solo se enmascaran los DNI y NIE con el control
+ *   correcto, para no estropear códigos con la misma forma (p. ej. los de las
+ *   rutas escolares, 28045049X).
+ *
+ * Enmascarar es idempotente: un NIF ya enmascarado no cambia.
+ *
+ * La entrada de los NIF debe venir ya normalizada (mayúsculas y sin símbolos,
+ * como la deja normalizarNIF en transform.js). Sin efectos secundarios.
+ */
+
+import { TIPO_NIF, TIPOS_NIF, tipoDeNif, controlValido } from './nif.js';
+
+/** Carácter que sustituye a las posiciones ocultas */
+export const CARACTER_OCULTO = '*';
+
+/**
+ * Posiciones que quedan a la vista de cada formato (de `desde` incluida a
+ * `hasta` excluida): la cuarta a la séptima cifra del número.
+ */
+const VISIBLES_DNI = Object.freeze({ desde: 3, hasta: 7 });
+const VISIBLES_NIE = Object.freeze({ desde: 4, hasta: 8 });
+
+/** Posiciones a la vista de cada tipo de NIF de persona física de lib/nif.js */
+const VISIBLES_POR_TIPO = Object.freeze({
+  [TIPO_NIF.DNI]: VISIBLES_DNI,
+  [TIPO_NIF.NIE]: VISIBLES_NIE,
+  [TIPO_NIF.KLM]: VISIBLES_NIE,
+});
+
+/**
+ * Formatos de NIF de persona física que se enmascaran, con las posiciones que
+ * quedan a la vista: los tipos de persona física de lib/nif.js y los mismos
+ * sin la letra de control, que también son de una persona.
+ * @type {ReadonlyArray<{ patron: RegExp, visibles: { desde: number, hasta: number } }>}
+ */
+export const FORMATOS_PERSONA_FISICA = Object.freeze([
+  ...TIPOS_NIF
+    .filter(({ personaFisica }) => personaFisica)
+    .map(({ tipo, patron }) => ({ patron, visibles: VISIBLES_POR_TIPO[tipo] })),
+  { patron: /^\d{8}$/, visibles: VISIBLES_DNI },
+  { patron: /^[XYZKLM]\d{7}$/, visibles: VISIBLES_NIE },
+]);
+
+/** Forma de un NIF ya enmascarado: cuatro cifras entre posiciones ocultas */
+const PATRON_ENMASCARADO = /^\*{3,4}\d{4}\**$/;
+
+/** DNI o NIE completo dentro de un texto, sin letras ni cifras pegadas */
+const PATRON_NIF_EN_TEXTO = /(?<![A-Za-z0-9])(?:\d{8}|[XYZKLMxyzklm]\d{7})[A-Za-z](?![A-Za-z0-9])/g;
+
+/**
+ * Campos que guardan un NIF o un identificador que puede serlo, en el
+ * contrato y en cada lote. El resto de textos se enmascaran como texto libre.
+ */
+export const CAMPOS_NIF = Object.freeze(['nif_adjudicatario', 'entity_id']);
+
+/** Campos de texto que no se tocan: enlaces a la fuente, que dejarían de funcionar */
+export const CAMPOS_SIN_ENMASCARAR = Object.freeze(['url_origen']);
+
+/**
+ * Formato de persona física de un NIF, o null si no lo es.
+ * @param {string|null} nif
+ * @returns {{ patron: RegExp, visibles: { desde: number, hasta: number } }|null}
+ */
+function formatoPersonaFisica(nif) {
+  if (typeof nif !== 'string') return null;
+  return FORMATOS_PERSONA_FISICA.find(({ patron }) => patron.test(nif)) ?? null;
+}
+
+/**
+ * Indica si un NIF es de una persona física y está sin enmascarar.
+ * @param {string|null} nif
+ * @returns {boolean}
+ */
+export function esNifPersonaFisica(nif) {
+  return formatoPersonaFisica(nif) !== null;
+}
+
+/**
+ * Indica si un NIF ya está enmascarado.
+ * @param {string|null} nif
+ * @returns {boolean}
+ */
+export function esNifEnmascarado(nif) {
+  return typeof nif === 'string' && PATRON_ENMASCARADO.test(nif);
+}
+
+/**
+ * Enmascara el NIF de una persona física. Cualquier otro valor (NIF de
+ * persona jurídica, ya enmascarado, vacío…) se devuelve tal cual.
+ * @param {string|null} nif
+ * @returns {string|null}
+ */
+export function enmascararNif(nif) {
+  const formato = formatoPersonaFisica(nif);
+  if (formato === null) return nif;
+  const { desde, hasta } = formato.visibles;
+  return [...nif].map((caracter, posicion) => (posicion >= desde && posicion < hasta ? caracter : CARACTER_OCULTO)).join('');
+}
+
+/**
+ * Indica si un trozo de texto es un DNI o NIE completo con el control correcto.
+ * @param {string} candidato
+ * @returns {boolean}
+ */
+function esNifEnTexto(candidato) {
+  const nif = candidato.toUpperCase();
+  return Boolean(tipoDeNif(nif)?.personaFisica) && controlValido(nif);
+}
+
+/**
+ * DNI y NIE completos (con el control correcto) que aparecen en un texto.
+ * @param {string} texto
+ * @returns {string[]}
+ */
+export function nifsEnTexto(texto) {
+  return [...texto.matchAll(PATRON_NIF_EN_TEXTO)].map(([candidato]) => candidato).filter(esNifEnTexto);
+}
+
+/**
+ * Enmascara los DNI y NIE completos que aparecen en un texto libre.
+ * @param {*} texto - Si no es una cadena se devuelve tal cual
+ * @returns {*}
+ */
+export function enmascararTexto(texto) {
+  if (typeof texto !== 'string') return texto;
+  return texto.replace(PATRON_NIF_EN_TEXTO, candidato => (esNifEnTexto(candidato) ? enmascararNif(candidato.toUpperCase()) : candidato));
+}
+
+/** Marca que se pasa como campo al recorrer las claves de un objeto */
+const CLAVE_DE_OBJETO = Symbol('clave de objeto');
+
+/**
+ * Enmascara una cadena: entera si es un campo de CAMPOS_NIF o una clave con
+ * forma de NIF (las del registro de entidades) y, si no, como texto libre.
+ * @param {string|symbol|null} campo - Campo que la guarda (CLAVE_DE_OBJETO en una clave)
+ * @param {string} texto
+ * @returns {string}
+ */
+function enmascararCadena(campo, texto) {
+  if (CAMPOS_NIF.includes(campo) || campo === CLAVE_DE_OBJETO) return enmascararTexto(enmascararNif(texto));
+  return enmascararTexto(texto);
+}
+
+/**
+ * Recorre un valor y devuelve su copia enmascarada. Cada cadena que cambia
+ * se anota en `cambios` con su ruta y su valor ya enmascarado (nunca el
+ * completo, para poder mostrarlo).
+ * @param {string|symbol|null} campo - Campo que guarda el valor (null en la raíz)
+ * @param {*} valor
+ * @param {string} ruta
+ * @param {Array<{ ruta: string, enmascarado: string }>} cambios
+ * @returns {*}
+ */
+function recorrer(campo, valor, ruta, cambios) {
+  if (CAMPOS_SIN_ENMASCARAR.includes(campo)) return valor;
+  if (Array.isArray(valor)) return valor.map((elemento, i) => recorrer(campo, elemento, `${ruta}[${i}]`, cambios));
+  if (valor !== null && typeof valor === 'object') {
+    return Object.fromEntries(Object.entries(valor).map(([clave, interior]) => {
+      const claveEnmascarada = recorrer(CLAVE_DE_OBJETO, clave, `${ruta}.(clave)`, cambios);
+      return [claveEnmascarada, recorrer(clave, interior, `${ruta}.${claveEnmascarada}`, cambios)];
+    }));
+  }
+  if (typeof valor !== 'string') return valor;
+  const enmascarado = enmascararCadena(campo, valor);
+  if (enmascarado !== valor) cambios.push({ ruta, enmascarado });
+  return enmascarado;
+}
+
+/**
+ * Copia de unos datos (un contrato, el registro de entidades…) con los NIF de
+ * persona física enmascarados en todos sus campos y claves: el NIF del
+ * adjudicatario, los de los lotes y los que aparezcan en los textos (objeto,
+ * nombres, miembros de UTE, alias…).
+ * @param {*} datos
+ * @returns {*}
+ */
+export function enmascararDatos(datos) {
+  return recorrer(null, datos, '', []);
+}
+
+/**
+ * NIF de persona física sin enmascarar que quedan en unos datos: los que
+ * enmascararDatos cambiaría. Cada uno se da con su ruta y ya enmascarado.
+ * @param {*} datos
+ * @param {string} [ruta] - Prefijo de las rutas (p. ej. el nombre del fichero)
+ * @returns {Array<{ ruta: string, enmascarado: string }>}
+ */
+export function nifsSinEnmascarar(datos, ruta = '') {
+  const cambios = [];
+  recorrer(null, datos, ruta, cambios);
+  return cambios;
+}

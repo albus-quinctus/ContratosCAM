@@ -298,6 +298,19 @@ console.log('\n📋 Tests: errores de integridad');
   assert('…y no se puede publicar', ejecutar('publicar-datos.js', [`--confirmar=${indice(TRABAJO).total}`]).codigo, 1);
 }
 
+console.log('\n📋 Tests: NIF de persona física sin enmascarar');
+
+{
+  // DNI de prueba: transform lo guarda completo; lo enmascara resolve
+  const dni = '12345678Z';
+  prepararEntrada([crudo(7, { nif_adjudicatario: dni })]);
+  ejecutar('transform.js');
+  const validacion = ejecutar('validate.js');
+  assert('validate falla con un DNI sin enmascarar', validacion.codigo, 1);
+  assert('…lo explica', validacion.salida.includes('sin enmascarar'), true);
+  assert('…sin escribir el DNI', validacion.salida.includes(dni), false);
+}
+
 // ─────────────────────────────────────────────────────────────────────────────
 // Resumen
 // ─────────────────────────────────────────────────────────────────────────────

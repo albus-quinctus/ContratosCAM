@@ -8,8 +8,12 @@
  *   1. Carga los contratos normalizados (lib/almacen-contratos.js)
  *   2. Carga o genera entities.json (registro maestro)
  *   3. Aplica resolución de entidades (asigna entity_id, unifica nombres y
- *      conserva el nombre de la fuente en adjudicatario_original)
- *   4. Guarda contratos actualizados y registro actualizado
+ *      conserva el nombre de la fuente en adjudicatario_original). Las
+ *      personas físicas se agrupan por un id propio (pf-00001…), nunca por su DNI
+ *   4. Enmascara los NIF de persona física (DNI, NIE) en contratos y registro,
+ *      como recomienda la AEPD (lib/enmascarar-nif.js): el NIF completo no se
+ *      guarda en ningún fichero que se publique
+ *   5. Guarda contratos actualizados y registro actualizado
  *
  * Los NIF no fiables (control erróneo, formato desconocido o de relleno) no
  * se usan para aprender nombres; el contrato se agrupa por nombre solo si
@@ -20,7 +24,8 @@
  *   node scripts/resolve-entities.js                      → resolución normal
  *   node scripts/resolve-entities.js --rebuild            → regenera el registro desde cero
  *   node scripts/resolve-entities.js --dry-run            → todo en memoria: muestra los cambios y las filas de
- *                                                           revisión (con NIF) sin escribir nada
+ *                                                           revisión (con NIF; los de persona física, enmascarados)
+ *                                                           sin escribir nada
  *   node scripts/resolve-entities.js --listado=RUTA.json  → además guarda { cambios, revision } en ese fichero
  *                                                           (no puede estar dentro de data/)
  *
@@ -39,11 +44,14 @@ import {
   categorizarOrganismo,
   marcarUTE,
   mezclarOrganismos,
+  seudonimizarPersonas,
+  quitarNifsPersonaDelRegistro,
   MOTIVO_REVISION,
   VIA_RESOLUCION,
 } from './lib/entity-resolver.js';
 import { dirVigente, leerContratos, guardarContratos, tamanoContratosKb, TRABAJO_DIR, PUBLICADO_DIR } from './lib/almacen-contratos.js';
 import { ORGANISMOS_CONOCIDOS } from './lib/organismos-conocidos.js';
+import { enmascararDatos, enmascararNif } from './lib/enmascarar-nif.js';
 import { opcion } from './lib/argumentos.js';
 import { RAIZ } from './lib/comprobaciones.js';
 
@@ -197,10 +205,19 @@ async function main() {
   if (!registroBase) registroBase = { empresas: {}, aliases_sin_nif: {}, organismos: {} };
   registroBase.organismos = mezclarOrganismos(ORGANISMOS_CONOCIDOS, registroBase.organismos);
 
+  // 2b. Personas físicas: se agrupan por un id propio, nunca por su DNI
+  console.log('\n🪪 Paso 0: Ids de personas físicas...');
+  const personas = seudonimizarPersonas(contratos, registroBase);
+  registroBase = quitarNifsPersonaDelRegistro(registroBase, personas.idPorNif);
+  console.log(`   ${personas.idPorNif.size} personas físicas con su NIF completo`);
+  console.log(`   ${personas.reutilizadas} toman el id de una persona ya publicada`);
+  console.log(`   ${personas.nuevas} reciben un id nuevo (${personas.ambiguas} casaban con más de una persona)`);
+
   // 3. Construir/actualizar registro desde los datos
   console.log('\n🔧 Paso 1: Construir registro maestro desde datos...');
-  const registro = construirRegistro(contratos, registroBase);
+  const registroCompleto = construirRegistro(personas.contratos, registroBase);
 
+  const registro = enmascararDatos(registroCompleto);
   const numEmpresas = Object.keys(registro.empresas).length;
   const numAliases = Object.keys(registro.aliases_sin_nif).length;
   const numOrganismos = Object.keys(registro.organismos).length;
@@ -210,8 +227,8 @@ async function main() {
 
   // 4. Aplicar resolución
   console.log('\n🏷️  Paso 2: Aplicar resolución de entidades...');
-  const resolver = new EntityResolver(registro);
-  const { contratos: resueltos, stats, cambios, revision } = aplicarResolucion(contratos, resolver);
+  const resolver = new EntityResolver(registroCompleto);
+  const { contratos: resueltos, stats, cambios, revision } = aplicarResolucion(personas.contratos, resolver);
 
   console.log(`   ${stats.resueltos} contratos con entity_id resuelto`);
   console.log(`   ${stats.agrupados} agrupados por nombre pese a tener un NIF no fiable`);
@@ -227,13 +244,19 @@ async function main() {
   console.log(`   ${revision.length} contratos para revisión:`);
   imprimirRecuento('Por motivo', revision, 'motivo', Object.values(MOTIVO_REVISION));
 
+  // El informe se muestra y se guarda sin NIF de persona física completos
+  // (entity_id_antes puede ser un DNI de antes del enmascarado)
+  const informe = enmascararDatos({
+    cambios: cambios.map(c => ({ ...c, entity_id_antes: enmascararNif(c.entity_id_antes) })),
+    revision,
+  });
   if (rutaListado !== null) {
-    fs.writeFileSync(rutaListado, JSON.stringify({ cambios, revision }, null, 2), 'utf-8');
+    fs.writeFileSync(rutaListado, JSON.stringify(informe, null, 2), 'utf-8');
     console.log(`   Listado guardado en ${rutaListado}`);
   }
   if (dryRun) {
-    imprimirSeccion('Contratos que cambian', cambios, lineaCambio);
-    imprimirSeccion('Contratos para revisión', revision, lineaRevision);
+    imprimirSeccion('Contratos que cambian', informe.cambios, lineaCambio);
+    imprimirSeccion('Contratos para revisión', informe.revision, lineaRevision);
   }
 
   // 4b. Categorizar organismos
@@ -262,6 +285,14 @@ async function main() {
   console.log(`   ${conteoUtes} contratos de UTEs detectados`);
   console.log(`   ${conteoConMiembros} con miembros extraídos`);
 
+  // 4d. Enmascarar los NIF de persona física: cada contrato recupera su NIF
+  // (la resolución usó el id de persona) y se enmascara entero
+  console.log('\n🙈 Paso 2d: Enmascarar NIF de personas físicas...');
+  const conSuNif = resueltos.map((c, i) => ({ ...c, nif_adjudicatario: contratos[i].nif_adjudicatario }));
+  const publicables = conSuNif.map(enmascararDatos);
+  const numEnmascarados = publicables.filter((c, i) => JSON.stringify(c) !== JSON.stringify(conSuNif[i])).length;
+  console.log(`   ${numEnmascarados} contratos con algún NIF de persona física enmascarado`);
+
   if (dryRun) {
     console.log('\n✅ Simulación completada: no se ha escrito nada.');
     return;
@@ -269,7 +300,7 @@ async function main() {
 
   // 5. Guardar resultados
   console.log('\n💾 Paso 3: Guardar resultados...');
-  guardarContratos(resueltos);
+  guardarContratos(publicables);
   fs.writeFileSync(ENTITIES_FILE, JSON.stringify(registro, null, 2), 'utf-8');
 
   const tamContratos = tamanoContratosKb();
