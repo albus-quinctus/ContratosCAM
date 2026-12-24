@@ -22,21 +22,57 @@ const CONFIG = Object.freeze({
   DEBOUNCE_MS: 300,
 });
 
-// Identificador de la fuente TED en los contratos. Debe coincidir con
-// FUENTE.TED de scripts/lib/fuentes.js (lo comprueba scripts/_qa-fuentes.js)
-const FUENTE_TED = 'ted_ue';
+// Columnas del CSV exportado, en orden (también son las claves de cada contrato)
+const CAMPOS_CSV = Object.freeze([
+  'expediente', 'objeto', 'tipo', 'procedimiento', 'organismo',
+  'importe', 'importe_iva', 'valor_estimado', 'acuerdo_marco', 'avisos_importe',
+  'adjudicatario', 'nif_adjudicatario',
+  'fecha_publicacion', 'fecha_adjudicacion', 'url_origen',
+]);
+
+// Separador de los valores de una columna con varios (avisos_importe)
+const SEPARADOR_LISTA_CSV = ' | ';
+
+// Sección de index.html que contiene las gráficas
+const ID_SECCION_GRAFICAS = 'estadisticas';
 
 const { COLORES, COLOR_PRINCIPAL, COLOR_RELLENO, COLOR_FONDO } = window.Presentacion;
+const { Filtros } = window;
+
+// Clase CSS de cada estado, en el orden del ciclo de vida (la etiqueta sale de
+// locales/*.json → estados.<estado>). Las claves son los ESTADOS_VALIDOS del ETL
+// (scripts/lib/estados.js; lo comprueba scripts/_qa-datos-web.js).
+const CLASE_ESTADO = Object.freeze({
+  en_licitacion:         'badge--estado-licitacion',
+  en_evaluacion:         'badge--estado-evaluacion',
+  pre_adjudicado:        'badge--estado-evaluacion',
+  adjudicado:            'badge--estado-adjudicado',
+  formalizado:           'badge--estado-formalizado',
+  resuelto:              'badge--estado-resuelto',
+  anulado:               'badge--estado-anulado',
+  posiblemente_resuelto: 'badge--estado-posible',
+  publicado:             'badge--estado-licitacion',
+});
+
+// Estados en el orden en que se ofrecen en el selector
+const ORDEN_ESTADOS = Object.freeze(Object.keys(CLASE_ESTADO));
 
 // Selectores de filtro cuyas opciones salen de los contratos cargados
 const SELECTS_FILTRO = Object.freeze([
   'filtro-tipo', 'filtro-categoria', 'filtro-organismo', 'filtro-procedimiento', 'filtro-estado',
 ]);
 
+// Campos del filtro de importe
+const IDS_IMPORTE = Object.freeze(['filtro-importe-min', 'filtro-importe-max']);
+
+// Campos que solo buscan en los años marcados
+const CAMPOS_FUERA_DE_ANIOS = Object.freeze(['input-busqueda', 'filtro-fecha-desde', 'filtro-fecha-hasta']);
+
 // Campos del panel de filtros (el buscador queda fuera: siempre está a la vista)
 const CAMPOS_FILTRO = Object.freeze([
   ...SELECTS_FILTRO,
-  'filtro-importe-min', 'filtro-importe-max', 'filtro-fecha-desde', 'filtro-fecha-hasta',
+  'filtro-ute',
+  ...IDS_IMPORTE, 'filtro-fecha-desde', 'filtro-fecha-hasta',
 ]);
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -88,22 +124,9 @@ function badgeClass(tipo) {
  * @returns {{cls: string, label: string}}
  */
 function badgeEstado(estadoVal) {
-  // Clase CSS de cada estado; la etiqueta sale de locales/*.json (estados.<estado>)
-  const ESTADOS_CLASE = {
-    'en_licitacion':         'badge--estado-licitacion',
-    'en_evaluacion':         'badge--estado-evaluacion',
-    'pre_adjudicado':        'badge--estado-evaluacion',
-    'pre_adjudicacion':      'badge--estado-evaluacion',
-    'adjudicado':            'badge--estado-adjudicado',
-    'formalizado':           'badge--estado-formalizado',
-    'resuelto':              'badge--estado-resuelto',
-    'anulado':               'badge--estado-anulado',
-    'posiblemente_resuelto': 'badge--estado-posible',
-    'publicado':             'badge--estado-licitacion',
-  };
   if (!estadoVal) return { cls: 'badge--default', label: '—' };
   return {
-    cls: ESTADOS_CLASE[estadoVal] || 'badge--default',
+    cls: CLASE_ESTADO[estadoVal] || 'badge--default',
     label: t('estados.' + estadoVal, { defaultValue: estadoVal }),
   };
 }
@@ -166,8 +189,8 @@ function debounce(fn, ms) {
   };
 }
 
-function valoresUnicos(datos, campo) {
-  return [...new Set(datos.map(d => d[campo]).filter(Boolean))].sort();
+function otrosAdjudicatarios(c) {
+  return c.reparto_lotes ? c.reparto_lotes.otros : [];
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -198,6 +221,7 @@ function obtenerFiltros() {
     organismo: document.getElementById('filtro-organismo').value,
     procedimiento: document.getElementById('filtro-procedimiento').value,
     estadoFiltro: document.getElementById('filtro-estado').value,
+    ute: document.getElementById('filtro-ute').value,
     importeMin: parseFloat(document.getElementById('filtro-importe-min').value) || null,
     importeMax: parseFloat(document.getElementById('filtro-importe-max').value) || null,
     fechaDesde: document.getElementById('filtro-fecha-desde').value || null,
@@ -205,8 +229,31 @@ function obtenerFiltros() {
   };
 }
 
+/**
+ * Avisa si el importe mínimo supera al máximo. Mientras es así no se aplica el
+ * filtro de importe.
+ * @param {{importeMin: number|null, importeMax: number|null}} f
+ * @returns {boolean} true si el rango es válido
+ */
+function validarRangoImporte(f) {
+  const invalido = f.importeMin !== null && f.importeMax !== null && f.importeMin > f.importeMax;
+  const aviso = document.getElementById('aviso-importe');
+  aviso.textContent = invalido ? t('filtros.importeRangoInvalido') : '';
+  aviso.hidden = !invalido;
+  for (const id of IDS_IMPORTE) {
+    const input = document.getElementById(id);
+    if (invalido) input.setAttribute('aria-invalid', 'true');
+    else input.removeAttribute('aria-invalid');
+  }
+  return !invalido;
+}
+
 function aplicarFiltros() {
   const f = obtenerFiltros();
+  if (!validarRangoImporte(f)) {
+    f.importeMin = null;
+    f.importeMax = null;
+  }
 
   // Búsqueda multi-término: dividir por espacios, todos deben coincidir (AND)
   const terminos = f.busqueda
@@ -218,9 +265,10 @@ function aplicarFiltros() {
 
   estado.filtrados = estado.datos.filter(c => {
     if (terminos.length > 0) {
-      // Incluir NIF y miembros de UTE en el texto de búsqueda
-      const texto = [c.objeto, c.organismo, c.adjudicatario, c.nif_adjudicatario, c.expediente,
-        ...(c.miembros_ute || [])]
+      // Incluir NIF, nombre original de la fuente, miembros de UTE y adjudicatarios de los lotes en el texto de búsqueda
+      const texto = [c.objeto, c.organismo, c.adjudicatario, c.adjudicatario_original, c.nif_adjudicatario, c.expediente,
+        ...(c.miembros_ute || []),
+        ...otrosAdjudicatarios(c).flatMap(e => [e.adjudicatario, e.nif_adjudicatario])]
         .join(' ').toLowerCase();
       // Todos los términos deben aparecer (AND)
       if (!terminos.every(t => texto.includes(t))) return false;
@@ -230,8 +278,9 @@ function aplicarFiltros() {
     if (f.organismo && c.organismo !== f.organismo) return false;
     if (f.procedimiento && c.procedimiento !== f.procedimiento) return false;
     if (f.estadoFiltro && c.estado !== f.estadoFiltro) return false;
-    if (f.importeMin !== null && (c.importe === null || c.importe < f.importeMin)) return false;
-    if (f.importeMax !== null && (c.importe === null || c.importe > f.importeMax)) return false;
+    if (!DatosCAM.admiteFiltroUte(f.ute, c.es_ute)) return false;
+    if (f.importeMin !== null && (c.importe == null || c.importe < f.importeMin)) return false;
+    if (f.importeMax !== null && (c.importe == null || c.importe > f.importeMax)) return false;
     if (f.fechaDesde && (!c.fecha_publicacion || c.fecha_publicacion < f.fechaDesde)) return false;
     if (f.fechaHasta && (!c.fecha_publicacion || c.fecha_publicacion > f.fechaHasta)) return false;
     return true;
@@ -302,6 +351,37 @@ function actualizarBotonFiltros() {
 // Renderizado de tabla
 // ─────────────────────────────────────────────────────────────────────────────
 
+function htmlOtrosAdjudicatarios(c) {
+  const otros = otrosAdjudicatarios(c);
+  if (otros.length === 0) return '';
+  return '<div class="adjudicatarios-mas" title="' + esc(otros.map(e => e.adjudicatario).join(', ')) + '">' +
+    esc(t('indice.adjudicatariosMas', { count: otros.length })) + '</div>';
+}
+
+/**
+ * Marcas del importe bajo la cifra de una fila (la fila ya abre la ficha,
+ * así que van sin enlace).
+ * @param {object} c
+ * @returns {string}
+ */
+function htmlMarcasFila(c) {
+  const marcas = Presentacion.htmlMarcasImporte(c, esc);
+  return marcas ? '<div class="marcas-importe">' + marcas + '</div>' : '';
+}
+
+/**
+ * Marcas del importe en la ficha, cada una con enlace a su explicación.
+ * @param {object} c
+ * @returns {string}
+ */
+function htmlMarcasFicha(c) {
+  const marcas = Presentacion.htmlMarcasImporte(c, esc, { conEnlace: true });
+  return marcas
+    ? '<div class="modal-field"><div class="modal-field-label">' + esc(t('indice.detalle.marcasImporte')) + '</div>' +
+      '<div class="modal-field-value marcas-importe">' + marcas + '</div></div>'
+    : '';
+}
+
 function renderizarTabla() {
   const tbody = document.getElementById('tabla-body');
   const inicio = (estado.paginaActual - 1) * CONFIG.PAGE_SIZE;
@@ -318,6 +398,7 @@ function renderizarTabla() {
       '<tr><td colspan="7"><div class="empty-state">' +
       '<p>' + esc(t('indice.sinContratos')) + '</p>' +
       '</div></td></tr>';
+    Filtros.sugerirTodosLosAnios(tbody.querySelector('.empty-state'), CAMPOS_FUERA_DE_ANIOS);
     return;
   }
 
@@ -327,13 +408,15 @@ function renderizarTabla() {
     '<td class="col-objeto"><div class="cell-objeto">' + (resaltar(c.objeto) || '—') + '</div></td>' +
     '<td class="col-organismo"><div class="cell-organismo">' + (resaltar(c.organismo) || '—') + '</div></td>' +
     '<td class="col-tipo">' +
-      '<span class="badge ' + badgeClass(c.tipo) + '">' + (esc(c.tipo) || '—') + '</span>' +
-      (c.ted_publication_number || c.fuente === FUENTE_TED ? ' <span class="badge badge--ted" title="' + esc(t('indice.tedTitulo')) + '">TED</span>' : '') +
+      '<span class="badge ' + badgeClass(c.tipo) + '">' + (esc(c.tipo && Filtros.etiquetaValor('tipo', c.tipo)) || '—') + '</span>' +
+      (c.ted ? ' <span class="badge badge--ted" title="' + esc(t('indice.tedTitulo')) + '">TED</span>' : '') +
     '</td>' +
     '<td class="col-estado"><span class="badge ' + est.cls + '">' + esc(est.label) + '</span></td>' +
-    '<td class="col-importe"><span class="cell-importe">' + formatearImporte(c.importe) + '</span></td>' +
+    '<td class="col-importe"><span class="cell-importe">' + formatearImporte(c.importe) + '</span>' +
+      htmlMarcasFila(c) + '</td>' +
     '<td class="col-fecha"><span class="cell-fecha">' + formatearFecha(c.fecha_publicacion) + '</span></td>' +
-    '<td class="col-adjudicatario"><div class="cell-adjudicatario">' + (resaltar(c.adjudicatario) || '—') + (c.es_ute ? ' <span class="badge badge--ute" title="' + esc(t('comun.ute')) + '">UTE</span>' : '') + '</div></td>' +
+    '<td class="col-adjudicatario"><div class="cell-adjudicatario">' + (resaltar(c.adjudicatario) || '—') + (c.es_ute ? ' <span class="badge badge--ute" title="' + esc(t('comun.ute')) + '">UTE</span>' : '') + '</div>' +
+      htmlOtrosAdjudicatarios(c) + '</td>' +
     '</tr>';
   }).join('');
 
@@ -364,11 +447,29 @@ function renderizarPaginacion() {
 // Modal de detalle
 // ─────────────────────────────────────────────────────────────────────────────
 
-function abrirModal(c) {
-  const overlay = document.getElementById('modal-overlay');
-  const contenido = document.getElementById('modal-content');
+// Número de la última ficha pedida: si mientras se carga su detalle se abre
+// otra ficha o se cierra el modal, la respuesta ya no vale
+let ultimaFicha = 0;
 
+/**
+ * Muestra un mensaje en el cuerpo del modal (en vez de una ficha).
+ * @param {HTMLElement} contenido - Cuerpo del modal
+ * @param {string} texto
+ * @param {boolean} [cargando] - Si es true, con indicador de carga
+ */
+function mostrarEstadoModal(contenido, texto, cargando = false) {
   contenido.innerHTML =
+    '<div class="empty-state">' + (cargando ? '<div class="loading-spinner"></div>' : '') + '<p></p></div>';
+  contenido.querySelector('p').textContent = texto;
+}
+
+/**
+ * HTML de la ficha de un contrato completo (listado y detalle).
+ * @param {object} c
+ * @returns {string}
+ */
+function htmlFicha(c) {
+  return (
     '<div class="modal-field">' +
     '<div class="modal-field-label">' + esc(t('indice.colObjeto')) + '</div>' +
     '<div class="modal-field-value modal-field-value--large">' + (esc(c.objeto) || '—') + '</div>' +
@@ -381,16 +482,21 @@ function abrirModal(c) {
       ? '<div class="modal-field"><div class="modal-field-label">' + esc(t('indice.detalle.importeConIva')) + '</div>' +
         '<div class="modal-field-value modal-field-value--importe">' + formatearImporte(c.importe_iva) + '</div></div>'
       : '') +
+    (c.valor_estimado
+      ? '<div class="modal-field"><div class="modal-field-label">' + esc(t('indice.detalle.valorEstimado')) + '</div>' +
+        '<div class="modal-field-value modal-field-value--importe">' + formatearImporte(c.valor_estimado) + '</div></div>'
+      : '') +
     '</div>' +
+    htmlMarcasFicha(c) +
     '<div class="modal-grid">' +
     '<div class="modal-field"><div class="modal-field-label">' + esc(t('comun.organismo')) + '</div>' +
     '<div class="modal-field-value">' + (esc(c.organismo) || '—') + '</div></div>' +
     '<div class="modal-field"><div class="modal-field-label">' + esc(t('comun.tipo')) + '</div>' +
-    '<div class="modal-field-value"><span class="badge ' + badgeClass(c.tipo) + '">' + (esc(c.tipo) || '—') + '</span></div></div>' +
+    '<div class="modal-field-value"><span class="badge ' + badgeClass(c.tipo) + '">' + (esc(c.tipo && Filtros.etiquetaValor('tipo', c.tipo)) || '—') + '</span></div></div>' +
     '<div class="modal-field"><div class="modal-field-label">' + esc(t('comun.estado')) + '</div>' +
     (function() { const est = badgeEstado(c.estado); return '<div class="modal-field-value"><span class="badge ' + est.cls + '">' + esc(est.label) + '</span>' + (c.estado_xml && c.estado_xml !== c.estado ? ' <span class="modal-estado-xml">(XML: ' + esc(c.estado_xml) + ')</span>' : '') + '</div></div>'; })() +
     '<div class="modal-field"><div class="modal-field-label">' + esc(t('comun.procedimiento')) + '</div>' +
-    '<div class="modal-field-value">' + (esc(c.procedimiento) || '—') + '</div></div>' +
+    '<div class="modal-field-value">' + (esc(c.procedimiento && Filtros.etiquetaValor('procedimiento', c.procedimiento)) || '—') + '</div></div>' +
     '<div class="modal-field"><div class="modal-field-label">' + esc(t('indice.detalle.expediente')) + '</div>' +
     '<div class="modal-field-value">' + (esc(c.expediente) || '—') + '</div></div>' +
     '</div>' +
@@ -414,17 +520,17 @@ function abrirModal(c) {
     '<div class="modal-field-value">' + formatearFecha(c.fecha_adjudicacion) + '</div></div>' +
     '<div class="modal-field"><div class="modal-field-label">' + esc(t('indice.detalle.fechaFormalizacion')) + '</div>' +
     '<div class="modal-field-value">' + formatearFecha(c.fecha_formalizacion) + '</div></div>' +
+    (c.num_ofertas != null
+      ? '<div class="modal-field"><div class="modal-field-label">' + esc(t('indice.detalle.ofertas')) + '</div>' +
+        '<div class="modal-field-value">' + c.num_ofertas + '</div></div>'
+      : '') +
     '</div>' +
     // Sección de datos enriquecidos TED-UE (solo si hay datos)
-    ((c.num_ofertas || c.criterios_adjudicacion || c.ted_publication_number)
+    ((c.criterios_adjudicacion || c.ted_publication_number)
       ? '<hr class="modal-divider" />' +
         '<div class="modal-field"><div class="modal-field-label">' +
         '<span class="badge badge--ted">' + esc(t('indice.detalle.tedBadge')) + '</span></div></div>' +
         '<div class="modal-grid">' +
-        (c.num_ofertas
-          ? '<div class="modal-field"><div class="modal-field-label">' + esc(t('indice.detalle.ofertas')) + '</div>' +
-            '<div class="modal-field-value modal-field-value--importe">' + c.num_ofertas + '</div></div>'
-          : '') +
         (c.ted_publication_number
           ? '<div class="modal-field"><div class="modal-field-label">' + esc(t('indice.detalle.numTed')) + '</div>' +
             '<div class="modal-field-value"><a href="https://ted.europa.eu/es/notice/' + esc(c.ted_publication_number) + '/html" target="_blank" rel="noopener noreferrer">' + esc(c.ted_publication_number) + ' ↗</a></div></div>'
@@ -439,14 +545,42 @@ function abrirModal(c) {
       ? '<hr class="modal-divider" />' +
         '<div class="modal-field"><div class="modal-field-label">' + esc(t('indice.detalle.fuente')) + '</div>' +
         '<div class="modal-field-value"><a href="' + esc(sanitizarUrl(c.url_origen)) + '" target="_blank" rel="noopener noreferrer">' + esc(t('indice.detalle.verAnuncio')) + '</a></div></div>'
-      : '');
+      : ''));
+}
 
+/**
+ * Abre la ficha de un contrato: el modal aparece enseguida y, cuando llega su
+ * detalle, se pinta la ficha.
+ * @param {object} c - Contrato del listado
+ */
+async function abrirModal(c) {
+  const peticion = ++ultimaFicha;
+  const overlay = document.getElementById('modal-overlay');
+  const contenido = document.getElementById('modal-content');
+
+  mostrarEstadoModal(contenido, t('comun.cargandoDetalle'), true);
+  contenido.setAttribute('aria-busy', 'true');
   overlay.hidden = false;
   document.body.style.overflow = 'hidden';
   document.getElementById('modal-close').focus();
+
+  let ficha;
+  try {
+    ficha = htmlFicha(await DatosCAM.cargarDetalle(c));
+  } catch (err) {
+    console.error(err);
+    if (peticion !== ultimaFicha) return;
+    mostrarEstadoModal(contenido, t('comun.errorCargaDetalle'));
+    contenido.removeAttribute('aria-busy');
+    return;
+  }
+  if (peticion !== ultimaFicha) return;
+  contenido.innerHTML = ficha;
+  contenido.removeAttribute('aria-busy');
 }
 
 function cerrarModal() {
+  ultimaFicha++;
   document.getElementById('modal-overlay').hidden = true;
   document.body.style.overflow = '';
 }
@@ -455,13 +589,11 @@ function cerrarModal() {
 // Exportar CSV
 // ─────────────────────────────────────────────────────────────────────────────
 
-function exportarCsv() {
-  const campos = [
-    'expediente', 'objeto', 'tipo', 'procedimiento', 'organismo',
-    'importe', 'importe_iva', 'adjudicatario', 'nif_adjudicatario',
-    'fecha_publicacion', 'fecha_adjudicacion', 'url_origen',
-  ];
-
+/**
+ * Descarga como CSV los contratos dados (completos, con su detalle).
+ * @param {object[]} contratos
+ */
+function descargarCsv(contratos) {
   /**
    * Escapa un valor para CSV de forma segura:
    * - Envuelve en comillas si contiene separador, comillas o saltos de línea
@@ -469,7 +601,7 @@ function exportarCsv() {
    * - Previene CSV injection: si empieza con =, +, -, @ se prefija con apóstrofe
    */
   function escaparCsv(valor) {
-    let v = String(valor ?? '');
+    let v = Array.isArray(valor) ? valor.join(SEPARADOR_LISTA_CSV) : String(valor ?? '');
     // Prevenir CSV injection (fórmulas en Excel)
     if (/^[=+\-@\t\r]/.test(v)) {
       v = "'" + v;
@@ -482,9 +614,9 @@ function exportarCsv() {
   }
 
   const filas = [
-    campos.join(';'),
-    ...estado.filtrados.map(c =>
-      campos.map(k => escaparCsv(c[k])).join(';')
+    CAMPOS_CSV.join(';'),
+    ...contratos.map(c =>
+      CAMPOS_CSV.map(k => escaparCsv(c[k])).join(';')
     ),
   ];
 
@@ -497,6 +629,29 @@ function exportarCsv() {
   URL.revokeObjectURL(url);
 }
 
+/**
+ * Exporta a CSV los contratos filtrados. Algunas columnas están en el detalle,
+ * así que primero se piden los trozos que haga falta, avisándolo en el botón;
+ * si falla, el botón lo indica y pulsarlo de nuevo reintenta.
+ */
+async function exportarCsv() {
+  const boton = document.getElementById('btn-exportar');
+  const contratos = [...estado.filtrados];
+
+  boton.disabled = true;
+  boton.textContent = t('comun.preparandoCsv');
+  try {
+    const completos = await DatosCAM.cargarDetalles(contratos);
+    boton.textContent = t('comun.exportarCsv');
+    descargarCsv(completos);
+  } catch (err) {
+    console.error(err);
+    boton.textContent = t('comun.errorCsv');
+  } finally {
+    boton.disabled = false;
+  }
+}
+
 // ─────────────────────────────────────────────────────────────────────────────
 // Estadísticas y gráficas
 // ─────────────────────────────────────────────────────────────────────────────
@@ -507,9 +662,12 @@ function actualizarEstadisticas() {
   document.getElementById('stat-total').textContent =
     datos.length.toLocaleString(locale);
 
-  const importeTotal = datos.reduce((s, c) => s + (c.importe || 0), 0);
+  // Lo adjudicado y el techo de los acuerdos marco no se mezclan (ver sobre.html)
+  const resumen = DatosCAM.resumenImportes(datos);
   Presentacion.mostrarImporteDestacado(
-    document.getElementById('stat-importe'), importeTotal, formatearImporte(importeTotal));
+    document.getElementById('stat-importe'), resumen.adjudicado, formatearImporte(resumen.adjudicado));
+  Presentacion.mostrarTecho(document.getElementById('stat-techo'), resumen.techo, formatearImporte);
+  Presentacion.mostrarNotaCifras(document.getElementById('nota-cifras'), resumen, formatearImporte);
 
   document.getElementById('stat-organismos').textContent =
     new Set(datos.map(c => c.organismo).filter(Boolean)).size.toLocaleString(locale);
@@ -541,12 +699,13 @@ function crearOActualizarChart(canvasId, tipo, data, opciones) {
 }
 
 function renderizarGraficas() {
+  if (!Presentacion.graficasDisponibles(document.getElementById(ID_SECCION_GRAFICAS))) return;
   const datos = estado.filtrados;
 
   // Gráfica 1: Contratos por tipo (donut)
   const conteoTipos = {};
   datos.forEach(c => {
-    const tipo = c.tipo || t('comun.sinClasificar');
+    const tipo = c.tipo ? Filtros.etiquetaValor('tipo', c.tipo) : t('comun.sinClasificar');
     conteoTipos[tipo] = (conteoTipos[tipo] || 0) + 1;
   });
   crearOActualizarChart('chart-tipos', 'doughnut', {
@@ -595,7 +754,7 @@ function renderizarGraficas() {
   // Gráfica 4: Distribución por procedimiento (donut)
   const conteoProcedimiento = {};
   datos.forEach(c => {
-    const p = c.procedimiento || t('comun.sinEspecificar');
+    const p = c.procedimiento ? Filtros.etiquetaValor('procedimiento', c.procedimiento) : t('comun.sinEspecificar');
     conteoProcedimiento[p] = (conteoProcedimiento[p] || 0) + 1;
   });
   crearOActualizarChart('chart-procedimientos', 'doughnut', {
@@ -608,149 +767,15 @@ function renderizarGraficas() {
 // Inicialización de selectores
 // ─────────────────────────────────────────────────────────────────────────────
 
-function poblarSelect(id, valores) {
-  const select = document.getElementById(id);
-  const primera = select.querySelector('option');
-  select.innerHTML = '';
-  select.appendChild(primera);
-  valores.forEach(v => {
-    const opt = document.createElement('option');
-    opt.value = v;
-    opt.textContent = v;
-    select.appendChild(opt);
-  });
-}
-
-/**
- * Etiqueta legible de una categoría de organismo (locales/*.json → categorias.<cat>).
- * Si la categoría no tiene traducción se muestra la clave tal cual.
- */
-function etiquetaCategoria(cat) {
-  return t('categorias.' + cat, { defaultValue: cat });
-}
-
-/**
- * Puebla el selector de organismos con optgroups agrupados por categoría.
- * Cada categoría se convierte en un <optgroup> con sus organismos ordenados.
- */
-function poblarSelectOrganismoConOptgroup() {
-  const select = document.getElementById('filtro-organismo');
-  const primera = select.querySelector('option');
-  select.innerHTML = '';
-  select.appendChild(primera);
-
-  // Construir mapa categoría → [organismos]
-  const mapaCat = {};
-  for (const c of estado.datos) {
-    if (!c.organismo) continue;
-    const cat = c.categoria_organismo || 'otros';
-    if (!mapaCat[cat]) mapaCat[cat] = new Set();
-    mapaCat[cat].add(c.organismo);
-  }
-
-  // Orden de categorías (las que tienen más organismos primero, pero 'otros' al final)
-  const categoriasOrdenadas = Object.keys(mapaCat)
-    .filter(k => k !== 'otros')
-    .sort((a, b) => etiquetaCategoria(a).localeCompare(etiquetaCategoria(b), locale));
-  if (mapaCat['otros']) categoriasOrdenadas.push('otros');
-
-  for (const cat of categoriasOrdenadas) {
-    const organismos = [...mapaCat[cat]].sort((a, b) => a.localeCompare(b, 'es'));
-    const optgroup = document.createElement('optgroup');
-    optgroup.label = etiquetaCategoria(cat);
-    for (const org of organismos) {
-      const opt = document.createElement('option');
-      opt.value = org;
-      opt.textContent = org;
-      optgroup.appendChild(opt);
-    }
-    select.appendChild(optgroup);
-  }
-}
-
-/**
- * Puebla el selector de categorías con las categorías presentes en los datos.
- */
-function poblarSelectCategoria() {
-  const select = document.getElementById('filtro-categoria');
-  const primera = select.querySelector('option');
-  select.innerHTML = '';
-  select.appendChild(primera);
-
-  // Recoger categorías presentes y contar contratos
-  const conteo = {};
-  for (const c of estado.datos) {
-    const cat = c.categoria_organismo || 'otros';
-    conteo[cat] = (conteo[cat] || 0) + 1;
-  }
-
-  // Ordenar: alfabéticamente por label, 'otros' al final
-  const categorias = Object.keys(conteo)
-    .filter(k => k !== 'otros')
-    .sort((a, b) => etiquetaCategoria(a).localeCompare(etiquetaCategoria(b), locale));
-  if (conteo['otros']) categorias.push('otros');
-
-  for (const cat of categorias) {
-    const opt = document.createElement('option');
-    opt.value = cat;
-    opt.textContent = etiquetaCategoria(cat) + ' (' + conteo[cat] + ')';
-    select.appendChild(opt);
-  }
-}
-
-/**
- * Filtra el selector de organismos cuando se selecciona una categoría.
- * Si no hay categoría seleccionada, muestra todos los organismos con optgroup.
- */
-function filtrarOrganismosPorCategoria(categoriaSeleccionada) {
-  const select = document.getElementById('filtro-organismo');
-  const valorActual = select.value;
-  const primera = select.querySelector('option') || document.createElement('option');
-  if (!primera.value) {
-    primera.value = '';
-    primera.textContent = t('filtros.todosOrganismos');
-  }
-  select.innerHTML = '';
-  select.appendChild(primera);
-
-  if (categoriaSeleccionada) {
-    // Mostrar solo organismos de esa categoría (sin optgroup, lista plana)
-    const organismos = new Set();
-    for (const c of estado.datos) {
-      if (c.organismo && (c.categoria_organismo || 'otros') === categoriaSeleccionada) {
-        organismos.add(c.organismo);
-      }
-    }
-    const lista = [...organismos].sort((a, b) => a.localeCompare(b, 'es'));
-    for (const org of lista) {
-      const opt = document.createElement('option');
-      opt.value = org;
-      opt.textContent = org;
-      select.appendChild(opt);
-    }
-  } else {
-    // Sin categoría: mostrar todos con optgroup
-    poblarSelectOrganismoConOptgroup();
-    return; // poblarSelectOrganismoConOptgroup ya reconstruye el select completo
-  }
-
-  // Si el valor anterior ya no existe en las opciones, resetear
-  if (valorActual && !select.querySelector('option[value="' + CSS.escape(valorActual) + '"]')) {
-    select.value = '';
-  }
-}
-
 function inicializarFiltros() {
-  poblarSelect('filtro-tipo', valoresUnicos(estado.datos, 'tipo'));
-  poblarSelectCategoria();
-  poblarSelectOrganismoConOptgroup();
-  poblarSelect('filtro-procedimiento', valoresUnicos(estado.datos, 'procedimiento'));
+  Filtros.poblarSelect('filtro-tipo', Filtros.valoresUnicos(estado.datos, 'tipo'),
+    v => Filtros.etiquetaValor('tipo', v));
+  Filtros.poblarSelectCategoria(estado.datos);
+  Filtros.poblarSelectOrganismoConOptgroup(estado.datos);
+  Filtros.poblarSelect('filtro-procedimiento', Filtros.valoresUnicos(estado.datos, 'procedimiento'),
+    v => Filtros.etiquetaValor('procedimiento', v));
 
   // Poblar selector de estado con etiquetas legibles (en orden lógico del ciclo de vida)
-  const ORDEN_ESTADOS = [
-    'en_licitacion', 'en_evaluacion', 'pre_adjudicado', 'pre_adjudicacion',
-    'adjudicado', 'formalizado', 'resuelto', 'anulado', 'posiblemente_resuelto', 'publicado',
-  ];
   const estadosPresentes = new Set(estado.datos.map(d => d.estado).filter(Boolean));
   const estadosOrdenados = ORDEN_ESTADOS.filter(e => estadosPresentes.has(e));
   // Añadir cualquier estado no previsto al final
@@ -773,10 +798,10 @@ function inicializarFiltros() {
  * elegido si sigue disponible.
  */
 function repoblarFiltros() {
-  const valores = DatosCAM.leerValores(SELECTS_FILTRO);
-  inicializarFiltros();
-  filtrarOrganismosPorCategoria(valores.get('filtro-categoria'));
-  DatosCAM.restaurarValores(valores);
+  Filtros.repoblarConservando(SELECTS_FILTRO, valores => {
+    inicializarFiltros();
+    Filtros.filtrarOrganismosPorCategoria(estado.datos, valores.get('filtro-categoria').valor);
+  });
 }
 
 /**
@@ -833,6 +858,7 @@ async function init() {
   mostrarFechaActualizacion(meta);
 
   // 2. Inicializar UI
+  DatosCAM.poblarFiltroUte('filtro-ute');
   inicializarFiltros();
   inicializarOrdenacion();
   aplicarFiltros(); // También actualiza estadísticas y gráficas
@@ -843,12 +869,13 @@ async function init() {
   document.getElementById('filtro-tipo').addEventListener('change', aplicarFiltros);
   document.getElementById('filtro-categoria').addEventListener('change', () => {
     const cat = document.getElementById('filtro-categoria').value;
-    filtrarOrganismosPorCategoria(cat);
+    Filtros.filtrarOrganismosPorCategoria(estado.datos, cat);
     aplicarFiltros();
   });
   document.getElementById('filtro-organismo').addEventListener('change', aplicarFiltros);
   document.getElementById('filtro-procedimiento').addEventListener('change', aplicarFiltros);
   document.getElementById('filtro-estado').addEventListener('change', aplicarFiltros);
+  document.getElementById('filtro-ute').addEventListener('change', aplicarFiltros);
   document.getElementById('filtro-importe-min').addEventListener('input', debouncedFiltrar);
   document.getElementById('filtro-importe-max').addEventListener('input', debouncedFiltrar);
   document.getElementById('filtro-fecha-desde').addEventListener('change', aplicarFiltros);
@@ -857,9 +884,10 @@ async function init() {
   // 4. Mostrar u ocultar el panel de filtros, y limpiarlos
   document.getElementById('btn-filtros').addEventListener('click', alternarPanelFiltros);
   document.getElementById('btn-limpiar').addEventListener('click', () => {
+    document.getElementById('aviso-filtros').hidden = true;
     ['input-busqueda', ...CAMPOS_FILTRO]
       .forEach(id => { document.getElementById(id).value = ''; });
-    filtrarOrganismosPorCategoria('');
+    Filtros.filtrarOrganismosPorCategoria(estado.datos, '');
     aplicarFiltros();
   });
 

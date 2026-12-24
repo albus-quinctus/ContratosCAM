@@ -142,7 +142,7 @@ Una **web pública, gratuita y sin registro** que:
 | NF-07 | **Disponibilidad** | 99.9% (garantizada por CDN de GitHub Pages) |
 | NF-08 | **Legalidad** | Cumple Ley 37/2007 y Ley 19/2013; respeta robots.txt |
 | NF-09 | **Mantenibilidad** | Sin frameworks, sin build step, código legible por cualquier desarrollador junior |
-| NF-10 | **Escalabilidad** | Soporta hasta 50.000 contratos con JSON estático; migración a Turso si supera 20 MB |
+| NF-10 | **Escalabilidad** | JSON estático optimizado (decisión de la Fase 6, ver `plans/decision-fase6.md`). Hoy hay 66.921 contratos (96,9 MB, un fichero por año; datos publicados a 30-11-2026). Turso solo se reconsidera si se cumple un disparador: listado de la visita por defecto > 10 MB gzip, parseo de la visita por defecto en móvil de gama media > 1 s, listado de todos los años > 25 MB gzip, o necesidad funcional (búsqueda con relevancia o variantes en todos los años, o API para terceros) pedida por usuarios reales |
 
 ---
 
@@ -330,8 +330,9 @@ Una **web pública, gratuita y sin registro** que:
 
 ### Técnicas
 - [x] Pipeline ETL ejecuta sin errores con datos reales
-- [x] JSON generado pasa validación de schema al 100%
-- [x] Web carga en < 3 segundos
+- [x] JSON generado pasa validación de schema al 100% (0 errores; `npm run validate` solo avisa de que 2025.json y 2026.json superan 20 MB)
+- [x] Informe de completitud reproducible (`npm run completitud`): adjudicatario 86,8 %, NIF 81,7 % (5,9 % de los adjudicados sin NIF), cpv 98,4 %, a 30-11-2026
+- [ ] Web carga en < 3 segundos (NF-02) — no se cumple con móvil: con 4G y CPU 6× la tabla tarda 5,8 s (escenario E de la §9.x de [`plans/decision-fase6.md`](decision-fase6.md), 13-12-2026); sin ralentizar, 0,6 s
 - [x] 0 vulnerabilidades en `npm audit`
 - [x] Actualización semanal automática con verificación de salud y notificación de errores
 

@@ -13,6 +13,7 @@
 import { integrarLote, fusionarContrato, ordenarContratos, idDeContrato, esVacio, normalizarFechaVersion, CAMPO_ORIGEN } from './lib/integrar-lote.js';
 import { claveContrato } from './lib/clave-contrato.js';
 import { FUENTE } from './lib/fuentes.js';
+import { esFechaImposible, anularFechasImposibles, ANIO_MINIMO_FECHA, ANIO_MAXIMO_FECHA } from './lib/fechas.js';
 import { assert, assertDeep, terminar } from './lib/qa.js';
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -169,6 +170,21 @@ console.log('\n📋 Tests: prioridad de fuentes');
   assert('…la fuente principal es PLACSP', contratos[0].fuente, FUENTE.PLACSP);
   assert('…y TED aporta sus campos exclusivos', contratos[0].num_ofertas, 7);
   assertDeep('Se registran todas las fuentes', contratos[0].fuentes, [FUENTE.PLACSP, FUENTE.TED]);
+}
+
+{
+  const OFERTAS_PLACSP = 3;
+  const OFERTAS_TED = 7;
+  const tedMasReciente = contrato(1, {
+    fuente: FUENTE.TED, fuentes: [FUENTE.TED], num_ofertas: OFERTAS_TED, fecha_actualizacion: '2026-09-01',
+  });
+  const conOfertas = contrato(1, { num_ofertas: OFERTAS_PLACSP, fecha_actualizacion: '2026-01-01T00:00:00Z' });
+  assert('Las ofertas de PLACSP ganan a las de TED aunque TED sea más reciente',
+    integrarLote([], [tedMasReciente, conOfertas]).contratos[0].num_ofertas, OFERTAS_PLACSP);
+
+  const desierto = contrato(1, { num_ofertas: 0, fecha_actualizacion: '2026-01-01T00:00:00Z' });
+  assert('Un 0 de PLACSP (desierto) no se sustituye por las ofertas de TED',
+    integrarLote([], [tedMasReciente, desierto]).contratos[0].num_ofertas, 0);
 }
 
 {
@@ -408,6 +424,62 @@ console.log('\n📋 Tests: contratos sin URL de origen');
   assert('Un campo undefined se guarda como null', guardados[0].subtipo, null);
   assertDeep('…y recargar el mismo lote no lo cuenta como cambio',
     integrarLote(guardados, [sinSubtipo]).resumen, { recibidos: 1, anadidos: 0, modificados: 0, sin_cambios: 1 });
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Tests: fechas imposibles
+// ─────────────────────────────────────────────────────────────────────────────
+
+console.log('\n📋 Tests: fechas imposibles');
+
+{
+  const FECHA_ANIO_IMPOSIBLE = '0003-03-30';
+  const FECHA_ADJUDICACION_IMPOSIBLE = '0001-01-03';
+  const FECHA_LOTE_IMPOSIBLE = '0021-04-08';
+  const FECHA_LOTE_VALIDA = '2026-01-10';
+  const PUBLICACION_POSTERIOR = '2026-08-06';
+
+  for (const fecha of [FECHA_ANIO_IMPOSIBLE, FECHA_ADJUDICACION_IMPOSIBLE, '2023-02-30', '2023-02-29', `${FECHA_ANIO_IMPOSIBLE}T10:00:00Z`,
+    `${ANIO_MINIMO_FECHA - 1}-12-31`, `${ANIO_MAXIMO_FECHA + 1}-01-01`]) {
+    assert(`${fecha} es una fecha imposible`, esFechaImposible(fecha), true);
+  }
+  for (const fecha of ['2024-02-29', `${ANIO_MINIMO_FECHA}-01-01`, `${ANIO_MAXIMO_FECHA}-12-31`]) {
+    assert(`${fecha} es una fecha posible`, esFechaImposible(fecha), false);
+  }
+  for (const fecha of ['30/03/2023', null, undefined, '']) {
+    assert(`${JSON.stringify(fecha)} no se juzga`, esFechaImposible(fecha), false);
+  }
+
+  const sinImposibles = contrato(1, { fecha_adjudicacion: FECHA_LOTE_VALIDA });
+  assert('sin fechas imposibles se devuelve el mismo contrato', anularFechasImposibles(sinImposibles), sinImposibles);
+  assert('…y no se crean lotes que no existían', 'lotes' in anularFechasImposibles(contrato(1, { fecha_adjudicacion: FECHA_ADJUDICACION_IMPOSIBLE })), false);
+
+  // Contrato ya almacenado con fechas imposibles (de una carga anterior a esta regla)
+  const almacenado = contrato(1, {
+    fecha_publicacion: FECHA_ANIO_IMPOSIBLE,
+    fecha_adjudicacion: FECHA_ADJUDICACION_IMPOSIBLE,
+    lotes: [{ fecha_adjudicacion: FECHA_LOTE_IMPOSIBLE }, { fecha_adjudicacion: FECHA_LOTE_VALIDA }],
+  });
+  almacenado.id = idDeContrato(almacenado);
+
+  const { contratos, resumen } = integrarLote([almacenado], []);
+  assertDeep('integrar anula las fechas imposibles ya almacenadas, también las de los lotes',
+    [contratos[0].fecha_publicacion, contratos[0].fecha_adjudicacion, contratos[0].lotes],
+    [null, null, [{ fecha_adjudicacion: null }, { fecha_adjudicacion: FECHA_LOTE_VALIDA }]]);
+  assertDeep('…y cuenta como contrato modificado',
+    resumen, { recibidos: 0, anadidos: 0, modificados: 1, sin_cambios: 0 });
+  assertDeep('integrar de nuevo no cambia nada',
+    integrarLote(contratos, []).resumen, { recibidos: 0, anadidos: 0, modificados: 0, sin_cambios: 1 });
+
+  const { contratos: corregidos } = integrarLote([almacenado], [contrato(1, { fecha_publicacion: PUBLICACION_POSTERIOR })]);
+  assert('una versión con fecha válida sustituye a la imposible almacenada', corregidos[0].fecha_publicacion, PUBLICACION_POSTERIOR);
+
+  const { contratos: recargados } = integrarLote([almacenado], [{ ...contrato(1), fecha_adjudicacion: null }]);
+  assert('recargar la misma versión sin la fecha no conserva la imposible', recargados[0].fecha_adjudicacion, null);
+
+  const { contratos: nuevos } = integrarLote([], [contrato(2, { fecha_publicacion: FECHA_ANIO_IMPOSIBLE, fecha_adjudicacion: FECHA_ADJUDICACION_IMPOSIBLE })]);
+  assertDeep('un contrato nuevo con fechas imposibles no las almacena',
+    [nuevos[0].fecha_publicacion, nuevos[0].fecha_adjudicacion], [null, null]);
 }
 
 // ─────────────────────────────────────────────────────────────────────────────

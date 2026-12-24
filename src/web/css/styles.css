@@ -237,6 +237,14 @@ a:hover { text-decoration: underline; text-underline-offset: 3px; }
   margin-top: .3rem;
 }
 
+/* Cifra que no entra en el dato destacado (techo de los acuerdos marco) */
+.stat-extra {
+  display: block;
+  font-size: .78rem;
+  color: var(--color-text-muted);
+  margin-top: .2rem;
+}
+
 /* Llamada a una nota al pie (¹) */
 .llamada { font-size: .7em; font-weight: 700; margin-left: .1em; }
 .llamada a { color: var(--color-primary); }
@@ -397,6 +405,19 @@ a:hover { text-decoration: underline; text-underline-offset: 3px; }
 
 .range-inputs .filter-input { width: 90px; }
 .range-separator { color: var(--color-text-muted); font-size: .875rem; }
+
+.filter-error {
+  margin-top: .35rem;
+  font-size: .8rem;
+  color: var(--color-primary-dark);
+}
+.filter-error[hidden] { display: none; }
+
+.aviso-filtros {
+  font-size: .85rem;
+  color: var(--color-text-soft);
+}
+.aviso-filtros[hidden] { display: none; }
 
 /* ── Botones ─────────────────────────────────────────────────────────────── */
 .btn {
@@ -577,6 +598,12 @@ a:hover { text-decoration: underline; text-underline-offset: 3px; }
   overflow: hidden;
 }
 
+.adjudicatarios-mas {
+  color: var(--color-text-muted);
+  font-size: .75rem;
+  font-style: italic;
+}
+
 .cell-importe {
   font-weight: 700;
   text-align: right;
@@ -607,6 +634,19 @@ a:hover { text-decoration: underline; text-underline-offset: 3px; }
   color: var(--color-text-soft);
   vertical-align: .1em;
 }
+
+/* Marcas del importe (acuerdo marco y avisos): explican cómo leer la cifra */
+.marcas-importe { margin-top: .2rem; white-space: normal; }
+.cell-importe + .marcas-importe { text-align: right; }
+
+.badge--marca {
+  font-size: .7rem;
+  font-style: italic;
+  white-space: normal;
+  color: var(--color-primary-dark);
+}
+
+a.badge--marca { text-decoration: underline dotted; text-underline-offset: .15em; }
 
 .ute-miembros-list  { margin: 0.3em 0 0 1.2em; padding: 0; list-style: disc; }
 .ute-miembros-list li { margin-bottom: 0.15em; font-size: 0.92em; }
@@ -687,6 +727,8 @@ a:hover { text-decoration: underline; text-underline-offset: 3px; }
 .notas sup { color: var(--color-primary); font-weight: 700; }
 
 .notas strong { color: var(--color-text-soft); }
+
+.notas a { color: var(--color-primary); }
 
 /* ── Gráficas ────────────────────────────────────────────────────────────── */
 .charts-section {
@@ -1283,7 +1325,7 @@ a:hover { text-decoration: underline; text-underline-offset: 3px; }
   .ranking-table .col-importe-total { display: none; }
 }
 
-/* ── Modal "Sobre los datos" ─────────────────────────────────────────────── */
+/* ── Modal "Sobre los datos" y página "Sobre este proyecto" ──────────────── */
 .modal--sobre {
   max-width: 680px;
   max-height: 85vh;
@@ -1335,6 +1377,17 @@ a:hover { text-decoration: underline; text-underline-offset: 3px; }
 @media (max-width: 600px) {
   .modal--sobre { padding: 1.5rem 1.25rem; }
 }
+
+/* La página reutiliza .modal-sobre-content para el texto; solo cambia el ancho
+   (el relleno lateral lo sigue dando .container) */
+.pagina-sobre {
+  max-width: 680px;
+  padding-top: 1.75rem;
+  padding-bottom: 3rem;
+}
+
+.pagina-sobre section { margin-top: 2rem; }
+.pagina-sobre .modal-sobre-content p + p { margin-top: .6rem; }
 
 /* ── UTE: Ranking & Modal ────────────────────────────────────────────────── */
 

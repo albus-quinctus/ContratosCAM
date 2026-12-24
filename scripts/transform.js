@@ -28,7 +28,12 @@ import { fileURLToPath } from 'url';
 import { dirVigente, leerContratos, guardarContratos, tamanoContratosKb, idsEliminados, TRABAJO_DIR, TIPO_CARGA } from './lib/almacen-contratos.js';
 import { integrarLote, ordenarContratos, idDeContrato, normalizarFechaVersion } from './lib/integrar-lote.js';
 import { FUENTE } from './lib/fuentes.js';
+import { esFechaImposible } from './lib/fechas.js';
+import { ESTADOS_XML, derivarEstado } from './lib/estados.js';
 import { esDeCAM } from './lib/filtro-cam.js';
+import { limpiarTexto } from './lib/texto.js';
+import { PROCEDIMIENTOS_PLACSP } from './lib/procedimientos.js';
+import { traducirCodigo } from './lib/traducir-codigo.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const INPUT_FILE = path.join(__dirname, '../data/raw/parsed-licitaciones.json');
@@ -55,33 +60,10 @@ const TIPOS_CONTRATO = {
 };
 
 /**
- * Procedimientos de adjudicación según PLACSP SyndicationTenderingProcessCode
- * Fuente: https://contrataciondelestado.es/codice/cl/2.07/SyndicationTenderingProcessCode-2.07.gc
+ * Códigos de procedimiento de PLACSP que PROCEDIMIENTOS_PLACSP no conoce, con
+ * su número de contratos: se avisa al terminar el paso 2.
  */
-const PROCEDIMIENTOS = {
-  '1': 'abierto',
-  '2': 'restringido',
-  '3': 'negociado',
-  '4': 'dialogo_competitivo',
-  '5': 'asociacion_innovacion',
-  '6': 'abierto_simplificado',
-  '7': 'basado_acuerdo_marco',
-  '8': 'menor',
-  '9': 'negociado_sin_publicidad',
-  '100': 'abierto_simplificado_sumario',
-};
-
-/**
- * Estados del contrato — mapeo del código XML a valor legible
- */
-const ESTADOS_XML = {
-  'PUB': 'publicado',
-  'EV': 'en_evaluacion',
-  'ADJ': 'adjudicado',
-  'RES': 'resuelto',
-  'ANUL': 'anulado',
-  'PRE': 'pre_adjudicacion',
-};
+const procedimientosDesconocidos = {};
 
 // Nota: La normalización de organismos y la canonización de adjudicatarios
 // se realizan en scripts/resolve-entities.js (paso separado del pipeline).
@@ -139,53 +121,6 @@ const CPV_DIVISIONES = {
 };
 
 // ─────────────────────────────────────────────────────────────────────────────
-// Derivación inteligente de estado
-// ─────────────────────────────────────────────────────────────────────────────
-
-/**
- * Deriva el estado más probable de un contrato a partir de los datos disponibles.
- * El estado del feed Atom refleja el momento de la descarga, no el estado actual.
- * Esta función infiere un estado más fiable combinando el código XML con otros campos.
- *
- * @param {object} params
- * @param {string|null} params.estadoXml - Código de estado del XML (PUB, EV, ADJ, RES, ANUL, PRE)
- * @param {string|null} params.adjudicatario - Nombre del adjudicatario (si existe)
- * @param {string|null} params.fechaAdjudicacion - Fecha de adjudicación ISO
- * @param {string|null} params.fechaFormalizacion - Fecha de formalización ISO (si disponible)
- * @param {string|null} params.fechaPublicacion - Fecha de publicación ISO
- * @returns {string} Estado derivado normalizado
- */
-function derivarEstado({ estadoXml, adjudicatario, fechaAdjudicacion, fechaFormalizacion, fechaPublicacion }) {
-  // Prioridad 1: Estados terminales del XML
-  if (estadoXml === 'ANUL') return 'anulado';
-  if (estadoXml === 'RES') return 'resuelto';
-
-  // Prioridad 2: Si tiene fecha de formalización → formalizado
-  if (fechaFormalizacion) return 'formalizado';
-
-  // Prioridad 3: Si tiene adjudicatario y fecha de adjudicación → adjudicado
-  if (adjudicatario && fechaAdjudicacion) return 'adjudicado';
-
-  // Prioridad 4: Estados intermedios del XML
-  if (estadoXml === 'ADJ') return 'adjudicado';
-  if (estadoXml === 'PRE') return 'pre_adjudicado';
-  if (estadoXml === 'EV') return 'en_evaluacion';
-
-  // Prioridad 5: Si es PUB (publicado) pero tiene mucha antigüedad → posiblemente resuelto
-  if (estadoXml === 'PUB' || !estadoXml) {
-    if (fechaPublicacion) {
-      const fechaPub = new Date(fechaPublicacion);
-      const ahora = new Date();
-      const mesesTranscurridos = (ahora - fechaPub) / (1000 * 60 * 60 * 24 * 30);
-      if (mesesTranscurridos > 6) return 'posiblemente_resuelto';
-    }
-    return 'en_licitacion';
-  }
-
-  return 'en_licitacion';
-}
-
-// ─────────────────────────────────────────────────────────────────────────────
 // Funciones de transformación
 // ─────────────────────────────────────────────────────────────────────────────
 
@@ -204,12 +139,12 @@ function normalizarNIF(nif) {
 }
 
 /**
- * Normaliza una fecha a formato ISO 8601 (YYYY-MM-DD).
+ * Da formato ISO 8601 (YYYY-MM-DD) a una fecha, sin juzgar si es posible.
  * Acepta formatos: YYYY-MM-DD, DD/MM/YYYY, YYYY-MM-DDTHH:mm:ss
  * @param {string|null} fecha
  * @returns {string|null}
  */
-function normalizarFecha(fecha) {
+function formatearFecha(fecha) {
   if (!fecha) return null;
 
   // Ya es ISO 8601 con hora
@@ -229,6 +164,17 @@ function normalizarFecha(fecha) {
   }
 
   return null;
+}
+
+/**
+ * Normaliza una fecha a formato ISO 8601 (YYYY-MM-DD), descartando las
+ * imposibles (años fuera de rango o días que no existen; ver lib/fechas.js).
+ * @param {string|null} fecha
+ * @returns {string|null}
+ */
+function normalizarFecha(fecha) {
+  const dia = formatearFecha(fecha);
+  return dia && !esFechaImposible(dia) ? dia : null;
 }
 
 /**
@@ -269,22 +215,21 @@ function normalizarTipo(code) {
 /**
  * Normaliza el procedimiento de adjudicación.
  * @param {string|null} code
+ * @param {Record<string, number>} [desconocidos] - Donde anotar los códigos que no están en la tabla
  * @returns {string|null}
  */
-function normalizarProcedimiento(code) {
-  if (!code) return null;
-  return PROCEDIMIENTOS[code] || null;
+function normalizarProcedimiento(code, desconocidos) {
+  return traducirCodigo(PROCEDIMIENTOS_PLACSP, code, desconocidos);
 }
 
 /**
- * Limpia el nombre de un organismo (solo espacios).
+ * Limpia el nombre de un organismo (entidades HTML y espacios).
  * La normalización semántica (variantes, tildes) se hace en resolve-entities.js.
  * @param {string|null} nombre
  * @returns {string|null}
  */
 function normalizarOrganismo(nombre) {
-  if (!nombre) return null;
-  return nombre.replace(/\s+/g, ' ').trim();
+  return limpiarTexto(nombre) || null;
 }
 
 /**
@@ -298,6 +243,15 @@ function limpiarVacio(valor) {
 }
 
 /**
+ * Limpia un texto libre de la fuente y convierte el resultado vacío a null.
+ * @param {*} valor
+ * @returns {*}
+ */
+function limpiarCampoTexto(valor) {
+  return limpiarVacio(limpiarTexto(valor));
+}
+
+/**
  * Normaliza las adjudicaciones de un contrato con varios lotes adjudicados.
  * Los datos generales del contrato ya recogen el primer adjudicatario y la
  * suma de los importes (ver parse.js); aquí se conserva el detalle por lote.
@@ -308,11 +262,13 @@ function transformarLotes(adjudicaciones) {
   if (!adjudicaciones || adjudicaciones.length < 2) return null;
   return adjudicaciones.map(a => ({
     lote: limpiarVacio(a.lote),
-    adjudicatario: limpiarVacio(a.adjudicatario),
+    adjudicatario: limpiarCampoTexto(a.adjudicatario),
     nif_adjudicatario: normalizarNIF(a.nif_adjudicatario),
     importe: normalizarImporte(a.importe_adjudicacion),
     importe_iva: normalizarImporte(a.importe_adjudicacion_iva),
     fecha_adjudicacion: normalizarFecha(a.fecha_adjudicacion),
+    num_ofertas: a.num_ofertas ?? null,
+    fecha_formalizacion: normalizarFecha(a.fecha_formalizacion),
   }));
 }
 
@@ -330,24 +286,27 @@ function transformarContrato(crudo) {
   // La del primer anuncio; si no trae anuncios, la de la última modificación
   const fechaPub = normalizarFecha(crudo.fecha_publicacion) || normalizarFecha(crudo.fecha_actualizacion);
   const fechaAdj = normalizarFecha(crudo.fecha_adjudicacion);
-  const adjudicatarioLimpio = limpiarVacio(crudo.adjudicatario);
+  const fechaForm = normalizarFecha(crudo.fecha_formalizacion);
+  const adjudicatarioLimpio = limpiarCampoTexto(crudo.adjudicatario);
 
   // Derivar estado inteligente
   const estadoDerivado = derivarEstado({
     estadoXml: crudo.estado,
     adjudicatario: adjudicatarioLimpio,
     fechaAdjudicacion: fechaAdj,
-    fechaFormalizacion: null, // No disponible en el feed Atom
+    fechaFormalizacion: fechaForm,
     fechaPublicacion: fechaPub,
   });
 
   return {
     id: null,
     expediente: limpiarVacio(crudo.expediente),
-    objeto: limpiarVacio(crudo.objeto),
+    objeto: limpiarCampoTexto(crudo.objeto),
     tipo: normalizarTipo(crudo.tipo_code),
     subtipo: limpiarVacio(crudo.subtipo_code),
-    procedimiento: normalizarProcedimiento(crudo.procedimiento_code),
+    procedimiento: normalizarProcedimiento(crudo.procedimiento_code, procedimientosDesconocidos),
+    // El código tal como viene: permite corregir la tabla sin volver a procesar
+    procedimiento_codigo: crudo.procedimiento_code || null,
     estado: estadoDerivado,
     estado_xml: ESTADOS_XML[crudo.estado] || crudo.estado || null,
     estado_verificado_en: null, // Se actualiza con scripts/update-estados.js
@@ -361,17 +320,19 @@ function transformarContrato(crudo) {
     num_lotes: crudo.num_lotes || null,
     lotes: transformarLotes(crudo.adjudicaciones),
     adjudicatario: adjudicatarioLimpio,
+    adjudicatario_original: adjudicatarioLimpio,
     nif_adjudicatario: normalizarNIF(crudo.nif_adjudicatario),
     fecha_publicacion: fechaPub,
     fecha_adjudicacion: fechaAdj,
-    fecha_formalizacion: null, // No disponible en el feed Atom
+    fecha_formalizacion: fechaForm,
     url_origen: limpiarVacio(crudo.url_origen),
     fuente: crudo.fuente,
     fuentes: [crudo.fuente],
     // Última modificación en origen: decide qué versión gana al integrar
     fecha_actualizacion: normalizarFechaVersion(crudo.fecha_actualizacion),
-    // Campos enriquecidos (se rellenan si hay datos de TED)
-    num_ofertas: null,
+    // 0 es un dato real (contrato desierto): se conserva con ??
+    num_ofertas: crudo.num_ofertas ?? null,
+    // Campo enriquecido: se rellena si hay datos de TED
     ted_publication_number: null,
   };
 }
@@ -390,7 +351,7 @@ function transformarContratoTED(crudo) {
 
   const fechaPub = normalizarFecha(crudo.fecha_publicacion);
   const fechaAdj = normalizarFecha(crudo.fecha_adjudicacion);
-  const adjudicatarioLimpio = limpiarVacio(crudo.adjudicatario);
+  const adjudicatarioLimpio = limpiarCampoTexto(crudo.adjudicatario);
 
   // Derivar estado inteligente
   const estadoDerivado = derivarEstado({
@@ -404,10 +365,12 @@ function transformarContratoTED(crudo) {
   return {
     id: null,
     expediente: limpiarVacio(crudo.expediente),
-    objeto: limpiarVacio(crudo.objeto),
+    objeto: limpiarCampoTexto(crudo.objeto),
     tipo: tiposTED[crudo.tipo_code] || normalizarTipo(crudo.tipo_code) || 'otros',
     subtipo: null,
     procedimiento: procsTED[crudo.procedimiento_code] || normalizarProcedimiento(crudo.procedimiento_code) || 'abierto',
+    // Solo se guarda el código de PLACSP: el de TED es de otra lista
+    procedimiento_codigo: null,
     estado: estadoDerivado,
     estado_xml: ESTADOS_XML[crudo.estado] || crudo.estado || null,
     estado_verificado_en: null,
@@ -420,6 +383,7 @@ function transformarContratoTED(crudo) {
     duracion_meses: null,
     num_lotes: null,
     adjudicatario: adjudicatarioLimpio,
+    adjudicatario_original: adjudicatarioLimpio,
     nif_adjudicatario: null, // TED no proporciona NIF español
     fecha_publicacion: fechaPub,
     fecha_adjudicacion: fechaAdj,
@@ -427,10 +391,12 @@ function transformarContratoTED(crudo) {
     url_origen: limpiarVacio(crudo.url_origen),
     fuente: FUENTE.TED,
     fuentes: [FUENTE.TED],
-    // TED no da fecha de modificación: se usa la de publicación del anuncio
-    fecha_actualizacion: fechaPub,
+    // TED no da fecha de modificación: se usa la de publicación del anuncio,
+    // aunque sea imposible, para que nunca quede vacía
+    fecha_actualizacion: formatearFecha(crudo.fecha_publicacion),
     // Campos enriquecidos exclusivos de TED
-    num_ofertas: crudo.num_ofertas || null,
+    // 0 es un dato real (contrato desierto): se conserva con ??
+    num_ofertas: crudo.num_ofertas ?? null,
     ted_publication_number: crudo.ted_publication_number || null,
     criterios_adjudicacion: limpiarVacio(crudo.criterios_adjudicacion) || null,
   };
@@ -464,6 +430,9 @@ async function main() {
   // Paso 2: Transformar y normalizar PLACSP
   console.log('\n🔧 Paso 2: Normalizar campos PLACSP...');
   const contratosNormalizados = contratosCAM.map(transformarContrato);
+  for (const [codigo, total] of Object.entries(procedimientosDesconocidos)) {
+    console.warn(`   ⚠️  Código de procedimiento desconocido "${codigo}" en ${total} contratos: quedan sin procedimiento (revisa PROCEDIMIENTOS_PLACSP en lib/procedimientos.js)`);
+  }
 
   // ─── Fuente 2: TED-UE (opcional) ───────────────────────────────────────
   let contratosTED = [];
@@ -601,7 +570,7 @@ async function main() {
     }
 
     // Campos enriquecidos de TED
-    const conOfertas = contratos.filter(c => c.num_ofertas).length;
+    const conOfertas = contratos.filter(c => c.num_ofertas != null).length;
     if (conOfertas > 0) {
       console.log(`\n  🇪🇺 Datos enriquecidos TED:`);
       console.log(`     • Con num_ofertas: ${conOfertas}`);

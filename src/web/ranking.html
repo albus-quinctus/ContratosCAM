@@ -12,9 +12,15 @@
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://albus-quinctus.github.io/ContratosCAM/ranking.html" />
   <meta property="og:site_name" content="ContratosCAM" />
-  <meta name="twitter:card" content="summary" />
+  <meta property="og:image" content="https://albus-quinctus.github.io/ContratosCAM/img/compartir.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Portada de ContratosCAM: buscador y cifras de la contratación pública de la Comunidad de Madrid" />
+  <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="Ranking de Adjudicatarios — ContratosCAM" />
   <meta name="twitter:description" content="¿Qué empresas se llevan más dinero público de la Comunidad de Madrid? Ranking con filtros, gráfica y exportación CSV." />
+  <meta name="twitter:image" content="https://albus-quinctus.github.io/ContratosCAM/img/compartir.png" />
+  <meta name="twitter:image:alt" content="Portada de ContratosCAM: buscador y cifras de la contratación pública de la Comunidad de Madrid" />
 
   <!-- Seguridad -->
   <meta http-equiv="X-Content-Type-Options" content="nosniff" />
@@ -60,6 +66,7 @@
         <a href="index.html" class="nav-link" data-i18n="nav.contratos">Contratos</a>
         <a href="ranking.html" class="nav-link" aria-current="page" data-i18n="nav.ranking">Ranking</a>
         <button id="btn-sobre-datos" class="nav-link nav-link--btn" type="button" data-i18n="nav.sobreDatos">Sobre los datos</button>
+        <a href="sobre.html" class="nav-link" data-i18n="nav.sobreProyecto">Sobre el proyecto</a>
         <a href="https://github.com/albus-quinctus/ContratosCAM" class="nav-link nav-link--github" target="_blank" rel="noopener noreferrer">
           <span data-i18n="nav.github">Código en GitHub</span> ↗
         </a>
@@ -96,7 +103,7 @@
         </div>
         <div class="stat-card">
           <span class="stat-number" id="stat-importe-total">—</span>
-          <span class="stat-label"><span data-i18n="comun.importeTotal">Importe total</span><sup class="llamada"><a href="#nota-importe">1</a></sup></span>
+          <span class="stat-label"><span id="stat-importe-etiqueta" data-i18n="comun.importeAdjudicado">Importe adjudicado</span><sup class="llamada"><a href="#nota-importe">1</a></sup></span>
         </div>
         <div class="stat-card">
           <span class="stat-number stat-number--texto" id="stat-top-empresa">—</span>
@@ -157,6 +164,16 @@
         </div>
 
         <div class="filter-group">
+          <label class="filter-label" for="filtro-ute" data-i18n="filtros.ute">UTEs</label>
+          <select id="filtro-ute" class="filter-select"></select>
+        </div>
+
+        <div class="filter-group">
+          <label class="filter-label" for="vista-importe" data-i18n="filtros.vistaImporte">Importe</label>
+          <select id="vista-importe" class="filter-select"></select>
+        </div>
+
+        <div class="filter-group">
           <label class="filter-label" for="ordenar-por" data-i18n="filtros.ordenarPor">Ordenar por</label>
           <select id="ordenar-por" class="filter-select">
             <option value="importe" data-i18n="filtros.ordenImporte">Mayor importe total</option>
@@ -195,6 +212,7 @@
     <section class="results-section" aria-label="Tabla de ranking de adjudicatarios" data-i18n-aria-label="ranking.tablaAria">
       <div class="results-header">
         <p class="results-count" id="results-count" aria-live="polite" data-i18n="comun.cargandoDatos">Cargando datos...</p>
+        <p class="aviso-filtros" id="aviso-filtros" role="status" hidden></p>
         <div class="results-actions">
             <dl class="ranking-legend">
               <dt><span class="medal medal--gold"   aria-hidden="true"></span></dt><dd>Top 1–3</dd>
@@ -238,7 +256,8 @@
       <!-- Notas al pie de la tabla, como en un informe -->
       <footer class="notas">
         <p data-i18n-html="notas.fuente"><strong>Fuente:</strong> Plataforma de Contratación del Sector Público y Portal de Transparencia de la Comunidad de Madrid. Elaboración propia.</p>
-        <p id="nota-importe"><sup>1</sup> <span data-i18n="ranking.notaImporte">Suma de los importes sin IVA de los contratos de los adjudicatarios que cumplen los filtros, en los años seleccionados.</span></p>
+        <p id="nota-importe"><sup>1</sup> <span data-i18n="ranking.notaImporte">Suma de los importes sin IVA de los contratos de los adjudicatarios que cumplen los filtros, en los años seleccionados, tal como los publica la fuente. Lo adjudicado y el techo de gasto de los acuerdos marco se ven por separado: elígelo en «Importe».</span></p>
+        <p id="nota-cifras" hidden></p>
       </footer>
     </section>
 
@@ -299,9 +318,9 @@
         <h3 data-i18n="sobre.alcanceTitulo">¿Qué contratos incluye?</h3>
         <ul data-i18n-html="sobre.alcanceLista">
           <li>Contratos publicados en PLACSP por organismos de la Comunidad de Madrid.</li>
-          <li>Todos los procedimientos: abierto, negociado, restringido, menor, etc.</li>
+          <li>Todos los procedimientos que se publican en PLACSP: abierto, abierto simplificado, negociado, restringido, basado en acuerdo marco, etc.</li>
           <li>Incluye licitaciones en curso (sin adjudicatario aún) y contratos adjudicados.</li>
-          <li><strong>No incluye</strong> contratos menores no publicados en PLACSP (por debajo de los umbrales de publicación).</li>
+          <li><strong>No incluye los contratos menores.</strong> PLACSP los publica aparte y solo los de los organismos que tienen su perfil en la propia Plataforma, como muchos ayuntamientos; los de la administración autonómica no se publican en PLACSP.</li>
         </ul>
         <p id="sobre-periodo"></p>
         <h3 data-i18n="sobre.frecuenciaTitulo">¿Con qué frecuencia se actualiza?</h3>
@@ -328,6 +347,7 @@
   </div>
 
   <script src="js/datos.js" defer></script>
+  <script src="js/filtros.js" defer></script>
   <script src="js/presentacion.js" defer></script>
   <script src="js/ranking.js" defer></script>
 </body>

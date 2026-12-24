@@ -12,9 +12,15 @@
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://albus-quinctus.github.io/ContratosCAM" />
   <meta property="og:site_name" content="ContratosCAM" />
-  <meta name="twitter:card" content="summary" />
+  <meta property="og:image" content="https://albus-quinctus.github.io/ContratosCAM/img/compartir.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Portada de ContratosCAM: buscador y cifras de la contratación pública de la Comunidad de Madrid" />
+  <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="ContratosCAM — Contratación pública de la Comunidad de Madrid" />
   <meta name="twitter:description" content="Busca, filtra y explora los contratos públicos de la Comunidad de Madrid. Datos oficiales, actualizados semanalmente." />
+  <meta name="twitter:image" content="https://albus-quinctus.github.io/ContratosCAM/img/compartir.png" />
+  <meta name="twitter:image:alt" content="Portada de ContratosCAM: buscador y cifras de la contratación pública de la Comunidad de Madrid" />
 
   <!-- Seguridad -->
   <meta http-equiv="X-Content-Type-Options" content="nosniff" />
@@ -60,6 +66,7 @@
         <a href="#buscador" class="nav-link" aria-current="page" data-i18n="nav.contratos">Contratos</a>
         <a href="ranking.html" class="nav-link" data-i18n="nav.ranking">Ranking</a>
         <button id="btn-sobre-datos" class="nav-link nav-link--btn" type="button" data-i18n="nav.sobreDatos">Sobre los datos</button>
+        <a href="sobre.html" class="nav-link" data-i18n="nav.sobreProyecto">Sobre el proyecto</a>
         <a href="https://github.com/albus-quinctus/ContratosCAM" class="nav-link nav-link--github" target="_blank" rel="noopener noreferrer">
           <span data-i18n="nav.github">Código en GitHub</span> ↗
         </a>
@@ -89,7 +96,8 @@
         </div>
         <div class="stat-card">
           <span class="stat-number" id="stat-importe">—</span>
-          <span class="stat-label"><span data-i18n="comun.importeTotal">Importe total</span><sup class="llamada"><a href="#nota-importe">1</a></sup></span>
+          <span class="stat-label"><span data-i18n="comun.importeAdjudicado">Importe adjudicado</span><sup class="llamada"><a href="#nota-importe">1</a></sup></span>
+          <span class="stat-extra" id="stat-techo" hidden></span>
         </div>
         <div class="stat-card">
           <span class="stat-number" id="stat-organismos">—</span>
@@ -170,13 +178,19 @@
           </select>
         </div>
 
+        <div class="filter-group">
+          <label class="filter-label" for="filtro-ute" data-i18n="filtros.ute">UTEs</label>
+          <select id="filtro-ute" class="filter-select"></select>
+        </div>
+
         <div class="filter-group filter-group--range">
           <label class="filter-label" for="filtro-importe-min" data-i18n="filtros.importe">Importe (€)</label>
           <div class="range-inputs">
-            <input type="number" id="filtro-importe-min" class="filter-input" placeholder="Mín." data-i18n-placeholder="filtros.importeMin" min="0" aria-label="Importe mínimo" data-i18n-aria-label="filtros.importeMinAria" />
+            <input type="number" id="filtro-importe-min" class="filter-input" placeholder="Mín." data-i18n-placeholder="filtros.importeMin" min="0" aria-describedby="aviso-importe" aria-label="Importe mínimo" data-i18n-aria-label="filtros.importeMinAria" />
             <span class="range-separator">—</span>
-            <input type="number" id="filtro-importe-max" class="filter-input" placeholder="Máx." data-i18n-placeholder="filtros.importeMax" min="0" aria-label="Importe máximo" data-i18n-aria-label="filtros.importeMaxAria" />
+            <input type="number" id="filtro-importe-max" class="filter-input" placeholder="Máx." data-i18n-placeholder="filtros.importeMax" min="0" aria-describedby="aviso-importe" aria-label="Importe máximo" data-i18n-aria-label="filtros.importeMaxAria" />
           </div>
+          <p id="aviso-importe" class="filter-error" aria-live="polite" hidden></p>
         </div>
 
         <div class="filter-group filter-group--range">
@@ -196,6 +210,7 @@
     <section class="results-section" aria-label="Resultados de búsqueda" data-i18n-aria-label="indice.resultadosAria">
       <div class="results-header">
         <p class="results-count" id="results-count" aria-live="polite" data-i18n="comun.cargandoDatos">Cargando datos...</p>
+        <p class="aviso-filtros" id="aviso-filtros" role="status" hidden></p>
         <div class="results-actions">
           <button id="btn-exportar" class="btn btn--enlace" type="button" data-i18n="comun.exportarCsv">Descargar CSV</button>
         </div>
@@ -236,7 +251,8 @@
       <!-- Notas al pie de la tabla, como en un informe -->
       <footer class="notas">
         <p data-i18n-html="notas.fuente"><strong>Fuente:</strong> Plataforma de Contratación del Sector Público y Portal de Transparencia de la Comunidad de Madrid. Elaboración propia.</p>
-        <p id="nota-importe"><sup>1</sup> <span data-i18n="indice.notaImporte">Suma de los importes sin IVA de los contratos que cumplen la búsqueda y los filtros, en los años seleccionados.</span></p>
+        <p id="nota-importe"><sup>1</sup> <span data-i18n="indice.notaImporte">Suma de los importes sin IVA de los contratos que cumplen la búsqueda y los filtros, en los años seleccionados, tal como los publica la fuente. El techo de gasto de los acuerdos marco se suma aparte.</span></p>
+        <p id="nota-cifras" hidden></p>
       </footer>
     </section>
 
@@ -331,9 +347,9 @@
         <h3 data-i18n="sobre.alcanceTitulo">¿Qué contratos incluye?</h3>
         <ul data-i18n-html="sobre.alcanceLista">
           <li>Contratos publicados en PLACSP por organismos de la Comunidad de Madrid.</li>
-          <li>Todos los procedimientos: abierto, negociado, restringido, menor, etc.</li>
+          <li>Todos los procedimientos que se publican en PLACSP: abierto, abierto simplificado, negociado, restringido, basado en acuerdo marco, etc.</li>
           <li>Incluye licitaciones en curso (sin adjudicatario aún) y contratos adjudicados.</li>
-          <li><strong>No incluye</strong> contratos menores no publicados en PLACSP (por debajo de los umbrales de publicación).</li>
+          <li><strong>No incluye los contratos menores.</strong> PLACSP los publica aparte y solo los de los organismos que tienen su perfil en la propia Plataforma, como muchos ayuntamientos; los de la administración autonómica no se publican en PLACSP.</li>
         </ul>
         <p id="sobre-periodo"></p>
         <h3 data-i18n="sobre.frecuenciaTitulo">¿Con qué frecuencia se actualiza?</h3>
@@ -360,6 +376,7 @@
   </div>
 
   <script src="js/datos.js" defer></script>
+  <script src="js/filtros.js" defer></script>
   <script src="js/presentacion.js" defer></script>
   <script src="js/app.js" defer></script>
 </body>

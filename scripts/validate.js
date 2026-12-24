@@ -20,6 +20,11 @@ import fs from 'fs';
 import path from 'path';
 import { claveContrato } from './lib/clave-contrato.js';
 import { FUENTE, FUENTES_VALIDAS } from './lib/fuentes.js';
+import { ESTADOS_VALIDOS } from './lib/estados.js';
+import { PROCEDIMIENTOS_VALIDOS } from './lib/procedimientos.js';
+import { CAMPOS_FECHA, FECHA_SOLO_DIA, ANIO_MINIMO_FECHA, ANIO_MAXIMO_FECHA, fechasImposibles } from './lib/fechas.js';
+import { calcularCompletitud, iconoCompletitud } from './lib/completitud.js';
+import { ESTADO_NIF, estadoNif } from './lib/nif.js';
 import {
   dirVigente, leerIndice, leerContratosDe, hayContratosEn, compararConPublicado, mostrarCambios,
   leerEliminacionesAutorizadas, marcarTrabajoValidado, PUBLICADO_DIR, TRABAJO_DIR,
@@ -30,19 +35,20 @@ import {
 // ─────────────────────────────────────────────────────────────────────────────
 
 const TIPOS_VALIDOS = ['obras', 'servicios', 'suministros', 'administrativo_especial', 'privado', 'concesion_obras', 'concesion_servicios', 'patrimonial', 'otros'];
-const PROCEDIMIENTOS_VALIDOS = ['abierto', 'restringido', 'negociado', 'dialogo_competitivo', 'asociacion_innovacion', 'abierto_simplificado', 'basado_acuerdo_marco', 'menor', 'negociado_sin_publicidad', 'abierto_simplificado_sumario'];
-const ESTADOS_VALIDOS = [
-  // Estados derivados (nuevos, preferidos)
-  'en_licitacion', 'en_evaluacion', 'pre_adjudicado', 'adjudicado',
-  'formalizado', 'resuelto', 'anulado', 'posiblemente_resuelto',
-  // Estados legacy (del histórico, antes de derivarEstado)
-  'publicado', 'pre_adjudicacion',
-];
 
-const FECHA_REGEX = /^\d{4}-\d{2}-\d{2}$/;
 const URL_REGEX = /^https?:\/\/.+/;
 const NIF_REGEX = /^[A-Z0-9]{8,10}$/;
 const TED_PUB_REGEX = /^\d+-\d{4}$/; // Formato: 239313-2016
+
+/**
+ * Estados de NIF que se avisan en el informe (no bloquean la publicación):
+ * el contrato no se puede agrupar por su NIF.
+ */
+const AVISOS_NIF = Object.freeze([
+  { estado: ESTADO_NIF.CONTROL_ERRONEO, texto: 'con NIF de control incorrecto' },
+  { estado: ESTADO_NIF.RELLENO, texto: 'con NIF de relleno' },
+  { estado: ESTADO_NIF.FORMATO_DESCONOCIDO, texto: 'con NIF de formato desconocido' },
+]);
 
 /** Tamaño a partir del cual se advierte de que un fichero de contratos es grande (MB) */
 const UMBRAL_TAMANO_MB = 20;
@@ -71,6 +77,8 @@ function prefijo(contrato, index) {
 /**
  * Valida los campos de los que depende integrar cargas en el almacén
  * (ver lib/integrar-lote.js). Un error aquí impide siempre publicar.
+ * Las fechas imposibles cuentan aquí porque fecha_publicacion decide el
+ * fichero del almacén y la integración garantiza que no quedan.
  * @param {object} contrato
  * @param {number} index
  * @returns {string[]} Array de errores encontrados
@@ -88,6 +96,9 @@ function validarIntegridad(contrato, index) {
   }
   if (!contrato.fecha_actualizacion) {
     errores.push(`${prefix} Campo 'fecha_actualizacion' es requerido (decide qué versión gana al integrar)`);
+  }
+  for (const { ruta, valor } of fechasImposibles(contrato)) {
+    errores.push(`${prefix} '${ruta}' es una fecha imposible: "${valor}" (años válidos: ${ANIO_MINIMO_FECHA}–${ANIO_MAXIMO_FECHA})`);
   }
 
   return errores;
@@ -135,14 +146,10 @@ function validarContrato(contrato, index) {
   }
 
   // Formatos
-  if (contrato.fecha_publicacion && !FECHA_REGEX.test(contrato.fecha_publicacion)) {
-    errores.push(`${prefix} 'fecha_publicacion' formato inválido: "${contrato.fecha_publicacion}" (esperado: YYYY-MM-DD)`);
-  }
-  if (contrato.fecha_adjudicacion && !FECHA_REGEX.test(contrato.fecha_adjudicacion)) {
-    errores.push(`${prefix} 'fecha_adjudicacion' formato inválido: "${contrato.fecha_adjudicacion}"`);
-  }
-  if (contrato.fecha_formalizacion && !FECHA_REGEX.test(contrato.fecha_formalizacion)) {
-    errores.push(`${prefix} 'fecha_formalizacion' formato inválido: "${contrato.fecha_formalizacion}"`);
+  for (const campo of CAMPOS_FECHA) {
+    if (contrato[campo] && !FECHA_SOLO_DIA.test(contrato[campo])) {
+      errores.push(`${prefix} '${campo}' formato inválido: "${contrato[campo]}" (esperado: YYYY-MM-DD)`);
+    }
   }
 
   // URLs seguras
@@ -214,12 +221,12 @@ function validarContrato(contrato, index) {
   }
 
   // ─── Campos enriquecidos (TED) ──────────────────────────────────────────
-  // num_ofertas: debe ser entero positivo si existe
+  // num_ofertas: entero no negativo (PLACSP o TED); 0 es un contrato desierto
   if (contrato.num_ofertas != null) {
     if (typeof contrato.num_ofertas !== 'number' || !Number.isInteger(contrato.num_ofertas)) {
       errores.push(`${prefix} 'num_ofertas' debe ser entero, es ${typeof contrato.num_ofertas}: ${contrato.num_ofertas}`);
-    } else if (contrato.num_ofertas < 1) {
-      errores.push(`${prefix} 'num_ofertas' debe ser >= 1, es ${contrato.num_ofertas}`);
+    } else if (contrato.num_ofertas < 0) {
+      errores.push(`${prefix} 'num_ofertas' debe ser >= 0, es ${contrato.num_ofertas}`);
     }
   }
 
@@ -351,23 +358,10 @@ async function main() {
 
   // Calcular completitud
   console.log('\n📊 Completitud de campos:');
-  const campos = [
-    'expediente', 'objeto', 'tipo', 'subtipo', 'procedimiento', 'estado',
-    'estado_xml', 'organismo',
-    'importe', 'importe_iva', 'valor_estimado', 'cpv', 'cpv_descripcion',
-    'duracion_meses', 'num_lotes', 'adjudicatario', 'nif_adjudicatario',
-    'fecha_publicacion', 'fecha_adjudicacion', 'url_origen', 'fuente',
-    'num_ofertas', 'ted_publication_number', 'criterios_adjudicacion',
-  ];
-
-  const completitud = {};
-  for (const campo of campos) {
-    const count = datos.filter(c => c[campo] != null && c[campo] !== '').length;
-    const pct = ((count / datos.length) * 100).toFixed(1);
-    completitud[campo] = { count, pct: parseFloat(pct) };
+  const completitud = calcularCompletitud(datos);
+  for (const [campo, { count, pct }] of Object.entries(completitud)) {
     const bar = '█'.repeat(Math.round(pct / 5)) + '░'.repeat(20 - Math.round(pct / 5));
-    const icon = pct >= 90 ? '✅' : pct >= 50 ? '⚠️' : '❌';
-    console.log(`  ${icon} ${campo.padEnd(24)} ${bar} ${pct}% (${count}/${datos.length})`);
+    console.log(`  ${iconoCompletitud(pct)} ${campo.padEnd(24)} ${bar} ${pct.toFixed(1)}% (${count}/${datos.length})`);
   }
 
   // Estadísticas por fuente
@@ -406,6 +400,18 @@ async function main() {
     console.log('  ✅ No se encontraron duplicados');
   }
 
+  // Avisar de los NIF que no identifican a una empresa
+  console.log('\n🪪 Comprobando NIF...');
+  const estadosNif = datos.filter(c => c.nif_adjudicatario).map(c => estadoNif(c.nif_adjudicatario));
+  const avisosNif = AVISOS_NIF
+    .map(({ estado, texto }) => ({ texto, total: estadosNif.filter(e => e === estado).length }))
+    .filter(({ total }) => total > 0);
+  if (avisosNif.length > 0) {
+    avisosNif.forEach(({ texto, total }) => console.log(`  ⚠️  ${total} contratos ${texto}`));
+  } else {
+    console.log('  ✅ Todos los NIF son fiables');
+  }
+
   // Resumen
   console.log('\n' + '═'.repeat(60));
   console.log('📊 RESUMEN DE VALIDACIÓN');
@@ -441,7 +447,7 @@ async function main() {
 
   // Resultado final
   if (erroresIntegridad.length > 0) {
-    console.log(`❌ VALIDACIÓN FALLIDA — ${erroresIntegridad.length} errores de integridad (id, fuentes o fecha de versión). No se puede publicar`);
+    console.log(`❌ VALIDACIÓN FALLIDA — ${erroresIntegridad.length} errores de integridad (id, fuentes, fecha de versión o fechas imposibles). No se puede publicar`);
     process.exit(1);
   } else if (todosErrores.length === 0 && camposCriticosFallidos.length === 0) {
     console.log('🎉 VALIDACIÓN EXITOSA — Todos los contratos son válidos');

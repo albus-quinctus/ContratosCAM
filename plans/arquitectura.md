@@ -96,7 +96,7 @@ Para una herramienta cívica con tráfico esporádico, las pausas de Supabase so
 GitHub Actions → scripts ETL → data/processed/contratos-normalizados.json → GitHub Pages → Frontend
 ```
 
-**Cuándo es suficiente:** hasta ~50.000 contratos (~25 MB de JSON comprimido).
+**Cuándo es suficiente:** mientras no se cumpla ninguno de los disparadores de la §6 de `plans/decision-fase6.md`: listado de la visita por defecto > 10 MB gzip, parseo de la visita por defecto en móvil de gama media > 1 s, listado de todos los años > 25 MB gzip, o necesidad funcional (búsqueda con relevancia o variantes en todos los años, o API para terceros) pedida por usuarios reales. Decisión de la Fase 6: con 66.921 contratos se mantiene, optimizado (listado por año y detalle bajo demanda).
 
 **Ventajas:**
 - Cero dependencias externas
@@ -115,7 +115,7 @@ GitHub Actions → scripts ETL → data/processed/contratos-normalizados.json �
 GitHub Actions → scripts ETL → Turso (SQLite cloud) → API libsql → Frontend
 ```
 
-**Cuándo migrar:** cuando el JSON supere ~20 MB o se quieran añadir datos históricos de varios años.
+**Cuándo migrar:** solo si se cumple alguno de los disparadores de la Fase 1 (§6 de `plans/decision-fase6.md`), preferiblemente en la variante híbrida (JSON optimizado + Turso solo para búsqueda de texto completo en todos los años).
 
 **Cambios necesarios:**
 - Añadir `@libsql/client` como dependencia
