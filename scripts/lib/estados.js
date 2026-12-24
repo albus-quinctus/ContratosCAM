@@ -1,0 +1,131 @@
+/**
+ * scripts/lib/estados.js
+ *
+ * Estados de los contratos: valores, mapeo desde PLACSP y derivación del
+ * estado. Fuente única de estos valores para el pipeline (transform.js,
+ * update-estados.js, validate.js).
+ */
+
+/** Estados derivados de un contrato, tal como se guardan en `estado` */
+export const ESTADO = Object.freeze({
+  EN_LICITACION: 'en_licitacion',
+  EN_EVALUACION: 'en_evaluacion',
+  PRE_ADJUDICADO: 'pre_adjudicado',
+  ADJUDICADO: 'adjudicado',
+  FORMALIZADO: 'formalizado',
+  RESUELTO: 'resuelto',
+  ANULADO: 'anulado',
+  POSIBLEMENTE_RESUELTO: 'posiblemente_resuelto',
+});
+
+/**
+ * Estado del histórico previo a derivarEstado y valor legible de `estado_xml`
+ * para el código PUB. Sigue siendo válido en los datos publicados.
+ */
+export const ESTADO_LEGACY = Object.freeze({
+  PUBLICADO: 'publicado',
+});
+
+/** Todos los estados válidos: derivados y legacy */
+export const ESTADOS_VALIDOS = Object.freeze([
+  ...Object.values(ESTADO),
+  ...Object.values(ESTADO_LEGACY),
+]);
+
+/** Códigos de estado del XML de PLACSP (cbc:StatusCode) */
+export const CODIGO_ESTADO_XML = Object.freeze({
+  PUB: 'PUB',
+  EV: 'EV',
+  ADJ: 'ADJ',
+  RES: 'RES',
+  ANUL: 'ANUL',
+  PRE: 'PRE',
+});
+
+/**
+ * Estados del contrato — mapeo del código XML a valor legible
+ */
+export const ESTADOS_XML = Object.freeze({
+  [CODIGO_ESTADO_XML.PUB]: ESTADO_LEGACY.PUBLICADO,
+  [CODIGO_ESTADO_XML.EV]: ESTADO.EN_EVALUACION,
+  [CODIGO_ESTADO_XML.ADJ]: ESTADO.ADJUDICADO,
+  [CODIGO_ESTADO_XML.RES]: ESTADO.RESUELTO,
+  [CODIGO_ESTADO_XML.ANUL]: ESTADO.ANULADO,
+  [CODIGO_ESTADO_XML.PRE]: ESTADO.PRE_ADJUDICADO,
+});
+
+/**
+ * Mapeo de textos de estado encontrados en el HTML de PLACSP
+ * a los valores normalizados del modelo de datos.
+ */
+export const ESTADOS_HTML = Object.freeze({
+  // Textos en español que aparecen en la ficha PLACSP
+  'publicada':                ESTADO.EN_LICITACION,
+  'en plazo':                 ESTADO.EN_LICITACION,
+  'admisión de solicitudes':  ESTADO.EN_LICITACION,
+  'en evaluación':            ESTADO.EN_EVALUACION,
+  'evaluación':               ESTADO.EN_EVALUACION,
+  'pre-adjudicada':           ESTADO.PRE_ADJUDICADO,
+  'pre adjudicada':           ESTADO.PRE_ADJUDICADO,
+  'adjudicada':               ESTADO.ADJUDICADO,
+  'adjudicado':               ESTADO.ADJUDICADO,
+  'formalizada':              ESTADO.FORMALIZADO,
+  'formalizado':              ESTADO.FORMALIZADO,
+  'resuelta':                 ESTADO.RESUELTO,
+  'resuelto':                 ESTADO.RESUELTO,
+  'anulada':                  ESTADO.ANULADO,
+  'anulado':                  ESTADO.ANULADO,
+  'desistida':                ESTADO.ANULADO,
+  'desierta':                 ESTADO.ANULADO,
+});
+
+/** Estados no terminales: los contratos en ellos son candidatos a actualizarse */
+export const ESTADOS_ACTIVOS = Object.freeze([
+  ESTADO.EN_LICITACION,
+  ESTADO.EN_EVALUACION,
+  ESTADO.PRE_ADJUDICADO,
+  ESTADO_LEGACY.PUBLICADO,
+]);
+
+/**
+ * Deriva el estado más probable de un contrato a partir de los datos disponibles.
+ * El estado del feed Atom refleja el momento de la descarga, no el estado actual.
+ * Esta función infiere un estado más fiable combinando el código XML con otros campos.
+ *
+ * @param {object} params
+ * @param {string|null} params.estadoXml - Código de estado del XML (PUB, EV, ADJ, RES, ANUL, PRE)
+ * @param {string|null} params.adjudicatario - Nombre del adjudicatario (si existe)
+ * @param {string|null} params.fechaAdjudicacion - Fecha de adjudicación ISO
+ * @param {string|null} params.fechaFormalizacion - Fecha de formalización ISO (si disponible)
+ * @param {string|null} params.fechaPublicacion - Fecha de publicación ISO
+ * @returns {string} Estado derivado normalizado
+ */
+export function derivarEstado({ estadoXml, adjudicatario, fechaAdjudicacion, fechaFormalizacion, fechaPublicacion }) {
+  // Prioridad 1: Estados terminales del XML
+  if (estadoXml === CODIGO_ESTADO_XML.ANUL) return ESTADO.ANULADO;
+  if (estadoXml === CODIGO_ESTADO_XML.RES) return ESTADO.RESUELTO;
+
+  // Prioridad 2: Si tiene fecha de formalización → formalizado
+  if (fechaFormalizacion) return ESTADO.FORMALIZADO;
+
+  // Prioridad 3: Si tiene adjudicatario y fecha de adjudicación → adjudicado
+  if (adjudicatario && fechaAdjudicacion) return ESTADO.ADJUDICADO;
+
+  // Prioridad 4: Estados intermedios del XML
+  if (estadoXml === CODIGO_ESTADO_XML.ADJ) return ESTADO.ADJUDICADO;
+  if (estadoXml === CODIGO_ESTADO_XML.PRE) return ESTADO.PRE_ADJUDICADO;
+  if (estadoXml === CODIGO_ESTADO_XML.EV) return ESTADO.EN_EVALUACION;
+
+  // Prioridad 5: Si es PUB (publicado) pero tiene mucha antigüedad → posiblemente resuelto
+  if (estadoXml === CODIGO_ESTADO_XML.PUB || !estadoXml) {
+    if (fechaPublicacion) {
+      const fechaPub = new Date(fechaPublicacion);
+      const ahora = new Date();
+      const mesesTranscurridos = (ahora - fechaPub) / (1000 * 60 * 60 * 24 * 30);
+      if (mesesTranscurridos > 6) return ESTADO.POSIBLEMENTE_RESUELTO;
+    }
+    return ESTADO.EN_LICITACION;
+  }
+
+  return ESTADO.EN_LICITACION;
+}

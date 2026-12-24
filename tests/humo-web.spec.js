@@ -8,29 +8,77 @@
  * Uso: npm run test:web
  */
 
+import fs from 'fs';
 import { test, expect } from '@playwright/test';
 
-// Páginas del sitio y el dato que solo aparece cuando han cargado los contratos
+// Páginas del sitio, el dato que solo aparece cuando han cargado los contratos
+// y la sección que contiene sus gráficas
 const PAGINAS = [
-  { ruta: '/', idioma: 'es', estadistica: '#stat-total' },
-  { ruta: '/ranking.html', idioma: 'es', estadistica: '#stat-total-adj' },
-  { ruta: '/en/', idioma: 'en', estadistica: '#stat-total' },
-  { ruta: '/en/ranking.html', idioma: 'en', estadistica: '#stat-total-adj' },
+  { ruta: '/', idioma: 'es', estadistica: '#stat-total', graficas: '#estadisticas' },
+  { ruta: '/ranking.html', idioma: 'es', estadistica: '#stat-total-adj', graficas: '.chart-section-ranking' },
+  { ruta: '/en/', idioma: 'en', estadistica: '#stat-total', graficas: '#estadisticas' },
+  { ruta: '/en/ranking.html', idioma: 'en', estadistica: '#stat-total-adj', graficas: '.chart-section-ranking' },
 ];
+
+// Páginas de contenido estático: sin datos que cargar, solo idioma y textos
+const PAGINAS_SIN_DATOS = [
+  { ruta: '/sobre.html', idioma: 'es' },
+  { ruta: '/en/sobre.html', idioma: 'en' },
+];
+// Elemento de la página cuyo texto viene de locales/<idioma>.json
+const TITULO_SOBRE = '[data-i18n="proyecto.titulo"]';
 
 // Valor de las estadísticas antes de cargar los datos (ver src/web/*.html)
 const SIN_DATOS = '—';
 const IDIOMA_INGLES = PAGINAS.find(p => p.idioma === 'en');
 // CDN de Chart.js: la web debe seguir mostrando los datos si no carga
-const CDN_GRAFICAS = '**/cdn.jsdelivr.net/**';
+const HOST_CDN = 'cdn.jsdelivr.net';
+const CDN_GRAFICAS = `**/${HOST_CDN}/**`;
+// Detalle de los contratos: se pide al abrir una ficha (ver src/web/js/datos.js)
+const DETALLE_CONTRATOS = '**/data/web/detalle/**';
+// Enlace al anuncio original dentro de una ficha
+const ENLACE_ANUNCIO = '#modal-content a[href^="http"]';
+// Celda del enlace al anuncio de cada contrato del modal del ranking
+const CELDA_ENLACE_RANKING = 'td.modal-contrato-link';
+// Columnas del CSV exportado, tal como se publican (se escriben aquí a propósito:
+// el test avisa si cambian)
+const CABECERA_CSV = 'expediente;objeto;tipo;procedimiento;organismo;importe;importe_iva;valor_estimado;acuerdo_marco;avisos_importe;adjudicatario;nif_adjudicatario;fecha_publicacion;fecha_adjudicacion;url_origen';
+// Una fila del CSV con la URL del anuncio al final (campo url_origen)
+const FILA_CSV_CON_URL = /;https?:\/\/[^;\r\n]+\r?$/m;
+const BOM = '\uFEFF';
+// Búsqueda que no coincide con ningún contrato: deja las estadísticas a cero
+const BUSQUEDA_SIN_RESULTADOS = 'zzqxjwv';
+const CERO_RESULTADOS = '0';
+const PAGINAS_ESPANOL = PAGINAS.filter(p => p.idioma === 'es');
+// Índice de los datos de la web y su carpeta (ver scripts/lib/datos-web.js)
+const RUTA_INDICE = '/data/web/indice.json';
+const RUTA_DATOS = '/data/web/';
+// Marcador del número en los textos de las traducciones
+const MARCADOR_NUMERO = '{{count, number}}';
+// Texto con el que la web da formato a los importes (ver formatearImporte)
+const FORMATO_IMPORTE = { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 };
 
-/** Apunta los errores de JavaScript y de consola de la página. */
-function vigilarErrores(page) {
+/**
+ * Apunta los errores de JavaScript y de consola de la página.
+ * @param {import('@playwright/test').Page} page
+ * @param {string} [urlIgnorada] - No apunta los errores de consola de recursos cuya URL la contenga
+ */
+function vigilarErrores(page, urlIgnorada) {
   const errores = [];
   page.on('pageerror', error => errores.push(error.message));
   page.on('console', mensaje => {
-    if (mensaje.type() === 'error') errores.push(mensaje.text());
+    if (mensaje.type() !== 'error') return;
+    if (urlIgnorada && mensaje.location().url.includes(urlIgnorada)) return;
+    errores.push(mensaje.text());
   });
+  return errores;
+}
+
+/** Abre una página con el CDN de las gráficas cortado, apuntando sus errores. */
+async function abrirSinCdn(page, ruta) {
+  const errores = vigilarErrores(page, HOST_CDN);
+  await page.route(CDN_GRAFICAS, cortar => cortar.abort());
+  await page.goto(ruta);
   return errores;
 }
 
@@ -50,6 +98,21 @@ for (const pagina of PAGINAS) {
   });
 }
 
+/** Textos de src/web/locales/<idioma>.json, la fuente de las traducciones. */
+function leerTraducciones(idioma) {
+  return JSON.parse(fs.readFileSync(`src/web/locales/${idioma}.json`, 'utf8'));
+}
+
+for (const pagina of PAGINAS_SIN_DATOS) {
+  test(`${pagina.ruta} se muestra traducida y sin errores`, async ({ page }) => {
+    const errores = vigilarErrores(page);
+    await page.goto(pagina.ruta);
+    await expect(page.locator('html')).toHaveAttribute('lang', pagina.idioma);
+    await expect(page.locator(TITULO_SOBRE)).toHaveText(leerTraducciones(pagina.idioma).proyecto.titulo);
+    expect(errores).toEqual([]);
+  });
+}
+
 test('con el navegador en inglés, la portada redirige a /en/', async ({ browser }) => {
   const contexto = await browser.newContext({ locale: 'en-US' });
   const page = await contexto.newPage();
@@ -59,8 +122,415 @@ test('con el navegador en inglés, la portada redirige a /en/', async ({ browser
   await contexto.close();
 });
 
-test('sin el CDN de las gráficas, la portada sigue mostrando los datos', async ({ page }) => {
-  await page.route(CDN_GRAFICAS, ruta => ruta.abort());
-  await page.goto(PAGINAS[0].ruta);
-  await comprobarDatosCargados(page, PAGINAS[0]);
+for (const pagina of PAGINAS_ESPANOL) {
+  test(`sin el CDN de las gráficas, ${pagina.ruta} oculta las gráficas y los filtros funcionan`, async ({ page }) => {
+    const erroresJs = [];
+    page.on('pageerror', error => erroresJs.push(error.message));
+    await page.route(CDN_GRAFICAS, ruta => ruta.abort());
+    await page.goto(pagina.ruta);
+    await comprobarDatosCargados(page, pagina);
+    await expect(page.locator(pagina.graficas)).toBeHidden();
+    await page.locator('#input-busqueda').fill(BUSQUEDA_SIN_RESULTADOS);
+    await expect(page.locator(pagina.estadistica)).toHaveText(CERO_RESULTADOS);
+    expect(erroresJs).toEqual([]);
+  });
+}
+
+const PAGINAS_RANKING = PAGINAS.filter(p => p.estadistica === '#stat-total-adj');
+const PAGINAS_INDICE = PAGINAS.filter(p => p.estadistica === '#stat-total');
+
+for (const pagina of PAGINAS_INDICE) {
+  test(`${pagina.ruta}: la ficha de un contrato carga su detalle y enlaza al anuncio`, async ({ page }) => {
+    const errores = await abrirSinCdn(page, pagina.ruta);
+    await comprobarDatosCargados(page, pagina);
+    await page.locator('#tabla-body tr').first().click();
+    await expect(page.locator(ENLACE_ANUNCIO)).toHaveText(leerTraducciones(pagina.idioma).indice.detalle.verAnuncio);
+    expect(errores).toEqual([]);
+  });
+}
+
+/** Respuestas con las que falla el detalle: sin conexión o sin el contrato pedido */
+const FALLOS_DETALLE = [
+  { nombre: 'sin conexión', responder: ruta => ruta.abort() },
+  { nombre: 'sin el contrato en su trozo', responder: ruta => ruta.fulfill({ json: {} }) },
+];
+
+for (const { nombre, responder } of FALLOS_DETALLE) {
+  test(`si falla el detalle (${nombre}), la ficha lo avisa y no muestra enlaces`, async ({ page }) => {
+    const errores = [];
+    page.on('pageerror', error => errores.push(error.message));
+    await page.route(DETALLE_CONTRATOS, responder);
+    await page.route(CDN_GRAFICAS, cortar => cortar.abort());
+    await page.goto(PAGINAS[0].ruta);
+    await comprobarDatosCargados(page, PAGINAS[0]);
+    await page.locator('#tabla-body tr').first().click();
+    await expect(page.locator('#modal-content')).toContainText(leerTraducciones(PAGINAS[0].idioma).comun.errorCargaDetalle);
+    await expect(page.locator(ENLACE_ANUNCIO)).toHaveCount(0);
+    expect(errores).toEqual([]);
+  });
+}
+
+for (const pagina of PAGINAS_RANKING) {
+  test(`${pagina.ruta}: el modal de una empresa carga los enlaces a sus anuncios`, async ({ page }) => {
+    const errores = await abrirSinCdn(page, pagina.ruta);
+    await comprobarDatosCargados(page, pagina);
+    await page.locator('#tabla-body tr').first().click();
+    await expect(page.locator(`${CELDA_ENLACE_RANKING} a[href^="http"]`).first()).toBeVisible();
+    expect(errores).toEqual([]);
+  });
+}
+
+test('si falla el detalle, el modal del ranking lo avisa y no muestra enlaces', async ({ page }) => {
+  const errores = [];
+  page.on('pageerror', error => errores.push(error.message));
+  await page.route(DETALLE_CONTRATOS, ruta => ruta.abort());
+  await page.route(CDN_GRAFICAS, cortar => cortar.abort());
+  const pagina = PAGINAS_RANKING[0];
+  await page.goto(pagina.ruta);
+  await comprobarDatosCargados(page, pagina);
+  await page.locator('#tabla-body tr').first().click();
+  await expect(page.locator('#modal-content')).toContainText(leerTraducciones(pagina.idioma).comun.errorCargaDetalle);
+  await expect(page.locator(`${CELDA_ENLACE_RANKING} a`)).toHaveCount(0);
+  expect(errores).toEqual([]);
 });
+
+test('el CSV exportado incluye las columnas del detalle', async ({ page }) => {
+  const errores = await abrirSinCdn(page, PAGINAS_INDICE[0].ruta);
+  await comprobarDatosCargados(page, PAGINAS_INDICE[0]);
+  const [descarga] = await Promise.all([
+    page.waitForEvent('download'),
+    page.locator('#btn-exportar').click(),
+  ]);
+  const csv = fs.readFileSync(await descarga.path(), 'utf8').replace(BOM, '');
+  expect(csv.split(/\r?\n/)[0]).toBe(CABECERA_CSV);
+  expect(csv).toMatch(FILA_CSV_CON_URL);
+  await expect(page.locator('#btn-exportar')).toBeEnabled();
+  await expect(page.locator('#btn-exportar')).toHaveText(leerTraducciones(PAGINAS_INDICE[0].idioma).comun.exportarCsv);
+  expect(errores).toEqual([]);
+});
+
+test('si falla el detalle, el botón del CSV lo indica', async ({ page }) => {
+  const errores = [];
+  page.on('pageerror', error => errores.push(error.message));
+  await page.route(DETALLE_CONTRATOS, ruta => ruta.abort());
+  await page.route(CDN_GRAFICAS, cortar => cortar.abort());
+  await page.goto(PAGINAS_INDICE[0].ruta);
+  await comprobarDatosCargados(page, PAGINAS_INDICE[0]);
+  await page.locator('#btn-exportar').click();
+  await expect(page.locator('#btn-exportar')).toHaveText(leerTraducciones(PAGINAS_INDICE[0].idioma).comun.errorCsv);
+  await expect(page.locator('#btn-exportar')).toBeEnabled();
+  expect(errores).toEqual([]);
+});
+
+/**
+ * Contrato con reparto de lotes que carga la web por defecto (el año más
+ * reciente): el de mayor importe de su empresa que tiene otros adjudicatarios
+ * con NIF. Se elige a partir de los datos publicados, no de un contrato fijo.
+ * @param {import('@playwright/test').APIRequestContext} request
+ */
+async function contratoConReparto(request) {
+  const indice = await (await request.get(RUTA_INDICE)).json();
+  const archivo = indice.archivos.find(a => a.anio).archivo;
+  const listado = await (await request.get(RUTA_DATOS + archivo)).json();
+  const candidatos = listado
+    .filter(c => c.reparto_lotes && c.reparto_lotes.otros.some(e => e.nif_adjudicatario))
+    .sort((a, b) => (b.reparto_lotes.importe_propio || 0) - (a.reparto_lotes.importe_propio || 0));
+  expect(candidatos.length).toBeGreaterThan(0);
+  const [caso] = candidatos;
+  return { caso, otroNif: caso.reparto_lotes.otros.find(e => e.nif_adjudicatario).nif_adjudicatario };
+}
+
+test('la portada encuentra un contrato por el NIF de otro adjudicatario y avisa de los demás', async ({ page, request }) => {
+  const { caso, otroNif } = await contratoConReparto(request);
+  const errores = await abrirSinCdn(page, PAGINAS_INDICE[0].ruta);
+  await comprobarDatosCargados(page, PAGINAS_INDICE[0]);
+  await page.locator('#input-busqueda').fill(`${otroNif} ${caso.expediente}`);
+  const fila = page.locator('#tabla-body tr').first();
+  await expect(fila.locator('.cell-adjudicatario')).toContainText(caso.adjudicatario);
+  const otros = caso.reparto_lotes.otros;
+  await expect(fila.locator('.adjudicatarios-mas')).toHaveText(
+    leerTraducciones(PAGINAS_INDICE[0].idioma).indice.adjudicatariosMas.replace(MARCADOR_NUMERO, String(otros.length)));
+  expect(errores).toEqual([]);
+});
+
+test('el modal del ranking muestra a cada empresa solo el importe de sus lotes', async ({ page, request }) => {
+  const { caso } = await contratoConReparto(request);
+  const pagina = PAGINAS_RANKING[0];
+  const errores = await abrirSinCdn(page, pagina.ruta);
+  await comprobarDatosCargados(page, pagina);
+  await page.locator('#input-busqueda').fill(caso.nif_adjudicatario);
+  await page.locator('#tabla-body tr').first().click();
+  const importe = page.locator('#modal-content tr', { hasText: caso.objeto }).locator('.modal-contrato-importe');
+  await expect(importe).toHaveText(caso.reparto_lotes.importe_propio.toLocaleString('es-ES', FORMATO_IMPORTE));
+  await expect(importe).not.toHaveText(caso.importe.toLocaleString('es-ES', FORMATO_IMPORTE));
+  expect(errores).toEqual([]);
+});
+
+// Años que carga la web por defecto: los más recientes del índice (igual que
+// ANIOS_POR_DEFECTO de src/web/js/datos.js)
+const ANIOS_POR_DEFECTO_TEST = 2;
+// Categoría de los contratos sin organismo clasificado (ver src/web/js/filtros.js)
+const CATEGORIA_SIN_CLASIFICAR = 'otros';
+// Tipo con etiqueta traducida (ver locales/*.json → tipos)
+const TIPO_CON_ETIQUETA = 'servicios';
+// Las claves del ETL llevan guion bajo: no debe verse en los selectores
+const SEPARADOR_CLAVE = '_';
+// Importes de un rango inválido (mínimo mayor que el máximo)
+const IMPORTE_MINIMO_INVALIDO = '1000';
+const IMPORTE_MAXIMO_INVALIDO = '10';
+const SELECTOR_ANIOS = '#selector-anios-casillas';
+
+/**
+ * Contratos de los años que carga la web por defecto, tal como se publican.
+ * @param {import('@playwright/test').APIRequestContext} request
+ */
+async function listadosPorDefecto(request) {
+  const indice = await (await request.get(RUTA_INDICE)).json();
+  const archivos = indice.archivos.filter(a => a.anio).slice(0, ANIOS_POR_DEFECTO_TEST);
+  const listados = await Promise.all(archivos.map(async a => (await request.get(RUTA_DATOS + a.archivo)).json()));
+  return listados.flat();
+}
+
+/** Categoría con más contratos y su recuento. */
+function categoriaMayoritaria(contratos) {
+  const conteo = new Map();
+  for (const c of contratos) {
+    const categoria = c.categoria_organismo || CATEGORIA_SIN_CLASIFICAR;
+    conteo.set(categoria, (conteo.get(categoria) || 0) + 1);
+  }
+  const [categoria, total] = [...conteo.entries()].sort((a, b) => b[1] - a[1])[0];
+  return { categoria, total };
+}
+
+for (const pagina of PAGINAS) {
+  test(`${pagina.ruta}: el contador de cada categoría cuenta sus contratos`, async ({ page, request }) => {
+    const contratos = await listadosPorDefecto(request);
+    // El ranking solo incluye contratos con adjudicatario, y cada uno cuenta una
+    // vez; por defecto suma lo adjudicado, sin los acuerdos marco
+    const contados = PAGINAS_RANKING.includes(pagina)
+      ? contratos.filter(c => c.adjudicatario && !c.acuerdo_marco)
+      : contratos;
+    const { categoria, total } = categoriaMayoritaria(contados);
+    const errores = await abrirSinCdn(page, pagina.ruta);
+    await comprobarDatosCargados(page, pagina);
+    await expect(page.locator(`#filtro-categoria option[value="${categoria}"]`)).toHaveText(new RegExp(`\\(${total}\\)$`));
+    expect(errores).toEqual([]);
+  });
+
+  test(`${pagina.ruta}: tipo y procedimiento se muestran traducidos`, async ({ page }) => {
+    const errores = await abrirSinCdn(page, pagina.ruta);
+    await comprobarDatosCargados(page, pagina);
+    await expect(page.locator(`#filtro-tipo option[value="${TIPO_CON_ETIQUETA}"]`))
+      .toHaveText(leerTraducciones(pagina.idioma).tipos[TIPO_CON_ETIQUETA]);
+    const selectores = PAGINAS_INDICE.includes(pagina) ? ['#filtro-tipo', '#filtro-procedimiento'] : ['#filtro-tipo'];
+    for (const selector of selectores) {
+      const textos = await page.locator(`${selector} option`).allTextContents();
+      expect(textos.filter(texto => texto.includes(SEPARADOR_CLAVE))).toEqual([]);
+    }
+    expect(errores).toEqual([]);
+  });
+
+  test(`${pagina.ruta}: el selector de años sale del índice y nunca se queda vacío`, async ({ page, request }) => {
+    const indice = await (await request.get(RUTA_INDICE)).json();
+    const errores = await abrirSinCdn(page, pagina.ruta);
+    await comprobarDatosCargados(page, pagina);
+    const etiquetas = page.locator(`${SELECTOR_ANIOS} label`);
+    await expect(etiquetas).toHaveText(indice.archivos.map(a => a.anio || leerTraducciones(pagina.idioma).anios.sinFecha));
+    const marcadas = page.locator(`${SELECTOR_ANIOS} input:checked`);
+    await expect(marcadas).toHaveCount(ANIOS_POR_DEFECTO_TEST);
+    for (let i = 0; i < indice.archivos.length; i++) {
+      await etiquetas.nth(i).locator('input').evaluate(casilla => { if (casilla.checked) casilla.click(); });
+      expect(await marcadas.count()).toBeGreaterThan(0);
+    }
+    expect(errores).toEqual([]);
+  });
+}
+
+for (const pagina of PAGINAS_INDICE) {
+  test(`${pagina.ruta}: avisa si el importe mínimo supera al máximo`, async ({ page }) => {
+    const traducciones = leerTraducciones(pagina.idioma);
+    const errores = await abrirSinCdn(page, pagina.ruta);
+    await comprobarDatosCargados(page, pagina);
+    await page.locator('#btn-filtros').click();
+    await page.locator('#filtro-importe-min').fill(IMPORTE_MINIMO_INVALIDO);
+    await page.locator('#filtro-importe-max').fill(IMPORTE_MAXIMO_INVALIDO);
+    await expect(page.locator('#aviso-importe')).toHaveText(traducciones.filtros.importeRangoInvalido);
+    await expect(page.locator('#filtro-importe-min')).toHaveAttribute('aria-invalid', 'true');
+    await expect(page.locator('#filtro-importe-max')).toHaveAttribute('aria-invalid', 'true');
+    await expect(page.locator('#results-count')).not.toHaveText(traducciones.comun.sinResultados);
+    await page.locator('#filtro-importe-min').fill('');
+    await expect(page.locator('#aviso-importe')).toBeHidden();
+    expect(errores).toEqual([]);
+  });
+}
+
+// Expediente que solo está en el listado de 2023 (Ayuntamiento de Valdemorillo)
+const EXPEDIENTE_ANTIGUO = '3770/2023';
+// Fechas sin contratos en los años por defecto
+const FECHA_DESDE_ANTIGUA = '2019-01-01';
+const FECHA_HASTA_ANTIGUA = '2019-12-31';
+
+/** Despliega el panel de filtros si la página lo pliega (la portada). */
+async function abrirFiltros(page) {
+  const boton = page.locator('#btn-filtros');
+  if (await boton.count() > 0) await boton.click();
+}
+
+/** Marca todos los años, espera a que su valor esté entre las opciones y lo elige. */
+async function elegirValor(page, id, valor) {
+  await page.locator('#btn-todos-anios').click();
+  await expect(page.locator(`#${id} option[value=${JSON.stringify(valor)}]`)).toHaveCount(1);
+  await abrirFiltros(page);
+  await page.locator(`#${id}`).selectOption(valor);
+}
+
+for (const pagina of PAGINAS) {
+  test(`${pagina.ruta}: avisa del filtro que se quita al cambiar de años`, async ({ page, request }) => {
+    const indice = await (await request.get(RUTA_INDICE)).json();
+    const recientes = await listadosPorDefecto(request);
+    const organismosRecientes = new Set(recientes.map(c => c.organismo));
+    const antiguo = indice.archivos.filter(a => a.anio).at(-1);
+    const listadoAntiguo = await (await request.get(RUTA_DATOS + antiguo.archivo)).json();
+    const organismo = listadoAntiguo.find(c => c.organismo && c.adjudicatario && !organismosRecientes.has(c.organismo)).organismo;
+
+    const errores = await abrirSinCdn(page, pagina.ruta);
+    await comprobarDatosCargados(page, pagina);
+    await elegirValor(page, 'filtro-organismo', organismo);
+    await expect(page.locator('#aviso-filtros')).toBeHidden();
+    const casillas = page.locator(`${SELECTOR_ANIOS} input`);
+    // El año del organismo se desmarca el último: el aviso es del cambio que
+    // quita el filtro, y el siguiente cambio lo oculta (p. ej. el de «Sin fecha»)
+    const posicionAntiguo = indice.archivos.indexOf(antiguo);
+    const otras = indice.archivos.map((_, i) => i).filter(i => i >= ANIOS_POR_DEFECTO_TEST && i !== posicionAntiguo);
+    for (const i of [...otras, posicionAntiguo]) {
+      await casillas.nth(i).evaluate(casilla => casilla.click());
+    }
+    await expect(page.locator('#aviso-filtros')).toBeVisible();
+    await expect(page.locator('#aviso-filtros')).toContainText(organismo);
+    await expect(page.locator('#filtro-organismo')).toHaveValue('');
+    await page.locator('#btn-limpiar').evaluate(boton => boton.click());
+    await expect(page.locator('#aviso-filtros')).toBeHidden();
+    expect(errores).toEqual([]);
+  });
+
+  test(`${pagina.ruta}: sin resultados, ofrece buscar en todos los años`, async ({ page, request }) => {
+    const indice = await (await request.get(RUTA_INDICE)).json();
+    const errores = await abrirSinCdn(page, pagina.ruta);
+    await comprobarDatosCargados(page, pagina);
+    let busqueda = EXPEDIENTE_ANTIGUO;
+    if (PAGINAS_RANKING.includes(pagina)) {
+      // Un NIF de los años no cargados por defecto que no aparece en los que sí lo están
+      const recientes = await listadosPorDefecto(request);
+      const nifsRecientes = new Set(recientes.map(c => c.nif_adjudicatario));
+      const antiguos = await Promise.all(indice.archivos.filter(a => a.anio).slice(ANIOS_POR_DEFECTO_TEST)
+        .map(async a => (await request.get(RUTA_DATOS + a.archivo)).json()));
+      busqueda = antiguos.flat().find(c => c.adjudicatario && c.nif_adjudicatario && !nifsRecientes.has(c.nif_adjudicatario)).nif_adjudicatario;
+    }
+    const traducciones = leerTraducciones(pagina.idioma).comun;
+    await page.locator('#input-busqueda').fill(busqueda);
+    const boton = page.locator('.empty-state button', { hasText: traducciones.buscarTodosAnios });
+    await expect(page.locator('.empty-state')).toContainText(traducciones.fueraDeAnios);
+    await boton.click();
+    await expect(page.locator(`${SELECTOR_ANIOS} input:checked`)).toHaveCount(indice.archivos.length);
+    await expect(page.locator('#tabla-body .empty-state')).toHaveCount(0);
+    await expect(page.locator('#tabla-body tr').first()).toBeVisible();
+    expect(errores).toEqual([]);
+  });
+}
+
+for (const pagina of PAGINAS_INDICE) {
+  test(`${pagina.ruta}: con fechas sin resultados, ofrece buscar en todos los años`, async ({ page }) => {
+    const errores = await abrirSinCdn(page, pagina.ruta);
+    await comprobarDatosCargados(page, pagina);
+    await abrirFiltros(page);
+    await page.locator('#filtro-fecha-desde').fill(FECHA_DESDE_ANTIGUA);
+    await page.locator('#filtro-fecha-hasta').fill(FECHA_HASTA_ANTIGUA);
+    await expect(page.locator('.empty-state button', { hasText: leerTraducciones(pagina.idioma).comun.buscarTodosAnios })).toBeVisible();
+    expect(errores).toEqual([]);
+  });
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Importes: lo adjudicado y el techo de los acuerdos marco, por separado
+// ─────────────────────────────────────────────────────────────────────────────
+
+// Selector de la vista de importes del ranking y su opción del techo
+const VISTA_IMPORTE = '#vista-importe';
+const VISTA_TECHO = 'techo';
+const NOTA_CIFRAS = '#nota-cifras';
+const ENLACE_COMO_LEER = 'sobre.html#como-leer-cifras';
+
+// Locale de Intl de cada idioma, como en js/i18n.js
+const LOCALE_INTL = Object.freeze({ es: 'es-ES', en: 'en-GB' });
+
+/** Importe con el formato entero de la web, en el idioma de la página. */
+function formatear(valor, idioma) {
+  return valor.toLocaleString(LOCALE_INTL[idioma], FORMATO_IMPORTE);
+}
+
+for (const pagina of PAGINAS_INDICE) {
+  test(`${pagina.ruta}: el importe adjudicado no suma el techo de los acuerdos marco`, async ({ page, request }) => {
+    const contratos = await listadosPorDefecto(request);
+    const suma = lista => lista.filter(c => !c.fuera_de_totales).reduce((s, c) => s + (c.importe || 0), 0);
+    const acuerdosMarco = contratos.filter(c => c.acuerdo_marco);
+    expect(acuerdosMarco.length).toBeGreaterThan(0);
+    const errores = await abrirSinCdn(page, pagina.ruta);
+    await comprobarDatosCargados(page, pagina);
+    await expect(page.locator('#stat-importe')).toHaveAttribute('title',
+      formatear(suma(contratos.filter(c => !c.acuerdo_marco)), pagina.idioma));
+    await expect(page.locator('#stat-techo')).toHaveAttribute('title', formatear(suma(acuerdosMarco), pagina.idioma));
+    await expect(page.locator(`${NOTA_CIFRAS} a`)).toHaveAttribute('href', ENLACE_COMO_LEER);
+    expect(errores).toEqual([]);
+  });
+}
+
+/**
+ * Lo que suma el ranking de unos contratos: a cada empresa, su parte del
+ * importe (con lotes repartidos, la de sus lotes; un lote sin importe no
+ * suma), salvo los errores evidentes de la fuente.
+ */
+function sumaDelRanking(contratos) {
+  const partes = c => (c.reparto_lotes
+    ? [c.reparto_lotes.importe_propio, ...c.reparto_lotes.otros.map(e => e.importe)]
+    : [c.importe]);
+  return contratos
+    .filter(c => c.adjudicatario && !c.fuera_de_totales)
+    .flatMap(partes)
+    .reduce((s, importe) => s + (importe || 0), 0);
+}
+
+for (const pagina of PAGINAS_RANKING) {
+  test(`${pagina.ruta}: el importe del ranking reparte cada contrato sin contarlo dos veces`, async ({ page, request }) => {
+    const contratos = await listadosPorDefecto(request);
+    const errores = await abrirSinCdn(page, pagina.ruta);
+    await comprobarDatosCargados(page, pagina);
+    await expect(page.locator('#stat-importe-total')).toHaveAttribute('title',
+      formatear(sumaDelRanking(contratos.filter(c => !c.acuerdo_marco)), pagina.idioma));
+    await page.locator(VISTA_IMPORTE).selectOption(VISTA_TECHO);
+    await expect(page.locator('#stat-importe-total')).toHaveAttribute('title',
+      formatear(sumaDelRanking(contratos.filter(c => c.acuerdo_marco)), pagina.idioma));
+    expect(errores).toEqual([]);
+  });
+
+  test(`${pagina.ruta}: la vista del techo ordena los acuerdos marco`, async ({ page, request }) => {
+    const contratos = await listadosPorDefecto(request);
+    const acuerdosMarco = contratos.filter(c => c.acuerdo_marco && c.adjudicatario);
+    const { categoria, total } = categoriaMayoritaria(acuerdosMarco);
+    const traducciones = leerTraducciones(pagina.idioma);
+    const errores = await abrirSinCdn(page, pagina.ruta);
+    await comprobarDatosCargados(page, pagina);
+    await page.locator(VISTA_IMPORTE).selectOption(VISTA_TECHO);
+    await expect(page.locator('#stat-importe-etiqueta')).toHaveText(traducciones.comun.techoAcuerdosMarco);
+    await expect(page.locator(`#filtro-categoria option[value="${categoria}"]`)).toHaveText(new RegExp(`\\(${total}\\)$`));
+    // Cada contrato del modal es un acuerdo marco, con su marca enlazada a la explicación
+    await page.locator('#tabla-body tr').first().click();
+    await expect(page.locator('.modal-contrato-objeto a.badge--marca').first())
+      .toHaveText(traducciones.comun.acuerdoMarco);
+    await page.keyboard.press('Escape');
+    // «Limpiar» vuelve a lo adjudicado
+    await page.locator('#btn-limpiar').click();
+    await expect(page.locator(VISTA_IMPORTE)).not.toHaveValue(VISTA_TECHO);
+    await expect(page.locator('#stat-importe-etiqueta')).toHaveText(traducciones.comun.importeAdjudicado);
+    expect(errores).toEqual([]);
+  });
+}

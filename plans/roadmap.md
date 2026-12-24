@@ -170,7 +170,7 @@ El proyecto es open source por diseño: cualquiera puede auditar cómo se obtien
 - [x] ~~Ejecutar `npm run download:full` para la primera descarga masiva~~ — Sustituido por la carga histórica desde los ZIP anuales de PLACSP (ver abajo)
 - [x] Carga histórica 2017–2026 con el workflow `carga-historica.yml` (simulación y confirmación en dos pasos), publicada el 29-10-2026: 65.464 contratos (perfiles del contratante, plataformas agregadas y TED)
 - [x] Almacén por años (`data/processed/contratos/AAAA.json` + `indice.json`) y web con selector de años
-- [x] Evaluar si el volumen resultante requiere activar la migración a Turso — 65.671 contratos y ~91 MB tras la actualización del 2-11-2026: hay que evaluar la Fase 6
+- [x] Evaluar si el volumen resultante requiere activar la migración a Turso — 66.921 contratos y 96,9 MB (datos publicados a 30-11-2026): hay que evaluar la Fase 6
 
 **Entregable:** Histórico desde 2017 publicado y pipeline que acumula contratos semana a semana.
 
@@ -238,6 +238,7 @@ Los contratos tienen un estado que evoluciona: desde publicado → en evaluació
 - [x] Añadir filtro de estado en `src/web/index.html` (selector con opciones ordenadas por ciclo de vida)
 - [x] Añadir columna Estado en la tabla de contratos con badges de color por estado
 - [x] Mostrar estado en el modal de detalle con badge + estado XML original
+- [x] Unificar los estados en una constante compartida (`pre_adjudicado`)
 - [x] Implementar `scripts/update-estados.js`:
   - Consulta la ficha web de PLACSP para contratos en estados activos con >30 días de antigüedad
   - Actualiza el estado y la fecha de verificación
@@ -268,29 +269,39 @@ Los contratos tienen un estado que evoluciona: desde publicado → en evaluació
   - `datos.gob.es` → ficha del catálogo devuelve 404 (dataset eliminado)
   - `transparencia.gob.es` → portal informativo sin datos descargables (AEM)
   - `igae.pap.hacienda.gob.es` → todas las URLs devuelven 404 (sitio reorganizado)
-- [ ] **Bloque G:** Ejecutar `npm run enrich:nif -- --max=200` (prueba) y luego `npm run enrich:nif` (completo)
+- [ ] ~~**Bloque G:** Ejecutar `npm run enrich:nif -- --max=200` (prueba) y luego `npm run enrich:nif` (completo)~~ — Reevaluado (diciembre 2026): la prueba dio 0 de 142 y solo falta el NIF del 5,9 % de los adjudicados (3.410 de 58.088)
+- [ ] Completar el NIF desde otros contratos del mismo adjudicatario (sin red) — medido: cubriría 1.566 de los 3.410; riesgos de homónimos y personas físicas
+- [x] Informe de completitud reproducible (`npm run completitud`)
+- [x] Extraer `num_ofertas` y `fecha_formalizacion` de PLACSP (con valor en los datos tras la próxima ETL)
+- [x] Tests de casos límite, patrones como configuración y filtro de UTE ([`plans/diseno-utes.md`](diseno-utes.md))
 
 Ver plan detallado en [`plans/mejora-cobertura-y-estados.md`](mejora-cobertura-y-estados.md).
 
 ---
 
-### FASE 6 — Migración a Turso (cuando el volumen lo justifique)
-> Escalar la base de datos para datos históricos completos
+### FASE 6 — JSON estático optimizado (Turso aplazado)
+> Escalar la web para datos históricos completos
 
-Esta fase se activa cuando el JSON de datos supere ~20 MB o se quieran incorporar datos históricos de varios años. Tras la carga histórica (Fase 5b) el umbral se ha superado: 2025 y 2026 pesan más de 20 MB cada uno.
+Esta fase se activó al superar los umbrales iniciales (JSON de más de ~20 MB o datos históricos de varios años) tras la carga histórica (Fase 5b): 2025 y 2026 pesan más de 20 MB cada uno. Decisión: se mantiene el JSON estático, optimizado (opción (b) de [`plans/decision-fase6.md`](decision-fase6.md)). Turso solo se reconsiderará si se cumple alguno de los disparadores de la §6 de ese documento: listado de la visita por defecto > 10 MB gzip, parseo de la visita por defecto en móvil de gama media > 1 s, listado de todos los años > 25 MB gzip, o necesidad funcional (búsqueda con relevancia o variantes en todos los años, o API para terceros) pedida por usuarios reales.
 
-- [x] Evaluar el volumen real de datos tras la carga histórica — 65.671 contratos, ~91 MB repartidos en un fichero por año (noviembre de 2026)
-- [ ] Decidir si se migra a Turso o se mantiene el JSON estático por años
-- [ ] Crear cuenta en [Turso](https://turso.tech) y configurar base de datos
-- [ ] Añadir `@libsql/client` como dependencia
-- [ ] Modificar `scripts/import-db.js` para insertar en Turso
-- [ ] Modificar `cargarDatos()` en `src/web/js/app.js` para usar el cliente libsql
-- [ ] Configurar el token de solo lectura como variable de entorno en GitHub Actions
-- [ ] Implementar paginación server-side para datasets grandes
-- [ ] Implementar búsqueda full-text con FTS5 de SQLite
-- [ ] Cargar datos históricos (años anteriores) en la base de datos
+- [x] Evaluar el volumen real de datos tras la carga histórica — 66.921 contratos, 96,9 MB repartidos en un fichero por año (datos publicados a 30-11-2026)
+- [x] Decidir si se migra a Turso o se mantiene el JSON estático por años — decidido: opción (b), JSON estático optimizado, ver [`plans/decision-fase6.md`](decision-fase6.md)
+- [x] **6.1** Medir la línea base en navegador: transferencia, parseo y tiempo hasta pintar la tabla, con perfil móvil — medido el 13-12-2026, ver la §9 de [`plans/decision-fase6.md`](decision-fase6.md)
+- [x] **6.2** `build-web.js` genera `listado/` y `detalle/` (N = 500) a partir de los ficheros por año, con las listas de campos en una configuración compartida
+- [x] **6.3** `datos.js` carga el listado en lugar de los ficheros completos; la ficha pide el trozo de detalle al abrir
+- [x] **6.4** Modal del ranking y exportación CSV con detalle bajo demanda — medidas de 6.2 a 6.4 en la §9.x de [`plans/decision-fase6.md`](decision-fase6.md): con 4G y CPU 6× la tabla pasa de 8,0 s a 5,8 s, por encima de los 3 s de NF-02
+- [ ] **6.5** (opcional) Según las medidas de 6.3: formato de tuplas, precalcular el texto de búsqueda, dejar de publicar `entities.json` / `nif-cache.json` si no se ofrecen como descarga
+- [ ] Migrar a Turso — aplazado: solo si se cumple un disparador de la §6 de [`plans/decision-fase6.md`](decision-fase6.md)
+  - [ ] Crear cuenta en [Turso](https://turso.tech) y configurar base de datos
+  - [ ] Añadir `@libsql/client` como dependencia
+  - [ ] Modificar `scripts/import-db.js` para insertar en Turso
+  - [ ] Modificar `cargarDatos()` en `src/web/js/app.js` para usar el cliente libsql
+  - [ ] Configurar el token de solo lectura como variable de entorno en GitHub Actions
+  - [ ] Implementar paginación server-side para datasets grandes
+  - [ ] Implementar búsqueda full-text con FTS5 de SQLite
+  - [ ] Cargar datos históricos (años anteriores) en la base de datos
 
-**Entregable:** Web con acceso a datos históricos completos, búsqueda full-text y sin límite de tamaño.
+**Entregable:** Web con acceso a datos históricos completos y carga más ligera (listado por año y detalle bajo demanda); Turso solo si se cumple un disparador.
 
 ---
 
@@ -298,14 +309,14 @@ Esta fase se activa cuando el JSON de datos supere ~20 MB o se quieran incorpora
 > Que quede bien para enseñarlo y que llegue a quien lo necesita
 
 - [ ] Diseño visual cuidado (revisar tipografía, espaciado, colores)
-- [ ] Añadir página "Sobre este proyecto" con:
-  - [ ] Explicación del objetivo cívico
-  - [ ] Metodología de obtención y procesamiento de datos
-  - [ ] Cómo contribuir o reportar errores
-  - [ ] Marco legal de reutilización de datos
-- [ ] Añadir meta tags Open Graph completos para redes sociales
+- [x] Añadir página "Sobre este proyecto" con:
+  - [x] Explicación del objetivo cívico
+  - [x] Metodología de obtención y procesamiento de datos
+  - [x] Cómo contribuir o reportar errores
+  - [x] Marco legal de reutilización de datos
+- [x] Añadir meta tags Open Graph completos para redes sociales
 - [ ] Registrar dominio propio (ej. `contratoscam.es`) — opcional
-- [ ] README completo con capturas de pantalla de la web en producción
+- [x] README completo con capturas de pantalla de la web en producción
 - [ ] Escribir un artículo explicando el proyecto (para LinkedIn, blog o prensa)
 - [ ] Contactar con periodistas de datos o medios interesados en transparencia
 - [ ] Publicar en comunidades de datos abiertos y periodismo de datos

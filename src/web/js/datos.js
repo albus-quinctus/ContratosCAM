@@ -4,7 +4,10 @@
  * Carga de los datos estáticos de ContratosCAM, compartida por index.html
  * (app.js) y ranking.html (ranking.js). Los contratos se cargan por años:
  * al abrir la página, los más recientes, y el resto al marcarlos en el
- * selector de años.
+ * selector de años. De cada año se carga el listado (lo que necesitan la
+ * tabla, los filtros y el ranking); el resto de campos de un contrato
+ * (detalle) se pide en trozos solo cuando hace falta: al abrir su ficha o
+ * exportar el CSV.
  *
  * Si los contratos no se pueden cargar, no se inventan datos: la página
  * muestra un mensaje de error en la tabla (ver mostrarErrorCarga).
@@ -17,11 +20,14 @@
 // - Producción (GitHub Pages): data/ está en la raíz del sitio (también desde /en/)
 // - Desarrollo local (serve desde raíz): data/ está en la raíz del proyecto
 //
-// Los contratos están repartidos en un fichero por año (ver
-// scripts/lib/almacen-contratos.js); indice.json dice qué ficheros hay.
-const CONTRATOS_DIRS = Object.freeze([
-  window.I18n.urlRaiz + 'data/processed/contratos/',
-  '/data/processed/contratos/',
+// Los datos de los contratos los genera scripts/build-web.js (formato en
+// scripts/lib/datos-web.js); indice.json dice qué listados y trozos de detalle
+// hay. Esta ruta debe coincidir con RUTA_DATOS_WEB de esa librería (lo
+// comprueba scripts/_qa-datos-web.js).
+const RUTA_DATOS_WEB = 'data/web/';
+const DATOS_WEB_DIRS = Object.freeze([
+  window.I18n.urlRaiz + RUTA_DATOS_WEB,
+  '/' + RUTA_DATOS_WEB,
 ]);
 const INDICE_ARCHIVO = 'indice.json';
 const META_URLS = Object.freeze([
@@ -58,19 +64,24 @@ const ANIOS_POR_DEFECTO = 2;
 // Índice de contratos ya pedido (se pide una sola vez por página)
 let indicePedido = null;
 
-// Contratos de cada fichero ya pedido, por nombre de fichero
-const contratosPorArchivo = new Map();
+// Listados y trozos de detalle ya pedidos (su promesa), por ruta
+const peticionesPorArchivo = new Map();
+
+// De dónde salió cada contrato del listado: su entrada del índice y su
+// posición en el listado de ese año (ver cargarDetalle)
+const ubicaciones = new WeakMap();
 
 /**
- * Busca el índice de ficheros de contratos en las rutas posibles.
+ * Busca el índice de los datos de la web en las rutas posibles.
  * @returns {Promise<{dir: string, indice: object}>} Carpeta donde está y su contenido
  * @throws {Error} Si no se encuentra el índice o no tiene ficheros
  */
 function cargarIndice() {
   if (!indicePedido) {
     indicePedido = cargarPrimeraUrl(
-      CONTRATOS_DIRS.map(dir => dir + INDICE_ARCHIVO),
-      json => Array.isArray(json && json.archivos) && json.archivos.length > 0)
+      DATOS_WEB_DIRS.map(dir => dir + INDICE_ARCHIVO),
+      json => Array.isArray(json && json.archivos) && json.archivos.length > 0
+        && Number.isInteger(json.tamanoTrozo))
       .then(encontrado => {
         if (!encontrado) throw new Error('No se encontró el índice de contratos');
         return { dir: encontrado.url.slice(0, -INDICE_ARCHIVO.length), indice: encontrado.json };
@@ -90,27 +101,71 @@ function archivosPorDefecto(indice) {
 }
 
 /**
- * Carga los contratos de los ficheros del índice indicados. Cada fichero se
- * pide una sola vez: volver a seleccionar un año no lo descarga de nuevo.
+ * Pide un fichero de datos. Cada fichero se pide una sola vez: se guarda su
+ * promesa, así que pedirlo de nuevo (o a la vez) no lo descarga otra vez.
+ * @param {string} dir - Carpeta de los datos (la del índice)
+ * @param {string} archivo - Ruta del fichero dentro de esa carpeta
+ * @param {(json: *) => *} [alLlegar] - Transforma el JSON recibido (se guarda ya transformado)
+ * @returns {Promise<*>}
+ * @throws {Error} Si falla la descarga
+ */
+function pedirArchivo(dir, archivo, alLlegar = json => json) {
+  if (!peticionesPorArchivo.has(archivo)) {
+    const pedido = fetch(dir + archivo).then(res => {
+      if (!res.ok) throw new Error(`No se pudo cargar ${archivo}: HTTP ${res.status}`);
+      return res.json();
+    }).then(alLlegar);
+    // Si falla, se podrá volver a pedir
+    pedido.catch(() => peticionesPorArchivo.delete(archivo));
+    peticionesPorArchivo.set(archivo, pedido);
+  }
+  return peticionesPorArchivo.get(archivo);
+}
+
+/**
+ * Carga los listados de contratos de los ficheros del índice indicados, y
+ * anota de dónde sale cada contrato para poder pedir luego su detalle.
  * @param {Array<{archivo: string}>} archivos - Entradas del índice
  * @returns {Promise<Array>}
  * @throws {Error} Si falla algún fichero
  */
 async function cargarContratos(archivos) {
   const { dir } = await cargarIndice();
-  const porArchivo = await Promise.all(archivos.map(({ archivo }) => {
-    if (!contratosPorArchivo.has(archivo)) {
-      const pedido = fetch(dir + archivo).then(res => {
-        if (!res.ok) throw new Error(`No se pudo cargar ${archivo}: HTTP ${res.status}`);
-        return res.json();
-      });
-      // Si falla, se podrá volver a pedir
-      pedido.catch(() => contratosPorArchivo.delete(archivo));
-      contratosPorArchivo.set(archivo, pedido);
-    }
-    return contratosPorArchivo.get(archivo);
-  }));
+  const porArchivo = await Promise.all(archivos.map(entrada =>
+    pedirArchivo(dir, entrada.archivo, listado => {
+      listado.forEach((contrato, posicion) => ubicaciones.set(contrato, { entrada, posicion }));
+      return listado;
+    })));
   return porArchivo.flat();
+}
+
+/**
+ * Carga el contrato completo: su listado más los campos del detalle, que se
+ * piden en el trozo donde está (un trozo se pide una sola vez aunque lo
+ * necesiten varios contratos).
+ * @param {object} contrato - Contrato del listado devuelto por cargarSeleccion
+ * @returns {Promise<object>}
+ * @throws {Error} Si el contrato no viene del listado, o no se puede cargar su trozo o no está en él
+ */
+async function cargarDetalle(contrato) {
+  const ubicacion = ubicaciones.get(contrato);
+  if (!ubicacion) throw new Error(`El contrato ${contrato.id} no viene de un listado cargado`);
+  const { dir, indice } = await cargarIndice();
+  const trozo = ubicacion.entrada.detalle[Math.floor(ubicacion.posicion / indice.tamanoTrozo)];
+  if (!trozo) throw new Error(`No hay trozo de detalle para ${contrato.id} en ${ubicacion.entrada.archivo}`);
+  const detalles = await pedirArchivo(dir, trozo);
+  if (!Object.hasOwn(detalles, contrato.id)) throw new Error(`${trozo} no tiene el contrato ${contrato.id}`);
+  return { ...contrato, ...detalles[contrato.id] };
+}
+
+/**
+ * Carga los contratos completos de varios contratos del listado.
+ * @param {object[]} contratos
+ * @returns {Promise<object[]>} Los contratos completos, en el mismo orden
+ * @throws {Error} Si falla alguno (ver cargarDetalle)
+ */
+function cargarDetalles(contratos) {
+  return Promise.all(contratos.map(cargarDetalle));
 }
 
 // Número de la última selección de años pedida (ver cargarSeleccion)
@@ -230,36 +285,204 @@ function mostrarPeriodo(indice) {
 }
 
 /**
- * Valores elegidos en unos selectores.
+ * Opciones del filtro de UTEs, compartidas por index.html y ranking.html. La
+ * primera es la de por defecto; el valor '' significa "sin filtrar", como en
+ * el resto de filtros.
+ * @type {ReadonlyArray<{ valor: string, clave: string, admite: (esUte: boolean) => boolean }>}
+ */
+const OPCIONES_FILTRO_UTE = Object.freeze([
+  { valor: '', clave: 'filtros.uteIncluir', admite: () => true },
+  { valor: 'solo', clave: 'filtros.uteSolo', admite: esUte => esUte },
+  { valor: 'excluir', clave: 'filtros.uteExcluir', admite: esUte => !esUte },
+]);
+
+// Valor del filtro de UTEs cuando no se ha elegido nada
+const FILTRO_UTE_POR_DEFECTO = OPCIONES_FILTRO_UTE[0].valor;
+
+/**
+ * Rellena un selector con unas opciones traducidas.
+ * Requiere las traducciones cargadas (window.I18n.listo).
+ * @param {string} id - Id del <select>
+ * @param {ReadonlyArray<{ valor: string, clave: string }>} opciones
+ */
+function poblarOpciones(id, opciones) {
+  const select = document.getElementById(id);
+  select.innerHTML = '';
+  for (const { valor, clave } of opciones) {
+    const opt = document.createElement('option');
+    opt.value = valor;
+    opt.textContent = window.I18n.t(clave);
+    select.appendChild(opt);
+  }
+}
+
+/**
+ * Rellena el selector del filtro de UTEs con sus opciones traducidas.
+ * @param {string} id - Id del <select>
+ */
+function poblarFiltroUte(id) {
+  poblarOpciones(id, OPCIONES_FILTRO_UTE);
+}
+
+/**
+ * Indica si una entrada pasa el filtro de UTEs.
+ * @param {string} valor - Valor elegido en el selector
+ * @param {boolean} esUte - Si la entrada es una UTE
+ * @returns {boolean}
+ */
+function admiteFiltroUte(valor, esUte) {
+  return OPCIONES_FILTRO_UTE.find(opcion => opcion.valor === valor).admite(!!esUte);
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Importes: qué se suma (ver scripts/lib/marcas-importe.js y sobre.html)
+// ─────────────────────────────────────────────────────────────────────────────
+
+// Apartado de sobre.html que explica cómo leer las cifras, y prefijo del ancla
+// de cada aviso de importe dentro de él
+const PAGINA_CIFRAS = 'sobre.html';
+const ANCLA_COMO_LEER_CIFRAS = 'como-leer-cifras';
+const URL_COMO_LEER_CIFRAS = PAGINA_CIFRAS + '#' + ANCLA_COMO_LEER_CIFRAS;
+const ANCLA_ACUERDO_MARCO = 'acuerdo-marco';
+const PREFIJO_ANCLA_AVISO = 'aviso-';
+// Prefijo de la traducción del nombre de cada aviso (locales: avisosImporte)
+const PREFIJO_CLAVE_AVISO = 'avisosImporte.';
+
+/**
+ * Importes que puede sumar el ranking: lo adjudicado o el techo de gasto de
+ * los acuerdos marco, que no es gasto y no se mezcla con lo adjudicado. La
+ * primera es la de por defecto. `etiqueta`: cómo se llama su suma.
+ * @type {ReadonlyArray<{ valor: string, clave: string, etiqueta: string, admite: (c: object) => boolean }>}
+ */
+const OPCIONES_VISTA_IMPORTE = Object.freeze([
+  { valor: 'adjudicado', clave: 'filtros.vistaAdjudicado', etiqueta: 'comun.importeAdjudicado', admite: c => !c.acuerdo_marco },
+  { valor: 'techo', clave: 'filtros.vistaTecho', etiqueta: 'comun.techoAcuerdosMarco', admite: c => Boolean(c.acuerdo_marco) },
+]);
+
+// Vista de importes cuando no se ha elegido nada
+const VISTA_IMPORTE_POR_DEFECTO = OPCIONES_VISTA_IMPORTE[0].valor;
+
+/**
+ * Rellena el selector de la vista de importes con sus opciones traducidas.
+ * @param {string} id - Id del <select>
+ */
+function poblarVistaImporte(id) {
+  poblarOpciones(id, OPCIONES_VISTA_IMPORTE);
+}
+
+/**
+ * Opción de la vista de importes con un valor.
+ * @param {string} valor - Valor elegido en el selector
+ * @returns {{ valor: string, clave: string, etiqueta: string, admite: (c: object) => boolean }}
+ */
+function vistaImporte(valor) {
+  return OPCIONES_VISTA_IMPORTE.find(opcion => opcion.valor === valor);
+}
+
+/**
+ * Importe de un contrato (o de su parte) que entra en las sumas: el
+ * publicado, salvo un error evidente de la fuente, que se muestra pero no se
+ * suma.
+ * @param {object} c - Contrato del listado
+ * @param {number|null|undefined} importe - El del contrato o el de su parte (sin importe: 0)
+ * @returns {number}
+ */
+function importeSumable(c, importe) {
+  return c.fuera_de_totales ? 0 : (importe || 0);
+}
+
+/**
+ * Resumen de los importes de unos contratos: lo adjudicado y el techo de los
+ * acuerdos marco por separado, y cuántos no suman.
+ * @param {object[]} contratos - Contratos del listado
+ * @returns {{ adjudicado: number, techo: number, acuerdosMarco: number, sinImporte: number, fueraDeTotales: number }}
+ */
+function resumenImportes(contratos) {
+  const resumen = { adjudicado: 0, techo: 0, acuerdosMarco: 0, sinImporte: 0, fueraDeTotales: 0 };
+  for (const c of contratos) {
+    if (c.importe == null) resumen.sinImporte++;
+    if (c.fuera_de_totales) resumen.fueraDeTotales++;
+    if (c.acuerdo_marco) {
+      resumen.techo += importeSumable(c, c.importe);
+      resumen.acuerdosMarco++;
+    } else {
+      resumen.adjudicado += importeSumable(c, c.importe);
+    }
+  }
+  return resumen;
+}
+
+/**
+ * Marcas del importe de un contrato, con su texto y el ancla de sobre.html que
+ * las explica: primero si es un acuerdo marco y después sus avisos.
+ * Requiere las traducciones cargadas (window.I18n.listo).
+ * @param {object} c - Contrato del listado
+ * @returns {Array<{ texto: string, url: string }>}
+ */
+function marcasImporte(c) {
+  const { t } = window.I18n;
+  return [
+    ...(c.acuerdo_marco ? [{ texto: t('comun.acuerdoMarco'), url: PAGINA_CIFRAS + '#' + ANCLA_ACUERDO_MARCO }] : []),
+    ...(c.avisos_importe || []).map(aviso => ({
+      texto: t(PREFIJO_CLAVE_AVISO + aviso),
+      url: PAGINA_CIFRAS + '#' + PREFIJO_ANCLA_AVISO + aviso,
+    })),
+  ];
+}
+
+/**
+ * Valores elegidos en unos selectores, con el texto de la opción elegida.
  * @param {string[]} ids - Ids de los <select>
- * @returns {Map<string, string>} Valor de cada selector, por id
+ * @returns {Map<string, {valor: string, texto: string}>} Elección de cada selector, por id
  */
 function leerValores(ids) {
-  return new Map(ids.map(id => [id, document.getElementById(id).value]));
+  return new Map(ids.map(id => {
+    const select = document.getElementById(id);
+    const opcion = select.selectedOptions[0];
+    return [id, { valor: select.value, texto: opcion ? opcion.textContent : '' }];
+  }));
 }
 
 /**
  * Vuelve a elegir en cada selector el valor guardado con leerValores, si sigue
  * entre sus opciones; si no, la primera opción ("todos").
- * @param {Map<string, string>} valores
+ * @param {Map<string, {valor: string, texto: string}>} valores
+ * @returns {Array<{id: string, texto: string}>} Selectores con una elección que ya no existe
  */
 function restaurarValores(valores) {
-  for (const [id, valor] of valores) {
+  const perdidos = [];
+  for (const [id, { valor, texto }] of valores) {
     const select = document.getElementById(id);
     select.value = valor;
-    if (select.value !== valor) select.selectedIndex = 0;
+    if (select.value !== valor) {
+      select.selectedIndex = 0;
+      perdidos.push({ id, texto });
+    }
   }
+  return perdidos;
 }
 
 window.DatosCAM = Object.freeze({
   cargarIndice,
   cargarSeleccion,
+  cargarDetalle,
+  cargarDetalles,
   cargarMeta,
   montarSelectorAnios,
   mostrarPeriodo,
   mostrarErrorCarga,
   leerValores,
   restaurarValores,
+  FILTRO_UTE_POR_DEFECTO,
+  poblarFiltroUte,
+  admiteFiltroUte,
+  URL_COMO_LEER_CIFRAS,
+  VISTA_IMPORTE_POR_DEFECTO,
+  poblarVistaImporte,
+  vistaImporte,
+  importeSumable,
+  resumenImportes,
+  marcasImporte,
 });
 
 })();

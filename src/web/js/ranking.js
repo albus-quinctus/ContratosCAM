@@ -23,7 +23,13 @@ const CONFIG = Object.freeze({
   TOP_CHART: 10,
 });
 
+// Contratos que lista el modal de una empresa (los de mayor importe)
+const MAX_CONTRATOS_MODAL = 20;
+// Texto de la celda del enlace al anuncio cuando no hay enlace
+const SIN_ENLACE = '—';
+
 const { COLOR_PRINCIPAL } = window.Presentacion;
+const { Filtros } = window;
 
 // Mapa de criterio de ordenación → función comparadora
 const ORDENADORES = {
@@ -49,9 +55,17 @@ const CAMPO_METRICA = {
 // Selectores de filtro cuyas opciones salen de los contratos cargados
 const SELECTS_FILTRO = Object.freeze(['filtro-tipo', 'filtro-categoria', 'filtro-organismo']);
 
+// Selector de los importes que suma el ranking (ver DatosCAM.vistaImporte)
+const ID_VISTA_IMPORTE = 'vista-importe';
+
+// Campos que solo buscan en los años marcados
+const CAMPOS_FUERA_DE_ANIOS = Object.freeze(['input-busqueda']);
+
 const estado = {
+  contratos: [],          // Contratos de los años marcados
   ranking: [],            // Array de entradas agregadas por adjudicatario
   rankingFiltrado: [],    // Subconjunto tras aplicar filtros/búsqueda
+  contratosRanking: [],   // Contratos distintos del ranking (alimentan los selectores de filtro)
   paginaActual: 1,
   metricaGrafica: 'importe',  // 'importe' | 'contratos'
   chartTop10: null,
@@ -141,6 +155,80 @@ function mostrarFechaActualizacion(meta) {
 // ─────────────────────────────────────────────────────────────────────────────
 
 /**
+ * Normaliza un nombre de empresa para compararlo (minúsculas, sin tildes ni
+ * puntuación societaria). Misma normalización que `claveEmpresa`
+ * (scripts/lib/entity-resolver.js), con la que el ETL crea el entity_id
+ * provisional de las empresas sin NIF.
+ * @param {string} nombre
+ * @returns {string}
+ */
+function claveNombre(nombre) {
+  return nombre.toLowerCase()
+    .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+    .replace(/[.,;]/g, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+/**
+ * Clave de agrupación de una empresa adjudicataria: entity_id > NIF > nombre
+ * normalizado.
+ * @param {{ entity_id?: string, nif_adjudicatario?: string, adjudicatario: string }} empresa
+ * @returns {string}
+ */
+function claveEntidad(empresa) {
+  return empresa.entity_id || empresa.nif_adjudicatario || claveNombre(empresa.adjudicatario);
+}
+
+/**
+ * Empresas a las que se atribuye un contrato y el importe de cada una. Un
+ * contrato sin reparto de lotes es de su adjudicatario por entero; con
+ * reparto, cada empresa recibe solo lo que suman sus lotes (lo que no consta
+ * no se atribuye a nadie).
+ * @param {object} c - Contrato del listado
+ * @returns {Array<{ empresa: object, importe: number }>} Vacío si no tiene adjudicatario
+ */
+function participaciones(c) {
+  if (!c.adjudicatario) return [];
+  if (!c.reparto_lotes) return [{ empresa: c, importe: DatosCAM.importeSumable(c, c.importe) }];
+  return [
+    { empresa: c, importe: DatosCAM.importeSumable(c, c.reparto_lotes.importe_propio) },
+    ...c.reparto_lotes.otros.map(empresa => ({ empresa, importe: DatosCAM.importeSumable(c, empresa.importe) })),
+  ];
+}
+
+/**
+ * Indica si un contrato con lotes de varias empresas no atribuye a nadie
+ * ninguna parte de su importe (ningún lote trae importe).
+ * @param {object} c - Contrato del listado
+ * @returns {boolean}
+ */
+function quedaSinRepartir(c) {
+  return Boolean(c.reparto_lotes) && c.importe > 0
+    && c.reparto_lotes.importe_propio == null
+    && c.reparto_lotes.otros.every(empresa => empresa.importe == null);
+}
+
+/**
+ * Contratos que cuentan en la vista de importes elegida.
+ * @returns {object[]}
+ */
+function contratosDeLaVista() {
+  const vista = DatosCAM.vistaImporte(document.getElementById(ID_VISTA_IMPORTE).value);
+  return estado.contratos.filter(vista.admite);
+}
+
+/**
+ * Importe de un contrato atribuido a una empresa del ranking.
+ * @param {object} entrada - Empresa del ranking
+ * @param {object} c - Contrato de la empresa
+ * @returns {number}
+ */
+function importeDe(entrada, c) {
+  return entrada.importePorContrato.get(c);
+}
+
+/**
  * Agrupa los contratos por adjudicatario y calcula métricas por empresa.
  *
  * Estrategia de agrupación (en orden de preferencia):
@@ -151,7 +239,8 @@ function mostrarFechaActualizacion(meta) {
  *      tildes, sin puntuación societaria).
  *
  * El nombre mostrado es el más frecuente dentro del grupo (empate → más largo).
- * Solo incluye contratos con adjudicatario definido.
+ * Solo incluye contratos con adjudicatario definido. Un contrato con lotes
+ * adjudicados a varias empresas cuenta en cada una con el importe de sus lotes.
  *
  * @param {Array} contratos
  * @returns {Array} ranking ordenado por importe total desc
@@ -160,57 +249,53 @@ function construirRanking(contratos) {
   const mapa = new Map();
 
   for (const c of contratos) {
-    if (!c.adjudicatario) continue;
+    for (const { empresa, importe } of participaciones(c)) {
+      const clave = claveEntidad(empresa);
 
-    // Clave de agrupación: entity_id > NIF > nombre normalizado
-    let clave;
-    if (c.entity_id) {
-      clave = 'EID:' + c.entity_id;
-    } else if (c.nif_adjudicatario) {
-      clave = 'NIF:' + c.nif_adjudicatario;
-    } else {
-      clave = 'NOMBRE:' + c.adjudicatario.toLowerCase()
-        .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
-        .replace(/[.,;]/g, '')
-        .replace(/\s+/g, ' ')
-        .trim();
-    }
-
-    if (!mapa.has(clave)) {
-      mapa.set(clave, {
-        nif: c.nif_adjudicatario || null,
-        frecuenciaNombres: new Map(),
-        contratos: [],
-        importeTotal: 0,
-        tipos: new Set(),
-        organismos: new Set(),
-        categorias: new Set(),
-        esUte: false,
-        miembrosUte: [],
-      });
-    }
-
-    const entrada = mapa.get(clave);
-
-    if (!entrada.nif && c.nif_adjudicatario) entrada.nif = c.nif_adjudicatario;
-    if (c.es_ute) {
-      entrada.esUte = true;
-      if (c.miembros_ute && c.miembros_ute.length > 0 && entrada.miembrosUte.length === 0) {
-        entrada.miembrosUte = c.miembros_ute;
+      if (!mapa.has(clave)) {
+        mapa.set(clave, {
+          nif: empresa.nif_adjudicatario || null,
+          frecuenciaNombres: new Map(),
+          contratos: [],
+          importePorContrato: new Map(),
+          importeTotal: 0,
+          tipos: new Set(),
+          organismos: new Set(),
+          categorias: new Set(),
+          esUte: false,
+          miembrosUte: [],
+        });
       }
+
+      const entrada = mapa.get(clave);
+      entrada.importeTotal += importe;
+
+      // Una empresa con varios lotes del mismo contrato cuenta el contrato una vez
+      if (entrada.importePorContrato.has(c)) {
+        entrada.importePorContrato.set(c, entrada.importePorContrato.get(c) + importe);
+        continue;
+      }
+      entrada.importePorContrato.set(c, importe);
+
+      if (!entrada.nif && empresa.nif_adjudicatario) entrada.nif = empresa.nif_adjudicatario;
+      if (empresa.es_ute) {
+        entrada.esUte = true;
+        if (empresa.miembros_ute && empresa.miembros_ute.length > 0 && entrada.miembrosUte.length === 0) {
+          entrada.miembrosUte = empresa.miembros_ute;
+        }
+      }
+
+      const nombreLimpio = empresa.adjudicatario.trim();
+      entrada.frecuenciaNombres.set(
+        nombreLimpio,
+        (entrada.frecuenciaNombres.get(nombreLimpio) || 0) + 1
+      );
+
+      entrada.contratos.push(c);
+      if (c.tipo) entrada.tipos.add(c.tipo);
+      if (c.organismo) entrada.organismos.add(c.organismo);
+      if (c.categoria_organismo) entrada.categorias.add(c.categoria_organismo);
     }
-
-    const nombreLimpio = c.adjudicatario.trim();
-    entrada.frecuenciaNombres.set(
-      nombreLimpio,
-      (entrada.frecuenciaNombres.get(nombreLimpio) || 0) + 1
-    );
-
-    entrada.contratos.push(c);
-    entrada.importeTotal += c.importe || 0;
-    if (c.tipo) entrada.tipos.add(c.tipo);
-    if (c.organismo) entrada.organismos.add(c.organismo);
-    if (c.categoria_organismo) entrada.categorias.add(c.categoria_organismo);
   }
 
   const ranking = [...mapa.values()].map(entrada => {
@@ -228,6 +313,7 @@ function construirRanking(contratos) {
       organismos: [...entrada.organismos].sort(),
       categorias: [...entrada.categorias].sort(),
       contratos: entrada.contratos,
+      importePorContrato: entrada.importePorContrato,
       esUte: entrada.esUte,
       miembrosUte: entrada.miembrosUte,
       // Participaciones en UTEs (se calcula después)
@@ -281,6 +367,7 @@ function obtenerFiltros() {
     tipo:       document.getElementById('filtro-tipo').value,
     categoria:  document.getElementById('filtro-categoria').value,
     organismo:  document.getElementById('filtro-organismo').value,
+    ute:        document.getElementById('filtro-ute').value,
     ordenarPor: document.getElementById('ordenar-por').value,
   };
 }
@@ -301,6 +388,7 @@ function aplicarFiltros() {
     if (f.tipo      && !entrada.tipos.includes(f.tipo))           return false;
     if (f.categoria && !entrada.categorias.includes(f.categoria)) return false;
     if (f.organismo && !entrada.organismos.includes(f.organismo)) return false;
+    if (!DatosCAM.admiteFiltroUte(f.ute, entrada.esUte)) return false;
     return true;
   });
 
@@ -312,12 +400,12 @@ function aplicarFiltros() {
     rankingRecalculado = resultado.map(entrada => {
       const contratosFiltrados = entrada.contratos.filter(c => {
         if (f.tipo && c.tipo !== f.tipo) return false;
-        if (f.categoria && (c.categoria_organismo || 'otros') !== f.categoria) return false;
+        if (f.categoria && (c.categoria_organismo || Filtros.CATEGORIA_SIN_CLASIFICAR) !== f.categoria) return false;
         if (f.organismo && c.organismo !== f.organismo) return false;
         return true;
       });
       const n = contratosFiltrados.length;
-      const importeTotal = contratosFiltrados.reduce((s, c) => s + (c.importe || 0), 0);
+      const importeTotal = contratosFiltrados.reduce((s, c) => s + importeDe(entrada, c), 0);
       return Object.assign({}, entrada, {
         numContratos: n,
         importeTotal: importeTotal,
@@ -371,6 +459,7 @@ function renderizarTabla() {
       '<tr><td colspan="7"><div class="empty-state">' +
       '<p>' + esc(t('ranking.sinAdjudicatarios')) + '</p>' +
       '</div></td></tr>';
+    Filtros.sugerirTodosLosAnios(tbody.querySelector('.empty-state'), CAMPOS_FUERA_DE_ANIOS);
     return;
   }
 
@@ -386,7 +475,7 @@ function renderizarTabla() {
     const porcentaje = valorMax > 0 ? (entrada[campoMetrica] / valorMax) * 100 : 0;
     const tiposBadges = entrada.tipos
       .slice(0, 3)
-      .map(tipo => '<span class="badge ' + badgeClass(tipo) + '">' + esc(tipo) + '</span>')
+      .map(tipo => '<span class="badge ' + badgeClass(tipo) + '">' + esc(Filtros.etiquetaValor('tipo', tipo)) + '</span>')
       .join(' ');
     const numUtes = entrada.participacionesUte.length;
 
@@ -469,17 +558,41 @@ function actualizarEstadisticas() {
   document.getElementById('stat-total-adj').textContent =
     datos.length.toLocaleString(locale);
 
-  document.getElementById('stat-total-contratos').textContent =
-    datos.reduce((s, e) => s + e.numContratos, 0).toLocaleString(locale);
+  const contratos = new Set(datos.flatMap(e => e.contratosFiltrados || e.contratos));
+  document.getElementById('stat-total-contratos').textContent = contratos.size.toLocaleString(locale);
 
   const importeTotal = datos.reduce((s, e) => s + e.importeTotal, 0);
   Presentacion.mostrarImporteDestacado(
     document.getElementById('stat-importe-total'), importeTotal, formatearImporte(importeTotal));
+  const vista = DatosCAM.vistaImporte(document.getElementById(ID_VISTA_IMPORTE).value);
+  document.getElementById('stat-importe-etiqueta').textContent = t(vista.etiqueta);
+  mostrarNotaCifras(contratos, vista);
 
   const nombre = datos.length > 0 ? datos[0].nombre : null;
   document.getElementById('stat-top-empresa').textContent = nombre
     ? (nombre.length > 22 ? nombre.substring(0, 22) + '…' : nombre)
     : '—';
+}
+
+/**
+ * Nota de lo que no está sumado en el ranking. En la vista de lo adjudicado,
+ * recuerda además que los acuerdos marco de estos años se ven en su vista.
+ * @param {Set<object>} contratos - Contratos del ranking filtrado
+ * @param {{ valor: string }} vista - Vista de importes elegida
+ */
+function mostrarNotaCifras(contratos, vista) {
+  const lista = [...contratos];
+  const sinRepartir = lista.filter(quedaSinRepartir);
+  const resumen = DatosCAM.resumenImportes(lista);
+  Presentacion.mostrarNotaCifras(document.getElementById('nota-cifras'), {
+    fueraDeTotales: resumen.fueraDeTotales,
+    sinImporte: resumen.sinImporte,
+    sinRepartir: sinRepartir.length,
+    importeSinRepartir: sinRepartir.reduce((s, c) => s + c.importe, 0),
+    acuerdosMarcoAparte: vista.valor === DatosCAM.VISTA_IMPORTE_POR_DEFECTO
+      ? estado.contratos.filter(c => c.acuerdo_marco && c.adjudicatario).length
+      : 0,
+  }, formatearImporte);
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -488,7 +601,7 @@ function actualizarEstadisticas() {
 
 function renderizarGrafica() {
   const canvas = document.getElementById('chart-top10');
-  if (!canvas) return;
+  if (!canvas || !Presentacion.graficasDisponibles(canvas.closest('section'))) return;
 
   const esContratos = estado.metricaGrafica === 'contratos';
   const top10       = estado.rankingFiltrado.slice(0, CONFIG.TOP_CHART);
@@ -543,7 +656,53 @@ function renderizarGrafica() {
 // Modal de detalle de empresa
 // ─────────────────────────────────────────────────────────────────────────────
 
+// Número del último modal abierto: si mientras se cargan los enlaces de sus
+// contratos se abre otro modal o se cierra, la respuesta ya no vale
+let ultimoModal = 0;
+
+/**
+ * HTML de la celda del enlace al anuncio oficial de un contrato.
+ * @param {string|null|undefined} url - url_origen del contrato
+ * @returns {string}
+ */
+function htmlEnlace(url) {
+  const urlSegura = sanitizarUrl(url);
+  return urlSegura
+    ? '<a href="' + esc(urlSegura) + '" target="_blank" rel="noopener noreferrer" title="' + esc(t('ranking.detalle.verAnuncioOficial')) + '">↗</a>'
+    : SIN_ENLACE;
+}
+
+/**
+ * Pide el detalle de los contratos del modal y rellena la celda de enlace de
+ * cada uno. Si falla, deja las celdas sin enlace y lo avisa bajo la tabla.
+ * @param {object[]} contratos - Contratos del listado, en el orden de las filas
+ * @param {number} peticion - Número del modal que los pide (ver ultimoModal)
+ */
+async function rellenarEnlaces(contratos, peticion) {
+  const contenido = document.getElementById('modal-content');
+  const celdas = [...contenido.querySelectorAll('td.modal-contrato-link')];
+  let completos;
+  try {
+    completos = await DatosCAM.cargarDetalles(contratos);
+  } catch (err) {
+    console.error(err);
+  }
+  if (peticion !== ultimoModal) return;
+  celdas.forEach((celda, i) => {
+    celda.innerHTML = completos ? htmlEnlace(completos[i].url_origen) : SIN_ENLACE;
+    celda.removeAttribute('aria-busy');
+    celda.removeAttribute('title');
+  });
+  if (!completos) {
+    const nota = document.createElement('p');
+    nota.className = 'modal-more-note';
+    nota.textContent = t('comun.errorCargaDetalle');
+    contenido.querySelector('.modal-tabla-wrapper').after(nota);
+  }
+}
+
 function abrirModal(entrada) {
+  const peticion = ++ultimoModal;
   const overlay   = document.getElementById('modal-overlay');
   const contenido = document.getElementById('modal-content');
 
@@ -552,43 +711,43 @@ function abrirModal(entrada) {
 
   // Si hay filtros activos, usar los contratos filtrados; si no, todos
   const contratosRelevantes = entrada.contratosFiltrados || entrada.contratos;
-  const contratosOrdenados = [...contratosRelevantes].sort((a, b) => (b.importe || 0) - (a.importe || 0));
+  const contratosOrdenados = [...contratosRelevantes].sort((a, b) => importeDe(entrada, b) - importeDe(entrada, a));
 
   // Importe acumulado por tipo (un solo bucle)
   const importePorTipo = {};
   for (const c of contratosRelevantes) {
     const tipo = c.tipo || t('comun.sinClasificar');
-    importePorTipo[tipo] = (importePorTipo[tipo] || 0) + (c.importe || 0);
+    importePorTipo[tipo] = (importePorTipo[tipo] || 0) + importeDe(entrada, c);
   }
 
   const tiposHtml = Object.entries(importePorTipo)
     .sort((a, b) => b[1] - a[1])
     .map(([tipo, imp]) =>
       '<div class="modal-tipo-row">' +
-      '<span class="badge ' + badgeClass(tipo) + '">' + esc(tipo) + '</span>' +
+      '<span class="badge ' + badgeClass(tipo) + '">' + esc(Filtros.etiquetaValor('tipo', tipo)) + '</span>' +
       '<span class="modal-tipo-importe">' + formatearImporte(imp) + '</span>' +
       '</div>'
     ).join('');
 
-  // Tabla de contratos (máx. 20 por importe)
-  const contratosHtml = contratosOrdenados.slice(0, 20).map(c => {
-    const urlSegura = sanitizarUrl(c.url_origen);
+  // Tabla de contratos (los de mayor importe). El enlace al anuncio está en el
+  // detalle, que se pide después (ver rellenarEnlaces)
+  const contratosModal = contratosOrdenados.slice(0, MAX_CONTRATOS_MODAL);
+  const marcas = c => Presentacion.htmlMarcasImporte(c, esc, { conEnlace: true });
+  const contratosHtml = contratosModal.map(c => {
     return (
       '<tr>' +
-      '<td class="modal-contrato-objeto">'   + esc(c.objeto   || '—') + '</td>' +
+      '<td class="modal-contrato-objeto">'   + esc(c.objeto   || '—') +
+        (marcas(c) ? '<div class="marcas-importe">' + marcas(c) + '</div>' : '') + '</td>' +
       '<td class="modal-contrato-organismo">' + esc(c.organismo || '—') + '</td>' +
-      '<td class="modal-contrato-importe">'  + formatearImporte(c.importe) + '</td>' +
+      // Un importe que no se suma se muestra tal como lo publica la fuente
+      '<td class="modal-contrato-importe">'  + formatearImporte(c.fuera_de_totales ? c.importe : importeDe(entrada, c)) + '</td>' +
       '<td class="modal-contrato-fecha">'    + formatearFecha(c.fecha_publicacion) + '</td>' +
-      '<td class="modal-contrato-link">' +
-        (urlSegura
-          ? '<a href="' + esc(urlSegura) + '" target="_blank" rel="noopener noreferrer" title="' + esc(t('ranking.detalle.verAnuncioOficial')) + '">↗</a>'
-          : '—') +
-      '</td>' +
+      '<td class="modal-contrato-link" aria-busy="true" title="' + esc(t('comun.cargandoDetalle')) + '">…</td>' +
       '</tr>'
     );
   }).join('');
 
-  const masContratos = contratosOrdenados.length > 20
+  const masContratos = contratosOrdenados.length > MAX_CONTRATOS_MODAL
     ? '<p class="modal-more-note">' +
       esc(t('ranking.detalle.masContratos', { total: contratosOrdenados.length })) + '</p>'
     : '';
@@ -677,9 +836,11 @@ function abrirModal(entrada) {
   overlay.hidden = false;
   document.body.style.overflow = 'hidden';
   document.getElementById('modal-close').focus();
+  rellenarEnlaces(contratosModal, peticion);
 }
 
 function cerrarModal() {
+  ultimoModal++;
   document.getElementById('modal-overlay').hidden = true;
   document.body.style.overflow = '';
 }
@@ -698,7 +859,8 @@ function exportarCsv() {
     return v;
   }
 
-  const cabecera = ['posicion', 'adjudicatario', 'nif', 'num_contratos', 'importe_total', 'importe_medio', 'tipos', 'organismos'];
+  const cabecera = ['posicion', 'adjudicatario', 'nif', 'num_contratos', 'importe_total', 'importe_medio', 'importe_de', 'tipos', 'organismos'];
+  const vista = document.getElementById(ID_VISTA_IMPORTE).value;
   const filas = [
     cabecera.join(';'),
     ...estado.rankingFiltrado.map((e, i) =>
@@ -709,6 +871,7 @@ function exportarCsv() {
         e.numContratos,
         e.importeTotal.toFixed(2),
         e.importeMedio.toFixed(2),
+        vista,
         e.tipos.join(' | '),
         e.organismos.join(' | '),
       ].map(escaparCsv).join(';')
@@ -728,142 +891,14 @@ function exportarCsv() {
 // Inicialización de selectores de filtro
 // ─────────────────────────────────────────────────────────────────────────────
 
-function poblarSelect(id, valores) {
-  const select  = document.getElementById(id);
-  const primera = select.querySelector('option');
-  select.innerHTML = '';
-  select.appendChild(primera);
-  for (const v of valores) {
-    const opt = document.createElement('option');
-    opt.value = v;
-    opt.textContent = v;
-    select.appendChild(opt);
-  }
-}
-
-/**
- * Etiqueta legible de una categoría de organismo (locales/*.json → categorias.<cat>).
- * Si la categoría no tiene traducción se muestra la clave tal cual.
- */
-function etiquetaCategoria(cat) {
-  return t('categorias.' + cat, { defaultValue: cat });
-}
-
-/**
- * Puebla el selector de organismos con optgroups agrupados por categoría.
- * Usa los contratos de todas las entradas del ranking para construir el mapa.
- */
-function poblarSelectOrganismoConOptgroup() {
-  const select = document.getElementById('filtro-organismo');
-  const primera = select.querySelector('option');
-  select.innerHTML = '';
-  select.appendChild(primera);
-
-  // Construir mapa categoría → Set<organismo> desde los contratos del ranking
-  const mapaCat = {};
-  for (const entrada of estado.ranking) {
-    for (const c of entrada.contratos) {
-      if (!c.organismo) continue;
-      const cat = c.categoria_organismo || 'otros';
-      if (!mapaCat[cat]) mapaCat[cat] = new Set();
-      mapaCat[cat].add(c.organismo);
-    }
-  }
-
-  const categoriasOrdenadas = Object.keys(mapaCat)
-    .filter(k => k !== 'otros')
-    .sort((a, b) => etiquetaCategoria(a).localeCompare(etiquetaCategoria(b), locale));
-  if (mapaCat['otros']) categoriasOrdenadas.push('otros');
-
-  for (const cat of categoriasOrdenadas) {
-    const organismos = [...mapaCat[cat]].sort((a, b) => a.localeCompare(b, 'es'));
-    const optgroup = document.createElement('optgroup');
-    optgroup.label = etiquetaCategoria(cat);
-    for (const org of organismos) {
-      const opt = document.createElement('option');
-      opt.value = org;
-      opt.textContent = org;
-      optgroup.appendChild(opt);
-    }
-    select.appendChild(optgroup);
-  }
-}
-
-/**
- * Puebla el selector de categorías con las categorías presentes en el ranking.
- */
-function poblarSelectCategoria() {
-  const select = document.getElementById('filtro-categoria');
-  const primera = select.querySelector('option');
-  select.innerHTML = '';
-  select.appendChild(primera);
-
-  const conteo = {};
-  for (const entrada of estado.ranking) {
-    for (const cat of entrada.categorias) {
-      conteo[cat] = (conteo[cat] || 0) + entrada.numContratos;
-    }
-  }
-
-  const categorias = Object.keys(conteo)
-    .filter(k => k !== 'otros')
-    .sort((a, b) => etiquetaCategoria(a).localeCompare(etiquetaCategoria(b), locale));
-  if (conteo['otros']) categorias.push('otros');
-
-  for (const cat of categorias) {
-    const opt = document.createElement('option');
-    opt.value = cat;
-    opt.textContent = etiquetaCategoria(cat) + ' (' + conteo[cat] + ')';
-    select.appendChild(opt);
-  }
-}
-
-/**
- * Filtra el selector de organismos cuando se selecciona una categoría.
- */
-function filtrarOrganismosPorCategoria(categoriaSeleccionada) {
-  const select = document.getElementById('filtro-organismo');
-  const valorActual = select.value;
-  const primera = select.querySelector('option') || document.createElement('option');
-  if (!primera.value) {
-    primera.value = '';
-    primera.textContent = t('filtros.todosOrganismos');
-  }
-  select.innerHTML = '';
-  select.appendChild(primera);
-
-  if (categoriaSeleccionada) {
-    const organismos = new Set();
-    for (const entrada of estado.ranking) {
-      for (const c of entrada.contratos) {
-        if (c.organismo && (c.categoria_organismo || 'otros') === categoriaSeleccionada) {
-          organismos.add(c.organismo);
-        }
-      }
-    }
-    const lista = [...organismos].sort((a, b) => a.localeCompare(b, 'es'));
-    for (const org of lista) {
-      const opt = document.createElement('option');
-      opt.value = org;
-      opt.textContent = org;
-      select.appendChild(opt);
-    }
-  } else {
-    poblarSelectOrganismoConOptgroup();
-    return;
-  }
-
-  if (valorActual && !select.querySelector('option[value="' + CSS.escape(valorActual) + '"]')) {
-    select.value = '';
-  }
-}
-
 function inicializarFiltros() {
-  const tipos = [...new Set(estado.ranking.flatMap(e => e.tipos))].sort();
+  // Contratos distintos del ranking: uno que reparte lotes entre varias empresas está en varias entradas
+  estado.contratosRanking = [...new Set(estado.ranking.flatMap(e => e.contratos))];
 
-  poblarSelect('filtro-tipo', tipos);
-  poblarSelectCategoria();
-  poblarSelectOrganismoConOptgroup();
+  Filtros.poblarSelect('filtro-tipo', Filtros.valoresUnicos(estado.contratosRanking, 'tipo'),
+    v => Filtros.etiquetaValor('tipo', v));
+  Filtros.poblarSelectCategoria(estado.contratosRanking);
+  Filtros.poblarSelectOrganismoConOptgroup(estado.contratosRanking);
 }
 
 /**
@@ -871,10 +906,10 @@ function inicializarFiltros() {
  * elegido si sigue disponible.
  */
 function repoblarFiltros() {
-  const valores = DatosCAM.leerValores(SELECTS_FILTRO);
-  inicializarFiltros();
-  filtrarOrganismosPorCategoria(valores.get('filtro-categoria'));
-  DatosCAM.restaurarValores(valores);
+  Filtros.repoblarConservando(SELECTS_FILTRO, valores => {
+    inicializarFiltros();
+    Filtros.filtrarOrganismosPorCategoria(estado.contratosRanking, valores.get('filtro-categoria').valor);
+  });
 }
 
 /**
@@ -883,7 +918,16 @@ function repoblarFiltros() {
  * @param {Array} contratos
  */
 function mostrarAnios(contratos) {
-  estado.ranking = construirRanking(contratos);
+  estado.contratos = contratos;
+  recalcularRanking();
+}
+
+/**
+ * Recalcula el ranking con los contratos de la vista de importes elegida y
+ * vuelve a aplicar los filtros.
+ */
+function recalcularRanking() {
+  estado.ranking = construirRanking(contratosDeLaVista());
   repoblarFiltros();
   aplicarFiltros();
 }
@@ -899,6 +943,8 @@ async function init() {
     let encontrado;
     [encontrado, meta] = await Promise.all([DatosCAM.cargarIndice(), DatosCAM.cargarMeta(), window.I18n.listo]);
     DatosCAM.mostrarPeriodo(encontrado.indice);
+    // Antes que los años: al cambiarlos, el ranking lee la vista de importes
+    DatosCAM.poblarVistaImporte(ID_VISTA_IMPORTE);
     contratos = await DatosCAM.cargarSeleccion(DatosCAM.montarSelectorAnios(encontrado.indice, mostrarAnios));
   } catch (err) {
     console.error(err);
@@ -907,12 +953,17 @@ async function init() {
     mostrarFechaActualizacion(null);
     return;
   }
+  // 2. Inicializar filtros con valores únicos del ranking
+  DatosCAM.poblarFiltroUte('filtro-ute');
+
   // Si ya se ha marcado otra selección, sus contratos llegan por mostrarAnios
-  if (contratos) estado.ranking = construirRanking(contratos);
+  if (contratos) {
+    estado.contratos = contratos;
+    estado.ranking = construirRanking(contratosDeLaVista());
+  }
   estado.rankingFiltrado = [...estado.ranking];
   mostrarFechaActualizacion(meta);
 
-  // 2. Inicializar filtros con valores únicos del ranking
   inicializarFiltros();
 
   // 3. Renderizado inicial
@@ -927,11 +978,13 @@ async function init() {
   document.getElementById('filtro-tipo').addEventListener('change', aplicarFiltros);
   document.getElementById('filtro-categoria').addEventListener('change', () => {
     const cat = document.getElementById('filtro-categoria').value;
-    filtrarOrganismosPorCategoria(cat);
+    Filtros.filtrarOrganismosPorCategoria(estado.contratosRanking, cat);
     aplicarFiltros();
   });
   document.getElementById('filtro-organismo').addEventListener('change', aplicarFiltros);
+  document.getElementById('filtro-ute').addEventListener('change', aplicarFiltros);
   document.getElementById('ordenar-por').addEventListener('change', aplicarFiltros);
+  document.getElementById(ID_VISTA_IMPORTE).addEventListener('change', recalcularRanking);
 
   // 4b. Toggle de estimación UTEs
   const toggleUte = document.getElementById('toggle-ute');
@@ -944,17 +997,26 @@ async function init() {
 
   // 5. Limpiar filtros
   document.getElementById('btn-limpiar').addEventListener('click', () => {
+    document.getElementById('aviso-filtros').hidden = true;
     ['input-busqueda', 'filtro-tipo', 'filtro-categoria', 'filtro-organismo'].forEach(id => {
       document.getElementById(id).value = '';
     });
+    document.getElementById('filtro-ute').value = DatosCAM.FILTRO_UTE_POR_DEFECTO;
     document.getElementById('ordenar-por').value = 'importe';
+    const cambiaVista = document.getElementById(ID_VISTA_IMPORTE).value !== DatosCAM.VISTA_IMPORTE_POR_DEFECTO;
+    document.getElementById(ID_VISTA_IMPORTE).value = DatosCAM.VISTA_IMPORTE_POR_DEFECTO;
     // Reset toggle UTE
     const toggleUteLimpiar = document.getElementById('toggle-ute');
     if (toggleUteLimpiar) {
       toggleUteLimpiar.checked = false;
       estado.incluirEstimacionUte = false;
     }
-    filtrarOrganismosPorCategoria('');
+    // Volver a lo adjudicado cambia los contratos del ranking
+    if (cambiaVista) {
+      recalcularRanking();
+      return;
+    }
+    Filtros.filtrarOrganismosPorCategoria(estado.contratosRanking, '');
     aplicarFiltros();
   });
 

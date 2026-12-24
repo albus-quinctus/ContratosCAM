@@ -3,7 +3,8 @@
  *
  * Suite de tests unitarios para el módulo de resolución de entidades.
  * Verifica: claveEmpresa, claveOrganismo, nombreCanónico, diceCoefficient,
- * EntityResolver, construirRegistro y aplicarResolucion.
+ * EntityResolver, construirRegistro y aplicarResolucion, incluida la
+ * resolución con NIF no fiables y el nombre original de la fuente.
  *
  * Uso: node scripts/_qa-deduplicacion.js
  */
@@ -16,8 +17,13 @@ import {
   EntityResolver,
   construirRegistro,
   aplicarResolucion,
+  indiceNifsPorNombre,
+  esNifDeUte,
+  VIA_RESOLUCION,
+  MOTIVO_REVISION,
 } from './lib/entity-resolver.js';
-import { assert, assertApprox, terminar } from './lib/qa.js';
+import { NOMBRES_SIN_ASIGNAR } from './lib/empresas-conocidas.js';
+import { assert, assertApprox, assertDeep, terminar } from './lib/qa.js';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Tests: claveEmpresa
@@ -116,19 +122,19 @@ console.log('\n📋 Tests: EntityResolver');
 
 const registroTest = {
   empresas: {
-    'A12345678': {
+    'A12345674': {
       nombre_canonico: 'ACSA Obras e Infraestructuras S.A.U.',
       aliases: ['ACSA, Obras e Infraestructuras, S.A.U.', 'ACSA S.A.U.', 'Acsa SAU'],
       fuente: 'auto',
     },
-    'B87654321': {
+    'B87654323': {
       nombre_canonico: 'Recio S.L.',
       aliases: ['RECIO, S.L.', 'RECIO S.L.'],
       fuente: 'auto',
     },
   },
   aliases_sin_nif: {
-    'recio sl': 'B87654321',
+    'recio sl': 'B87654323',
   },
   organismos: {
     'org1': {
@@ -142,22 +148,22 @@ const resolver = new EntityResolver(registroTest);
 
 // Resolución por NIF exacto
 {
-  const r = resolver.resolverEmpresa('ACSA S.A.U.', 'A12345678');
-  assert('Resolver por NIF → entityId correcto', r.entityId, 'A12345678');
+  const r = resolver.resolverEmpresa('ACSA S.A.U.', 'A12345674');
+  assert('Resolver por NIF → entityId correcto', r.entityId, 'A12345674');
   assert('Resolver por NIF → nombre canónico', r.nombreCanónico, 'ACSA Obras e Infraestructuras S.A.U.');
 }
 
 // Resolución por clave normalizada (alias)
 {
   const r = resolver.resolverEmpresa('ACSA, Obras e Infraestructuras, S.A.U.', null);
-  assert('Resolver por alias → entityId correcto', r.entityId, 'A12345678');
+  assert('Resolver por alias → entityId correcto', r.entityId, 'A12345674');
   assert('Resolver por alias → nombre canónico', r.nombreCanónico, 'ACSA Obras e Infraestructuras S.A.U.');
 }
 
 // Resolución por alias_sin_nif
 {
   const r = resolver.resolverEmpresa('RECIO SL', null);
-  assert('Resolver por alias_sin_nif → entityId', r.entityId, 'B87654321');
+  assert('Resolver por alias_sin_nif → entityId', r.entityId, 'B87654323');
   assert('Resolver por alias_sin_nif → nombre canónico', r.nombreCanónico, 'Recio S.L.');
 }
 
@@ -199,33 +205,33 @@ const resolver = new EntityResolver(registroTest);
 console.log('\n📋 Tests: construirRegistro()');
 
 const contratosTest = [
-  { adjudicatario: 'ACSA S.A.U.', nif_adjudicatario: 'A12345678', organismo: 'Test' },
-  { adjudicatario: 'ACSA S.A.U.', nif_adjudicatario: 'A12345678', organismo: 'Test' },
-  { adjudicatario: 'ACSA S.A.U.', nif_adjudicatario: 'A12345678', organismo: 'Test' },
-  { adjudicatario: 'ACSA, Obras e Infraestructuras, S.A.U.', nif_adjudicatario: 'A12345678', organismo: 'Test' },
-  { adjudicatario: 'Acsa SAU', nif_adjudicatario: 'A12345678', organismo: 'Test' },
-  { adjudicatario: 'Recio S.L.', nif_adjudicatario: 'B11111111', organismo: 'Test' },
-  { adjudicatario: 'RECIO, S.L.', nif_adjudicatario: 'B11111111', organismo: 'Test' },
+  { adjudicatario: 'ACSA S.A.U.', nif_adjudicatario: 'A12345674', organismo: 'Test' },
+  { adjudicatario: 'ACSA S.A.U.', nif_adjudicatario: 'A12345674', organismo: 'Test' },
+  { adjudicatario: 'ACSA S.A.U.', nif_adjudicatario: 'A12345674', organismo: 'Test' },
+  { adjudicatario: 'ACSA, Obras e Infraestructuras, S.A.U.', nif_adjudicatario: 'A12345674', organismo: 'Test' },
+  { adjudicatario: 'Acsa SAU', nif_adjudicatario: 'A12345674', organismo: 'Test' },
+  { adjudicatario: 'Recio S.L.', nif_adjudicatario: 'B11111119', organismo: 'Test' },
+  { adjudicatario: 'RECIO, S.L.', nif_adjudicatario: 'B11111119', organismo: 'Test' },
   { adjudicatario: 'Empresa Sin NIF', nif_adjudicatario: null, organismo: 'Test' },
   { adjudicatario: 'Empresa Sin NIF', nif_adjudicatario: null, organismo: 'Test' },
 ];
 
 const registro = construirRegistro(contratosTest);
 
-assert('Registro tiene empresa A12345678',
-  registro.empresas['A12345678'] !== undefined, true);
+assert('Registro tiene empresa A12345674',
+  registro.empresas['A12345674'] !== undefined, true);
 
 assert('Nombre canónico ACSA = más frecuente',
-  registro.empresas['A12345678'].nombre_canonico, 'ACSA S.A.U.');
+  registro.empresas['A12345674'].nombre_canonico, 'ACSA S.A.U.');
 
 assert('Aliases ACSA incluye variantes',
-  registro.empresas['A12345678'].aliases.length >= 2, true);
+  registro.empresas['A12345674'].aliases.length >= 2, true);
 
-assert('Registro tiene empresa B11111111',
-  registro.empresas['B11111111'] !== undefined, true);
+assert('Registro tiene empresa B11111119',
+  registro.empresas['B11111119'] !== undefined, true);
 
 assert('Nombre canónico Recio (empate → más largo)',
-  registro.empresas['B11111111'].nombre_canonico, 'RECIO, S.L.');
+  registro.empresas['B11111119'].nombre_canonico, 'RECIO, S.L.');
 
 // Tests: detección automática de organismos
 const contratosOrg = [
@@ -277,7 +283,7 @@ assert('Todos los contratos se procesan',
   resueltos.length, contratosTest.length);
 
 assert('Contratos con NIF tienen entity_id',
-  resueltos[0].entity_id, 'A12345678');
+  resueltos[0].entity_id, 'A12345674');
 
 assert('Nombre unificado para ACSA variante',
   resueltos[3].adjudicatario, 'ACSA S.A.U.');
@@ -321,11 +327,11 @@ function construirRankingSimple(contratos) {
 const contratosResueltos = resueltos;
 const ranking = construirRankingSimple(contratosResueltos);
 
-// ACSA (5 contratos con NIF A12345678) debe ser 1 entrada
+// ACSA (5 contratos con NIF A12345674) debe ser 1 entrada
 const entradaACSA = ranking.find(e => e.nombre === 'ACSA S.A.U.');
 assert('ACSA agrupa 5 contratos en 1 entrada', entradaACSA.count, 5);
 
-// Recio (2 contratos con NIF B11111111) debe ser 1 entrada
+// Recio (2 contratos con NIF B11111119) debe ser 1 entrada
 const entradaRecio = ranking.find(e => e.nombre.includes('RECIO') || e.nombre.includes('Recio'));
 assert('Recio agrupa 2 contratos en 1 entrada', entradaRecio.count, 2);
 
@@ -335,6 +341,192 @@ assert('Empresa sin NIF agrupa por entity_id provisional', entradaSinNIF.count, 
 
 // Total de entradas en el ranking
 assert('Ranking tiene 3 entradas únicas', ranking.length, 3);
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Tests: NIF no fiables, alias ajenos y nombre original
+// Los NIF y los nombres son inventados; cada caso imita uno real.
+// ─────────────────────────────────────────────────────────────────────────────
+
+console.log('\n📋 Tests: resolución con NIF no fiables');
+
+/** Contrato de prueba con la forma que llega a resolve-entities.js */
+function contratoPrueba(id, adjudicatario, nif) {
+  return { id, adjudicatario, nif_adjudicatario: nif, organismo: 'Test' };
+}
+
+/**
+ * Construye el registro y aplica la resolución, como hace resolve-entities.js.
+ * @param {object[]} contratos
+ * @param {object} [opciones] - Opciones de construirRegistro y EntityResolver
+ */
+function resolverTodo(contratos, opciones = {}) {
+  const registro = construirRegistro(contratos, null, opciones);
+  const resolver = new EntityResolver(registro, opciones);
+  return { registro, resolver, ...aplicarResolucion(contratos, resolver) };
+}
+
+const porId = (resueltos, id) => resueltos.find(c => c.id === id);
+const revisionDe = (revision, id) => revision.find(fila => fila.id === id);
+
+// F1: errata en el NIF (imita un caso real de una multinacional con varios NIF mal escritos)
+{
+  const { registro, resolver, contratos: resueltos, revision } = resolverTodo([
+    contratoPrueba('f1-1', 'ELECTRO MEDICA SA', 'A12345674'),
+    contratoPrueba('f1-2', 'ELECTRO MEDICA SA', 'A12345674'),
+    contratoPrueba('f1-3', 'ELECTRO MEDICA SA', 'A12345674'),
+    contratoPrueba('f1-4', 'ELECTRO MEDICA, S.A.', 'A123456774'),
+    contratoPrueba('f1-5', 'ELECTRO MEDICA, S.A.', 'A12345678'),
+  ]);
+  for (const id of ['f1-4', 'f1-5']) {
+    const c = porId(resueltos, id);
+    assert(`F1 ${id}: se agrupa con el NIF válido`, c.entity_id, 'A12345674');
+    assert(`F1 ${id}: muestra el nombre canónico`, c.adjudicatario, 'ELECTRO MEDICA SA');
+    assert(`F1 ${id}: guarda el nombre original`, c.adjudicatario_original, 'ELECTRO MEDICA, S.A.');
+  }
+  assert('F1: el NIF del contrato no se modifica', porId(resueltos, 'f1-4').nif_adjudicatario, 'A123456774');
+  assert('F1: la vía es NIF_AGRUPADO',
+    resolver.resolverEmpresa('ELECTRO MEDICA, S.A.', 'A12345678').via, VIA_RESOLUCION.NIF_AGRUPADO);
+  assert('F1: el NIF de formato desconocido no acumula alias', registro.empresas['A123456774'].aliases.length, 0);
+  assert('F1: el NIF de formato desconocido queda fuera del índice',
+    [...indiceNifsPorNombre(registro).values()].some(nifs => nifs.has('A123456774')), false);
+  assert('F1: el NIF válido no cambia', porId(resueltos, 'f1-1').adjudicatario_original, undefined);
+  assert('F1: no hay filas de revisión', revision.length, 0);
+}
+
+// F2: nombre de una empresa publicado con el NIF de otra (imita un caso real de alias ajeno)
+{
+  const contratosF2 = [
+    contratoPrueba('f2-1', 'MAQUINAS VENDING SA', 'B87654323'),
+    contratoPrueba('f2-2', 'MAQUINAS VENDING SA', 'B87654323'),
+    contratoPrueba('f2-3', 'MAQUINAS VENDING SA', 'B87654323'),
+    contratoPrueba('f2-4', 'CENTRO ARBITRAJE SAU', 'B87654323'),
+    contratoPrueba('f2-5', 'CENTRO ARBITRAJE SAU', 'A23456783'),
+    contratoPrueba('f2-6', 'CENTRO ARBITRAJE SAU', 'A23456783'),
+    contratoPrueba('f2-7', 'CENTRO ARBITRAJE SAU', null),
+  ];
+  const { contratos: resueltos, revision } = resolverTodo(contratosF2);
+  assert('F2: la empresa con NIF propio no se renombra', porId(resueltos, 'f2-5').adjudicatario, 'CENTRO ARBITRAJE SAU');
+  assert('F2: …ni cambia de entidad', porId(resueltos, 'f2-5').entity_id, 'A23456783');
+  assert('F2: con el NIF ajeno muestra el canónico', porId(resueltos, 'f2-4').adjudicatario, 'MAQUINAS VENDING SA');
+  assert('F2: …y guarda el original', porId(resueltos, 'f2-4').adjudicatario_original, 'CENTRO ARBITRAJE SAU');
+  assert('F2: sin NIF queda con id provisional', porId(resueltos, 'f2-7').entity_id, claveEmpresa('CENTRO ARBITRAJE SAU'));
+  assert('F2: sin NIF conserva su nombre', porId(resueltos, 'f2-7').adjudicatario, 'CENTRO ARBITRAJE SAU');
+  assertDeep('F2: sin NIF va a revisión con los dos candidatos',
+    [revisionDe(revision, 'f2-7').motivo, revisionDe(revision, 'f2-7').candidatos],
+    [MOTIVO_REVISION.SIN_NIF_NOMBRE_AMBIGUO, ['A23456783', 'B87654323']]);
+
+  // Nombre que solo aparece con el NIF de otra empresa
+  const contratosAjeno = [
+    contratoPrueba('f2b-1', 'MAQUINAS VENDING SA', 'B87654323'),
+    contratoPrueba('f2b-2', 'PRODUCTOS DEL NORTE SL', 'B87654323'),
+    contratoPrueba('f2b-3', 'PRODUCTOS DEL NORTE SL', null),
+  ];
+  assert('F2: sin lista de excluidos, el nombre ajeno se asigna por nombre',
+    porId(resolverTodo(contratosAjeno, { nombresExcluidos: [] }).contratos, 'f2b-3').entity_id, 'B87654323');
+  const excluido = resolverTodo(contratosAjeno, { nombresExcluidos: ['PRODUCTOS DEL NORTE SL'] }).contratos;
+  assert('F2: en la lista de excluidos, sin NIF queda provisional',
+    porId(excluido, 'f2b-3').entity_id, claveEmpresa('PRODUCTOS DEL NORTE SL'));
+
+  // Lista por defecto: ARBITRADE CENTRO publicada con el NIF de otra empresa
+  const arbitrade = resolverTodo([
+    contratoPrueba('f2c-1', 'MAQUINAS VENDING SA', 'B87654323'),
+    contratoPrueba('f2c-2', 'ARBITRADE CENTRO, S.A.U.', 'B87654323'),
+    contratoPrueba('f2c-3', 'ARBITRADE CENTRO S.A.U.', null),
+  ]).contratos;
+  assert('F2: la lista por defecto incluye ARBITRADE CENTRO', NOMBRES_SIN_ASIGNAR.includes('ARBITRADE CENTRO SAU'), true);
+  assert('F2: ARBITRADE CENTRO sin NIF no se asigna a otra empresa',
+    porId(arbitrade, 'f2c-3').entity_id, claveEmpresa('ARBITRADE CENTRO S.A.U.'));
+}
+
+// F3: nombre genérico que usan dos empresas distintas
+{
+  const base = [
+    contratoPrueba('f3-1', 'SERVICIOS GENERALES SL', 'B11111119'),
+    contratoPrueba('f3-2', 'SERVICIOS GENERALES SL', 'B22222228'),
+  ];
+  for (const [descripcion, orden] of [['en orden', base], ['en orden inverso', [...base].reverse()]]) {
+    const contratosF3 = [
+      ...orden,
+      contratoPrueba('f3-3', 'SERVICIOS GENERALES SL', null),
+      contratoPrueba('f3-4', 'SERVICIOS GENERALES SL', 'B11111111'),
+    ];
+    const { registro, contratos: resueltos, revision } = resolverTodo(contratosF3);
+    assert(`F3 (${descripcion}): sin NIF queda provisional`,
+      porId(resueltos, 'f3-3').entity_id, claveEmpresa('SERVICIOS GENERALES SL'));
+    assert(`F3 (${descripcion}): sin NIF va a revisión`, revisionDe(revision, 'f3-3').motivo, MOTIVO_REVISION.SIN_NIF_NOMBRE_AMBIGUO);
+    assert(`F3 (${descripcion}): aliases_sin_nif no tiene la clave`,
+      claveEmpresa('SERVICIOS GENERALES SL') in registro.aliases_sin_nif, false);
+    assert(`F3 (${descripcion}): con NIF no válido se queda con su NIF`, porId(resueltos, 'f3-4').entity_id, 'B11111111');
+    assert(`F3 (${descripcion}): …y va a revisión por nombre ambiguo`,
+      revisionDe(revision, 'f3-4').motivo, MOTIVO_REVISION.NIF_NO_VALIDO_NOMBRE_AMBIGUO);
+  }
+}
+
+// F4: siglas legítimas de una empresa (imita un caso real de alias por siglas)
+{
+  const { resolver, contratos: resueltos } = resolverTodo([
+    contratoPrueba('f4-1', 'SOCIEDAD IBERICA DE INSTALACIONES SA', 'A11111119'),
+    contratoPrueba('f4-2', 'SOCIEDAD IBERICA DE INSTALACIONES SA', 'A11111119'),
+    contratoPrueba('f4-3', 'SOCIEDAD IBERICA DE INSTALACIONES SA', 'A11111119'),
+    contratoPrueba('f4-4', 'SII', 'A11111119'),
+    contratoPrueba('f4-5', 'SII', null),
+  ]);
+  assertDeep('F4: las siglas con NIF y sin NIF son la misma entidad',
+    [porId(resueltos, 'f4-4').entity_id, porId(resueltos, 'f4-5').entity_id], ['A11111119', 'A11111119']);
+  assert('F4: las siglas muestran el canónico', porId(resueltos, 'f4-5').adjudicatario, 'SOCIEDAD IBERICA DE INSTALACIONES SA');
+  assert('F4: sin NIF, la vía es NOMBRE', resolver.resolverEmpresa('SII', null).via, VIA_RESOLUCION.NOMBRE);
+}
+
+// F5: UTE con el mismo nombre y NIF distintos
+{
+  const { contratos: resueltos, revision } = resolverTodo([
+    contratoPrueba('f5-1', 'UTE OBRAS NORTE', 'U11111119'),
+    contratoPrueba('f5-2', 'UTE OBRAS NORTE', 'U22222228'),
+    contratoPrueba('f5-3', 'UTE OBRAS NORTE', null),
+  ]);
+  assertDeep('F5: cada UTE conserva su NIF',
+    [porId(resueltos, 'f5-1').entity_id, porId(resueltos, 'f5-2').entity_id], ['U11111119', 'U22222228']);
+  assert('F5: sin NIF va a revisión', revisionDe(revision, 'f5-3').motivo, MOTIVO_REVISION.SIN_NIF_NOMBRE_AMBIGUO);
+  assert('F5: esNifDeUte reconoce el NIF de una UTE', esNifDeUte('U11111119'), true);
+  assert('F5: esNifDeUte no reconoce el de una sociedad', esNifDeUte('A11111119'), false);
+}
+
+// F6: NIF de relleno junto a un NIF válido
+{
+  const { contratos: resueltos, revision } = resolverTodo([
+    contratoPrueba('f6-1', 'UTE LIMPIEZA SUR', 'A00000000'),
+    contratoPrueba('f6-2', 'UTE LIMPIEZA SUR', 'U33333337'),
+  ]);
+  assert('F6: el de relleno se agrupa con el NIF válido', porId(resueltos, 'f6-1').entity_id, 'U33333337');
+  assert('F6: …sin tocar su NIF', porId(resueltos, 'f6-1').nif_adjudicatario, 'A00000000');
+  assert('F6: no hay revisión', revision.length, 0);
+
+  const sinCandidato = resolverTodo([contratoPrueba('f6-3', 'EMPRESA SOLA SL', 'A00000000')]);
+  assert('F6: de relleno y sin candidato, se queda con su NIF', sinCandidato.contratos[0].entity_id, 'A00000000');
+  assert('F6: …y va a revisión', sinCandidato.revision[0].motivo, MOTIVO_REVISION.NIF_NO_VALIDO_SIN_CANDIDATO);
+}
+
+// F7: nombre original, idempotencia y reconstrucción
+{
+  const crudos = [
+    contratoPrueba('f7-1', 'ELECTRO MEDICA SA', 'A12345674'),
+    contratoPrueba('f7-2', 'ELECTRO MEDICA SA', 'A12345674'),
+    contratoPrueba('f7-3', 'ELECTRO MEDICA, S.A.', 'A12345674'),
+    contratoPrueba('f7-4', 'ELECTRO MEDICA, S.A.', 'A12345678'),
+    contratoPrueba('f7-5', 'OTRA EMPRESA SL', null),
+  ];
+  const primera = resolverTodo(crudos);
+  const segunda = aplicarResolucion(primera.contratos, primera.resolver);
+  assertDeep('F7: aplicar la resolución dos veces da el mismo resultado', segunda.contratos, primera.contratos);
+  assert('F7: el original no cambia al repetir', porId(segunda.contratos, 'f7-3').adjudicatario_original, 'ELECTRO MEDICA, S.A.');
+  assertDeep('F7: la segunda pasada no tiene cambios', segunda.cambios, []);
+  assertDeep('F7: construir el registro sobre los resueltos es igual que sobre los crudos',
+    construirRegistro(primera.contratos), construirRegistro(crudos));
+  assert('F7: un contrato sin cambio de nombre no recibe el campo',
+    'adjudicatario_original' in porId(primera.contratos, 'f7-1'), false);
+  assert('F7: los cambios incluyen los que ganan original',
+    primera.cambios.filter(c => c.gana_original).map(c => c.id).join(), 'f7-3,f7-4');
+}
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Resumen

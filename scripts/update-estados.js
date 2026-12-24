@@ -20,6 +20,7 @@
  */
 
 import { dirVigente, leerContratos, guardarContratos, tamanoContratosKb } from './lib/almacen-contratos.js';
+import { ESTADOS_HTML, ESTADOS_ACTIVOS } from './lib/estados.js';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Configuración
@@ -33,31 +34,6 @@ const TIMEOUT_MS = 15_000;
 
 /** User-Agent identificativo del proyecto */
 const USER_AGENT = 'ContratosCAM/0.1 (https://github.com/albus-quinctus/ContratosCAM; transparencia ciudadana)';
-
-/**
- * Mapeo de textos de estado encontrados en el HTML de PLACSP
- * a los valores normalizados del modelo de datos.
- */
-const ESTADOS_HTML = {
-  // Textos en español que aparecen en la ficha PLACSP
-  'publicada':                'en_licitacion',
-  'en plazo':                 'en_licitacion',
-  'admisión de solicitudes':  'en_licitacion',
-  'en evaluación':            'en_evaluacion',
-  'evaluación':               'en_evaluacion',
-  'pre-adjudicada':           'pre_adjudicado',
-  'pre adjudicada':           'pre_adjudicado',
-  'adjudicada':               'adjudicado',
-  'adjudicado':               'adjudicado',
-  'formalizada':              'formalizado',
-  'formalizado':              'formalizado',
-  'resuelta':                 'resuelto',
-  'resuelto':                 'resuelto',
-  'anulada':                  'anulado',
-  'anulado':                  'anulado',
-  'desistida':                'anulado',
-  'desierta':                 'anulado',
-};
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Utilidades
@@ -204,8 +180,7 @@ async function main() {
   // Seleccionar contratos candidatos a actualización
   const candidatos = contratos.filter(c => {
     // Solo contratos en estados "activos" (no terminales)
-    const estadosActivos = ['en_licitacion', 'en_evaluacion', 'publicado', 'pre_adjudicado', 'pre_adjudicacion'];
-    if (!estadosActivos.includes(c.estado)) return false;
+    if (!ESTADOS_ACTIVOS.includes(c.estado)) return false;
 
     // Solo contratos con URL de origen (para poder consultar la ficha)
     if (!c.url_origen) return false;

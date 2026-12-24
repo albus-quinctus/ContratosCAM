@@ -19,7 +19,9 @@ import os from 'os';
 import path from 'path';
 import { spawnSync } from 'child_process';
 import { fileURLToPath } from 'url';
-import { assert, terminar } from './lib/qa.js';
+import { ARCHIVO_SIN_FECHA } from './lib/almacen-contratos.js';
+import { LONGITUD_DIA, ANIO_MINIMO_FECHA, ANIO_MAXIMO_FECHA } from './lib/fechas.js';
+import { assert, assertDeep, terminar } from './lib/qa.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
@@ -227,6 +229,57 @@ console.log('\n📋 Tests: eliminar contratos');
   prepararEntrada([crudo(1), crudo(2)]);
   cargarYPublicar();
   assert('Una carga posterior no vuelve a incorporar el contrato eliminado', indice(PUBLICADO).total, 1);
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Tests: fechas imposibles
+// ─────────────────────────────────────────────────────────────────────────────
+
+console.log('\n📋 Tests: fechas imposibles');
+
+{
+  const FECHA_ANIO_IMPOSIBLE = '0003-03-30';
+  const FECHA_ADJUDICACION_IMPOSIBLE = '0001-01-03';
+  const EXPEDIENTE_IMPOSIBLE = 'QA-5';
+  const ARCHIVO_ANIO_IMPOSIBLE = `${FECHA_ANIO_IMPOSIBLE.substring(0, 4)}.json`;
+  const DIA_ACTUALIZACION = crudo(1).fecha_actualizacion.substring(0, LONGITUD_DIA);
+
+  /** Contrato de prueba de la copia de trabajo */
+  const imposible = () => contratosTrabajo().find(c => c.expediente === EXPEDIENTE_IMPOSIBLE);
+  /** Nombres de los ficheros de contratos de una carpeta */
+  const ficheros = dir => indice(dir).archivos.map(({ archivo }) => archivo);
+
+  // transform descarta las fechas imposibles de una carga nueva
+  prepararEntrada([crudo(5, { fecha_publicacion: FECHA_ANIO_IMPOSIBLE, fecha_adjudicacion: FECHA_ADJUDICACION_IMPOSIBLE })]);
+  assert('transform termina con una carga con fechas imposibles', ejecutar('transform.js').codigo, 0);
+  assertDeep('…la publicación es el día de la última modificación y la adjudicación queda vacía',
+    [imposible().fecha_publicacion, imposible().fecha_adjudicacion], [DIA_ACTUALIZACION, null]);
+  assert('…y no crea el fichero del año imposible', ficheros(TRABAJO).includes(ARCHIVO_ANIO_IMPOSIBLE), false);
+  assert('…ni años fuera de rango en el índice',
+    indice(TRABAJO).archivos.every(({ anio }) => anio === null || (Number(anio) >= ANIO_MINIMO_FECHA && Number(anio) <= ANIO_MAXIMO_FECHA)), true);
+  assert('…y se publica', cargarYPublicar().codigo, 0);
+
+  // Un contrato ya publicado con fechas imposibles: validate lo rechaza y la siguiente carga lo corrige
+  const rutaPublicada = path.join(PUBLICADO, indice(PUBLICADO).archivos.find(({ archivo }) =>
+    JSON.parse(fs.readFileSync(path.join(PUBLICADO, archivo), 'utf-8')).some(c => c.expediente === EXPEDIENTE_IMPOSIBLE)).archivo);
+  const publicados = JSON.parse(fs.readFileSync(rutaPublicada, 'utf-8'));
+  const publicado = publicados.find(c => c.expediente === EXPEDIENTE_IMPOSIBLE);
+  publicado.fecha_publicacion = FECHA_ANIO_IMPOSIBLE;
+  publicado.fecha_adjudicacion = FECHA_ADJUDICACION_IMPOSIBLE;
+  fs.writeFileSync(rutaPublicada, JSON.stringify(publicados, null, 2), 'utf-8');
+
+  const validacion = ejecutar('validate.js');
+  assert('validate rechaza un contrato con fechas imposibles', validacion.codigo, 1);
+  assert('…y lo explica', validacion.salida.includes('fecha imposible'), true);
+
+  prepararEntrada([crudo(6)]);
+  assert('una carga que no trae el contrato termina sin errores', ejecutar('transform.js').codigo, 0);
+  assertDeep('…y le anula las fechas imposibles',
+    [imposible().fecha_publicacion, imposible().fecha_adjudicacion], [null, null]);
+  assert('…lo deja sin fecha de publicación', ficheros(TRABAJO).includes(ARCHIVO_SIN_FECHA), true);
+  assert('…sin crear el fichero del año imposible', ficheros(TRABAJO).includes(ARCHIVO_ANIO_IMPOSIBLE), false);
+  assert('validate aprueba la copia corregida', ejecutar('validate.js').codigo, 0);
+  assert('…y se publica', ejecutar('publicar-datos.js', [`--confirmar=${indice(TRABAJO).total}`]).codigo, 0);
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
