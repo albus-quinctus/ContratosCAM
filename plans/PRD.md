@@ -332,7 +332,7 @@ Una **web pública, gratuita y sin registro** que:
 - [x] Pipeline ETL ejecuta sin errores con datos reales
 - [x] JSON generado pasa validación de schema al 100% (0 errores; `npm run validate` solo avisa de que 2025.json y 2026.json superan 20 MB)
 - [x] Informe de completitud reproducible (`npm run completitud`): adjudicatario 86,8 %, NIF 81,7 % (5,9 % de los adjudicados sin NIF), cpv 98,4 %, a 30-11-2026
-- [x] Web carga en < 3 segundos
+- [ ] Web carga en < 3 segundos (NF-02) — no se cumple con móvil: con 4G y CPU 6× la tabla tarda 5,8 s (escenario E de la §9.x de [`plans/decision-fase6.md`](decision-fase6.md), 13-12-2026); sin ralentizar, 0,6 s
 - [x] 0 vulnerabilidades en `npm audit`
 - [x] Actualización semanal automática con verificación de salud y notificación de errores
 
