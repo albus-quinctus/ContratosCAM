@@ -4,7 +4,7 @@
  * Corrección de los procedimientos guardados con la tabla antigua de
  * PROCEDIMIENTOS_PLACSP, que no coincidía con la lista oficial de CODICE
  * (p. ej. guardaba el código 9, abierto simplificado, como negociado sin
- * publicidad). La usa scripts/corregir-procedimientos.js.
+ * publicidad). Es la corrección scripts/correcciones/001-procedimientos-placsp.js.
  *
  * La tabla antigua daba una etiqueta distinta a cada código, así que de la
  * etiqueta guardada se recupera el código sin volver a descargar nada. La
@@ -17,7 +17,8 @@
  * vigente ya lo traen, y una segunda pasada no cambia nada.
  */
 
-import { CAMPO_ORIGEN, esVacio } from './integrar-lote.js';
+import { esVacio } from './integrar-lote.js';
+import { CAMPO_CODIGO, fuenteDelCampo, conCodigo, describirCambioConCodigo } from './origen-campos.js';
 import { FUENTE } from './fuentes.js';
 import { PROCEDIMIENTOS_PLACSP } from './procedimientos.js';
 
@@ -43,17 +44,13 @@ export const CODIGO_POR_ETIQUETA_ANTIGUA = Object.freeze({
 /** Fuentes cuyos procedimientos se guardaron con la tabla de PLACSP */
 const FUENTES_PLACSP = new Set([FUENTE.PLACSP, FUENTE.PLACSP_AGREGADAS]);
 
-/** Campo donde se guarda el código de procedimiento tal como viene */
-const CAMPO_CODIGO = 'procedimiento_codigo';
-
 /**
- * Fuente de la que viene el procedimiento de un contrato: la anotada en
- * origen_campos o, si no hay, la del propio contrato.
+ * Fuente de la que viene el procedimiento de un contrato.
  * @param {object} contrato
  * @returns {string}
  */
-function fuenteDelProcedimiento(contrato) {
-  return contrato[CAMPO_ORIGEN]?.procedimiento?.fuente || contrato.fuente;
+export function fuenteDelProcedimiento(contrato) {
+  return fuenteDelCampo(contrato, 'procedimiento');
 }
 
 /**
@@ -62,45 +59,35 @@ function fuenteDelProcedimiento(contrato) {
  * @returns {object|null} El contrato corregido, o null si no hay nada que corregir
  */
 export function corregirProcedimiento(contrato) {
-  if (!esVacio(contrato[CAMPO_CODIGO])) return null;
+  if (!esVacio(contrato[CAMPO_CODIGO.procedimiento])) return null;
   if (!FUENTES_PLACSP.has(fuenteDelProcedimiento(contrato))) return null;
   if (!Object.hasOwn(CODIGO_POR_ETIQUETA_ANTIGUA, contrato.procedimiento)) return null;
 
   const codigo = CODIGO_POR_ETIQUETA_ANTIGUA[contrato.procedimiento];
-  // El código va junto al procedimiento, como lo deja transform.js
-  const corregido = Object.fromEntries(Object.entries(contrato)
-    .filter(([campo]) => campo !== CAMPO_CODIGO)
-    .flatMap(([campo, valor]) => (campo === 'procedimiento'
-      ? [[campo, PROCEDIMIENTOS_PLACSP[codigo]], [CAMPO_CODIGO, codigo]]
-      : [[campo, valor]])));
-
-  // El código viene de la misma versión de origen que el procedimiento
-  const origenProcedimiento = contrato[CAMPO_ORIGEN]?.procedimiento;
-  if (origenProcedimiento) {
-    corregido[CAMPO_ORIGEN] = { ...contrato[CAMPO_ORIGEN], [CAMPO_CODIGO]: origenProcedimiento };
-  }
-  return corregido;
+  return conCodigo(contrato, 'procedimiento', PROCEDIMIENTOS_PLACSP[codigo], codigo);
 }
 
 /**
- * Corrige los procedimientos de todos los contratos.
- * @param {object[]} contratos
- * @returns {{ contratos: object[], corregidos: number, cambios: Array<{ antes: string, codigo: string, despues: string, total: number }> }}
- *   Los contratos (corregidos o tal cual), cuántos cambian y el recuento por etiqueta antigua
+ * Corrección de los procedimientos de PLACSP: cómo se corrige un contrato y,
+ * para el recuento, qué cambia: la etiqueta antigua, su código y el
+ * procedimiento vigente.
  */
-export function corregirProcedimientos(contratos) {
-  const porEtiqueta = new Map();
-  const resultado = contratos.map(contrato => {
-    const corregido = corregirProcedimiento(contrato);
-    if (!corregido) return contrato;
-    porEtiqueta.set(contrato.procedimiento, (porEtiqueta.get(contrato.procedimiento) || 0) + 1);
-    return corregido;
-  });
+export const CORRECCION_PLACSP = Object.freeze({
+  corregir: corregirProcedimiento,
+  cambio: ({ procedimiento }) => {
+    const codigo = CODIGO_POR_ETIQUETA_ANTIGUA[procedimiento];
+    return { antes: procedimiento, codigo, despues: PROCEDIMIENTOS_PLACSP[codigo] };
+  },
+});
 
-  const cambios = [...porEtiqueta].map(([antes, total]) => {
-    const codigo = CODIGO_POR_ETIQUETA_ANTIGUA[antes];
-    return { antes, codigo, despues: PROCEDIMIENTOS_PLACSP[codigo], total };
-  });
-  const corregidos = cambios.reduce((suma, c) => suma + c.total, 0);
-  return { contratos: resultado, corregidos, cambios };
+/** Texto del procedimiento corregido cuando queda vacío */
+const SIN_PROCEDIMIENTO = 'sin procedimiento';
+
+/**
+ * Texto de una fila del resumen de una corrección de procedimientos.
+ * @param {{ antes: string, codigo: string, despues: string|null }} cambio
+ * @returns {string}
+ */
+export function describirCambioDeProcedimiento(cambio) {
+  return describirCambioConCodigo(cambio, SIN_PROCEDIMIENTO);
 }

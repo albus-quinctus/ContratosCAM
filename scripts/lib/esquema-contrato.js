@@ -1,0 +1,344 @@
+/**
+ * scripts/lib/esquema-contrato.js
+ *
+ * Esquema único del contrato almacenado: qué campos tiene, qué paso del
+ * pipeline los escribe y qué reglas cumple cada uno. Fuente única de estas
+ * reglas para validate.js; scripts/_qa-esquema.js comprueba que coincide con
+ * los campos que escriben transform.js, lib/integrar-lote.js y
+ * resolve-entities.js. Sus dos funciones son puras.
+ */
+
+import { FUENTE, FUENTES_VALIDAS } from './fuentes.js';
+import { TIPOS_VALIDOS, TIPOS_PLACSP, TIPOS_TED } from './tipos.js';
+import { PROCEDIMIENTOS_VALIDOS, PROCEDIMIENTOS_PLACSP, PROCEDIMIENTOS_TED } from './procedimientos.js';
+import { ESTADOS_VALIDOS, ESTADOS_XML, ESTADOS_XML_CONOCIDOS } from './estados.js';
+import { CAMPO_CODIGO, CAMPO_DE_CODIGO, CAMPO_ORIGEN, ORIGEN_FECHA_PUBLICACION, fuenteDelCampo } from './origen-campos.js';
+import { FECHA_SOLO_DIA } from './fechas.js';
+import { esNifEnmascarado } from './enmascarar-nif.js';
+
+/** Tipos de dato de un campo */
+export const TIPO_CAMPO = Object.freeze({
+  TEXTO: 'texto',
+  NUMERO: 'numero',
+  ENTERO: 'entero',
+  BOOLEANO: 'booleano',
+  LISTA: 'lista',
+  OBJETO: 'objeto',
+});
+
+/** Paso del pipeline que escribe un campo */
+export const PASO = Object.freeze({
+  TRANSFORM: 'transform',     // transform.js (el id lo asigna la integración)
+  INTEGRACION: 'integracion', // lib/integrar-lote.js
+  ENTIDADES: 'entidades',     // resolve-entities.js
+});
+
+/** Reglas de un campo, en el orden en que se comprueban */
+const REGLA = Object.freeze({
+  REQUERIDO: 'requerido',
+  NULO: 'nulo',
+  TIPO: 'tipo',
+  VALORES: 'valores',
+  FORMATO: 'formato',
+  MINIMO: 'minimo',
+});
+
+const URL_REGEX = /^https?:\/\/.+/;
+const NIF_REGEX = /^[A-Z0-9]{8,10}$/;
+const TED_PUB_REGEX = /^\d+-\d{4}$/; // Formato: 239313-2016
+
+/** Formatos de los campos de texto */
+const FORMATO = Object.freeze({
+  DIA: Object.freeze({ valido: valor => FECHA_SOLO_DIA.test(valor), esperado: 'YYYY-MM-DD' }),
+  URL: Object.freeze({ valido: valor => URL_REGEX.test(valor), esperado: 'http(s)://…' }),
+  NIF: Object.freeze({
+    valido: valor => NIF_REGEX.test(valor) || esNifEnmascarado(valor),
+    esperado: '8 a 10 letras o cifras, o enmascarado',
+  }),
+  TED_PUB: Object.freeze({ valido: valor => TED_PUB_REGEX.test(valor), esperado: 'NNNNNN-YYYY' }),
+});
+
+/** Cómo se reconoce y se nombra cada tipo de dato */
+const COMPROBACION_TIPO = Object.freeze({
+  [TIPO_CAMPO.TEXTO]: Object.freeze({ es: valor => typeof valor === 'string', nombre: 'string' }),
+  [TIPO_CAMPO.NUMERO]: Object.freeze({ es: valor => typeof valor === 'number', nombre: 'number' }),
+  [TIPO_CAMPO.ENTERO]: Object.freeze({ es: valor => Number.isInteger(valor), nombre: 'entero', conValor: true }),
+  [TIPO_CAMPO.BOOLEANO]: Object.freeze({ es: valor => typeof valor === 'boolean', nombre: 'boolean' }),
+  [TIPO_CAMPO.LISTA]: Object.freeze({ es: valor => Array.isArray(valor), nombre: 'lista' }),
+  [TIPO_CAMPO.OBJETO]: Object.freeze({
+    es: valor => typeof valor === 'object' && valor !== null && !Array.isArray(valor),
+    nombre: 'object',
+  }),
+});
+
+/** Condiciones de obligatoriedad, sobre el contrato */
+const SIEMPRE = () => true;
+const SALVO_TED = contrato => contrato.fuente !== FUENTE.TED;
+const SOLO_TED = contrato => contrato.fuente === FUENTE.TED;
+
+/**
+ * Definición congelada de un campo. Admite null salvo que se diga lo contrario.
+ * @param {string} tipo - Uno de TIPO_CAMPO
+ * @param {object} [reglas] - obligatorio, motivo, integridad, valores,
+ *   conocidos, formato, minimo, elementos, acompanaA, tablas y mensajes (texto
+ *   propio de una regla, en lugar del general)
+ * @returns {object}
+ */
+function campo(tipo, reglas = {}) {
+  return Object.freeze({ tipo, paso: PASO.TRANSFORM, nulo: true, ...reglas });
+}
+
+const texto = reglas => campo(TIPO_CAMPO.TEXTO, reglas);
+const dia = reglas => texto({ formato: FORMATO.DIA, ...reglas });
+const importe = nombre => campo(TIPO_CAMPO.NUMERO, {
+  minimo: 0,
+  mensajes: { [REGLA.MINIMO]: valor => `'${nombre}' es negativo: ${valor}` },
+});
+const entero = reglas => campo(TIPO_CAMPO.ENTERO, { minimo: 0, ...reglas });
+
+/**
+ * Tabla de códigos de una fuente.
+ * @param {object} tabla
+ * @param {string} nombre
+ * @param {string} modulo
+ */
+const tablaCodigos = (tabla, nombre, modulo) => Object.freeze({ tabla, nombre, modulo });
+
+/**
+ * Tablas de un código por fuente; las agregadas usan las de PLACSP.
+ * @param {object} placsp
+ * @param {object|null} ted - null si TED no tiene lista con la que comprobarlo
+ */
+const porFuente = (placsp, ted) => Object.freeze({
+  [FUENTE.PLACSP]: placsp,
+  [FUENTE.PLACSP_AGREGADAS]: placsp,
+  [FUENTE.TED]: ted,
+});
+
+/**
+ * Código de la fuente que acompaña a un valor traducido.
+ * @param {string} campoCodigo - Un valor de CAMPO_CODIGO
+ * @param {object} tablas - Resultado de porFuente
+ */
+const codigo = (campoCodigo, tablas) => texto({ acompanaA: CAMPO_DE_CODIGO[campoCodigo], tablas });
+
+/** Mensaje único de las reglas del id */
+const idInvalido = valor => `'id' debe ser un texto no vacío, es ${JSON.stringify(valor)}`;
+/** Mensaje único de las reglas de fuentes */
+const fuentesInvalidas = valor => `'fuentes' debe ser una lista de fuentes válidas: ${JSON.stringify(valor)}`;
+
+/** Campos de un contrato almacenado, en el orden de transform.js */
+export const ESQUEMA_CONTRATO = Object.freeze({
+  id: texto({
+    nulo: false, obligatorio: SIEMPRE, integridad: true,
+    mensajes: { [REGLA.REQUERIDO]: idInvalido, [REGLA.TIPO]: idInvalido },
+  }),
+  expediente: texto(),
+  objeto: texto({ nulo: false, obligatorio: SIEMPRE }),
+  tipo: texto({ valores: TIPOS_VALIDOS }),
+  [CAMPO_CODIGO.tipo]: codigo(CAMPO_CODIGO.tipo, porFuente(
+    tablaCodigos(TIPOS_PLACSP, 'TIPOS_PLACSP', 'lib/tipos.js'),
+    tablaCodigos(TIPOS_TED, 'TIPOS_TED', 'lib/tipos.js'),
+  )),
+  subtipo: texto(),
+  procedimiento: texto({ valores: PROCEDIMIENTOS_VALIDOS }),
+  [CAMPO_CODIGO.procedimiento]: codigo(CAMPO_CODIGO.procedimiento, porFuente(
+    tablaCodigos(PROCEDIMIENTOS_PLACSP, 'PROCEDIMIENTOS_PLACSP', 'lib/procedimientos.js'),
+    tablaCodigos(PROCEDIMIENTOS_TED, 'PROCEDIMIENTOS_TED', 'lib/procedimientos.js'),
+  )),
+  estado: texto({ nulo: false, valores: ESTADOS_VALIDOS }),
+  estado_xml: texto({ conocidos: ESTADOS_XML_CONOCIDOS }),
+  // TED: tipo de documento (TD_DOCUMENT_TYPE), del que no hay lista con la que comprobarlo
+  [CAMPO_CODIGO.estado_xml]: codigo(CAMPO_CODIGO.estado_xml, porFuente(
+    tablaCodigos(ESTADOS_XML, 'ESTADOS_XML', 'lib/estados.js'),
+    null,
+  )),
+  estado_verificado_en: texto(),
+  organismo: texto({ obligatorio: SALVO_TED }),
+  importe: importe('importe'),
+  importe_iva: importe('importe_iva'),
+  valor_estimado: importe('valor_estimado'),
+  cpv: texto(),
+  cpv_descripcion: texto(),
+  duracion_meses: entero(),
+  num_lotes: entero(),
+  // Las reglas propias de los lotes están en validate.js
+  lotes: campo(TIPO_CAMPO.LISTA, {
+    elementos: Object.freeze({ tipo: TIPO_CAMPO.OBJETO }),
+    mensajes: { [REGLA.TIPO]: () => "'lotes' debe ser una lista de al menos 2 adjudicaciones" },
+  }),
+  adjudicatario: texto(),
+  adjudicatario_original: texto(),
+  nif_adjudicatario: texto({
+    formato: FORMATO.NIF,
+    mensajes: { [REGLA.FORMATO]: valor => `'nif_adjudicatario' formato inválido: "${valor}"` },
+  }),
+  fecha_publicacion: dia(),
+  origen_fecha_publicacion: texto({ valores: Object.freeze(Object.values(ORIGEN_FECHA_PUBLICACION)) }),
+  fecha_adjudicacion: dia(),
+  fecha_formalizacion: dia(),
+  url_origen: texto({
+    formato: FORMATO.URL,
+    mensajes: { [REGLA.FORMATO]: valor => `'url_origen' no es una URL válida: "${valor}"` },
+  }),
+  fuente: texto({
+    nulo: false, valores: FUENTES_VALIDAS,
+    mensajes: { [REGLA.VALORES]: valor => `'fuente' inválida: "${valor}"` },
+  }),
+  fuentes: campo(TIPO_CAMPO.LISTA, {
+    nulo: false, obligatorio: SIEMPRE, integridad: true,
+    elementos: Object.freeze({ tipo: TIPO_CAMPO.TEXTO, valores: FUENTES_VALIDAS }),
+    mensajes: {
+      [REGLA.REQUERIDO]: fuentesInvalidas, [REGLA.TIPO]: fuentesInvalidas, [REGLA.VALORES]: fuentesInvalidas,
+    },
+  }),
+  fecha_actualizacion: texto({
+    nulo: false, obligatorio: SIEMPRE, integridad: true, motivo: 'decide qué versión gana al integrar',
+  }),
+  num_ofertas: entero(),
+  ted_publication_number: texto({
+    obligatorio: SOLO_TED, formato: FORMATO.TED_PUB,
+    mensajes: { [REGLA.REQUERIDO]: () => `Fuente '${FUENTE.TED}' pero falta 'ted_publication_number'` },
+  }),
+  criterios_adjudicacion: texto(),
+  [CAMPO_ORIGEN]: campo(TIPO_CAMPO.OBJETO, { paso: PASO.INTEGRACION }),
+  entity_id: texto({ paso: PASO.ENTIDADES }),
+  categoria_organismo: texto({ paso: PASO.ENTIDADES }),
+  es_ute: campo(TIPO_CAMPO.BOOLEANO, { paso: PASO.ENTIDADES }),
+  miembros_ute: campo(TIPO_CAMPO.LISTA, {
+    paso: PASO.ENTIDADES, elementos: Object.freeze({ tipo: TIPO_CAMPO.TEXTO }),
+  }),
+});
+
+/** Campos de cada elemento de `lotes` (ver transformarLotes en transform.js) */
+export const ESQUEMA_LOTE = Object.freeze({
+  lote: texto(),
+  adjudicatario: texto(),
+  nif_adjudicatario: texto(),
+  importe: campo(TIPO_CAMPO.NUMERO),
+  importe_iva: campo(TIPO_CAMPO.NUMERO),
+  fecha_adjudicacion: dia(),
+  num_ofertas: campo(TIPO_CAMPO.ENTERO),
+  fecha_formalizacion: dia(),
+});
+
+/** Nombres de los campos del contrato, en orden */
+export const CAMPOS_ESQUEMA = Object.freeze(Object.keys(ESQUEMA_CONTRATO));
+
+/**
+ * Indica si un valor no aporta dato.
+ * @param {*} valor
+ * @returns {boolean}
+ */
+function esAusente(valor) {
+  return valor === null || valor === undefined || valor === '' || (Array.isArray(valor) && valor.length === 0);
+}
+
+/**
+ * Indica si un campo no trae dato que comprobar. Un texto vacío o una lista
+ * vacía solo cuentan como falta de dato en un campo de ese tipo: en un número
+ * o en una lista, un '' es un dato de tipo incorrecto.
+ * @param {*} valor
+ * @param {string} tipo Uno de TIPO_CAMPO
+ * @returns {boolean}
+ */
+function sinDato(valor, tipo) {
+  return valor === null || valor === undefined || (esAusente(valor) && COMPROBACION_TIPO[tipo].es(valor));
+}
+
+/**
+ * Indica si un elemento de una lista no cumple lo que se pide de ellos.
+ * @param {{ tipo: string, valores?: string[] }} elementos
+ * @param {*} elemento
+ * @returns {boolean}
+ */
+function elementoInvalido({ tipo, valores }, elemento) {
+  return !COMPROBACION_TIPO[tipo].es(elemento) || Boolean(valores && !valores.includes(elemento));
+}
+
+/**
+ * Comprobaciones de un campo, en orden. `falla` recibe (definición, valor,
+ * contrato) y `mensaje`, (nombre, valor, definición). Las que van detrás de
+ * NULO solo se hacen si el campo tiene dato.
+ */
+const COMPROBACIONES = Object.freeze([
+  {
+    regla: REGLA.REQUERIDO,
+    falla: ({ obligatorio }, valor, contrato) => esAusente(valor) && Boolean(obligatorio?.(contrato)),
+    mensaje: (nombre, valor, { motivo }) => `Campo '${nombre}' es requerido${motivo ? ` (${motivo})` : ''}`,
+  },
+  {
+    regla: REGLA.NULO,
+    falla: ({ nulo }, valor) => valor === null && !nulo,
+    mensaje: nombre => `'${nombre}' no admite null`,
+  },
+  {
+    regla: REGLA.TIPO,
+    conDato: true,
+    falla: ({ tipo }, valor) => !COMPROBACION_TIPO[tipo].es(valor),
+    mensaje: (nombre, valor, { tipo }) => {
+      const { nombre: esperado, conValor } = COMPROBACION_TIPO[tipo];
+      return `'${nombre}' debe ser ${esperado}, es ${typeof valor}${conValor ? `: ${valor}` : ''}`;
+    },
+  },
+  {
+    regla: REGLA.VALORES,
+    conDato: true,
+    falla: ({ valores, elementos }, valor) => (elementos
+      ? valor.some(elemento => elementoInvalido(elementos, elemento))
+      : Boolean(valores && !valores.includes(valor))),
+    mensaje: (nombre, valor, { elementos }) => (elementos
+      ? `'${nombre}' tiene valores inválidos: ${JSON.stringify(valor.filter(e => elementoInvalido(elementos, e)))}`
+      : `'${nombre}' inválido: "${valor}"`),
+  },
+  {
+    regla: REGLA.FORMATO,
+    conDato: true,
+    falla: ({ formato }, valor) => Boolean(formato && !formato.valido(valor)),
+    mensaje: (nombre, valor, { formato }) => `'${nombre}' formato inválido: "${valor}" (esperado: ${formato.esperado})`,
+  },
+  {
+    regla: REGLA.MINIMO,
+    conDato: true,
+    falla: ({ minimo }, valor) => minimo !== undefined && valor < minimo,
+    mensaje: (nombre, valor, { minimo }) => `'${nombre}' debe ser >= ${minimo}, es ${valor}`,
+  },
+]);
+
+/**
+ * Errores de un contrato respecto al esquema: como mucho uno por campo, el de
+ * la primera regla que no cumple.
+ * @param {object} contrato
+ * @returns {Array<{ mensaje: string, integridad: boolean }>} `integridad`: el
+ *   error impide siempre publicar
+ */
+export function erroresDelEsquema(contrato) {
+  return Object.entries(ESQUEMA_CONTRATO).flatMap(([nombre, definicion]) => {
+    const valor = contrato[nombre];
+    const fallida = COMPROBACIONES.find(({ conDato, falla }) =>
+      !(conDato && sinDato(valor, definicion.tipo)) && falla(definicion, valor, contrato));
+    if (!fallida) return [];
+    const propio = definicion.mensajes?.[fallida.regla];
+    return [{
+      mensaje: propio ? propio(valor) : fallida.mensaje(nombre, valor, definicion),
+      integridad: Boolean(definicion.integridad),
+    }];
+  });
+}
+
+/**
+ * Códigos de un contrato que no están en la tabla de la fuente de la que vienen.
+ * @param {object} contrato
+ * @returns {Array<{ campoCodigo: string, codigo: string, fuente: string, nombreTabla: string, modulo: string }>}
+ */
+export function codigosFueraDeTabla(contrato) {
+  return Object.entries(ESQUEMA_CONTRATO).flatMap(([campoCodigo, { acompanaA, tablas }]) => {
+    const valor = contrato[campoCodigo];
+    if (!tablas || esAusente(valor)) return [];
+    const fuente = fuenteDelCampo(contrato, acompanaA);
+    const deLaFuente = tablas[fuente];
+    if (!deLaFuente || Object.hasOwn(deLaFuente.tabla, valor)) return [];
+    const { nombre: nombreTabla, modulo } = deLaFuente;
+    return [{ campoCodigo, codigo: valor, fuente, nombreTabla, modulo }];
+  });
+}

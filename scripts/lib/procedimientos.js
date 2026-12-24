@@ -53,3 +53,33 @@ export const PROCEDIMIENTOS_PLACSP = Object.freeze({
   '100': PROCEDIMIENTO.NORMAS_INTERNAS,
   '999': PROCEDIMIENTO.OTROS,
 });
+
+/**
+ * Procedimientos de adjudicación según la lista PR_PROC de TED (esquema
+ * TED_EXPORT R2.0.8 y R2.0.9, el que lee parse-ted.js). Es otra codificación
+ * que la de PLACSP: no se recurre a PROCEDIMIENTOS_PLACSP.
+ * Fuente: Codif_Data_R209.zip, code_proc.xml, en
+ * https://docs.ted.europa.eu/ODS/latest/reuse/ftp.html
+ * (copia en tests/fixtures/ted/, comprobada en scripts/_qa-procedimientos.js)
+ *
+ * Los códigos que la lista reconoce pero que no dicen el procedimiento
+ * («No procede», «Sin especificar») se traducen a null.
+ */
+export const PROCEDIMIENTOS_TED = Object.freeze({
+  '1': PROCEDIMIENTO.ABIERTO,
+  '2': PROCEDIMIENTO.RESTRINGIDO,
+  '3': PROCEDIMIENTO.RESTRINGIDO, // Restringido acelerado
+  '4': PROCEDIMIENTO.NEGOCIADO, // La lista no distingue si hubo publicidad
+  '6': PROCEDIMIENTO.NEGOCIADO_CON_PUBLICIDAD, // Negociado acelerado: solo se acelera con anuncio de licitación
+  '8': PROCEDIMIENTO.OTROS,
+  '9': null, // No procede
+  'A': PROCEDIMIENTO.OTROS, // Adjudicación directa: no tiene equivalente en la ley española
+  'B': PROCEDIMIENTO.LICITACION_CON_NEGOCIACION,
+  'C': PROCEDIMIENTO.DIALOGO_COMPETITIVO,
+  'E': PROCEDIMIENTO.OTROS, // Procedimiento de adjudicación de concesión
+  'F': PROCEDIMIENTO.NEGOCIADO_SIN_PUBLICIDAD, // Concesión sin anuncio previo
+  'G': PROCEDIMIENTO.ASOCIACION_INNOVACION,
+  'T': PROCEDIMIENTO.NEGOCIADO_SIN_PUBLICIDAD, // Negociado sin convocatoria de licitación
+  'V': PROCEDIMIENTO.NEGOCIADO_SIN_PUBLICIDAD, // Adjudicación sin publicación previa
+  'Z': null, // Sin especificar
+});

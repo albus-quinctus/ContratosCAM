@@ -32,7 +32,11 @@ export const ESTADOS_VALIDOS = Object.freeze([
   ...Object.values(ESTADO_LEGACY),
 ]);
 
-/** Códigos de estado del XML de PLACSP (cbc:StatusCode) */
+/**
+ * Códigos de estado del XML de PLACSP (cbc-place-ext:ContractFolderStatusCode).
+ * Fuente: https://contrataciondelestado.es/codice/cl/2.04/SyndicationContractFolderStatusCode-2.04.gc
+ * (copia en tests/fixtures/codice/, comprobada en scripts/_qa-estados.js)
+ */
 export const CODIGO_ESTADO_XML = Object.freeze({
   PUB: 'PUB',
   EV: 'EV',
@@ -53,6 +57,13 @@ export const ESTADOS_XML = Object.freeze({
   [CODIGO_ESTADO_XML.ANUL]: ESTADO.ANULADO,
   [CODIGO_ESTADO_XML.PRE]: ESTADO.PRE_ADJUDICADO,
 });
+
+/**
+ * Valores de `estado_xml` que salen de un código conocido. Un código que no
+ * está en ESTADOS_XML se guarda tal cual en `estado_xml`, y derivarEstado lo
+ * trata como en licitación: validate.js avisa de los valores que no están aquí.
+ */
+export const ESTADOS_XML_CONOCIDOS = Object.freeze(Object.values(ESTADOS_XML));
 
 /**
  * Mapeo de textos de estado encontrados en el HTML de PLACSP

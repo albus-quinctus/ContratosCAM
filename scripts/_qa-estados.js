@@ -3,7 +3,9 @@
  *
  * Suite de tests de los estados de los contratos (scripts/lib/estados.js).
  *
- * Comprueba la coherencia de los valores, la derivación del estado y que las
+ * Comprueba los códigos de estado del XML contra la lista oficial de CODICE
+ * (copia en tests/fixtures/codice/), la coherencia de los valores, la
+ * derivación del estado y que las
  * copias que guarda el frontend (que no puede importar los módulos de
  * scripts/lib) coinciden con ESTADOS_VALIDOS, para que no se desincronicen.
  *
@@ -14,19 +16,57 @@ import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import {
-  ESTADO, ESTADOS_VALIDOS, CODIGO_ESTADO_XML, ESTADOS_XML, ESTADOS_HTML, ESTADOS_ACTIVOS, derivarEstado,
+  ESTADO, ESTADO_LEGACY, ESTADOS_VALIDOS, CODIGO_ESTADO_XML, ESTADOS_XML, ESTADOS_XML_CONOCIDOS, ESTADOS_HTML, ESTADOS_ACTIVOS,
+  derivarEstado,
 } from './lib/estados.js';
+import { LISTA, leerCopia } from './lib/listas-oficiales.js';
 import { assert, assertDeep, terminar } from './lib/qa.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const APP_JS = path.join(__dirname, '../src/web/js/app.js');
 const LOCALES_DIR = path.join(__dirname, '../src/web/locales');
 
+/**
+ * Lo que se espera de cada código de la lista oficial: su nombre en la lista
+ * y el valor con que se guarda en `estado_xml`.
+ */
+const ESPERADO_POR_CODIGO_ESTADO = Object.freeze({
+  [CODIGO_ESTADO_XML.PRE]: { nombre: 'Anuncio Previo', estadoXml: ESTADO.PRE_ADJUDICADO },
+  [CODIGO_ESTADO_XML.PUB]: { nombre: 'EN PLAZO', estadoXml: ESTADO_LEGACY.PUBLICADO },
+  [CODIGO_ESTADO_XML.EV]: { nombre: 'PENDIENTE DE ADJUDICACION', estadoXml: ESTADO.EN_EVALUACION },
+  [CODIGO_ESTADO_XML.ADJ]: { nombre: 'Adjudicada', estadoXml: ESTADO.ADJUDICADO },
+  [CODIGO_ESTADO_XML.RES]: { nombre: 'Resuelta', estadoXml: ESTADO.RESUELTO },
+  [CODIGO_ESTADO_XML.ANUL]: { nombre: 'Anulada', estadoXml: ESTADO.ANULADO },
+});
+
 /** Valor del estado `pre_adjudicacion`, que ya no se genera ni es válido */
 const ESTADO_PRE_ADJUDICACION_OBSOLETO = 'pre_adjudicacion';
 
 const ordenados = (valores) => [...valores].sort();
 const estadosValidosOrdenados = ordenados(ESTADOS_VALIDOS);
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Tests: códigos del XML contra la lista oficial
+// ─────────────────────────────────────────────────────────────────────────────
+
+console.log('\n📋 Tests: CODIGO_ESTADO_XML contra la lista CODICE 2.04');
+
+{
+  const lista = leerCopia(LISTA.ESTADOS_PLACSP);
+  assertDeep('CODIGO_ESTADO_XML tiene exactamente los códigos de la lista oficial',
+    ordenados(Object.values(CODIGO_ESTADO_XML)), ordenados(Object.keys(lista)));
+  assertDeep('ESTADOS_XML traduce todos los códigos de la lista oficial',
+    ordenados(Object.keys(ESTADOS_XML)), ordenados(Object.keys(lista)));
+  assertDeep('la lista oficial tiene los códigos que se esperan',
+    ordenados(Object.keys(lista)), ordenados(Object.keys(ESPERADO_POR_CODIGO_ESTADO)));
+  for (const [codigo, { nombre, estadoXml }] of Object.entries(ESPERADO_POR_CODIGO_ESTADO)) {
+    assert(`código ${codigo}: la lista oficial lo llama «${nombre}»`, lista[codigo], nombre);
+    assert(`código ${codigo}: se guarda en estado_xml como ${estadoXml}`, ESTADOS_XML[codigo], estadoXml);
+  }
+  assertDeep('ESTADOS_XML_CONOCIDOS son los valores de ESTADOS_XML', ESTADOS_XML_CONOCIDOS, Object.values(ESTADOS_XML));
+  assert('el valor obsoleto pre_adjudicacion no es un estado XML conocido',
+    ESTADOS_XML_CONOCIDOS.includes(ESTADO_PRE_ADJUDICACION_OBSOLETO), false);
+}
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Tests: coherencia de los valores

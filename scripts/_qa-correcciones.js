@@ -1,0 +1,327 @@
+/**
+ * scripts/_qa-correcciones.js
+ *
+ * Suite de tests de las correcciones de los contratos almacenados: el registro
+ * de scripts/correcciones/, cómo se aplica cada una y scripts/corregir-datos.js,
+ * que se ejecuta de verdad sobre una copia de los scripts en una carpeta
+ * temporal, sin tocar los datos del proyecto.
+ *
+ * Uso: node scripts/_qa-correcciones.js
+ */
+
+import fs from 'fs';
+import os from 'os';
+import path from 'path';
+import { spawnSync } from 'child_process';
+import { fileURLToPath } from 'url';
+import {
+  CORRECCIONES, PATRON_CORRECCION, CAMPO_ID, ID_POR_MOTIVO_ANTERIOR, idsAplicados, aplicarCorreccion,
+} from './correcciones/index.js';
+import { PROCEDIMIENTO } from './lib/procedimientos.js';
+import { CODIGO_ESTADO_XML, ESTADOS_XML } from './lib/estados.js';
+import { FUENTE } from './lib/fuentes.js';
+import { TIPO_CARGA } from './lib/almacen-contratos.js';
+import { assert, assertDeep, terminar } from './lib/qa.js';
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+
+const ID_PLACSP = '001-procedimientos-placsp';
+const ID_TED = '002-procedimientos-ted';
+const ID_ESTADO_XML = '003-estado-xml-pre-adjudicado';
+/** Los contratos de prueba no llevan tipo: la 004 no modifica ninguno, pero se anota */
+const ID_TIPOS = '004-tipos-contrato';
+
+/** Valor de estado_xml que corrige la 003 */
+const ESTADO_XML_PRE_ANTIGUO = 'pre_adjudicacion';
+const ESTADO_XML_PRE = ESTADOS_XML[CODIGO_ESTADO_XML.PRE];
+
+const correccion = id => CORRECCIONES.find(c => c.id === id);
+
+/**
+ * Contrato almacenado de prueba.
+ * @param {string|null} procedimiento
+ * @param {object} [cambios]
+ * @returns {object}
+ */
+function almacenado(procedimiento, cambios = {}) {
+  return {
+    id: `qa-${procedimiento}`,
+    expediente: `QA-${procedimiento}`,
+    procedimiento,
+    estado: 'adjudicado',
+    fuente: FUENTE.PLACSP,
+    fuentes: [FUENTE.PLACSP],
+    fecha_publicacion: '2026-09-01',
+    fecha_actualizacion: '2026-10-05T07:00:00.000Z',
+    ...cambios,
+  };
+}
+
+const deTed = (procedimiento, cambios = {}) => almacenado(procedimiento, { fuente: FUENTE.TED, fuentes: [FUENTE.TED], ...cambios });
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Tests: el registro de correcciones
+// ─────────────────────────────────────────────────────────────────────────────
+
+console.log('\n📋 Tests: registro de correcciones');
+
+{
+  const ids = CORRECCIONES.map(c => c.id);
+  assert('todo id sigue el patrón NNN-nombre', ids.every(id => PATRON_CORRECCION.test(`${id}.js`)), true);
+  assertDeep('se aplican en el orden de su número', ids, [...ids].sort());
+  assertDeep('las tres primeras son 001 a 003', ids.slice(0, 3), [ID_PLACSP, ID_TED, ID_ESTADO_XML]);
+  assert('todas tienen motivo y sus tres funciones', CORRECCIONES.every(c => typeof c.motivo === 'string' && c.motivo.length > 0
+    && [c.corregir, c.cambio, c.describir].every(f => typeof f === 'function')), true);
+  assert('cada una tiene un motivo distinto', new Set(CORRECCIONES.map(c => c.motivo)).size, CORRECCIONES.length);
+  assert('cada motivo anterior es el de la corrección a la que apunta',
+    Object.entries(ID_POR_MOTIVO_ANTERIOR).every(([motivo, id]) => correccion(id)?.motivo === motivo), true);
+  assertDeep('los motivos anteriores son los de procedimientos', Object.values(ID_POR_MOTIVO_ANTERIOR), [ID_PLACSP, ID_TED]);
+}
+
+console.log('\n📋 Tests: idsAplicados()');
+
+{
+  const [motivoPlacsp] = Object.keys(ID_POR_MOTIVO_ANTERIOR);
+  const carga = (cambios) => ({ tipo: TIPO_CARGA.CORRECCION, fecha: '2026-10-01', ...cambios });
+  assertDeep('reconoce una carga por su id', [...idsAplicados([carga({ [CAMPO_ID]: ID_ESTADO_XML })])], [[ID_ESTADO_XML, '2026-10-01']]);
+  assertDeep('reconoce una carga anterior por su motivo', [...idsAplicados([carga({ motivo: motivoPlacsp })])], [[ID_PLACSP, '2026-10-01']]);
+  assertDeep('ignora otras correcciones y otros tipos de carga', [...idsAplicados([
+    carga({ motivo: 'Limpieza de textos' }),
+    { tipo: TIPO_CARGA.INTEGRACION, fecha: '2026-10-01', motivo: motivoPlacsp },
+  ])], []);
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Tests: cómo se aplica cada corrección
+// ─────────────────────────────────────────────────────────────────────────────
+
+console.log('\n📋 Tests: aplicarCorreccion() con los procedimientos de PLACSP');
+
+{
+  const placsp = correccion(ID_PLACSP);
+  const contratos = ['negociado_sin_publicidad', 'negociado', 'negociado', 'abierto', null].map((p, i) => almacenado(p, { id: `qa-${i}` }));
+  const primera = aplicarCorreccion(contratos, placsp);
+  assert('corrige todos los que lo necesitan', primera.modificados, 4);
+  assertDeep('…con el recuento por etiqueta antigua',
+    primera.cambios.map(c => [c.antes, c.codigo, c.despues, c.total]),
+    [['negociado_sin_publicidad', '9', PROCEDIMIENTO.ABIERTO_SIMPLIFICADO, 1], ['negociado', '3', PROCEDIMIENTO.NEGOCIADO_SIN_PUBLICIDAD, 2], ['abierto', '1', PROCEDIMIENTO.ABIERTO, 1]]);
+  assert('conserva todos los contratos, en el mismo orden', primera.contratos.map(c => c.id).join(','), contratos.map(c => c.id).join(','));
+  assert('no modifica los contratos que recibe', contratos[0].procedimiento, 'negociado_sin_publicidad');
+  const segunda = aplicarCorreccion(primera.contratos, placsp);
+  assert('una segunda pasada no cambia nada', segunda.modificados, 0);
+  assertDeep('…y deja los contratos igual', segunda.contratos, primera.contratos);
+  assertDeep('describe cada fila', primera.cambios.map(placsp.describir), [
+    `negociado_sin_publicidad (código 9) → ${PROCEDIMIENTO.ABIERTO_SIMPLIFICADO}`,
+    `negociado (código 3) → ${PROCEDIMIENTO.NEGOCIADO_SIN_PUBLICIDAD}`,
+    'abierto (código 1) solo se añade el código',
+  ]);
+}
+
+console.log('\n📋 Tests: aplicarCorreccion() con los procedimientos de TED');
+
+{
+  const ted = correccion(ID_TED);
+  const contratos = [PROCEDIMIENTO.ABIERTO, PROCEDIMIENTO.ABIERTO, 'negociado', PROCEDIMIENTO.RESTRINGIDO].map((p, i) => deTed(p, { id: `qa-ted-${i}` }));
+  const primera = aplicarCorreccion(contratos, ted);
+  assert('corrige todos los que lo necesitan', primera.modificados, 3);
+  assertDeep('…con el recuento por etiqueta antigua y sus códigos de TED',
+    primera.cambios.map(c => [c.antes, c.codigo, c.despues, c.total]),
+    [['abierto', 'TED 1/A/B/C/E/F/G/T/V/Z', null, 2], ['negociado', 'TED 3/4', null, 1]]);
+  assert('no modifica los contratos que recibe', contratos[0].procedimiento, PROCEDIMIENTO.ABIERTO);
+  assert('una segunda pasada no cambia lo ya corregido', aplicarCorreccion(primera.contratos, ted).modificados, 0);
+  assert('describe la fila sin procedimiento', ted.describir(primera.cambios[1]), 'negociado (código TED 3/4) → sin procedimiento');
+}
+
+console.log('\n📋 Tests: corrección del estado XML pre adjudicado');
+
+{
+  const estadoXml = correccion(ID_ESTADO_XML);
+  const antiguo = almacenado(null, { estado_xml: ESTADO_XML_PRE_ANTIGUO });
+  const corregido = estadoXml.corregir(antiguo);
+  assert('pasa al valor vigente del código PRE', corregido.estado_xml, ESTADO_XML_PRE);
+  assert('conserva el orden de los campos', Object.keys(corregido).join(), Object.keys(antiguo).join());
+  assert('no modifica el contrato que recibe', antiguo.estado_xml, ESTADO_XML_PRE_ANTIGUO);
+  assert('no toca el valor vigente', estadoXml.corregir(corregido), null);
+  assert('no toca un contrato sin estado_xml', estadoXml.corregir(almacenado(null)), null);
+  assertDeep('…con el recuento', aplicarCorreccion([antiguo, antiguo, corregido], estadoXml).cambios,
+    [{ antes: ESTADO_XML_PRE_ANTIGUO, despues: ESTADO_XML_PRE, total: 2 }]);
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Tests: scripts/corregir-datos.js
+// ─────────────────────────────────────────────────────────────────────────────
+
+/**
+ * Copia de los scripts en una carpeta temporal con unos contratos publicados.
+ * @param {object[]} contratos
+ * @param {object[]} [cargas]
+ */
+function crearEntorno(contratos, cargas = []) {
+  const raiz = fs.mkdtempSync(path.join(os.tmpdir(), 'contratoscam-qa-'));
+  process.on('exit', () => fs.rmSync(raiz, { recursive: true, force: true }));
+  fs.cpSync(__dirname, path.join(raiz, 'scripts'), { recursive: true });
+  // Sin él, Node no trata como módulos los ficheros copiados
+  fs.cpSync(path.join(__dirname, '../package.json'), path.join(raiz, 'package.json'));
+  const publicado = path.join(raiz, 'data/processed/contratos');
+  const trabajo = path.join(raiz, 'data/trabajo/contratos');
+  fs.mkdirSync(publicado, { recursive: true });
+  fs.writeFileSync(path.join(publicado, '2026.json'), JSON.stringify(contratos), 'utf-8');
+  fs.writeFileSync(path.join(publicado, 'indice.json'),
+    JSON.stringify({ total: contratos.length, archivos: [{ anio: '2026', archivo: '2026.json', total: contratos.length }], cargas }), 'utf-8');
+  const leer = (dir, archivo) => JSON.parse(fs.readFileSync(path.join(dir, archivo), 'utf-8'));
+  return {
+    trabajo,
+    ejecutar: (args = []) => spawnSync(process.execPath, [path.join(raiz, 'scripts/corregir-datos.js'), ...args], { cwd: raiz, encoding: 'utf-8' }),
+    publicados: () => leer(publicado, '2026.json'),
+    corregidos: () => leer(trabajo, '2026.json'),
+    cargas: () => leer(trabajo, 'indice.json').cargas,
+  };
+}
+
+console.log('\n📋 Tests: corregir-datos.js con --solo');
+
+{
+  const entorno = crearEntorno([
+    almacenado('negociado_sin_publicidad', { id: 'qa-1' }),
+    almacenado('negociado', { id: 'qa-2' }),
+    deTed('negociado', { id: 'qa-3' }),
+  ]);
+  const { ejecutar, trabajo } = entorno;
+  const soloPlacsp = `--solo=${ID_PLACSP}`;
+  const soloTed = `--solo=${ID_TED}`;
+
+  const simulacion = ejecutar([soloPlacsp]);
+  assert('sin --confirmar termina sin errores', simulacion.status, 0);
+  assert('…dice cuántos contratos cambian', simulacion.stdout.includes('A modificar: 2'), true);
+  assert('…solo de la corrección elegida', simulacion.stdout.includes(ID_TED), false);
+  assert('…y no escribe nada', fs.existsSync(trabajo), false);
+  assert('con --dry-run tampoco escribe', [ejecutar([soloPlacsp, '--dry-run', '--confirmar=2']).status, fs.existsSync(trabajo)].join(), '0,false');
+  assert('un número que no coincide se rechaza', ejecutar([soloPlacsp, '--confirmar=3']).status, 1);
+  assert('…sin escribir nada', fs.existsSync(trabajo), false);
+
+  assert('con el número exacto termina sin errores', ejecutar([soloPlacsp, '--confirmar=2']).status, 0);
+  assertDeep('corrige en la copia de trabajo los de PLACSP y deja el de TED',
+    entorno.corregidos().map(c => [c.procedimiento, c.procedimiento_codigo ?? null]),
+    [[PROCEDIMIENTO.ABIERTO_SIMPLIFICADO, '9'], [PROCEDIMIENTO.NEGOCIADO_SIN_PUBLICIDAD, '3'], ['negociado', null]]);
+  const carga = entorno.cargas().at(-1);
+  assertDeep('anota la corrección en el registro de cargas',
+    [carga.tipo, carga[CAMPO_ID], carga.modificados], [TIPO_CARGA.CORRECCION, ID_PLACSP, 2]);
+  assert('no toca lo publicado', entorno.publicados()[0].procedimiento, 'negociado_sin_publicidad');
+  const repeticion = ejecutar([soloPlacsp, '--confirmar=2']);
+  assertDeep('repetirla no cambia nada', [repeticion.status, repeticion.stdout.includes('ya se aplicó'), entorno.cargas().length], [0, true, 1]);
+
+  assert('una --solo desconocida se rechaza', ejecutar(['--solo=otra']).status, 1);
+  const simulacionTed = ejecutar([soloTed]);
+  assertDeep('TED: dice cuántos cambian, sin escribir',
+    [simulacionTed.status, simulacionTed.stdout.includes('A modificar: 1'), simulacionTed.stdout.includes('sin procedimiento: 1'), entorno.cargas().length],
+    [0, true, true, 1]);
+  assert('TED: con el número exacto termina sin errores', ejecutar([soloTed, '--confirmar=1']).status, 0);
+  const corregidosTed = entorno.corregidos();
+  assertDeep('TED: anula el de TED y deja los de PLACSP',
+    corregidosTed.map(c => c.procedimiento), [PROCEDIMIENTO.ABIERTO_SIMPLIFICADO, PROCEDIMIENTO.NEGOCIADO_SIN_PUBLICIDAD, null]);
+
+  // Lo que integre después la tabla vigente no se distingue de lo antiguo
+  corregidosTed[2].procedimiento = PROCEDIMIENTO.ABIERTO;
+  fs.writeFileSync(path.join(trabajo, '2026.json'), JSON.stringify(corregidosTed), 'utf-8');
+  const repeticionTed = ejecutar([soloTed, '--confirmar=1']);
+  assertDeep('TED: no se aplica dos veces',
+    [repeticionTed.status, repeticionTed.stdout.includes('ya se aplicó')], [0, true]);
+  assert('…tampoco al aplicar todas las pendientes', ejecutar(['--confirmar=0']).status, 0);
+  assert('…y no toca lo integrado después', entorno.corregidos()[2].procedimiento, PROCEDIMIENTO.ABIERTO);
+}
+
+console.log('\n📋 Tests: corregir-datos.js con todas las pendientes');
+
+{
+  // qa-1 lo cambian dos correcciones
+  const entorno = crearEntorno([
+    almacenado('negociado_sin_publicidad', { id: 'qa-1', estado_xml: ESTADO_XML_PRE_ANTIGUO }),
+    almacenado('negociado', { id: 'qa-2' }),
+    deTed(PROCEDIMIENTO.ABIERTO, { id: 'qa-3' }),
+    almacenado(null, { id: 'qa-4', estado_xml: ESTADO_XML_PRE_ANTIGUO }),
+  ]);
+  const { ejecutar, trabajo } = entorno;
+
+  const simulacion = ejecutar();
+  assertDeep('simula sin escribir', [simulacion.status, fs.existsSync(trabajo)], [0, false]);
+  assert('…con los contratos distintos que cambian', simulacion.stdout.includes('--confirmar=4'), true);
+  assert('la suma por corrección no sirve como confirmación', ejecutar(['--confirmar=5']).status, 1);
+  assert('…y no escribe nada', fs.existsSync(trabajo), false);
+
+  assert('con el número de contratos distintos termina sin errores', ejecutar(['--confirmar=4']).status, 0);
+  assertDeep('anota una carga por corrección, en orden',
+    entorno.cargas().map(c => [c[CAMPO_ID], c.modificados]), [[ID_PLACSP, 2], [ID_TED, 1], [ID_ESTADO_XML, 2], [ID_TIPOS, 0]]);
+  assertDeep('aplica todas a los contratos',
+    entorno.corregidos().map(c => [c.procedimiento, c.estado_xml ?? null]), [
+      [PROCEDIMIENTO.ABIERTO_SIMPLIFICADO, ESTADO_XML_PRE],
+      [PROCEDIMIENTO.NEGOCIADO_SIN_PUBLICIDAD, null],
+      [null, null],
+      [null, ESTADO_XML_PRE],
+    ]);
+  assert('no toca lo publicado', entorno.publicados()[0].estado_xml, ESTADO_XML_PRE_ANTIGUO);
+  const repeticion = ejecutar(['--confirmar=4']);
+  assertDeep('repetir no hace nada',
+    [repeticion.status, repeticion.stdout.includes('No hay correcciones pendientes'), entorno.cargas().length], [0, true, CORRECCIONES.length]);
+}
+
+console.log('\n📋 Tests: corregir-datos.js con una pendiente que no modifica nada');
+
+{
+  const entorno = crearEntorno([almacenado('negociado', { id: 'qa-1' })]);
+
+  assert('se confirma con el número de las que sí modifican', entorno.ejecutar(['--confirmar=1']).status, 0);
+  assertDeep('…y se anota también',
+    entorno.cargas().map(c => [c[CAMPO_ID], c.modificados, c.cambios.length]),
+    [[ID_PLACSP, 1, 1], [ID_TED, 0, 0], [ID_ESTADO_XML, 0, 0], [ID_TIPOS, 0, 0]]);
+}
+
+console.log('\n📋 Tests: corregir-datos.js cuando ninguna pendiente modifica contratos');
+
+{
+  const contratos = [almacenado(null, { id: 'qa-1' }), deTed(null, { id: 'qa-2' })];
+  const entorno = crearEntorno(contratos);
+  const { ejecutar, trabajo } = entorno;
+  const ids = CORRECCIONES.map(c => c.id);
+
+  const simulacion = ejecutar();
+  assertDeep('simula sin escribir', [simulacion.status, fs.existsSync(trabajo)], [0, false]);
+  assert('…lista las pendientes', simulacion.stdout.includes(`(${ids.join(', ')})`), true);
+  assert('…y pide --confirmar=0', simulacion.stdout.includes('--confirmar=0'), true);
+  assert('…sin darlas por aplicadas', simulacion.stdout.includes('No hay correcciones pendientes'), false);
+  assert('un número que no coincide se rechaza', ejecutar(['--confirmar=1']).status, 1);
+  assert('…sin escribir nada', fs.existsSync(trabajo), false);
+
+  assert('con --confirmar=0 termina sin errores', ejecutar(['--confirmar=0']).status, 0);
+  assertDeep('anota una carga por corrección, sin cambios',
+    entorno.cargas().map(c => [c.tipo, c[CAMPO_ID], c.modificados, c.cambios]),
+    ids.map(id => [TIPO_CARGA.CORRECCION, id, 0, []]));
+  assertDeep('…y no cambia los contratos', entorno.corregidos(), contratos);
+  const repeticion = ejecutar(['--confirmar=0']);
+  assertDeep('repetir dice que no hay pendientes',
+    [repeticion.status, repeticion.stdout.includes('No hay correcciones pendientes'), entorno.cargas().length], [0, true, ids.length]);
+
+  const integrados = [...contratos, deTed(PROCEDIMIENTO.ABIERTO, { id: 'qa-3' })];
+  fs.writeFileSync(path.join(trabajo, '2026.json'), JSON.stringify(integrados), 'utf-8');
+  assert('después no toca un abierto de TED integrado',
+    [ejecutar([`--solo=${ID_TED}`, '--confirmar=1']).status, ejecutar(['--confirmar=1']).status, entorno.corregidos()[2].procedimiento].join(),
+    `0,0,${PROCEDIMIENTO.ABIERTO}`);
+}
+
+console.log('\n📋 Tests: corregir-datos.js con la carga anterior de PLACSP');
+
+{
+  const [motivoPlacsp] = Object.keys(ID_POR_MOTIVO_ANTERIOR);
+  const entorno = crearEntorno([
+    almacenado('negociado', { id: 'qa-1', estado_xml: ESTADO_XML_PRE_ANTIGUO }),
+    deTed(PROCEDIMIENTO.ABIERTO, { id: 'qa-2' }),
+  ], [{ tipo: TIPO_CARGA.CORRECCION, fecha: '2026-10-01', motivo: motivoPlacsp, modificados: 1 }]);
+
+  const simulacion = entorno.ejecutar();
+  assert('da la 001 por aplicada', simulacion.stdout.includes('aplicada el 2026-10-01 (reconocida por su motivo)'), true);
+  assert('aplica las demás', entorno.ejecutar(['--confirmar=2']).status, 0);
+  assertDeep('…sin tocar las etiquetas de PLACSP',
+    entorno.corregidos().map(c => [c.procedimiento, c.estado_xml ?? null]), [['negociado', ESTADO_XML_PRE], [null, null]]);
+  assertDeep('…y anota solo las que aplica', entorno.cargas().slice(1).map(c => c[CAMPO_ID]), [ID_TED, ID_ESTADO_XML, ID_TIPOS]);
+}
+
+terminar();

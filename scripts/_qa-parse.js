@@ -15,8 +15,9 @@
  * para comprobar que el 0 de ofertas de TED llega intacto hasta transform.
  * Comprueba también que las fechas imposibles (0003-03-30, 2023-02-30…) no
  * llegan a los contratos ni cuentan como la fecha de publicación más antigua.
- * Y que transform traduce los códigos de procedimiento con la lista CODICE
- * vigente, guarda el código y avisa de los que no conoce.
+ * Y que transform traduce los códigos de procedimiento y de tipo con las
+ * listas vigentes, guarda los códigos, anota de dónde sale la fecha de
+ * publicación y avisa de los códigos que no conoce.
  *
  * Uso: node scripts/_qa-parse.js
  */
@@ -29,6 +30,8 @@ import { fileURLToPath } from 'url';
 import { FEEDS_HISTORICO, feedDeFicheroSemanal, feedPorClave, periodosHistorico, urlAtomSemanal, urlZip } from './lib/feeds-placsp.js';
 import { FUENTE } from './lib/fuentes.js';
 import { PROCEDIMIENTO } from './lib/procedimientos.js';
+import { TIPO } from './lib/tipos.js';
+import { ORIGEN_FECHA_PUBLICACION } from './lib/origen-campos.js';
 import { ANIO_MINIMO_FECHA, ANIO_MAXIMO_FECHA } from './lib/fechas.js';
 import { assert, assertDeep, terminar } from './lib/qa.js';
 
@@ -148,13 +151,16 @@ function anuncio({ tipo, fechas }) {
       </cac-place-ext:ValidNoticeInfo>`;
 }
 
+/** Código de tipo de las entradas de prueba que no indican otro (servicios) */
+const TIPO_POR_DEFECTO = '2';
+
 /**
  * Entrada de un feed Atom de PLACSP.
  * El código de procedimiento es opcional: si no se indica, no se emite.
- * @param {{expediente: string, jerarquia: string[], identificadores?: {esquema: string, id: string}[], resultados?: object[], anuncios?: object[], procedimiento?: string}} datos
+ * @param {{expediente: string, jerarquia: string[], identificadores?: {esquema: string, id: string}[], resultados?: object[], anuncios?: object[], procedimiento?: string, tipo?: string}} datos
  * @returns {string}
  */
-function entrada({ expediente, jerarquia, identificadores = [], resultados = [], anuncios = [], procedimiento }) {
+function entrada({ expediente, jerarquia, identificadores = [], resultados = [], anuncios = [], procedimiento, tipo = TIPO_POR_DEFECTO }) {
   // La jerarquía se anida de abajo arriba: el primer padre es el más cercano
   const padres = [...jerarquia].reverse().reduce((interior, nombre) => `
         <cac-place-ext:ParentLocatedParty>
@@ -179,7 +185,7 @@ ${identificadores.map(({ esquema, id }) => `
       </cac-place-ext:LocatedContractingParty>
       <cac:ProcurementProject>
         <cbc:Name>Objeto de ${expediente}</cbc:Name>
-        <cbc:TypeCode>2</cbc:TypeCode>
+        <cbc:TypeCode>${tipo}</cbc:TypeCode>
         <cac:BudgetAmount>
           <cbc:TaxExclusiveAmount currencyID="EUR">5000</cbc:TaxExclusiveAmount>
         </cac:BudgetAmount>
@@ -233,6 +239,13 @@ const PROCEDIMIENTO_DESCONOCIDO = '15';
 const EXPEDIENTE_ABIERTO_SIMPLIFICADO = 'CAM-ABIERTO-SIMPLIFICADO';
 const EXPEDIENTE_SIMPLIFICADO_ABREVIADO = 'CAM-SIMPLIFICADO-ABREVIADO';
 const EXPEDIENTE_PROCEDIMIENTO_DESCONOCIDO = 'CAM-PROCEDIMIENTO-DESCONOCIDO';
+
+// Códigos de tipo de prueba: uno que la tabla antigua traducía mal y uno que
+// no está en la lista oficial
+const TIPO_PATRIMONIAL = '50';
+const TIPO_DESCONOCIDO = '99';
+const EXPEDIENTE_PATRIMONIAL = 'CAM-PATRIMONIAL';
+const EXPEDIENTE_TIPO_DESCONOCIDO = 'CAM-TIPO-DESCONOCIDO';
 
 const JERARQUIA_CAM = ['Sector Público', 'Comunidad de Madrid', 'Consejería de Prueba'];
 const JERARQUIA_OTRA = ['Sector Público', 'Comunidad Autónoma de Prueba'];
@@ -293,6 +306,8 @@ fs.writeFileSync(path.join(RAIZ, 'data/raw', ficheroSemanal(FEED_PERFILES)), fee
   entrada({ expediente: EXPEDIENTE_ABIERTO_SIMPLIFICADO, jerarquia: JERARQUIA_CAM, procedimiento: PROCEDIMIENTO_ABIERTO_SIMPLIFICADO }),
   entrada({ expediente: EXPEDIENTE_SIMPLIFICADO_ABREVIADO, jerarquia: JERARQUIA_CAM, procedimiento: PROCEDIMIENTO_SIMPLIFICADO_ABREVIADO }),
   entrada({ expediente: EXPEDIENTE_PROCEDIMIENTO_DESCONOCIDO, jerarquia: JERARQUIA_CAM, procedimiento: PROCEDIMIENTO_DESCONOCIDO }),
+  entrada({ expediente: EXPEDIENTE_PATRIMONIAL, jerarquia: JERARQUIA_CAM, tipo: TIPO_PATRIMONIAL }),
+  entrada({ expediente: EXPEDIENTE_TIPO_DESCONOCIDO, jerarquia: JERARQUIA_CAM, tipo: TIPO_DESCONOCIDO }),
   entrada({ expediente: 'OTRA-CCAA', jerarquia: JERARQUIA_OTRA }),
 ]), 'utf-8');
 
@@ -351,14 +366,20 @@ const TED_CON_OFERTAS = 'TED-OFERTAS';
 const TED_DESIERTO = 'TED-DESIERTO';
 const TED_SIN_OFERTAS = 'TED-SIN-OFERTAS';
 const IMPORTE_TED = 125000;
+const TED_TIPO_NO_PROCEDE = 'TED-NO-PROCEDE';
+/** Naturaleza de los anuncios que no indican otra (servicios) y «No procede» */
+const NATURALEZA_POR_DEFECTO = '4';
+const NATURALEZA_NO_PROCEDE = '9';
+const TED_PROCEDIMIENTO = '1';
+const TED_TIPO_DOCUMENTO = '7';
 
 /**
  * Anuncio de adjudicación de TED de un contrato de Madrid. El número de ofertas
  * es opcional: si no se indica, no se emite su etiqueta.
- * @param {{ofertas?: number}} datos
+ * @param {{ofertas?: number, naturaleza?: string}} datos
  * @returns {string}
  */
-function anuncioTED({ ofertas }) {
+function anuncioTED({ ofertas, naturaleza = NATURALEZA_POR_DEFECTO }) {
   return `<?xml version="1.0" encoding="UTF-8"?>
 <TED_EXPORT>
   <CODED_DATA_SECTION>
@@ -369,9 +390,9 @@ function anuncioTED({ ofertas }) {
     </NOTICE_DATA>
     <CODIF_DATA>
       <DS_DATE_DISPATCH>20260828</DS_DATE_DISPATCH>
-      <TD_DOCUMENT_TYPE CODE="7"/>
-      <NC_CONTRACT_NATURE CODE="4"/>
-      <PR_PROC CODE="1"/>
+      <TD_DOCUMENT_TYPE CODE="${TED_TIPO_DOCUMENTO}"/>
+      <NC_CONTRACT_NATURE CODE="${naturaleza}"/>
+      <PR_PROC CODE="${TED_PROCEDIMIENTO}"/>
     </CODIF_DATA>
   </CODED_DATA_SECTION>
   <FORM_SECTION>
@@ -399,6 +420,7 @@ fs.mkdirSync(DIR_TED, { recursive: true });
 fs.writeFileSync(path.join(DIR_TED, `ted-${TED_CON_OFERTAS}.xml`), anuncioTED({ ofertas: OFERTAS_TED }), 'utf-8');
 fs.writeFileSync(path.join(DIR_TED, `ted-${TED_DESIERTO}.xml`), anuncioTED({ ofertas: OFERTAS_TED_DESIERTO }), 'utf-8');
 fs.writeFileSync(path.join(DIR_TED, `ted-${TED_SIN_OFERTAS}.xml`), anuncioTED({}), 'utf-8');
+fs.writeFileSync(path.join(DIR_TED, `ted-${TED_TIPO_NO_PROCEDE}.xml`), anuncioTED({ naturaleza: NATURALEZA_NO_PROCEDE }), 'utf-8');
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Tests: periodos y URL del histórico
@@ -522,6 +544,28 @@ console.log('\n📋 Tests: histórico y transformación');
     [null, PROCEDIMIENTO_DESCONOCIDO]);
   assert('…y transform avisa de él', transformacion.salida.includes(`desconocido "${PROCEDIMIENTO_DESCONOCIDO}" en 1 contratos`), true);
   assert('sin código no hay procedimiento ni código', normalizados['CAM-LOTES'].procedimiento_codigo, null);
+
+  const tipoYCodigo = expediente => [normalizados[expediente].tipo, normalizados[expediente].tipo_codigo];
+  assertDeep('el código de tipo 50 es patrimonial, y se guarda el código',
+    tipoYCodigo(EXPEDIENTE_PATRIMONIAL), [TIPO.PATRIMONIAL, TIPO_PATRIMONIAL]);
+  assertDeep('un código de tipo desconocido queda sin tipo, pero se guarda el código',
+    tipoYCodigo(EXPEDIENTE_TIPO_DESCONOCIDO), [null, TIPO_DESCONOCIDO]);
+  assert('…y transform avisa de él',
+    transformacion.salida.includes(`Código de tipo desconocido "${TIPO_DESCONOCIDO}" en 1 contratos`), true);
+  assert('transform guarda el código de estado', normalizados['CAM-LOTES'].estado_codigo, 'ADJ');
+  assertDeep('con anuncios, la fecha de publicación es de anuncio; sin ellos, de respaldo',
+    ['CAM-LOTES', EXPEDIENTE_FECHA_IMPOSIBLE, 'CAM-HISTORICO', EXPEDIENTE_SOLO_FECHA_IMPOSIBLE]
+      .map(expediente => normalizados[expediente].origen_fecha_publicacion),
+    [ORIGEN_FECHA_PUBLICACION.ANUNCIO, ORIGEN_FECHA_PUBLICACION.ANUNCIO,
+      ORIGEN_FECHA_PUBLICACION.RESPALDO, ORIGEN_FECHA_PUBLICACION.RESPALDO]);
+
+  const ted = normalizados[TED_CON_OFERTAS];
+  assertDeep('TED: traduce el tipo y guarda los códigos de tipo, procedimiento y estado',
+    [ted.tipo, ted.tipo_codigo, ted.procedimiento_codigo, ted.estado_codigo, ted.origen_fecha_publicacion],
+    [TIPO.SERVICIOS, NATURALEZA_POR_DEFECTO, TED_PROCEDIMIENTO, TED_TIPO_DOCUMENTO, ORIGEN_FECHA_PUBLICACION.ANUNCIO]);
+  assertDeep('TED: «No procede» queda sin tipo, con su código', tipoYCodigo(TED_TIPO_NO_PROCEDE), [null, NATURALEZA_NO_PROCEDE]);
+  assert('…sin avisar de él',
+    transformacion.salida.includes(`Código de tipo desconocido "${NATURALEZA_NO_PROCEDE}"`), false);
 
   const conLotes = normalizados['CAM-LOTES'];
   assert('el contrato con lotes guarda su detalle', conLotes.lotes.length, 2);
