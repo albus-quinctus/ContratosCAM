@@ -10,7 +10,7 @@
     "estado": "adjudicado",
     "estado_xml": "adjudicado",
     "estado_verificado_en": null,
-    "organismo": "Organismo autónomo Boletín Oficial de la Comunidad de Madrid",
+    "organismo": "Organismo Autónomo Mercantil Boletín Oficial de la Comunidad de Madrid",
     "importe": 98000,
     "importe_iva": null,
     "valor_estimado": 196000,
@@ -46,7 +46,7 @@
     "estado": "adjudicado",
     "estado_xml": "adjudicado",
     "estado_verificado_en": null,
-    "organismo": "Organismo autónomo Boletín Oficial de la Comunidad de Madrid",
+    "organismo": "Organismo Autónomo Mercantil Boletín Oficial de la Comunidad de Madrid",
     "importe": 20492,
     "importe_iva": null,
     "valor_estimado": 74208,
@@ -118,7 +118,7 @@
     "estado": "adjudicado",
     "estado_xml": "adjudicado",
     "estado_verificado_en": null,
-    "organismo": "Organismo autónomo Boletín Oficial de la Comunidad de Madrid",
+    "organismo": "Organismo Autónomo Mercantil Boletín Oficial de la Comunidad de Madrid",
     "importe": 42300,
     "importe_iva": null,
     "valor_estimado": 85947.1,
@@ -146,7 +146,7 @@
   {
     "id": "43cc3280fe58",
     "expediente": "A/SER-004216/2017",
-    "objeto": "Contratación de coordinador en materia de seguridad y salud de las obras de construcción de 36 + 36 viviendas en las parcelas R2-T y R3-T del Plan Parcial de reforma interior UVA de Hortaleza (Madrid) y de construcción de 65 viviendas, locales y garaje en la parcela R1-S del Plan Parcial de reforma interior UVA de Hortaleza (Madrid).&lt;br /&gt;",
+    "objeto": "Contratación de coordinador en materia de seguridad y salud de las obras de construcción de 36 + 36 viviendas en las parcelas R2-T y R3-T del Plan Parcial de reforma interior UVA de Hortaleza (Madrid) y de construcción de 65 viviendas, locales y garaje en la parcela R1-S del Plan Parcial de reforma interior UVA de Hortaleza (Madrid).",
     "tipo": "servicios",
     "subtipo": null,
     "procedimiento": "abierto",
@@ -1262,7 +1262,7 @@
   {
     "id": "24796ae2b7bb",
     "expediente": "ECON/000297/2014",
-    "objeto": "&lt;br /&gt;Administración, mantenimiento correctivo e incorporación de mejoras al sistema SGIE implantado en la Dirección General de Industria, Energía y Minas.",
+    "objeto": "Administración, mantenimiento correctivo e incorporación de mejoras al sistema SGIE implantado en la Dirección General de Industria, Energía y Minas.",
     "tipo": "servicios",
     "subtipo": null,
     "procedimiento": "abierto",
@@ -1298,7 +1298,7 @@
   {
     "id": "88c66fab55e2",
     "expediente": "ECON/000144/2014",
-    "objeto": "&lt;br /&gt;Mantenimiento y soporte del software de RRHH Meta4 Peoplenet, Meta4 E-Mind y GPT para centros dependientes de la Consejería de Sanidad de la Comunidad de Madrid.",
+    "objeto": "Mantenimiento y soporte del software de RRHH Meta4 Peoplenet, Meta4 E-Mind y GPT para centros dependientes de la Consejería de Sanidad de la Comunidad de Madrid.",
     "tipo": "servicios",
     "subtipo": null,
     "procedimiento": "abierto",
@@ -1603,7 +1603,7 @@
   {
     "id": "29c91ae20bb6",
     "expediente": "005/2017",
-    "objeto": "Contratación del suministro de 180 contenedores de carga lateral para el servicio de recogida de residuos sólidos urbanos  de Rivas-Vaciamadrid Empresa Municipal de Servicios, S.A.",
+    "objeto": "Contratación del suministro de 180 contenedores de carga lateral para el servicio de recogida de residuos sólidos urbanos de Rivas-Vaciamadrid Empresa Municipal de Servicios, S.A.",
     "tipo": "suministros",
     "subtipo": "2",
     "procedimiento": "abierto",
@@ -1711,7 +1711,7 @@
   {
     "id": "45e2f92ad9d0",
     "expediente": "ECON/000385/2015",
-    "objeto": "&lt;br /&gt;Mantenimiento integral del edificio sede de la Agencia de Informática y Comunicaciones de la Comunidad de Madrid.",
+    "objeto": "Mantenimiento integral del edificio sede de la Agencia de Informática y Comunicaciones de la Comunidad de Madrid.",
     "tipo": "servicios",
     "subtipo": null,
     "procedimiento": "abierto",
@@ -1764,7 +1764,7 @@
     "duracion_meses": 2,
     "num_lotes": null,
     "lotes": null,
-    "adjudicatario": "Repsol  Lubricantes y Especialidades, S.A.",
+    "adjudicatario": "Repsol Lubricantes y Especialidades, S.A.",
     "nif_adjudicatario": null,
     "fecha_publicacion": "2017-07-17",
     "fecha_adjudicacion": "2016-10-17",
@@ -1777,7 +1777,7 @@
     "fecha_actualizacion": "2017-07-17T10:23:52.333Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": "A28152023",
+    "entity_id": "repsol lubricantes y especialidades sa",
     "categoria_organismo": "empresas_municipales"
   },
   {
@@ -1855,7 +1855,7 @@
   {
     "id": "6387d0c94bc1",
     "expediente": "ECON/000316/2014",
-    "objeto": "&lt;br /&gt;Mantenimiento y soporte del producto GPT para centros depencientes de la Comunidad de Madrid.",
+    "objeto": "Mantenimiento y soporte del producto GPT para centros depencientes de la Comunidad de Madrid.",
     "tipo": "servicios",
     "subtipo": null,
     "procedimiento": "negociado_sin_publicidad",

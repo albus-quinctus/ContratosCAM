@@ -199,7 +199,7 @@
   {
     "id": "faa2e94c95aa",
     "expediente": "SP21-00360",
-    "objeto": "Servicio de técnico especialista, con motivo de la celebración de las actividades culturales que solicita y autoriza el Área de Gobierno de Cultura, Turismo y Deporte y que ejecuta la Dirección de Producción y \nCoordinación Técnica de Madrid Destino",
+    "objeto": "Servicio de técnico especialista, con motivo de la celebración de las actividades culturales que solicita y autoriza el Área de Gobierno de Cultura, Turismo y Deporte y que ejecuta la Dirección de Producción y Coordinación Técnica de Madrid Destino",
     "tipo": "servicios",
     "subtipo": "27",
     "procedimiento": "abierto",
@@ -897,7 +897,7 @@
   {
     "id": "7c4fdb500623",
     "expediente": "PC-MER/2018/00023-ORD",
-    "objeto": "El mantenimiento de las dependencias y zonas de uso común de la Unidad Alimentaria Mercamadrid y de la ampliación de Mercamadrid en condiciones óptimas de salubridad e higiene hace precisa la aplicación de medidas eficaces para asegurar la prevención y control de los riesgos higiénicos asociados a la presencia de insectos, roedores y otros animales indeseables con potencial para la transmisión de enfermedades y/o para la contaminación de los alimentos o de las superficies con las que estos pudieran llegar a entrar en contacto, estando indicada la prestación de servicios especializados de control de plagas (desratización, desratonización, desinsectación y desinfección).\n\nEl mantenimiento de las dependencias y zonas de uso común de la Unidad Alimentaria en condiciones óptimas de salubridad e higiene hace precisa la aplicación de medidas eficaces para asegurar la prevención y el control de la legionelosis así como la realización del control periódico de la calidad del agua de consumo humano, estando indicada la prestación de dichos servicios por una empresa especializada. Así mismo, se hace necesaria la prestación de dichos servicios en las dependencias de gestión directa de Mercamadrid, S.A.",
+    "objeto": "El mantenimiento de las dependencias y zonas de uso común de la Unidad Alimentaria Mercamadrid y de la ampliación de Mercamadrid en condiciones óptimas de salubridad e higiene hace precisa la aplicación de medidas eficaces para asegurar la prevención y control de los riesgos higiénicos asociados a la presencia de insectos, roedores y otros animales indeseables con potencial para la transmisión de enfermedades y/o para la contaminación de los alimentos o de las superficies con las que estos pudieran llegar a entrar en contacto, estando indicada la prestación de servicios especializados de control de plagas (desratización, desratonización, desinsectación y desinfección). El mantenimiento de las dependencias y zonas de uso común de la Unidad Alimentaria en condiciones óptimas de salubridad e higiene hace precisa la aplicación de medidas eficaces para asegurar la prevención y el control de la legionelosis así como la realización del control periódico de la calidad del agua de consumo humano, estando indicada la prestación de dichos servicios por una empresa especializada. Así mismo, se hace necesaria la prestación de dichos servicios en las dependencias de gestión directa de Mercamadrid, S.A.",
     "tipo": "servicios",
     "subtipo": "16",
     "procedimiento": "normas_internas",
@@ -1272,7 +1272,7 @@
   {
     "id": "8d1e826a4d5b",
     "expediente": "1er basado EXP38.2021",
-    "objeto": "1ER  BASADO Acuerdo marco para la prestación del servicio de mantenimiento preventivo y correctivo, excluyendo el mantenimiento de neumáticos, de los chasis de vehículos pesados de recogida de residuos, limpieza viaria, servicios urgentes y mantenimiento de parques y jardines mantenidos por LYMA",
+    "objeto": "1ER BASADO Acuerdo marco para la prestación del servicio de mantenimiento preventivo y correctivo, excluyendo el mantenimiento de neumáticos, de los chasis de vehículos pesados de recogida de residuos, limpieza viaria, servicios urgentes y mantenimiento de parques y jardines mantenidos por LYMA",
     "tipo": "servicios",
     "subtipo": "27",
     "procedimiento": "abierto_simplificado",
@@ -1280,7 +1280,7 @@
     "estado": "resuelto",
     "estado_xml": "resuelto",
     "estado_verificado_en": null,
-    "organismo": "Consejería Delegada del Consejo de Administración de Limpieza y Medio Ambiente de Getafe, Sociedad Anónima Municipal",
+    "organismo": "Consejero Delegado del Consejo de Administración de Limpieza y Medio Ambiente de Getafe, Sociedad Anónima Municipal",
     "importe": null,
     "importe_iva": null,
     "valor_estimado": 4605.1,
@@ -1303,7 +1303,7 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": null,
-    "categoria_organismo": "consejerias"
+    "categoria_organismo": "empresas_municipales"
   },
   {
     "id": "ae45549bff77",
@@ -1477,7 +1477,7 @@
   {
     "id": "1bb8bd9e3e93",
     "expediente": "2021004",
-    "objeto": "Contratación del suministro de publicaciones periódicas mediante el acceso a la plataforma electrónica ACS Publications  de la American Chemical Society (ACS) para 5 de las bibliotecas de las universidades miembro de pleno derecho del Consorcio de Universidades de la Comunidad de Madrid y la UNED para la Cooperación Bibliotecaria: Universidad de Alcalá (UAH), Universidad Autónoma de Madrid (UAM), Universidad Carlos III de Madrid (UC3M), Universidad Nacional de Educación a Distancia (UNED) y Universidad Rey Juan Carlos (URJC).",
+    "objeto": "Contratación del suministro de publicaciones periódicas mediante el acceso a la plataforma electrónica ACS Publications de la American Chemical Society (ACS) para 5 de las bibliotecas de las universidades miembro de pleno derecho del Consorcio de Universidades de la Comunidad de Madrid y la UNED para la Cooperación Bibliotecaria: Universidad de Alcalá (UAH), Universidad Autónoma de Madrid (UAM), Universidad Carlos III de Madrid (UC3M), Universidad Nacional de Educación a Distancia (UNED) y Universidad Rey Juan Carlos (URJC).",
     "tipo": "suministros",
     "subtipo": "2",
     "procedimiento": "negociado_sin_publicidad",
@@ -2261,7 +2261,7 @@
   {
     "id": "02e998c39122",
     "expediente": "300/2018/02005_CB_25",
-    "objeto": "Este suministro es necesario para el correcto desarrollo del curso: \nCódigo 20/3951 Código GFA 2021/F/300006 “Operaciones auxiliares de montaje y mantenimiento de equipos eléctricos y electrónicos”, del Lote 2 Materiales de Electricidad e iluminación.",
+    "objeto": "Este suministro es necesario para el correcto desarrollo del curso: Código 20/3951 Código GFA 2021/F/300006 “Operaciones auxiliares de montaje y mantenimiento de equipos eléctricos y electrónicos”, del Lote 2 Materiales de Electricidad e iluminación.",
     "tipo": "suministros",
     "subtipo": "2",
     "procedimiento": "basado_acuerdo_marco",
@@ -2804,8 +2804,8 @@
     "categoria_organismo": "aytos_junta",
     "es_ute": true,
     "miembros_ute": [
-      "EMERGIS CONSTRUCCION S.L",
-      "CONSTRUCCIONES ALEA, S.L",
+      "EMERGIS CONSTRUCCION S.L.",
+      "CONSTRUCCIONES ALEA, S.L.",
       "INGELECTOR, S.L."
     ]
   },
@@ -3450,7 +3450,7 @@
   {
     "id": "895498c82e5e",
     "expediente": "CSE 14/2021",
-    "objeto": "La residencia “La Cristalera” de la Universidad Autónoma de Madrid, tiene entre sus objetivos el desarrollo de actividades de ocio y cultura, congresos y reuniones, abriendo sus puertas a la comunidad universitaria, a empresas e instituciones que desean celebrar sus actividades en la zona de la Sierra Norte de Madrid, cuya ubicación se encuentra en Miraflores de la Sierra, carretera M-611 Km.10.\nPara la prestación de este servicio, la FUAM procederá a la selección del proveedor de conformidad con las especificaciones que se indican en el presente pliego, y el de condiciones técnicas.\nLa necesidad a satisfacer mediante el presente contrato son los servicios de lavandería y planchado de ropa, así como otros textiles necesarios para el servicio que presta la Residencia, cuyas características y detalles figuran en el Pliego de Prescripciones Técnicas ( En adelante PPT).",
+    "objeto": "La residencia “La Cristalera” de la Universidad Autónoma de Madrid, tiene entre sus objetivos el desarrollo de actividades de ocio y cultura, congresos y reuniones, abriendo sus puertas a la comunidad universitaria, a empresas e instituciones que desean celebrar sus actividades en la zona de la Sierra Norte de Madrid, cuya ubicación se encuentra en Miraflores de la Sierra, carretera M-611 Km.10. Para la prestación de este servicio, la FUAM procederá a la selección del proveedor de conformidad con las especificaciones que se indican en el presente pliego, y el de condiciones técnicas. La necesidad a satisfacer mediante el presente contrato son los servicios de lavandería y planchado de ropa, así como otros textiles necesarios para el servicio que presta la Residencia, cuyas características y detalles figuran en el Pliego de Prescripciones Técnicas ( En adelante PPT).",
     "tipo": "servicios",
     "subtipo": "27",
     "procedimiento": "abierto",
@@ -3845,7 +3845,7 @@
   },
   {
     "id": "f105930e2768",
-    "expediente": "LOTE 1 SP21-00546  LOTE 2 SP21-00543  LOTE 3 SP21-",
+    "expediente": "LOTE 1 SP21-00546 LOTE 2 SP21-00543 LOTE 3 SP21-",
     "objeto": "Servicios de desarrollos evolutivos y el alojamiento de las páginas web. Lote 1: web MCB, Lote 2:web Quinta de los Molinos, Lote 3: web city of Madrid film office",
     "tipo": "servicios",
     "subtipo": "7",
@@ -4015,7 +4015,7 @@
   {
     "id": "dfe14b24a226",
     "expediente": "EG/2020/0000005999",
-    "objeto": "Adquisición por la Agencia de Vivienda Social de la Comunidad de Madrid, mediante concurso, de hasta 129 viviendas destinadas a integración social, cofinanciada al 50 por ciento a través del fondo europeo de desarrollo regional(2ª convocatoria). Exp.: EG/2020/0000005999.",
+    "objeto": "Adquisición por la Agencia de Vivienda Social de la Comunidad de Madrid, mediante concurso, de hasta 129 viviendas destinadas a integración social, cofinanciada al 50 por ciento a través del fondo europeo de desarrollo regional(2ª convocatoria). Exp.: EG/2020/0000005999.",
     "tipo": "otros",
     "subtipo": null,
     "procedimiento": "abierto",
@@ -4802,7 +4802,7 @@
   {
     "id": "989d77324a50",
     "expediente": "PR21-0291.1",
-    "objeto": "Prestación de los servicios de coproducción del espectáculo teatral único titulado “Vivo Vivaldi”, de su exhibición del  25 al 28 de noviembre de 2021 en la Nave 10 - Sala Max Aub de las Naves del Español en Matadero",
+    "objeto": "Prestación de los servicios de coproducción del espectáculo teatral único titulado “Vivo Vivaldi”, de su exhibición del 25 al 28 de noviembre de 2021 en la Nave 10 - Sala Max Aub de las Naves del Español en Matadero",
     "tipo": "servicios",
     "subtipo": "27",
     "procedimiento": "negociado_sin_publicidad",
@@ -4846,7 +4846,7 @@
     "estado": "resuelto",
     "estado_xml": "resuelto",
     "estado_verificado_en": null,
-    "organismo": "Consejería Delegada del Consejo de Administración de Limpieza y Medio Ambiente de Getafe, Sociedad Anónima Municipal",
+    "organismo": "Consejero Delegado del Consejo de Administración de Limpieza y Medio Ambiente de Getafe, Sociedad Anónima Municipal",
     "importe": 34728,
     "importe_iva": 42020.88,
     "valor_estimado": 47400,
@@ -4869,7 +4869,7 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": "A28002244",
-    "categoria_organismo": "consejerias"
+    "categoria_organismo": "empresas_municipales"
   },
   {
     "id": "5628852952f2",
@@ -5986,7 +5986,7 @@
     "estado": "resuelto",
     "estado_xml": "resuelto",
     "estado_verificado_en": null,
-    "organismo": "Consejería Delegada del Consejo de Administración de Limpieza y Medio Ambiente de Getafe, Sociedad Anónima Municipal",
+    "organismo": "Consejero Delegado del Consejo de Administración de Limpieza y Medio Ambiente de Getafe, Sociedad Anónima Municipal",
     "importe": 120000,
     "importe_iva": 145200,
     "valor_estimado": 120000,
@@ -6037,7 +6037,7 @@
       },
       {
         "lote": null,
-        "adjudicatario": "Servicio de Prevención, Formación y  Consultoría S.L.",
+        "adjudicatario": "Servicio de Prevención, Formación y Consultoría S.L.",
         "nif_adjudicatario": "B85808335",
         "importe": null,
         "importe_iva": null,
@@ -6122,7 +6122,7 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": "B82342221",
-    "categoria_organismo": "consejerias"
+    "categoria_organismo": "empresas_municipales"
   },
   {
     "id": "a5bd8b6342d0",
@@ -6171,7 +6171,7 @@
     "estado": "en_evaluacion",
     "estado_xml": "en_evaluacion",
     "estado_verificado_en": null,
-    "organismo": "Organismo autónomo Boletín Oficial de la Comunidad de Madrid",
+    "organismo": "Organismo Autónomo Mercantil Boletín Oficial de la Comunidad de Madrid",
     "importe": 131939.75,
     "importe_iva": null,
     "valor_estimado": 263879.5,
@@ -6379,7 +6379,7 @@
   {
     "id": "d16d177ee54e",
     "expediente": "1346/2021",
-    "objeto": "Suministro en arrendamiento de tres máquinas nuevas con multifunción de fotocopiadora, impresora escáner con su suministro de tóner. Y servicio de matenimiento con suministro de tóner a nueve máquinas ya existentes.  Dos lotes.",
+    "objeto": "Suministro en arrendamiento de tres máquinas nuevas con multifunción de fotocopiadora, impresora escáner con su suministro de tóner. Y servicio de matenimiento con suministro de tóner a nueve máquinas ya existentes. Dos lotes.",
     "tipo": "suministros",
     "subtipo": "1",
     "procedimiento": "abierto_simplificado",
@@ -6576,7 +6576,7 @@
   {
     "id": "9d6c610a8c12",
     "expediente": "12/2021",
-    "objeto": "Servicios de Autoría de Cuentas Anuales de la Empresa Municipal Móstoles Desarrollo Promoción Económica, S.A. para los ejercicios  2021, 2022 y 2023",
+    "objeto": "Servicios de Autoría de Cuentas Anuales de la Empresa Municipal Móstoles Desarrollo Promoción Económica, S.A. para los ejercicios 2021, 2022 y 2023",
     "tipo": "servicios",
     "subtipo": "1",
     "procedimiento": "abierto",
@@ -6684,7 +6684,7 @@
   {
     "id": "b93f151ea6c1",
     "expediente": "P.N. s/p 23/2021 HUP",
-    "objeto": "Servicio de&nbsp;asistencia técnica y mantenimiento con cobertura plena de los equipos marca Varian del Servicio de Oncología Radioterápica &nbsp;instalados en el Hospital Universitario de la Princesa",
+    "objeto": "Servicio de asistencia técnica y mantenimiento con cobertura plena de los equipos marca Varian del Servicio de Oncología Radioterápica instalados en el Hospital Universitario de la Princesa",
     "tipo": "servicios",
     "subtipo": null,
     "procedimiento": "negociado_sin_publicidad",
@@ -7517,7 +7517,7 @@
     "estado": "resuelto",
     "estado_xml": "resuelto",
     "estado_verificado_en": null,
-    "organismo": "Consejería Delegada del Consejo de Administración de Limpieza y Medio Ambiente de Getafe, Sociedad Anónima Municipal",
+    "organismo": "Consejero Delegado del Consejo de Administración de Limpieza y Medio Ambiente de Getafe, Sociedad Anónima Municipal",
     "importe": 49443.53,
     "importe_iva": 59826.67,
     "valor_estimado": 54370,
@@ -7540,7 +7540,7 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": "A28002244",
-    "categoria_organismo": "consejerias"
+    "categoria_organismo": "empresas_municipales"
   },
   {
     "id": "71f6ab5497a4",
@@ -7949,7 +7949,7 @@
     "estado": "resuelto",
     "estado_xml": "resuelto",
     "estado_verificado_en": null,
-    "organismo": "Consejería Delegada del Consejo de Administración de Limpieza y Medio Ambiente de Getafe, Sociedad Anónima Municipal",
+    "organismo": "Consejero Delegado del Consejo de Administración de Limpieza y Medio Ambiente de Getafe, Sociedad Anónima Municipal",
     "importe": 29574.55,
     "importe_iva": 35785.21,
     "valor_estimado": 168644.52,
@@ -7972,7 +7972,7 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": "B79033700",
-    "categoria_organismo": "consejerias"
+    "categoria_organismo": "empresas_municipales"
   },
   {
     "id": "fa5daef6af53",
@@ -8575,7 +8575,7 @@
     "estado": "en_evaluacion",
     "estado_xml": "en_evaluacion",
     "estado_verificado_en": null,
-    "organismo": "Organismo autónomo Boletín Oficial de la Comunidad de Madrid",
+    "organismo": "Organismo Autónomo Mercantil Boletín Oficial de la Comunidad de Madrid",
     "importe": 83587.85,
     "importe_iva": null,
     "valor_estimado": 167165.7,
@@ -8647,7 +8647,7 @@
     "estado": "resuelto",
     "estado_xml": "resuelto",
     "estado_verificado_en": null,
-    "organismo": "Consejería Delegada del Consejo de Administración de Limpieza y Medio Ambiente de Getafe, Sociedad Anónima Municipal",
+    "organismo": "Consejero Delegado del Consejo de Administración de Limpieza y Medio Ambiente de Getafe, Sociedad Anónima Municipal",
     "importe": 561447.7,
     "importe_iva": 678473.16,
     "valor_estimado": 548000,
@@ -8791,7 +8791,7 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": "B30572481",
-    "categoria_organismo": "consejerias"
+    "categoria_organismo": "empresas_municipales"
   },
   {
     "id": "0ccd02a018b8",
@@ -8804,7 +8804,7 @@
     "estado": "resuelto",
     "estado_xml": "resuelto",
     "estado_verificado_en": null,
-    "organismo": "Organismo autónomo Boletín Oficial de la Comunidad de Madrid",
+    "organismo": "Organismo Autónomo Mercantil Boletín Oficial de la Comunidad de Madrid",
     "importe": 53599.5,
     "importe_iva": null,
     "valor_estimado": 140810,
@@ -8929,7 +8929,7 @@
   {
     "id": "4d11a80108ea",
     "expediente": "EXP34.2021",
-    "objeto": "Contratación de los servicios de auxiliar de control e información \n(conserjería) para fines de semana y festivos en las oficinas e \ninstalaciones de “Limpieza Y Medio Ambiente de Getafe S.A.M",
+    "objeto": "Contratación de los servicios de auxiliar de control e información (conserjería) para fines de semana y festivos en las oficinas e instalaciones de “Limpieza Y Medio Ambiente de Getafe S.A.M",
     "tipo": "servicios",
     "subtipo": "1",
     "procedimiento": "abierto",
@@ -8937,7 +8937,7 @@
     "estado": "resuelto",
     "estado_xml": "resuelto",
     "estado_verificado_en": null,
-    "organismo": "Consejería Delegada del Consejo de Administración de Limpieza y Medio Ambiente de Getafe, Sociedad Anónima Municipal",
+    "organismo": "Consejero Delegado del Consejo de Administración de Limpieza y Medio Ambiente de Getafe, Sociedad Anónima Municipal",
     "importe": 8,
     "importe_iva": 9.68,
     "valor_estimado": 90000,
@@ -8960,7 +8960,7 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": "B86868593",
-    "categoria_organismo": "consejerias"
+    "categoria_organismo": "empresas_municipales"
   },
   {
     "id": "e2657f49b4ca",
@@ -9361,7 +9361,7 @@
   {
     "id": "a2ba1807305f",
     "expediente": "SP21-00400 (LOTE 1) Y SP21-00401 (LOTE 2",
-    "objeto": "Lote 1 Suministro activación de soluciones de mantenimiento del equipamiento de seguridad informática\nLote 2 Suministro activación de suscripciones para el uso de herramientas informáticas",
+    "objeto": "Lote 1 Suministro activación de soluciones de mantenimiento del equipamiento de seguridad informática Lote 2 Suministro activación de suscripciones para el uso de herramientas informáticas",
     "tipo": "suministros",
     "subtipo": "1",
     "procedimiento": "abierto_simplificado",
@@ -9742,8 +9742,8 @@
     "categoria_organismo": "otros",
     "es_ute": true,
     "miembros_ute": [
-      "ENERSUB 1 U.T.E. (ELECTREN, S.A.",
-      "SYNEOX RAIL, S.L. (anteriormente CONTROL Y MONTAJES INDUSTRIALES CYMI, S.A.))"
+      "ELECTREN, S.A.",
+      "SYNEOX RAIL, S.L. (anteriormente CONTROL Y MONTAJES INDUSTRIALES CYMI, S.A.)"
     ]
   },
   {
@@ -9857,7 +9857,7 @@
   {
     "id": "3a522bf34558",
     "expediente": "PR20-0110.13",
-    "objeto": "Creación, producción y exhibición de una instalación audiovisual denominada “Data” del artista SpY (Alejandro Barona Bustamante) en la Plaza de la Villa y Calle del Codo de Madrid, incluyendo el aporte de material técnico y equipo humano, montaje y desmontaje, en el marco de la actividad cultural “Festival\nLuzmadrid”",
+    "objeto": "Creación, producción y exhibición de una instalación audiovisual denominada “Data” del artista SpY (Alejandro Barona Bustamante) en la Plaza de la Villa y Calle del Codo de Madrid, incluyendo el aporte de material técnico y equipo humano, montaje y desmontaje, en el marco de la actividad cultural “Festival Luzmadrid”",
     "tipo": "servicios",
     "subtipo": "27",
     "procedimiento": "negociado_sin_publicidad",
@@ -10773,7 +10773,7 @@
     "duracion_meses": 12,
     "num_lotes": null,
     "lotes": null,
-    "adjudicatario": "Servicio de PreveServicio de Prevención, Formación y  Consultoría S.L.",
+    "adjudicatario": "Servicio de PreveServicio de Prevención, Formación y Consultoría S.L.",
     "nif_adjudicatario": "B85808335",
     "fecha_publicacion": "2021-10-01",
     "fecha_adjudicacion": "2021-09-16",
@@ -10981,7 +10981,7 @@
     "estado": "resuelto",
     "estado_xml": "resuelto",
     "estado_verificado_en": null,
-    "organismo": "Organismo autónomo Boletín Oficial de la Comunidad de Madrid",
+    "organismo": "Organismo Autónomo Mercantil Boletín Oficial de la Comunidad de Madrid",
     "importe": 342620,
     "importe_iva": null,
     "valor_estimado": 1378850,
@@ -11942,7 +11942,7 @@
       },
       {
         "lote": "2",
-        "adjudicatario": "Covama Electrica  S.L.U.",
+        "adjudicatario": "Covama Electrica S.L.U.",
         "nif_adjudicatario": "B85067197",
         "importe": 53925.62,
         "importe_iva": 65250,
@@ -11976,7 +11976,7 @@
   {
     "id": "9fe4c9d44c6e",
     "expediente": "205/2021/23405",
-    "objeto": "Suministro de licencias de una plataforma analítica para la detección y prevención del fraude y simulación de ingresos tributarios, soporte y trabajos  de instalación avanzados",
+    "objeto": "Suministro de licencias de una plataforma analítica para la detección y prevención del fraude y simulación de ingresos tributarios, soporte y trabajos de instalación avanzados",
     "tipo": "suministros",
     "subtipo": "2",
     "procedimiento": "basado_acuerdo_marco",
@@ -12053,7 +12053,7 @@
   {
     "id": "12829694710f",
     "expediente": "205/2021/12403",
-    "objeto": "Suministro de actualización de licencias de los sistemas de gestión documental Alchemy y software\nde tratamiento de imágenes instalados en distintas unidades de Agencia Tributaria Madrid, e\ninstalación avanzada y soporte.",
+    "objeto": "Suministro de actualización de licencias de los sistemas de gestión documental Alchemy y software de tratamiento de imágenes instalados en distintas unidades de Agencia Tributaria Madrid, e instalación avanzada y soporte.",
     "tipo": "suministros",
     "subtipo": "2",
     "procedimiento": "basado_acuerdo_marco",
@@ -12499,7 +12499,7 @@
   {
     "id": "88ca4c23476d",
     "expediente": "300/2021/00328",
-    "objeto": "Realización del diseño de  la muestra, trabajo de campo, depuración, explotación de datos y elaboración de informes de encuestas de calidad de vida y satisfacción con los servicios públicos de la ciudad de Madrid.",
+    "objeto": "Realización del diseño de la muestra, trabajo de campo, depuración, explotación de datos y elaboración de informes de encuestas de calidad de vida y satisfacción con los servicios públicos de la ciudad de Madrid.",
     "tipo": "servicios",
     "subtipo": "10",
     "procedimiento": "abierto",
@@ -13206,7 +13206,7 @@
     "estado": "resuelto",
     "estado_xml": "resuelto",
     "estado_verificado_en": null,
-    "organismo": "Consejería Delegada del Consejo de Administración de Limpieza y Medio Ambiente de Getafe, Sociedad Anónima Municipal",
+    "organismo": "Consejero Delegado del Consejo de Administración de Limpieza y Medio Ambiente de Getafe, Sociedad Anónima Municipal",
     "importe": 27900,
     "importe_iva": 33759,
     "valor_estimado": 32000,
@@ -13229,7 +13229,7 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": "B25069683",
-    "categoria_organismo": "consejerias"
+    "categoria_organismo": "empresas_municipales"
   },
   {
     "id": "c7462b06bb79",
@@ -13251,7 +13251,7 @@
     "duracion_meses": 1,
     "num_lotes": null,
     "lotes": null,
-    "adjudicatario": "MAPFRE ESPAÑA COMPAÑIA  DE SEGUROS Y REASEGUROS,S.A.",
+    "adjudicatario": "MAPFRE ESPAÑA COMPAÑIA DE SEGUROS Y REASEGUROS,S.A.",
     "nif_adjudicatario": "A28141935",
     "fecha_publicacion": "2021-09-14",
     "fecha_adjudicacion": "2021-09-03",
@@ -15423,7 +15423,7 @@
     "estado": "resuelto",
     "estado_xml": "resuelto",
     "estado_verificado_en": null,
-    "organismo": "Consejería Delegada del Consejo de Administración de Limpieza y Medio Ambiente de Getafe, Sociedad Anónima Municipal",
+    "organismo": "Consejero Delegado del Consejo de Administración de Limpieza y Medio Ambiente de Getafe, Sociedad Anónima Municipal",
     "importe": 249493.47,
     "importe_iva": 249616.27,
     "valor_estimado": 543400,
@@ -15487,7 +15487,7 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": "A28007748",
-    "categoria_organismo": "consejerias"
+    "categoria_organismo": "empresas_municipales"
   },
   {
     "id": "b078be4260f2",
@@ -15626,7 +15626,7 @@
     "estado": "resuelto",
     "estado_xml": "resuelto",
     "estado_verificado_en": null,
-    "organismo": "Consejería Delegada del Consejo de Administración de Limpieza y Medio Ambiente de Getafe, Sociedad Anónima Municipal",
+    "organismo": "Consejero Delegado del Consejo de Administración de Limpieza y Medio Ambiente de Getafe, Sociedad Anónima Municipal",
     "importe": 27250,
     "importe_iva": 32972.5,
     "valor_estimado": 59950,
@@ -15649,7 +15649,7 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": "B82869959",
-    "categoria_organismo": "consejerias"
+    "categoria_organismo": "empresas_municipales"
   },
   {
     "id": "699e30898cb9",
@@ -15662,7 +15662,7 @@
     "estado": "resuelto",
     "estado_xml": "resuelto",
     "estado_verificado_en": null,
-    "organismo": "Consejería Delegada del Consejo de Administración de Limpieza y Medio Ambiente de Getafe, Sociedad Anónima Municipal",
+    "organismo": "Consejero Delegado del Consejo de Administración de Limpieza y Medio Ambiente de Getafe, Sociedad Anónima Municipal",
     "importe": 427000,
     "importe_iva": 516670,
     "valor_estimado": 427000,
@@ -15702,7 +15702,7 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": "B82806738",
-    "categoria_organismo": "consejerias"
+    "categoria_organismo": "empresas_municipales"
   },
   {
     "id": "1887d7a19bc3",
@@ -15715,7 +15715,7 @@
     "estado": "resuelto",
     "estado_xml": "resuelto",
     "estado_verificado_en": null,
-    "organismo": "Consejería Delegada del Consejo de Administración de Limpieza y Medio Ambiente de Getafe, Sociedad Anónima Municipal",
+    "organismo": "Consejero Delegado del Consejo de Administración de Limpieza y Medio Ambiente de Getafe, Sociedad Anónima Municipal",
     "importe": 58180,
     "importe_iva": 70397.8,
     "valor_estimado": 58180,
@@ -15738,7 +15738,7 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": null,
-    "categoria_organismo": "consejerias"
+    "categoria_organismo": "empresas_municipales"
   },
   {
     "id": "c7de539950f3",
@@ -16425,7 +16425,7 @@
   {
     "id": "bb0326387b83",
     "expediente": "SP21-00241",
-    "objeto": "Contratación del servicio de sobretitulado y audiodescripción de las exhibiciones y producciones del Teatro Español y Naves del Español en Matadero centro gestionado por la \nSociedad Mercantil Municipal Madrid Destinio Cultura Turismo y Negocio S.A.",
+    "objeto": "Contratación del servicio de sobretitulado y audiodescripción de las exhibiciones y producciones del Teatro Español y Naves del Español en Matadero centro gestionado por la Sociedad Mercantil Municipal Madrid Destinio Cultura Turismo y Negocio S.A.",
     "tipo": "servicios",
     "subtipo": "26",
     "procedimiento": "abierto_simplificado",
@@ -16522,7 +16522,7 @@
     "estado": "resuelto",
     "estado_xml": "resuelto",
     "estado_verificado_en": null,
-    "organismo": "Consejería Delegada del Consejo de Administración de Limpieza y Medio Ambiente de Getafe, Sociedad Anónima Municipal",
+    "organismo": "Consejero Delegado del Consejo de Administración de Limpieza y Medio Ambiente de Getafe, Sociedad Anónima Municipal",
     "importe": 52000,
     "importe_iva": 57200,
     "valor_estimado": 78000,
@@ -16545,7 +16545,7 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": "B86161031",
-    "categoria_organismo": "consejerias"
+    "categoria_organismo": "empresas_municipales"
   },
   {
     "id": "1fce96decd87",
@@ -17287,7 +17287,7 @@
   {
     "id": "5cca777a21fa",
     "expediente": "ECOM/000239/2020",
-    "objeto": "Acuerdo marco para suministro de equipamiento y accesorios del puesto de trabajo digital (4 LOTES) que podrá ser cofinanciado por Fondos Europeos de la iniciativa Next Generation EU",
+    "objeto": "Acuerdo marco para suministro de equipamiento y accesorios del puesto de trabajo digital (4 LOTES) que podrá ser cofinanciado por Fondos Europeos de la iniciativa Next Generation EU",
     "tipo": "suministros",
     "subtipo": null,
     "procedimiento": "abierto",
@@ -17372,7 +17372,7 @@
     "estado": "resuelto",
     "estado_xml": "resuelto",
     "estado_verificado_en": null,
-    "organismo": "Consejería Delegada del Consejo de Administración de Limpieza y Medio Ambiente de Getafe, Sociedad Anónima Municipal",
+    "organismo": "Consejero Delegado del Consejo de Administración de Limpieza y Medio Ambiente de Getafe, Sociedad Anónima Municipal",
     "importe": 37500,
     "importe_iva": 41250,
     "valor_estimado": 82500,
@@ -17395,7 +17395,7 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": "B84550995",
-    "categoria_organismo": "consejerias"
+    "categoria_organismo": "empresas_municipales"
   },
   {
     "id": "d7bac83e88d3",
@@ -17650,7 +17650,7 @@
   {
     "id": "0e17ff7d4f80",
     "expediente": "PR21-0144",
-    "objeto": "Servicio de Dirección Artística y Comisariado del  Festival Internacional de Jazz Madrid 2021",
+    "objeto": "Servicio de Dirección Artística y Comisariado del Festival Internacional de Jazz Madrid 2021",
     "tipo": "servicios",
     "subtipo": "27",
     "procedimiento": "negociado_sin_publicidad",
@@ -17874,7 +17874,7 @@
     "estado": "resuelto",
     "estado_xml": "resuelto",
     "estado_verificado_en": null,
-    "organismo": "Consejería Delegada del Consejo de Administración de Limpieza y Medio Ambiente de Getafe, Sociedad Anónima Municipal",
+    "organismo": "Consejero Delegado del Consejo de Administración de Limpieza y Medio Ambiente de Getafe, Sociedad Anónima Municipal",
     "importe": 54.6,
     "importe_iva": 54.6,
     "valor_estimado": 500000,
@@ -17938,7 +17938,7 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": "B82342221",
-    "categoria_organismo": "consejerias"
+    "categoria_organismo": "empresas_municipales"
   },
   {
     "id": "ad467d099627",
@@ -18320,7 +18320,7 @@
     "duracion_meses": 1,
     "num_lotes": null,
     "lotes": null,
-    "adjudicatario": "AUTOREPARACIONES REYES  Y DELGADO SL",
+    "adjudicatario": "AUTOREPARACIONES REYES Y DELGADO SL",
     "nif_adjudicatario": "B80875172",
     "fecha_publicacion": "2021-07-30",
     "fecha_adjudicacion": "2021-07-22",
@@ -18483,7 +18483,7 @@
   {
     "id": "442e1cf59c08",
     "expediente": "NSP03/2021",
-    "objeto": "Suministro para la renovación de 3 licencias, la adquisición de 7 licencias complementarias del software de análisis de\ndatos ACL y la impartición de un curso del mismo software",
+    "objeto": "Suministro para la renovación de 3 licencias, la adquisición de 7 licencias complementarias del software de análisis de datos ACL y la impartición de un curso del mismo software",
     "tipo": "suministros",
     "subtipo": "2",
     "procedimiento": "negociado_sin_publicidad",
@@ -18644,7 +18644,7 @@
   {
     "id": "af2ccffcf757",
     "expediente": "SP21-00281 SP21-00282 SP21-00283 SP21-00284",
-    "objeto": "Contrato de servicio de acciones de marketing a compañias aeras que repercutan en la conectividad area con mercados europeos de corto radio (UK, Alemania, Francia e Italia) \npara Madrid Destino Cultura Turismo y Negocio S.A.",
+    "objeto": "Contrato de servicio de acciones de marketing a compañias aeras que repercutan en la conectividad area con mercados europeos de corto radio (UK, Alemania, Francia e Italia) para Madrid Destino Cultura Turismo y Negocio S.A.",
     "tipo": "servicios",
     "subtipo": "13",
     "procedimiento": "abierto",
@@ -19217,7 +19217,7 @@
   {
     "id": "5f918ac81dca",
     "expediente": "PR20-0164",
-    "objeto": "Contratación de la exposición: Between Art & Fashion, Photographs From The Collection Of  Carla Sozzani. PHOTOESPAÑA 2020",
+    "objeto": "Contratación de la exposición: Between Art & Fashion, Photographs From The Collection Of Carla Sozzani. PHOTOESPAÑA 2020",
     "tipo": "servicios",
     "subtipo": "27",
     "procedimiento": "negociado_sin_publicidad",
@@ -19613,7 +19613,7 @@
   {
     "id": "d30e72aa5ec5",
     "expediente": "PR21-0194",
-    "objeto": "Servicios de adaptación de la dramaturgia original así como la organización ejecución y desarrollo del estreno de la representación artística única\n“Alicias Buscan Maravillas”, como parte de la programación 2021 de la actividad cultural Veranos de la Villa y de Espacio Abierto Quinta de los Molinos en Madrid",
+    "objeto": "Servicios de adaptación de la dramaturgia original así como la organización ejecución y desarrollo del estreno de la representación artística única “Alicias Buscan Maravillas”, como parte de la programación 2021 de la actividad cultural Veranos de la Villa y de Espacio Abierto Quinta de los Molinos en Madrid",
     "tipo": "servicios",
     "subtipo": "27",
     "procedimiento": "negociado_sin_publicidad",
@@ -19757,7 +19757,7 @@
   {
     "id": "af4e775c61d3",
     "expediente": "39/2021",
-    "objeto": "El objeto de este contrato es el establecimiento de las especificaciones técnicas con arreglo a las cuales ha de llevarse a cabo la adquisición de cinco impresoras multifuncionales con mantenimiento en pago por copia y la realización de este mismo servicio para ocho impresoras ya existentes en las Salas REDINT de Getafe.\n\nDicha licitación consta de los siguientes lotes, pudiendo los licitadores optar por concursar a un lote, a varios o a la totalidad de ellos:\n\nLOTE 1: Adquisición de impresoras y mantenimiento en pago por copia de las mismas.\nLOTE 2: Mantenimiento en pago por copia de impresoras Salas REDINT.",
+    "objeto": "El objeto de este contrato es el establecimiento de las especificaciones técnicas con arreglo a las cuales ha de llevarse a cabo la adquisición de cinco impresoras multifuncionales con mantenimiento en pago por copia y la realización de este mismo servicio para ocho impresoras ya existentes en las Salas REDINT de Getafe. Dicha licitación consta de los siguientes lotes, pudiendo los licitadores optar por concursar a un lote, a varios o a la totalidad de ellos: LOTE 1: Adquisición de impresoras y mantenimiento en pago por copia de las mismas. LOTE 2: Mantenimiento en pago por copia de impresoras Salas REDINT.",
     "tipo": "suministros",
     "subtipo": "2",
     "procedimiento": "abierto_simplificado",
@@ -19935,7 +19935,7 @@
   {
     "id": "3a5071aea393",
     "expediente": "ECON/000024/2020",
-    "objeto": "Mantenimiento de servidores Intel HPE.",
+    "objeto": "Mantenimiento de servidores Intel HPE.",
     "tipo": "servicios",
     "subtipo": null,
     "procedimiento": "negociado_sin_publicidad",
@@ -20820,7 +20820,7 @@
     "estado": "resuelto",
     "estado_xml": "resuelto",
     "estado_verificado_en": null,
-    "organismo": "Consejería Delegada del Consejo de Administración de Limpieza y Medio Ambiente de Getafe, Sociedad Anónima Municipal",
+    "organismo": "Consejero Delegado del Consejo de Administración de Limpieza y Medio Ambiente de Getafe, Sociedad Anónima Municipal",
     "importe": 52000,
     "importe_iva": 62920,
     "valor_estimado": 52000,
@@ -20843,7 +20843,7 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": "B61604807",
-    "categoria_organismo": "consejerias"
+    "categoria_organismo": "empresas_municipales"
   },
   {
     "id": "7bc3dbf7d03f",
@@ -21550,7 +21550,7 @@
     "estado": "resuelto",
     "estado_xml": "resuelto",
     "estado_verificado_en": null,
-    "organismo": "Consejería Delegada del Consejo de Administración de Limpieza y Medio Ambiente de Getafe, Sociedad Anónima Municipal",
+    "organismo": "Consejero Delegado del Consejo de Administración de Limpieza y Medio Ambiente de Getafe, Sociedad Anónima Municipal",
     "importe": 844848,
     "importe_iva": 1022266.08,
     "valor_estimado": 1350000,
@@ -21573,7 +21573,7 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": "A46063814",
-    "categoria_organismo": "consejerias"
+    "categoria_organismo": "empresas_municipales"
   },
   {
     "id": "1dc88205fd30",
@@ -21794,7 +21794,7 @@
   {
     "id": "322b6fcdecb6",
     "expediente": "12/2021",
-    "objeto": "Suministro, instalación y puesta en marcha de equipos de climatización ( con desmontaje y retirada de los existentes) en local en calle Rosa  de Luxemburgo,5, LOCAL 9-GETAFE( MADRID).",
+    "objeto": "Suministro, instalación y puesta en marcha de equipos de climatización ( con desmontaje y retirada de los existentes) en local en calle Rosa de Luxemburgo,5, LOCAL 9-GETAFE( MADRID).",
     "tipo": "suministros",
     "subtipo": "2",
     "procedimiento": "abierto_simplificado",
@@ -22151,7 +22151,7 @@
     "duracion_meses": 12,
     "num_lotes": null,
     "lotes": null,
-    "adjudicatario": "UTE ANDANZA EMPLEA - CORE MKT  DESTINO",
+    "adjudicatario": "UTE ANDANZA EMPLEA - CORE MKT DESTINO",
     "nif_adjudicatario": null,
     "fecha_publicacion": "2021-07-01",
     "fecha_adjudicacion": "2021-06-09",
@@ -22169,7 +22169,7 @@
     "es_ute": true,
     "miembros_ute": [
       "ANDANZA EMPLEA",
-      "CORE MKT  DESTINO"
+      "CORE MKT DESTINO"
     ]
   },
   {
@@ -23563,7 +23563,7 @@
     "estado": "resuelto",
     "estado_xml": "resuelto",
     "estado_verificado_en": null,
-    "organismo": "Consejería Delegada del Consejo de Administración de Limpieza y Medio Ambiente de Getafe, Sociedad Anónima Municipal",
+    "organismo": "Consejero Delegado del Consejo de Administración de Limpieza y Medio Ambiente de Getafe, Sociedad Anónima Municipal",
     "importe": 49,
     "importe_iva": 59.29,
     "valor_estimado": 1020000,
@@ -23586,7 +23586,7 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": "B81274565",
-    "categoria_organismo": "consejerias"
+    "categoria_organismo": "empresas_municipales"
   },
   {
     "id": "146fdeb6dfa4",
@@ -23735,7 +23735,7 @@
   {
     "id": "c423fd9aa980",
     "expediente": "351/2021",
-    "objeto": "Objeto del Contrato: Lote 1: Adquisición de 5.000 unidades de mascarillas tipo FFP2, color blanco, en\nembalaje individual y en cajas de 10 unidades. Lote 2: Adquisición de 5.000 pares de guantes de nitrilo\ndesechables, color azul, talla M y otros 5.000 pares en talla L, total 10.000 pares de guantes, en cajas de 100\nunidades.",
+    "objeto": "Objeto del Contrato: Lote 1: Adquisición de 5.000 unidades de mascarillas tipo FFP2, color blanco, en embalaje individual y en cajas de 10 unidades. Lote 2: Adquisición de 5.000 pares de guantes de nitrilo desechables, color azul, talla M y otros 5.000 pares en talla L, total 10.000 pares de guantes, en cajas de 100 unidades.",
     "tipo": "suministros",
     "subtipo": "2",
     "procedimiento": "abierto_simplificado",
@@ -23854,7 +23854,7 @@
     "fecha_actualizacion": "2021-06-21T12:56:06.570Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": "B83847327",
+    "entity_id": "andersen tax legal iberia slp",
     "categoria_organismo": "otros"
   },
   {
@@ -24089,7 +24089,11 @@
     "ted_publication_number": null,
     "entity_id": "U05452487",
     "categoria_organismo": "ayto_madrid",
-    "es_ute": true
+    "es_ute": true,
+    "miembros_ute": [
+      "Sofía Álvarez Sanz",
+      "María Josefa Alvarez Piqueras"
+    ]
   },
   {
     "id": "af5685dcaee2",
@@ -25456,7 +25460,7 @@
   {
     "id": "5ab142f371cc",
     "expediente": "NSP01/2021",
-    "objeto": "La prestación de los servicios digitales e infraestructuras y equipamientos esenciales para el normal funcionamiento de la Cámara de Cuentas de la Comunidad de Madrid con las especificaciones técnicas propias del Ente Público  Agencia para la Administración Digital de la Comunidad de Madrid",
+    "objeto": "La prestación de los servicios digitales e infraestructuras y equipamientos esenciales para el normal funcionamiento de la Cámara de Cuentas de la Comunidad de Madrid con las especificaciones técnicas propias del Ente Público Agencia para la Administración Digital de la Comunidad de Madrid",
     "tipo": "servicios",
     "subtipo": "7",
     "procedimiento": "negociado_sin_publicidad",
@@ -25528,7 +25532,7 @@
   {
     "id": "1ab3565241c0",
     "expediente": "928/2021",
-    "objeto": "Gestión de un Punto Limpio municipal, en su recepción, correcta separación, almacenaje, transporte a los centros de transferencia o instalaciones habilitados para su tratamiento, incluyendo conservación y mantenimiento de la instalación del Punto Limpio.  Recepción de los residuos transportados por los ciudadanos, vigilando por su correcta  separación, almacenaje y traslado posterior a los centros de tratamiento correspondientes a cada residuo.\nMantenimiento en limpieza del espacio y todos los elementos que se encuentran en el Punto Limpio, del buen estado de todos los contenedores para su perfecto estado de uso y mantener el cerramiento de la parcela.",
+    "objeto": "Gestión de un Punto Limpio municipal, en su recepción, correcta separación, almacenaje, transporte a los centros de transferencia o instalaciones habilitados para su tratamiento, incluyendo conservación y mantenimiento de la instalación del Punto Limpio. Recepción de los residuos transportados por los ciudadanos, vigilando por su correcta separación, almacenaje y traslado posterior a los centros de tratamiento correspondientes a cada residuo. Mantenimiento en limpieza del espacio y todos los elementos que se encuentran en el Punto Limpio, del buen estado de todos los contenedores para su perfecto estado de uso y mantener el cerramiento de la parcela.",
     "tipo": "servicios",
     "subtipo": "16",
     "procedimiento": "abierto",
@@ -25708,7 +25712,7 @@
   {
     "id": "40d8866e9018",
     "expediente": "PAS02-21",
-    "objeto": "Contrato para la prestación de los servicios de auditoria financiera de las Cuentas Anuales de la Empresa Municipal de Transportes de Fuenlabrada, S.A. para  los   ejercicios   2021-2023.",
+    "objeto": "Contrato para la prestación de los servicios de auditoria financiera de las Cuentas Anuales de la Empresa Municipal de Transportes de Fuenlabrada, S.A. para los ejercicios 2021-2023.",
     "tipo": "servicios",
     "subtipo": "9",
     "procedimiento": "abierto_simplificado",
@@ -25744,7 +25748,7 @@
   {
     "id": "8fb4225f37dd",
     "expediente": "PR21-0098",
-    "objeto": "Servicios de ejecución de la representación artística única denominada  \"Los Hermanos Machado\", obra de teatro a exhibir en el Teatro Fernán Gómez. Centro Cultural de la Villa de Madrid.",
+    "objeto": "Servicios de ejecución de la representación artística única denominada \"Los Hermanos Machado\", obra de teatro a exhibir en el Teatro Fernán Gómez. Centro Cultural de la Villa de Madrid.",
     "tipo": "servicios",
     "subtipo": "27",
     "procedimiento": "negociado_sin_publicidad",
@@ -25780,7 +25784,7 @@
   {
     "id": "a2226b2a08af",
     "expediente": "101/2018/06265_L4_CB_12",
-    "objeto": "Ejecución de obras de reforma quioscos flores\nPLAZA TIRSO DE MOLINA en la infraestructura del Distrito Centro denominada VÍA\nPÚBLICA",
+    "objeto": "Ejecución de obras de reforma quioscos flores PLAZA TIRSO DE MOLINA en la infraestructura del Distrito Centro denominada VÍA PÚBLICA",
     "tipo": "obras",
     "subtipo": "4500",
     "procedimiento": "basado_acuerdo_marco",
@@ -25932,7 +25936,7 @@
     "estado": "resuelto",
     "estado_xml": "resuelto",
     "estado_verificado_en": null,
-    "organismo": "Consejería Delegada del Consejo de Administración de Limpieza y Medio Ambiente de Getafe, Sociedad Anónima Municipal",
+    "organismo": "Consejero Delegado del Consejo de Administración de Limpieza y Medio Ambiente de Getafe, Sociedad Anónima Municipal",
     "importe": 59950,
     "importe_iva": 65945,
     "valor_estimado": 59990,
@@ -25955,7 +25959,7 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": "A46480547",
-    "categoria_organismo": "consejerias"
+    "categoria_organismo": "empresas_municipales"
   },
   {
     "id": "3f05458fb778",
@@ -27373,7 +27377,7 @@
     "estado": "resuelto",
     "estado_xml": "resuelto",
     "estado_verificado_en": null,
-    "organismo": "Consejería Delegada del Consejo de Administración de Limpieza y Medio Ambiente de Getafe, Sociedad Anónima Municipal",
+    "organismo": "Consejero Delegado del Consejo de Administración de Limpieza y Medio Ambiente de Getafe, Sociedad Anónima Municipal",
     "importe": 94873.5,
     "importe_iva": 114796.93,
     "valor_estimado": 142642.65,
@@ -27421,7 +27425,7 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": "B31978026",
-    "categoria_organismo": "consejerias"
+    "categoria_organismo": "empresas_municipales"
   },
   {
     "id": "5d1cbd3971dc",
@@ -27498,7 +27502,7 @@
   {
     "id": "e696c5e3171c",
     "expediente": "300/2021/00055",
-    "objeto": "Apoyo a los técnicos de la Agencia Tributaria Madrid (ATM) en la realización de informes individualizados destinados a la determinación de la existencia de incremento en el valor del suelo, en expedientes del Impuesto sobre el Incremento del Valor de los Terrenos de Naturaleza Urbana (IIVTNU). Se prepararán unos informes previos que luego verificarán y firmarán los técnicos de la ATM.\nEn estos informes técnicos se realizan dos análisis diferenciados, se validan los valores de compraventa que figuran en las escrituras por el método de comparación, y posteriormente se calculan valores de suelo por el método residual estático. \nEn primer lugar, se realiza una validación de los precios de adquisición y transmisión del bien inmueble que figuran en las correspondientes escrituras notariales por el método de comparación de valores reales de mercado de productos inmobiliarios similares, situados en la misma zona de análisis y transmitidos en las mismas fechas. Para realizar estos informes se hace necesario contar con testigos (muestras) de valoración de inmuebles, referidos a un periodo muy amplio de tiempo.\nSi estos precios de adquisición y transmisión en escritura notarial se encuentran dentro de un intervalo de valores máximo y mínimo, determinado a partir de las muestras de mercado disponibles en cada una de las dos fechas, se procede al cálculo de los correspondientes valores del suelo de adquisición y transmisión mediante la aplicación del método residual estático.",
+    "objeto": "Apoyo a los técnicos de la Agencia Tributaria Madrid (ATM) en la realización de informes individualizados destinados a la determinación de la existencia de incremento en el valor del suelo, en expedientes del Impuesto sobre el Incremento del Valor de los Terrenos de Naturaleza Urbana (IIVTNU). Se prepararán unos informes previos que luego verificarán y firmarán los técnicos de la ATM. En estos informes técnicos se realizan dos análisis diferenciados, se validan los valores de compraventa que figuran en las escrituras por el método de comparación, y posteriormente se calculan valores de suelo por el método residual estático. En primer lugar, se realiza una validación de los precios de adquisición y transmisión del bien inmueble que figuran en las correspondientes escrituras notariales por el método de comparación de valores reales de mercado de productos inmobiliarios similares, situados en la misma zona de análisis y transmitidos en las mismas fechas. Para realizar estos informes se hace necesario contar con testigos (muestras) de valoración de inmuebles, referidos a un periodo muy amplio de tiempo. Si estos precios de adquisición y transmisión en escritura notarial se encuentran dentro de un intervalo de valores máximo y mínimo, determinado a partir de las muestras de mercado disponibles en cada una de las dos fechas, se procede al cálculo de los correspondientes valores del suelo de adquisición y transmisión mediante la aplicación del método residual estático.",
     "tipo": "servicios",
     "subtipo": "12",
     "procedimiento": "abierto_simplificado",
@@ -27947,7 +27951,7 @@
   {
     "id": "b83519fb7820",
     "expediente": "101/2018/06265_L1_CB_18",
-    "objeto": "Ejecución de obras varias de conservación y adecuación normativa y comunicación en la\ninfraestructura del Distrito Centro denominada CEIP PI I MARGALL.",
+    "objeto": "Ejecución de obras varias de conservación y adecuación normativa y comunicación en la infraestructura del Distrito Centro denominada CEIP PI I MARGALL.",
     "tipo": "obras",
     "subtipo": "4500",
     "procedimiento": "basado_acuerdo_marco",
@@ -28734,14 +28738,14 @@
   {
     "id": "5775adc1620e",
     "expediente": "A/SUM-013205/2021",
-    "objeto": "Este contrato tiene por objeto la adquisición de sobres de votación, papeletas de votación, documentación de las mesas electorales y sobres de votación por correo necesarios para la celebración de las elecciones a la Asamblea de la Comunidad de Madrid del año 2021.",
+    "objeto": "Este contrato tiene por objeto la adquisición de sobres de votación, papeletas de votación, documentación de las mesas electorales y sobres de votación por correo necesarios para la celebración de las elecciones a la Asamblea de la Comunidad de Madrid del año 2021.",
     "tipo": "suministros",
     "subtipo": null,
     "procedimiento": null,
     "estado": "resuelto",
     "estado_xml": "resuelto",
     "estado_verificado_en": null,
-    "organismo": "Organismo autónomo Boletín Oficial de la Comunidad de Madrid",
+    "organismo": "Organismo Autónomo Mercantil Boletín Oficial de la Comunidad de Madrid",
     "importe": 587582.18,
     "importe_iva": null,
     "valor_estimado": 843153.41,
@@ -29093,7 +29097,7 @@
     "duracion_meses": 1,
     "num_lotes": null,
     "lotes": null,
-    "adjudicatario": "EDUARDO  VASCO SAN MIGUEL",
+    "adjudicatario": "EDUARDO VASCO SAN MIGUEL",
     "nif_adjudicatario": "08982072C",
     "fecha_publicacion": "2021-05-06",
     "fecha_adjudicacion": "2021-05-05",
@@ -29779,7 +29783,7 @@
   {
     "id": "eb3c43cb4813",
     "expediente": "PC-MER/2021/00006-ORD",
-    "objeto": "Es objeto de este contrato el suministro e instalación de UN CONJUNTO DE PANTALLAS EN EL MERCADO CENTRAL DE PRUTAS Y VERDURAS con la que realizar aquellas acciones de comunicación relevante, publicidad, etc. que se consideren oportunas.\nEl suministro deberá incluir el transporte, el montaje y la instalación, la puesta en marcha, y mantenimiento durante un periodo de garantía determinado de los bienes objeto de la contratación.",
+    "objeto": "Es objeto de este contrato el suministro e instalación de UN CONJUNTO DE PANTALLAS EN EL MERCADO CENTRAL DE PRUTAS Y VERDURAS con la que realizar aquellas acciones de comunicación relevante, publicidad, etc. que se consideren oportunas. El suministro deberá incluir el transporte, el montaje y la instalación, la puesta en marcha, y mantenimiento durante un periodo de garantía determinado de los bienes objeto de la contratación.",
     "tipo": "suministros",
     "subtipo": "2",
     "procedimiento": "normas_internas",
@@ -29884,7 +29888,7 @@
   {
     "id": "40a57b30f6aa",
     "expediente": "300/2018/02005_CB_13",
-    "objeto": "Suministro  necesario para el correcto desarrollo de la formación teórico-práctica de los 15 alumnos/as del Programa de cualificación profesional para jóvenes desempleados de larga duración participantes en el Programa de Formación en Alternancia con número de Expte. GJCDLD/0033/2020, que van a cursar el CDP EOCB0109: Operaciones auxiliares de revestimientos continuos en construcción",
+    "objeto": "Suministro necesario para el correcto desarrollo de la formación teórico-práctica de los 15 alumnos/as del Programa de cualificación profesional para jóvenes desempleados de larga duración participantes en el Programa de Formación en Alternancia con número de Expte. GJCDLD/0033/2020, que van a cursar el CDP EOCB0109: Operaciones auxiliares de revestimientos continuos en construcción",
     "tipo": "suministros",
     "subtipo": "2",
     "procedimiento": "basado_acuerdo_marco",
@@ -30033,7 +30037,7 @@
     "estado": "resuelto",
     "estado_xml": "resuelto",
     "estado_verificado_en": null,
-    "organismo": "Consejería Delegada del Consejo de Administración de Limpieza y Medio Ambiente de Getafe, Sociedad Anónima Municipal",
+    "organismo": "Consejero Delegado del Consejo de Administración de Limpieza y Medio Ambiente de Getafe, Sociedad Anónima Municipal",
     "importe": 80000,
     "importe_iva": 96800,
     "valor_estimado": 96000,
@@ -30056,7 +30060,7 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": "G82839093",
-    "categoria_organismo": "consejerias"
+    "categoria_organismo": "empresas_municipales"
   },
   {
     "id": "6864284ef0b3",
@@ -30241,7 +30245,7 @@
   {
     "id": "12dc072ad2d5",
     "expediente": "300/2020/00772",
-    "objeto": "Prestar un servicio completo de información y orientación técnica para la realización de la declaración del impuesto de la renta de las personas físicas  (IRPF) del ejercicio fiscal 2020, mediante el empleo de las herramientas informáticas de la Agencia Estatal de la Administración Tributaria del Estado (AEAT), al igual que el realizado para los ejercicios fiscales 2005 a 2019, derivado del Convenio suscrito entre el Ayuntamiento de Madrid y la AEAT.",
+    "objeto": "Prestar un servicio completo de información y orientación técnica para la realización de la declaración del impuesto de la renta de las personas físicas (IRPF) del ejercicio fiscal 2020, mediante el empleo de las herramientas informáticas de la Agencia Estatal de la Administración Tributaria del Estado (AEAT), al igual que el realizado para los ejercicios fiscales 2005 a 2019, derivado del Convenio suscrito entre el Ayuntamiento de Madrid y la AEAT.",
     "tipo": "servicios",
     "subtipo": "27",
     "procedimiento": "abierto",
@@ -30529,7 +30533,7 @@
   {
     "id": "f368429887f3",
     "expediente": "70/2019",
-    "objeto": "El objeto del contrato es la contratación del servicio de implantación, formación, acceso, mantenimiento y custodia documental de una plataforma integral de Administración Electrónica para la Agencia de Desarrollo Local Getafe Iniciativas, S.A. (en adelante GISA).\nESTA CONTRATACIÓN PUEDE SER COFINANCIADA POR EL FONDO EUROPEO DE DESARROLLO REGIONAL EN EL MARCO DEL PROGRAMA OPERATIVO DE LA COMUNIDAD DE MADRID 2014-2020",
+    "objeto": "El objeto del contrato es la contratación del servicio de implantación, formación, acceso, mantenimiento y custodia documental de una plataforma integral de Administración Electrónica para la Agencia de Desarrollo Local Getafe Iniciativas, S.A. (en adelante GISA). ESTA CONTRATACIÓN PUEDE SER COFINANCIADA POR EL FONDO EUROPEO DE DESARROLLO REGIONAL EN EL MARCO DEL PROGRAMA OPERATIVO DE LA COMUNIDAD DE MADRID 2014-2020",
     "tipo": "servicios",
     "subtipo": "7",
     "procedimiento": "abierto_simplificado",
@@ -30609,7 +30613,7 @@
     "estado": "resuelto",
     "estado_xml": "resuelto",
     "estado_verificado_en": null,
-    "organismo": "Consejería Delegada del Consejo de Administración de Limpieza y Medio Ambiente de Getafe, Sociedad Anónima Municipal",
+    "organismo": "Consejero Delegado del Consejo de Administración de Limpieza y Medio Ambiente de Getafe, Sociedad Anónima Municipal",
     "importe": 96000,
     "importe_iva": 116160,
     "valor_estimado": 96000,
@@ -30673,7 +30677,7 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": "B91890582",
-    "categoria_organismo": "consejerias"
+    "categoria_organismo": "empresas_municipales"
   },
   {
     "id": "cc3457e808eb",
@@ -31026,7 +31030,7 @@
   {
     "id": "4c36b4921ca3",
     "expediente": "2240/ 2020",
-    "objeto": "Recogida de los residuos de Collado Mediano que se entregan en el Punto Limpio gestionando su recepción, separación, almacenaje, transporte a los centros de transferencia o instalaciones habilitados para su tratamiento, incluyendo conservación y mantenimiento de la instalación del Punto Limpio. \nMantenimiento en limpieza del espacio y todos los elementos que se encuentran en el Punto Limpio, del buen estado de todos los contenedores para su perfecto uso y mantener el cerramiento de la parcela.",
+    "objeto": "Recogida de los residuos de Collado Mediano que se entregan en el Punto Limpio gestionando su recepción, separación, almacenaje, transporte a los centros de transferencia o instalaciones habilitados para su tratamiento, incluyendo conservación y mantenimiento de la instalación del Punto Limpio. Mantenimiento en limpieza del espacio y todos los elementos que se encuentran en el Punto Limpio, del buen estado de todos los contenedores para su perfecto uso y mantener el cerramiento de la parcela.",
     "tipo": "servicios",
     "subtipo": "16",
     "procedimiento": "abierto",
@@ -31567,7 +31571,7 @@
   {
     "id": "ec774511d15c",
     "expediente": "COM-159-20",
-    "objeto": "Suministro de papel para fotocopiadoras, material de imprenta, papeles, sobres y planchas, destinados a la imprenta del Organismo Autónomo Boletín Oficial de la Comunidad de Madrid.",
+    "objeto": "Suministro de papel para fotocopiadoras, material de imprenta, papeles, sobres y planchas, destinados a la imprenta del Organismo Autónomo Boletín Oficial de la Comunidad de Madrid.",
     "tipo": "suministros",
     "subtipo": null,
     "procedimiento": "abierto",
@@ -31575,7 +31579,7 @@
     "estado": "resuelto",
     "estado_xml": "resuelto",
     "estado_verificado_en": null,
-    "organismo": "Organismo autónomo Boletín Oficial de la Comunidad de Madrid",
+    "organismo": "Organismo Autónomo Mercantil Boletín Oficial de la Comunidad de Madrid",
     "importe": 1718607,
     "importe_iva": null,
     "valor_estimado": 2389318.56,
@@ -31776,7 +31780,7 @@
   {
     "id": "655f59a0b65e",
     "expediente": "205/2020/51372",
-    "objeto": "El objeto de esta contratación son los servicios de carácter informático necesarios para realizar las tareas\nde mantenimiento correctivo, adaptativo y evolutivo del Sistema de Apoyo al Tratamiento de Datos\nTributarios para el Ayuntamiento de Madrid.",
+    "objeto": "El objeto de esta contratación son los servicios de carácter informático necesarios para realizar las tareas de mantenimiento correctivo, adaptativo y evolutivo del Sistema de Apoyo al Tratamiento de Datos Tributarios para el Ayuntamiento de Madrid.",
     "tipo": "servicios",
     "subtipo": "1",
     "procedimiento": "basado_acuerdo_marco",
@@ -32089,7 +32093,7 @@
   {
     "id": "a3d81eb19ecd",
     "expediente": "PR21-0066",
-    "objeto": "Servicios de organización, ejecución y desarrollo de las representaciones artísticas únicas consistentes en los conciertos y actuaciones de “Ars Longa de la Habana”,  “Academia 1750”, “Forma Antiqva”, “Hippocampus con Jorge Pardo y Karen Lugo”, “Trifolium & Vilarinyo Dance Company”, “Windu”, “Pepe Viyuela, Alicia Lázaro y María Alejandra Saturno”, “Enrike Solinis y Euskalbarrok Ensemble” y “Lina Tur Bonet y MUSIca ALcheMIca”, a exhibir dentro del “Festival Música Antigua de Madrid– MAM 2021” organizado en el Fernán Gómez. Centro Cultural de la Villa de Madrid",
+    "objeto": "Servicios de organización, ejecución y desarrollo de las representaciones artísticas únicas consistentes en los conciertos y actuaciones de “Ars Longa de la Habana”, “Academia 1750”, “Forma Antiqva”, “Hippocampus con Jorge Pardo y Karen Lugo”, “Trifolium & Vilarinyo Dance Company”, “Windu”, “Pepe Viyuela, Alicia Lázaro y María Alejandra Saturno”, “Enrike Solinis y Euskalbarrok Ensemble” y “Lina Tur Bonet y MUSIca ALcheMIca”, a exhibir dentro del “Festival Música Antigua de Madrid– MAM 2021” organizado en el Fernán Gómez. Centro Cultural de la Villa de Madrid",
     "tipo": "servicios",
     "subtipo": "27",
     "procedimiento": "negociado_sin_publicidad",
@@ -32430,7 +32434,7 @@
   {
     "id": "3ad7d9b50d08",
     "expediente": "A/SER-037937/2020",
-    "objeto": "&nbsp;\n\nMantenimiento integral (correctivo y preventivo) de 14 vehículos autobomba rural pesada del Cuerpo de Bomberos de la Comunidad de Madrid",
+    "objeto": "Mantenimiento integral (correctivo y preventivo) de 14 vehículos autobomba rural pesada del Cuerpo de Bomberos de la Comunidad de Madrid",
     "tipo": "servicios",
     "subtipo": null,
     "procedimiento": "abierto",
@@ -32807,7 +32811,7 @@
     "duracion_meses": 1,
     "num_lotes": null,
     "lotes": null,
-    "adjudicatario": "EDT eventos, DOINN Soluciones  y Audio Video Luces Technical Projects UTE",
+    "adjudicatario": "EDT eventos, DOINN Soluciones y Audio Video Luces Technical Projects UTE",
     "nif_adjudicatario": "U02908986",
     "fecha_publicacion": "2021-03-25",
     "fecha_adjudicacion": "2021-02-04",
@@ -33007,7 +33011,7 @@
   {
     "id": "b805a6f4c99a",
     "expediente": "AM012-2020",
-    "objeto": "Suministro de material de ferretería para cubrir las necesidades de los diferentes servicios (Taller, Almacén, Oficios, Limpieza Viaria e Interiores, etc.) de ESMASA, conforme al artículo 219 y siguientes de LCSP.\n(Apdo 3 del CCP)",
+    "objeto": "Suministro de material de ferretería para cubrir las necesidades de los diferentes servicios (Taller, Almacén, Oficios, Limpieza Viaria e Interiores, etc.) de ESMASA, conforme al artículo 219 y siguientes de LCSP. (Apdo 3 del CCP)",
     "tipo": "suministros",
     "subtipo": "2",
     "procedimiento": "abierto",
@@ -33534,7 +33538,7 @@
   {
     "id": "df733a077753",
     "expediente": "S07-21",
-    "objeto": "El objeto del presente contrato consiste en el suministro de material fungible de papelería y de material\n de oficina al objeto de cubrir las necesidades de la FUAM.\nEl suministro consistirá en la entrega sucesiva de productos por parte de la empresa adjudicataria, en un plazo máximo de 48 horas, previa petición por parte de la FUAM, y por un precio unitario máximo sin que  el número total de unidades a suministrar de cada artículo esté definido con exactitud al tiempo de celebrar el contrato por estar las entregas subordinadas a las necesidades del adquirente; por tanto, la FUAM  no puede quedar obligada a adquirir una determinada cantidad de unidades o de suministros, ni quedar  obligada a gastar la totalidad del presupuesto. En consecuencia, el contratista no podrá exigir a la FUAM cantidades determinadas de suministros a efectuar o importes mínimos como condición del suministro.\nLos suministros objeto de esta contratación serán ofertados por su totalidad, no siendo susceptibles de agrupación por lotes. La no división en lotes de este contrato se justifica en virtud de lo previsto en el artículo 99.3.b) de la Ley 9/2017, de 8 de noviembre, de Contratos del Sector Público; es decir, dificultad de la ejecución de la prestación desde el punto de vista técnico, de acuerdo con la propia naturaleza del objeto del contrato.",
+    "objeto": "El objeto del presente contrato consiste en el suministro de material fungible de papelería y de material de oficina al objeto de cubrir las necesidades de la FUAM. El suministro consistirá en la entrega sucesiva de productos por parte de la empresa adjudicataria, en un plazo máximo de 48 horas, previa petición por parte de la FUAM, y por un precio unitario máximo sin que el número total de unidades a suministrar de cada artículo esté definido con exactitud al tiempo de celebrar el contrato por estar las entregas subordinadas a las necesidades del adquirente; por tanto, la FUAM no puede quedar obligada a adquirir una determinada cantidad de unidades o de suministros, ni quedar obligada a gastar la totalidad del presupuesto. En consecuencia, el contratista no podrá exigir a la FUAM cantidades determinadas de suministros a efectuar o importes mínimos como condición del suministro. Los suministros objeto de esta contratación serán ofertados por su totalidad, no siendo susceptibles de agrupación por lotes. La no división en lotes de este contrato se justifica en virtud de lo previsto en el artículo 99.3.b) de la Ley 9/2017, de 8 de noviembre, de Contratos del Sector Público; es decir, dificultad de la ejecución de la prestación desde el punto de vista técnico, de acuerdo con la propia naturaleza del objeto del contrato.",
     "tipo": "suministros",
     "subtipo": "2",
     "procedimiento": "abierto_simplificado",
@@ -34666,7 +34670,7 @@
   {
     "id": "7677fdd0b1a3",
     "expediente": "SP19-01081.1",
-    "objeto": "Suministro y colocación de butacas y gradas para la Sala de Teatro, Sala Configurable y Zonas de Aulas en el Centro Cultural Daoiz y Velarde (NUEVO PROCEDIMIENTO EN VIGOR \nFEBRERO 2020)",
+    "objeto": "Suministro y colocación de butacas y gradas para la Sala de Teatro, Sala Configurable y Zonas de Aulas en el Centro Cultural Daoiz y Velarde (NUEVO PROCEDIMIENTO EN VIGOR FEBRERO 2020)",
     "tipo": "suministros",
     "subtipo": "2",
     "procedimiento": "abierto",
@@ -36446,7 +36450,7 @@
   {
     "id": "5f96d78ea838",
     "expediente": "36/2020",
-    "objeto": "El objeto del presente procedimiento es la contratación de los siguientes servicios:\nLOTE 1: Desarrollo de un programa de asesoramiento integral para la recuperación de empresas en dificultades.\nLOTE 2: Creación de empresas de economía social a través de actuaciones de gerencia asistidas",
+    "objeto": "El objeto del presente procedimiento es la contratación de los siguientes servicios: LOTE 1: Desarrollo de un programa de asesoramiento integral para la recuperación de empresas en dificultades. LOTE 2: Creación de empresas de economía social a través de actuaciones de gerencia asistidas",
     "tipo": "servicios",
     "subtipo": "11",
     "procedimiento": "abierto_simplificado",
@@ -37236,7 +37240,7 @@
   {
     "id": "8db4dab43852",
     "expediente": "ECON/000087/2020",
-    "objeto": "Servicio de dotación y mantenimiento de infraestructuras TIC a los hoteles medicalizados.",
+    "objeto": "Servicio de dotación y mantenimiento de infraestructuras TIC a los hoteles medicalizados.",
     "tipo": "servicios",
     "subtipo": null,
     "procedimiento": null,
@@ -37379,7 +37383,7 @@
   {
     "id": "c042430b4e76",
     "expediente": "300/2018/02005_CB_09",
-    "objeto": "Este suministro de materiales de jardinería es necesario para el correcto desarrollo de la formación teórico-práctica de los 105 alumnos-trabajadores participantes en el Programa de cualificación profesional para desempleados de larga duración mayores de 30 años (Expte. CDLD/0060/2020), que van a cursar los siguientes Certificados de profesionalidad:\n• 90 personas en el CDP AGAO0108 “Actividades auxiliares en viveros, jardines y centros de jardinería”\n• 15 personas en el CDP AGAX0208 “Actividades auxiliares en agricultura”",
+    "objeto": "Este suministro de materiales de jardinería es necesario para el correcto desarrollo de la formación teórico-práctica de los 105 alumnos-trabajadores participantes en el Programa de cualificación profesional para desempleados de larga duración mayores de 30 años (Expte. CDLD/0060/2020), que van a cursar los siguientes Certificados de profesionalidad: • 90 personas en el CDP AGAO0108 “Actividades auxiliares en viveros, jardines y centros de jardinería” • 15 personas en el CDP AGAX0208 “Actividades auxiliares en agricultura”",
     "tipo": "suministros",
     "subtipo": "2",
     "procedimiento": "basado_acuerdo_marco",
@@ -37415,7 +37419,7 @@
   {
     "id": "c5a39988c8a4",
     "expediente": "300/2018/02005_CB_08",
-    "objeto": "Este suministro de materiales de estética es necesario para el correcto desarrollo de las siguientes acciones formativas pertenecientes a la programación Municipal 2021:\n21CFO872/1 Atención al cliente y cuidados estéticos en gabinetes de manicura y pedicura.\n21CFO872/2 Atención al cliente y cuidados estéticos en gabinetes de manicura y pedicura",
+    "objeto": "Este suministro de materiales de estética es necesario para el correcto desarrollo de las siguientes acciones formativas pertenecientes a la programación Municipal 2021: 21CFO872/1 Atención al cliente y cuidados estéticos en gabinetes de manicura y pedicura. 21CFO872/2 Atención al cliente y cuidados estéticos en gabinetes de manicura y pedicura",
     "tipo": "suministros",
     "subtipo": "2",
     "procedimiento": "basado_acuerdo_marco",
@@ -37487,7 +37491,7 @@
   {
     "id": "e799cf95cc1e",
     "expediente": "300/2018/02005_CB_12",
-    "objeto": "Suministro necesario para el correcto desarrollo de la formación teórico-práctica de los 31 alumnos/as del Programa de cualificación profesional para\njóvenes desempleados de larga duración participantes en el Programa de Formación en Alternancia con número de Expte. GJCDLD/0033/2020), que van a cursar el CDP AGAO0108 \"Actividades auxiliares en viveros, jardines y centros de jardinería\"\nCÓDIGO GFA: 2020/F/300010",
+    "objeto": "Suministro necesario para el correcto desarrollo de la formación teórico-práctica de los 31 alumnos/as del Programa de cualificación profesional para jóvenes desempleados de larga duración participantes en el Programa de Formación en Alternancia con número de Expte. GJCDLD/0033/2020), que van a cursar el CDP AGAO0108 \"Actividades auxiliares en viveros, jardines y centros de jardinería\" CÓDIGO GFA: 2020/F/300010",
     "tipo": "suministros",
     "subtipo": "2",
     "procedimiento": "basado_acuerdo_marco",
@@ -37872,7 +37876,7 @@
   {
     "id": "59a0082d1105",
     "expediente": "300/2018/02005_CB_01",
-    "objeto": "Material de estética, belleza y peluquería necesario para el correcto desarrollo de las siguientes acciones formativas pertenecientes a la Programación Municipal 2020 de la Agencia para el Empleo de Madrid:\nAplicación de técnicas de coloración 20ONL712.\nColorimetria en el cabello 20ONL711.\nPeinados y recogidos 20ONL710.\nUñas esculpidas en porcelana 20ONL705.\nUñas esculpidas en gel 20ONL706.\nUñas esculpidas en polygel 20ONL707.\nManicura básica 20ONL709.",
+    "objeto": "Material de estética, belleza y peluquería necesario para el correcto desarrollo de las siguientes acciones formativas pertenecientes a la Programación Municipal 2020 de la Agencia para el Empleo de Madrid: Aplicación de técnicas de coloración 20ONL712. Colorimetria en el cabello 20ONL711. Peinados y recogidos 20ONL710. Uñas esculpidas en porcelana 20ONL705. Uñas esculpidas en gel 20ONL706. Uñas esculpidas en polygel 20ONL707. Manicura básica 20ONL709.",
     "tipo": "suministros",
     "subtipo": "2",
     "procedimiento": "basado_acuerdo_marco",
@@ -38052,7 +38056,7 @@
   {
     "id": "14e0079dd4b9",
     "expediente": "101/2020/06502",
-    "objeto": "La presente contratación tiene como objeto la adquisición de equipos medidores de CO₂ que permitan calcular su concentración en los edificios adscritos a la Junta Municipal de Centro, permitiendo vigilar las condiciones del aire de los edificios, y regular adecuadamente sus necesidades de ventilación, a fin de controlar la transmisión del COVID-19 y garantizar el   posible de seguridad.",
+    "objeto": "La presente contratación tiene como objeto la adquisición de equipos medidores de CO₂ que permitan calcular su concentración en los edificios adscritos a la Junta Municipal de Centro, permitiendo vigilar las condiciones del aire de los edificios, y regular adecuadamente sus necesidades de ventilación, a fin de controlar la transmisión del COVID-19 y garantizar el posible de seguridad.",
     "tipo": "suministros",
     "subtipo": "2",
     "procedimiento": "negociado_sin_publicidad",
@@ -38411,7 +38415,7 @@
   {
     "id": "428443e565a9",
     "expediente": "300/2020/00261",
-    "objeto": "Contrato del servicio de limpieza en  los edificios adscritos a la Presidencia del Pleno reservado a centros especiales de empleo y empresas de inserción",
+    "objeto": "Contrato del servicio de limpieza en los edificios adscritos a la Presidencia del Pleno reservado a centros especiales de empleo y empresas de inserción",
     "tipo": "servicios",
     "subtipo": "14",
     "procedimiento": "abierto",
@@ -38482,7 +38486,7 @@
   {
     "id": "fbe90fc15fbc",
     "expediente": "2240/2020",
-    "objeto": "Recogida de los residuos de Collado Mediano que se entregan en el Punto Limpio gestionando su recepción, separación, almacenaje, transporte a los centros de transferencia o instalaciones habilitados para su tratamiento, incluyendo conservación y mantenimiento de la instalación del Punto Limpio. \nMantenimiento en limpieza del espacio y todos los elementos que se encuentran en el Punto Limpio, del buen estado de todos los contenedores para su perfecto estado de uso y mantener el cerramiento de la parcela.",
+    "objeto": "Recogida de los residuos de Collado Mediano que se entregan en el Punto Limpio gestionando su recepción, separación, almacenaje, transporte a los centros de transferencia o instalaciones habilitados para su tratamiento, incluyendo conservación y mantenimiento de la instalación del Punto Limpio. Mantenimiento en limpieza del espacio y todos los elementos que se encuentran en el Punto Limpio, del buen estado de todos los contenedores para su perfecto estado de uso y mantener el cerramiento de la parcela.",
     "tipo": "servicios",
     "subtipo": "16",
     "procedimiento": "abierto_simplificado",
@@ -38554,7 +38558,7 @@
   {
     "id": "1b3ea46f10cd",
     "expediente": "351/2021",
-    "objeto": "Lote 1: Adquisición de 5.000 unidades de mascarillas tipo FFP2, color blanco,  en embalaje individual y en cajas de 10 unidades. \nLote 2:  Adquisición de 5.000 pares de guantes de nitrilo desechables, color azul, talla M y otros 5.000 pares en talla L, total 10.000 pares de guantes; en cajas de 100 unidades.",
+    "objeto": "Lote 1: Adquisición de 5.000 unidades de mascarillas tipo FFP2, color blanco, en embalaje individual y en cajas de 10 unidades. Lote 2: Adquisición de 5.000 pares de guantes de nitrilo desechables, color azul, talla M y otros 5.000 pares en talla L, total 10.000 pares de guantes; en cajas de 100 unidades.",
     "tipo": "suministros",
     "subtipo": "2",
     "procedimiento": "abierto_simplificado",
@@ -38973,7 +38977,7 @@
   {
     "id": "f5b20b70e9a4",
     "expediente": "PAS01/21",
-    "objeto": "Contrato para la prestación de los servicios de auditoria financiera de las cuentas anuales de la empresa municipal de transportes de Fuenlabrada, S.A. para los ejercicios   2020-2022.",
+    "objeto": "Contrato para la prestación de los servicios de auditoria financiera de las cuentas anuales de la empresa municipal de transportes de Fuenlabrada, S.A. para los ejercicios 2020-2022.",
     "tipo": "servicios",
     "subtipo": "9",
     "procedimiento": "abierto_simplificado",
@@ -39045,7 +39049,7 @@
   {
     "id": "03c36a16e95b",
     "expediente": "101/2021/00152",
-    "objeto": "La presente contratación tiene como objeto la adquisición de sal para tratar de reducir los efectos negativos que la congelación de la nieve acumulada  en las vías públicas del Distrito  el objeto es poder rebajar su punto de congelación por debajo de los cero grados, con el fin de que reducir lo más posibles la congelación y formación de hielo en las vías públicas y reducir el peligro que esto puede suponer para la movilidad de la población y favorecer la recuperación de la normalidad de la actividad de la ciudad.",
+    "objeto": "La presente contratación tiene como objeto la adquisición de sal para tratar de reducir los efectos negativos que la congelación de la nieve acumulada en las vías públicas del Distrito el objeto es poder rebajar su punto de congelación por debajo de los cero grados, con el fin de que reducir lo más posibles la congelación y formación de hielo en las vías públicas y reducir el peligro que esto puede suponer para la movilidad de la población y favorecer la recuperación de la normalidad de la actividad de la ciudad.",
     "tipo": "suministros",
     "subtipo": "2",
     "procedimiento": "negociado_sin_publicidad",
@@ -39678,7 +39682,7 @@
     "duracion_meses": 1,
     "num_lotes": null,
     "lotes": null,
-    "adjudicatario": "MAPFRE ESPAÑA COMPAÑIA  DE SEGUROS Y REASEGUROS,S.A.",
+    "adjudicatario": "MAPFRE ESPAÑA COMPAÑIA DE SEGUROS Y REASEGUROS,S.A.",
     "nif_adjudicatario": "A28141935",
     "fecha_publicacion": "2021-02-08",
     "fecha_adjudicacion": "2020-06-05",
@@ -40226,7 +40230,7 @@
   {
     "id": "01b595b63279",
     "expediente": "2020005",
-    "objeto": "Contratación del servicio de asesoría jurídica en materia de contratación pública y derecho administrativo para el Consorcio de Universidades de la Comunidad de Madrid y la UNED para la Cooperación Bibliotecaria  a adjudicar por procedimiento abierto simplificado abreviado.",
+    "objeto": "Contratación del servicio de asesoría jurídica en materia de contratación pública y derecho administrativo para el Consorcio de Universidades de la Comunidad de Madrid y la UNED para la Cooperación Bibliotecaria a adjudicar por procedimiento abierto simplificado abreviado.",
     "tipo": "servicios",
     "subtipo": "21",
     "procedimiento": "abierto_simplificado",
@@ -40933,7 +40937,7 @@
   {
     "id": "29959ed6e369",
     "expediente": "CSP-03/2020",
-    "objeto": "Prestación de los servicios para la realización de auditorias y revisión de los estados y cuentas anuales de la EMSV, para los ej. 2020 y 2021. La auditoría financiera será realizada con objeto de emitir un informe expresando la opinión sobre las Cuentas Anuales, que comprenden: el balance de situación, la cuenta de pérdidas y ganancias, el estado de cambios de patrimonio neto, el estado de flujos de efectivo y la memoria, indicando si las Cuentas del ej. expresan o no, en todos sus aspectos, la imagen fiel del patrimonio, de la situación financiera, de los resultados de sus operaciones, de los cambios en el patrimonio neto y de sus flujos de efectivo, correspondientes al ejercicio anual objeto de auditoría; también se analizará si contienen la información necesaria y suficiente para su interpretación y comprensión, así como la verificación de que la información contable del informe de gestión concuerde con las cuentas anuales del ej. Adicionalmente, el adjudicatario realizará una auditoria de cumplimiento y operativa que consiste en la verificación de que los actos, operaciones y procedimientos de gestión se han desarrollado. Los trabajos se completarán con la emisión de  informe anual como experto independiente de la adecuación de los procedimientos y protocolos en prevención al blanqueo de capitales y bloqueo de la financiación del terrorismo. El informe deberá contener las deficiencias o propuestas de mejora, así como un calendario para la subsanación de las posibles deficiencias y velará por su cumplimiento.",
+    "objeto": "Prestación de los servicios para la realización de auditorias y revisión de los estados y cuentas anuales de la EMSV, para los ej. 2020 y 2021. La auditoría financiera será realizada con objeto de emitir un informe expresando la opinión sobre las Cuentas Anuales, que comprenden: el balance de situación, la cuenta de pérdidas y ganancias, el estado de cambios de patrimonio neto, el estado de flujos de efectivo y la memoria, indicando si las Cuentas del ej. expresan o no, en todos sus aspectos, la imagen fiel del patrimonio, de la situación financiera, de los resultados de sus operaciones, de los cambios en el patrimonio neto y de sus flujos de efectivo, correspondientes al ejercicio anual objeto de auditoría; también se analizará si contienen la información necesaria y suficiente para su interpretación y comprensión, así como la verificación de que la información contable del informe de gestión concuerde con las cuentas anuales del ej. Adicionalmente, el adjudicatario realizará una auditoria de cumplimiento y operativa que consiste en la verificación de que los actos, operaciones y procedimientos de gestión se han desarrollado. Los trabajos se completarán con la emisión de informe anual como experto independiente de la adecuación de los procedimientos y protocolos en prevención al blanqueo de capitales y bloqueo de la financiación del terrorismo. El informe deberá contener las deficiencias o propuestas de mejora, así como un calendario para la subsanación de las posibles deficiencias y velará por su cumplimiento.",
     "tipo": "servicios",
     "subtipo": "9",
     "procedimiento": "abierto",
@@ -42054,7 +42058,7 @@
   {
     "id": "94b6a456edd1",
     "expediente": "EXP24.2020",
-    "objeto": "Suministro de cinco furgonetas combustión  a gas natural",
+    "objeto": "Suministro de cinco furgonetas combustión a gas natural",
     "tipo": "suministros",
     "subtipo": "2",
     "procedimiento": "abierto",
@@ -42090,7 +42094,7 @@
   {
     "id": "c34f14fb12c6",
     "expediente": "P.A.S.A. 19/2021 HUP",
-    "objeto": "Servicio de Asistencia técnica y mantenimiento del Sistema de Alimentación Ininterrumpida de la marca ABB-NEWAVE del Servicio de Informática del Hospital Universitario de&nbsp;La Princesa.",
+    "objeto": "Servicio de Asistencia técnica y mantenimiento del Sistema de Alimentación Ininterrumpida de la marca ABB-NEWAVE del Servicio de Informática del Hospital Universitario de La Princesa.",
     "tipo": "servicios",
     "subtipo": null,
     "procedimiento": null,
@@ -42350,7 +42354,7 @@
       },
       {
         "lote": "10",
-        "adjudicatario": "Bioser,  S.A.",
+        "adjudicatario": "Bioser, S.A.",
         "nif_adjudicatario": "A08964884",
         "importe": 17158.68,
         "importe_iva": 20762,

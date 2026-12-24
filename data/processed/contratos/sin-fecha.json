@@ -99,7 +99,7 @@
     "estado": "resuelto",
     "estado_xml": "resuelto",
     "estado_verificado_en": null,
-    "organismo": "Organismo Autónomo Consorcio Regional de Transportes Regulares de Madrid.",
+    "organismo": "Consorcio Regional de Transportes de Madrid",
     "importe": 78196.19,
     "importe_iva": null,
     "valor_estimado": 208523.18,
@@ -122,7 +122,7 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": "B05329149",
-    "categoria_organismo": "ayto_madrid"
+    "categoria_organismo": "entes_cam"
   },
   {
     "id": "b8e2c8b0cbf4",
