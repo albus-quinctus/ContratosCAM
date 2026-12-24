@@ -27,9 +27,16 @@ const CONFIG = Object.freeze({
 const MAX_CONTRATOS_MODAL = 20;
 // Texto de la celda del enlace al anuncio cuando no hay enlace
 const SIN_ENLACE = '—';
+// Comienzo del nombre del CSV exportado
+const PREFIJO_CSV = 'ranking-adjudicatarios';
 
 const { COLOR_PRINCIPAL } = window.Presentacion;
 const { Filtros } = window;
+const {
+  TECLA_CERRAR,
+  formatearImporte, formatearFecha, esc, sanitizarUrl, debounce, badgeClass,
+  mostrarFechaActualizacion, descargarCsv, inicializarModalSobre,
+} = window.Comun;
 
 // Mapa de criterio de ordenación → función comparadora
 const ORDENADORES = {
@@ -76,78 +83,11 @@ const estado = {
 // Utilidades
 // ─────────────────────────────────────────────────────────────────────────────
 
-function formatearImporte(valor) {
-  if (valor === null || valor === undefined || isNaN(valor)) return '—';
-  return valor.toLocaleString(locale, {
-    style: 'currency',
-    currency: 'EUR',
-    maximumFractionDigits: 0,
-  });
-}
-
-function formatearFecha(fecha) {
-  if (!fecha) return '—';
-  const partes = fecha.split('-');
-  if (partes.length !== 3) return fecha;
-  return partes[2] + '/' + partes[1] + '/' + partes[0];
-}
-
-/** Escapa caracteres HTML para prevenir XSS al insertar en innerHTML. */
-function esc(str) {
-  if (!str) return '';
-  return String(str)
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-    .replace(/'/g, '&#x27;');
-}
-
-/** Devuelve la URL solo si tiene protocolo http/https; cadena vacía si no. */
-function sanitizarUrl(url) {
-  if (!url) return '';
-  const u = String(url).trim();
-  return /^https?:\/\//i.test(u) ? u : '';
-}
-
-function debounce(fn, ms) {
-  let timer;
-  return (...args) => {
-    clearTimeout(timer);
-    timer = setTimeout(() => fn(...args), ms);
-  };
-}
-
-function badgeClass(tipo) {
-  if (!tipo) return 'badge--default';
-  const t = tipo.toLowerCase();
-  if (t.includes('obra'))       return 'badge--obras';
-  if (t.includes('servicio'))   return 'badge--servicios';
-  if (t.includes('suministro')) return 'badge--suministros';
-  return 'badge--default';
-}
-
 function medalla(posicion) {
   if (posicion <= 3)  return '<span class="medal medal--gold"   role="img" aria-label="Top 3"></span>';
   if (posicion <= 10) return '<span class="medal medal--silver" role="img" aria-label="Top 10"></span>';
   if (posicion <= 25) return '<span class="medal medal--bronze" role="img" aria-label="Top 25"></span>';
   return '';
-}
-
-// ─────────────────────────────────────────────────────────────────────────────
-// Carga de datos (ver js/datos.js)
-// ─────────────────────────────────────────────────────────────────────────────
-
-function mostrarFechaActualizacion(meta) {
-  const el = document.getElementById('data-update-date');
-  if (!el) return;
-  if (!meta || !meta.generado_en) {
-    el.textContent = t('actualizacion.desconocida');
-    return;
-  }
-  const fecha = new Date(meta.generado_en);
-  const opciones = { year: 'numeric', month: 'long', day: 'numeric' };
-  el.textContent = t('actualizacion.fecha', { fecha: fecha.toLocaleDateString(locale, opciones) });
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -850,41 +790,20 @@ function cerrarModal() {
 // ─────────────────────────────────────────────────────────────────────────────
 
 function exportarCsv() {
-  function escaparCsv(valor) {
-    let v = String(valor ?? '');
-    if (/^[=+\-@\t\r]/.test(v)) v = "'" + v;
-    if (v.includes(';') || v.includes('"') || v.includes('\n') || v.includes('\r')) {
-      return '"' + v.replace(/"/g, '""') + '"';
-    }
-    return v;
-  }
-
   const cabecera = ['posicion', 'adjudicatario', 'nif', 'num_contratos', 'importe_total', 'importe_medio', 'importe_de', 'tipos', 'organismos'];
   const vista = document.getElementById(ID_VISTA_IMPORTE).value;
-  const filas = [
-    cabecera.join(';'),
-    ...estado.rankingFiltrado.map((e, i) =>
-      [
-        i + 1,
-        e.nombre,
-        e.nif || '',
-        e.numContratos,
-        e.importeTotal.toFixed(2),
-        e.importeMedio.toFixed(2),
-        vista,
-        e.tipos.join(' | '),
-        e.organismos.join(' | '),
-      ].map(escaparCsv).join(';')
-    ),
-  ];
-
-  const blob = new Blob(['\uFEFF' + filas.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
-  const url  = URL.createObjectURL(blob);
-  const a    = document.createElement('a');
-  a.href     = url;
-  a.download = 'ranking-adjudicatarios-' + new Date().toISOString().split('T')[0] + '.csv';
-  a.click();
-  URL.revokeObjectURL(url);
+  const filas = estado.rankingFiltrado.map((e, i) => [
+    i + 1,
+    e.nombre,
+    e.nif || '',
+    e.numContratos,
+    e.importeTotal.toFixed(2),
+    e.importeMedio.toFixed(2),
+    vista,
+    e.tipos,
+    e.organismos,
+  ]);
+  descargarCsv(PREFIJO_CSV, cabecera, filas);
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -1050,23 +969,10 @@ async function init() {
   });
 
   // 9. Modal "Sobre los datos"
-  const btnSobre = document.getElementById('btn-sobre-datos');
-  const overlayS = document.getElementById('modal-sobre-overlay');
-  const closeS   = document.getElementById('modal-sobre-close');
-  if (btnSobre && overlayS && closeS) {
-    const abrirSobre  = () => { overlayS.hidden = false; document.body.style.overflow = 'hidden'; closeS.focus(); };
-    const cerrarSobre = () => { overlayS.hidden = true;  document.body.style.overflow = ''; };
-    btnSobre.addEventListener('click', abrirSobre);
-    closeS.addEventListener('click', cerrarSobre);
-    overlayS.addEventListener('click', e => { if (e.target === e.currentTarget) cerrarSobre(); });
-  }
+  inicializarModalSobre();
 
   document.addEventListener('keydown', e => {
-    if (e.key === 'Escape') {
-      cerrarModal();
-      const overlayS2 = document.getElementById('modal-sobre-overlay');
-      if (overlayS2 && !overlayS2.hidden) { overlayS2.hidden = true; document.body.style.overflow = ''; }
-    }
+    if (e.key === TECLA_CERRAR) cerrarModal();
   });
 
   // 10. Toggle de métrica en la gráfica (sincroniza con la ordenación)
