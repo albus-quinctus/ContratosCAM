@@ -30,6 +30,8 @@ const ID_TED = '002-procedimientos-ted';
 const ID_ESTADO_XML = '003-estado-xml-pre-adjudicado';
 /** Los contratos de prueba no llevan tipo: la 004 no modifica ninguno, pero se anota */
 const ID_TIPOS = '004-tipos-contrato';
+/** Los contratos de corregir-datos.js no llevan duración: la 005 tampoco modifica ninguno */
+const ID_DURACION = '005-duracion-cero-meses';
 
 /** Valor de estado_xml que corrige la 003 */
 const ESTADO_XML_PRE_ANTIGUO = 'pre_adjudicacion';
@@ -147,6 +149,24 @@ console.log('\n📋 Tests: corrección del estado XML pre adjudicado');
     [{ antes: ESTADO_XML_PRE_ANTIGUO, despues: ESTADO_XML_PRE, total: 2 }]);
 }
 
+console.log('\n📋 Tests: corrección de la duración de 0 meses');
+
+{
+  const duracion = correccion(ID_DURACION);
+  const cero = almacenado(null, { duracion_meses: 0, num_lotes: null });
+  const corregido = duracion.corregir(cero);
+  assert('0 meses pasa a no constar', corregido.duracion_meses, null);
+  assert('no añade campos ni cambia su orden', Object.keys(corregido).join(), Object.keys(cero).join());
+  assert('no modifica el contrato que recibe', cero.duracion_meses, 0);
+  assert('una segunda pasada no lo cambia', duracion.corregir(corregido), null);
+  assert('no toca una duración de 1 mes', duracion.corregir(almacenado(null, { duracion_meses: 1 })), null);
+  assert('no toca un contrato sin el campo', duracion.corregir(almacenado(null)), null);
+  const pasada = aplicarCorreccion([cero, cero, corregido], duracion);
+  assert('cuenta los que cambian', pasada.modificados, 2);
+  assertDeep('…con el recuento', pasada.cambios, [{ antes: 0, despues: null, total: 2 }]);
+  assert('describe la fila', duracion.describir(pasada.cambios[0]), '0 meses → sin duración');
+}
+
 // ─────────────────────────────────────────────────────────────────────────────
 // Tests: scripts/corregir-datos.js
 // ─────────────────────────────────────────────────────────────────────────────
@@ -250,7 +270,7 @@ console.log('\n📋 Tests: corregir-datos.js con todas las pendientes');
 
   assert('con el número de contratos distintos termina sin errores', ejecutar(['--confirmar=4']).status, 0);
   assertDeep('anota una carga por corrección, en orden',
-    entorno.cargas().map(c => [c[CAMPO_ID], c.modificados]), [[ID_PLACSP, 2], [ID_TED, 1], [ID_ESTADO_XML, 2], [ID_TIPOS, 0]]);
+    entorno.cargas().map(c => [c[CAMPO_ID], c.modificados]), [[ID_PLACSP, 2], [ID_TED, 1], [ID_ESTADO_XML, 2], [ID_TIPOS, 0], [ID_DURACION, 0]]);
   assertDeep('aplica todas a los contratos',
     entorno.corregidos().map(c => [c.procedimiento, c.estado_xml ?? null]), [
       [PROCEDIMIENTO.ABIERTO_SIMPLIFICADO, ESTADO_XML_PRE],
@@ -272,7 +292,7 @@ console.log('\n📋 Tests: corregir-datos.js con una pendiente que no modifica n
   assert('se confirma con el número de las que sí modifican', entorno.ejecutar(['--confirmar=1']).status, 0);
   assertDeep('…y se anota también',
     entorno.cargas().map(c => [c[CAMPO_ID], c.modificados, c.cambios.length]),
-    [[ID_PLACSP, 1, 1], [ID_TED, 0, 0], [ID_ESTADO_XML, 0, 0], [ID_TIPOS, 0, 0]]);
+    [[ID_PLACSP, 1, 1], [ID_TED, 0, 0], [ID_ESTADO_XML, 0, 0], [ID_TIPOS, 0, 0], [ID_DURACION, 0, 0]]);
 }
 
 console.log('\n📋 Tests: corregir-datos.js cuando ninguna pendiente modifica contratos');
@@ -321,7 +341,7 @@ console.log('\n📋 Tests: corregir-datos.js con la carga anterior de PLACSP');
   assert('aplica las demás', entorno.ejecutar(['--confirmar=2']).status, 0);
   assertDeep('…sin tocar las etiquetas de PLACSP',
     entorno.corregidos().map(c => [c.procedimiento, c.estado_xml ?? null]), [['negociado', ESTADO_XML_PRE], [null, null]]);
-  assertDeep('…y anota solo las que aplica', entorno.cargas().slice(1).map(c => c[CAMPO_ID]), [ID_TED, ID_ESTADO_XML, ID_TIPOS]);
+  assertDeep('…y anota solo las que aplica', entorno.cargas().slice(1).map(c => c[CAMPO_ID]), [ID_TED, ID_ESTADO_XML, ID_TIPOS, ID_DURACION]);
 }
 
 terminar();
