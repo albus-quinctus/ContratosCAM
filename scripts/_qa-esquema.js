@@ -182,6 +182,8 @@ console.log('\n📋 Tests: erroresDelEsquema()');
 {
   assertDeep('un contrato válido no tiene errores', erroresDelEsquema(almacenado()), []);
   assertDeep('uno de TED válido tampoco', erroresDelEsquema(deTed()), []);
+  assertDeep('una duración con decimales y una unidad que no se conoce son válidas',
+    erroresDelEsquema(almacenado({ duracion_valor: 1.5, duracion_unidad: 'WEE', duracion_meses: null })), []);
   assertDeep('un NIF enmascarado es válido', erroresDelEsquema(almacenado({ nif_adjudicatario: '***4567**' })), []);
   assertDeep('en TED el organismo no es obligatorio', erroresDelEsquema(deTed({ organismo: null })), []);
 
@@ -220,6 +222,9 @@ console.log('\n📋 Tests: erroresDelEsquema()');
       "'ted_publication_number' formato inválido: \"1/2016\" (esperado: NNNNNN-YYYY)", false],
     ['importe negativo', almacenado({ valor_estimado: -1 }), "'valor_estimado' es negativo: -1", false],
     ['duración negativa', almacenado({ duracion_meses: -2 }), "'duracion_meses' debe ser >= 0, es -2", false],
+    ['valor de duración negativo', almacenado({ duracion_valor: -2 }), "'duracion_valor' debe ser >= 0, es -2", false],
+    ['valor de duración de texto', almacenado({ duracion_valor: '2' }), "'duracion_valor' debe ser number, es string", false],
+    ['unidad de duración que no es un texto', almacenado({ duracion_unidad: 3 }), "'duracion_unidad' debe ser string, es number", false],
   ];
   for (const [caso, contrato, mensaje, integridad] of casos) {
     assertDeep(caso, erroresDelEsquema(contrato), [{ mensaje, integridad }]);

@@ -160,6 +160,9 @@ export const ESQUEMA_CONTRATO = Object.freeze({
   valor_estimado: importe('valor_estimado'),
   cpv: texto(),
   cpv_descripcion: texto(),
+  // Tal como la publica la fuente (lib/duracion.js): una unidad que no se conoce se conserva
+  duracion_valor: campo(TIPO_CAMPO.NUMERO, { minimo: 0 }),
+  duracion_unidad: texto(),
   duracion_meses: entero(),
   num_lotes: entero(),
   // Las reglas propias de los lotes están en validate.js
