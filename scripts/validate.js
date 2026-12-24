@@ -2,13 +2,15 @@
  * scripts/validate.js
  *
  * Valida la integridad y schema del JSON normalizado generado por el pipeline.
- * Verifica campos requeridos, tipos de datos, formatos y completitud.
+ * Verifica campos requeridos, tipos de datos, formatos (según
+ * lib/esquema-contrato.js) y completitud.
  * Soporta múltiples fuentes: PLACSP, TED-UE, PLACE histórico.
  *
  * Valida la copia de trabajo (data/trabajo/contratos/) si hay cambios sin
  * publicar, y la compara con lo publicado: falla si se ha eliminado algún
- * contrato sin autorización (scripts/eliminar-contratos.js). Si la validación
- * pasa, deja constancia para que npm run publicar pueda publicarla.
+ * contrato sin autorización (scripts/eliminar-contratos.js) o si el total cae
+ * más de lo permitido sin contar los eliminados con autorización. Si la
+ * validación pasa, deja constancia para que npm run publicar pueda publicarla.
  * Sin cambios pendientes, valida lo publicado (data/processed/contratos/).
  *
  * Salida:  Reporte en consola (exit code 0 = OK, 1 = errores)
@@ -18,11 +20,9 @@
 
 import fs from 'fs';
 import path from 'path';
-import { claveContrato } from './lib/clave-contrato.js';
-import { FUENTE, FUENTES_VALIDAS } from './lib/fuentes.js';
-import { ESTADOS_VALIDOS } from './lib/estados.js';
-import { PROCEDIMIENTOS_VALIDOS } from './lib/procedimientos.js';
-import { CAMPOS_FECHA, FECHA_SOLO_DIA, ANIO_MINIMO_FECHA, ANIO_MAXIMO_FECHA, fechasImposibles } from './lib/fechas.js';
+import { claveDuplicado, CAMPOS_CLAVE_DUPLICADO } from './lib/clave-contrato.js';
+import { ESQUEMA_CONTRATO, erroresDelEsquema, codigosFueraDeTabla } from './lib/esquema-contrato.js';
+import { ANIO_MINIMO_FECHA, ANIO_MAXIMO_FECHA, fechasImposibles } from './lib/fechas.js';
 import { calcularCompletitud, iconoCompletitud } from './lib/completitud.js';
 import { ESTADO_NIF, estadoNif } from './lib/nif.js';
 import { esNifEnmascarado, nifsSinEnmascarar } from './lib/enmascarar-nif.js';
@@ -32,14 +32,8 @@ import {
 } from './lib/almacen-contratos.js';
 
 // ─────────────────────────────────────────────────────────────────────────────
-// Schema de validación
+// Avisos y umbrales
 // ─────────────────────────────────────────────────────────────────────────────
-
-const TIPOS_VALIDOS = ['obras', 'servicios', 'suministros', 'administrativo_especial', 'privado', 'concesion_obras', 'concesion_servicios', 'patrimonial', 'otros'];
-
-const URL_REGEX = /^https?:\/\/.+/;
-const NIF_REGEX = /^[A-Z0-9]{8,10}$/;
-const TED_PUB_REGEX = /^\d+-\d{4}$/; // Formato: 239313-2016
 
 /**
  * Estados de NIF que se avisan en el informe (no bloquean la publicación):
@@ -60,6 +54,15 @@ const UMBRAL_TAMANO_MB = 20;
  */
 const UMBRAL_MODIFICADOS_PCT = 50;
 const MIN_CONTRATOS_AVISO = 100;
+
+/**
+ * Caída máxima del total de contratos respecto a lo publicado, en porcentaje y
+ * sin contar los eliminados con autorización. Por encima no se puede publicar.
+ */
+const UMBRAL_CAIDA_TOTAL_PCT = 2;
+
+/** Grupos de posibles duplicados que se muestran como ejemplo */
+const EJEMPLOS_DUPLICADOS = 5;
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Funciones de validación
@@ -83,22 +86,13 @@ function prefijo(contrato, index) {
  * NIF de persona física sin enmascarar, para que nunca se publiquen.
  * @param {object} contrato
  * @param {number} index
+ * @param {Array<{ mensaje: string, integridad: boolean }>} delEsquema - Errores de erroresDelEsquema
  * @returns {string[]} Array de errores encontrados
  */
-function validarIntegridad(contrato, index) {
-  const errores = [];
+function validarIntegridad(contrato, index, delEsquema) {
   const prefix = prefijo(contrato, index);
+  const errores = delEsquema.filter(e => e.integridad).map(e => `${prefix} ${e.mensaje}`);
 
-  if (typeof contrato.id !== 'string' || contrato.id === '') {
-    errores.push(`${prefix} 'id' debe ser un texto no vacío, es ${JSON.stringify(contrato.id)}`);
-  }
-  if (!Array.isArray(contrato.fuentes) || contrato.fuentes.length === 0 ||
-      !contrato.fuentes.every(f => FUENTES_VALIDAS.includes(f))) {
-    errores.push(`${prefix} 'fuentes' debe ser una lista de fuentes válidas: ${JSON.stringify(contrato.fuentes)}`);
-  }
-  if (!contrato.fecha_actualizacion) {
-    errores.push(`${prefix} Campo 'fecha_actualizacion' es requerido (decide qué versión gana al integrar)`);
-  }
   for (const { ruta, valor } of fechasImposibles(contrato)) {
     errores.push(`${prefix} '${ruta}' es una fecha imposible: "${valor}" (años válidos: ${ANIO_MINIMO_FECHA}–${ANIO_MAXIMO_FECHA})`);
   }
@@ -112,71 +106,16 @@ function validarIntegridad(contrato, index) {
 }
 
 /**
- * Valida un contrato individual contra el schema.
+ * Errores de un contrato que no son de integridad: los del esquema y las
+ * reglas que relacionan varios valores.
  * @param {object} contrato
  * @param {number} index
+ * @param {Array<{ mensaje: string, integridad: boolean }>} delEsquema - Errores de erroresDelEsquema
  * @returns {string[]} Array de errores encontrados
  */
-function validarContrato(contrato, index) {
-  const errores = [];
+function validarContrato(contrato, index, delEsquema) {
   const prefix = prefijo(contrato, index);
-
-  // Campos requeridos
-  if (!contrato.objeto) {
-    errores.push(`${prefix} Campo 'objeto' es requerido`);
-  }
-  // Organismo es requerido para PLACSP, advertencia para fuentes complementarias
-  if (!contrato.organismo && contrato.fuente !== FUENTE.TED) {
-    errores.push(`${prefix} Campo 'organismo' es requerido`);
-  }
-
-  // Tipos de datos
-  if (contrato.importe != null && typeof contrato.importe !== 'number') {
-    errores.push(`${prefix} 'importe' debe ser number, es ${typeof contrato.importe}`);
-  }
-  if (contrato.importe_iva != null && typeof contrato.importe_iva !== 'number') {
-    errores.push(`${prefix} 'importe_iva' debe ser number, es ${typeof contrato.importe_iva}`);
-  }
-
-  // Valores permitidos
-  if (contrato.tipo && !TIPOS_VALIDOS.includes(contrato.tipo)) {
-    errores.push(`${prefix} 'tipo' inválido: "${contrato.tipo}"`);
-  }
-  if (contrato.procedimiento && !PROCEDIMIENTOS_VALIDOS.includes(contrato.procedimiento)) {
-    errores.push(`${prefix} 'procedimiento' inválido: "${contrato.procedimiento}"`);
-  }
-  if (contrato.estado && !ESTADOS_VALIDOS.includes(contrato.estado)) {
-    errores.push(`${prefix} 'estado' inválido: "${contrato.estado}"`);
-  }
-  if (contrato.fuente && !FUENTES_VALIDAS.includes(contrato.fuente)) {
-    errores.push(`${prefix} 'fuente' inválida: "${contrato.fuente}"`);
-  }
-
-  // Formatos
-  for (const campo of CAMPOS_FECHA) {
-    if (contrato[campo] && !FECHA_SOLO_DIA.test(contrato[campo])) {
-      errores.push(`${prefix} '${campo}' formato inválido: "${contrato[campo]}" (esperado: YYYY-MM-DD)`);
-    }
-  }
-
-  // URLs seguras
-  if (contrato.url_origen && !URL_REGEX.test(contrato.url_origen)) {
-    errores.push(`${prefix} 'url_origen' no es una URL válida: "${contrato.url_origen}"`);
-  }
-
-  // NIF
-  const nif = contrato.nif_adjudicatario;
-  if (nif && !NIF_REGEX.test(nif) && !esNifEnmascarado(nif)) {
-    errores.push(`${prefix} 'nif_adjudicatario' formato inválido: "${contrato.nif_adjudicatario}"`);
-  }
-
-  // Importes negativos
-  if (contrato.importe != null && contrato.importe < 0) {
-    errores.push(`${prefix} 'importe' es negativo: ${contrato.importe}`);
-  }
-  if (contrato.importe_iva != null && contrato.importe_iva < 0) {
-    errores.push(`${prefix} 'importe_iva' es negativo: ${contrato.importe_iva}`);
-  }
+  const errores = delEsquema.filter(e => !e.integridad).map(e => `${prefix} ${e.mensaje}`);
 
   // Coherencia: importe_iva >= importe (si ambos existen)
   if (contrato.importe != null && contrato.importe_iva != null) {
@@ -185,87 +124,85 @@ function validarContrato(contrato, index) {
     }
   }
 
-  // ─── Campos adicionales (Fase mejora calidad) ─────────────────────────────
-  // CPV: código de 8 dígitos (puede tener sufijo -N)
-  if (contrato.cpv != null && typeof contrato.cpv === 'string') {
-    if (!/^\d{8}(-\d)?$/.test(contrato.cpv) && !/^\d+$/.test(contrato.cpv)) {
-      // Solo advertencia, no error bloqueante — CPV puede tener formatos variados
-    }
-  }
-
-  // duracion_meses: debe ser entero positivo si existe
-  if (contrato.duracion_meses != null) {
-    if (typeof contrato.duracion_meses !== 'number' || !Number.isInteger(contrato.duracion_meses)) {
-      errores.push(`${prefix} 'duracion_meses' debe ser entero, es ${typeof contrato.duracion_meses}: ${contrato.duracion_meses}`);
-    } else if (contrato.duracion_meses < 0) {
-      errores.push(`${prefix} 'duracion_meses' debe ser >= 0, es ${contrato.duracion_meses}`);
-    }
-  }
-
-  // num_lotes: debe ser entero positivo si existe
-  if (contrato.num_lotes != null) {
-    if (typeof contrato.num_lotes !== 'number' || !Number.isInteger(contrato.num_lotes)) {
-      errores.push(`${prefix} 'num_lotes' debe ser entero, es ${typeof contrato.num_lotes}: ${contrato.num_lotes}`);
-    } else if (contrato.num_lotes < 0) {
-      errores.push(`${prefix} 'num_lotes' debe ser >= 0, es ${contrato.num_lotes}`);
-    }
-  }
-
   // lotes: detalle de las adjudicaciones, solo si hay varias (ver transform.js)
-  if (contrato.lotes != null) {
-    if (!Array.isArray(contrato.lotes) || contrato.lotes.length < 2) {
+  if (Array.isArray(contrato.lotes)) {
+    if (contrato.lotes.length < 2) {
       errores.push(`${prefix} 'lotes' debe ser una lista de al menos 2 adjudicaciones`);
     } else if (contrato.lotes.some(l => l.importe != null && typeof l.importe !== 'number')) {
       errores.push(`${prefix} 'lotes' tiene importes que no son números`);
     }
   }
 
-  // valor_estimado: debe ser número positivo si existe
-  if (contrato.valor_estimado != null && typeof contrato.valor_estimado !== 'number') {
-    errores.push(`${prefix} 'valor_estimado' debe ser number, es ${typeof contrato.valor_estimado}`);
-  }
-  if (contrato.valor_estimado != null && contrato.valor_estimado < 0) {
-    errores.push(`${prefix} 'valor_estimado' es negativo: ${contrato.valor_estimado}`);
-  }
-
-  // ─── Campos enriquecidos (TED) ──────────────────────────────────────────
-  // num_ofertas: entero no negativo (PLACSP o TED); 0 es un contrato desierto
-  if (contrato.num_ofertas != null) {
-    if (typeof contrato.num_ofertas !== 'number' || !Number.isInteger(contrato.num_ofertas)) {
-      errores.push(`${prefix} 'num_ofertas' debe ser entero, es ${typeof contrato.num_ofertas}: ${contrato.num_ofertas}`);
-    } else if (contrato.num_ofertas < 0) {
-      errores.push(`${prefix} 'num_ofertas' debe ser >= 0, es ${contrato.num_ofertas}`);
-    }
-  }
-
-  // ted_publication_number: formato NNNNNN-YYYY
-  if (contrato.ted_publication_number != null && !TED_PUB_REGEX.test(contrato.ted_publication_number)) {
-    errores.push(`${prefix} 'ted_publication_number' formato inválido: "${contrato.ted_publication_number}" (esperado: NNNNNN-YYYY)`);
-  }
-
-  // criterios_adjudicacion: debe ser string si existe
-  if (contrato.criterios_adjudicacion != null && typeof contrato.criterios_adjudicacion !== 'string') {
-    errores.push(`${prefix} 'criterios_adjudicacion' debe ser string, es ${typeof contrato.criterios_adjudicacion}`);
-  }
-
-  // Coherencia fuente ↔ campos TED
-  if (contrato.fuente === FUENTE.TED && !contrato.ted_publication_number) {
-    errores.push(`${prefix} Fuente '${FUENTE.TED}' pero falta 'ted_publication_number'`);
-  }
-  if (contrato.fuente !== FUENTE.TED && contrato.ted_publication_number) {
-    // Solo advertencia: puede ser un contrato PLACSP enriquecido con TED
-    // No es un error bloqueante
-  }
-
   return errores;
 }
 
 /**
+ * Agrupa los contratos con la misma clave de posible duplicado
+ * (lib/clave-contrato.js) y distinto id.
+ * @param {object[]} contratos
+ * @returns {object[][]} Grupos de dos o más contratos
+ */
+function posiblesDuplicados(contratos) {
+  const porClave = new Map();
+  for (const contrato of contratos) {
+    const clave = claveDuplicado(contrato);
+    if (!clave) continue;
+    porClave.set(clave, [...(porClave.get(clave) || []), contrato]);
+  }
+  return [...porClave.values()].filter(grupo => new Set(grupo.map(c => c.id)).size > 1);
+}
+
+/**
+ * Cuántas veces aparece cada elemento distinto.
+ * @param {Array<*>} elementos - Valores que se comparan por su JSON
+ * @returns {Array<{ elemento: *, total: number }>} De más a menos
+ */
+function recontar(elementos) {
+  const recuento = new Map();
+  for (const elemento of elementos) {
+    const clave = JSON.stringify(elemento);
+    recuento.set(clave, { elemento, total: (recuento.get(clave)?.total || 0) + 1 });
+  }
+  return [...recuento.values()].sort((a, b) => b.total - a.total);
+}
+
+/**
+ * Recuento de los valores de `estado_xml` que no salen de un código conocido.
+ * @param {object[]} contratos
+ * @returns {Array<{ elemento: string, total: number }>}
+ */
+function estadosXmlDesconocidos(contratos) {
+  const { conocidos } = ESQUEMA_CONTRATO.estado_xml;
+  return recontar(contratos.map(c => c.estado_xml).filter(valor => valor && !conocidos.includes(valor)));
+}
+
+/**
+ * Comprueba que el total de contratos no ha caído más de lo permitido, y lo
+ * explica si no es así.
+ * @param {number} totalPublicado
+ * @param {number} totalTrabajo
+ * @param {number} autorizadas - Contratos publicados eliminados con autorización
+ * @returns {boolean} true si la caída está dentro del umbral
+ */
+function revisarCaidaTotal(totalPublicado, totalTrabajo, autorizadas) {
+  const esperados = totalPublicado - autorizadas;
+  const caida = esperados - totalTrabajo;
+  if (caida <= 0) return true;
+  const pct = (caida / esperados) * 100;
+  if (pct <= UMBRAL_CAIDA_TOTAL_PCT) return true;
+
+  console.error(`\n❌ El total de contratos cae un ${pct.toFixed(1)} % respecto a lo publicado (máximo permitido: ${UMBRAL_CAIDA_TOTAL_PCT} %).`);
+  console.error(`   Publicados: ${totalPublicado} · eliminados con autorización: ${autorizadas} · esperados: ${esperados} · copia de trabajo: ${totalTrabajo} (${caida} menos)`);
+  console.error('   Revisa la descarga y el pipeline antes de publicar.');
+  return false;
+}
+
+/**
  * Muestra el informe de cambios y comprueba que no se ha perdido ningún
- * contrato sin autorización.
+ * contrato sin autorización y que el total no ha caído más de lo permitido.
  * @param {object[]} publicados
  * @param {object[]} trabajo
- * @returns {boolean} true si no hay eliminaciones sin autorizar
+ * @returns {boolean} true si la copia de trabajo se puede publicar
  */
 function revisarCambios(publicados, trabajo) {
   const { porAnio, eliminados } = compararConPublicado(publicados, trabajo);
@@ -279,6 +216,7 @@ function revisarCambios(publicados, trabajo) {
 
   const autorizadas = leerEliminacionesAutorizadas();
   const sinAutorizar = eliminados.filter(c => !autorizadas.has(c.id));
+  const caidaOk = revisarCaidaTotal(publicados.length, trabajo.length, eliminados.length - sinAutorizar.length);
   if (sinAutorizar.length > 0) {
     console.error(`\n❌ Se han eliminado ${sinAutorizar.length} contratos sin autorización. Ejemplos:`);
     sinAutorizar.slice(0, 5).forEach(c => console.error(`   • ${c.id} ${c.expediente || ''} ${(c.objeto || '').substring(0, 60)}`));
@@ -288,7 +226,7 @@ function revisarCambios(publicados, trabajo) {
   if (eliminados.length > 0) {
     console.log(`\n🗑️  ${eliminados.length} contratos eliminados con autorización`);
   }
-  return true;
+  return caidaOk;
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -355,9 +293,10 @@ async function main() {
   let contratosConErrores = 0;
 
   for (let i = 0; i < datos.length; i++) {
-    const integridad = validarIntegridad(datos[i], i);
+    const delEsquema = erroresDelEsquema(datos[i]);
+    const integridad = validarIntegridad(datos[i], i, delEsquema);
     erroresIntegridad.push(...integridad);
-    const errores = [...integridad, ...validarContrato(datos[i], i)];
+    const errores = [...integridad, ...validarContrato(datos[i], i, delEsquema)];
     if (errores.length > 0) {
       contratosConErrores++;
       todosErrores.push(...errores);
@@ -397,15 +336,39 @@ async function main() {
     console.log('  ✅ Todos los IDs son únicos');
   }
 
-  // Verificar duplicados por clave de identidad del contrato
+  // Avisar de posibles duplicados: distinto id, mismo organismo, expediente y objeto
   console.log('\n🔍 Verificando duplicados...');
-  const claves = datos.map(claveContrato);
-  const clavesUnicas = new Set(claves);
-  const duplicados = datos.length - clavesUnicas.size;
-  if (duplicados > 0) {
-    console.log(`  ⚠️  ${duplicados} posibles duplicados (misma clave de contrato)`);
+  const duplicados = posiblesDuplicados(datos);
+  if (duplicados.length > 0) {
+    const total = duplicados.reduce((suma, grupo) => suma + grupo.length, 0);
+    console.log(`  ⚠️  ${duplicados.length} grupos de posibles duplicados (${total} contratos con el mismo ${CAMPOS_CLAVE_DUPLICADO.join(', ')}). No se fusionan; ejemplos:`);
+    duplicados.slice(0, EJEMPLOS_DUPLICADOS).forEach(grupo => {
+      console.log(`     • ${grupo.map(c => c.id).join(', ')}: ${grupo[0].expediente} ${(grupo[0].objeto || '').substring(0, 60)}`);
+    });
   } else {
     console.log('  ✅ No se encontraron duplicados');
+  }
+
+  // Avisar de los estados del XML que no están en la lista de CODICE
+  console.log('\n🚦 Comprobando estados del XML...');
+  const estadosDesconocidos = estadosXmlDesconocidos(datos);
+  if (estadosDesconocidos.length > 0) {
+    estadosDesconocidos.forEach(({ elemento: valor, total }) => {
+      console.log(`  ⚠️  ${total} contratos con estado XML desconocido "${valor}": no sale de ningún código de la lista de CODICE (revisa CODIGO_ESTADO_XML y ESTADOS_XML en lib/estados.js)`);
+    });
+  } else {
+    console.log('  ✅ Todos los estados del XML son conocidos');
+  }
+
+  // Avisar de los códigos de origen que no están en la tabla de su fuente
+  console.log('\n🔢 Comprobando códigos de origen...');
+  const fueraDeTabla = recontar(datos.flatMap(codigosFueraDeTabla));
+  if (fueraDeTabla.length > 0) {
+    fueraDeTabla.forEach(({ elemento: { campoCodigo, codigo, fuente, nombreTabla, modulo }, total }) => {
+      console.log(`  ⚠️  ${total} contratos con ${campoCodigo} "${codigo}" de ${fuente} que no está en ${nombreTabla} (${modulo})`);
+    });
+  } else {
+    console.log('  ✅ Todos los códigos de origen están en la tabla de su fuente');
   }
 
   // Avisar de los NIF que no identifican a una empresa

@@ -1,0 +1,60 @@
+{
+  "perfiles": [
+    {
+      "id": "https://contrataciondelestado.es/sindicacion/licitacionesPerfilContratante/19879293",
+      "deCAM": true,
+      "caso": "varios lotes con ofertas y formalización",
+      "nota": "Distrito de Hortaleza: cuatro lotes, tres con resultado y distinto número de ofertas, todavía en estado ADJ"
+    },
+    {
+      "id": "https://contrataciondelestado.es/sindicacion/licitacionesPerfilContratante/18897212",
+      "deCAM": true,
+      "caso": "UTE",
+      "nota": "Ayuntamiento de Madrid: adjudicada a una UTE con NIF que empieza por U"
+    },
+    {
+      "id": "https://contrataciondelestado.es/sindicacion/licitacionesPerfilContratante/21193152",
+      "deCAM": true,
+      "caso": "acuerdo marco",
+      "nota": "Distrito de Retiro: contrato basado en un acuerdo marco (ContractingSystemCode 3)"
+    },
+    {
+      "id": "https://contrataciondelestado.es/sindicacion/licitacionesPerfilContratante/21193139",
+      "deCAM": true,
+      "caso": "desierto (0 ofertas)",
+      "nota": "Club de Campo Villa de Madrid: resultado desierto, sin adjudicatario"
+    },
+    {
+      "id": "https://contrataciondelestado.es/sindicacion/licitacionesPerfilContratante/21193164",
+      "deCAM": true,
+      "caso": "publicado sin resultados",
+      "nota": "MERCAMADRID: anuncio en estado PUB; su estado derivado depende de la fecha en que se ejecuta"
+    },
+    {
+      "id": "https://contrataciondelestado.es/sindicacion/licitacionesPerfilContratante/20336212",
+      "deCAM": false,
+      "caso": "fuera de la Comunidad de Madrid",
+      "nota": "Área de Salud de Lanzarote: el filtro la descarta"
+    }
+  ],
+  "agregadas": [
+    {
+      "id": "https://contrataciondelestado.es/sindicacion/PlataformasAgregadasSinMenores/20283698",
+      "deCAM": true,
+      "caso": "plataforma agregada: lote adjudicado y lote desierto",
+      "nota": "Canal de Isabel II: dos lotes, uno formalizado y otro desierto"
+    },
+    {
+      "id": "https://contrataciondelestado.es/sindicacion/PlataformasAgregadasSinMenores/20733877",
+      "deCAM": true,
+      "caso": "plataforma agregada: varios lotes formalizados",
+      "nota": "Hospital La Fuenfría: dos lotes con distinto adjudicatario, reconocido como de la CAM sin que la jerarquía la nombre"
+    },
+    {
+      "id": "https://contrataciondelestado.es/sindicacion/PlataformasAgregadasSinMenores/19858349",
+      "deCAM": false,
+      "caso": "plataforma agregada: fuera de la Comunidad de Madrid",
+      "nota": "Ajuntament de Matadepera: el filtro la descarta"
+    }
+  ]
+}

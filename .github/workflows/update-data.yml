@@ -44,6 +44,10 @@ jobs:
       - name: Instalar dependencias
         run: npm ci
 
+      # Antes de descargar nada: con código que no pasa las comprobaciones no se generan datos
+      - name: Comprobar sintaxis, lint y tests
+        run: node scripts/medir-pasos.js check
+
       - name: Ejecutar pipeline ETL PLACSP
         run: node scripts/medir-pasos.js download && node scripts/medir-pasos.js parse
 
@@ -208,6 +212,7 @@ jobs:
             - Error en el parseo de datos XML
             - El JSON generado no pasa la validación de schema
             - Error de red o timeout
+            - Fallan la sintaxis, el lint o los tests (\`npm run check\`)
 
             ### Acción requerida
             1. Revisar los logs del workflow

@@ -45,7 +45,7 @@ const MAX_PAGINAS = 20;
 const RESULTADOS_POR_PAGINA = 100;
 
 /** User-Agent identificativo del proyecto */
-const USER_AGENT = 'ContratosCAM/0.1 (https://github.com/albus-quinctus/ContratosCAM)';
+export const USER_AGENT = 'ContratosCAM/0.1 (https://github.com/albus-quinctus/ContratosCAM)';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // API de TED
@@ -281,7 +281,10 @@ async function main() {
   console.log('💡 Siguiente paso: npm run parse');
 }
 
-main().catch(err => {
-  console.error('❌ Error fatal:', err.message);
-  process.exit(1);
-});
+// Solo al ejecutarlo como script: otros módulos importan sus constantes
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  main().catch(err => {
+    console.error('❌ Error fatal:', err.message);
+    process.exit(1);
+  });
+}

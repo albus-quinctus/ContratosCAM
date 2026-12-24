@@ -8,8 +8,8 @@
  *
  * Comprueba las salvaguardas de las que depende no publicar nunca datos
  * perdidos o a medias: validación obligatoria antes de publicar, confirmación
- * con el número exacto, detección de borrados sin autorizar, errores de
- * integridad y que una carga sin cambios deja lo publicado igual.
+ * con el número exacto, detección de borrados sin autorizar y de caídas del
+ * total, errores de integridad y que una carga sin cambios deja lo publicado igual.
  *
  * Uso: node scripts/_qa-publicacion.js
  */
@@ -37,6 +37,11 @@ fs.mkdirSync(path.join(RAIZ, 'data/raw'), { recursive: true });
 const PUBLICADO = path.join(RAIZ, 'data/processed/contratos');
 const TRABAJO = path.join(RAIZ, 'data/trabajo/contratos');
 const ENTRADA_PLACSP = path.join(RAIZ, 'data/raw/parsed-licitaciones.json');
+
+/** Fragmento del error de validate.js cuando el total cae más de lo permitido */
+const MENSAJE_CAIDA = '% respecto a lo publicado';
+/** Contratos nuevos que se publican para probar la caída del total */
+const NUEVOS_CAIDA = 100;
 
 /**
  * Ejecuta un script del pipeline en la copia temporal.
@@ -107,6 +112,30 @@ function cargarYPublicar() {
   return ejecutar('publicar-datos.js', [`--confirmar=${indice(TRABAJO).total}`]);
 }
 
+/**
+ * Simula un fallo del pipeline que pierde contratos de la copia de trabajo.
+ * @param {number} n - Contratos que se pierden
+ */
+function perderContratosDeTrabajo(n) {
+  const indiceTrabajo = indice(TRABAJO);
+  let pendientes = n;
+  for (const entrada of indiceTrabajo.archivos) {
+    const ruta = path.join(TRABAJO, entrada.archivo);
+    const restantes = JSON.parse(fs.readFileSync(ruta, 'utf-8')).slice(pendientes);
+    pendientes -= entrada.total - restantes.length;
+    entrada.total = restantes.length;
+    fs.writeFileSync(ruta, JSON.stringify(restantes, null, 2), 'utf-8');
+  }
+  indiceTrabajo.total -= n;
+  fs.writeFileSync(path.join(TRABAJO, 'indice.json'), JSON.stringify(indiceTrabajo, null, 2), 'utf-8');
+}
+
+/** Descarta la copia de trabajo, si la hay */
+function descartarCopia() {
+  if (!fs.existsSync(TRABAJO)) return;
+  ejecutar('publicar-datos.js', ['--descartar', `--confirmar=${indice(TRABAJO).total}`]);
+}
+
 // ─────────────────────────────────────────────────────────────────────────────
 // Tests: validar antes de publicar
 // ─────────────────────────────────────────────────────────────────────────────
@@ -121,7 +150,9 @@ console.log('\n📋 Tests: validación y confirmación antes de publicar');
   assert('publicar sin validar falla', ejecutar('publicar-datos.js', ['--confirmar=2']).codigo, 1);
   assert('…y no publica nada', fs.existsSync(PUBLICADO), false);
 
-  assert('validate aprueba la copia', ejecutar('validate.js').codigo, 0);
+  const sinPublicados = ejecutar('validate.js');
+  assert('validate aprueba la copia', sinPublicados.codigo, 0);
+  assert('…sin mencionar la caída del total, porque no hay nada publicado', sinPublicados.salida.includes(MENSAJE_CAIDA), false);
 
   const simulacion = ejecutar('publicar-datos.js');
   assert('publicar sin --confirmar solo simula', simulacion.codigo, 0);
@@ -186,14 +217,7 @@ console.log('\n📋 Tests: borrados sin autorizar');
 {
   prepararEntrada([crudo(1), crudo(2)]);
   ejecutar('transform.js');
-  // Simula un fallo del pipeline que pierde un contrato de la copia de trabajo
-  const [archivo] = indice(TRABAJO).archivos;
-  const ruta = path.join(TRABAJO, archivo.archivo);
-  fs.writeFileSync(ruta, JSON.stringify(JSON.parse(fs.readFileSync(ruta, 'utf-8')).slice(1), null, 2), 'utf-8');
-  const indiceTrabajo = indice(TRABAJO);
-  indiceTrabajo.total = 1;
-  indiceTrabajo.archivos[0].total = 1;
-  fs.writeFileSync(path.join(TRABAJO, 'indice.json'), JSON.stringify(indiceTrabajo, null, 2), 'utf-8');
+  perderContratosDeTrabajo(1);
 
   const validacion = ejecutar('validate.js');
   assert('validate falla si desaparece un contrato sin autorización', validacion.codigo, 1);
@@ -309,6 +333,52 @@ console.log('\n📋 Tests: NIF de persona física sin enmascarar');
   assert('validate falla con un DNI sin enmascarar', validacion.codigo, 1);
   assert('…lo explica', validacion.salida.includes('sin enmascarar'), true);
   assert('…sin escribir el DNI', validacion.salida.includes(dni), false);
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Tests: caída del total
+// ─────────────────────────────────────────────────────────────────────────────
+
+console.log('\n📋 Tests: caída del total');
+
+{
+  descartarCopia();
+  prepararEntrada(Array.from({ length: NUEVOS_CAIDA }, (_, i) => crudo(100 + i)));
+  assert('Se publica una carga grande', cargarYPublicar().codigo, 0);
+  const publicados = indice(PUBLICADO).total;
+  // Muy por encima del umbral de validate.js
+  const grande = Math.ceil(publicados * 0.05);
+
+  ejecutar('transform.js');
+  perderContratosDeTrabajo(grande);
+  const caida = ejecutar('validate.js');
+  assert('validate falla si el total cae más del umbral', caida.codigo, 1);
+  assert('…lo explica', caida.salida.includes(MENSAJE_CAIDA), true);
+  assert('…con las cifras',
+    caida.salida.includes(`Publicados: ${publicados}`) && caida.salida.includes(`copia de trabajo: ${publicados - grande} (${grande} menos)`), true);
+  descartarCopia();
+
+  ejecutar('transform.js');
+  perderContratosDeTrabajo(1);
+  const caidaPequena = ejecutar('validate.js');
+  assert('Perder un solo contrato no llega al umbral de caída', caidaPequena.salida.includes(MENSAJE_CAIDA), false);
+  // Falla por la otra barrera: la de eliminaciones sin autorizar
+  assert('…pero validate lo detecta como borrado', caidaPequena.salida.includes('sin autorización'), true);
+  descartarCopia();
+
+  const ids = JSON.parse(fs.readFileSync(path.join(PUBLICADO, indice(PUBLICADO).archivos[0].archivo), 'utf-8'))
+    .slice(0, grande).map(c => c.id);
+  const argsEliminar = [`--ids=${ids.join(',')}`, '--motivo=prueba', `--confirmar=${grande}`];
+  assert('Se eliminan con autorización más contratos que el umbral', ejecutar('eliminar-contratos.js', argsEliminar).codigo, 0);
+  const autorizada = ejecutar('validate.js');
+  assert('…validate lo acepta', autorizada.codigo, 0);
+  assert('…sin contarlos como caída', autorizada.salida.includes(MENSAJE_CAIDA), false);
+
+  perderContratosDeTrabajo(1);
+  const mezcla = ejecutar('validate.js');
+  assert('Autorizados más uno perdido: no hay caída', mezcla.salida.includes(MENSAJE_CAIDA), false);
+  assert('…pero se detecta el borrado sin autorizar', mezcla.salida.includes('sin autorización'), true);
+  descartarCopia();
 }
 
 // ─────────────────────────────────────────────────────────────────────────────

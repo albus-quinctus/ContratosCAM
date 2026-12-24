@@ -38,7 +38,7 @@ git merge --no-ff origin/develop
 ## 3. Aplicar a los datos de `main` las correcciones de `develop`
 
 Si `develop` trae un script de corrección de datos (por ejemplo,
-`scripts/corregir-procedimientos.js`) que ya se aplicó a la copia de
+`npm run corregir`) que ya se aplicó a la copia de
 `develop`, hay que volver a aplicarlo sobre los datos de `main`:
 
 1. Ejecutarlo sin `--confirmar` y anotar el número de contratos a modificar.

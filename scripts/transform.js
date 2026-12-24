@@ -32,7 +32,9 @@ import { esFechaImposible } from './lib/fechas.js';
 import { ESTADOS_XML, derivarEstado } from './lib/estados.js';
 import { esDeCAM } from './lib/filtro-cam.js';
 import { limpiarVacio, limpiarCampoTexto, normalizarOrganismo } from './lib/texto.js';
-import { PROCEDIMIENTOS_PLACSP } from './lib/procedimientos.js';
+import { PROCEDIMIENTOS_PLACSP, PROCEDIMIENTOS_TED } from './lib/procedimientos.js';
+import { TIPOS_PLACSP, TIPOS_TED } from './lib/tipos.js';
+import { ORIGEN_FECHA_PUBLICACION } from './lib/origen-campos.js';
 import { traducirCodigo } from './lib/traducir-codigo.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -44,26 +46,40 @@ const INPUT_TED_FILE = path.join(__dirname, '../data/raw/parsed-ted.json');
 // ─────────────────────────────────────────────────────────────────────────────
 
 /**
- * Tipos de contrato según PLACSP ContractCode
- * Fuente: http://contrataciondelestado.es/codice/cl/2.08/ContractCode-2.08.gc
+ * Tablas con las que se traducen los códigos de cada fuente, con el recuento
+ * de los que no conocen: se avisa al terminar de normalizarla.
  */
-const TIPOS_CONTRATO = {
-  '1': 'suministros',
-  '2': 'servicios',
-  '3': 'obras',
-  '7': 'administrativo_especial',
-  '8': 'privado',
-  '21': 'concesion_obras',
-  '31': 'concesion_servicios',
-  '40': 'patrimonial',
-  '50': 'otros',
-};
+const CODIGOS_PLACSP = Object.freeze({
+  procedimiento: Object.freeze({
+    campo: 'procedimiento', tabla: PROCEDIMIENTOS_PLACSP,
+    nombreTabla: 'PROCEDIMIENTOS_PLACSP', modulo: 'lib/procedimientos.js', desconocidos: {},
+  }),
+  tipo: Object.freeze({
+    campo: 'tipo', tabla: TIPOS_PLACSP,
+    nombreTabla: 'TIPOS_PLACSP', modulo: 'lib/tipos.js', desconocidos: {},
+  }),
+});
 
-/**
- * Códigos de procedimiento de PLACSP que PROCEDIMIENTOS_PLACSP no conoce, con
- * su número de contratos: se avisa al terminar el paso 2.
- */
-const procedimientosDesconocidos = {};
+const CODIGOS_TED = Object.freeze({
+  procedimiento: Object.freeze({
+    campo: 'procedimiento', tabla: PROCEDIMIENTOS_TED,
+    nombreTabla: 'PROCEDIMIENTOS_TED', modulo: 'lib/procedimientos.js', desconocidos: {},
+  }),
+  tipo: Object.freeze({
+    campo: 'tipo', tabla: TIPOS_TED,
+    nombreTabla: 'TIPOS_TED', modulo: 'lib/tipos.js', desconocidos: {},
+  }),
+});
+
+/** Campos de los que puede salir la fecha de publicación, del preferido al que menos */
+const FECHAS_PUBLICACION_PLACSP = Object.freeze([
+  { campo: 'fecha_publicacion', origen: ORIGEN_FECHA_PUBLICACION.ANUNCIO },
+  // Si no trae anuncios, la de la última modificación
+  { campo: 'fecha_actualizacion', origen: ORIGEN_FECHA_PUBLICACION.RESPALDO },
+]);
+const FECHAS_PUBLICACION_TED = Object.freeze([
+  { campo: 'fecha_publicacion', origen: ORIGEN_FECHA_PUBLICACION.ANUNCIO },
+]);
 
 // Nota: La normalización de organismos y la canonización de adjudicatarios
 // se realizan en scripts/resolve-entities.js (paso separado del pipeline).
@@ -203,23 +219,40 @@ function normalizarImporte(valor) {
 }
 
 /**
- * Normaliza el tipo de contrato.
- * @param {string|null} code
+ * Traduce un código de la fuente, anotándolo si su tabla no lo conoce.
+ * @param {{ tabla: object, desconocidos: Record<string, number> }} codigos - Entrada de CODIGOS_PLACSP o CODIGOS_TED
+ * @param {string|null} codigo
  * @returns {string|null}
  */
-function normalizarTipo(code) {
-  if (!code) return null;
-  return TIPOS_CONTRATO[code] || null;
+function traducir({ tabla, desconocidos }, codigo) {
+  return traducirCodigo(tabla, codigo, desconocidos);
 }
 
 /**
- * Normaliza el procedimiento de adjudicación.
- * @param {string|null} code
- * @param {Record<string, number>} [desconocidos] - Donde anotar los códigos que no están en la tabla
- * @returns {string|null}
+ * Avisa de los códigos que las tablas de una fuente no conocen.
+ * @param {typeof CODIGOS_PLACSP} codigos
  */
-function normalizarProcedimiento(code, desconocidos) {
-  return traducirCodigo(PROCEDIMIENTOS_PLACSP, code, desconocidos);
+function avisarCodigosDesconocidos(codigos) {
+  for (const { campo, nombreTabla, modulo, desconocidos } of Object.values(codigos)) {
+    for (const [codigo, total] of Object.entries(desconocidos)) {
+      console.warn(`   ⚠️  Código de ${campo} desconocido "${codigo}" en ${total} contratos: quedan sin ${campo} (revisa ${nombreTabla} en ${modulo})`);
+    }
+  }
+}
+
+/**
+ * Fecha de publicación de un contrato y de dónde sale: la primera posible de
+ * las candidatas.
+ * @param {object} crudo
+ * @param {{ campo: string, origen: string }[]} candidatas
+ * @returns {{ fecha: string|null, origen: string|null }}
+ */
+function fechaPublicacionDe(crudo, candidatas) {
+  for (const { campo, origen } of candidatas) {
+    const fecha = normalizarFecha(crudo[campo]);
+    if (fecha) return { fecha, origen };
+  }
+  return { fecha: null, origen: null };
 }
 
 /**
@@ -254,8 +287,7 @@ function transformarContrato(crudo) {
   const importeFinal = crudo.importe_adjudicacion || crudo.importe_sin_iva || null;
   const importeIvaFinal = crudo.importe_adjudicacion_iva || crudo.importe_total || null;
 
-  // La del primer anuncio; si no trae anuncios, la de la última modificación
-  const fechaPub = normalizarFecha(crudo.fecha_publicacion) || normalizarFecha(crudo.fecha_actualizacion);
+  const { fecha: fechaPub, origen: origenFechaPub } = fechaPublicacionDe(crudo, FECHAS_PUBLICACION_PLACSP);
   const fechaAdj = normalizarFecha(crudo.fecha_adjudicacion);
   const fechaForm = normalizarFecha(crudo.fecha_formalizacion);
   const adjudicatarioLimpio = limpiarCampoTexto(crudo.adjudicatario);
@@ -273,13 +305,15 @@ function transformarContrato(crudo) {
     id: null,
     expediente: limpiarCampoTexto(crudo.expediente),
     objeto: limpiarCampoTexto(crudo.objeto),
-    tipo: normalizarTipo(crudo.tipo_code),
+    tipo: traducir(CODIGOS_PLACSP.tipo, crudo.tipo_code),
+    // Los códigos tal como vienen permiten corregir una tabla sin volver a procesar
+    tipo_codigo: crudo.tipo_code || null,
     subtipo: limpiarVacio(crudo.subtipo_code),
-    procedimiento: normalizarProcedimiento(crudo.procedimiento_code, procedimientosDesconocidos),
-    // El código tal como viene: permite corregir la tabla sin volver a procesar
+    procedimiento: traducir(CODIGOS_PLACSP.procedimiento, crudo.procedimiento_code),
     procedimiento_codigo: crudo.procedimiento_code || null,
     estado: estadoDerivado,
     estado_xml: ESTADOS_XML[crudo.estado] || crudo.estado || null,
+    estado_codigo: crudo.estado || null,
     estado_verificado_en: null, // Se actualiza con scripts/update-estados.js
     organismo: normalizarOrganismo(crudo.organismo),
     importe: normalizarImporte(importeFinal),
@@ -294,6 +328,7 @@ function transformarContrato(crudo) {
     adjudicatario_original: adjudicatarioLimpio,
     nif_adjudicatario: normalizarNIF(crudo.nif_adjudicatario),
     fecha_publicacion: fechaPub,
+    origen_fecha_publicacion: origenFechaPub,
     fecha_adjudicacion: fechaAdj,
     fecha_formalizacion: fechaForm,
     url_origen: limpiarVacio(crudo.url_origen),
@@ -316,11 +351,7 @@ function transformarContrato(crudo) {
  * @returns {object} Contrato normalizado
  */
 function transformarContratoTED(crudo) {
-  // TED usa códigos diferentes para tipo y procedimiento
-  const tiposTED = { '1': 'obras', '2': 'suministros', '4': 'servicios', '3': 'servicios' };
-  const procsTED = { '1': 'abierto', '2': 'restringido', '3': 'negociado', '4': 'negociado', '6': 'negociado_sin_publicidad' };
-
-  const fechaPub = normalizarFecha(crudo.fecha_publicacion);
+  const { fecha: fechaPub, origen: origenFechaPub } = fechaPublicacionDe(crudo, FECHAS_PUBLICACION_TED);
   const fechaAdj = normalizarFecha(crudo.fecha_adjudicacion);
   const adjudicatarioLimpio = limpiarCampoTexto(crudo.adjudicatario);
 
@@ -337,13 +368,15 @@ function transformarContratoTED(crudo) {
     id: null,
     expediente: limpiarCampoTexto(crudo.expediente),
     objeto: limpiarCampoTexto(crudo.objeto),
-    tipo: tiposTED[crudo.tipo_code] || normalizarTipo(crudo.tipo_code) || 'otros',
+    tipo: traducir(CODIGOS_TED.tipo, crudo.tipo_code),
+    tipo_codigo: crudo.tipo_code || null,
     subtipo: null,
-    procedimiento: procsTED[crudo.procedimiento_code] || normalizarProcedimiento(crudo.procedimiento_code) || 'abierto',
-    // Solo se guarda el código de PLACSP: el de TED es de otra lista
-    procedimiento_codigo: null,
+    procedimiento: traducir(CODIGOS_TED.procedimiento, crudo.procedimiento_code),
+    // Código de las listas de TED: se interpreta según la fuente del campo (lib/origen-campos.js)
+    procedimiento_codigo: crudo.procedimiento_code || null,
     estado: estadoDerivado,
     estado_xml: ESTADOS_XML[crudo.estado] || crudo.estado || null,
+    estado_codigo: crudo.tipo_documento_ted || null,
     estado_verificado_en: null,
     organismo: normalizarOrganismo(crudo.organismo),
     importe: normalizarImporte(crudo.importe_sin_iva || crudo.importe_total),
@@ -357,6 +390,7 @@ function transformarContratoTED(crudo) {
     adjudicatario_original: adjudicatarioLimpio,
     nif_adjudicatario: null, // TED no proporciona NIF español
     fecha_publicacion: fechaPub,
+    origen_fecha_publicacion: origenFechaPub,
     fecha_adjudicacion: fechaAdj,
     fecha_formalizacion: null,
     url_origen: limpiarVacio(crudo.url_origen),
@@ -401,9 +435,7 @@ async function main() {
   // Paso 2: Transformar y normalizar PLACSP
   console.log('\n🔧 Paso 2: Normalizar campos PLACSP...');
   const contratosNormalizados = contratosCAM.map(transformarContrato);
-  for (const [codigo, total] of Object.entries(procedimientosDesconocidos)) {
-    console.warn(`   ⚠️  Código de procedimiento desconocido "${codigo}" en ${total} contratos: quedan sin procedimiento (revisa PROCEDIMIENTOS_PLACSP en lib/procedimientos.js)`);
-  }
+  avisarCodigosDesconocidos(CODIGOS_PLACSP);
 
   // ─── Fuente 2: TED-UE (opcional) ───────────────────────────────────────
   let contratosTED = [];
@@ -413,6 +445,7 @@ async function main() {
     console.log(`   📥 TED: ${datosTED.length} contratos de Madrid cargados`);
 
     contratosTED = datosTED.map(transformarContratoTED);
+    avisarCodigosDesconocidos(CODIGOS_TED);
     console.log(`   ✅ ${contratosTED.length} contratos TED normalizados`);
   } else {
     console.log('\n🇪🇺 TED: No se encontró parsed-ted.json (omitiendo — ejecuta node scripts/download-ted.js + node scripts/parse-ted.js)');

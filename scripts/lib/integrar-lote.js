@@ -7,9 +7,13 @@
  * Garantías (comprobadas en scripts/_qa-almacen.js):
  * - Nunca se pierde un contrato: integrar solo añade o fusiona.
  * - Nunca se sustituye un valor por uno vacío (salvo la fecha de comprobación
- *   de un campo verificado, que se vacía para que se vuelva a comprobar, y las
+ *   de un campo verificado, que se vacía para que se vuelva a comprobar; las
  *   fechas imposibles, lib/fechas.js, que no son un dato: se anulan al
- *   integrar, también las ya almacenadas).
+ *   integrar, también las ya almacenadas; y un código cuando el valor al que
+ *   acompaña pasa a venir de una versión que no lo trae).
+ * - Un código (lib/origen-campos.js) sale siempre de la misma versión que el
+ *   valor al que acompaña, y el origen de la fecha de publicación, de la misma
+ *   que la fecha.
  * - Integrar dos veces el mismo lote no cambia nada (idempotencia).
  * - El resultado no depende del orden de carga. Cada versión de un contrato
  *   tiene un rango: primero la prioridad de su fuente y, a igualdad, su fecha
@@ -39,16 +43,16 @@ import crypto from 'crypto';
 import { claveContrato } from './clave-contrato.js';
 import { prioridadDe } from './fuentes.js';
 import { FECHA_SOLO_DIA, LONGITUD_DIA, anularFechasImposibles } from './fechas.js';
+import { CAMPO_ORIGEN, CAMPO_DE_CODIGO, ORIGEN_FECHA_PUBLICACION } from './origen-campos.js';
 
-/** Campo donde se anota la versión de origen de los campos rellenados */
-export const CAMPO_ORIGEN = 'origen_campos';
+export { CAMPO_ORIGEN };
 
 /**
  * Campos que no vienen de las fuentes sino de pasos posteriores del pipeline
  * (resolve-entities, update-estados). No tienen versión de origen: se toma el
  * de la versión principal y, si está vacío, el de la otra.
  */
-const CAMPOS_DERIVADOS = new Set([
+export const CAMPOS_DERIVADOS = new Set([
   'entity_id',
   'categoria_organismo',
   'es_ute',
@@ -69,6 +73,12 @@ const CAMPOS_VERIFICADOS = Object.freeze({
 const FECHAS_VERIFICACION = new Set(Object.values(CAMPOS_VERIFICADOS));
 
 /**
+ * Orígenes de la fecha de publicación, del preferido al que menos: decide
+ * entre dos versiones con la misma fecha.
+ */
+const PREFERENCIA_ORIGEN_FECHA = Object.freeze([ORIGEN_FECHA_PUBLICACION.ANUNCIO, ORIGEN_FECHA_PUBLICACION.RESPALDO]);
+
+/**
  * Campos con regla de fusión propia. Cada regla recibe
  * (principal, secundaria, existente) y devuelve el valor final.
  */
@@ -84,7 +94,9 @@ const REGLAS_CAMPO = Object.freeze({
   // Así se corrigen al recargar las que se guardaron con la de la última
   // modificación, que nunca es anterior. Ya no ve fechas imposibles: se
   // anulan antes de fusionar (ver integrarLote y prepararNuevo).
-  fecha_publicacion: (principal, secundaria) => fechaMasAntigua(principal.fecha_publicacion, secundaria.fecha_publicacion),
+  fecha_publicacion: (principal, secundaria) => versionDeFechaPublicacion(principal, secundaria).fecha_publicacion ?? null,
+  origen_fecha_publicacion: (principal, secundaria) =>
+    versionDeFechaPublicacion(principal, secundaria).origen_fecha_publicacion ?? null,
 });
 
 /**
@@ -144,14 +156,32 @@ export function compararFechas(a, b) {
 }
 
 /**
- * La más antigua de unas fechas, sin contar las vacías.
- * @param {...(string|null)} fechas
- * @returns {string|null} null si todas están vacías
+ * Posición del origen de la fecha de un contrato en PREFERENCIA_ORIGEN_FECHA;
+ * sin origen, detrás de todos.
+ * @param {object} contrato
+ * @returns {number}
  */
-function fechaMasAntigua(...fechas) {
-  const conValor = fechas.filter(f => !esVacio(f));
-  if (conValor.length === 0) return null;
-  return conValor.reduce((masAntigua, f) => (compararFechas(f, masAntigua) < 0 ? f : masAntigua));
+function preferenciaOrigenFecha(contrato) {
+  const posicion = PREFERENCIA_ORIGEN_FECHA.indexOf(contrato.origen_fecha_publicacion);
+  return posicion === -1 ? PREFERENCIA_ORIGEN_FECHA.length : posicion;
+}
+
+/**
+ * Versión de la que salen la fecha de publicación y su origen: la de fecha más
+ * antigua y, a igual día, la de origen preferido. Si ninguna tiene fecha, la
+ * principal.
+ * @param {object} principal
+ * @param {object} secundaria
+ * @returns {object}
+ */
+function versionDeFechaPublicacion(principal, secundaria) {
+  const conFecha = [principal, secundaria].filter(c => !esVacio(c.fecha_publicacion));
+  if (conFecha.length === 0) return principal;
+  return conFecha.reduce((mejor, c) => {
+    const diferencia = compararFechas(c.fecha_publicacion, mejor.fecha_publicacion)
+      || preferenciaOrigenFecha(c) - preferenciaOrigenFecha(mejor);
+    return diferencia < 0 ? c : mejor;
+  });
 }
 
 /**
@@ -200,6 +230,21 @@ function compararVersiones(a, b) {
 }
 
 /**
+ * La versión de la que se toma un campo: la de mayor rango que lo tenga (a
+ * igualdad, la almacenada).
+ * @param {object} existente
+ * @param {object} nuevo
+ * @param {string} campo
+ * @returns {object|null} null si ninguna lo tiene
+ */
+function elegirVersion(existente, nuevo, campo) {
+  const candidatas = [existente, nuevo].filter(c => !esVacio(c[campo]));
+  if (candidatas.length === 0) return null;
+  return candidatas.reduce((mejor, c) =>
+    compararVersiones(versionDelCampo(mejor, campo), versionDelCampo(c, campo)) <= 0 ? mejor : c);
+}
+
+/**
  * Fusiona dos versiones del mismo contrato.
  * @param {object} existente - Versión almacenada
  * @param {object} nuevo - Versión que llega en el lote
@@ -216,27 +261,43 @@ export function fusionarContrato(existente, nuevo) {
   const fusionado = Object.fromEntries(campos.map(campo => [campo, null]));
 
   const origen = {};
+  // Toma el campo de la versión elegida y anota su origen si no es la principal
+  const tomarDe = (elegida, campo) => {
+    if (!elegida) {
+      fusionado[campo] = principal[campo] ?? null;
+      return;
+    }
+    fusionado[campo] = elegida[campo];
+    const version = versionDelCampo(elegida, campo);
+    if (compararVersiones(version, versionDe(principal)) !== 0) origen[campo] = version;
+  };
+
+  const elegidas = {};
   for (const campo of campos) {
     const regla = REGLAS_CAMPO[campo];
-    if (campo === CAMPO_ORIGEN || FECHAS_VERIFICACION.has(campo)) {
+    if (campo === CAMPO_ORIGEN || FECHAS_VERIFICACION.has(campo) || Object.hasOwn(CAMPO_DE_CODIGO, campo)) {
       continue; // Se calculan aparte
     } else if (regla) {
       fusionado[campo] = regla(principal, secundaria, existente);
     } else if (CAMPOS_DERIVADOS.has(campo)) {
       fusionado[campo] = esVacio(principal[campo]) && !esVacio(secundaria[campo]) ? secundaria[campo] : principal[campo] ?? null;
     } else {
-      // El valor de la versión de mayor rango que lo tenga (a igualdad, la almacenada)
-      const candidatas = [existente, nuevo].filter(c => !esVacio(c[campo]));
-      if (candidatas.length === 0) {
-        fusionado[campo] = principal[campo] ?? null;
-        continue;
-      }
-      const elegida = candidatas.reduce((mejor, c) =>
-        compararVersiones(versionDelCampo(mejor, campo), versionDelCampo(c, campo)) <= 0 ? mejor : c);
-      fusionado[campo] = elegida[campo];
-      const version = versionDelCampo(elegida, campo);
-      if (compararVersiones(version, versionDe(principal)) !== 0) origen[campo] = version;
+      elegidas[campo] = elegirVersion(existente, nuevo, campo);
+      tomarDe(elegidas[campo], campo);
     }
+  }
+
+  // Cada código sale de la versión de su valor; si ninguna tiene valor, como
+  // cualquier otro campo
+  for (const [campoCodigo, campo] of Object.entries(CAMPO_DE_CODIGO)) {
+    if (!campos.includes(campoCodigo)) continue;
+    const elegida = elegidas[campo];
+    if (!elegida) {
+      tomarDe(elegirVersion(existente, nuevo, campoCodigo), campoCodigo);
+      continue;
+    }
+    fusionado[campoCodigo] = elegida[campoCodigo] ?? null;
+    if (origen[campo]) origen[campoCodigo] = origen[campo];
   }
 
   for (const [campo, campoFecha] of Object.entries(CAMPOS_VERIFICADOS)) {

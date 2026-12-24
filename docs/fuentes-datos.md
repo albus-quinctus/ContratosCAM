@@ -297,6 +297,29 @@ curl -s "https://ted.europa.eu/api/v3.0/notices/search?q=buyer-country%3DESP%20A
 - **Paginación:** Máximo 100 resultados por página
 - **Sin autenticación** para búsquedas (se requiere API key solo para notificaciones push)
 
+### Anuncios antiguos: paquetes mensuales
+
+La búsqueda de la API solo alcanza los anuncios de los **últimos diez años**, aproximadamente (comprobado en diciembre de 2026). Los anteriores se obtienen de los [paquetes mensuales oficiales](https://docs.ted.europa.eu/ODS/latest/reuse/download-xml.html):
+
+```
+https://ted.europa.eu/packages/monthly/AAAA-M
+```
+
+- Cada paquete es un `tar.gz` (`application/gzip`, unos 150 MB) con todos los anuncios de ese mes, de toda la UE, en carpetas por día: `20160721_139/251100_2016.xml`.
+- El mes admite las dos formas, `2016-7` y `2016-07`.
+- El mes del paquete es el de la fecha de publicación del anuncio.
+- Las rutas `/packages/notice/monthly/…` y `/en/notice/…/xml` responden 202 sin contenido: no sirven.
+
+`scripts/descargar-paquetes-ted.js` los usa para completar los contratos de TED almacenados sin `procedimiento` o sin `tipo`:
+
+```bash
+npm run descargar-paquetes-ted                  # simulación: contratos, meses y URL
+npm run descargar-paquetes-ted -- --descargar   # deja los XML buscados en data/raw/ted/
+npm run parse:ted && npm run transform          # los integra, rellenando solo lo que falta
+```
+
+`transform.js` exige `data/raw/parsed-licitaciones.json`: si no existe, hay que crearlo con `[]` antes. Con `--todos` se recuperan los anuncios de todos los contratos de TED, y con `--paquetes=CARPETA` se usan los `AAAA-M.tar.gz` ya descargados.
+
 ### Estado actual (verificado agosto 2026)
 
 ✅ **Integrado.** La API v3 de TED está operativa y se usa en el pipeline mediante `scripts/download-ted.js` y `scripts/parse-ted.js`.

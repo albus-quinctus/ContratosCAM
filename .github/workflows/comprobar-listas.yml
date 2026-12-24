@@ -1,0 +1,92 @@
+name: Comprobar listas oficiales
+
+on:
+  # El día 1 de cada mes a las 7:00 UTC
+  schedule:
+    - cron: '0 7 1 * *'
+
+  # Permitir ejecución manual desde GitHub
+  workflow_dispatch:
+
+# Permisos mínimos a nivel de workflow (principio de mínimo privilegio)
+permissions:
+  contents: read
+
+jobs:
+  comprobar-listas:
+    name: Comparar las copias con las listas publicadas
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      issues: write
+
+    steps:
+      - name: Checkout del repositorio
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Configurar Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: '.nvmrc'
+          cache: 'npm'
+
+      - name: Instalar dependencias
+        run: npm ci
+
+      # shell: bash activa pipefail: el fallo de la comprobación no lo oculta tee
+      - name: Comprobar listas oficiales
+        id: comprobar
+        shell: bash
+        run: node scripts/comprobar-listas.js | tee "$RUNNER_TEMP/informe-listas.txt"
+
+      - name: Crear issue con el informe
+        if: failure() && steps.comprobar.outcome == 'failure'
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
+        with:
+          script: |
+            const fs = require('fs');
+            const PREFIJO = '📋 Listas oficiales sin verificar';
+            const MAX_INFORME = 60000;
+            const BLOQUE = '```';
+            const title = `${PREFIJO} — ${new Date().toISOString().split('T')[0]}`;
+            const informe = fs.readFileSync(`${process.env.RUNNER_TEMP}/informe-listas.txt`, 'utf-8').slice(0, MAX_INFORME);
+            const body = `## Las listas oficiales no coinciden con las copias o no se han podido comprobar
+
+            **Run:** [Ver logs](${context.serverUrl}/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId})
+
+            ### Informe
+            ${BLOQUE}
+            ${informe}
+            ${BLOQUE}
+
+            ### Acción requerida
+            1. Repetir la comprobación: \`node scripts/comprobar-listas.js\`
+            2. Si una lista ha cambiado, actualizar su copia en \`tests/fixtures/\`, su entrada en \`scripts/lib/listas-oficiales.js\` y las tablas de mapeo
+
+            ---
+            *Este issue fue creado automáticamente por GitHub Actions.*`;
+
+            // Buscar si ya existe un issue abierto con el mismo prefijo (evitar duplicados)
+            const existingIssues = await github.rest.issues.listForRepo({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              state: 'open',
+              labels: 'listas-oficiales',
+            });
+
+            const alreadyExists = existingIssues.data.some(issue => issue.title.startsWith(PREFIJO));
+
+            if (!alreadyExists) {
+              await github.rest.issues.create({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                title: title,
+                body: body,
+                labels: ['listas-oficiales', 'automated'],
+              });
+              console.log('Issue de listas oficiales creado');
+            } else {
+              console.log('Ya existe un issue abierto de listas oficiales, no se crea duplicado');
+            }

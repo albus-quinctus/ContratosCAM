@@ -13,6 +13,8 @@
 import { integrarLote, fusionarContrato, ordenarContratos, idDeContrato, esVacio, normalizarFechaVersion, CAMPO_ORIGEN } from './lib/integrar-lote.js';
 import { claveContrato } from './lib/clave-contrato.js';
 import { FUENTE } from './lib/fuentes.js';
+import { TIPO, TIPO_LEGACY } from './lib/tipos.js';
+import { ORIGEN_FECHA_PUBLICACION } from './lib/origen-campos.js';
 import { esFechaImposible, anularFechasImposibles, ANIO_MINIMO_FECHA, ANIO_MAXIMO_FECHA } from './lib/fechas.js';
 import { assert, assertDeep, terminar } from './lib/qa.js';
 
@@ -154,6 +156,55 @@ console.log('\n📋 Tests: versiones');
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
+// Tests: códigos y origen de la fecha de publicación
+// ─────────────────────────────────────────────────────────────────────────────
+
+console.log('\n📋 Tests: el código va con su valor');
+
+{
+  const ANTERIOR = '2019-01-01T00:00:00Z';
+  const tipoYCodigo = c => [c.tipo, c.tipo_codigo];
+  const integrar = (almacenado, nuevo) => integrarLote(integrarLote([], [almacenado]).contratos, [nuevo]).contratos[0];
+
+  assertDeep('Recargar la misma versión no añade el código de otro valor',
+    tipoYCodigo(integrar(contrato(1, { tipo: TIPO_LEGACY.OTROS }), contrato(1, { tipo: TIPO.PATRIMONIAL, tipo_codigo: '50' }))),
+    [TIPO_LEGACY.OTROS, null]);
+
+  const sinValor = contrato(1, { tipo: null, tipo_codigo: '99' });
+  const antigua = contrato(1, { tipo: TIPO.SERVICIOS, tipo_codigo: '2', fecha_actualizacion: ANTERIOR });
+  const mezcla = integrar(sinValor, antigua);
+  assertDeep('El código sale de la versión que aporta el valor, aunque otra de más rango traiga código',
+    tipoYCodigo(mezcla), [TIPO.SERVICIOS, '2']);
+  assertDeep('…con el mismo origen en el valor y en el código', mezcla[CAMPO_ORIGEN].tipo_codigo, mezcla[CAMPO_ORIGEN].tipo);
+  assertDeep('…y repetir las cargas no cambia nada',
+    integrarLote([mezcla], [sinValor, antigua]).resumen, { recibidos: 2, anadidos: 0, modificados: 0, sin_cambios: 1 });
+
+  assertDeep('Si ninguna versión tiene valor, queda el código de la de mayor rango',
+    tipoYCodigo(integrar(contrato(1, { tipo: null, tipo_codigo: '98', fecha_actualizacion: ANTERIOR }), sinValor)),
+    [null, '99']);
+}
+
+console.log('\n📋 Tests: origen de la fecha de publicación');
+
+{
+  const { ANUNCIO, RESPALDO } = ORIGEN_FECHA_PUBLICACION;
+  const conFecha = (fecha_publicacion, origen_fecha_publicacion) => contrato(1, { fecha_publicacion, origen_fecha_publicacion });
+  const fechaYOrigen = (a, b) => {
+    const [c] = integrarLote(integrarLote([], [a]).contratos, [b]).contratos;
+    return [c.fecha_publicacion, c.origen_fecha_publicacion];
+  };
+
+  assertDeep('Una fecha anterior gana con su origen, también si es de respaldo',
+    fechaYOrigen(conFecha('2026-05-01', ANUNCIO), conFecha('2026-04-01', RESPALDO)), ['2026-04-01', RESPALDO]);
+  assertDeep('El mismo día gana el origen de anuncio, en cualquier orden',
+    [fechaYOrigen(conFecha('2026-05-01', RESPALDO), conFecha('2026-05-01', ANUNCIO)),
+      fechaYOrigen(conFecha('2026-05-01', ANUNCIO), conFecha('2026-05-01', RESPALDO))],
+    [['2026-05-01', ANUNCIO], ['2026-05-01', ANUNCIO]]);
+  assertDeep('…también frente a una fecha almacenada sin origen',
+    fechaYOrigen(conFecha('2026-05-01', null), conFecha('2026-05-01', ANUNCIO)), ['2026-05-01', ANUNCIO]);
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
 // Tests: fuentes
 // ─────────────────────────────────────────────────────────────────────────────
 
@@ -224,6 +275,8 @@ console.log('\n📋 Tests: propiedades con cargas aleatorias');
   const FECHAS = ['2019-01-01T00:00:00Z', '2022-06-15T00:00:00Z', '2024-02-01T00:00:00Z', '2026-05-01T10:00:00Z'];
   const CAMPOS_VARIABLES = ['objeto', 'importe', 'adjudicatario', 'num_ofertas'];
   const valorOVacio = (probVacio, valor) => (azar() < probVacio ? null : valor);
+  // Campos que se fusionan emparejados: cada par final tiene que ser de una versión
+  const PARES = [['tipo', 'tipo_codigo'], ['fecha_publicacion', 'origen_fecha_publicacion']];
 
   // Cada contrato llega en 1 a 4 versiones de origen, de PLACSP o de TED,
   // y cualquiera de ellas puede traer vacío cualquier campo
@@ -232,7 +285,12 @@ console.log('\n📋 Tests: propiedades con cargas aleatorias');
     const numVersiones = 1 + Math.floor(azar() * FECHAS.length);
     for (let v = 0; v < numVersiones; v++) {
       const deTed = azar() < 0.25;
+      const fechaPublicacion = valorOVacio(0.2, FECHAS[Math.floor(azar() * FECHAS.length)].substring(0, 10));
       versiones.push(contrato(n, {
+        tipo: valorOVacio(0.4, `Tipo ${n}-${v}`),
+        tipo_codigo: valorOVacio(0.4, `Código ${n}-${v}`),
+        origen_fecha_publicacion: fechaPublicacion && valorOVacio(0.3,
+          azar() < 0.5 ? ORIGEN_FECHA_PUBLICACION.ANUNCIO : ORIGEN_FECHA_PUBLICACION.RESPALDO),
         fuente: deTed ? FUENTE.TED : FUENTE.PLACSP,
         fuentes: [deTed ? FUENTE.TED : FUENTE.PLACSP],
         fecha_actualizacion: FECHAS[v],
@@ -240,7 +298,7 @@ console.log('\n📋 Tests: propiedades con cargas aleatorias');
         importe: valorOVacio(0.4, 1000 * n + v),
         adjudicatario: valorOVacio(0.5, `Empresa ${n}-${v}`),
         num_ofertas: valorOVacio(0.7, v + 1),
-        fecha_publicacion: valorOVacio(0.2, FECHAS[Math.floor(azar() * FECHAS.length)].substring(0, 10)),
+        fecha_publicacion: fechaPublicacion,
       }));
     }
   }
@@ -283,8 +341,18 @@ console.log('\n📋 Tests: propiedades con cargas aleatorias');
   });
   assert('La fecha de publicación es la más antigua de las versiones que la traen', fechaPublicacionCorrecta, true);
 
+  const paresDeUnaVersion = referencia.every(c => {
+    const suyas = versiones.filter(v => v.url_origen === c.url_origen);
+    return PARES.every(([campo, acompanante]) => esVacio(c[campo])
+      || suyas.some(v => v[campo] === c[campo] && v[acompanante] === c[acompanante]));
+  });
+  assert('El tipo y su código, y la fecha y su origen, salen de una misma versión', paresDeUnaVersion, true);
+
   // Ninguna carga hace desaparecer un contrato ni vacía un campo con valor
-  // (origen_campos es una anotación: desaparece cuando ya no hace falta)
+  // (origen_campos es una anotación: desaparece cuando ya no hace falta; el
+  // código y el origen de la fecha acompañan a su valor, que puede pasar a
+  // venir de una versión que no los trae)
+  const CAMPOS_QUE_PUEDEN_VACIARSE = new Set([CAMPO_ORIGEN, ...PARES.map(([, acompanante]) => acompanante)]);
   let sinPerdidas = true;
   let almacen = [];
   for (let i = 0; i < versiones.length; i += 11) {
@@ -295,7 +363,7 @@ console.log('\n📋 Tests: propiedades con cargas aleatorias');
       const actual = despues.get(clave);
       if (!actual) { sinPerdidas = false; continue; }
       for (const [campo, valor] of Object.entries(anterior)) {
-        if (campo !== CAMPO_ORIGEN && !esVacio(valor) && esVacio(actual[campo])) sinPerdidas = false;
+        if (!CAMPOS_QUE_PUEDEN_VACIARSE.has(campo) && !esVacio(valor) && esVacio(actual[campo])) sinPerdidas = false;
       }
     }
   }
