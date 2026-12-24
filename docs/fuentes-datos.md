@@ -87,6 +87,42 @@ El campo `estado` es un valor **derivado** calculado por `scripts/transform.js` 
 
 El campo `estado_xml` guarda el estado del feed traducido a texto (`PUB` → `publicado`, `ADJ` → `adjudicado`…, según `ESTADOS_XML` de `scripts/transform.js`); solo conserva el código original si no está en esa tabla. El campo `estado_verificado_en` registra la fecha en que se verificó el estado actual contra la web de PLACSP (mediante `scripts/update-estados.js`).
 
+### Contratos menores (sindicación 1143): no se cargan
+
+PLACSP publica tres conjuntos de datos de licitaciones ([datos abiertos de PLACSP](https://contrataciondelsectorpublico.gob.es/wps/portal/plataforma/datos_abiertos/datos_abiertos), consultado el 23-12-2026):
+
+| Sindicación | Contenido | ¿Lo carga el pipeline? |
+|-------------|-----------|------------------------|
+| 643 | Perfiles de contratante alojados en PLACSP, **sin contratos menores** | Sí (`FUENTE.PLACSP`) |
+| 1044 | Plataformas agregadas (como la de la Comunidad de Madrid), **sin contratos menores** | Sí (`FUENTE.PLACSP_AGREGADAS`) |
+| 1143 | **Contratos menores** de los perfiles alojados en PLACSP | No |
+
+Por tanto, **la base de datos no tiene contratos menores.** Los 33 contratos con procedimiento `menor` (diciembre de 2026) no lo son: llevan el código 8, que en la lista CODICE 2.13 es concurso de proyectos, y `PROCEDIMIENTOS_PLACSP` (`scripts/lib/procedimientos.js`) lo traduce como `menor`.
+
+Además, PLACSP **no publica en ningún feed los menores de las plataformas agregadas**. Los de la administración autonómica que contrata desde su propia plataforma (consejerías, SERMAS y entes de la CAM, que llegan por la 1044) no se podrían cargar desde PLACSP aunque se añadiera la 1143.
+
+**Medición (23-12-2026).** Se descargó **una sola página** del feed, sin seguir la paginación:
+
+```
+https://contrataciondelsectorpublico.gob.es/sindicacion/sindicacion_1143/contratosMenoresPerfilesContratantes.atom
+```
+
+| Medida | Valor |
+|--------|-------|
+| Tamaño de la página | 4,5 MB |
+| Entradas (toda España) | 460, más 1 borrada |
+| Periodo que cubren | 22-12-2026 14:05 a 23-12-2026 02:17 (unas 12 horas) |
+| Código de procedimiento | `6` en las 460 |
+| Estado (`ContractFolderStatusCode`) | `RES` en las 460 |
+| Entradas que pasan `esDeCAM()` (`scripts/lib/filtro-cam.js`) | 21 (4,6 %) |
+| Organismos de esas 21 | 7 ayuntamientos y 1 mancomunidad (jerarquía `ENTIDADES LOCALES > Comunidad de Madrid`); ninguna de la administración autonómica ni del Ayuntamiento de Madrid |
+| Importe sin IVA de esas 21 | 120.867 € en total; el mayor, 20.510 € |
+| Ya en el almacén | Ninguna (2 coinciden solo en el número de expediente, con otro organismo) |
+
+Una sola página de medio día no permite estimar el volumen anual con fiabilidad. A ese ritmo serían decenas de menores al día del territorio de la Comunidad, del orden de miles al año, todos de entidades locales.
+
+**Para incorporarlos** (pendiente): una entrada nueva en `FEEDS_HISTORICO` (`scripts/lib/feeds-placsp.js`) y `FUENTE.PLACSP_MENORES` en `scripts/lib/fuentes.js`, después de corregir `PROCEDIMIENTOS_PLACSP` según CODICE 2.13: hoy el código 6 de los menores se guardaría como `abierto_simplificado`. Antes hay que decidir el alcance (entidades locales sí o no) y medir el coste de descargar el histórico sin repetir el bloqueo de IP por descarga masiva.
+
 ---
 
 ## Fuente Secundaria: Portal de Contratos Públicos de la CAM
@@ -104,7 +140,7 @@ Portal informativo de la Comunidad de Madrid sobre contratación pública. Inclu
 
 ⚠️ **Este portal NO ofrece datos descargables** (CSV, JSON, XML) de contratos individuales. Es un portal informativo construido con Drupal que enlaza a PLACSP para la publicación de licitaciones.
 
-Los contratos de la CAM (incluidos los menores desde 2018) se publican **a través de PLACSP**, que es la fuente que usa nuestro pipeline.
+Los contratos de la CAM se publican **a través de PLACSP**, que es la fuente que usa nuestro pipeline. Los contratos menores no se cargan: ver [Contratos menores](#contratos-menores-sindicación-1143-no-se-cargan).
 
 ### Contacto
 
@@ -302,6 +338,7 @@ Prioridad 1: PLACSP (feed Atom) ✅ ACTIVO
 └── Automatizado en scripts/download.js, con dos feeds (scripts/lib/feeds-placsp.js):
     └── Perfiles de contratante (sindicación 643): 50 páginas por semana
     └── Plataformas agregadas sin menores (sindicación 1044): 30 páginas por semana (~2 semanas)
+    └── Contratos menores (sindicación 1143): no se carga (ver "Contratos menores")
 └── Modo completo: 500 páginas por feed
 └── Acumulación incremental: transform.js combina con histórico existente
 
