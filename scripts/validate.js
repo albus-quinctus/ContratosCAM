@@ -25,6 +25,7 @@ import { PROCEDIMIENTOS_VALIDOS } from './lib/procedimientos.js';
 import { CAMPOS_FECHA, FECHA_SOLO_DIA, ANIO_MINIMO_FECHA, ANIO_MAXIMO_FECHA, fechasImposibles } from './lib/fechas.js';
 import { calcularCompletitud, iconoCompletitud } from './lib/completitud.js';
 import { ESTADO_NIF, estadoNif } from './lib/nif.js';
+import { esNifEnmascarado, nifsSinEnmascarar } from './lib/enmascarar-nif.js';
 import {
   dirVigente, leerIndice, leerContratosDe, hayContratosEn, compararConPublicado, mostrarCambios,
   leerEliminacionesAutorizadas, marcarTrabajoValidado, PUBLICADO_DIR, TRABAJO_DIR,
@@ -78,7 +79,8 @@ function prefijo(contrato, index) {
  * Valida los campos de los que depende integrar cargas en el almacén
  * (ver lib/integrar-lote.js). Un error aquí impide siempre publicar.
  * Las fechas imposibles cuentan aquí porque fecha_publicacion decide el
- * fichero del almacén y la integración garantiza que no quedan.
+ * fichero del almacén y la integración garantiza que no quedan. También los
+ * NIF de persona física sin enmascarar, para que nunca se publiquen.
  * @param {object} contrato
  * @param {number} index
  * @returns {string[]} Array de errores encontrados
@@ -99,6 +101,11 @@ function validarIntegridad(contrato, index) {
   }
   for (const { ruta, valor } of fechasImposibles(contrato)) {
     errores.push(`${prefix} '${ruta}' es una fecha imposible: "${valor}" (años válidos: ${ANIO_MINIMO_FECHA}–${ANIO_MAXIMO_FECHA})`);
+  }
+
+  // El mensaje no lleva el NIF, para no escribirlo en ningún log
+  for (const { ruta } of nifsSinEnmascarar(contrato)) {
+    errores.push(`${prefix} NIF de persona física sin enmascarar en '${ruta.slice(1)}': ejecuta npm run resolve`);
   }
 
   return errores;
@@ -158,7 +165,8 @@ function validarContrato(contrato, index) {
   }
 
   // NIF
-  if (contrato.nif_adjudicatario && !NIF_REGEX.test(contrato.nif_adjudicatario)) {
+  const nif = contrato.nif_adjudicatario;
+  if (nif && !NIF_REGEX.test(nif) && !esNifEnmascarado(nif)) {
     errores.push(`${prefix} 'nif_adjudicatario' formato inválido: "${contrato.nif_adjudicatario}"`);
   }
 
@@ -402,7 +410,9 @@ async function main() {
 
   // Avisar de los NIF que no identifican a una empresa
   console.log('\n🪪 Comprobando NIF...');
-  const estadosNif = datos.filter(c => c.nif_adjudicatario).map(c => estadoNif(c.nif_adjudicatario));
+  // Los enmascarados (personas físicas) ya no se pueden comprobar: se cuentan aparte
+  const nifs = datos.map(c => c.nif_adjudicatario).filter(Boolean);
+  const estadosNif = nifs.filter(nif => !esNifEnmascarado(nif)).map(estadoNif);
   const avisosNif = AVISOS_NIF
     .map(({ estado, texto }) => ({ texto, total: estadosNif.filter(e => e === estado).length }))
     .filter(({ total }) => total > 0);
@@ -411,6 +421,9 @@ async function main() {
   } else {
     console.log('  ✅ Todos los NIF son fiables');
   }
+
+  const enmascarados = nifs.filter(esNifEnmascarado).length;
+  if (enmascarados > 0) console.log(`  ℹ️  ${enmascarados} contratos con NIF enmascarado (persona física)`);
 
   // Resumen
   console.log('\n' + '═'.repeat(60));
@@ -447,7 +460,7 @@ async function main() {
 
   // Resultado final
   if (erroresIntegridad.length > 0) {
-    console.log(`❌ VALIDACIÓN FALLIDA — ${erroresIntegridad.length} errores de integridad (id, fuentes, fecha de versión o fechas imposibles). No se puede publicar`);
+    console.log(`❌ VALIDACIÓN FALLIDA — ${erroresIntegridad.length} errores de integridad (id, fuentes, fecha de versión, fechas imposibles o NIF sin enmascarar). No se puede publicar`);
     process.exit(1);
   } else if (todosErrores.length === 0 && camposCriticosFallidos.length === 0) {
     console.log('🎉 VALIDACIÓN EXITOSA — Todos los contratos son válidos');

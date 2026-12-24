@@ -550,7 +550,7 @@
     "num_lotes": null,
     "lotes": null,
     "adjudicatario": "LIZARDO JOSE VILLAFRANCA CARNERO",
-    "nif_adjudicatario": "02672059B",
+    "nif_adjudicatario": "***7205**",
     "fecha_publicacion": "2019-12-27",
     "fecha_adjudicacion": "2019-11-14",
     "fecha_formalizacion": null,
@@ -562,7 +562,7 @@
     "fecha_actualizacion": "2019-12-27T08:46:00.512Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": "02672059B",
+    "entity_id": "pf-00129",
     "categoria_organismo": "ayto_madrid"
   },
   {
@@ -4492,7 +4492,7 @@
       {
         "lote": "2",
         "adjudicatario": "Borja Montoto Cavestany",
-        "nif_adjudicatario": "33525775D",
+        "nif_adjudicatario": "***2577**",
         "importe": 10220,
         "importe_iva": 12366.2,
         "fecha_adjudicacion": "2019-10-22"
@@ -5522,7 +5522,7 @@
     "num_lotes": null,
     "lotes": null,
     "adjudicatario": "koldobika rivas ortiz",
-    "nif_adjudicatario": "30630082Q",
+    "nif_adjudicatario": "***3008**",
     "fecha_publicacion": "2019-10-21",
     "fecha_adjudicacion": "2019-09-13",
     "fecha_formalizacion": null,
@@ -5534,7 +5534,7 @@
     "fecha_actualizacion": "2019-10-21T07:05:06.843Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": "30630082Q",
+    "entity_id": "pf-00766",
     "categoria_organismo": "empresas_municipales"
   },
   {
@@ -9697,7 +9697,7 @@
     "num_lotes": null,
     "lotes": null,
     "adjudicatario": "JOSÉ JOAQUIN NAVARRO RUBIO",
-    "nif_adjudicatario": "05126668Z",
+    "nif_adjudicatario": "***2666**",
     "fecha_publicacion": "2019-09-06",
     "fecha_adjudicacion": "2019-09-03",
     "fecha_formalizacion": null,
@@ -9709,7 +9709,7 @@
     "fecha_actualizacion": "2019-09-06T07:13:33.186Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": "05126668Z",
+    "entity_id": "pf-00389",
     "categoria_organismo": "empresas_municipales"
   },
   {
@@ -10536,7 +10536,7 @@
       {
         "lote": null,
         "adjudicatario": "Dionisia Gil Bravo",
-        "nif_adjudicatario": "02072199Z",
+        "nif_adjudicatario": "***7219**",
         "importe": 40023.53,
         "importe_iva": null,
         "fecha_adjudicacion": null
@@ -10560,7 +10560,7 @@
       {
         "lote": null,
         "adjudicatario": "Rubén Ferrez López y otro",
-        "nif_adjudicatario": "53044051W",
+        "nif_adjudicatario": "***4405**",
         "importe": 50508.14,
         "importe_iva": null,
         "fecha_adjudicacion": null
@@ -10568,7 +10568,7 @@
       {
         "lote": null,
         "adjudicatario": "Angel Benito Alaguero y otro",
-        "nif_adjudicatario": "50670006V",
+        "nif_adjudicatario": "***7000**",
         "importe": 43240.8,
         "importe_iva": null,
         "fecha_adjudicacion": null
@@ -10576,7 +10576,7 @@
       {
         "lote": null,
         "adjudicatario": "Nuria Najwa Dib Gemanaru y otros",
-        "nif_adjudicatario": "51199367X",
+        "nif_adjudicatario": "***9936**",
         "importe": 21250,
         "importe_iva": null,
         "fecha_adjudicacion": null
@@ -10592,7 +10592,7 @@
       {
         "lote": null,
         "adjudicatario": "Wenceslao Walter Vila Avilés y otro",
-        "nif_adjudicatario": "50886389Q",
+        "nif_adjudicatario": "***8638**",
         "importe": 65033.48,
         "importe_iva": null,
         "fecha_adjudicacion": null
@@ -11152,7 +11152,7 @@
     "num_lotes": null,
     "lotes": null,
     "adjudicatario": "TOMÁS HURTADO HELGUERO",
-    "nif_adjudicatario": "11796824D",
+    "nif_adjudicatario": "***9682**",
     "fecha_publicacion": "2019-08-29",
     "fecha_adjudicacion": null,
     "fecha_formalizacion": null,
@@ -11164,7 +11164,7 @@
     "fecha_actualizacion": "2019-08-29T08:41:17.789Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": "11796824D",
+    "entity_id": "pf-00380",
     "categoria_organismo": "ayto_madrid"
   },
   {
@@ -11526,7 +11526,7 @@
       {
         "lote": null,
         "adjudicatario": "DELIA CLEOPATRA IZQUIERDO ATIENZA",
-        "nif_adjudicatario": "00397743G",
+        "nif_adjudicatario": "***9774**",
         "importe": 126000,
         "importe_iva": null,
         "fecha_adjudicacion": null
@@ -11534,14 +11534,14 @@
       {
         "lote": null,
         "adjudicatario": "PEDRO DE LA CALLE MARTÍNEZ",
-        "nif_adjudicatario": "51867095W",
+        "nif_adjudicatario": "***6709**",
         "importe": 88000,
         "importe_iva": null,
         "fecha_adjudicacion": null
       }
     ],
     "adjudicatario": "DELIA CLEOPATRA IZQUIERDO ATIENZA",
-    "nif_adjudicatario": "00397743G",
+    "nif_adjudicatario": "***9774**",
     "fecha_publicacion": "2019-08-29",
     "fecha_adjudicacion": null,
     "fecha_formalizacion": null,
@@ -11553,7 +11553,7 @@
     "fecha_actualizacion": "2019-08-29T10:42:51.120Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": "00397743G",
+    "entity_id": "pf-00605",
     "categoria_organismo": "ayto_madrid"
   },
   {
@@ -12384,7 +12384,7 @@
       {
         "lote": null,
         "adjudicatario": "IRENE Mª PASCUAL TORREGO",
-        "nif_adjudicatario": "47289339M",
+        "nif_adjudicatario": "***8933**",
         "importe": 8360.6,
         "importe_iva": null,
         "fecha_adjudicacion": null
@@ -12392,7 +12392,7 @@
       {
         "lote": null,
         "adjudicatario": "LUIS GUERRA RUBIO",
-        "nif_adjudicatario": "10188323J",
+        "nif_adjudicatario": "***8832**",
         "importe": 10242,
         "importe_iva": null,
         "fecha_adjudicacion": null
@@ -12400,7 +12400,7 @@
       {
         "lote": null,
         "adjudicatario": "LUIS GUERRA RUBIO",
-        "nif_adjudicatario": "10188323J",
+        "nif_adjudicatario": "***8832**",
         "importe": 10187,
         "importe_iva": null,
         "fecha_adjudicacion": null
@@ -12408,7 +12408,7 @@
       {
         "lote": null,
         "adjudicatario": "IVÁN LÓPEZ LÓPEZ",
-        "nif_adjudicatario": "52864771F",
+        "nif_adjudicatario": "***6477**",
         "importe": 12521,
         "importe_iva": null,
         "fecha_adjudicacion": null
@@ -12416,7 +12416,7 @@
       {
         "lote": null,
         "adjudicatario": "JOSEFA PÉREZ ESTEVEZ",
-        "nif_adjudicatario": "51358250D",
+        "nif_adjudicatario": "***5825**",
         "importe": 10100,
         "importe_iva": null,
         "fecha_adjudicacion": null
@@ -12424,7 +12424,7 @@
       {
         "lote": null,
         "adjudicatario": "LUIS GUERRA RUBIO",
-        "nif_adjudicatario": "10188323J",
+        "nif_adjudicatario": "***8832**",
         "importe": 11532,
         "importe_iva": null,
         "fecha_adjudicacion": null
@@ -12432,7 +12432,7 @@
       {
         "lote": null,
         "adjudicatario": "Mª JOSEFA ARIAS GARCÍA",
-        "nif_adjudicatario": "51366278X",
+        "nif_adjudicatario": "***6627**",
         "importe": 13000,
         "importe_iva": null,
         "fecha_adjudicacion": null
@@ -12440,7 +12440,7 @@
       {
         "lote": null,
         "adjudicatario": "Luis Martin Blanco",
-        "nif_adjudicatario": "07416275V",
+        "nif_adjudicatario": "***1627**",
         "importe": 10202,
         "importe_iva": null,
         "fecha_adjudicacion": null
@@ -12448,7 +12448,7 @@
       {
         "lote": null,
         "adjudicatario": "CARMEN CARMONA LINARES",
-        "nif_adjudicatario": "51662201S",
+        "nif_adjudicatario": "***6220**",
         "importe": 10253,
         "importe_iva": null,
         "fecha_adjudicacion": null
@@ -12456,7 +12456,7 @@
       {
         "lote": null,
         "adjudicatario": "Mª JOSEFA ARIAS GARCÍA",
-        "nif_adjudicatario": "51366278X",
+        "nif_adjudicatario": "***6627**",
         "importe": 13200,
         "importe_iva": null,
         "fecha_adjudicacion": null
@@ -12464,7 +12464,7 @@
       {
         "lote": null,
         "adjudicatario": "JOSEFA PÉREZ ESTEVEZ",
-        "nif_adjudicatario": "51358250D",
+        "nif_adjudicatario": "***5825**",
         "importe": 10100,
         "importe_iva": null,
         "fecha_adjudicacion": null
@@ -12472,7 +12472,7 @@
       {
         "lote": null,
         "adjudicatario": "Fernando Luis Vileya Martínez",
-        "nif_adjudicatario": "28733910X",
+        "nif_adjudicatario": "***3391**",
         "importe": 10200,
         "importe_iva": null,
         "fecha_adjudicacion": null
@@ -12480,7 +12480,7 @@
       {
         "lote": null,
         "adjudicatario": "ÁNGEL HERNÁNDEZ PULIDO",
-        "nif_adjudicatario": "05258934F",
+        "nif_adjudicatario": "***5893**",
         "importe": 13015,
         "importe_iva": null,
         "fecha_adjudicacion": null
@@ -12488,7 +12488,7 @@
       {
         "lote": null,
         "adjudicatario": "RAÚL ALONSO CASTILLO",
-        "nif_adjudicatario": "51411461K",
+        "nif_adjudicatario": "***1146**",
         "importe": 11011.21,
         "importe_iva": null,
         "fecha_adjudicacion": null
@@ -12496,7 +12496,7 @@
       {
         "lote": null,
         "adjudicatario": "MIGUEL QUINTAS LÓPEZ",
-        "nif_adjudicatario": "44487394N",
+        "nif_adjudicatario": "***8739**",
         "importe": 10056.15,
         "importe_iva": null,
         "fecha_adjudicacion": null
@@ -12512,7 +12512,7 @@
       {
         "lote": null,
         "adjudicatario": "IVÁN LÓPEZ LÓPEZ",
-        "nif_adjudicatario": "52864771F",
+        "nif_adjudicatario": "***6477**",
         "importe": 2635,
         "importe_iva": null,
         "fecha_adjudicacion": null
@@ -12520,7 +12520,7 @@
       {
         "lote": null,
         "adjudicatario": "RAÚL ALONSO CASTILLO",
-        "nif_adjudicatario": "51411461K",
+        "nif_adjudicatario": "***1146**",
         "importe": 15011.21,
         "importe_iva": null,
         "fecha_adjudicacion": null
@@ -12528,14 +12528,14 @@
       {
         "lote": null,
         "adjudicatario": "RAÚL ALONSO CASTILLO",
-        "nif_adjudicatario": "51411461K",
+        "nif_adjudicatario": "***1146**",
         "importe": 16011.21,
         "importe_iva": null,
         "fecha_adjudicacion": null
       }
     ],
     "adjudicatario": "IRENE Mª PASCUAL TORREGO",
-    "nif_adjudicatario": "47289339M",
+    "nif_adjudicatario": "***8933**",
     "fecha_publicacion": "2019-08-29",
     "fecha_adjudicacion": null,
     "fecha_formalizacion": null,
@@ -12547,7 +12547,7 @@
     "fecha_actualizacion": "2019-08-29T10:56:20.886Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": "47289339M",
+    "entity_id": "pf-00948",
     "categoria_organismo": "ayto_madrid"
   },
   {
@@ -13387,7 +13387,7 @@
       {
         "lote": "1",
         "adjudicatario": "Jose Luis de la Calle Muñoz",
-        "nif_adjudicatario": "50158538T",
+        "nif_adjudicatario": "***5853**",
         "importe": 97830.72,
         "importe_iva": 118375.17,
         "fecha_adjudicacion": "2019-07-12"
@@ -13395,14 +13395,14 @@
       {
         "lote": "2",
         "adjudicatario": "JOSEP COMPTE",
-        "nif_adjudicatario": "46635049L",
+        "nif_adjudicatario": "***3504**",
         "importe": 70830.63,
         "importe_iva": 85705.06,
         "fecha_adjudicacion": "2019-07-12"
       }
     ],
     "adjudicatario": "JOSE LUIS DE LA CALLE MUÑOZ",
-    "nif_adjudicatario": "50158538T",
+    "nif_adjudicatario": "***5853**",
     "fecha_publicacion": "2019-08-23",
     "fecha_adjudicacion": "2019-07-12",
     "fecha_formalizacion": null,
@@ -13414,7 +13414,7 @@
     "fecha_actualizacion": "2019-08-23T08:07:19.993Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": "50158538T",
+    "entity_id": "pf-00122",
     "categoria_organismo": "distritos_madrid"
   },
   {
@@ -14837,7 +14837,7 @@
     "num_lotes": null,
     "lotes": null,
     "adjudicatario": "JENARO RINCON GOMEZ",
-    "nif_adjudicatario": "70164854L",
+    "nif_adjudicatario": "***6485**",
     "fecha_publicacion": "2019-07-26",
     "fecha_adjudicacion": "2019-06-04",
     "fecha_formalizacion": null,
@@ -14849,7 +14849,7 @@
     "fecha_actualizacion": "2019-07-26T12:14:57.859Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": "70164854L",
+    "entity_id": "pf-00153",
     "categoria_organismo": "ayto_madrid"
   },
   {
@@ -16682,7 +16682,7 @@
     "num_lotes": null,
     "lotes": null,
     "adjudicatario": "ROSA MARÍA ALVIR JARQUE",
-    "nif_adjudicatario": "33521752B",
+    "nif_adjudicatario": "***2175**",
     "fecha_publicacion": "2019-07-02",
     "fecha_adjudicacion": "2019-06-28",
     "fecha_formalizacion": null,
@@ -16694,7 +16694,7 @@
     "fecha_actualizacion": "2019-07-02T11:00:05.791Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": "33521752B",
+    "entity_id": "pf-00796",
     "categoria_organismo": "empresas_municipales"
   },
   {
@@ -18515,7 +18515,7 @@
     "num_lotes": null,
     "lotes": null,
     "adjudicatario": "Daniel Fuente Herrero",
-    "nif_adjudicatario": "52899214L",
+    "nif_adjudicatario": "***9921**",
     "fecha_publicacion": "2019-06-13",
     "fecha_adjudicacion": "2019-06-04",
     "fecha_formalizacion": null,
@@ -18527,7 +18527,7 @@
     "fecha_actualizacion": "2019-06-13T07:46:01.369Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": "52899214L",
+    "entity_id": "pf-00010",
     "categoria_organismo": "otros"
   },
   {
@@ -19127,7 +19127,7 @@
     "num_lotes": null,
     "lotes": null,
     "adjudicatario": "María Pradera Gallego",
-    "nif_adjudicatario": "52999164B",
+    "nif_adjudicatario": "***9916**",
     "fecha_publicacion": "2019-06-06",
     "fecha_adjudicacion": "2019-06-04",
     "fecha_formalizacion": null,
@@ -19139,7 +19139,7 @@
     "fecha_actualizacion": "2019-06-06T08:50:09.224Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": "52999164B",
+    "entity_id": "pf-00007",
     "categoria_organismo": "otros"
   },
   {
@@ -19271,7 +19271,7 @@
     "num_lotes": null,
     "lotes": null,
     "adjudicatario": "María Pradera Gallego",
-    "nif_adjudicatario": "52999164B",
+    "nif_adjudicatario": "***9916**",
     "fecha_publicacion": "2019-06-06",
     "fecha_adjudicacion": "2019-05-28",
     "fecha_formalizacion": null,
@@ -19283,7 +19283,7 @@
     "fecha_actualizacion": "2019-06-06T08:38:28.341Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": "52999164B",
+    "entity_id": "pf-00007",
     "categoria_organismo": "otros"
   },
   {
@@ -19816,7 +19816,7 @@
     "num_lotes": null,
     "lotes": null,
     "adjudicatario": "JOSÉ MANUEL VIÑUELA GARCÍA",
-    "nif_adjudicatario": "09174210Q",
+    "nif_adjudicatario": "***7421**",
     "fecha_publicacion": "2019-06-04",
     "fecha_adjudicacion": "2019-04-16",
     "fecha_formalizacion": null,
@@ -19828,7 +19828,7 @@
     "fecha_actualizacion": "2019-06-04T08:19:00.709Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": "09174210Q",
+    "entity_id": "pf-00091",
     "categoria_organismo": "aytos_junta"
   },
   {
@@ -20481,7 +20481,7 @@
     "num_lotes": null,
     "lotes": null,
     "adjudicatario": "ANA GARCIA DEL CASTILLO",
-    "nif_adjudicatario": "01615703E",
+    "nif_adjudicatario": "***1570**",
     "fecha_publicacion": "2019-05-30",
     "fecha_adjudicacion": "2019-05-30",
     "fecha_formalizacion": null,
@@ -20493,7 +20493,7 @@
     "fecha_actualizacion": "2019-05-30T11:24:39.918Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": "01615703E",
+    "entity_id": "pf-00684",
     "categoria_organismo": "empresas_municipales"
   },
   {
@@ -20517,7 +20517,7 @@
     "num_lotes": null,
     "lotes": null,
     "adjudicatario": "Romualdo Manuel Faura Bernabé",
-    "nif_adjudicatario": "34834198P",
+    "nif_adjudicatario": "***3419**",
     "fecha_publicacion": "2019-05-30",
     "fecha_adjudicacion": "2019-05-23",
     "fecha_formalizacion": null,
@@ -20529,7 +20529,7 @@
     "fecha_actualizacion": "2019-05-30T10:14:27.734Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": "34834198P",
+    "entity_id": "pf-00014",
     "categoria_organismo": "otros"
   },
   {
@@ -20823,7 +20823,7 @@
     "num_lotes": null,
     "lotes": null,
     "adjudicatario": "Romualdo Manuel Faura Bernabé",
-    "nif_adjudicatario": "34834198P",
+    "nif_adjudicatario": "***3419**",
     "fecha_publicacion": "2019-05-28",
     "fecha_adjudicacion": "2019-05-17",
     "fecha_formalizacion": null,
@@ -20835,7 +20835,7 @@
     "fecha_actualizacion": "2019-05-28T11:36:50.163Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": "34834198P",
+    "entity_id": "pf-00014",
     "categoria_organismo": "otros"
   },
   {
@@ -21525,7 +21525,7 @@
     "num_lotes": null,
     "lotes": null,
     "adjudicatario": "Romualdo Manuel Faura Bernabé",
-    "nif_adjudicatario": "34834198P",
+    "nif_adjudicatario": "***3419**",
     "fecha_publicacion": "2019-05-21",
     "fecha_adjudicacion": "2019-05-10",
     "fecha_formalizacion": null,
@@ -21537,7 +21537,7 @@
     "fecha_actualizacion": "2019-05-21T10:32:28.298Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": "34834198P",
+    "entity_id": "pf-00014",
     "categoria_organismo": "otros"
   },
   {
@@ -22450,7 +22450,7 @@
     "num_lotes": null,
     "lotes": null,
     "adjudicatario": "María Pradera Gallego",
-    "nif_adjudicatario": "52999164B",
+    "nif_adjudicatario": "***9916**",
     "fecha_publicacion": "2019-05-13",
     "fecha_adjudicacion": "2019-04-17",
     "fecha_formalizacion": null,
@@ -22462,7 +22462,7 @@
     "fecha_actualizacion": "2019-05-13T10:18:13.679Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": "52999164B",
+    "entity_id": "pf-00007",
     "categoria_organismo": "otros"
   },
   {
@@ -22522,7 +22522,7 @@
     "num_lotes": null,
     "lotes": null,
     "adjudicatario": "María Pradera Gallego",
-    "nif_adjudicatario": "52999164B",
+    "nif_adjudicatario": "***9916**",
     "fecha_publicacion": "2019-05-13",
     "fecha_adjudicacion": "2019-05-06",
     "fecha_formalizacion": null,
@@ -22534,7 +22534,7 @@
     "fecha_actualizacion": "2019-05-13T10:24:44.256Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": "52999164B",
+    "entity_id": "pf-00007",
     "categoria_organismo": "otros"
   },
   {
@@ -22738,7 +22738,7 @@
     "num_lotes": null,
     "lotes": null,
     "adjudicatario": "Daniel Fuente Herrero",
-    "nif_adjudicatario": "52899214L",
+    "nif_adjudicatario": "***9921**",
     "fecha_publicacion": "2019-05-09",
     "fecha_adjudicacion": "2019-04-25",
     "fecha_formalizacion": null,
@@ -22750,7 +22750,7 @@
     "fecha_actualizacion": "2019-05-09T11:15:59.121Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": "52899214L",
+    "entity_id": "pf-00010",
     "categoria_organismo": "otros"
   },
   {
@@ -22774,7 +22774,7 @@
     "num_lotes": null,
     "lotes": null,
     "adjudicatario": "Aleix Artigal Tubau",
-    "nif_adjudicatario": "46404465X",
+    "nif_adjudicatario": "***0446**",
     "fecha_publicacion": "2019-05-09",
     "fecha_adjudicacion": "2019-04-29",
     "fecha_formalizacion": null,
@@ -22786,7 +22786,7 @@
     "fecha_actualizacion": "2019-05-09T11:08:45.307Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": "46404465X",
+    "entity_id": "pf-00116",
     "categoria_organismo": "otros"
   },
   {
@@ -23530,7 +23530,7 @@
     "num_lotes": null,
     "lotes": null,
     "adjudicatario": "Daniel Fuente Herrero",
-    "nif_adjudicatario": "52899214L",
+    "nif_adjudicatario": "***9921**",
     "fecha_publicacion": "2019-04-29",
     "fecha_adjudicacion": "2019-04-23",
     "fecha_formalizacion": null,
@@ -23542,7 +23542,7 @@
     "fecha_actualizacion": "2019-04-29T10:57:06.829Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": "52899214L",
+    "entity_id": "pf-00010",
     "categoria_organismo": "otros"
   },
   {
@@ -24250,7 +24250,7 @@
     "num_lotes": null,
     "lotes": null,
     "adjudicatario": "Aleix Artigal Tubau",
-    "nif_adjudicatario": "46404465X",
+    "nif_adjudicatario": "***0446**",
     "fecha_publicacion": "2019-04-24",
     "fecha_adjudicacion": "2019-02-13",
     "fecha_formalizacion": null,
@@ -24262,7 +24262,7 @@
     "fecha_actualizacion": "2019-04-24T11:07:25.830Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": "46404465X",
+    "entity_id": "pf-00116",
     "categoria_organismo": "otros"
   },
   {
@@ -24555,7 +24555,7 @@
     "num_lotes": null,
     "lotes": null,
     "adjudicatario": "Julián Garnes García",
-    "nif_adjudicatario": "29001000R",
+    "nif_adjudicatario": "***0100**",
     "fecha_publicacion": "2019-04-23",
     "fecha_adjudicacion": "2019-04-11",
     "fecha_formalizacion": null,
@@ -24567,7 +24567,7 @@
     "fecha_actualizacion": "2019-04-23T08:15:59.950Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": "29001000R",
+    "entity_id": "pf-00041",
     "categoria_organismo": "otros"
   },
   {
@@ -25093,7 +25093,7 @@
     "num_lotes": null,
     "lotes": null,
     "adjudicatario": "Daniel Fuente Herrero",
-    "nif_adjudicatario": "52899214L",
+    "nif_adjudicatario": "***9921**",
     "fecha_publicacion": "2019-04-16",
     "fecha_adjudicacion": "2019-04-09",
     "fecha_formalizacion": null,
@@ -25105,7 +25105,7 @@
     "fecha_actualizacion": "2019-04-16T12:08:15.326Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": "52899214L",
+    "entity_id": "pf-00010",
     "categoria_organismo": "otros"
   },
   {
@@ -25129,7 +25129,7 @@
     "num_lotes": null,
     "lotes": null,
     "adjudicatario": "Daniel Fuente Herrero",
-    "nif_adjudicatario": "52899214L",
+    "nif_adjudicatario": "***9921**",
     "fecha_publicacion": "2019-04-16",
     "fecha_adjudicacion": "2019-03-27",
     "fecha_formalizacion": null,
@@ -25141,7 +25141,7 @@
     "fecha_actualizacion": "2019-04-16T12:15:27.937Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": "52899214L",
+    "entity_id": "pf-00010",
     "categoria_organismo": "otros"
   },
   {
@@ -25453,7 +25453,7 @@
     "num_lotes": null,
     "lotes": null,
     "adjudicatario": "María Pradera Gallego",
-    "nif_adjudicatario": "52999164B",
+    "nif_adjudicatario": "***9916**",
     "fecha_publicacion": "2019-04-09",
     "fecha_adjudicacion": "2019-03-27",
     "fecha_formalizacion": null,
@@ -25465,7 +25465,7 @@
     "fecha_actualizacion": "2019-04-09T13:52:26.966Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": "52999164B",
+    "entity_id": "pf-00007",
     "categoria_organismo": "otros"
   },
   {
@@ -25578,7 +25578,7 @@
     "num_lotes": null,
     "lotes": null,
     "adjudicatario": "Aleix Artigal Tubau",
-    "nif_adjudicatario": "46404465X",
+    "nif_adjudicatario": "***0446**",
     "fecha_publicacion": "2019-04-09",
     "fecha_adjudicacion": "2019-02-19",
     "fecha_formalizacion": null,
@@ -25590,7 +25590,7 @@
     "fecha_actualizacion": "2019-04-09T13:34:09.934Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": "46404465X",
+    "entity_id": "pf-00116",
     "categoria_organismo": "otros"
   },
   {
@@ -25614,7 +25614,7 @@
     "num_lotes": null,
     "lotes": null,
     "adjudicatario": "Aleix Artigal Tubau",
-    "nif_adjudicatario": "46404465X",
+    "nif_adjudicatario": "***0446**",
     "fecha_publicacion": "2019-04-09",
     "fecha_adjudicacion": "2019-02-28",
     "fecha_formalizacion": null,
@@ -25626,7 +25626,7 @@
     "fecha_actualizacion": "2019-04-09T13:40:59.379Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": "46404465X",
+    "entity_id": "pf-00116",
     "categoria_organismo": "otros"
   },
   {
@@ -25650,7 +25650,7 @@
     "num_lotes": null,
     "lotes": null,
     "adjudicatario": "Aleix Artigal Tubau",
-    "nif_adjudicatario": "46404465X",
+    "nif_adjudicatario": "***0446**",
     "fecha_publicacion": "2019-04-09",
     "fecha_adjudicacion": "2019-03-19",
     "fecha_formalizacion": null,
@@ -25662,7 +25662,7 @@
     "fecha_actualizacion": "2019-04-09T13:46:41.252Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": "46404465X",
+    "entity_id": "pf-00116",
     "categoria_organismo": "otros"
   },
   {
@@ -26423,7 +26423,7 @@
     "num_lotes": null,
     "lotes": null,
     "adjudicatario": "Daniel Fuente Herrero",
-    "nif_adjudicatario": "52899214L",
+    "nif_adjudicatario": "***9921**",
     "fecha_publicacion": "2019-03-29",
     "fecha_adjudicacion": "2019-03-26",
     "fecha_formalizacion": null,
@@ -26435,7 +26435,7 @@
     "fecha_actualizacion": "2019-03-29T09:47:23.744Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": "52899214L",
+    "entity_id": "pf-00010",
     "categoria_organismo": "otros"
   },
   {
@@ -26459,7 +26459,7 @@
     "num_lotes": null,
     "lotes": null,
     "adjudicatario": "Daniel Fuente Herrero",
-    "nif_adjudicatario": "52899214L",
+    "nif_adjudicatario": "***9921**",
     "fecha_publicacion": "2019-03-29",
     "fecha_adjudicacion": "2019-03-19",
     "fecha_formalizacion": null,
@@ -26471,7 +26471,7 @@
     "fecha_actualizacion": "2019-03-29T09:40:51.071Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": "52899214L",
+    "entity_id": "pf-00010",
     "categoria_organismo": "otros"
   },
   {
@@ -26892,7 +26892,7 @@
     "num_lotes": null,
     "lotes": null,
     "adjudicatario": "Romualdo Manuel Faura Bernabé",
-    "nif_adjudicatario": "34834198P",
+    "nif_adjudicatario": "***3419**",
     "fecha_publicacion": "2019-03-27",
     "fecha_adjudicacion": "2019-03-08",
     "fecha_formalizacion": null,
@@ -26904,7 +26904,7 @@
     "fecha_actualizacion": "2019-03-27T10:20:01.309Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": "34834198P",
+    "entity_id": "pf-00014",
     "categoria_organismo": "otros"
   },
   {
@@ -26964,7 +26964,7 @@
     "num_lotes": null,
     "lotes": null,
     "adjudicatario": "Julián Garnes García",
-    "nif_adjudicatario": "29001000R",
+    "nif_adjudicatario": "***0100**",
     "fecha_publicacion": "2019-03-26",
     "fecha_adjudicacion": "2019-03-05",
     "fecha_formalizacion": null,
@@ -26976,7 +26976,7 @@
     "fecha_actualizacion": "2019-03-26T11:00:04.626Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": "29001000R",
+    "entity_id": "pf-00041",
     "categoria_organismo": "otros"
   },
   {
@@ -27072,7 +27072,7 @@
     "num_lotes": null,
     "lotes": null,
     "adjudicatario": "Daniel Fuente Herrero",
-    "nif_adjudicatario": "52899214L",
+    "nif_adjudicatario": "***9921**",
     "fecha_publicacion": "2019-03-21",
     "fecha_adjudicacion": "2019-03-14",
     "fecha_formalizacion": null,
@@ -27084,7 +27084,7 @@
     "fecha_actualizacion": "2019-03-21T11:43:02.458Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": "52899214L",
+    "entity_id": "pf-00010",
     "categoria_organismo": "otros"
   },
   {
@@ -27216,7 +27216,7 @@
     "num_lotes": null,
     "lotes": null,
     "adjudicatario": "Daniel Fuente Herrero",
-    "nif_adjudicatario": "52899214L",
+    "nif_adjudicatario": "***9921**",
     "fecha_publicacion": "2019-03-21",
     "fecha_adjudicacion": "2019-03-14",
     "fecha_formalizacion": null,
@@ -27228,7 +27228,7 @@
     "fecha_actualizacion": "2019-03-21T11:52:04.481Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": "52899214L",
+    "entity_id": "pf-00010",
     "categoria_organismo": "otros"
   },
   {
@@ -27910,7 +27910,7 @@
     "num_lotes": null,
     "lotes": null,
     "adjudicatario": "Romualdo Manuel Faura Bernabé",
-    "nif_adjudicatario": "34834198P",
+    "nif_adjudicatario": "***3419**",
     "fecha_publicacion": "2019-03-14",
     "fecha_adjudicacion": "2019-03-04",
     "fecha_formalizacion": null,
@@ -27922,7 +27922,7 @@
     "fecha_actualizacion": "2019-03-14T11:51:26.589Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": "34834198P",
+    "entity_id": "pf-00014",
     "categoria_organismo": "otros"
   },
   {
@@ -27982,7 +27982,7 @@
     "num_lotes": null,
     "lotes": null,
     "adjudicatario": "Daniel Fuente Herrero",
-    "nif_adjudicatario": "52899214L",
+    "nif_adjudicatario": "***9921**",
     "fecha_publicacion": "2019-03-14",
     "fecha_adjudicacion": "2019-03-08",
     "fecha_formalizacion": null,
@@ -27994,7 +27994,7 @@
     "fecha_actualizacion": "2019-03-14T11:57:19.376Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": "52899214L",
+    "entity_id": "pf-00010",
     "categoria_organismo": "otros"
   },
   {
@@ -28198,7 +28198,7 @@
     "num_lotes": null,
     "lotes": null,
     "adjudicatario": "GONZALO ALONSO-BERNAOLA Y RUIZ",
-    "nif_adjudicatario": "50723603R",
+    "nif_adjudicatario": "***2360**",
     "fecha_publicacion": "2019-03-13",
     "fecha_adjudicacion": "2018-12-14",
     "fecha_formalizacion": null,
@@ -28210,7 +28210,7 @@
     "fecha_actualizacion": "2019-03-13T11:58:41.075Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": "50723603R",
+    "entity_id": "pf-00560",
     "categoria_organismo": "aytos_junta"
   },
   {
@@ -28504,7 +28504,7 @@
       {
         "lote": "1",
         "adjudicatario": "DENISE PHELPS",
-        "nif_adjudicatario": "X1740754E",
+        "nif_adjudicatario": "****0754*",
         "importe": null,
         "importe_iva": null,
         "fecha_adjudicacion": "2019-01-30"
@@ -28512,7 +28512,7 @@
       {
         "lote": "1",
         "adjudicatario": "JENNIFER GRAY",
-        "nif_adjudicatario": "X1302029E",
+        "nif_adjudicatario": "****2029*",
         "importe": null,
         "importe_iva": null,
         "fecha_adjudicacion": "2019-01-30"
@@ -28520,7 +28520,7 @@
       {
         "lote": "1",
         "adjudicatario": "PENELOPE HIERONS",
-        "nif_adjudicatario": "X7200025J",
+        "nif_adjudicatario": "****0025*",
         "importe": null,
         "importe_iva": null,
         "fecha_adjudicacion": "2019-01-30"
@@ -28528,7 +28528,7 @@
       {
         "lote": "2",
         "adjudicatario": "DENISE PHELPS",
-        "nif_adjudicatario": "X1740754E",
+        "nif_adjudicatario": "****0754*",
         "importe": null,
         "importe_iva": null,
         "fecha_adjudicacion": "2019-01-30"
@@ -28552,7 +28552,7 @@
       {
         "lote": "2",
         "adjudicatario": "JENNIFER GRAY",
-        "nif_adjudicatario": "X1302029E",
+        "nif_adjudicatario": "****2029*",
         "importe": null,
         "importe_iva": null,
         "fecha_adjudicacion": "2019-01-30"
@@ -28592,7 +28592,7 @@
       {
         "lote": "4",
         "adjudicatario": "CELIA GUTIÉRREZ MARTÍNEZ",
-        "nif_adjudicatario": "50850139Z",
+        "nif_adjudicatario": "***5013**",
         "importe": null,
         "importe_iva": null,
         "fecha_adjudicacion": "2019-01-30"
@@ -28616,7 +28616,7 @@
       {
         "lote": "6",
         "adjudicatario": "FEDERICA FREIRIA",
-        "nif_adjudicatario": "X1896031A",
+        "nif_adjudicatario": "****6031*",
         "importe": null,
         "importe_iva": null,
         "fecha_adjudicacion": "2019-01-30"
@@ -28703,7 +28703,7 @@
     "num_lotes": null,
     "lotes": null,
     "adjudicatario": "Aleix Artigal Tubau",
-    "nif_adjudicatario": "46404465X",
+    "nif_adjudicatario": "***0446**",
     "fecha_publicacion": "2019-03-08",
     "fecha_adjudicacion": "2019-02-08",
     "fecha_formalizacion": null,
@@ -28715,7 +28715,7 @@
     "fecha_actualizacion": "2019-03-08T12:08:06.849Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": "46404465X",
+    "entity_id": "pf-00116",
     "categoria_organismo": "otros"
   },
   {
@@ -28957,7 +28957,7 @@
     "num_lotes": null,
     "lotes": null,
     "adjudicatario": "Aleix Artigal Tubau",
-    "nif_adjudicatario": "46404465X",
+    "nif_adjudicatario": "***0446**",
     "fecha_publicacion": "2019-03-08",
     "fecha_adjudicacion": "2019-02-11",
     "fecha_formalizacion": null,
@@ -28969,7 +28969,7 @@
     "fecha_actualizacion": "2019-03-08T11:45:23.339Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": "46404465X",
+    "entity_id": "pf-00116",
     "categoria_organismo": "otros"
   },
   {
@@ -29065,7 +29065,7 @@
     "num_lotes": null,
     "lotes": null,
     "adjudicatario": "Aleix Artigal Tubau",
-    "nif_adjudicatario": "46404465X",
+    "nif_adjudicatario": "***0446**",
     "fecha_publicacion": "2019-03-08",
     "fecha_adjudicacion": "2019-02-11",
     "fecha_formalizacion": null,
@@ -29077,7 +29077,7 @@
     "fecha_actualizacion": "2019-03-08T11:52:29.367Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": "46404465X",
+    "entity_id": "pf-00116",
     "categoria_organismo": "otros"
   },
   {
@@ -29639,7 +29639,7 @@
     "num_lotes": null,
     "lotes": null,
     "adjudicatario": "Julián Garnes García",
-    "nif_adjudicatario": "29001000R",
+    "nif_adjudicatario": "***0100**",
     "fecha_publicacion": "2019-02-27",
     "fecha_adjudicacion": "2019-02-21",
     "fecha_formalizacion": null,
@@ -29651,7 +29651,7 @@
     "fecha_actualizacion": "2019-02-27T13:03:25.829Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": "29001000R",
+    "entity_id": "pf-00041",
     "categoria_organismo": "otros"
   },
   {
@@ -30167,7 +30167,7 @@
     "num_lotes": null,
     "lotes": null,
     "adjudicatario": "Daniel Fuente Herrero",
-    "nif_adjudicatario": "52899214L",
+    "nif_adjudicatario": "***9921**",
     "fecha_publicacion": "2019-02-20",
     "fecha_adjudicacion": "2019-02-13",
     "fecha_formalizacion": null,
@@ -30179,7 +30179,7 @@
     "fecha_actualizacion": "2019-02-20T11:33:03.246Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": "52899214L",
+    "entity_id": "pf-00010",
     "categoria_organismo": "otros"
   },
   {
@@ -30203,7 +30203,7 @@
     "num_lotes": null,
     "lotes": null,
     "adjudicatario": "Julián Garnes García",
-    "nif_adjudicatario": "29001000R",
+    "nif_adjudicatario": "***0100**",
     "fecha_publicacion": "2019-02-20",
     "fecha_adjudicacion": "2019-02-13",
     "fecha_formalizacion": null,
@@ -30215,7 +30215,7 @@
     "fecha_actualizacion": "2019-02-20T10:49:59.054Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": "29001000R",
+    "entity_id": "pf-00041",
     "categoria_organismo": "otros"
   },
   {
@@ -30239,7 +30239,7 @@
     "num_lotes": null,
     "lotes": null,
     "adjudicatario": "Daniel Fuente Herrero",
-    "nif_adjudicatario": "52899214L",
+    "nif_adjudicatario": "***9921**",
     "fecha_publicacion": "2019-02-20",
     "fecha_adjudicacion": "2019-02-13",
     "fecha_formalizacion": null,
@@ -30251,7 +30251,7 @@
     "fecha_actualizacion": "2019-02-20T11:00:49.741Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": "52899214L",
+    "entity_id": "pf-00010",
     "categoria_organismo": "otros"
   },
   {
@@ -30347,7 +30347,7 @@
     "num_lotes": null,
     "lotes": null,
     "adjudicatario": "Daniel Fuente Herrero",
-    "nif_adjudicatario": "52899214L",
+    "nif_adjudicatario": "***9921**",
     "fecha_publicacion": "2019-02-20",
     "fecha_adjudicacion": "2019-02-13",
     "fecha_formalizacion": null,
@@ -30359,7 +30359,7 @@
     "fecha_actualizacion": "2019-02-20T11:24:54.332Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": "52899214L",
+    "entity_id": "pf-00010",
     "categoria_organismo": "otros"
   },
   {
@@ -30568,7 +30568,7 @@
     "num_lotes": null,
     "lotes": null,
     "adjudicatario": "María Pradera Gallego",
-    "nif_adjudicatario": "52999164B",
+    "nif_adjudicatario": "***9916**",
     "fecha_publicacion": "2019-02-15",
     "fecha_adjudicacion": "2019-01-30",
     "fecha_formalizacion": null,
@@ -30580,7 +30580,7 @@
     "fecha_actualizacion": "2019-02-15T12:21:18.651Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": "52999164B",
+    "entity_id": "pf-00007",
     "categoria_organismo": "otros"
   },
   {
@@ -30973,7 +30973,7 @@
     "num_lotes": null,
     "lotes": null,
     "adjudicatario": "Romualdo Manuel Faura Bernabé",
-    "nif_adjudicatario": "34834198P",
+    "nif_adjudicatario": "***3419**",
     "fecha_publicacion": "2019-02-15",
     "fecha_adjudicacion": "2019-02-06",
     "fecha_formalizacion": null,
@@ -30985,7 +30985,7 @@
     "fecha_actualizacion": "2019-02-15T12:35:05.991Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": "34834198P",
+    "entity_id": "pf-00014",
     "categoria_organismo": "otros"
   },
   {
@@ -31009,7 +31009,7 @@
     "num_lotes": null,
     "lotes": null,
     "adjudicatario": "María Pradera Gallego",
-    "nif_adjudicatario": "52999164B",
+    "nif_adjudicatario": "***9916**",
     "fecha_publicacion": "2019-02-15",
     "fecha_adjudicacion": "2019-02-01",
     "fecha_formalizacion": null,
@@ -31021,7 +31021,7 @@
     "fecha_actualizacion": "2019-02-15T12:28:01.457Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": "52999164B",
+    "entity_id": "pf-00007",
     "categoria_organismo": "otros"
   },
   {
@@ -31821,7 +31821,7 @@
     "num_lotes": null,
     "lotes": null,
     "adjudicatario": "Farmacia el Parque",
-    "nif_adjudicatario": "02506634W",
+    "nif_adjudicatario": "***0663**",
     "fecha_publicacion": "2019-02-07",
     "fecha_adjudicacion": "2019-01-11",
     "fecha_formalizacion": null,
@@ -31833,7 +31833,7 @@
     "fecha_actualizacion": "2019-02-07T08:27:05.931Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": "02506634W",
+    "entity_id": "pf-00767",
     "categoria_organismo": "entes_cam"
   },
   {
@@ -31857,7 +31857,7 @@
     "num_lotes": null,
     "lotes": null,
     "adjudicatario": "María del Mar Deutor Jiménez",
-    "nif_adjudicatario": "26224879A",
+    "nif_adjudicatario": "***2487**",
     "fecha_publicacion": "2019-02-07",
     "fecha_adjudicacion": "2019-02-01",
     "fecha_formalizacion": null,
@@ -31869,7 +31869,7 @@
     "fecha_actualizacion": "2019-02-07T11:55:08.150Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": "26224879A",
+    "entity_id": "pf-00819",
     "categoria_organismo": "ayto_madrid"
   },
   {
@@ -32090,7 +32090,7 @@
     "num_lotes": null,
     "lotes": null,
     "adjudicatario": "Romualdo Manuel Faura Bernabé",
-    "nif_adjudicatario": "34834198P",
+    "nif_adjudicatario": "***3419**",
     "fecha_publicacion": "2019-02-04",
     "fecha_adjudicacion": "2019-01-21",
     "fecha_formalizacion": null,
@@ -32102,7 +32102,7 @@
     "fecha_actualizacion": "2019-02-04T12:50:33.950Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": "34834198P",
+    "entity_id": "pf-00014",
     "categoria_organismo": "otros"
   },
   {
@@ -32766,7 +32766,7 @@
       {
         "lote": "2",
         "adjudicatario": "OLAYA SAN PEDRO - TOMÁS DIEZ GUERRA",
-        "nif_adjudicatario": "02657666Q",
+        "nif_adjudicatario": "***5766**",
         "importe": 24720,
         "importe_iva": 29911,
         "fecha_adjudicacion": "2018-10-17"
@@ -33851,7 +33851,7 @@
     "num_lotes": null,
     "lotes": null,
     "adjudicatario": "Romualdo Manuel Faura Bernabé",
-    "nif_adjudicatario": "34834198P",
+    "nif_adjudicatario": "***3419**",
     "fecha_publicacion": "2019-01-09",
     "fecha_adjudicacion": "2018-12-18",
     "fecha_formalizacion": null,
@@ -33863,7 +33863,7 @@
     "fecha_actualizacion": "2019-01-09T08:49:54.801Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": "34834198P",
+    "entity_id": "pf-00014",
     "categoria_organismo": "otros"
   },
   {
@@ -33960,7 +33960,7 @@
     "num_lotes": null,
     "lotes": null,
     "adjudicatario": "Daniel Fuente Herrero",
-    "nif_adjudicatario": "52899214L",
+    "nif_adjudicatario": "***9921**",
     "fecha_publicacion": "2019-01-08",
     "fecha_adjudicacion": "2018-12-28",
     "fecha_formalizacion": null,
@@ -33972,7 +33972,7 @@
     "fecha_actualizacion": "2019-01-08T10:05:21.373Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": "52899214L",
+    "entity_id": "pf-00010",
     "categoria_organismo": "otros"
   },
   {
