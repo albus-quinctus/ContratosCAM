@@ -286,10 +286,10 @@ Esta fase se activó al superar los umbrales iniciales (JSON de más de ~20 MB o
 
 - [x] Evaluar el volumen real de datos tras la carga histórica — 66.921 contratos, 96,9 MB repartidos en un fichero por año (datos publicados a 30-11-2026)
 - [x] Decidir si se migra a Turso o se mantiene el JSON estático por años — decidido: opción (b), JSON estático optimizado, ver [`plans/decision-fase6.md`](decision-fase6.md)
-- [ ] **6.1** Medir la línea base en navegador: transferencia, parseo y tiempo hasta pintar la tabla, con perfil móvil
-- [ ] **6.2** `build-web.js` genera `listado/` y `detalle/` (N = 500) a partir de los ficheros por año, con las listas de campos en una configuración compartida
-- [ ] **6.3** `datos.js` carga el listado en lugar de los ficheros completos; la ficha pide el trozo de detalle al abrir
-- [ ] **6.4** Modal del ranking y exportación CSV con detalle bajo demanda
+- [x] **6.1** Medir la línea base en navegador: transferencia, parseo y tiempo hasta pintar la tabla, con perfil móvil — medido el 13-12-2026, ver la §9 de [`plans/decision-fase6.md`](decision-fase6.md)
+- [x] **6.2** `build-web.js` genera `listado/` y `detalle/` (N = 500) a partir de los ficheros por año, con las listas de campos en una configuración compartida
+- [x] **6.3** `datos.js` carga el listado en lugar de los ficheros completos; la ficha pide el trozo de detalle al abrir
+- [x] **6.4** Modal del ranking y exportación CSV con detalle bajo demanda — medidas de 6.2 a 6.4 en la §9.x de [`plans/decision-fase6.md`](decision-fase6.md): con 4G y CPU 6× la tabla pasa de 8,0 s a 5,8 s, por encima de los 3 s de NF-02
 - [ ] **6.5** (opcional) Según las medidas de 6.3: formato de tuplas, precalcular el texto de búsqueda, dejar de publicar `entities.json` / `nif-cache.json` si no se ofrecen como descarga
 - [ ] Migrar a Turso — aplazado: solo si se cumple un disparador de la §6 de [`plans/decision-fase6.md`](decision-fase6.md)
   - [ ] Crear cuenta en [Turso](https://turso.tech) y configurar base de datos
