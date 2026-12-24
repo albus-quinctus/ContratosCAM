@@ -398,7 +398,11 @@ for (const pagina of PAGINAS) {
     await elegirValor(page, 'filtro-organismo', organismo);
     await expect(page.locator('#aviso-filtros')).toBeHidden();
     const casillas = page.locator(`${SELECTOR_ANIOS} input`);
-    for (let i = ANIOS_POR_DEFECTO_TEST; i < indice.archivos.length; i++) {
+    // El año del organismo se desmarca el último: el aviso es del cambio que
+    // quita el filtro, y el siguiente cambio lo oculta (p. ej. el de «Sin fecha»)
+    const posicionAntiguo = indice.archivos.indexOf(antiguo);
+    const otras = indice.archivos.map((_, i) => i).filter(i => i >= ANIOS_POR_DEFECTO_TEST && i !== posicionAntiguo);
+    for (const i of [...otras, posicionAntiguo]) {
       await casillas.nth(i).evaluate(casilla => casilla.click());
     }
     await expect(page.locator('#aviso-filtros')).toBeVisible();
