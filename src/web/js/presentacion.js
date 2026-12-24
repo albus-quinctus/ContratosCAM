@@ -3,7 +3,7 @@
  *
  * Utilidades de presentación compartidas por index.html (app.js) y
  * ranking.html (ranking.js): cifras abreviadas, marcas y notas de los
- * importes, y estilo de las gráficas.
+ * importes, estilo y alternativas de texto de las gráficas, y movimiento.
  */
 
 ;(function () {
@@ -30,6 +30,26 @@ const FUENTE_GRAFICAS = "system-ui, -apple-system, 'Segoe UI', Roboto, sans-seri
 const COLORES = Object.freeze([
   COLOR_PRINCIPAL, '#16191f', '#6a6f78', '#a8a294', '#7a1f2b',
   '#3d5a73', '#b08d57', '#4f6b52', '#cfc9bd', '#8c5a3c',
+]);
+
+// Preferencia del sistema para reducir las animaciones
+const CONSULTA_MOVIMIENTO_REDUCIDO = '(prefers-reduced-motion: reduce)';
+
+// Alternativas de texto de las gráficas: sufijo del id de su tabla (tras el del
+// canvas), separador de los datos de la etiqueta y dónde está el título
+const SUFIJO_TABLA_GRAFICA = '-tabla';
+const SEPARADOR_DATOS_GRAFICA = '; ';
+const SELECTOR_TARJETA_GRAFICA = '.chart-card';
+const SELECTOR_TITULO_GRAFICA = '.chart-title';
+// Celdas de cada fila de esa tabla: la cabecera tiene dos encabezados de
+// columna; cada fila de datos, el encabezado de la fila y su cifra
+const CELDAS_CABECERA_GRAFICA = Object.freeze([
+  { elemento: 'th', alcance: 'col' },
+  { elemento: 'th', alcance: 'col' },
+]);
+const CELDAS_FILA_GRAFICA = Object.freeze([
+  { elemento: 'th', alcance: 'row' },
+  { elemento: 'td' },
 ]);
 
 /**
@@ -80,8 +100,8 @@ function mostrarTecho(el, techo, formatear) {
 
 /**
  * HTML de las marcas del importe de un contrato (acuerdo marco y avisos).
- * Con enlace, cada una lleva a su explicación en sobre.html; sin él (dentro
- * de una fila que ya es un botón), queda como texto.
+ * Con enlace, cada una lleva a su explicación en sobre.html; sin él (en una
+ * fila de la tabla, que abre la ficha al pulsarla), queda como texto.
  * @param {object} c - Contrato del listado
  * @param {(texto: string) => string} esc - Escapa texto para HTML
  * @param {{ conEnlace?: boolean }} [opciones]
@@ -147,12 +167,86 @@ function graficasDisponibles(seccion) {
 
 /**
  * Aplica a Chart.js la tipografía y los colores de la web. Se llama antes de
- * crear cada gráfica.
+ * crear cada gráfica. La animación no se fija aquí sino con
+ * animacionGraficas, porque las opciones de cada gráfica pisan Chart.defaults.
  */
 function aplicarEstiloGraficas() {
   Chart.defaults.font.family = FUENTE_GRAFICAS;
   Chart.defaults.color = COLOR_TEXTO;
   Chart.defaults.borderColor = COLOR_FILETE;
+}
+
+/**
+ * Indica si el sistema pide reducir las animaciones.
+ * @returns {boolean}
+ */
+function movimientoReducido() {
+  return window.matchMedia(CONSULTA_MOVIMIENTO_REDUCIDO).matches;
+}
+
+/**
+ * Opción `animation` de Chart.js: sin animación con movimiento reducido.
+ * @param {number} duracionMs
+ * @returns {false|{ duration: number }}
+ */
+function animacionGraficas(duracionMs) {
+  return movimientoReducido() ? false : { duration: duracionMs };
+}
+
+/** Vuelve al principio de la página (al cambiar de página de una tabla). */
+function subirAlInicio() {
+  window.scrollTo({ top: 0, behavior: movimientoReducido() ? 'auto' : 'smooth' });
+}
+
+/**
+ * Fila de tabla con una celda por texto, según la configuración de cada columna.
+ * @param {string[]} textos
+ * @param {ReadonlyArray<{ elemento: string, alcance?: string }>} celdas
+ * @returns {HTMLTableRowElement}
+ */
+function filaTabla(textos, celdas) {
+  const fila = document.createElement('tr');
+  textos.forEach((texto, i) => {
+    const celda = document.createElement(celdas[i].elemento);
+    if (celdas[i].alcance) celda.scope = celdas[i].alcance;
+    celda.textContent = texto;
+    fila.append(celda);
+  });
+  return fila;
+}
+
+/** Crea, tras el contenedor de la gráfica, el desplegable con su tabla de datos. */
+function crearTablaGrafica(canvas) {
+  const detalles = document.createElement('details');
+  detalles.className = 'tabla-grafica';
+  detalles.id = canvas.id + SUFIJO_TABLA_GRAFICA;
+  const resumen = document.createElement('summary');
+  resumen.textContent = t('comun.verComoTabla');
+  const tabla = document.createElement('table');
+  tabla.append(document.createElement('thead'), document.createElement('tbody'));
+  detalles.append(resumen, tabla);
+  canvas.parentElement.after(detalles);
+  return detalles;
+}
+
+/**
+ * Da a una gráfica sus alternativas de texto: la etiqueta del canvas con las
+ * cifras y una tabla desplegable con los mismos datos.
+ * @param {HTMLCanvasElement} canvas
+ * @param {[string, string]} columnas - Encabezados de la tabla
+ * @param {Array<[string, string]>} filas - Etiqueta y cifra ya formateada, en el orden de la gráfica
+ */
+function describirGrafica(canvas, columnas, filas) {
+  const titulo = canvas.closest(SELECTOR_TARJETA_GRAFICA).querySelector(SELECTOR_TITULO_GRAFICA).textContent;
+  const datos = filas
+    .map(([etiqueta, valor]) => t('comun.datoGrafica', { etiqueta, valor }))
+    .join(SEPARADOR_DATOS_GRAFICA);
+  canvas.setAttribute('aria-label', t('comun.etiquetaGrafica', { titulo, datos }));
+
+  // Si la tabla ya existe solo cambia su contenido, para que siga como estaba
+  const detalles = document.getElementById(canvas.id + SUFIJO_TABLA_GRAFICA) || crearTablaGrafica(canvas);
+  detalles.querySelector('thead').replaceChildren(filaTabla(columnas, CELDAS_CABECERA_GRAFICA));
+  detalles.querySelector('tbody').replaceChildren(...filas.map(fila => filaTabla(fila, CELDAS_FILA_GRAFICA)));
 }
 
 window.Presentacion = Object.freeze({
@@ -166,6 +260,9 @@ window.Presentacion = Object.freeze({
   mostrarNotaCifras,
   graficasDisponibles,
   aplicarEstiloGraficas,
+  animacionGraficas,
+  subirAlInicio,
+  describirGrafica,
 });
 
 })();

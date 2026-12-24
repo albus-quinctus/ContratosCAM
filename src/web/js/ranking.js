@@ -21,6 +21,7 @@ const CONFIG = Object.freeze({
   PAGE_SIZE: 50,
   DEBOUNCE_MS: 300,
   TOP_CHART: 10,
+  ANIMACION_GRAFICA_MS: 400,
 });
 
 // Contratos que lista el modal de una empresa (los de mayor importe)
@@ -29,13 +30,14 @@ const MAX_CONTRATOS_MODAL = 20;
 const SIN_ENLACE = '—';
 // Comienzo del nombre del CSV exportado
 const PREFIJO_CSV = 'ranking-adjudicatarios';
+// Botón de cada fila que abre el detalle de la empresa
+const SELECTOR_BOTON_DETALLE = '.btn-detalle';
 
 const { COLOR_PRINCIPAL } = window.Presentacion;
 const { Filtros } = window;
 const {
-  TECLA_CERRAR,
   formatearImporte, formatearFecha, esc, sanitizarUrl, debounce, badgeClass,
-  mostrarFechaActualizacion, descargarCsv, inicializarModalSobre,
+  mostrarFechaActualizacion, descargarCsv, inicializarModalSobre, prepararDialogoDetalle,
 } = window.Comun;
 
 // Mapa de criterio de ordenación → función comparadora
@@ -368,15 +370,21 @@ function aplicarFiltros() {
   } else {
     estado.metricaGrafica = 'importe';
   }
-  // Actualizar visualmente los botones toggle de la gráfica
-  document.querySelectorAll('.chart-toggle-btn').forEach(btn => {
-    btn.classList.toggle('active', btn.dataset.metric === estado.metricaGrafica);
-  });
+  marcarMetrica();
 
   renderizarTabla();
   renderizarPaginacion();
   actualizarEstadisticas();
   renderizarGrafica();
+}
+
+/** Marca el botón de la métrica que muestra la gráfica. */
+function marcarMetrica() {
+  document.querySelectorAll('.chart-toggle-btn').forEach(btn => {
+    const activo = btn.dataset.metric === estado.metricaGrafica;
+    btn.classList.toggle('active', activo);
+    btn.setAttribute('aria-pressed', String(activo));
+  });
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -420,7 +428,7 @@ function renderizarTabla() {
     const numUtes = entrada.participacionesUte.length;
 
     return (
-      '<tr data-idx="' + (inicio + i) + '" tabindex="0" role="button" aria-label="' + esc(t('ranking.verDetalleDe', { nombre: entrada.nombre })) + '">' +
+      '<tr data-idx="' + (inicio + i) + '">' +
       '<td class="col-pos">' +
         '<div class="pos-wrapper">' +
           '<span class="pos-number">' + posicion + '</span>' +
@@ -463,14 +471,11 @@ function renderizarTabla() {
     );
   }).join('');
 
-  // Un único querySelectorAll: el click en el botón burbujea hasta la fila
+  // El click en el botón (también con Enter o Espacio) burbujea hasta la fila
   tbody.querySelectorAll('tr[data-idx]').forEach(fila => {
-    const idx   = parseInt(fila.dataset.idx);
-    const abrir = () => abrirModal(estado.rankingFiltrado[idx]);
-    fila.addEventListener('click', abrir);
-    fila.addEventListener('keydown', e => {
-      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); abrir(); }
-    });
+    const idx = parseInt(fila.dataset.idx);
+    fila.addEventListener('click', () => abrirModal(
+      estado.rankingFiltrado[idx], fila.querySelector(SELECTOR_BOTON_DETALLE)));
   });
 }
 
@@ -569,7 +574,7 @@ function renderizarGrafica() {
     options: {
       responsive: true,
       maintainAspectRatio: false,
-      animation: { duration: 400 },
+      animation: Presentacion.animacionGraficas(CONFIG.ANIMACION_GRAFICA_MS),
       indexAxis: 'y',
       plugins: {
         legend: { display: false },
@@ -590,6 +595,8 @@ function renderizarGrafica() {
       },
     },
   });
+  Presentacion.describirGrafica(canvas, [t('ranking.colEmpresa'), labelEje],
+    top10.map((e, i) => [e.nombre, formatTick(valores[i])]));
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -599,6 +606,9 @@ function renderizarGrafica() {
 // Número del último modal abierto: si mientras se cargan los enlaces de sus
 // contratos se abre otro modal o se cierra, la respuesta ya no vale
 let ultimoModal = 0;
+
+// Abre el diálogo de detalle (ver Comun.prepararDialogo); se prepara en init
+let abrirDialogoDetalle;
 
 /**
  * HTML de la celda del enlace al anuncio oficial de un contrato.
@@ -641,9 +651,12 @@ async function rellenarEnlaces(contratos, peticion) {
   }
 }
 
-function abrirModal(entrada) {
+/**
+ * @param {object} entrada - Empresa del ranking
+ * @param {HTMLElement} disparador - Recibe el foco al cerrar
+ */
+function abrirModal(entrada, disparador) {
   const peticion = ++ultimoModal;
-  const overlay   = document.getElementById('modal-overlay');
   const contenido = document.getElementById('modal-content');
 
   // Actualizar el título accesible del modal con el nombre real de la empresa
@@ -773,16 +786,13 @@ function abrirModal(entrada) {
       masContratos +
     '</div>';
 
-  overlay.hidden = false;
-  document.body.style.overflow = 'hidden';
-  document.getElementById('modal-close').focus();
+  abrirDialogoDetalle(disparador);
   rellenarEnlaces(contratosModal, peticion);
 }
 
-function cerrarModal() {
+/** Al cerrar el diálogo, los enlaces que se estén cargando dejan de valer. */
+function anularModal() {
   ultimoModal++;
-  document.getElementById('modal-overlay').hidden = true;
-  document.body.style.overflow = '';
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -948,7 +958,7 @@ async function init() {
       estado.paginaActual--;
       renderizarTabla();
       renderizarPaginacion();
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      Presentacion.subirAlInicio();
     }
   });
 
@@ -958,29 +968,21 @@ async function init() {
       estado.paginaActual++;
       renderizarTabla();
       renderizarPaginacion();
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      Presentacion.subirAlInicio();
     }
   });
 
   // 8. Modal de empresa
-  document.getElementById('modal-close').addEventListener('click', cerrarModal);
-  document.getElementById('modal-overlay').addEventListener('click', e => {
-    if (e.target === e.currentTarget) cerrarModal();
-  });
+  abrirDialogoDetalle = prepararDialogoDetalle(anularModal);
 
   // 9. Modal "Sobre los datos"
   inicializarModalSobre();
 
-  document.addEventListener('keydown', e => {
-    if (e.key === TECLA_CERRAR) cerrarModal();
-  });
-
   // 10. Toggle de métrica en la gráfica (sincroniza con la ordenación)
   document.querySelectorAll('.chart-toggle-btn').forEach(btn => {
     btn.addEventListener('click', () => {
-      document.querySelectorAll('.chart-toggle-btn').forEach(b => b.classList.remove('active'));
-      btn.classList.add('active');
       estado.metricaGrafica = btn.dataset.metric;
+      marcarMetrica();
 
       // Sincronizar el selector de ordenación con la métrica elegida
       const nuevoOrden = btn.dataset.metric === 'contratos' ? 'contratos' : 'importe';

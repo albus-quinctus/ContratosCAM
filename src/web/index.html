@@ -48,6 +48,8 @@
 </head>
 <body>
 
+  <a class="saltar-contenido" href="#contenido" data-i18n="nav.saltarContenido">Saltar al contenido</a>
+
   <!-- ═══════════════════════════════════════════════ CABECERA (MANCHETA) -->
   <header class="site-header">
     <div class="container">
@@ -79,7 +81,7 @@
     </div>
   </header>
 
-  <main class="container">
+  <main id="contenido" class="container" tabindex="-1">
 
     <!-- ══════════════════════════════════════════ APERTURA Y DATOS CLAVE -->
     <section class="apertura" aria-labelledby="apertura-titular">
@@ -221,12 +223,12 @@
         <table class="contratos-table" id="tabla-contratos">
           <thead>
             <tr>
-              <th class="col-objeto sortable" data-col="objeto"><span data-i18n="indice.colObjeto">Objeto del contrato</span> <span class="sort-icon">↕</span></th>
-              <th class="col-organismo sortable" data-col="organismo"><span data-i18n="comun.organismo">Organismo</span> <span class="sort-icon">↕</span></th>
+              <th class="col-objeto sortable" data-col="objeto"><button type="button" class="boton-orden"><span data-i18n="indice.colObjeto">Objeto del contrato</span> <span class="sort-icon" aria-hidden="true">↕</span></button></th>
+              <th class="col-organismo sortable" data-col="organismo"><button type="button" class="boton-orden"><span data-i18n="comun.organismo">Organismo</span> <span class="sort-icon" aria-hidden="true">↕</span></button></th>
               <th class="col-tipo" data-i18n="comun.tipo">Tipo</th>
               <th class="col-estado" data-i18n="comun.estado">Estado</th>
-              <th class="col-importe sortable" data-col="importe"><span data-i18n="comun.importe">Importe</span> <span class="sort-icon">↕</span></th>
-              <th class="col-fecha sortable" data-col="fecha_publicacion"><span data-i18n="comun.fecha">Fecha</span> <span class="sort-icon">↕</span></th>
+              <th class="col-importe sortable" data-col="importe"><button type="button" class="boton-orden"><span data-i18n="comun.importe">Importe</span> <span class="sort-icon" aria-hidden="true">↕</span></button></th>
+              <th class="col-fecha sortable" data-col="fecha_publicacion"><button type="button" class="boton-orden"><span data-i18n="comun.fecha">Fecha</span> <span class="sort-icon" aria-hidden="true">↕</span></button></th>
               <th class="col-adjudicatario" data-i18n="comun.adjudicatario">Adjudicatario</th>
             </tr>
           </thead>
@@ -264,28 +266,28 @@
         <div class="chart-card">
           <h3 class="chart-title" data-i18n="indice.graficas.porTipo">Contratos por tipo</h3>
           <div class="chart-container">
-            <canvas id="chart-tipos" aria-label="Gráfica de contratos por tipo" data-i18n-aria-label="indice.graficas.porTipoAria"></canvas>
+            <canvas role="img" id="chart-tipos" aria-label="Gráfica de contratos por tipo" data-i18n-aria-label="indice.graficas.porTipoAria"></canvas>
           </div>
         </div>
 
         <div class="chart-card">
           <h3 class="chart-title" data-i18n="indice.graficas.topOrganismos">Top 10 organismos por número de contratos</h3>
           <div class="chart-container">
-            <canvas id="chart-organismos" aria-label="Gráfica de top 10 organismos" data-i18n-aria-label="indice.graficas.topOrganismosAria"></canvas>
+            <canvas role="img" id="chart-organismos" aria-label="Gráfica de top 10 organismos" data-i18n-aria-label="indice.graficas.topOrganismosAria"></canvas>
           </div>
         </div>
 
         <div class="chart-card chart-card--wide">
           <h3 class="chart-title" data-i18n="indice.graficas.evolucion">Evolución mensual de contratos</h3>
           <div class="chart-container chart-container--wide">
-            <canvas id="chart-evolucion" aria-label="Gráfica de evolución mensual" data-i18n-aria-label="indice.graficas.evolucionAria"></canvas>
+            <canvas role="img" id="chart-evolucion" aria-label="Gráfica de evolución mensual" data-i18n-aria-label="indice.graficas.evolucionAria"></canvas>
           </div>
         </div>
 
         <div class="chart-card">
           <h3 class="chart-title" data-i18n="indice.graficas.procedimientos">Distribución por procedimiento</h3>
           <div class="chart-container">
-            <canvas id="chart-procedimientos" aria-label="Gráfica de distribución por procedimiento" data-i18n-aria-label="indice.graficas.procedimientosAria"></canvas>
+            <canvas role="img" id="chart-procedimientos" aria-label="Gráfica de distribución por procedimiento" data-i18n-aria-label="indice.graficas.procedimientosAria"></canvas>
           </div>
         </div>
       </div>
@@ -316,64 +318,60 @@
   </footer>
 
   <!-- Modal de detalle de contrato -->
-  <div class="modal-overlay" id="modal-overlay" hidden>
-    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-heading">
-      <button class="modal-close" id="modal-close" type="button" aria-label="Cerrar detalle" data-i18n-aria-label="comun.cerrarDetalle">✕</button>
-      <h2 id="modal-heading" class="sr-only" data-i18n="indice.detalle.titulo">Detalle del contrato</h2>
-      <div class="modal-content" id="modal-content"></div>
-    </div>
-  </div>
+  <dialog class="modal" id="modal-detalle" aria-labelledby="modal-heading">
+    <button class="modal-close" id="modal-close" type="button" aria-label="Cerrar detalle" data-i18n-aria-label="comun.cerrarDetalle">✕</button>
+    <h2 id="modal-heading" class="sr-only" data-i18n="indice.detalle.titulo">Detalle del contrato</h2>
+    <div class="modal-content" id="modal-content"></div>
+  </dialog>
 
   <!-- Modal "Sobre los datos" -->
-  <div class="modal-overlay" id="modal-sobre-overlay" hidden>
-    <div class="modal modal--sobre" role="dialog" aria-modal="true" aria-labelledby="modal-sobre-heading">
-      <button class="modal-close" id="modal-sobre-close" type="button" aria-label="Cerrar" data-i18n-aria-label="comun.cerrar">✕</button>
-      <h2 id="modal-sobre-heading" class="modal-sobre-title" data-i18n="sobre.titulo">Sobre los datos</h2>
-      <div class="modal-sobre-content">
-        <h3 data-i18n="sobre.origenTitulo">¿De dónde vienen los datos?</h3>
-        <p data-i18n-html="sobre.origenTexto">
-          Los contratos provienen de la
-          <a href="https://contrataciondelestado.es" target="_blank" rel="noopener noreferrer">Plataforma de Contratación del Sector Público (PLACSP)</a>,
-          el portal oficial del Ministerio de Hacienda donde todos los organismos públicos están obligados a publicar sus licitaciones
-          desde la entrada en vigor de la <strong>Ley 9/2017 de Contratos del Sector Público</strong>.
-        </p>
-        <h3 data-i18n="sobre.procesoTitulo">¿Cómo se procesan?</h3>
-        <p data-i18n-html="sobre.procesoTexto">
-          Un pipeline automatizado descarga semanalmente el feed Atom de PLACSP, filtra los contratos de la
-          <strong>Comunidad de Madrid</strong>, normaliza los campos (fechas, importes, nombres de organismos),
-          elimina duplicados y genera el archivo JSON que carga esta web. Todo el código es público y auditable en
-          <a href="https://github.com/albus-quinctus/ContratosCAM" target="_blank" rel="noopener noreferrer">GitHub</a>.
-        </p>
-        <h3 data-i18n="sobre.alcanceTitulo">¿Qué contratos incluye?</h3>
-        <ul data-i18n-html="sobre.alcanceLista">
-          <li>Contratos publicados en PLACSP por organismos de la Comunidad de Madrid.</li>
-          <li>Todos los procedimientos que se publican en PLACSP: abierto, abierto simplificado, negociado, restringido, basado en acuerdo marco, etc.</li>
-          <li>Incluye licitaciones en curso (sin adjudicatario aún) y contratos adjudicados.</li>
-          <li><strong>No incluye los contratos menores.</strong> PLACSP los publica aparte y solo los de los organismos que tienen su perfil en la propia Plataforma, como muchos ayuntamientos; los de la administración autonómica no se publican en PLACSP.</li>
-        </ul>
-        <p id="sobre-periodo"></p>
-        <h3 data-i18n="sobre.frecuenciaTitulo">¿Con qué frecuencia se actualiza?</h3>
-        <p data-i18n-html="sobre.frecuenciaTexto">
-          Los datos se actualizan automáticamente cada <strong>lunes</strong> mediante GitHub Actions.
-          La fecha de la última actualización aparece en la cabecera de la página.
-        </p>
-        <h3 data-i18n="sobre.legalTitulo">Marco legal</h3>
-        <p data-i18n-html="sobre.legalTexto">
-          Los datos son de dominio público. Su reutilización está amparada por la
-          <a href="https://www.boe.es/buscar/act.php?id=BOE-A-2007-19814" target="_blank" rel="noopener noreferrer">Ley 37/2007</a>
-          sobre reutilización de la información del sector público y la
-          <a href="https://www.boe.es/buscar/act.php?id=BOE-A-2013-12887" target="_blank" rel="noopener noreferrer">Ley 19/2013</a>
-          de transparencia, acceso a la información pública y buen gobierno.
-        </p>
-        <h3 data-i18n="sobre.erroresTitulo">¿Encontraste un error?</h3>
-        <p data-i18n-html="sobre.erroresTexto">
-          Abre un <a href="https://github.com/albus-quinctus/ContratosCAM/issues" target="_blank" rel="noopener noreferrer">issue en GitHub</a>
-          o contacta con el autor. Los datos se muestran tal como los publica la fuente oficial; los errores en los datos originales
-          no pueden corregirse desde este proyecto.
-        </p>
-      </div>
+  <dialog class="modal modal--sobre" id="modal-sobre" aria-labelledby="modal-sobre-heading">
+    <button class="modal-close" id="modal-sobre-close" type="button" aria-label="Cerrar" data-i18n-aria-label="comun.cerrar">✕</button>
+    <h2 id="modal-sobre-heading" class="modal-sobre-title" data-i18n="sobre.titulo">Sobre los datos</h2>
+    <div class="modal-sobre-content">
+      <h3 data-i18n="sobre.origenTitulo">¿De dónde vienen los datos?</h3>
+      <p data-i18n-html="sobre.origenTexto">
+        Los contratos provienen de la
+        <a href="https://contrataciondelestado.es" target="_blank" rel="noopener noreferrer">Plataforma de Contratación del Sector Público (PLACSP)</a>,
+        el portal oficial del Ministerio de Hacienda donde todos los organismos públicos están obligados a publicar sus licitaciones
+        desde la entrada en vigor de la <strong>Ley 9/2017 de Contratos del Sector Público</strong>.
+      </p>
+      <h3 data-i18n="sobre.procesoTitulo">¿Cómo se procesan?</h3>
+      <p data-i18n-html="sobre.procesoTexto">
+        Un pipeline automatizado descarga semanalmente el feed Atom de PLACSP, filtra los contratos de la
+        <strong>Comunidad de Madrid</strong>, normaliza los campos (fechas, importes, nombres de organismos),
+        elimina duplicados y genera el archivo JSON que carga esta web. Todo el código es público y auditable en
+        <a href="https://github.com/albus-quinctus/ContratosCAM" target="_blank" rel="noopener noreferrer">GitHub</a>.
+      </p>
+      <h3 data-i18n="sobre.alcanceTitulo">¿Qué contratos incluye?</h3>
+      <ul data-i18n-html="sobre.alcanceLista">
+        <li>Contratos publicados en PLACSP por organismos de la Comunidad de Madrid.</li>
+        <li>Todos los procedimientos que se publican en PLACSP: abierto, abierto simplificado, negociado, restringido, basado en acuerdo marco, etc.</li>
+        <li>Incluye licitaciones en curso (sin adjudicatario aún) y contratos adjudicados.</li>
+        <li><strong>No incluye los contratos menores.</strong> PLACSP los publica aparte y solo los de los organismos que tienen su perfil en la propia Plataforma, como muchos ayuntamientos; los de la administración autonómica no se publican en PLACSP.</li>
+      </ul>
+      <p id="sobre-periodo"></p>
+      <h3 data-i18n="sobre.frecuenciaTitulo">¿Con qué frecuencia se actualiza?</h3>
+      <p data-i18n-html="sobre.frecuenciaTexto">
+        Los datos se actualizan automáticamente cada <strong>lunes</strong> mediante GitHub Actions.
+        La fecha de la última actualización aparece en la cabecera de la página.
+      </p>
+      <h3 data-i18n="sobre.legalTitulo">Marco legal</h3>
+      <p data-i18n-html="sobre.legalTexto">
+        Los datos son de dominio público. Su reutilización está amparada por la
+        <a href="https://www.boe.es/buscar/act.php?id=BOE-A-2007-19814" target="_blank" rel="noopener noreferrer">Ley 37/2007</a>
+        sobre reutilización de la información del sector público y la
+        <a href="https://www.boe.es/buscar/act.php?id=BOE-A-2013-12887" target="_blank" rel="noopener noreferrer">Ley 19/2013</a>
+        de transparencia, acceso a la información pública y buen gobierno.
+      </p>
+      <h3 data-i18n="sobre.erroresTitulo">¿Encontraste un error?</h3>
+      <p data-i18n-html="sobre.erroresTexto">
+        Abre un <a href="https://github.com/albus-quinctus/ContratosCAM/issues" target="_blank" rel="noopener noreferrer">issue en GitHub</a>
+        o contacta con el autor. Los datos se muestran tal como los publica la fuente oficial; los errores en los datos originales
+        no pueden corregirse desde este proyecto.
+      </p>
     </div>
-  </div>
+  </dialog>
 
   <script src="js/datos.js" defer></script>
   <script src="js/filtros.js" defer></script>

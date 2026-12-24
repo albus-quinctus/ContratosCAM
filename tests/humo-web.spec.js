@@ -8,16 +8,19 @@
  * Uso: npm run test:web
  */
 
+// Globales de las funciones que se ejecutan dentro de la página (page.evaluate)
+/* global window, document, getComputedStyle */
+
 import fs from 'fs';
 import { test, expect } from '@playwright/test';
 
-// Páginas del sitio, el dato que solo aparece cuando han cargado los contratos
-// y la sección que contiene sus gráficas
+// Páginas del sitio, el dato que solo aparece cuando han cargado los contratos,
+// la sección que contiene sus gráficas y el botón de cada fila que abre el detalle
 const PAGINAS = [
-  { ruta: '/', idioma: 'es', estadistica: '#stat-total', graficas: '#estadisticas' },
-  { ruta: '/ranking.html', idioma: 'es', estadistica: '#stat-total-adj', graficas: '.chart-section-ranking' },
-  { ruta: '/en/', idioma: 'en', estadistica: '#stat-total', graficas: '#estadisticas' },
-  { ruta: '/en/ranking.html', idioma: 'en', estadistica: '#stat-total-adj', graficas: '.chart-section-ranking' },
+  { ruta: '/', botonDetalle: '.btn-ficha', idioma: 'es', estadistica: '#stat-total', graficas: '#estadisticas' },
+  { ruta: '/ranking.html', botonDetalle: '.btn-detalle', idioma: 'es', estadistica: '#stat-total-adj', graficas: '.chart-section-ranking' },
+  { ruta: '/en/', botonDetalle: '.btn-ficha', idioma: 'en', estadistica: '#stat-total', graficas: '#estadisticas' },
+  { ruta: '/en/ranking.html', botonDetalle: '.btn-detalle', idioma: 'en', estadistica: '#stat-total-adj', graficas: '.chart-section-ranking' },
 ];
 
 // Páginas de contenido estático: sin datos que cargar, solo idioma y textos
@@ -534,3 +537,193 @@ for (const pagina of PAGINAS_RANKING) {
     expect(errores).toEqual([]);
   });
 }
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Accesibilidad: teclado, diálogos, gráficas, movimiento y tamaño de controles
+// ─────────────────────────────────────────────────────────────────────────────
+
+const DIALOGO_DETALLE = '#modal-detalle';
+const CERRAR_DETALLE = '#modal-close';
+const BOTON_SOBRE = '#btn-sobre-datos';
+const CERRAR_SOBRE = '#modal-sobre-close';
+const TABLA_GRAFICA = '.tabla-grafica';
+const SALTAR_CONTENIDO = '.saltar-contenido';
+const CONTENIDO = '#contenido';
+const CABECERA_FECHA = 'th[data-col="fecha_publicacion"]';
+const CABECERA_IMPORTE = 'th[data-col="importe"]';
+// Elementos del diálogo que pueden recibir el foco
+const ENFOCABLES = 'a[href], button';
+// Punto de la ventana que queda fuera del cuadro del diálogo
+const FUERA_DEL_DIALOGO = Object.freeze({ x: 5, y: 5 });
+// Lado mínimo, en píxeles, de los controles pequeños
+const LADO_MINIMO = 24;
+// Valor de una cifra en la etiqueta de una gráfica
+const CON_CIFRAS = /\d/;
+
+/**
+ * Dónde está el foco respecto al diálogo abierto. Al pasar del último elemento
+ * de un diálogo modal, Chromium lleva el foco a la interfaz del navegador y la
+ * página informa de document.body: el resto del documento queda inerte.
+ * @param {import('@playwright/test').Page} page
+ * @returns {Promise<'dialogo'|'navegador'|'fuera'>}
+ */
+function dondeEstaElFoco(page) {
+  return page.evaluate(selector => {
+    const activo = document.activeElement;
+    if (document.querySelector(selector).contains(activo)) return 'dialogo';
+    return activo === document.body ? 'navegador' : 'fuera';
+  }, DIALOGO_DETALLE);
+}
+
+test('la portada ordena con el teclado y lo indica con aria-sort', async ({ page }) => {
+  const errores = await abrirSinCdn(page, PAGINAS_INDICE[0].ruta);
+  await comprobarDatosCargados(page, PAGINAS_INDICE[0]);
+  await expect(page.locator(CABECERA_FECHA)).toHaveAttribute('aria-sort', 'descending');
+  await expect(page.locator('th[aria-sort]')).toHaveCount(1);
+  const iconos = page.locator('.sort-icon');
+  await expect(page.locator('.sort-icon[aria-hidden="true"]')).toHaveCount(await iconos.count());
+  await page.locator(`${CABECERA_IMPORTE} button`).focus();
+  await page.keyboard.press('Enter');
+  await expect(page.locator(CABECERA_IMPORTE)).toHaveAttribute('aria-sort', 'ascending');
+  await expect(page.locator(CABECERA_FECHA)).not.toHaveAttribute('aria-sort');
+  await page.keyboard.press('Enter');
+  await expect(page.locator(CABECERA_IMPORTE)).toHaveAttribute('aria-sort', 'descending');
+  expect(errores).toEqual([]);
+});
+
+for (const pagina of PAGINAS_ESPANOL) {
+  test(`${pagina.ruta}: el detalle se abre con el teclado, no deja salir el foco y Escape lo devuelve al botón`, async ({ page }) => {
+    const errores = await abrirSinCdn(page, pagina.ruta);
+    await comprobarDatosCargados(page, pagina);
+    await expect(page.locator('#tabla-body tr[role="button"]')).toHaveCount(0);
+    const boton = page.locator(pagina.botonDetalle).first();
+    const dialogo = page.locator(DIALOGO_DETALLE);
+    await boton.focus();
+    await page.keyboard.press('Enter');
+    await expect(dialogo).toBeVisible();
+    await expect(page.locator(CERRAR_DETALLE)).toBeFocused();
+    const cargado = PAGINAS_INDICE.includes(pagina) ? ENLACE_ANUNCIO : `${CELDA_ENLACE_RANKING} a`;
+    await expect(page.locator(cargado).first()).toBeVisible();
+    const pulsaciones = await dialogo.locator(ENFOCABLES).count() + 2;
+    for (let i = 0; i < pulsaciones; i++) {
+      await page.keyboard.press('Tab');
+      expect(await dondeEstaElFoco(page)).not.toBe('fuera');
+    }
+    await page.keyboard.press('Escape');
+    await expect(dialogo).toBeHidden();
+    await expect(boton).toBeFocused();
+
+    // Con el ratón: se abre desde la fila y se cierra con su botón o pulsando fuera
+    const celda = page.locator('#tabla-body tr').first().locator('td').nth(1);
+    await celda.click();
+    await page.locator(CERRAR_DETALLE).click();
+    await expect(dialogo).toBeHidden();
+    await expect(boton).toBeFocused();
+    await celda.click();
+    await expect(dialogo).toBeVisible();
+    await page.mouse.click(FUERA_DEL_DIALOGO.x, FUERA_DEL_DIALOGO.y);
+    await expect(dialogo).toBeHidden();
+    expect(errores).toEqual([]);
+  });
+}
+
+test('el modal «Sobre los datos» devuelve el foco a su botón', async ({ page }) => {
+  const errores = await abrirSinCdn(page, PAGINAS[0].ruta);
+  await comprobarDatosCargados(page, PAGINAS[0]);
+  await page.locator(BOTON_SOBRE).click();
+  await expect(page.locator(CERRAR_SOBRE)).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(page.locator(BOTON_SOBRE)).toBeFocused();
+  expect(errores).toEqual([]);
+});
+
+/** Indica, por cada gráfica de la página, su opción `animation`. */
+function animacionesDeGraficas(page, pagina) {
+  return page.locator(`${pagina.graficas} canvas`)
+    .evaluateAll(canvas => canvas.map(c => window.Chart.getChart(c).options.animation !== false));
+}
+
+for (const pagina of PAGINAS_ESPANOL) {
+  test(`${pagina.ruta}: cada gráfica tiene su tabla de datos y una etiqueta con cifras`, async ({ page }) => {
+    const errores = vigilarErrores(page);
+    await page.goto(pagina.ruta);
+    await comprobarDatosCargados(page, pagina);
+    const graficas = page.locator(`${pagina.graficas} canvas`);
+    await expect(page.locator(TABLA_GRAFICA)).toHaveCount(await graficas.count());
+    for (const grafica of await graficas.all()) {
+      await expect(grafica).toHaveAttribute('role', 'img');
+      await expect(grafica).toHaveAttribute('aria-label', CON_CIFRAS);
+      const tabla = page.locator(`#${await grafica.getAttribute('id')}-tabla`);
+      const primera = await tabla.locator('tbody tr th').first().textContent();
+      expect(await grafica.getAttribute('aria-label')).toContain(primera);
+    }
+    expect(errores).toEqual([]);
+  });
+
+  test(`${pagina.ruta}: con movimiento reducido las gráficas no se animan`, async ({ page }) => {
+    const comportamientoScroll = () => page.evaluate(() => getComputedStyle(document.documentElement).scrollBehavior);
+    await page.goto(pagina.ruta);
+    await comprobarDatosCargados(page, pagina);
+    await expect(page.locator(TABLA_GRAFICA).first()).toBeAttached();
+    expect(await animacionesDeGraficas(page, pagina)).not.toContain(false);
+
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto(pagina.ruta);
+    await comprobarDatosCargados(page, pagina);
+    await expect(page.locator(TABLA_GRAFICA).first()).toBeAttached();
+    expect(await animacionesDeGraficas(page, pagina)).not.toContain(true);
+    expect(await comportamientoScroll()).toBe('auto');
+  });
+}
+
+test('al cambiar de métrica, la tabla de la gráfica del ranking y el botón pulsado cambian', async ({ page }) => {
+  const errores = vigilarErrores(page);
+  const pagina = PAGINAS_RANKING[0];
+  await page.goto(pagina.ruta);
+  await comprobarDatosCargados(page, pagina);
+  const cabecera = page.locator(`${TABLA_GRAFICA} thead th`).last();
+  const textos = leerTraducciones(pagina.idioma).ranking;
+  await expect(cabecera).toHaveText(textos.ejeImporte);
+  const porContratos = page.locator('.chart-toggle-btn[data-metric="contratos"]');
+  await expect(porContratos).toHaveAttribute('aria-pressed', 'false');
+  await porContratos.click();
+  await expect(cabecera).toHaveText(textos.ejeContratos);
+  await expect(porContratos).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('.chart-toggle-btn[aria-pressed="true"]')).toHaveCount(1);
+  expect(errores).toEqual([]);
+});
+
+for (const pagina of [...PAGINAS, ...PAGINAS_SIN_DATOS]) {
+  test(`${pagina.ruta}: el primer Tab lleva al enlace para saltar al contenido`, async ({ page }) => {
+    await page.goto(pagina.ruta);
+    await expect(page.locator(SALTAR_CONTENIDO)).toHaveText(leerTraducciones(pagina.idioma).nav.saltarContenido);
+    await page.keyboard.press('Tab');
+    await expect(page.locator(SALTAR_CONTENIDO)).toBeFocused();
+    await page.keyboard.press('Enter');
+    await expect(page.locator(CONTENIDO)).toBeFocused();
+  });
+}
+
+// Controles pequeños: en qué página está cada uno y, si no está a la vista,
+// con qué se muestra
+const CONTROLES_PEQUENOS = [
+  { pagina: PAGINAS_INDICE[0], selectores: ['.pagination .btn', '.selector-anios .btn--sm', '.anio-chip', '.boton-orden'] },
+  { pagina: PAGINAS_RANKING[0], selectores: ['.pagination .btn', '.selector-anios .btn--sm', '.anio-chip', '.chart-toggle-btn'] },
+  { pagina: PAGINAS_INDICE[0], abrir: PAGINAS_INDICE[0].botonDetalle, selectores: [CERRAR_DETALLE] },
+];
+
+test('los controles pequeños miden al menos 24 px', async ({ page }) => {
+  for (const { pagina, abrir, selectores } of CONTROLES_PEQUENOS) {
+    await page.goto(pagina.ruta);
+    await comprobarDatosCargados(page, pagina);
+    if (abrir) await page.locator(abrir).first().click();
+    for (const selector of selectores) {
+      const controles = await page.locator(selector).all();
+      expect(controles.length, selector).toBeGreaterThan(0);
+      for (const control of controles) {
+        const { width, height } = await control.boundingBox();
+        expect(Math.min(width, height), selector).toBeGreaterThanOrEqual(LADO_MINIMO);
+      }
+    }
+  }
+});
