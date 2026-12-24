@@ -30,14 +30,19 @@ const CAMPOS_CSV = Object.freeze([
   'fecha_publicacion', 'fecha_adjudicacion', 'url_origen',
 ]);
 
-// Separador de los valores de una columna con varios (avisos_importe)
-const SEPARADOR_LISTA_CSV = ' | ';
+// Comienzo del nombre del CSV exportado
+const PREFIJO_CSV = 'contratoscam';
 
 // Sección de index.html que contiene las gráficas
 const ID_SECCION_GRAFICAS = 'estadisticas';
 
 const { COLORES, COLOR_PRINCIPAL, COLOR_RELLENO, COLOR_FONDO } = window.Presentacion;
 const { Filtros } = window;
+const {
+  SIN_DATO, CLASE_BADGE_DEFECTO, TECLA_CERRAR,
+  formatearImporte, formatearFecha, esc, sanitizarUrl, debounce, badgeClass,
+  mostrarFechaActualizacion, descargarCsv, inicializarModalSobre,
+} = window.Comun;
 
 // Clase CSS de cada estado, en el orden del ciclo de vida (la etiqueta sale de
 // locales/*.json → estados.<estado>). Las claves son los ESTADOS_VALIDOS del ETL
@@ -93,52 +98,17 @@ const estado = {
 // Utilidades
 // ─────────────────────────────────────────────────────────────────────────────
 
-function formatearImporte(valor) {
-  if (valor === null || valor === undefined) return '—';
-  return valor.toLocaleString(locale, {
-    style: 'currency',
-    currency: 'EUR',
-    maximumFractionDigits: 0,
-  });
-}
-
-function formatearFecha(fecha) {
-  if (!fecha) return '—';
-  const partes = fecha.split('-');
-  if (partes.length !== 3) return fecha;
-  return `${partes[2]}/${partes[1]}/${partes[0]}`;
-}
-
-function badgeClass(tipo) {
-  if (!tipo) return 'badge--default';
-  const t = tipo.toLowerCase();
-  if (t.includes('obra')) return 'badge--obras';
-  if (t.includes('servicio')) return 'badge--servicios';
-  if (t.includes('suministro')) return 'badge--suministros';
-  return 'badge--default';
-}
-
 /**
  * Devuelve la clase CSS y el texto legible para el badge de estado.
  * @param {string|null} estado
  * @returns {{cls: string, label: string}}
  */
 function badgeEstado(estadoVal) {
-  if (!estadoVal) return { cls: 'badge--default', label: '—' };
+  if (!estadoVal) return { cls: CLASE_BADGE_DEFECTO, label: SIN_DATO };
   return {
-    cls: CLASE_ESTADO[estadoVal] || 'badge--default',
+    cls: CLASE_ESTADO[estadoVal] || CLASE_BADGE_DEFECTO,
     label: t('estados.' + estadoVal, { defaultValue: estadoVal }),
   };
-}
-
-function esc(str) {
-  if (!str) return '';
-  return String(str)
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-    .replace(/'/g, '&#x27;');
 }
 
 /**
@@ -165,48 +135,8 @@ function resaltar(str) {
   });
 }
 
-/**
- * Valida que una URL tenga un protocolo seguro (http/https).
- * Previene inyección de javascript: en atributos href.
- * @param {string} url
- * @returns {string} URL segura o cadena vacía
- */
-function sanitizarUrl(url) {
-  if (!url) return '';
-  const urlTrimmed = String(url).trim();
-  // Solo permitir http:// y https://
-  if (/^https?:\/\//i.test(urlTrimmed)) {
-    return urlTrimmed;
-  }
-  return '';
-}
-
-function debounce(fn, ms) {
-  let timer;
-  return (...args) => {
-    clearTimeout(timer);
-    timer = setTimeout(() => fn(...args), ms);
-  };
-}
-
 function otrosAdjudicatarios(c) {
   return c.reparto_lotes ? c.reparto_lotes.otros : [];
-}
-
-// ─────────────────────────────────────────────────────────────────────────────
-// Carga de datos (ver js/datos.js)
-// ─────────────────────────────────────────────────────────────────────────────
-
-function mostrarFechaActualizacion(meta) {
-  const el = document.getElementById('data-update-date');
-  if (!el) return;
-  if (!meta || !meta.generado_en) {
-    el.textContent = t('actualizacion.desconocida');
-    return;
-  }
-  const fecha = new Date(meta.generado_en);
-  const opciones = { year: 'numeric', month: 'long', day: 'numeric' };
-  el.textContent = t('actualizacion.fecha', { fecha: fecha.toLocaleDateString(locale, opciones) });
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -590,46 +520,6 @@ function cerrarModal() {
 // ─────────────────────────────────────────────────────────────────────────────
 
 /**
- * Descarga como CSV los contratos dados (completos, con su detalle).
- * @param {object[]} contratos
- */
-function descargarCsv(contratos) {
-  /**
-   * Escapa un valor para CSV de forma segura:
-   * - Envuelve en comillas si contiene separador, comillas o saltos de línea
-   * - Escapa comillas dobles duplicándolas ("")
-   * - Previene CSV injection: si empieza con =, +, -, @ se prefija con apóstrofe
-   */
-  function escaparCsv(valor) {
-    let v = Array.isArray(valor) ? valor.join(SEPARADOR_LISTA_CSV) : String(valor ?? '');
-    // Prevenir CSV injection (fórmulas en Excel)
-    if (/^[=+\-@\t\r]/.test(v)) {
-      v = "'" + v;
-    }
-    // Si contiene separador, comillas o saltos de línea, envolver en comillas
-    if (v.includes(';') || v.includes('"') || v.includes('\n') || v.includes('\r')) {
-      return '"' + v.replace(/"/g, '""') + '"';
-    }
-    return v;
-  }
-
-  const filas = [
-    CAMPOS_CSV.join(';'),
-    ...contratos.map(c =>
-      CAMPOS_CSV.map(k => escaparCsv(c[k])).join(';')
-    ),
-  ];
-
-  const blob = new Blob(['\uFEFF' + filas.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = 'contratoscam-' + new Date().toISOString().split('T')[0] + '.csv';
-  a.click();
-  URL.revokeObjectURL(url);
-}
-
-/**
  * Exporta a CSV los contratos filtrados. Algunas columnas están en el detalle,
  * así que primero se piden los trozos que haga falta, avisándolo en el botón;
  * si falla, el botón lo indica y pulsarlo de nuevo reintenta.
@@ -643,7 +533,7 @@ async function exportarCsv() {
   try {
     const completos = await DatosCAM.cargarDetalles(contratos);
     boton.textContent = t('comun.exportarCsv');
-    descargarCsv(completos);
+    descargarCsv(PREFIJO_CSV, CAMPOS_CSV, completos.map(c => CAMPOS_CSV.map(k => c[k])));
   } catch (err) {
     console.error(err);
     boton.textContent = t('comun.errorCsv');
@@ -921,23 +811,10 @@ async function init() {
   });
 
   // 8. Modal "Sobre los datos"
-  const btnSobre = document.getElementById('btn-sobre-datos');
-  const overlayS = document.getElementById('modal-sobre-overlay');
-  const closeS   = document.getElementById('modal-sobre-close');
-  if (btnSobre && overlayS && closeS) {
-    const abrirSobre  = () => { overlayS.hidden = false; document.body.style.overflow = 'hidden'; closeS.focus(); };
-    const cerrarSobre = () => { overlayS.hidden = true;  document.body.style.overflow = ''; };
-    btnSobre.addEventListener('click', abrirSobre);
-    closeS.addEventListener('click', cerrarSobre);
-    overlayS.addEventListener('click', e => { if (e.target === e.currentTarget) cerrarSobre(); });
-  }
+  inicializarModalSobre();
 
   document.addEventListener('keydown', e => {
-    if (e.key === 'Escape') {
-      cerrarModal();
-      const overlayS2 = document.getElementById('modal-sobre-overlay');
-      if (overlayS2 && !overlayS2.hidden) { overlayS2.hidden = true; document.body.style.overflow = ''; }
-    }
+    if (e.key === TECLA_CERRAR) cerrarModal();
   });
 }
 
