@@ -660,6 +660,157 @@
           "total": 50
         }
       ]
+    },
+    {
+      "tipo": "correccion",
+      "fecha": "2026-12-24T16:54:41.524Z",
+      "correccion": "002-procedimientos-ted",
+      "motivo": "Procedimientos de TED según la lista PR_PROC (TED_EXPORT R2.0.9); null donde la etiqueta guardada no permite deducirlo",
+      "modificados": 614,
+      "cambios": [
+        {
+          "antes": "abierto",
+          "codigo": "TED 1/A/B/C/E/F/G/T/V/Z",
+          "despues": null,
+          "total": 515
+        },
+        {
+          "antes": "negociado_sin_publicidad",
+          "codigo": "TED 6/9",
+          "despues": null,
+          "total": 72
+        },
+        {
+          "antes": "negociado",
+          "codigo": "TED 3/4",
+          "despues": null,
+          "total": 27
+        }
+      ]
+    },
+    {
+      "tipo": "correccion",
+      "fecha": "2026-12-24T16:54:41.524Z",
+      "correccion": "003-estado-xml-pre-adjudicado",
+      "motivo": "Estado XML del código PRE: pre_adjudicacion pasa a pre_adjudicado",
+      "modificados": 168,
+      "cambios": [
+        {
+          "antes": "pre_adjudicacion",
+          "despues": "pre_adjudicado",
+          "total": 168
+        }
+      ]
+    },
+    {
+      "tipo": "correccion",
+      "fecha": "2026-12-24T16:54:41.524Z",
+      "correccion": "004-tipos-contrato",
+      "motivo": "Tipos de contrato según ContractCode 2.08 (CODICE) y NC_CONTRACT_NATURE de TED (R2.0.9); null donde la etiqueta guardada de TED no permite deducirlo",
+      "modificados": 66842,
+      "cambios": [
+        {
+          "antes": "servicios",
+          "codigo": "2",
+          "despues": "servicios",
+          "total": 29875
+        },
+        {
+          "antes": "otros",
+          "codigo": "50",
+          "despues": "patrimonial",
+          "total": 1292
+        },
+        {
+          "antes": "suministros",
+          "codigo": "1",
+          "despues": "suministros",
+          "total": 24087
+        },
+        {
+          "antes": "obras",
+          "codigo": "3",
+          "despues": "obras",
+          "total": 9406
+        },
+        {
+          "antes": "privado",
+          "codigo": "8",
+          "despues": "privado",
+          "total": 1466
+        },
+        {
+          "antes": "administrativo_especial",
+          "codigo": "7",
+          "despues": "administrativo_especial",
+          "total": 87
+        },
+        {
+          "antes": "concesion_obras",
+          "codigo": "21",
+          "despues": "gestion_servicios_publicos",
+          "total": 6
+        },
+        {
+          "antes": "concesion_servicios",
+          "codigo": "31",
+          "despues": "concesion_obras",
+          "total": 3
+        },
+        {
+          "antes": "patrimonial",
+          "codigo": "40",
+          "despues": "colaboracion_publico_privada",
+          "total": 1
+        },
+        {
+          "antes": "servicios",
+          "codigo": "TED 3/4",
+          "despues": null,
+          "total": 368
+        },
+        {
+          "antes": "suministros",
+          "codigo": "TED 2",
+          "despues": "suministros",
+          "total": 228
+        },
+        {
+          "antes": "obras",
+          "codigo": "TED 1",
+          "despues": "obras",
+          "total": 23
+        }
+      ]
+    },
+    {
+      "tipo": "correccion",
+      "fecha": "2026-12-24T16:55:12.393Z",
+      "motivo": "Procedimientos de TED recuperados de su API de búsqueda (procedure-type de eForms)",
+      "modificados": 2,
+      "cambios": [
+        {
+          "codigo": "open",
+          "despues": "abierto",
+          "total": 2
+        }
+      ]
+    },
+    {
+      "tipo": "integracion",
+      "fecha": "2026-12-24T17:09:50.471Z",
+      "lote": {
+        "placsp": 0,
+        "ted_ue": 619
+      },
+      "periodo_origen": {
+        "desde": "2016-07-13",
+        "hasta": "2017-01-05"
+      },
+      "recibidos": 619,
+      "anadidos": 0,
+      "modificados": 619,
+      "sin_cambios": 66986
     }
   ]
 }
