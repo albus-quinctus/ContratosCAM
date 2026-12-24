@@ -18,6 +18,9 @@
  * único NIF fiable; en cualquier otro caso se deja con su NIF y se anota para
  * revisión. Los nombres de NOMBRES_SIN_ASIGNAR nunca se asignan por nombre.
  *
+ * Las personas físicas no se identifican por su DNI, que se publica
+ * enmascarado, sino por un id correlativo (ver seudonimizarPersonas).
+ *
  * El nombre que publica la fuente se conserva en `adjudicatario_original`
  * cuando la resolución lo sustituye por el canónico.
  *
@@ -26,6 +29,7 @@
  */
 
 import { nifFiable, estadoNif } from './nif.js';
+import { enmascararNif, esNifPersonaFisica, esNifEnmascarado } from './enmascarar-nif.js';
 import { NOMBRES_SIN_ASIGNAR } from './empresas-conocidas.js';
 import { REGLAS_ORGANISMO } from './organismos-conocidos.js';
 
@@ -239,6 +243,168 @@ export function nombreDeFuente(contrato) {
   return contrato.adjudicatario_original ?? contrato.adjudicatario;
 }
 
+// ─────────────────────────────────────────────────────────────────────────────
+// Personas físicas: id que no sale de su NIF
+// ─────────────────────────────────────────────────────────────────────────────
+
+/**
+ * Id de las personas físicas: un prefijo y un número correlativo. No se
+ * deriva del DNI (un hash sin sal se deshace probando todos los DNI), porque
+ * el NIF completo no se publica (ver lib/enmascarar-nif.js).
+ */
+export const PREFIJO_ID_PERSONA = 'pf-';
+const CIFRAS_ID_PERSONA = 5;
+const PATRON_ID_PERSONA = new RegExp(`^${PREFIJO_ID_PERSONA}(\\d{${CIFRAS_ID_PERSONA},})$`);
+
+/**
+ * Indica si un identificador es el id de una persona física.
+ * @param {string|null} id
+ * @returns {boolean}
+ */
+export function esIdPersona(id) {
+  return typeof id === 'string' && PATRON_ID_PERSONA.test(id);
+}
+
+/**
+ * Número correlativo de un id de persona física.
+ * @param {string} id
+ * @returns {number}
+ */
+function numeroIdPersona(id) {
+  return Number(id.match(PATRON_ID_PERSONA)[1]);
+}
+
+/**
+ * Id de persona física de un número correlativo.
+ * @param {number} numero
+ * @returns {string}
+ */
+function idPersona(numero) {
+  return `${PREFIJO_ID_PERSONA}${String(numero).padStart(CIFRAS_ID_PERSONA, '0')}`;
+}
+
+/**
+ * Indica si un identificador agrupa contratos con seguridad: un NIF fiable o
+ * el id de una persona física.
+ * @param {string|null} id
+ * @returns {boolean}
+ */
+function identificadorFiable(id) {
+  return nifFiable(id) || esIdPersona(id);
+}
+
+/**
+ * Clave con la que se reconoce a una persona física ya publicada: su NIF
+ * enmascarado y su nombre.
+ * @param {string} nif - NIF completo o ya enmascarado
+ * @param {string} nombre
+ * @returns {string}
+ */
+function clavePersona(nif, nombre) {
+  return `${enmascararNif(nif)}|${claveEmpresa(nombre)}`;
+}
+
+/**
+ * Sustituye el NIF de las personas físicas por su id de persona, para que la
+ * resolución las agrupe por ese id y nunca por el DNI.
+ *
+ * - Los contratos ya publicados llevan el NIF enmascarado y su id en
+ *   entity_id: conservan ese id.
+ * - Los que traen un NIF completo y fiable (los que acaban de llegar de las
+ *   fuentes) se agrupan por NIF. Cada grupo toma el id de la persona publicada con el
+ *   mismo NIF enmascarado y el mismo nombre, si hay una sola. Si no hay
+ *   ninguna, o hay varias, recibe un id nuevo: mejor una persona separada en
+ *   dos que dos personas fusionadas en una.
+ * - Un NIF de persona física no fiable (control erróneo, sin letra) se
+ *   sustituye por el enmascarado, que tampoco es fiable: la resolución lo
+ *   sigue agrupando por nombre como a cualquier NIF no fiable.
+ * - Los ids nuevos siguen al mayor de los contratos y del registro, en el
+ *   orden del primer id de contrato de cada grupo (no en el de los DNI).
+ *
+ * El NIF que queda en el contrato es provisional: hay que devolverle el suyo
+ * antes de guardar y enmascararlo (ver lib/enmascarar-nif.js).
+ *
+ * @param {object[]} contratos
+ * @param {object} [registro] - Registro maestro, para no reutilizar sus ids
+ * @returns {{ contratos: object[], idPorNif: Map<string, string>, nuevas: number, reutilizadas: number, ambiguas: number }}
+ *   `idPorNif` da el id de cada NIF completo y fiable; `ambiguas`, los grupos que
+ *   casaban con más de una persona publicada (reciben un id nuevo)
+ */
+export function seudonimizarPersonas(contratos, registro = { empresas: {} }) {
+  let ultimo = Object.keys(registro.empresas || {}).filter(esIdPersona).map(numeroIdPersona)
+    .reduce((maximo, numero) => Math.max(maximo, numero), 0);
+  const idsPorClave = new Map();
+  const nifsPersona = new Map();
+
+  for (const c of contratos) {
+    const nombre = nombreDeFuente(c);
+    if (esIdPersona(c.entity_id)) {
+      ultimo = Math.max(ultimo, numeroIdPersona(c.entity_id));
+      if (nombre && (esNifEnmascarado(c.nif_adjudicatario) || esNifPersonaFisica(c.nif_adjudicatario))) {
+        const clave = clavePersona(c.nif_adjudicatario, nombre);
+        if (!idsPorClave.has(clave)) idsPorClave.set(clave, new Set());
+        idsPorClave.get(clave).add(c.entity_id);
+      }
+    }
+    if (esNifPersonaFisica(c.nif_adjudicatario) && nifFiable(c.nif_adjudicatario)) {
+      if (!nifsPersona.has(c.nif_adjudicatario)) nifsPersona.set(c.nif_adjudicatario, []);
+      nifsPersona.get(c.nif_adjudicatario).push(c);
+    }
+  }
+
+  const primerId = grupo => grupo.map(c => c.id).sort()[0];
+  const grupos = [...nifsPersona.entries()].sort(([, a], [, b]) => primerId(a).localeCompare(primerId(b)));
+
+  const idPorNif = new Map();
+  let nuevas = 0;
+  let ambiguas = 0;
+  for (const [nif, grupo] of grupos) {
+    const candidatos = new Set(grupo
+      .filter(c => nombreDeFuente(c))
+      .flatMap(c => [...(idsPorClave.get(clavePersona(nif, nombreDeFuente(c))) ?? [])]));
+    if (candidatos.size === 1) {
+      idPorNif.set(nif, [...candidatos][0]);
+      continue;
+    }
+    if (candidatos.size > 1) ambiguas++;
+    ultimo++;
+    nuevas++;
+    idPorNif.set(nif, idPersona(ultimo));
+  }
+
+  const seudonimizados = contratos.map(c => {
+    const id = idPorNif.get(c.nif_adjudicatario)
+      ?? (esNifEnmascarado(c.nif_adjudicatario) && esIdPersona(c.entity_id) ? c.entity_id : null);
+    return { ...c, nif_adjudicatario: id ?? enmascararNif(c.nif_adjudicatario) };
+  });
+
+  return { contratos: seudonimizados, idPorNif, nuevas, reutilizadas: idPorNif.size - nuevas, ambiguas };
+}
+
+/**
+ * Quita del registro las entradas cuya clave es el NIF de una persona física.
+ * Su nombre canónico y sus aliases pasan al id de la persona, si se conoce y
+ * aún no tiene entrada; el resto se descarta (construirRegistro la vuelve a
+ * crear con el id a partir de los contratos). Los aliases_sin_nif se
+ * recalculan en construirRegistro.
+ *
+ * @param {object} registro - Registro maestro (no se modifica)
+ * @param {Map<string, string>} idPorNif - De seudonimizarPersonas
+ * @returns {object} Nuevo registro
+ */
+export function quitarNifsPersonaDelRegistro(registro, idPorNif) {
+  const empresas = {};
+  for (const [clave, empresa] of Object.entries(registro.empresas || {})) {
+    if (!esNifPersonaFisica(clave)) {
+      empresas[clave] = empresa;
+      continue;
+    }
+    const id = idPorNif.get(clave);
+    if (id && !(id in empresas) && !(id in (registro.empresas || {}))) empresas[id] = empresa;
+  }
+  return { ...registro, empresas };
+}
+
 /**
  * Índice de nombres → NIF fiables que los usan, con el nombre canónico y los
  * alias de cada empresa del registro y con los aliases_sin_nif. Ignora los
@@ -260,13 +426,13 @@ export function indiceNifsPorNombre(registro, nombresExcluidos = NOMBRES_SIN_ASI
   };
 
   for (const [nif, empresa] of Object.entries(registro.empresas || {})) {
-    if (!nifFiable(nif)) continue;
+    if (!identificadorFiable(nif)) continue;
     for (const nombre of [empresa.nombre_canonico, ...(empresa.aliases || [])]) {
       anotar(claveEmpresa(nombre), nif);
     }
   }
   for (const [clave, nif] of Object.entries(registro.aliases_sin_nif || {})) {
-    if (nifFiable(nif)) anotar(clave, nif);
+    if (identificadorFiable(nif)) anotar(clave, nif);
   }
   return indice;
 }
@@ -340,7 +506,7 @@ export class EntityResolver {
   resolverEmpresa(adjudicatario, nif) {
     if (!adjudicatario) return { entityId: null, nombreCanónico: null, via: null, candidatos: [] };
 
-    if (nifFiable(nif)) {
+    if (identificadorFiable(nif)) {
       return {
         entityId: nif,
         nombreCanónico: this._canonicoDe(nif, adjudicatario),
@@ -424,7 +590,7 @@ export function construirRegistro(contratos, registroExistente = null, { nombres
   // Crear/actualizar entradas en el registro
   for (const [nif, freq] of porNIF) {
     const nombre = nombreCanónico(freq);
-    const aliases = nifFiable(nif) ? [...freq.keys()].filter(n => n !== nombre) : [];
+    const aliases = identificadorFiable(nif) ? [...freq.keys()].filter(n => n !== nombre) : [];
 
     if (!registro.empresas[nif]) {
       registro.empresas[nif] = {

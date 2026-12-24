@@ -322,6 +322,7 @@
     "frecuenciaTexto": "The data is updated automatically every <strong>Monday</strong> through GitHub Actions. The date of the last update is shown at the top of the page.",
     "legalTitulo": "Legal framework",
     "legalTexto": "The data is in the public domain. Its reuse is covered by <a href=\"https://www.boe.es/buscar/act.php?id=BOE-A-2007-19814\" target=\"_blank\" rel=\"noopener noreferrer\">Law 37/2007</a> on the reuse of public sector information and <a href=\"https://www.boe.es/buscar/act.php?id=BOE-A-2013-12887\" target=\"_blank\" rel=\"noopener noreferrer\">Law 19/2013</a> on transparency, access to public information and good governance.",
+    "privacidadTexto": "When the contractor is an individual, their DNI or NIE is published masked, as recommended by the <a href=\"https://www.aepd.es/documento/orientaciones-da7.pdf\" target=\"_blank\" rel=\"noopener noreferrer\">Spanish Data Protection Agency</a>: only four digits are shown (for example, ***4567**). The name is kept, as in the official notices.",
     "erroresTitulo": "Found an error?",
     "erroresTexto": "Open an <a href=\"https://github.com/albus-quinctus/ContratosCAM/issues\" target=\"_blank\" rel=\"noopener noreferrer\">issue on GitHub</a> or contact the author. The data is shown exactly as published by the official source; errors in the original data cannot be fixed from this project.",
     "cifrasTitulo": "How to read the figures",
