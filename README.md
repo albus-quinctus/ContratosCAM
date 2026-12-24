@@ -332,12 +332,15 @@ Este proyecto es open source y acepta contribuciones. Algunas formas de ayudar:
 - **Reportar errores en los datos** — Si encuentras un contrato mal procesado, abre un issue.
 - **Adaptar el proyecto** — ¿Quieres hacer lo mismo para otra comunidad autónoma? El código está diseñado para ser reutilizable.
 
+Cada cambio va en su propia rama `tarea/<tema>` creada desde `develop`, con el pull request contra `develop`. El proceso completo (commits, tareas en paralelo y ficheros con un único dueño por ronda) está en [`plans/proceso-trabajo.md`](plans/proceso-trabajo.md).
+
 ---
 
 ## 📖 Documentación
 
 - [`plans/arquitectura.md`](plans/arquitectura.md) — Arquitectura técnica y decisiones de diseño
 - [`plans/roadmap.md`](plans/roadmap.md) — Hoja de ruta detallada por fases
+- [`plans/proceso-trabajo.md`](plans/proceso-trabajo.md) — Ramas, commits y tareas en paralelo
 - [`docs/fuentes-datos.md`](docs/fuentes-datos.md) — Guía de fuentes de datos oficiales
 
 ---
