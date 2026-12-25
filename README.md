@@ -292,8 +292,8 @@ Los datos son de **dominio público** y su reutilización está amparada por la 
 - **Base de datos local:** SQLite (via `sql.js` — WebAssembly, sin compilación nativa)
 - **Base de datos en la nube (futura):** [Turso](https://turso.tech) (SQLite gestionado)
 - **Frontend:** HTML5, CSS3, JavaScript Vanilla (sin frameworks)
-- **Gráficas:** Chart.js 4.4 (CDN con SRI)
-- **Seguridad:** Subresource Integrity, escape XSS, validación de URLs, protección CSV injection
+- **Gráficas:** Chart.js 4.4, servido desde el propio sitio (`src/web/js/vendor/`) y cargado cuando la gráfica entra en pantalla
+- **Seguridad:** escape XSS, validación de URLs, protección CSV injection
 - **Deploy:** GitHub Pages (solo frontend + datos procesados)
 - **CI/CD:** GitHub Actions (actualización semanal automática + validación)
 

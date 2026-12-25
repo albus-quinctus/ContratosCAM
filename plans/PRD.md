@@ -135,7 +135,7 @@ Una **web pública, gratuita y sin registro** que:
 |----|-----------|------------------------|
 | NF-01 | **Accesibilidad** | Funciona sin registro, sin cookies, sin instalación |
 | NF-02 | **Rendimiento** | Carga inicial < 3s en conexión 4G con datos < 20 MB |
-| NF-03 | **Seguridad** | XSS prevenido (escape de datos), SRI en CDN, sin datos de usuario |
+| NF-03 | **Seguridad** | XSS prevenido (escape de datos), sin scripts de CDN externos, sin datos de usuario |
 | NF-04 | **Auditabilidad** | Código fuente público, sin minificación, sin transpilación |
 | NF-05 | **Reproducibilidad** | Cualquiera con Node.js 20 puede ejecutar el pipeline y obtener los mismos datos |
 | NF-06 | **Coste** | $0/mes — solo servicios gratuitos (GitHub Pages, GitHub Actions) |
@@ -403,7 +403,7 @@ Una **web pública, gratuita y sin registro** que:
 | PLACSP (fuente de datos — feed Atom) | Medio (puede cambiar URLs) | Ficheros XML anuales de PLACE |
 | PLACE (Registro de Contratos — XML anuales) | Bajo (ficheros estáticos publicados por Hacienda) | PLACSP como fallback |
 | TED-UE (API v3) | Bajo (API pública de la UE, estable) | Descarga bulk de TED |
-| Chart.js CDN (jsdelivr) | Bajo (CDN redundante) | Servir localmente |
+| Chart.js CDN (jsdelivr) | Resuelto: se sirve desde el propio sitio | Servir localmente |
 
 ---
 

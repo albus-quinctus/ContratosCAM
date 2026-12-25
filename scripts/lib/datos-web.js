@@ -6,7 +6,8 @@
  * procese menos en cada visita. Fuente única de su formato: la web no repite
  * campos, tamaños ni rutas, los lee del índice que se genera aquí.
  *
- *   data/web/indice.json                  ← años, ficheros de cada año y tamaño de trozo
+ *   data/web/indice.json                  ← años, ficheros de cada año, los de por defecto y tamaño de trozo
+ *   data/web/resumen.json                 ← lo que pinta la portada para los años por defecto, sin filtros
  *   data/web/listado/<año>.json           ← lo que necesitan la tabla, los filtros y el ranking
  *   data/web/detalle/<año>-<kkk>.json     ← el resto de campos, en trozos de TAMANO_TROZO contratos
  *
@@ -44,6 +45,16 @@ export const RUTA_DATOS_WEB = 'data/web';
 /** Subcarpetas de los datos de la web */
 export const CARPETA_LISTADO = 'listado';
 export const CARPETA_DETALLE = 'detalle';
+
+/**
+ * Años que se cargan al abrir la página: los más recientes con año (sin contar
+ * los contratos sin fecha). La web los lee de `porDefecto` del índice.
+ */
+export const ANIOS_POR_DEFECTO = 2;
+
+/** Resumen de la portada y versión de su formato (también los usa src/web/js/datos.js) */
+export const ARCHIVO_RESUMEN = 'resumen.json';
+export const VERSION_RESUMEN = 1;
 
 /** Contratos que agrupa cada trozo del detalle */
 export const TAMANO_TROZO = 500;
@@ -294,12 +305,40 @@ export function datosWebDeArchivo(entrada, contratos, tamanoTrozo = TAMANO_TROZO
  * Índice de los datos de la web, que la web lee para saber qué pedir.
  * @param {Array<{ anio: string|null, archivo: string, total: number, detalle: string[] }>} entradasIndice - Entradas de datosWebDeArchivo, en el orden del índice de contratos
  * @param {number} [tamanoTrozo]
- * @returns {{ total: number, tamanoTrozo: number, archivos: object[] }}
+ * @returns {{ total: number, tamanoTrozo: number, porDefecto: string[], archivos: object[] }}
+ *   `porDefecto`: rutas de los listados que se cargan al abrir la página
  */
 export function indiceWeb(entradasIndice, tamanoTrozo = TAMANO_TROZO) {
   return {
     total: entradasIndice.reduce((suma, entrada) => suma + entrada.total, 0),
     tamanoTrozo,
+    porDefecto: entradasIndice.filter(entrada => entrada.anio)
+      .slice(0, ANIOS_POR_DEFECTO)
+      .map(entrada => entrada.archivo),
     archivos: entradasIndice,
+  };
+}
+
+/**
+ * Resumen de la portada: lo que pinta la web para los años por defecto sin
+ * filtros, calculado con las mismas funciones que usa el navegador.
+ * Función pura: no escribe nada.
+ * @param {Array<{ archivo: string, contratos: object[] }>} listados - Listados
+ *   por defecto, en el orden del índice
+ * @param {string|null} generadoEn - meta.generado_en
+ * @param {object} calculos - CalculosCAM (ver lib/calculos-web.js)
+ * @returns {{ version: number, archivos: string[], cifras: object, periodo: object|null,
+ *   concentracion: object, graficas: object, primeraPagina: object[] }}
+ */
+export function resumenPortada(listados, generadoEn, calculos) {
+  const contratos = listados.flatMap(listado => listado.contratos);
+  return {
+    version: VERSION_RESUMEN,
+    archivos: listados.map(listado => listado.archivo),
+    cifras: calculos.cifrasPortada(contratos),
+    periodo: calculos.periodoReciente(contratos, generadoEn),
+    concentracion: calculos.concentracionAdjudicado(contratos),
+    graficas: calculos.seriesGraficas(contratos),
+    primeraPagina: calculos.primeraPagina(contratos),
   };
 }

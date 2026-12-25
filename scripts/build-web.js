@@ -7,8 +7,9 @@
  *   incluidos los contratos por año de data/processed/contratos/), salvo los
  *   de FICHEROS_NO_PUBLICADOS.
  * - Genera los datos que lee la web (_site/data/web/): el listado de cada año
- *   y su detalle en trozos (ver scripts/lib/datos-web.js). Solo escribe en
- *   _site/; los datos de data/ no se modifican.
+ *   y su detalle en trozos, y el resumen con el que se pinta la portada antes de
+ *   bajar los listados (ver scripts/lib/datos-web.js). Solo escribe en _site/;
+ *   los datos de data/ no se modifican.
  * - Genera las páginas de cada idioma (la raíz y p. ej. _site/en/) a partir de
  *   las páginas en español: mismo HTML con su `lang`, las rutas a los recursos
  *   compartidos relativas a su directorio y, para buscadores y redes sociales,
@@ -28,7 +29,8 @@ import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import { PUBLICADO_DIR, INDICE_ARCHIVO, leerIndice, leerArchivoContratos } from './lib/almacen-contratos.js';
-import { RUTA_DATOS_WEB, datosWebDeArchivo, indiceWeb } from './lib/datos-web.js';
+import { RUTA_DATOS_WEB, ARCHIVO_RESUMEN, datosWebDeArchivo, indiceWeb, resumenPortada } from './lib/datos-web.js';
+import { CalculosCAM } from './lib/calculos-web.js';
 import { anotarDuplicados } from './lib/duplicados.js';
 import { buscarNifsEnCarpeta } from './lib/privacidad.js';
 
@@ -40,7 +42,11 @@ const SALIDA_DIR = path.join(RAIZ, '_site');
 const SALIDA_DATA_DIR = path.join(SALIDA_DIR, 'data/processed');
 const SALIDA_DATOS_WEB_DIR = path.join(SALIDA_DIR, RUTA_DATOS_WEB);
 
-const BYTES_POR_MB = 1024 * 1024;
+const BYTES_POR_KB = 1024;
+const BYTES_POR_MB = BYTES_POR_KB * BYTES_POR_KB;
+
+// Metadatos de la última actualización, dentro de data/processed/
+const ARCHIVO_META = 'meta.json';
 
 // Ficheros de data/processed/ que no lee la web y no se publican en el sitio
 const FICHEROS_NO_PUBLICADOS = ['nif-cache.json'];
@@ -114,15 +120,26 @@ function escribirJson(ruta, datos) {
 }
 
 /**
+ * @returns {string|null} Fecha de los datos (generado_en de meta.json), o null
+ *   si no hay metadatos
+ */
+function leerGeneradoEn() {
+  const ruta = path.join(DATA_DIR, ARCHIVO_META);
+  if (!fs.existsSync(ruta)) return null;
+  return JSON.parse(fs.readFileSync(ruta, 'utf8')).generado_en ?? null;
+}
+
+/**
  * Genera en _site/ los datos de la web (listados y trozos de detalle de cada
- * año, más su índice) a partir de los contratos publicados. Las copias de un
+ * año, más su índice y el resumen de la portada) a partir de los contratos publicados. Las copias de un
  * contrato pueden estar en años distintos, así que se leen todos antes.
- * @returns {{ numListados: number, numTrozos: number, bytes: number }}
+ * @returns {{ numListados: number, numTrozos: number, bytes: number, bytesResumen: number }}
  */
 function generarDatosWeb() {
   let bytes = 0;
   let numTrozos = 0;
   const entradasIndice = [];
+  const listados = new Map();
 
   const porAnio = leerIndice(PUBLICADO_DIR).archivos
     .map(entrada => ({ entrada, contratos: leerArchivoContratos(PUBLICADO_DIR, entrada.archivo) }));
@@ -133,13 +150,20 @@ function generarDatosWeb() {
     const { entradaIndice, ficheros } = datosWebDeArchivo(entrada, anotados);
     for (const { ruta, contenido } of ficheros) {
       bytes += escribirJson(path.join(SALIDA_DATOS_WEB_DIR, ruta), contenido);
+      if (ruta === entradaIndice.archivo) listados.set(ruta, contenido);
     }
     numTrozos += entradaIndice.detalle.length;
     entradasIndice.push(entradaIndice);
   }
 
-  bytes += escribirJson(path.join(SALIDA_DATOS_WEB_DIR, INDICE_ARCHIVO), indiceWeb(entradasIndice));
-  return { numListados: entradasIndice.length, numTrozos, bytes };
+  const indice = indiceWeb(entradasIndice);
+  bytes += escribirJson(path.join(SALIDA_DATOS_WEB_DIR, INDICE_ARCHIVO), indice);
+  const resumen = resumenPortada(
+    indice.porDefecto.map(archivo => ({ archivo, contratos: listados.get(archivo) })),
+    leerGeneradoEn(), CalculosCAM);
+  const bytesResumen = escribirJson(path.join(SALIDA_DATOS_WEB_DIR, ARCHIVO_RESUMEN), resumen);
+  bytes += bytesResumen;
+  return { numListados: entradasIndice.length, numTrozos, bytes, bytesResumen };
 }
 
 /**
@@ -232,6 +256,7 @@ function main() {
   console.log(`✅ Sitio generado en ${path.relative(RAIZ, SALIDA_DIR)}/`);
   console.log(`   Datos: ${numJsons} JSON copiados`);
   console.log(`   Datos web: ${datosWeb.numListados} listados, ${datosWeb.numTrozos} trozos de detalle (${(datosWeb.bytes / BYTES_POR_MB).toFixed(1)} MB)`);
+  console.log(`   Resumen de la portada: ${(datosWeb.bytesResumen / BYTES_POR_KB).toFixed(1)} KB`);
   for (const idioma of IDIOMAS) {
     console.log(`   /${idioma.ruta}: ${paginas.join(', ')}`);
   }

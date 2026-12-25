@@ -29,13 +29,6 @@
   <!-- Favicon -->
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' fill='%23faf8f3'/><text x='16' y='25' font-family='Georgia,serif' font-size='26' font-weight='700' text-anchor='middle' fill='%23c8102e'>C</text></svg>" />
 
-  <!-- Chart.js con Subresource Integrity (SRI) -->
-  <script
-    src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"
-    integrity="sha384-e6nUZLBkQ86NJ6TVVKAeSaK8jWa3NhkYWZFomE39AvDbQWeie9PlQqM3pmYW5d1g"
-    crossorigin="anonymous"
-  ></script>
-
   <!-- i18next + detector de idioma, servidos desde el propio sitio: sin ellos
        la página no arranca, así que no deben depender de un CDN externo -->
   <script src="js/vendor/i18next-26.4.2/i18next.min.js"></script>
@@ -374,6 +367,7 @@
     </div>
   </dialog>
 
+  <script src="js/calculos.js" defer></script>
   <script src="js/datos.js" defer></script>
   <script src="js/filtros.js" defer></script>
   <script src="js/presentacion.js" defer></script>
