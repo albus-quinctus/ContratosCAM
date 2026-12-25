@@ -17,6 +17,9 @@ data/raw/historico/
 # ── Copia de trabajo de los contratos (se publica con npm run publicar) ──────
 data/trabajo/
 
+# ── Exportación OCDS (se genera con npm run ocds) ────────────────────────────
+data/ocds/
+
 # ── Base de datos SQLite (se genera localmente) ──────────────────────────────
 data/db/*.db
 data/db/*.db-shm

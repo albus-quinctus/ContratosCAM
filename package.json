@@ -47,6 +47,7 @@
     "serve": "npx serve . --listen 3000",
     "dev": "npm run serve",
     "build:web": "node scripts/build-web.js",
+    "ocds": "node scripts/exportar-ocds.js",
     "preview:web": "npm run build:web && npx serve _site --listen 3000",
     "capturas": "node scripts/capturar-web.js"
   },
