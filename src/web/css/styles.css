@@ -314,6 +314,7 @@ main[tabindex="-1"]:focus { outline: none; }
 }
 
 .search-input::placeholder { color: var(--color-text-muted); }
+.search-input:disabled { opacity: .4; }
 
 .search-input:focus {
   outline: 2px solid var(--color-primary);
@@ -362,6 +363,7 @@ main[tabindex="-1"]:focus { outline: none; }
 }
 
 .anio-chip:has(input:focus-visible) { outline: 2px solid var(--color-primary); outline-offset: 2px; }
+.anio-chip:has(input:disabled) { opacity: .4; cursor: default; }
 
 .selector-anios .btn--sm {
   border: none;
@@ -552,6 +554,8 @@ main[tabindex="-1"]:focus { outline: none; }
   cursor: pointer;
   white-space: nowrap;
 }
+
+.boton-orden:disabled { opacity: .4; cursor: default; }
 
 .contratos-table th.sortable .sort-icon {
   opacity: .35;

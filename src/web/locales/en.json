@@ -204,6 +204,7 @@
     "resultadosAria": "Search results",
     "sinContratos": "No contracts match the selected filters.",
     "cargandoContratos": "Loading contracts...",
+    "cargandoResto": "Loading the rest of the contracts…",
     "paginacionAria": "Results pagination",
     "colObjeto": "Contract subject",
     "tedTitulo": "European data (TED-EU)",

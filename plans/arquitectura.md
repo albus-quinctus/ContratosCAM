@@ -61,7 +61,7 @@ graph TD
 | **Base de datos local** | SQLite via `sql.js` (WebAssembly) | Sin compilación nativa, portátil, un solo archivo |
 | **Base de datos en la nube (futura)** | Turso | SQLite gestionado, sin pausas, tier gratuito generoso |
 | **Frontend** | HTML + CSS + JS Vanilla | Sin build step, auditable, deploy directo en GitHub Pages |
-| **Gráficas** | Chart.js 4.4 (CDN con SRI) | Ligero, sin dependencias de build, integridad verificada |
+| **Gráficas** | Chart.js 4.4, servido desde el propio sitio (`src/web/js/vendor/`) y cargado al verse | Ligero, sin dependencias de build ni CDN externo |
 | **Deploy** | GitHub Pages (solo `src/web/` + `data/processed/`) | Gratuito, CDN global, sin exponer código del pipeline |
 | **CI/CD** | GitHub Actions | Gratuito, actualización semanal automática + validación |
 
@@ -313,7 +313,7 @@ flowchart TD
 - **XSS:** Todos los valores de datos se escapan con `esc()` antes de insertarse en el DOM.
 - **CSV injection:** Los valores exportados se prefijan con `'` si empiezan por `=`, `+`, `-`, `@`.
 - **URL injection:** Las URLs de origen se validan con `sanitizarUrl()` para permitir solo `http://` y `https://`.
-- **Supply-chain:** Chart.js se carga con Subresource Integrity (SRI) — hash SHA-384 verificado.
+- **Supply-chain:** Chart.js e i18next se sirven desde el propio sitio (`src/web/js/vendor/`), copiados del paquete oficial de npm: no se carga código de CDN externos.
 - **Meta headers:** `X-Content-Type-Options: nosniff` y `referrer: no-referrer` configurados.
 - **Deploy aislado:** GitHub Pages solo recibe `src/web/` + `data/processed/`, nunca scripts del pipeline ni configuración interna.
 - **Sin datos de usuario:** La aplicación no recoge ningún dato personal. No hay formularios de registro, no hay cookies de seguimiento.

@@ -544,10 +544,26 @@ function mostrarNotaCifras(contratos, vista) {
 // Gráfica Top 10
 // ─────────────────────────────────────────────────────────────────────────────
 
+// Hay un pintado de la gráfica esperando a Chart.js
+let graficaPendiente = false;
+
+/**
+ * Pinta la gráfica cuando Chart.js está disponible (ver
+ * Presentacion.cargarGraficas), con el estado que haya en ese momento. Las
+ * peticiones que llegan mientras tanto se quedan en un solo pintado.
+ */
 function renderizarGrafica() {
   const canvas = document.getElementById('chart-top10');
-  if (!canvas || !Presentacion.graficasDisponibles(canvas.closest('section'))) return;
+  if (!canvas || graficaPendiente) return;
+  graficaPendiente = true;
+  Presentacion.cargarGraficas(canvas.closest('section')).then(disponibles => {
+    graficaPendiente = false;
+    if (disponibles) pintarGrafica(canvas);
+  });
+}
 
+/** @param {HTMLCanvasElement} canvas */
+function pintarGrafica(canvas) {
   const metrica  = GRAFICA_METRICA[estado.metricaGrafica];
   const top10    = estado.rankingFiltrado.slice(0, CONFIG.TOP_CHART);
   const labels   = top10.map(e => e.nombre.length > 30 ? e.nombre.substring(0, 30) + '…' : e.nombre);
