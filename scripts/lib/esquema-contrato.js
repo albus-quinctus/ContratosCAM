@@ -114,6 +114,7 @@ const tablaCodigos = (tabla, nombre, modulo) => Object.freeze({ tabla, nombre, m
 const porFuente = (placsp, ted) => Object.freeze({
   [FUENTE.PLACSP]: placsp,
   [FUENTE.PLACSP_AGREGADAS]: placsp,
+  [FUENTE.PLACSP_MENORES]: placsp,
   [FUENTE.TED]: ted,
 });
 

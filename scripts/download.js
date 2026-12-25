@@ -5,17 +5,24 @@
  * desde la Plataforma de Contratación del Sector Público (PLACSP).
  *
  * Fuente: los feeds Atom paginados de lib/feeds-placsp.js (perfiles de
- * contratante y plataformas agregadas), cada uno en sus propios ficheros.
+ * contratante, plataformas agregadas y contratos menores), cada uno en sus
+ * propios ficheros.
  * Los feeds contienen contratos de toda España; el filtrado por CAM se
  * realiza en el parseo (parse.js).
  *
- * Uso: node scripts/download.js
+ * Uso: node scripts/download.js [--full] [--feed=CLAVE] [--dry-run]
+ *
+ * Opciones:
+ *   --full          Descarga hasta PAGINAS_FULL páginas de cada feed
+ *   --feed=CLAVE    Solo ese feed (perfiles, agregadas, menores); por defecto, todos
+ *   --dry-run       Solo muestra lo que se descargaría, sin pedir ni escribir nada
  */
 
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
-import { EXTENSION_ATOM, FEEDS_HISTORICO, urlAtomSemanal } from './lib/feeds-placsp.js';
+import { EXTENSION_ATOM, feedsElegidos, urlAtomSemanal } from './lib/feeds-placsp.js';
+import { opcion } from './lib/argumentos.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const RAW_DIR = path.join(__dirname, '../data/raw');
@@ -127,6 +134,39 @@ function esperar(ms) {
 }
 
 /**
+ * Máximo de páginas que se descargan de un feed según el modo.
+ * @param {object} feed - Elemento de FEEDS_HISTORICO
+ * @returns {number}
+ */
+function paginasMaximas(feed) {
+  return MODO_FULL ? PAGINAS_FULL : feed.paginasSemanales;
+}
+
+/**
+ * Nombre del fichero de una página de un feed en data/raw/.
+ * @param {object} feed - Elemento de FEEDS_HISTORICO
+ * @param {string} fecha - AAAA-MM-DD
+ * @param {number} pagina
+ * @returns {string}
+ */
+function nombrePagina(feed, fecha, pagina) {
+  return `${feed.prefijoSemanal}-${fecha}-p${String(pagina).padStart(2, '0')}${EXTENSION_ATOM}`;
+}
+
+/**
+ * Muestra lo que se descargaría de un feed.
+ * @param {object} feed - Elemento de FEEDS_HISTORICO
+ * @param {string} fecha - AAAA-MM-DD
+ */
+function mostrarPlan(feed, fecha) {
+  const maxPaginas = paginasMaximas(feed);
+  console.log(`\n📡 Feed ${feed.clave}: ${feed.descripcion}`);
+  console.log(`  🔗 Página 1: ${urlAtomSemanal(feed)}`);
+  console.log(`  📑 Máximo de páginas: ${maxPaginas}`);
+  console.log(`  📄 Ficheros: ${nombrePagina(feed, fecha, 1)} … ${nombrePagina(feed, fecha, maxPaginas)}`);
+}
+
+/**
  * Descarga el feed Atom paginado de un feed de PLACSP.
  *
  * Estrategia:
@@ -140,7 +180,7 @@ function esperar(ms) {
  * @returns {Promise<{archivos: string[], entradas: number, bytes: number}>}
  */
 async function descargarFeed(feed, fecha) {
-  const maxPaginas = MODO_FULL ? PAGINAS_FULL : feed.paginasSemanales;
+  const maxPaginas = paginasMaximas(feed);
 
   console.log(`\n📡 Feed ${feed.clave}: ${feed.descripcion}`);
   console.log(`📑 Máximo de páginas: ${maxPaginas}`);
@@ -154,7 +194,7 @@ async function descargarFeed(feed, fecha) {
   while (urlActual && paginaActual <= maxPaginas) {
     console.log(`\n📥 ${feed.clave}: página ${paginaActual}/${maxPaginas}`);
 
-    const nombreArchivo = `${feed.prefijoSemanal}-${fecha}-p${String(paginaActual).padStart(2, '0')}${EXTENSION_ATOM}`;
+    const nombreArchivo = nombrePagina(feed, fecha, paginaActual);
     const rutaDestino = path.join(RAW_DIR, nombreArchivo);
 
     // No volver a descargar si ya existe el archivo de hoy
@@ -222,13 +262,24 @@ async function descargarFeed(feed, fecha) {
  * Función principal: descarga uno tras otro los feeds de PLACSP.
  */
 async function main() {
+  const args = process.argv.slice(2);
+  const feeds = feedsElegidos(opcion(args, 'feed'));
+  const simular = args.includes('--dry-run');
+
   console.log('🔽 ContratosCAM — Descarga de datos de PLACSP');
   console.log('═'.repeat(60));
   console.log(`📡 Fuente: Plataforma de Contratación del Sector Público`);
-  console.log(`📄 Feeds: ${FEEDS_HISTORICO.map(f => f.clave).join(', ')} (Atom v3)`);
+  console.log(`📄 Feeds: ${feeds.map(f => f.clave).join(', ')} (Atom v3)`);
   console.log(`📑 Modo: ${MODO_FULL ? 'FULL — descarga histórica completa' : 'normal — últimas semanas'}`);
   if (MODO_FULL) {
     console.log(`⚠️  Modo FULL: esto puede tardar 30-60 minutos por feed y descargar ~1-2 GB`);
+  }
+
+  const fecha = new Date().toISOString().split('T')[0]; // YYYY-MM-DD
+  if (simular) {
+    console.log('🔍 Modo --dry-run: no se descarga nada');
+    feeds.forEach(feed => mostrarPlan(feed, fecha));
+    return;
   }
 
   // Crear directorio si no existe
@@ -236,9 +287,8 @@ async function main() {
     fs.mkdirSync(RAW_DIR, { recursive: true });
   }
 
-  const fecha = new Date().toISOString().split('T')[0]; // YYYY-MM-DD
   const resultados = [];
-  for (const feed of FEEDS_HISTORICO) {
+  for (const feed of feeds) {
     resultados.push({ feed, ...await descargarFeed(feed, fecha) });
   }
 

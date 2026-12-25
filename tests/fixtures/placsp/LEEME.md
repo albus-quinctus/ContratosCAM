@@ -7,6 +7,7 @@ del Sector Público, que usa el test dorado (`scripts/_qa-dorado.js`).
 | ---------------- | ---------------------------------------------------------------- |
 | `perfiles.atom`  | Recorte del feed de perfiles de contratante (sindicación 643)    |
 | `agregadas.atom` | Recorte del feed de plataformas agregadas (sindicación 1044)     |
+| `menores.atom`   | Recorte del feed de contratos menores (sindicación 1143)         |
 | `seleccion.json` | Entradas elegidas, por id Atom, con el caso que cubre cada una   |
 | `esperado.json`  | Resultado del pipeline sobre estas fixtures y las de TED         |
 
@@ -14,7 +15,8 @@ del Sector Público, que usa el test dorado (`scripts/_qa-dorado.js`).
 
 Descargadas el 2026-12-24 de `https://contrataciondelsectorpublico.gob.es/sindicacion/`:
 las tres primeras páginas del feed 643 y las dos primeras del 1044. La URL de
-cada feed está en el comentario de su fixture.
+cada feed está en el comentario de su fixture. La de menores es una sola página
+del feed 1143, descargada el 2026-12-25.
 
 Es información del sector público, reutilizable en las condiciones de la
 Ley 37/2007, de reutilización de la información del sector público. Fuente:
@@ -23,8 +25,8 @@ Plataforma de Contratación del Sector Público.
 ## Criterios de selección
 
 - Cada entrada cubre un caso: varios lotes, UTE, contrato basado en un acuerdo
-  marco, desierto, con ofertas, formalizado, publicado sin resultados, las dos
-  fuentes y entradas de fuera de la Comunidad de Madrid.
+  marco, desierto, con ofertas, formalizado, publicado sin resultados, contrato
+  menor, las tres fuentes y entradas de fuera de la Comunidad de Madrid.
 - Todas traen anuncios publicados (`ValidNoticeInfo`).
 - Ninguna tiene como adjudicatario a una persona física.
 
@@ -54,15 +56,15 @@ elegir las entradas. Las descargas se guardan fuera del repositorio.
 2. Ver qué casos cumple cada entrada:
 
    ```
-   node scripts/recortar-fixtures.js --perfiles=<p1>,<p2> --agregadas=<p1> --candidatos
+   node scripts/recortar-fixtures.js --perfiles=<p1>,<p2> --agregadas=<p1> --menores=<p1> --candidatos
    ```
 
 3. Actualizar `seleccion.json`.
 4. Simular y, con el número de entradas que indique, escribir:
 
    ```
-   node scripts/recortar-fixtures.js --perfiles=<p1>,<p2> --agregadas=<p1>
-   node scripts/recortar-fixtures.js --perfiles=<p1>,<p2> --agregadas=<p1> --confirmar=N
+   node scripts/recortar-fixtures.js --perfiles=<p1>,<p2> --agregadas=<p1> --menores=<p1>
+   node scripts/recortar-fixtures.js --perfiles=<p1>,<p2> --agregadas=<p1> --menores=<p1> --confirmar=N
    ```
 
 5. Regenerar `esperado.json` y revisarlo contra el XML.

@@ -18,7 +18,7 @@
  * Opciones:
  *   --desde=AAAA    Primer año (obligatorio)
  *   --hasta=AAAA    Último año (por defecto, el actual)
- *   --feed=CLAVE    Solo ese feed (perfiles, agregadas); por defecto, todos
+ *   --feed=CLAVE    Solo ese feed (perfiles, agregadas, menores); por defecto, todos
  *   --dry-run       Solo muestra lo que se descargaría
  */
 
@@ -26,7 +26,7 @@ import fs from 'fs';
 import path from 'path';
 import { Readable } from 'stream';
 import { pipeline } from 'stream/promises';
-import { FEEDS_HISTORICO, HISTORICO_DIR, feedPorClave, periodosHistorico, rutaZip, urlZip } from './lib/feeds-placsp.js';
+import { HISTORICO_DIR, feedsElegidos, periodosDeFeed, rutaZip, urlZip } from './lib/feeds-placsp.js';
 import { opcion } from './lib/argumentos.js';
 import { atomsDeZip } from './lib/zip.js';
 
@@ -41,6 +41,12 @@ import { atomsDeZip } from './lib/zip.js';
  * para que el fallo se registre aquí.
  */
 const TIMEOUT_MS = 5 * 60 * 60_000;
+
+/**
+ * Timeout de la comprobación de --dry-run (ms): solo espera las cabeceras, y
+ * PLACSP puede no llegar a responder por el mes en curso.
+ */
+const TIMEOUT_COMPROBACION_MS = 60_000;
 
 /** Pausa entre descargas para no sobrecargar servidores (ms) */
 const DELAY_ENTRE_DESCARGAS_MS = 3_000;
@@ -65,7 +71,7 @@ const TIPO_ZIP = 'application/zip';
  * Lee y valida las opciones de la línea de comandos.
  * @param {string[]} args
  * @param {Date} hoy
- * @returns {{desde: number, hasta: number, feeds: object[], simular: boolean}}
+ * @returns {{desde: number, hasta: number, feeds: ReadonlyArray<object>, simular: boolean}}
  */
 function leerOpciones(args, hoy) {
   const anioActual = hoy.getUTCFullYear();
@@ -79,8 +85,7 @@ function leerOpciones(args, hoy) {
   }
   if (desde > hasta) throw new Error('--desde no puede ser posterior a --hasta');
 
-  const clave = opcion(args, 'feed');
-  const feeds = clave ? [feedPorClave(clave)] : FEEDS_HISTORICO;
+  const feeds = feedsElegidos(opcion(args, 'feed'));
 
   return { desde, hasta, feeds, simular: args.includes('--dry-run') };
 }
@@ -112,10 +117,14 @@ function comprobarRespuesta(response) {
  * corta la conexión en cuanto llegan las cabeceras. No usa HEAD porque PLACSP
  * responde 503 a esas peticiones.
  * @param {string} url
- * @throws {Error} Si el servidor no responde con éxito o no envía un ZIP
+ * @throws {Error} Si el servidor no responde a tiempo o con éxito, o no envía un ZIP
  */
 async function comprobarDisponible(url) {
   const controller = new AbortController();
+  const timeout = setTimeout(
+    () => controller.abort(new Error(`Sin respuesta en ${TIMEOUT_COMPROBACION_MS / 1000}s`)),
+    TIMEOUT_COMPROBACION_MS,
+  );
   try {
     const response = await fetch(url, {
       headers: { 'User-Agent': USER_AGENT },
@@ -123,6 +132,7 @@ async function comprobarDisponible(url) {
     });
     comprobarRespuesta(response);
   } finally {
+    clearTimeout(timeout);
     controller.abort();
   }
 }
@@ -182,12 +192,12 @@ function mb(bytes) {
 async function main() {
   const hoy = new Date();
   const { desde, hasta, feeds, simular } = leerOpciones(process.argv.slice(2), hoy);
-  const periodos = periodosHistorico(desde, hasta, hoy);
+  const planes = feeds.map(feed => ({ feed, periodos: periodosDeFeed(feed, desde, hasta, hoy) }));
 
   console.log('🔽 ContratosCAM — Descarga del histórico de PLACSP');
   console.log('═'.repeat(60));
-  console.log(`📅 Años: ${desde}–${hasta} (${periodos.length} periodos por feed)`);
-  feeds.forEach(f => console.log(`📡 ${f.clave}: ${f.descripcion}`));
+  console.log(`📅 Años: ${desde}–${hasta}`);
+  planes.forEach(({ feed, periodos }) => console.log(`📡 ${feed.clave}: ${feed.descripcion} (${periodos.length} periodos)`));
   if (simular) console.log('🔍 Modo --dry-run: no se descarga nada');
   console.log('');
 
@@ -195,7 +205,7 @@ async function main() {
   let pendientes = 0;
   const errores = [];
 
-  for (const feed of feeds) {
+  for (const { feed, periodos } of planes) {
     for (const periodo of periodos) {
       const zip = rutaZip(feed, periodo);
       const url = urlZip(feed, periodo);

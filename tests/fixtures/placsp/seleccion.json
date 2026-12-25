@@ -56,5 +56,25 @@
       "caso": "plataforma agregada: fuera de la Comunidad de Madrid",
       "nota": "Ajuntament de Matadepera: el filtro la descarta"
     }
+  ],
+  "menores": [
+    {
+      "id": "https://contrataciondelestado.es/sindicacion/datosAbiertosMenores/21200327",
+      "deCAM": true,
+      "caso": "contrato menor de una entidad local",
+      "nota": "Ayuntamiento de El Escorial: suscripción de una licencia de programa, con adjudicatario sociedad anónima"
+    },
+    {
+      "id": "https://contrataciondelestado.es/sindicacion/datosAbiertosMenores/21200316",
+      "deCAM": true,
+      "caso": "contrato menor de suministro",
+      "nota": "Ayuntamiento de El Escorial: reposición de uniformidad de protección civil"
+    },
+    {
+      "id": "https://contrataciondelestado.es/sindicacion/datosAbiertosMenores/21205150",
+      "deCAM": false,
+      "caso": "contrato menor de fuera de la Comunidad de Madrid",
+      "nota": "Institut Valencià de Conservació: el filtro la descarta"
+    }
   ]
 }
