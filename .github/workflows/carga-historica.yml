@@ -25,7 +25,7 @@ on:
       feed:
         description: 'Feed de PLACSP (ver scripts/lib/feeds-placsp.js)'
         type: choice
-        options: [todos, perfiles, agregadas]
+        options: [todos, perfiles, agregadas, menores]
         default: todos
       run_id:
         description: 'Solo para confirmar: id de la ejecución de simulación'
@@ -75,15 +75,20 @@ jobs:
           FEED: ${{ inputs.feed }}
         run: |
           node --input-type=module -e "
-            import { FEEDS_HISTORICO, feedPorClave } from './scripts/lib/feeds-placsp.js';
+            import { FEEDS_HISTORICO, feedPorClave, primerAnioDeFeed } from './scripts/lib/feeds-placsp.js';
             const desde = Number(process.env.DESDE);
             const hasta = Number(process.env.HASTA || new Date().getUTCFullYear());
             if (!Number.isInteger(desde) || !Number.isInteger(hasta) || desde > hasta) {
               throw new Error('Rango de años no válido: ' + process.env.DESDE + '–' + process.env.HASTA);
             }
             const feeds = process.env.FEED === 'todos' ? FEEDS_HISTORICO : [feedPorClave(process.env.FEED)];
-            const include = feeds.flatMap(f =>
-              Array.from({ length: hasta - desde + 1 }, (_, i) => ({ feed: f.clave, anio: desde + i })));
+            const include = feeds.flatMap(f => {
+              const inicio = primerAnioDeFeed(f, desde);
+              return Array.from({ length: hasta - inicio + 1 }, (_, i) => ({ feed: f.clave, anio: inicio + i }));
+            });
+            if (include.length === 0) {
+              throw new Error('Ningún feed elegido tiene histórico publicado en ' + desde + '–' + hasta);
+            }
             console.log('matriz=' + JSON.stringify({ include }));
           " >> "$GITHUB_OUTPUT"
           cat "$GITHUB_OUTPUT"
