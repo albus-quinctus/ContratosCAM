@@ -63,6 +63,16 @@ export function claveEmpresa(nombre) {
 }
 
 /**
+ * Clave que identifica a la empresa adjudicataria de un contrato o de uno de
+ * sus lotes: su NIF o, si no lo tiene, su nombre normalizado.
+ * @param {{ adjudicatario: string, nif_adjudicatario?: string|null }} adjudicacion
+ * @returns {string}
+ */
+export function claveAdjudicatario(adjudicacion) {
+  return adjudicacion.nif_adjudicatario || claveEmpresa(adjudicacion.adjudicatario);
+}
+
+/**
  * Genera una clave de comparación normalizada para un nombre de organismo público.
  * Más agresiva que claveEmpresa: elimina toda puntuación (no solo societaria).
  *

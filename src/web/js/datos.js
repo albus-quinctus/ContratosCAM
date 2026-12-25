@@ -389,6 +389,7 @@ const ANCLA_COMO_LEER_CIFRAS = 'como-leer-cifras';
 const URL_COMO_LEER_CIFRAS = PAGINA_CIFRAS + '#' + ANCLA_COMO_LEER_CIFRAS;
 const ANCLA_ACUERDO_MARCO = 'acuerdo-marco';
 const PREFIJO_ANCLA_AVISO = 'aviso-';
+const ANCLA_DUPLICADOS = 'duplicados';
 // Prefijo de la traducción del nombre de cada aviso (locales: avisosImporte)
 const PREFIJO_CLAVE_AVISO = 'avisosImporte.';
 
@@ -425,8 +426,9 @@ function vistaImporte(valor) {
 
 /**
  * Importe de un contrato (o de su parte) que entra en las sumas: el
- * publicado, salvo un error evidente de la fuente, que se muestra pero no se
- * suma.
+ * publicado, salvo el de un contrato fuera de las sumas (error evidente de la
+ * fuente, importe que no es gasto o copia de otra publicación), que se muestra
+ * pero no se suma.
  * @param {object} c - Contrato del listado
  * @param {number|null|undefined} importe - El del contrato o el de su parte (sin importe: 0)
  * @returns {number}
@@ -437,13 +439,18 @@ function importeSumable(c, importe) {
 
 /**
  * Resumen de los importes de unos contratos: lo adjudicado y el techo de los
- * acuerdos marco por separado, y cuántos no suman.
+ * acuerdos marco por separado, y cuántos no suman. Las copias de otra
+ * publicación solo se cuentan en `duplicados`.
  * @param {object[]} contratos - Contratos del listado
- * @returns {{ adjudicado: number, techo: number, acuerdosMarco: number, sinImporte: number, fueraDeTotales: number }}
+ * @returns {{ adjudicado: number, techo: number, acuerdosMarco: number, sinImporte: number, fueraDeTotales: number, duplicados: number }}
  */
 function resumenImportes(contratos) {
-  const resumen = { adjudicado: 0, techo: 0, acuerdosMarco: 0, sinImporte: 0, fueraDeTotales: 0 };
+  const resumen = { adjudicado: 0, techo: 0, acuerdosMarco: 0, sinImporte: 0, fueraDeTotales: 0, duplicados: 0 };
   for (const c of contratos) {
+    if (c.duplicado_de) {
+      resumen.duplicados++;
+      continue;
+    }
     if (c.importe == null) resumen.sinImporte++;
     if (c.fuera_de_totales) resumen.fueraDeTotales++;
     if (c.acuerdo_marco) {
@@ -470,12 +477,13 @@ function claveEntidad(empresa, normalizarNombre = nombre => nombre) {
  * Empresas a las que se atribuye un contrato y el importe de cada una. Un
  * contrato sin reparto de lotes es de su adjudicatario por entero; con
  * reparto, cada empresa recibe solo lo que suman sus lotes (lo que no consta
- * no se atribuye a nadie).
+ * no se atribuye a nadie). La copia de otra publicación no se atribuye: ya
+ * cuenta en su principal.
  * @param {object} c - Contrato del listado
- * @returns {Array<{ empresa: object, importe: number }>} Vacío si no tiene adjudicatario
+ * @returns {Array<{ empresa: object, importe: number }>} Vacío si no tiene adjudicatario o es una copia
  */
 function participaciones(c) {
-  if (!c.adjudicatario) return [];
+  if (!c.adjudicatario || c.duplicado_de) return [];
   if (!c.reparto_lotes) return [{ empresa: c, importe: importeSumable(c, c.importe) }];
   return [
     { empresa: c, importe: importeSumable(c, c.reparto_lotes.importe_propio) },
@@ -507,7 +515,8 @@ function concentracionAdjudicado(contratos) {
 
 /**
  * Marcas del importe de un contrato, con su texto y el ancla de sobre.html que
- * las explica: primero si es un acuerdo marco y después sus avisos.
+ * las explica: primero si es un acuerdo marco, después sus avisos y si es una
+ * copia de otra publicación.
  * Requiere las traducciones cargadas (window.I18n.listo).
  * @param {object} c - Contrato del listado
  * @returns {Array<{ texto: string, url: string }>}
@@ -520,6 +529,7 @@ function marcasImporte(c) {
       texto: t(PREFIJO_CLAVE_AVISO + aviso),
       url: PAGINA_CIFRAS + '#' + PREFIJO_ANCLA_AVISO + aviso,
     })),
+    ...(c.duplicado_de ? [{ texto: t('comun.copiaPublicacion'), url: PAGINA_CIFRAS + '#' + ANCLA_DUPLICADOS }] : []),
   ];
 }
 
