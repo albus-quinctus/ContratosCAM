@@ -16,7 +16,9 @@ export const CAMPOS_COMPLETITUD = Object.freeze([
   'importe', 'importe_iva', 'valor_estimado', 'cpv', 'cpv_descripcion',
   'duracion_meses', 'num_lotes', 'adjudicatario', 'nif_adjudicatario',
   'fecha_publicacion', 'fecha_adjudicacion', 'fecha_formalizacion', 'url_origen', 'fuente',
-  'num_ofertas', 'ted_publication_number', 'criterios_adjudicacion',
+  'num_ofertas', 'ted_publication_number',
+  'fecha_fin_plazo', 'tramitacion', 'dir3_organismo', 'adjudicatario_pyme', 'oferta_minima', 'oferta_maxima',
+  'criterios_adjudicacion',
 ]);
 
 /** Campos que definen un contrato adjudicado y su identificación fiscal */

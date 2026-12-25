@@ -28,6 +28,7 @@ export const LISTA = Object.freeze({
   ESTADOS_PLACSP: 'estados-placsp',
   TIPOS_PLACSP: 'tipos-placsp',
   UNIDADES_DURACION: 'unidades-duracion',
+  TRAMITACION_PLACSP: 'tramitacion-placsp',
   PROCEDIMIENTOS_TED: 'procedimientos-ted',
   TIPOS_TED: 'tipos-ted',
   ESTADOS_TED: 'estados-ted',
@@ -73,6 +74,14 @@ export const LISTAS_OFICIALES = Object.freeze([
     formato: FORMATO.GENERICODE,
     url: 'https://contrataciondelestado.es/codice/cl/1.04/PeriodUnitCode-1.04.gc',
     fichero: 'codice/PeriodUnitCode-1.04.gc',
+  },
+  {
+    id: LISTA.TRAMITACION_PLACSP,
+    nombre: 'DiligenceTypeCode',
+    version: '1.04',
+    formato: FORMATO.GENERICODE,
+    url: 'https://contrataciondelestado.es/codice/cl/1.04/DiligenceTypeCode-1.04.gc',
+    fichero: 'codice/DiligenceTypeCode-1.04.gc',
   },
   {
     id: LISTA.PROCEDIMIENTOS_TED,

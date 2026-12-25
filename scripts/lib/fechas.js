@@ -29,7 +29,9 @@ export const MARGEN_ANIOS_FUTURO = 1;
 export const ANIO_MAXIMO_FECHA = new Date().getUTCFullYear() + MARGEN_ANIOS_FUTURO;
 
 /** Campos de fecha de un contrato y de cada uno de sus lotes (si los tiene) */
-export const CAMPOS_FECHA = Object.freeze(['fecha_publicacion', 'fecha_adjudicacion', 'fecha_formalizacion']);
+export const CAMPOS_FECHA = Object.freeze([
+  'fecha_publicacion', 'fecha_adjudicacion', 'fecha_formalizacion', 'fecha_fin_plazo',
+]);
 
 /**
  * Indica si una fecha es imposible: su año queda fuera del rango legítimo o

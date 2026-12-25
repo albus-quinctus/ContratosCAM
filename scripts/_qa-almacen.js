@@ -292,6 +292,9 @@ console.log('\n📋 Tests: adjudicación en bloque');
     fecha_adjudicacion: '2018-12-01',
     fecha_formalizacion: '2018-12-15',
     num_ofertas: 3,
+    adjudicatario_pyme: false,
+    oferta_minima: 900,
+    oferta_maxima: 1100,
   });
 
   const conGanador = version({
@@ -444,6 +447,9 @@ console.log('\n📋 Tests: propiedades con cargas aleatorias');
         fecha_adjudicacion: valorOVacio(0.6, FECHAS[v].substring(0, 10)),
         fecha_formalizacion: valorOVacio(0.8, FECHAS[v].substring(0, 10)),
         num_ofertas: valorOVacio(0.7, v + 1),
+        adjudicatario_pyme: valorOVacio(0.6, v % 2 === 0),
+        oferta_minima: valorOVacio(0.6, 100 * n + v),
+        oferta_maxima: valorOVacio(0.6, 200 * n + v),
         duracion_valor: valorOVacio(0.35, v + 1),
         duracion_unidad: valorOVacio(0.35, UNIDADES_DURACION[Math.floor(azar() * UNIDADES_DURACION.length)]),
         duracion_meses: valorOVacio(0.4, 12 * (v + 1)),

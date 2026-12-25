@@ -26,6 +26,7 @@ import { FUENTE, FUENTES_VALIDAS } from './lib/fuentes.js';
 import { TIPO, TIPOS_VALIDOS } from './lib/tipos.js';
 import { TIPO_OTROS_ANTIGUO } from './correcciones/004-tipos-contrato.js';
 import { PROCEDIMIENTO, PROCEDIMIENTOS_VALIDOS } from './lib/procedimientos.js';
+import { TRAMITACION } from './lib/tramitacion.js';
 import { ESTADO, ESTADOS_VALIDOS, CODIGO_ESTADO_XML, ESTADOS_XML } from './lib/estados.js';
 import { assert, assertDeep, terminar } from './lib/qa.js';
 import { crearEntornoTemporal, ejecutarEnEntorno } from './lib/entorno-temporal.js';
@@ -168,6 +169,10 @@ console.log('\n📋 Tests: erroresDelEsquema()');
 {
   assertDeep('un contrato válido no tiene errores', erroresDelEsquema(almacenado()), []);
   assertDeep('uno de TED válido tampoco', erroresDelEsquema(deTed()), []);
+  assertDeep('los campos nuevos de PLACSP informados son válidos', erroresDelEsquema(almacenado({
+    tramitacion: TRAMITACION.URGENTE, tramitacion_codigo: '2', fecha_fin_plazo: '2026-09-01', dir3_organismo: 'LA0000001',
+    adjudicatario_pyme: false, oferta_minima: 1, oferta_maxima: 2,
+  })), []);
   assertDeep('una duración con decimales y una unidad que no se conoce son válidas',
     erroresDelEsquema(almacenado({ duracion_valor: 1.5, duracion_unidad: 'WEE', duracion_meses: null })), []);
   assertDeep('un NIF enmascarado es válido', erroresDelEsquema(almacenado({ nif_adjudicatario: '***4567**' })), []);
@@ -211,6 +216,12 @@ console.log('\n📋 Tests: erroresDelEsquema()');
     ['valor de duración negativo', almacenado({ duracion_valor: -2 }), "'duracion_valor' debe ser >= 0, es -2", false],
     ['valor de duración de texto', almacenado({ duracion_valor: '2' }), "'duracion_valor' debe ser number, es string", false],
     ['unidad de duración que no es un texto', almacenado({ duracion_unidad: 3 }), "'duracion_unidad' debe ser string, es number", false],
+    ['PYME de texto', almacenado({ adjudicatario_pyme: 'si' }), "'adjudicatario_pyme' debe ser boolean, es string", false],
+    ['oferta mínima negativa', almacenado({ oferta_minima: -1 }), "'oferta_minima' es negativo: -1", false],
+    ['oferta máxima de texto', almacenado({ oferta_maxima: '5' }), "'oferta_maxima' debe ser number, es string", false],
+    ['tramitación inválida', almacenado({ tramitacion: 'x' }), "'tramitacion' inválido: \"x\"", false],
+    ['fin de plazo mal formado', almacenado({ fecha_fin_plazo: '01/09/2026' }),
+      "'fecha_fin_plazo' formato inválido: \"01/09/2026\" (esperado: YYYY-MM-DD)", false],
   ];
   for (const [caso, contrato, mensaje, integridad] of casos) {
     assertDeep(caso, erroresDelEsquema(contrato), [{ mensaje, integridad }]);
