@@ -59,6 +59,45 @@ export const ESTADOS_XML = Object.freeze({
 });
 
 /**
+ * Tipos de documento de TED (TD_DOCUMENT_TYPE) y el código de estado al que
+ * equivale cada uno: adjudicado los que publican una adjudicación, un resultado
+ * o la modificación de un contrato, y publicado el resto.
+ * Fuente: code_natnotice.xml de las tablas de codificación del esquema R2.0.9
+ * (copia en tests/fixtures/ted/, comprobada en scripts/_qa-estados.js)
+ */
+export const ESTADOS_TED = Object.freeze({
+  '0': CODIGO_ESTADO_XML.PUB,
+  '1': CODIGO_ESTADO_XML.PUB,
+  '2': CODIGO_ESTADO_XML.PUB,
+  '3': CODIGO_ESTADO_XML.PUB,
+  '4': CODIGO_ESTADO_XML.PUB,
+  '5': CODIGO_ESTADO_XML.PUB,
+  '6': CODIGO_ESTADO_XML.PUB,
+  '7': CODIGO_ESTADO_XML.ADJ,
+  '8': CODIGO_ESTADO_XML.PUB,
+  '9': CODIGO_ESTADO_XML.PUB,
+  'A': CODIGO_ESTADO_XML.PUB,
+  'B': CODIGO_ESTADO_XML.PUB,
+  'C': CODIGO_ESTADO_XML.PUB,
+  'D': CODIGO_ESTADO_XML.PUB,
+  'E': CODIGO_ESTADO_XML.PUB,
+  'F': CODIGO_ESTADO_XML.PUB,
+  'G': CODIGO_ESTADO_XML.PUB,
+  'H': CODIGO_ESTADO_XML.PUB,
+  'I': CODIGO_ESTADO_XML.PUB,
+  'J': CODIGO_ESTADO_XML.ADJ,
+  'K': CODIGO_ESTADO_XML.ADJ,
+  'M': CODIGO_ESTADO_XML.PUB,
+  'O': CODIGO_ESTADO_XML.PUB,
+  'P': CODIGO_ESTADO_XML.PUB,
+  'Q': CODIGO_ESTADO_XML.PUB,
+  'R': CODIGO_ESTADO_XML.ADJ,
+  'S': CODIGO_ESTADO_XML.PUB,
+  'V': CODIGO_ESTADO_XML.PUB,
+  'Y': CODIGO_ESTADO_XML.PUB,
+});
+
+/**
  * Valores de `estado_xml` que salen de un código conocido. Un código que no
  * está en ESTADOS_XML se guarda tal cual en `estado_xml`, y derivarEstado lo
  * trata como en licitación: validate.js avisa de los valores que no están aquí.

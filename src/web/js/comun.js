@@ -3,13 +3,14 @@
  *
  * Utilidades compartidas por index.html (app.js) y ranking.html (ranking.js):
  * formato de importes y fechas, escapado de HTML y URLs, clase del badge de
- * tipo, fecha de actualización, descarga de CSV y modal "Sobre los datos".
+ * tipo, fecha de actualización, descarga de CSV y diálogos (ficha de detalle y
+ * "Sobre los datos").
  */
 
 ;(function () {
 'use strict';
 
-const { t, locale } = window.I18n;
+const { t, locale, formatearNumero } = window.I18n;
 
 // Lo que se muestra cuando falta un importe o una fecha
 const SIN_DATO = '—';
@@ -24,6 +25,9 @@ const CLASES_TIPO = Object.freeze([
   { fragmento: 'suministro', clase: 'badge--suministros' },
 ]);
 
+// Formato entero de los importes
+const OPCIONES_IMPORTE = Object.freeze({ style: 'currency', currency: 'EUR', maximumFractionDigits: 0 });
+
 // Formato de la fecha de actualización de los datos
 const OPCIONES_FECHA_ACTUALIZACION = Object.freeze({ year: 'numeric', month: 'long', day: 'numeric' });
 
@@ -37,19 +41,19 @@ const BOM = '\uFEFF';
 // Elementos del modal "Sobre los datos"
 const IDS_MODAL_SOBRE = Object.freeze({
   boton: 'btn-sobre-datos',
-  overlay: 'modal-sobre-overlay',
+  dialogo: 'modal-sobre',
   cerrar: 'modal-sobre-close',
 });
 
-const TECLA_CERRAR = 'Escape';
+// Elementos del diálogo de detalle (contrato en la portada, empresa en el ranking)
+const IDS_DIALOGO_DETALLE = Object.freeze({
+  dialogo: 'modal-detalle',
+  cerrar: 'modal-close',
+});
 
 function formatearImporte(valor) {
   if (valor === null || valor === undefined || isNaN(valor)) return SIN_DATO;
-  return valor.toLocaleString(locale, {
-    style: 'currency',
-    currency: 'EUR',
-    maximumFractionDigits: 0,
-  });
+  return formatearNumero(valor, OPCIONES_IMPORTE);
 }
 
 /**
@@ -109,18 +113,24 @@ function badgeClass(tipo) {
 }
 
 /**
+ * Fecha en que se generaron los datos, ya escrita en el idioma de la página.
+ * @param {object|null} meta - Contenido de meta.json, o null si no se pudo cargar
+ * @returns {string|null} null si no se conoce
+ */
+function textoFechaDatos(meta) {
+  if (!meta || !meta.generado_en) return null;
+  return new Date(meta.generado_en).toLocaleDateString(locale, OPCIONES_FECHA_ACTUALIZACION);
+}
+
+/**
  * Muestra en la cabecera la fecha en que se generaron los datos.
  * @param {object|null} meta - Contenido de meta.json, o null si no se pudo cargar
  */
 function mostrarFechaActualizacion(meta) {
   const el = document.getElementById('data-update-date');
   if (!el) return;
-  if (!meta || !meta.generado_en) {
-    el.textContent = t('actualizacion.desconocida');
-    return;
-  }
-  const fecha = new Date(meta.generado_en);
-  el.textContent = t('actualizacion.fecha', { fecha: fecha.toLocaleDateString(locale, OPCIONES_FECHA_ACTUALIZACION) });
+  const fecha = textoFechaDatos(meta);
+  el.textContent = fecha ? t('actualizacion.fecha', { fecha }) : t('actualizacion.desconocida');
 }
 
 /**
@@ -163,37 +173,85 @@ function descargarCsv(prefijo, cabecera, filas) {
 }
 
 /**
- * Abre y cierra el modal "Sobre los datos": con su botón, con el de cerrar,
- * pulsando fuera del cuadro y con Escape. No hace nada si la página no lo tiene.
+ * Indica si un clic cae fuera del cuadro del diálogo. Un clic en el fondo
+ * (::backdrop) llega con el propio diálogo como destino.
+ * @param {HTMLDialogElement} dialogo
+ * @param {MouseEvent} e
+ * @returns {boolean}
+ */
+function clicFueraDelCuadro(dialogo, e) {
+  const { left, right, top, bottom } = dialogo.getBoundingClientRect();
+  return e.clientX < left || e.clientX > right || e.clientY < top || e.clientY > bottom;
+}
+
+/**
+ * Prepara un diálogo modal: se cierra con su botón, pulsando fuera del cuadro
+ * y con Escape (nativo), y al cerrarse devuelve el foco a quien lo abrió.
+ * @param {HTMLDialogElement} dialogo
+ * @param {HTMLButtonElement} botonCerrar
+ * @param {() => void} [alCerrar] - Se llama cada vez que se cierra
+ * @returns {(disparador: HTMLElement) => void} Abre el diálogo
+ */
+function prepararDialogo(dialogo, botonCerrar, alCerrar = () => {}) {
+  let disparador = null;
+  botonCerrar.addEventListener('click', () => dialogo.close());
+  dialogo.addEventListener('click', e => {
+    if (e.target === dialogo && clicFueraDelCuadro(dialogo, e)) dialogo.close();
+  });
+  dialogo.addEventListener('close', () => {
+    alCerrar();
+    if (disparador?.isConnected) disparador.focus();
+    disparador = null;
+  });
+  return nuevoDisparador => {
+    disparador = nuevoDisparador;
+    if (!dialogo.open) dialogo.showModal();
+    botonCerrar.focus();
+  };
+}
+
+/**
+ * Prepara el diálogo de detalle de la página (ver prepararDialogo).
+ * @param {() => void} alCerrar
+ * @returns {(disparador: HTMLElement) => void}
+ */
+function prepararDialogoDetalle(alCerrar) {
+  return prepararDialogo(
+    document.getElementById(IDS_DIALOGO_DETALLE.dialogo),
+    document.getElementById(IDS_DIALOGO_DETALLE.cerrar),
+    alCerrar,
+  );
+}
+
+/**
+ * Abre el modal "Sobre los datos" con su botón. No hace nada si la página no
+ * lo tiene.
  */
 function inicializarModalSobre() {
   const boton = document.getElementById(IDS_MODAL_SOBRE.boton);
-  const overlay = document.getElementById(IDS_MODAL_SOBRE.overlay);
+  const dialogo = document.getElementById(IDS_MODAL_SOBRE.dialogo);
   const cerrar = document.getElementById(IDS_MODAL_SOBRE.cerrar);
-  if (!boton || !overlay || !cerrar) return;
+  if (!boton || !dialogo || !cerrar) return;
 
-  const abrirSobre = () => { overlay.hidden = false; document.body.style.overflow = 'hidden'; cerrar.focus(); };
-  const cerrarSobre = () => { overlay.hidden = true; document.body.style.overflow = ''; };
-  boton.addEventListener('click', abrirSobre);
-  cerrar.addEventListener('click', cerrarSobre);
-  overlay.addEventListener('click', e => { if (e.target === e.currentTarget) cerrarSobre(); });
-  document.addEventListener('keydown', e => {
-    if (e.key === TECLA_CERRAR && !overlay.hidden) cerrarSobre();
-  });
+  const abrir = prepararDialogo(dialogo, cerrar);
+  boton.addEventListener('click', () => abrir(boton));
 }
 
 window.Comun = Object.freeze({
   SIN_DATO,
   CLASE_BADGE_DEFECTO,
-  TECLA_CERRAR,
+  formatearNumero,
   formatearImporte,
   formatearFecha,
   esc,
   sanitizarUrl,
   debounce,
   badgeClass,
+  textoFechaDatos,
   mostrarFechaActualizacion,
   descargarCsv,
+  prepararDialogo,
+  prepararDialogoDetalle,
   inicializarModalSobre,
 });
 

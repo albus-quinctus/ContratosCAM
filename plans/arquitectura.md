@@ -25,8 +25,8 @@ Inspirado en [contratosdecantabria.es](https://contratosdecantabria.es) de Jaime
 ```mermaid
 graph TD
     A1["PLACSP\nFeed Atom CODICE\n✅ Activo"] -->|XML paginado| B["Pipeline ETL\nscripts/"]
-    A2["PLACE Registro\nXML anuales CODICE\n🔜 Fase 5b"] -->|XML por año| B
-    A3["TED-UE\nAPI REST v3 JSON\n🔜 Fase 5c"] -->|JSON paginado| B
+    A2["PLACSP histórico\nZIP anuales CODICE\n✅ Activo"] -->|ZIP por año| B
+    A3["TED-UE\nAPI v3 y paquetes mensuales\n✅ Activo"] -->|XML de anuncios| B
 
     B -->|Datos crudos| C["data/raw/\nArchivos originales con fecha"]
     C -->|Parseo y limpieza| D["data/processed/\nJSON normalizado"]
@@ -93,10 +93,10 @@ Para una herramienta cívica con tráfico esporádico, las pausas de Supabase so
 ### Fase 1 — JSON estático (implementación actual)
 
 ```
-GitHub Actions → scripts ETL → data/processed/contratos-normalizados.json → GitHub Pages → Frontend
+GitHub Actions → scripts ETL → data/processed/contratos/AAAA.json → GitHub Pages → Frontend
 ```
 
-**Cuándo es suficiente:** mientras no se cumpla ninguno de los disparadores de la §6 de `plans/decision-fase6.md`: listado de la visita por defecto > 10 MB gzip, parseo de la visita por defecto en móvil de gama media > 1 s, listado de todos los años > 25 MB gzip, o necesidad funcional (búsqueda con relevancia o variantes en todos los años, o API para terceros) pedida por usuarios reales. Decisión de la Fase 6: con 66.921 contratos se mantiene, optimizado (listado por año y detalle bajo demanda).
+**Cuándo es suficiente:** mientras no se cumpla ninguno de los disparadores de la §6 de `plans/decision-fase6.md`: listado de la visita por defecto > 10 MB gzip, parseo de la visita por defecto en móvil de gama media > 1 s, listado de todos los años > 25 MB gzip, o necesidad funcional (búsqueda con relevancia o variantes en todos los años, o API para terceros) pedida por usuarios reales. Decisión de la Fase 6: con 66.921 contratos (datos publicados a 30-11-2026; total actual en [`docs/estado-datos.md`](../docs/estado-datos.md)) se mantiene, optimizado (listado por año y detalle bajo demanda).
 
 **Ventajas:**
 - Cero dependencias externas
@@ -139,10 +139,11 @@ contratoscam/
 │   │   └── .gitkeep
 │   ├── processed/                # JSON normalizado (commiteado al repo)
 │   │   ├── .gitkeep
-│   │   └── contratos-normalizados.json   # 1.393 contratos reales de la CAM (~1 MB)
+│   │   └── contratos/              # Un fichero por año + indice.json (total en docs/estado-datos.md)
 │   └── db/
 │       └── contratos.db          # SQLite local para desarrollo (gitignored)
 ├── docs/
+│   ├── estado-datos.md           # Total y completitud de los datos publicados
 │   ├── fuentes-datos.md          # Guía de fuentes de datos oficiales
 │   └── capturas/                 # Screenshots para el README
 ├── plans/
@@ -154,7 +155,9 @@ contratoscam/
 │   ├── parse.js                  # Parsea CSV/XML/Atom a JSON intermedio
 │   ├── transform.js              # Limpia, normaliza y deduplica
 │   ├── import-db.js              # Importa a SQLite (ESM nativo)
-│   └── validate.js               # Valida schema e integridad del JSON
+│   ├── validate.js               # Valida schema e integridad del JSON
+│   ├── correcciones/             # Correcciones numeradas de los datos (`npm run corregir`)
+│   └── lib/                      # Utilidades compartidas: almacén, esquema del contrato, tablas de códigos…
 ├── src/
 │   └── web/
 │       ├── index.html            # Página principal (buscador, filtros, tabla, gráficas)
@@ -163,7 +166,8 @@ contratoscam/
 │       │   └── styles.css        # Estilos con variables CSS, responsive (900/600/400px)
 │       └── js/
 │           ├── app.js            # Lógica del buscador principal
-│           └── ranking.js        # Lógica del ranking de adjudicatarios (730 líneas)
+│           ├── ranking.js        # Lógica del ranking de adjudicatarios
+│           └── comun.js, datos.js, filtros.js, i18n.js, presentacion.js  # Utilidades, carga por años, filtros, idiomas y formato
 ├── .gitignore
 ├── .nvmrc                        # Versión de Node.js (20)
 ├── package.json

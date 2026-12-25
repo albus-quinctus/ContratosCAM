@@ -8,16 +8,19 @@
  * Uso: npm run test:web
  */
 
+// Globales de las funciones que se ejecutan dentro de la página (page.evaluate)
+/* global window, document, getComputedStyle */
+
 import fs from 'fs';
 import { test, expect } from '@playwright/test';
 
-// Páginas del sitio, el dato que solo aparece cuando han cargado los contratos
-// y la sección que contiene sus gráficas
+// Páginas del sitio, el dato que solo aparece cuando han cargado los contratos,
+// la sección que contiene sus gráficas y el botón de cada fila que abre el detalle
 const PAGINAS = [
-  { ruta: '/', idioma: 'es', estadistica: '#stat-total', graficas: '#estadisticas' },
-  { ruta: '/ranking.html', idioma: 'es', estadistica: '#stat-total-adj', graficas: '.chart-section-ranking' },
-  { ruta: '/en/', idioma: 'en', estadistica: '#stat-total', graficas: '#estadisticas' },
-  { ruta: '/en/ranking.html', idioma: 'en', estadistica: '#stat-total-adj', graficas: '.chart-section-ranking' },
+  { ruta: '/', botonDetalle: '.btn-ficha', idioma: 'es', estadistica: '#stat-total', graficas: '#estadisticas', tabla: '#tabla-contratos', entradilla: 'indice' },
+  { ruta: '/ranking.html', botonDetalle: '.btn-detalle', idioma: 'es', estadistica: '#stat-total-adj', graficas: '.chart-section-ranking', tabla: '#tabla-ranking', entradilla: 'ranking' },
+  { ruta: '/en/', botonDetalle: '.btn-ficha', idioma: 'en', estadistica: '#stat-total', graficas: '#estadisticas', tabla: '#tabla-contratos', entradilla: 'indice' },
+  { ruta: '/en/ranking.html', botonDetalle: '.btn-detalle', idioma: 'en', estadistica: '#stat-total-adj', graficas: '.chart-section-ranking', tabla: '#tabla-ranking', entradilla: 'ranking' },
 ];
 
 // Páginas de contenido estático: sin datos que cargar, solo idioma y textos
@@ -144,7 +147,8 @@ for (const pagina of PAGINAS_INDICE) {
     const errores = await abrirSinCdn(page, pagina.ruta);
     await comprobarDatosCargados(page, pagina);
     await page.locator('#tabla-body tr').first().click();
-    await expect(page.locator(ENLACE_ANUNCIO)).toHaveText(leerTraducciones(pagina.idioma).indice.detalle.verAnuncio);
+    // El último es el del propio contrato: antes van los de sus otras publicaciones
+    await expect(page.locator(ENLACE_ANUNCIO).last()).toHaveText(leerTraducciones(pagina.idioma).indice.detalle.verAnuncio);
     expect(errores).toEqual([]);
   });
 }
@@ -176,6 +180,8 @@ for (const pagina of PAGINAS_RANKING) {
     await comprobarDatosCargados(page, pagina);
     await page.locator('#tabla-body tr').first().click();
     await expect(page.locator(`${CELDA_ENLACE_RANKING} a[href^="http"]`).first()).toBeVisible();
+    await expect(page.locator('#modal-content table caption'))
+      .toHaveText(leerTraducciones(pagina.idioma).ranking.detalle.contratosIndividuales);
     expect(errores).toEqual([]);
   });
 }
@@ -233,7 +239,7 @@ async function contratoConReparto(request) {
   const archivo = indice.archivos.find(a => a.anio).archivo;
   const listado = await (await request.get(RUTA_DATOS + archivo)).json();
   const candidatos = listado
-    .filter(c => c.reparto_lotes && c.reparto_lotes.otros.some(e => e.nif_adjudicatario))
+    .filter(c => !c.duplicado_de && c.reparto_lotes && c.reparto_lotes.otros.some(e => e.nif_adjudicatario))
     .sort((a, b) => (b.reparto_lotes.importe_propio || 0) - (a.reparto_lotes.importe_propio || 0));
   expect(candidatos.length).toBeGreaterThan(0);
   const [caso] = candidatos;
@@ -308,7 +314,7 @@ for (const pagina of PAGINAS) {
     // El ranking solo incluye contratos con adjudicatario, y cada uno cuenta una
     // vez; por defecto suma lo adjudicado, sin los acuerdos marco
     const contados = PAGINAS_RANKING.includes(pagina)
-      ? contratos.filter(c => c.adjudicatario && !c.acuerdo_marco)
+      ? contratos.filter(c => c.adjudicatario && !c.acuerdo_marco && !c.duplicado_de)
       : contratos;
     const { categoria, total } = categoriaMayoritaria(contados);
     const errores = await abrirSinCdn(page, pagina.ruta);
@@ -357,7 +363,7 @@ for (const pagina of PAGINAS_INDICE) {
     await expect(page.locator('#aviso-importe')).toHaveText(traducciones.filtros.importeRangoInvalido);
     await expect(page.locator('#filtro-importe-min')).toHaveAttribute('aria-invalid', 'true');
     await expect(page.locator('#filtro-importe-max')).toHaveAttribute('aria-invalid', 'true');
-    await expect(page.locator('#results-count')).not.toHaveText(traducciones.comun.sinResultados);
+    await expect(page.locator('#results-count')).not.toContainText(traducciones.comun.sinResultados);
     await page.locator('#filtro-importe-min').fill('');
     await expect(page.locator('#aviso-importe')).toBeHidden();
     expect(errores).toEqual([]);
@@ -391,7 +397,7 @@ for (const pagina of PAGINAS) {
     const organismosRecientes = new Set(recientes.map(c => c.organismo));
     const antiguo = indice.archivos.filter(a => a.anio).at(-1);
     const listadoAntiguo = await (await request.get(RUTA_DATOS + antiguo.archivo)).json();
-    const organismo = listadoAntiguo.find(c => c.organismo && c.adjudicatario && !organismosRecientes.has(c.organismo)).organismo;
+    const organismo = listadoAntiguo.find(c => c.organismo && c.adjudicatario && !c.duplicado_de && !organismosRecientes.has(c.organismo)).organismo;
 
     const errores = await abrirSinCdn(page, pagina.ruta);
     await comprobarDatosCargados(page, pagina);
@@ -424,7 +430,7 @@ for (const pagina of PAGINAS) {
       const nifsRecientes = new Set(recientes.map(c => c.nif_adjudicatario));
       const antiguos = await Promise.all(indice.archivos.filter(a => a.anio).slice(ANIOS_POR_DEFECTO_TEST)
         .map(async a => (await request.get(RUTA_DATOS + a.archivo)).json()));
-      busqueda = antiguos.flat().find(c => c.adjudicatario && c.nif_adjudicatario && !nifsRecientes.has(c.nif_adjudicatario)).nif_adjudicatario;
+      busqueda = antiguos.flat().find(c => c.adjudicatario && !c.duplicado_de && c.nif_adjudicatario && !nifsRecientes.has(c.nif_adjudicatario)).nif_adjudicatario;
     }
     const traducciones = leerTraducciones(pagina.idioma).comun;
     await page.locator('#input-busqueda').fill(busqueda);
@@ -459,6 +465,7 @@ const VISTA_IMPORTE = '#vista-importe';
 const VISTA_TECHO = 'techo';
 const NOTA_CIFRAS = '#nota-cifras';
 const ENLACE_COMO_LEER = 'sobre.html#como-leer-cifras';
+const ENLACE_DUPLICADOS = 'sobre.html#duplicados';
 
 // Locale de Intl de cada idioma, como en js/i18n.js
 const LOCALE_INTL = Object.freeze({ es: 'es-ES', en: 'en-GB' });
@@ -480,6 +487,23 @@ for (const pagina of PAGINAS_INDICE) {
       formatear(suma(contratos.filter(c => !c.acuerdo_marco)), pagina.idioma));
     await expect(page.locator('#stat-techo')).toHaveAttribute('title', formatear(suma(acuerdosMarco), pagina.idioma));
     await expect(page.locator(`${NOTA_CIFRAS} a`)).toHaveAttribute('href', ENLACE_COMO_LEER);
+    expect(errores).toEqual([]);
+  });
+}
+
+for (const pagina of PAGINAS_INDICE) {
+  test(`${pagina.ruta}: una copia se marca y su ficha enlaza a la otra publicación`, async ({ page, request }) => {
+    const contratos = await listadosPorDefecto(request);
+    const copia = contratos.find(c => c.duplicado_de && c.expediente && c.organismo);
+    expect(copia).toBeDefined();
+    const traducciones = leerTraducciones(pagina.idioma);
+    const errores = await abrirSinCdn(page, pagina.ruta);
+    await comprobarDatosCargados(page, pagina);
+    await page.locator('#input-busqueda').fill(`${copia.expediente} ${copia.organismo}`);
+    await page.locator('#tabla-body tr', { hasText: traducciones.comun.copiaPublicacion }).first().click();
+    await expect(page.locator('#modal-content')).toContainText(traducciones.indice.detalle.copiaDe);
+    await expect(page.locator('#modal-content a.badge--marca', { hasText: traducciones.comun.copiaPublicacion }))
+      .toHaveAttribute('href', ENLACE_DUPLICADOS);
     expect(errores).toEqual([]);
   });
 }
@@ -514,7 +538,7 @@ for (const pagina of PAGINAS_RANKING) {
 
   test(`${pagina.ruta}: la vista del techo ordena los acuerdos marco`, async ({ page, request }) => {
     const contratos = await listadosPorDefecto(request);
-    const acuerdosMarco = contratos.filter(c => c.acuerdo_marco && c.adjudicatario);
+    const acuerdosMarco = contratos.filter(c => c.acuerdo_marco && c.adjudicatario && !c.duplicado_de);
     const { categoria, total } = categoriaMayoritaria(acuerdosMarco);
     const traducciones = leerTraducciones(pagina.idioma);
     const errores = await abrirSinCdn(page, pagina.ruta);
@@ -531,6 +555,379 @@ for (const pagina of PAGINAS_RANKING) {
     await page.locator('#btn-limpiar').click();
     await expect(page.locator(VISTA_IMPORTE)).not.toHaveValue(VISTA_TECHO);
     await expect(page.locator('#stat-importe-etiqueta')).toHaveText(traducciones.comun.importeAdjudicado);
+    expect(errores).toEqual([]);
+  });
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Accesibilidad: teclado, diálogos, gráficas, movimiento y tamaño de controles
+// ─────────────────────────────────────────────────────────────────────────────
+
+const DIALOGO_DETALLE = '#modal-detalle';
+const CERRAR_DETALLE = '#modal-close';
+const BOTON_SOBRE = '#btn-sobre-datos';
+const CERRAR_SOBRE = '#modal-sobre-close';
+const TABLA_GRAFICA = '.tabla-grafica';
+const SALTAR_CONTENIDO = '.saltar-contenido';
+const CONTENIDO = '#contenido';
+const CABECERA_FECHA = 'th[data-col="fecha_publicacion"]';
+const CABECERA_IMPORTE = 'th[data-col="importe"]';
+// Elementos del diálogo que pueden recibir el foco
+const ENFOCABLES = 'a[href], button';
+// Punto de la ventana que queda fuera del cuadro del diálogo
+const FUERA_DEL_DIALOGO = Object.freeze({ x: 5, y: 5 });
+// Lado mínimo, en píxeles, de los controles pequeños
+const LADO_MINIMO = 24;
+// Valor de una cifra en la etiqueta de una gráfica
+const CON_CIFRAS = /\d/;
+
+/**
+ * Dónde está el foco respecto al diálogo abierto. Al pasar del último elemento
+ * de un diálogo modal, Chromium lleva el foco a la interfaz del navegador y la
+ * página informa de document.body: el resto del documento queda inerte.
+ * @param {import('@playwright/test').Page} page
+ * @returns {Promise<'dialogo'|'navegador'|'fuera'>}
+ */
+function dondeEstaElFoco(page) {
+  return page.evaluate(selector => {
+    const activo = document.activeElement;
+    if (document.querySelector(selector).contains(activo)) return 'dialogo';
+    return activo === document.body ? 'navegador' : 'fuera';
+  }, DIALOGO_DETALLE);
+}
+
+test('la portada ordena con el teclado y lo indica con aria-sort', async ({ page }) => {
+  const errores = await abrirSinCdn(page, PAGINAS_INDICE[0].ruta);
+  await comprobarDatosCargados(page, PAGINAS_INDICE[0]);
+  await expect(page.locator(CABECERA_FECHA)).toHaveAttribute('aria-sort', 'descending');
+  await expect(page.locator('th[aria-sort]')).toHaveCount(1);
+  const iconos = page.locator('.sort-icon');
+  await expect(page.locator('.sort-icon[aria-hidden="true"]')).toHaveCount(await iconos.count());
+  await page.locator(`${CABECERA_IMPORTE} button`).focus();
+  await page.keyboard.press('Enter');
+  await expect(page.locator(CABECERA_IMPORTE)).toHaveAttribute('aria-sort', 'ascending');
+  await expect(page.locator(CABECERA_FECHA)).not.toHaveAttribute('aria-sort');
+  await page.keyboard.press('Enter');
+  await expect(page.locator(CABECERA_IMPORTE)).toHaveAttribute('aria-sort', 'descending');
+  expect(errores).toEqual([]);
+});
+
+for (const pagina of PAGINAS_ESPANOL) {
+  test(`${pagina.ruta}: el detalle se abre con el teclado, no deja salir el foco y Escape lo devuelve al botón`, async ({ page }) => {
+    const errores = await abrirSinCdn(page, pagina.ruta);
+    await comprobarDatosCargados(page, pagina);
+    await expect(page.locator('#tabla-body tr[role="button"]')).toHaveCount(0);
+    const boton = page.locator(pagina.botonDetalle).first();
+    const dialogo = page.locator(DIALOGO_DETALLE);
+    await boton.focus();
+    await page.keyboard.press('Enter');
+    await expect(dialogo).toBeVisible();
+    await expect(page.locator(CERRAR_DETALLE)).toBeFocused();
+    const cargado = PAGINAS_INDICE.includes(pagina) ? ENLACE_ANUNCIO : `${CELDA_ENLACE_RANKING} a`;
+    await expect(page.locator(cargado).first()).toBeVisible();
+    const pulsaciones = await dialogo.locator(ENFOCABLES).count() + 2;
+    for (let i = 0; i < pulsaciones; i++) {
+      await page.keyboard.press('Tab');
+      expect(await dondeEstaElFoco(page)).not.toBe('fuera');
+    }
+    await page.keyboard.press('Escape');
+    await expect(dialogo).toBeHidden();
+    await expect(boton).toBeFocused();
+
+    // Con el ratón: se abre desde la fila y se cierra con su botón o pulsando fuera
+    const celda = page.locator('#tabla-body tr').first().locator('td').nth(1);
+    await celda.click();
+    await page.locator(CERRAR_DETALLE).click();
+    await expect(dialogo).toBeHidden();
+    await expect(boton).toBeFocused();
+    await celda.click();
+    await expect(dialogo).toBeVisible();
+    await page.mouse.click(FUERA_DEL_DIALOGO.x, FUERA_DEL_DIALOGO.y);
+    await expect(dialogo).toBeHidden();
+    expect(errores).toEqual([]);
+  });
+}
+
+test('el modal «Sobre los datos» devuelve el foco a su botón', async ({ page }) => {
+  const errores = await abrirSinCdn(page, PAGINAS[0].ruta);
+  await comprobarDatosCargados(page, PAGINAS[0]);
+  await page.locator(BOTON_SOBRE).click();
+  await expect(page.locator(CERRAR_SOBRE)).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(page.locator(BOTON_SOBRE)).toBeFocused();
+  expect(errores).toEqual([]);
+});
+
+/** Indica, por cada gráfica de la página, su opción `animation`. */
+function animacionesDeGraficas(page, pagina) {
+  return page.locator(`${pagina.graficas} canvas`)
+    .evaluateAll(canvas => canvas.map(c => window.Chart.getChart(c).options.animation !== false));
+}
+
+for (const pagina of PAGINAS_ESPANOL) {
+  test(`${pagina.ruta}: cada gráfica tiene su tabla de datos y una etiqueta con cifras`, async ({ page }) => {
+    const errores = vigilarErrores(page);
+    await page.goto(pagina.ruta);
+    await comprobarDatosCargados(page, pagina);
+    const graficas = page.locator(`${pagina.graficas} canvas`);
+    await expect(page.locator(TABLA_GRAFICA)).toHaveCount(await graficas.count());
+    for (const grafica of await graficas.all()) {
+      await expect(grafica).toHaveAttribute('role', 'img');
+      await expect(grafica).toHaveAttribute('aria-label', CON_CIFRAS);
+      const tabla = page.locator(`#${await grafica.getAttribute('id')}-tabla`);
+      const primera = await tabla.locator('tbody tr th').first().textContent();
+      expect(await grafica.getAttribute('aria-label')).toContain(primera);
+    }
+    expect(errores).toEqual([]);
+  });
+
+  test(`${pagina.ruta}: con movimiento reducido las gráficas no se animan`, async ({ page }) => {
+    const comportamientoScroll = () => page.evaluate(() => getComputedStyle(document.documentElement).scrollBehavior);
+    await page.goto(pagina.ruta);
+    await comprobarDatosCargados(page, pagina);
+    await expect(page.locator(TABLA_GRAFICA).first()).toBeAttached();
+    expect(await animacionesDeGraficas(page, pagina)).not.toContain(false);
+
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto(pagina.ruta);
+    await comprobarDatosCargados(page, pagina);
+    await expect(page.locator(TABLA_GRAFICA).first()).toBeAttached();
+    expect(await animacionesDeGraficas(page, pagina)).not.toContain(true);
+    expect(await comportamientoScroll()).toBe('auto');
+  });
+}
+
+test('al cambiar de métrica, la tabla de la gráfica del ranking y el botón pulsado cambian', async ({ page }) => {
+  const errores = vigilarErrores(page);
+  const pagina = PAGINAS_RANKING[0];
+  await page.goto(pagina.ruta);
+  await comprobarDatosCargados(page, pagina);
+  const cabecera = page.locator(`${TABLA_GRAFICA} thead th`).last();
+  const textos = leerTraducciones(pagina.idioma).ranking;
+  await expect(cabecera).toHaveText(textos.ejeImporte);
+  const porContratos = page.locator('.chart-toggle-btn[data-metric="contratos"]');
+  await expect(porContratos).toHaveAttribute('aria-pressed', 'false');
+  const titulo = page.locator(`${pagina.graficas} .chart-title`);
+  const pie = page.locator(PIE_GRAFICA_RANKING);
+  await expect(titulo).toHaveText(textos.graficaTitulo);
+  await expect(pie).toContainText(textos.calculoImporte);
+  await porContratos.click();
+  await expect(cabecera).toHaveText(textos.ejeContratos);
+  await expect(titulo).toHaveText(textos.graficaTituloContratos);
+  await expect(pie).toContainText(textos.calculoContratos);
+  await expect(page.locator(`${TABLA_GRAFICA} caption`)).toHaveText(textos.graficaTituloContratos);
+  await expect(porContratos).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('.chart-toggle-btn[aria-pressed="true"]')).toHaveCount(1);
+  expect(errores).toEqual([]);
+});
+
+for (const pagina of [...PAGINAS, ...PAGINAS_SIN_DATOS]) {
+  test(`${pagina.ruta}: el primer Tab lleva al enlace para saltar al contenido`, async ({ page }) => {
+    await page.goto(pagina.ruta);
+    await expect(page.locator(SALTAR_CONTENIDO)).toHaveText(leerTraducciones(pagina.idioma).nav.saltarContenido);
+    await page.keyboard.press('Tab');
+    await expect(page.locator(SALTAR_CONTENIDO)).toBeFocused();
+    await page.keyboard.press('Enter');
+    await expect(page.locator(CONTENIDO)).toBeFocused();
+  });
+}
+
+// Controles pequeños: en qué página está cada uno y, si no está a la vista,
+// con qué se muestra
+const CONTROLES_PEQUENOS = [
+  { pagina: PAGINAS_INDICE[0], selectores: ['.pagination .btn', '.selector-anios .btn--sm', '.anio-chip', '.boton-orden'] },
+  { pagina: PAGINAS_RANKING[0], selectores: ['.pagination .btn', '.selector-anios .btn--sm', '.anio-chip', '.chart-toggle-btn'] },
+  { pagina: PAGINAS_INDICE[0], abrir: PAGINAS_INDICE[0].botonDetalle, selectores: [CERRAR_DETALLE] },
+];
+
+test('los controles pequeños miden al menos 24 px', async ({ page }) => {
+  for (const { pagina, abrir, selectores } of CONTROLES_PEQUENOS) {
+    await page.goto(pagina.ruta);
+    await comprobarDatosCargados(page, pagina);
+    if (abrir) await page.locator(abrir).first().click();
+    for (const selector of selectores) {
+      const controles = await page.locator(selector).all();
+      expect(controles.length, selector).toBeGreaterThan(0);
+      for (const control of controles) {
+        const { width, height } = await control.boundingBox();
+        expect(Math.min(width, height), selector).toBeGreaterThanOrEqual(LADO_MINIMO);
+      }
+    }
+  }
+});
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Diseño de informe: números, cifras en texto, pies de gráfica y tablas
+// ─────────────────────────────────────────────────────────────────────────────
+
+// Metadatos de la última actualización (ver src/web/js/datos.js)
+const RUTA_META = '/data/processed/meta.json';
+const FORMATO_FECHA_DATOS = Object.freeze({ year: 'numeric', month: 'long', day: 'numeric' });
+const PIE_GRAFICA_RANKING = '#chart-top10-pie';
+const ENTRADILLA_CIFRAS = '#entradilla-cifras';
+const TITULAR = '#apertura-titular';
+// Número de cuatro cifras, el que es-ES no separa por defecto
+const NUMERO_CUATRO_CIFRAS = 8319;
+// Cómo se escribe ese número en cada idioma, suelto, como importe y en un texto
+const NUMEROS_ESPERADOS = Object.freeze({
+  es: { numero: '8.319', importe: /^8\.319\s€$/ },
+  en: { numero: '8,319', importe: /^€8,319$/ },
+});
+// Relación de contraste mínima de WCAG AA para texto normal
+const CONTRASTE_AA = 4.5;
+
+for (const pagina of PAGINAS_INDICE) {
+  test(`${pagina.ruta}: los números de cuatro cifras llevan separador de miles`, async ({ page }) => {
+    const errores = await abrirSinCdn(page, pagina.ruta);
+    await comprobarDatosCargados(page, pagina);
+    const textos = await page.evaluate(valor => ({
+      numero: window.Comun.formatearNumero(valor),
+      importe: window.Comun.formatearImporte(valor),
+      traducido: window.I18n.t('anios.contratos', { count: valor }),
+    }), NUMERO_CUATRO_CIFRAS);
+    const esperado = NUMEROS_ESPERADOS[pagina.idioma];
+    expect(textos.numero).toBe(esperado.numero);
+    expect(textos.importe).toMatch(esperado.importe);
+    expect(textos.traducido).toContain(esperado.numero);
+    expect(errores).toEqual([]);
+  });
+}
+
+for (const pagina of PAGINAS_ESPANOL) {
+  test(`${pagina.ruta}: cada gráfica tiene un pie con la fecha de los datos`, async ({ page, request }) => {
+    const meta = await (await request.get(RUTA_META)).json();
+    const fecha = new Date(meta.generado_en).toLocaleDateString(LOCALE_INTL[pagina.idioma], FORMATO_FECHA_DATOS);
+    const errores = vigilarErrores(page);
+    await page.goto(pagina.ruta);
+    await comprobarDatosCargados(page, pagina);
+    await expect(page.locator(TABLA_GRAFICA).first()).toBeAttached();
+    for (const grafica of await page.locator(`${pagina.graficas} canvas`).all()) {
+      await expect(page.locator(`#${await grafica.getAttribute('id')}-pie`)).toContainText(fecha);
+    }
+    expect(errores).toEqual([]);
+  });
+}
+
+/**
+ * Contratos inventados de un año, repartidos entre varios adjudicatarios.
+ * @param {string} anio
+ * @param {number} cuantos
+ * @param {number} [adjudicatarios] - Por defecto, uno distinto en cada contrato
+ */
+function contratosSinteticos(anio, cuantos, adjudicatarios = cuantos) {
+  return Array.from({ length: cuantos }, (_, i) => ({
+    id: `${anio}-${i}`,
+    expediente: `${i}/${anio}`,
+    objeto: `Contrato de prueba ${i}`,
+    organismo: 'Organismo de prueba',
+    adjudicatario: `Empresa de prueba ${i % adjudicatarios}`,
+    importe: 1000,
+    fecha_publicacion: `${anio}-01-01`,
+  }));
+}
+
+/**
+ * Sirve contratos inventados en lugar de los de los dos años más recientes.
+ * @param {import('@playwright/test').Page} page
+ * @param {import('@playwright/test').APIRequestContext} request
+ * @param {(anio: string, posicion: number) => object[]} contratosDe - posicion 0 es el más reciente
+ * @returns {Promise<string>} El año más reciente
+ */
+async function servirSinteticos(page, request, contratosDe) {
+  const indice = await (await request.get(RUTA_INDICE)).json();
+  const recientes = indice.archivos.filter(a => a.anio).slice(0, 2);
+  for (const [posicion, entrada] of recientes.entries()) {
+    await page.route(`**${RUTA_DATOS}${entrada.archivo}`,
+      ruta => ruta.fulfill({ json: contratosDe(entrada.anio, posicion) }));
+  }
+  return recientes[0].anio;
+}
+
+// Contratos de cada año, adjudicatarios entre los que se reparten y el titular que sale
+const CASOS_TITULAR = Object.freeze([
+  { nombre: 'con el importe concentrado en 10 adjudicatarios', contratos: 600, adjudicatarios: 10, clave: 'concentracion' },
+  { nombre: 'sin concentración', contratos: 600, adjudicatarios: 600, clave: null },
+]);
+
+for (const { nombre, contratos, adjudicatarios, clave } of CASOS_TITULAR) {
+  test(`el titular de la portada, ${nombre}`, async ({ page, request }) => {
+    const pagina = PAGINAS_INDICE[0];
+    await servirSinteticos(page, request, anio => contratosSinteticos(anio, contratos, adjudicatarios));
+    const errores = await abrirSinCdn(page, pagina.ruta);
+    await comprobarDatosCargados(page, pagina);
+    const textos = leerTraducciones(pagina.idioma).indice;
+    const porcentaje = (1).toLocaleString(LOCALE_INTL[pagina.idioma], { style: 'percent' });
+    const esperado = clave
+      ? textos.titulares[clave].replace('{{numero}}', adjudicatarios).replace('{{porcentaje}}', porcentaje)
+      : textos.titular;
+    await expect(page.locator(TITULAR)).toHaveText(esperado);
+    expect(errores).toEqual([]);
+  });
+}
+
+for (const pagina of PAGINAS_ESPANOL) {
+  test(`${pagina.ruta}: la entradilla cuenta solo los contratos del año más reciente`, async ({ page, request }) => {
+    const anio = await servirSinteticos(page, request,
+      (anioServido, posicion) => contratosSinteticos(anioServido, posicion === 0 ? NUMERO_CUATRO_CIFRAS : 1));
+    const errores = await abrirSinCdn(page, pagina.ruta);
+    await comprobarDatosCargados(page, pagina);
+    const esperado = leerTraducciones(pagina.idioma)[pagina.entradilla].entradillaCifras_other
+      .replace('{{fecha}}', '1 de enero')
+      .replace('{{anio}}', anio)
+      .replace(MARCADOR_NUMERO, NUMEROS_ESPERADOS[pagina.idioma].numero);
+    await expect(page.locator(ENTRADILLA_CIFRAS)).toHaveText(esperado);
+    expect(errores).toEqual([]);
+  });
+
+  test(`${pagina.ruta}: sus tablas tienen título`, async ({ page }) => {
+    const errores = vigilarErrores(page);
+    await page.goto(pagina.ruta);
+    await comprobarDatosCargados(page, pagina);
+    const textos = leerTraducciones(pagina.idioma)[pagina.entradilla];
+    await expect(page.locator(`${pagina.tabla} caption`)).toHaveText(textos.tablaCaption);
+    await expect(page.locator(TABLA_GRAFICA).first()).toBeAttached();
+    for (const tabla of await page.locator(`${TABLA_GRAFICA} table`).all()) {
+      await expect(tabla.locator('caption')).toHaveText(/\S/);
+    }
+    expect(errores).toEqual([]);
+  });
+}
+
+/**
+ * Relación de contraste (WCAG) entre el texto de un elemento y el fondo de su fila.
+ * @param {import('@playwright/test').Locator} texto
+ */
+function contrasteConSuFila(texto) {
+  return texto.evaluate(el => {
+    const luminancia = color => {
+      const [r, g, b] = color.match(/[\d.]+/g).slice(0, 3)
+        .map(canal => canal / 255)
+        .map(c => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4));
+      return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+    };
+    const [menor, mayor] = [getComputedStyle(el).color, getComputedStyle(el.closest('tr')).backgroundColor]
+      .map(luminancia).sort((a, b) => a - b);
+    return (mayor + 0.05) / (menor + 0.05);
+  });
+}
+
+test('el texto apagado de una fila resaltada cumple el contraste AA', async ({ page }) => {
+  const errores = await abrirSinCdn(page, PAGINAS_INDICE[0].ruta);
+  await comprobarDatosCargados(page, PAGINAS_INDICE[0]);
+  const fila = page.locator('#tabla-body tr').first();
+  await fila.hover();
+  for (const selector of ['.cell-organismo', '.cell-tipo']) {
+    await expect.poll(() => contrasteConSuFila(fila.locator(selector)), selector).toBeGreaterThanOrEqual(CONTRASTE_AA);
+  }
+  expect(errores).toEqual([]);
+});
+
+for (const pagina of PAGINAS_INDICE) {
+  test(`${pagina.ruta}: el tipo va bajo el objeto, sin columna propia`, async ({ page }) => {
+    const errores = await abrirSinCdn(page, pagina.ruta);
+    await comprobarDatosCargados(page, pagina);
+    await expect(page.locator('#tabla-body td.col-objeto .cell-tipo').first()).toHaveText(/\S/);
+    await expect(page.locator('th.col-tipo')).toHaveCount(0);
     expect(errores).toEqual([]);
   });
 }

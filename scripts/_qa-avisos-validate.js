@@ -2,7 +2,7 @@
  * scripts/_qa-avisos-validate.js
  *
  * Suite de tests de los avisos de validate.js que no bloquean la publicación:
- * posibles duplicados (lib/clave-contrato.js, claveDuplicado) y estados del
+ * posibles duplicados (lib/clave-contrato.js y lib/duplicados.js) y estados del
  * XML desconocidos (lib/estados.js, ESTADOS_XML_CONOCIDOS). Ejecuta de verdad
  * validate.js sobre una copia de los scripts en una carpeta temporal, sin
  * tocar los datos del proyecto.
@@ -11,16 +11,13 @@
  */
 
 import fs from 'fs';
-import os from 'os';
 import path from 'path';
-import { spawnSync } from 'child_process';
-import { fileURLToPath } from 'url';
 import { claveDuplicado } from './lib/clave-contrato.js';
+import { CASO_DUPLICADO } from './lib/duplicados.js';
 import { ESTADO, CODIGO_ESTADO_XML, ESTADOS_XML } from './lib/estados.js';
 import { FUENTE } from './lib/fuentes.js';
 import { assert, terminar } from './lib/qa.js';
-
-const __dirname = path.dirname(fileURLToPath(import.meta.url));
+import { crearEntornoTemporal, ejecutarEnEntorno } from './lib/entorno-temporal.js';
 
 /** Código de estado que no está en la lista de CODICE */
 const CODIGO_DESCONOCIDO = 'XYZ';
@@ -75,9 +72,7 @@ console.log('\n📋 Tests: claveDuplicado()');
 console.log('\n📋 Tests: avisos de validate.js');
 
 {
-  const RAIZ = fs.mkdtempSync(path.join(os.tmpdir(), 'contratoscam-qa-'));
-  process.on('exit', () => fs.rmSync(RAIZ, { recursive: true, force: true }));
-  fs.cpSync(__dirname, path.join(RAIZ, 'scripts'), { recursive: true });
+  const RAIZ = crearEntornoTemporal();
   const publicado = path.join(RAIZ, 'data/processed/contratos');
   fs.mkdirSync(publicado, { recursive: true });
 
@@ -90,7 +85,7 @@ console.log('\n📋 Tests: avisos de validate.js');
     fs.writeFileSync(path.join(publicado, '2026.json'), JSON.stringify(contratos), 'utf-8');
     fs.writeFileSync(path.join(publicado, 'indice.json'),
       JSON.stringify({ total: contratos.length, archivos: [{ anio: '2026', archivo: '2026.json', total: contratos.length }], cargas: [] }), 'utf-8');
-    return spawnSync(process.execPath, [path.join(RAIZ, 'scripts/validate.js')], { cwd: RAIZ, encoding: 'utf-8' });
+    return ejecutarEnEntorno(RAIZ, 'validate.js');
   };
 
   const limpio = validar([almacenado('qa-1'), almacenado('qa-2')]);
@@ -102,10 +97,13 @@ console.log('\n📋 Tests: avisos de validate.js');
     almacenado('qa-1', { expediente: 'EXP-1', objeto: 'Obra' }),
     almacenado('qa-2', { expediente: 'EXP-1.', objeto: 'obra' }),
     almacenado('qa-3', { estado_xml: CODIGO_DESCONOCIDO }),
+    almacenado('qa-4', { expediente: 'EXP-4', objeto: 'Equipos', adjudicatario: 'Alfa', importe: 100 }),
+    almacenado('qa-5', { expediente: 'EXP-4', objeto: 'Equipos', adjudicatario: 'Beta', importe: 200 }),
   ]);
   assert('los avisos no bloquean la publicación', conAvisos.status, 0);
-  assert('avisa de un grupo de dos posibles duplicados', conAvisos.stdout.includes('1 grupos de posibles duplicados (2 contratos'), true);
-  assert('…con sus ids como ejemplo', conAvisos.stdout.includes('qa-1, qa-2'), true);
+  assert('avisa de los grupos de posibles duplicados', conAvisos.stdout.includes('2 grupos de posibles duplicados (4 contratos'), true);
+  assert('…cuenta las copias de cada caso', conAvisos.stdout.includes(`${CASO_DUPLICADO.FASE_PREVIA}: 1`), true);
+  assert('…y da los ids a revisar', conAvisos.stdout.includes('qa-5 (de qa-4)'), true);
   assert('avisa del estado del XML desconocido, con su valor',
     conAvisos.stdout.includes(`1 contratos con estado XML desconocido "${CODIGO_DESCONOCIDO}"`), true);
 }

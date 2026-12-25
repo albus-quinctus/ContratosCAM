@@ -29,6 +29,12 @@ const IDIOMAS = Object.freeze([
 ]);
 const IDIOMA_DEFECTO = IDIOMAS[0];
 
+// Formato de todos los números: con separador de miles también en los de cuatro
+// cifras (es-ES no lo pone por defecto)
+const OPCIONES_NUMERO = Object.freeze({ useGrouping: 'always' });
+// Formateador de i18next para {{valor, number}} en las traducciones
+const FORMATEADOR_NUMERO = 'number';
+
 // Clave de localStorage donde se guarda el idioma elegido con el selector
 const CLAVE_PREFERENCIA = 'contratoscam-idioma';
 
@@ -83,6 +89,20 @@ const redirigiendo = idiomaPagina === IDIOMA_DEFECTO && !!idiomaPreferido && idi
 if (redirigiendo) location.replace(urlEnIdioma(idiomaPreferido));
 
 // ─────────────────────────────────────────────────────────────────────────────
+// Números
+// ─────────────────────────────────────────────────────────────────────────────
+
+/**
+ * Número con el formato del idioma de la página (ver OPCIONES_NUMERO).
+ * @param {number} valor
+ * @param {Intl.NumberFormatOptions} [opciones]
+ * @returns {string}
+ */
+function formatearNumero(valor, opciones = {}) {
+  return new Intl.NumberFormat(idiomaPagina.locale, { ...OPCIONES_NUMERO, ...opciones }).format(valor);
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
 // Traducción
 // ─────────────────────────────────────────────────────────────────────────────
 
@@ -129,6 +149,7 @@ async function inicializar() {
     // Los textos se insertan con textContent o se escapan con esc() en origen
     interpolation: { escapeValue: false },
   });
+  i18next.services.formatter.add(FORMATEADOR_NUMERO, valor => formatearNumero(valor));
 
   if (document.readyState === 'loading') {
     await new Promise(resolve => document.addEventListener('DOMContentLoaded', resolve, { once: true }));
@@ -150,6 +171,7 @@ window.I18n = Object.freeze({
   listo: redirigiendo ? new Promise(() => {}) : inicializar(),
   /** Traduce una clave (ver locales/*.json). */
   t: (clave, opciones) => i18next.t(clave, opciones),
+  formatearNumero,
   /** Locale para Intl / toLocaleString (p. ej. 'es-ES'). */
   locale: idiomaPagina.locale,
   /** URL raíz del sitio, para construir rutas a recursos compartidos. */

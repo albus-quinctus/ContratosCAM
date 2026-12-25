@@ -17,8 +17,14 @@
 
 import { esVacio } from '../lib/integrar-lote.js';
 import { FUENTE } from '../lib/fuentes.js';
-import { TIPOS_PLACSP, TIPOS_TED, TIPO_LEGACY } from '../lib/tipos.js';
+import { TIPOS_PLACSP, TIPOS_TED } from '../lib/tipos.js';
 import { CAMPO_CODIGO, fuenteDelCampo, conCodigo, describirCambioConCodigo } from '../lib/origen-campos.js';
+
+/**
+ * Tipo que guardaban las tablas antiguas y que ya no es válido. Es un dato
+ * congelado.
+ */
+export const TIPO_OTROS_ANTIGUO = 'otros';
 
 /**
  * Tabla antigua de PLACSP: código → etiqueta guardada. Es un dato congelado:
@@ -33,12 +39,12 @@ export const TIPOS_PLACSP_ANTIGUA = Object.freeze({
   '21': 'concesion_obras',
   '31': 'concesion_servicios',
   '40': 'patrimonial',
-  '50': 'otros',
+  '50': TIPO_OTROS_ANTIGUO,
 });
 
 /**
  * Tabla antigua de TED. Con un código que no estaba en ella se recurría a la
- * de PLACSP y, si tampoco, se ponía `otros`.
+ * de PLACSP y, si tampoco, se ponía TIPO_OTROS_ANTIGUO.
  */
 export const TIPOS_TED_ANTIGUA = Object.freeze({
   '1': 'obras',
@@ -64,7 +70,7 @@ const FAMILIAS = Object.freeze([
   {
     fuentes: [FUENTE.TED],
     tabla: TIPOS_TED,
-    etiquetaAntigua: codigo => TIPOS_TED_ANTIGUA[codigo] ?? TIPOS_PLACSP_ANTIGUA[codigo] ?? TIPO_LEGACY.OTROS,
+    etiquetaAntigua: codigo => TIPOS_TED_ANTIGUA[codigo] ?? TIPOS_PLACSP_ANTIGUA[codigo] ?? TIPO_OTROS_ANTIGUO,
     prefijo: 'TED ',
   },
 ]);

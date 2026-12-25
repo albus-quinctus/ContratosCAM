@@ -212,7 +212,7 @@ function extraerContratoTED(parsed, publicationNumber) {
 
   if (!esMadrid) return null;
 
-  // Tipo de documento (solo nos interesan adjudicaciones: TD=7)
+  // Tipo de documento del anuncio (transform.js lo traduce al estado)
   const tdCode = get(codifData, 'TD_DOCUMENT_TYPE', '@_CODE');
 
   // Tipo de contrato y procedimiento (transform.js los traduce al esquema normalizado)
@@ -352,7 +352,6 @@ function extraerContratoTED(parsed, publicationNumber) {
   return {
     expediente: expedienteRef || publicationNumber,
     objeto: objeto || `Contrato TED ${publicationNumber}`,
-    estado: tdCode === '7' ? 'ADJ' : 'PUB',
     tipo_code: ncCode,
     procedimiento_code: prCode,
     organismo,
@@ -555,7 +554,7 @@ async function main() {
   if (contratos.length > 0) {
     const conAdjudicatario = contratos.filter(c => c.adjudicatario).length;
     const conOfertas = contratos.filter(c => c.num_ofertas != null).length;
-    const conImporte = contratos.filter(c => c.importe_total).length;
+    const conImporte = contratos.filter(c => c.importe_sin_iva).length;
     const conCriterios = contratos.filter(c => c.criterios_adjudicacion).length;
     console.log(`\n📈 Estadísticas:`);
     console.log(`   Con adjudicatario: ${conAdjudicatario} (${(conAdjudicatario / contratos.length * 100).toFixed(0)}%)`);

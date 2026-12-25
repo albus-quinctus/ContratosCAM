@@ -9,7 +9,6 @@
  */
 
 import fs from 'fs';
-import os from 'os';
 import path from 'path';
 import { spawnSync } from 'child_process';
 import { fileURLToPath } from 'url';
@@ -18,6 +17,7 @@ import {
   versionesEnIndice,
 } from './lib/listas-oficiales.js';
 import { assert, assertDeep, terminar } from './lib/qa.js';
+import { crearCarpetaTemporal } from './lib/entorno-temporal.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
@@ -148,8 +148,7 @@ console.log('\n📋 Tests: compararListas() y versionesEnIndice()');
 console.log('\n📋 Tests: comprobar-listas.js --directorio');
 
 {
-  const CARPETA = fs.mkdtempSync(path.join(os.tmpdir(), 'contratoscam-qa-'));
-  process.on('exit', () => fs.rmSync(CARPETA, { recursive: true, force: true }));
+  const CARPETA = crearCarpetaTemporal();
   const enlaces = LISTAS_OFICIALES.filter(l => l.formato === FORMATO.GENERICODE)
     .map(l => `<a href="${l.nombre}-${l.version}.gc">${l.nombre}</a>`).join('\n');
   const indice = path.join(CARPETA, 'codice-latest.html');

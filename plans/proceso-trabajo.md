@@ -42,9 +42,10 @@ uno tiene un único dueño, que es la única tarea que lo modifica:
 | `scripts/lib/procedimientos.js` | Tabla de procedimientos que amplían varias tareas |
 | `scripts/transform.js` | Cada campo nuevo pasa por la misma función de transformación |
 | `scripts/_qa-parse.js` | Tests del parseo de cada campo nuevo |
-| `scripts/validate.js` | Reglas de validación de cada campo nuevo |
+| `scripts/validate.js` y `scripts/lib/esquema-contrato.js` | Reglas de validación de cada campo nuevo (el esquema del contrato que recorre `validate`) |
+| `scripts/correcciones/` | Cada corrección toma el siguiente número `NNN`; dos tareas a la vez chocarían |
 | `scripts/build-web.js` y `scripts/lib/datos-web.js` | Generación de los datos y páginas de la web |
-| `src/web/js/app.js` y `src/web/js/ranking.js` | Lógica de la web |
+| `src/web/js/app.js`, `src/web/js/ranking.js` y `src/web/js/comun.js` | Lógica de la web |
 | `src/web/locales/*.json` | Textos de la web; sus claves deben coincidir con `PROCEDIMIENTOS_VALIDOS` |
 | `src/web/*.html` | Páginas de la web |
 | `plans/roadmap.md` y `README.md` | Estado del proyecto |
@@ -59,15 +60,19 @@ ficheros y el dueño de cada fichero caliente.
 
 ## 4. Ronda actual
 
-Ronda 1 del plan de mejora del 23-12-2026, con base en `develop` (`f12354a`):
+Ronda 3 (lote 3) del plan de mejora del 23-12-2026, con base en `develop` (`b662924`):
 
 | Tarea | Ficheros | Dueño de |
 |---|---|---|
-| Procedimientos según CODICE 2.13 | `scripts/lib/procedimientos.js`, `scripts/transform.js`, `scripts/lib/traducir-codigo.js`, `scripts/corregir-procedimientos.js`, `scripts/lib/almacen-contratos.js`, `scripts/_qa-procedimientos.js`, `scripts/_qa-parse.js`, fixture de CODICE, `src/web/locales/*.json`, `src/web/sobre.html` | `procedimientos.js`, `transform.js`, `_qa-parse.js`, locales y `sobre.html` |
-| Medición de contratos menores | `docs/fuentes-datos.md` | (el aviso de "Sobre" lo aplica la tarea de procedimientos) |
-| Estado de la Fase 6 en roadmap y PRD | `plans/roadmap.md`, `plans/PRD.md` | `roadmap.md` |
-| Proceso de trabajo | `plans/proceso-trabajo.md`, `README.md` | `README.md` |
-| Acciones de los workflows fijadas por SHA | `.github/workflows/*.yml` | Workflows |
+| 3.1 Corregir las duraciones | `scripts/parse.js`, `scripts/_qa-parse.js`, `tests/fixtures/placsp/esperado.json`, `scripts/correcciones/005-*.js`, `scripts/_qa-correcciones.js` | `_qa-parse.js` y `scripts/correcciones/` |
+| 3.2 Fusionar la adjudicación como un bloque | `scripts/lib/integrar-lote.js`, `scripts/_qa-almacen.js` | — |
+| 3.3 Documentos y cifras | `README.md`, `plans/PRD.md`, `plans/arquitectura.md`, `plans/informe-riesgos.md`, `plans/proceso-trabajo.md`, `docs/fuentes-datos.md`, `docs/estado-datos.md`, `.github/pull_request_template.md` | `README.md` |
+| 3.4 Requisitos para la difusión | `plans/roadmap.md`, `plans/difusion.md`, `.github/ISSUE_TEMPLATE/error-en-datos.md`, `docs/correcciones.md` | `roadmap.md` |
+| 3.5 Accesibilidad de la web | `src/web/*.html`, `src/web/js/{app,ranking,presentacion,comun}.js`, `src/web/css/styles.css`, `src/web/locales/*.json`, `tests/humo-web.spec.js` | `app.js`, `ranking.js`, `comun.js`, locales y HTML |
+| 3.6 Idiomas para buscadores | `scripts/build-web.js`, `tests/idiomas-web.spec.js` | `build-web.js` |
+| 3.7 Comprobar la actualización semanal del lunes 28-12 | Ninguno | — |
+
+`.github/workflows/*.yml` no tiene dueño en esta ronda: ninguna tarea lo cambia.
 
 ## 5. Cómo se comprueba
 

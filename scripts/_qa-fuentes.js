@@ -11,14 +11,10 @@
  */
 
 import fs from 'fs';
-import os from 'os';
 import path from 'path';
-import { spawnSync } from 'child_process';
-import { fileURLToPath } from 'url';
 import { FUENTE } from './lib/fuentes.js';
 import { assert, assertDeep, terminar } from './lib/qa.js';
-
-const __dirname = path.dirname(fileURLToPath(import.meta.url));
+import { crearEntornoTemporal, ejecutarEnEntorno } from './lib/entorno-temporal.js';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Tests: fuentes en meta.json
@@ -27,11 +23,7 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 console.log('\n📋 Tests: fuentes en meta.json (import-db.js)');
 
 {
-  const RAIZ = fs.mkdtempSync(path.join(os.tmpdir(), 'contratoscam-qa-'));
-  process.on('exit', () => fs.rmSync(RAIZ, { recursive: true, force: true }));
-  fs.cpSync(__dirname, path.join(RAIZ, 'scripts'), { recursive: true });
-  // import-db.js necesita sql.js
-  fs.symlinkSync(path.join(__dirname, '../node_modules'), path.join(RAIZ, 'node_modules'), 'dir');
+  const RAIZ = crearEntornoTemporal();
   // En el repositorio data/processed/ existe siempre: ahí se publica meta.json
   fs.mkdirSync(path.join(RAIZ, 'data/processed'), { recursive: true });
 
@@ -42,7 +34,7 @@ console.log('\n📋 Tests: fuentes en meta.json (import-db.js)');
     { expediente: 'QA-2', objeto: 'PLACSP y TED', fecha_publicacion: '2026-09-02', fuente: FUENTE.PLACSP, fuentes: [FUENTE.PLACSP, FUENTE.TED] },
   ]);
 
-  const importacion = spawnSync(process.execPath, [path.join(RAIZ, 'scripts/import-db.js')], { cwd: RAIZ, encoding: 'utf-8' });
+  const importacion = ejecutarEnEntorno(RAIZ, 'import-db.js');
   assert('import-db termina sin errores', importacion.status, 0);
 
   const meta = JSON.parse(fs.readFileSync(path.join(RAIZ, 'data/processed/meta.json'), 'utf-8'));

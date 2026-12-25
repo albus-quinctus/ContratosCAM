@@ -11,7 +11,7 @@
 | **Autor** | Albus Quinctus |
 | **Licencia** | MIT |
 | **URL objetivo** | `https://albus-quinctus.github.io/ContratosCAM` |
-| **Estado actual** | Fases 0–5 completadas — Web pública con ranking, automatización semanal con notificación de errores |
+| **Estado actual** | Fases 0–5d completadas; en curso, 5e (ampliación de cobertura) y 6 (JSON estático optimizado, Turso aplazado). Ver [`roadmap.md`](roadmap.md) |
 
 ---
 
@@ -142,7 +142,8 @@ Una **web pública, gratuita y sin registro** que:
 | NF-07 | **Disponibilidad** | 99.9% (garantizada por CDN de GitHub Pages) |
 | NF-08 | **Legalidad** | Cumple Ley 37/2007 y Ley 19/2013; respeta robots.txt |
 | NF-09 | **Mantenibilidad** | Sin frameworks, sin build step, código legible por cualquier desarrollador junior |
-| NF-10 | **Escalabilidad** | JSON estático optimizado (decisión de la Fase 6, ver `plans/decision-fase6.md`). Hoy hay 66.921 contratos (96,9 MB, un fichero por año; datos publicados a 30-11-2026). Turso solo se reconsidera si se cumple un disparador: listado de la visita por defecto > 10 MB gzip, parseo de la visita por defecto en móvil de gama media > 1 s, listado de todos los años > 25 MB gzip, o necesidad funcional (búsqueda con relevancia o variantes en todos los años, o API para terceros) pedida por usuarios reales |
+| NF-10 | **Escalabilidad** | JSON estático optimizado (decisión de la Fase 6, ver `plans/decision-fase6.md`). La decisión se tomó con 66.921 contratos y 96,9 MB, un fichero por año (datos publicados a 30-11-2026); el total actual está en [`docs/estado-datos.md`](../docs/estado-datos.md). Turso solo se reconsidera si se cumple un disparador: listado de la visita por defecto > 10 MB gzip, parseo de la visita por defecto en móvil de gama media > 1 s, listado de todos los años > 25 MB gzip, o necesidad funcional (búsqueda con relevancia o variantes en todos los años, o API para terceros) pedida por usuarios reales |
+| NF-11 | **Privacidad** | Los NIF de persona física (DNI, NIE) se publican enmascarados como recomienda la AEPD (`***4567**`) y cada persona física se agrupa por un identificador propio que no sale de su DNI. La web no se genera si queda alguno sin enmascarar (`scripts/lib/enmascarar-nif.js`, `scripts/lib/privacidad.js`) |
 
 ---
 
@@ -311,18 +312,17 @@ Una **web pública, gratuita y sin registro** que:
 
 | Fuente | Tipo de datos | Formato | Frecuencia actualización | Estado |
 |--------|--------------|---------|--------------------------|--------|
-| **PLACSP** (feed Atom) | Licitaciones recientes de todos los procedimientos | Atom/XML (CODICE) | Diaria | ✅ Activo |
-| **PLACE** (Registro de Contratos) | Contratos formalizados históricos (2008–presente) | XML (CODICE) | Anual | 🔜 Fase 5b |
-| **TED-UE** (API v3) | Contratos sobre umbrales europeos con datos enriquecidos | JSON (REST API) | Diaria | 🔜 Fase 5c |
+| **PLACSP** (feed Atom) | Licitaciones recientes de todos los procedimientos, salvo los contratos menores | Atom/XML (CODICE) | Diaria | ✅ Activo |
+| **PLACSP** (ZIP anuales) | Histórico desde 2017 | ZIP de Atom (CODICE) | Anual | ✅ Activo (Fase 5b) |
+| ~~PLACE (Registro de Contratos)~~ | ~~Contratos formalizados históricos~~ | ~~XML~~ | — | ❌ No accesible (URL con 404, agosto 2026) |
+| **TED-UE** (API v3 y paquetes mensuales) | Contratos sobre umbrales europeos con datos enriquecidos | XML (búsqueda en JSON) | Diaria | ✅ Activo (Fase 5c) |
 | ~~Portal Transparencia CAM~~ | ~~Contratos menores~~ | ~~CSV~~ | — | ❌ No disponible |
 | ~~Datos Abiertos CAM~~ | ~~Datasets complementarios~~ | ~~CSV/JSON~~ | — | ❌ Solo agregados |
 
 ### Cobertura esperada
 
-- **PLACSP (actual):** ~1.400 contratos recientes (feed rolling de últimas semanas).
-- **PLACE histórico (Fase 5b):** +5.000–15.000 contratos formalizados desde 2008.
-- **TED-UE (Fase 5c):** ~200 contratos/año sobre umbrales europeos con datos enriquecidos.
-- **Rango temporal objetivo:** 2008–presente (con PLACE histórico).
+- **Cobertura actual:** ver [`docs/estado-datos.md`](../docs/estado-datos.md).
+- **Contratos menores:** aún no se incluyen; se incorporarán los de todo el territorio de la Comunidad, entidades locales incluidas.
 
 ---
 
@@ -331,7 +331,7 @@ Una **web pública, gratuita y sin registro** que:
 ### Técnicas
 - [x] Pipeline ETL ejecuta sin errores con datos reales
 - [x] JSON generado pasa validación de schema al 100% (0 errores; `npm run validate` solo avisa de que 2025.json y 2026.json superan 20 MB)
-- [x] Informe de completitud reproducible (`npm run completitud`): adjudicatario 86,8 %, NIF 81,7 % (5,9 % de los adjudicados sin NIF), cpv 98,4 %, a 30-11-2026
+- [x] Informe de completitud reproducible (`npm run completitud`), publicado en [`docs/estado-datos.md`](../docs/estado-datos.md)
 - [ ] Web carga en < 3 segundos (NF-02) — no se cumple con móvil: con 4G y CPU 6× la tabla tarda 5,8 s (escenario E de la §9.x de [`plans/decision-fase6.md`](decision-fase6.md), 13-12-2026); sin ralentizar, 0,6 s
 - [x] 0 vulnerabilidades en `npm audit`
 - [x] Actualización semanal automática con verificación de salud y notificación de errores
@@ -373,9 +373,11 @@ Una **web pública, gratuita y sin registro** que:
 | **3** ✅ | Web pública (MVP) | URL accesible con datos reales, búsqueda, filtros y diseño responsive |
 | **4** ✅ | Visualizaciones + Ranking | 4 gráficas + página ranking adjudicatarios con Chart.js, filtros y exportación CSV |
 | **5** ✅ | Automatización | Cron semanal + verificación de salud + notificación de errores por issue automático |
-| **5b** | PLACE histórico | Dataset ampliado con serie histórica 2008–presente (+5.000–15.000 contratos) |
-| **5c** | TED-UE | Contratos grandes enriquecidos con datos europeos |
-| **6** | Turso | Datos históricos completos, búsqueda full-text |
+| **5b** ✅ | Histórico de PLACSP | Contratos desde 2017 en ficheros por año (ZIP anuales; el Registro PLACE no es accesible) |
+| **5c** ✅ | TED-UE | Contratos grandes enriquecidos con datos europeos |
+| **5d** ✅ | Estado del contrato y actualización incremental | Mostrar el ciclo de vida real de cada contrato |
+| **5e** | Ampliación de cobertura | Investigar fuentes adicionales para aumentar el dataset |
+| **6** | JSON estático optimizado (Turso aplazado) | Listado por año y detalle bajo demanda; Turso solo si se cumple un disparador |
 | **7** | Pulido y difusión | Dominio propio, artículo publicado, contacto con medios |
 
 ---
@@ -383,7 +385,7 @@ Una **web pública, gratuita y sin registro** que:
 ## 14. Fuera de Alcance (No se hará)
 
 - ❌ Registro de usuarios o cuentas
-- ❌ Almacenamiento de datos personales
+- ❌ Almacenamiento de datos personales de quien usa la web (los NIF de personas físicas que publican las fuentes se enmascaran, NF-11)
 - ❌ Modificación o interpretación editorial de los datos
 - ❌ Alertas personalizadas por email
 - ❌ API pública REST (los datos son accesibles directamente como JSON)

@@ -69,6 +69,7 @@ contratoscam/
 │   └── db/                # Base de datos SQLite local (para desarrollo)
 ├── docs/                  # Documentación adicional
 │   ├── capturas/          # Capturas de la web para el README (npm run capturas)
+│   ├── estado-datos.md    # Total y completitud de los datos publicados (npm run completitud)
 │   └── fuentes-datos.md   # Guía de fuentes de datos oficiales
 ├── plans/                 # Arquitectura técnica y hoja de ruta
 │   ├── arquitectura.md    # Decisiones técnicas y diagramas
@@ -140,7 +141,7 @@ npm run preview:web
 | `npm run transform` | Limpia y normaliza los datos |
 | `npm run import-db` | Importa a SQLite y genera el JSON para el frontend |
 | `npm run validate` | Valida la copia de trabajo y la compara con lo publicado |
-| `npm run completitud` | Informe de solo lectura, en Markdown, de la completitud de cada campo y de los adjudicados sin NIF por año; con `-- --dir=RUTA` mide otra carpeta de contratos |
+| `npm run completitud` | Informe de solo lectura, en Markdown, de la completitud de cada campo y de los adjudicados sin NIF por año; con `-- --dir=RUTA` mide otra carpeta de contratos; su salida se publica en [`docs/estado-datos.md`](docs/estado-datos.md) |
 | `npm run publicar` | Muestra los cambios de la copia de trabajo validada; con `-- --confirmar=N` la publica en `data/processed/contratos/` |
 | `npm run descartar` | Muestra qué se descartaría; con `-- --confirmar=N` descarta la copia de trabajo sin publicarla |
 | `npm run eliminar` | Elimina contratos de forma explícita (pide `--motivo` y `--confirmar=N`) |
@@ -255,10 +256,10 @@ El proyecto sigue una **estrategia de escalado progresivo**:
 ### Fase actual — JSON estático por años
 Los datos procesados se publican como archivos JSON en el repositorio, un fichero por año más `indice.json`, y se sirven directamente desde GitHub Pages. Sin servidor, sin base de datos en la nube, sin coste. La web solo descarga los años que se seleccionan.
 
-**Volumen actual (datos publicados a 30-11-2026):** 66.921 contratos de 2016 a 2026, unos 92 MB de JSON. Los años más recientes pesan más de 20 MB cada uno, así que ya toca evaluar la fase siguiente.
+**Volumen actual:** el total de contratos y la completitud de cada campo están en [`docs/estado-datos.md`](docs/estado-datos.md). La Fase 6 se evaluó con 66.921 contratos y 96,9 MB de JSON (datos publicados a 30-11-2026) y decidió mantener el JSON estático, optimizado: listado por año y detalle bajo demanda ([`plans/decision-fase6.md`](plans/decision-fase6.md)).
 
 ### Fase futura — Turso (SQLite en la nube)
-Cuando el volumen de datos históricos supere lo manejable con JSON estático, se migrará a [Turso](https://turso.tech): SQLite gestionado en la nube, sin pausas por inactividad, con tier gratuito de 9 GB y compatible con el esquema ya diseñado.
+Solo si se cumple alguno de los disparadores de la §6 de [`plans/decision-fase6.md`](plans/decision-fase6.md) se migrará a [Turso](https://turso.tech): SQLite gestionado en la nube, sin pausas por inactividad, con tier gratuito de 9 GB y compatible con el esquema ya diseñado.
 
 **Adecuado para:** millones de contratos, búsqueda full-text avanzada, datos históricos completos.
 
@@ -276,7 +277,9 @@ Cuando el volumen de datos históricos supere lo manejable con JSON estático, s
 
 El Portal de Transparencia y Datos Abiertos de la Comunidad de Madrid se estudiaron como fuente, pero no publican contratos individuales descargables. Ver [`docs/fuentes-datos.md`](docs/fuentes-datos.md).
 
-**Completitud de los datos** (publicados a 30-11-2026, medida con `npm run completitud`): `adjudicatario` 86,8 % (el resto son contratos aún sin adjudicar), `nif_adjudicatario` 81,7 % (solo falta el NIF del 5,9 % de los contratos adjudicados: 3.410 de 58.088), `cpv` 98,4 %, `procedimiento` 98,1 %, `tipo` 98,9 %, `duracion_meses` 93,5 %, `fecha_adjudicacion` 71,2 %, `num_ofertas` 0,1 % y `fecha_formalizacion` 0 %. El comando imprime en Markdown la tabla completa por campo y los adjudicados sin NIF por año.
+**Completitud de los datos:** el total, el porcentaje de contratos con valor en cada campo y los adjudicados sin NIF por año están en [`docs/estado-datos.md`](docs/estado-datos.md).
+
+**Contratos menores:** aún no se incluyen. Se incorporarán los de todo el territorio de la Comunidad, entidades locales incluidas (ver [`docs/fuentes-datos.md`](docs/fuentes-datos.md)).
 
 Los datos son de **dominio público** y su reutilización está amparada por la [Ley 37/2007](https://www.boe.es/buscar/act.php?id=BOE-A-2007-19814) sobre reutilización de la información del sector público y la [Ley 19/2013](https://www.boe.es/buscar/act.php?id=BOE-A-2013-12887) de transparencia.
 
@@ -314,11 +317,11 @@ Ver [`plans/roadmap.md`](plans/roadmap.md) para el plan completo de desarrollo.
 - [x] Fase 3 — Web pública en GitHub Pages (MVP) con buscador, filtros, gráficas y diseño responsive
 - [x] Fase 4 — Visualizaciones, estadísticas y **página de ranking de adjudicatarios**
 - [x] Fase 5 — Automatización y actualización semanal (cron + notificación de errores + verificación de salud)
-- [x] Fase 5b — Datos históricos de PLACSP desde 2017 (66.921 contratos, web por años)
+- [x] Fase 5b — Datos históricos de PLACSP desde 2017 (web por años)
 - [x] Fase 5c — Integración TED-UE (contratos europeos enriquecidos)
 - [x] Fase 5d — Estado del contrato y actualización incremental
-- [ ] Fase 5e — Ampliación de cobertura (CSV de búsqueda avanzada; NIF: solo falta el 5,9 % de los adjudicados, enriquecimiento por red reevaluado)
-- [ ] Fase 6 — Migración a Turso para datos históricos completos
+- [ ] Fase 5e — Ampliación de cobertura (CSV de búsqueda avanzada; NIF de los adjudicados, enriquecimiento por red reevaluado)
+- [ ] Fase 6 — JSON estático optimizado (Turso aplazado)
 - [ ] Fase 7 — Pulido, dominio propio y difusión
 
 ---
@@ -342,6 +345,7 @@ Cada cambio va en su propia rama `tarea/<tema>` creada desde `develop`, con el p
 - [`plans/roadmap.md`](plans/roadmap.md) — Hoja de ruta detallada por fases
 - [`plans/proceso-trabajo.md`](plans/proceso-trabajo.md) — Ramas, commits y tareas en paralelo
 - [`docs/fuentes-datos.md`](docs/fuentes-datos.md) — Guía de fuentes de datos oficiales
+- [`docs/estado-datos.md`](docs/estado-datos.md) — Cifras actuales de los datos (total y completitud)
 
 ---
 

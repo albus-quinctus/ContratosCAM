@@ -9,18 +9,15 @@
  */
 
 import fs from 'fs';
-import os from 'os';
 import path from 'path';
 import { spawnSync } from 'child_process';
-import { fileURLToPath } from 'url';
 import { seleccionarContratos, agruparPorMes, nombreEnPaquete, nombreXml } from './descargar-paquetes-ted.js';
 import { FUENTE } from './lib/fuentes.js';
 import { PROCEDIMIENTO } from './lib/procedimientos.js';
 import { CAMPO_CODIGO } from './lib/origen-campos.js';
 import { TIPO } from './lib/tipos.js';
 import { assert, assertDeep, terminar } from './lib/qa.js';
-
-const __dirname = path.dirname(fileURLToPath(import.meta.url));
+import { crearEntornoTemporal, ejecutarEnEntorno } from './lib/entorno-temporal.js';
 
 /**
  * Contrato de TED de prueba, al que le falta el procedimiento.
@@ -81,11 +78,7 @@ console.log('\n📋 Tests: selección y agrupación');
 console.log('\n📋 Tests: descargar-paquetes-ted.js');
 
 {
-  const raiz = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'contratoscam-qa-')));
-  process.on('exit', () => fs.rmSync(raiz, { recursive: true, force: true }));
-  fs.cpSync(__dirname, path.join(raiz, 'scripts'), { recursive: true });
-  // Sin él, Node no trata como módulos los ficheros copiados
-  fs.cpSync(path.join(__dirname, '../package.json'), path.join(raiz, 'package.json'));
+  const raiz = crearEntornoTemporal();
 
   const contratos = [deTed('251100-2016'), deTed('999999-2016')];
   const publicado = path.join(raiz, 'data/processed/contratos');
@@ -105,8 +98,7 @@ console.log('\n📋 Tests: descargar-paquetes-ted.js');
   assert('se crea el paquete de prueba', tar.status, 0);
 
   const salida = path.join(raiz, 'data/raw/ted');
-  const ejecutar = (args = []) => spawnSync(process.execPath,
-    [path.join(raiz, 'scripts/descargar-paquetes-ted.js'), ...args], { cwd: raiz, encoding: 'utf-8' });
+  const ejecutar = (args = []) => ejecutarEnEntorno(raiz, 'descargar-paquetes-ted.js', args);
 
   const simulacion = ejecutar();
   assert('sin opciones termina sin errores', simulacion.status, 0);
