@@ -312392,7 +312392,7 @@
     "num_lotes": null,
     "lotes": null,
     "adjudicatario": "EMILIO SEGURA NAVAZO",
-    "nif_adjudicatario": "XXXXX110V",
+    "nif_adjudicatario": null,
     "fecha_publicacion": "2026-08-27",
     "fecha_adjudicacion": null,
     "fecha_formalizacion": null,
@@ -312404,7 +312404,7 @@
     "fecha_actualizacion": "2026-08-27T06:10:41.897Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": "XXXXX110V",
+    "entity_id": "emilio segura navazo",
     "categoria_organismo": "otros"
   },
   {
@@ -419537,7 +419537,7 @@
     "num_lotes": null,
     "lotes": null,
     "adjudicatario": "ÁNGELA GARCÍA GARCÍA",
-    "nif_adjudicatario": "0XXXXX65H",
+    "nif_adjudicatario": null,
     "fecha_publicacion": "2026-07-17",
     "fecha_adjudicacion": null,
     "fecha_formalizacion": null,

@@ -24,7 +24,7 @@ Para avisar de un error, abre un issue con la plantilla [«Error en los datos»]
 | `002-procedimientos-ted` | Procedimientos de TED | 24-12-2026 16:54 UTC | 614 |
 | `003-estado-xml-pre-adjudicado` | Estado del XML con el código PRE | 24-12-2026 16:54 UTC | 168 |
 | `004-tipos-contrato` | Tipos de contrato | 24-12-2026 16:54 UTC | 66.842 |
-| `010-nif-persona-fuente` | DNI con un cero de más o tapados en parte con X por la fuente | Pendiente | — |
+| `010-nif-persona-fuente` | DNI con un cero de más o tapados en parte con X por la fuente | 25-12-2026 16:16 UTC | 6 |
 
 Un contrato puede cambiar en varias. Las tres de las 16:54 modificaron 66.847 contratos distintos (commit `4609367`).
 
@@ -74,6 +74,8 @@ Tipos de contrato según las listas oficiales (ContractCode de CODICE y NC_CONTR
 ### 010-nif-persona-fuente
 
 Algunos anuncios publican el DNI de una persona física con un cero delante o tapando solo algunas cifras con X, y con esas formas no se enmascaraba. El DNI con el cero pasa a enmascararse como los demás; el tapado por la fuente deja de constar como NIF. Si modifica contratos hay que ejecutar después `npm run resolve`, que también limpia `data/processed/entities.json`.
+
+Aplicada el 25-12-2026 sobre los datos de `develop`, iguales a los de `main`: 6 contratos (1 de 2024, 3 de 2025 y 2 de 2026), ninguno en los lotes. Después, `npm run resolve` quitó 6 claves de `data/processed/entities.json`.
 
 ## Otras correcciones
 
