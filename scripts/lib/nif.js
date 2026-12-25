@@ -9,7 +9,7 @@
  * no identifica a una empresa y no se puede usar para agrupar contratos.
  *
  * La entrada debe venir ya normalizada (mayúsculas y sin símbolos, como la
- * deja normalizarNIF en transform.js). Sin efectos secundarios.
+ * deja normalizarNif en lib/nif-adjudicatario.js). Sin efectos secundarios.
  */
 
 /** Tipos de NIF reconocidos */

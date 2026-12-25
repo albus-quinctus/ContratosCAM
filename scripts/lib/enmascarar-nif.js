@@ -16,7 +16,7 @@
  * Enmascarar es idempotente: un NIF ya enmascarado no cambia.
  *
  * La entrada de los NIF debe venir ya normalizada (mayúsculas y sin símbolos,
- * como la deja normalizarNIF en transform.js). Sin efectos secundarios.
+ * como la deja normalizarNif en lib/nif-adjudicatario.js). Sin efectos secundarios.
  */
 
 import { TIPO_NIF, TIPOS_NIF, tipoDeNif, controlValido } from './nif.js';
