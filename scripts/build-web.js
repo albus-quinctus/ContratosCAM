@@ -29,6 +29,7 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 import { PUBLICADO_DIR, INDICE_ARCHIVO, leerIndice, leerArchivoContratos } from './lib/almacen-contratos.js';
 import { RUTA_DATOS_WEB, datosWebDeArchivo, indiceWeb } from './lib/datos-web.js';
+import { anotarDuplicados } from './lib/duplicados.js';
 import { buscarNifsEnCarpeta } from './lib/privacidad.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -114,7 +115,8 @@ function escribirJson(ruta, datos) {
 
 /**
  * Genera en _site/ los datos de la web (listados y trozos de detalle de cada
- * año, más su índice) a partir de los contratos publicados.
+ * año, más su índice) a partir de los contratos publicados. Las copias de un
+ * contrato pueden estar en años distintos, así que se leen todos antes.
  * @returns {{ numListados: number, numTrozos: number, bytes: number }}
  */
 function generarDatosWeb() {
@@ -122,8 +124,13 @@ function generarDatosWeb() {
   let numTrozos = 0;
   const entradasIndice = [];
 
-  for (const entrada of leerIndice(PUBLICADO_DIR).archivos) {
-    const { entradaIndice, ficheros } = datosWebDeArchivo(entrada, leerArchivoContratos(PUBLICADO_DIR, entrada.archivo));
+  const porAnio = leerIndice(PUBLICADO_DIR).archivos
+    .map(entrada => ({ entrada, contratos: leerArchivoContratos(PUBLICADO_DIR, entrada.archivo) }));
+  const anotaciones = anotarDuplicados(porAnio.flatMap(({ contratos }) => contratos));
+
+  for (const { entrada, contratos } of porAnio) {
+    const anotados = contratos.map(c => ({ ...c, ...anotaciones.get(c.id) }));
+    const { entradaIndice, ficheros } = datosWebDeArchivo(entrada, anotados);
     for (const { ruta, contenido } of ficheros) {
       bytes += escribirJson(path.join(SALIDA_DATOS_WEB_DIR, ruta), contenido);
     }

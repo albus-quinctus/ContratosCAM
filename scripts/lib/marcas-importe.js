@@ -8,8 +8,8 @@
  *   - Acuerdo marco: su importe es un techo de gasto, no gasto. Se suma
  *     aparte, porque el gasto real son los contratos basados en él.
  *   - Avisos de importe: reglas que señalan un importe que conviene revisar.
- *     Solo el error de escala evidente se queda fuera de las sumas; los demás
- *     se suman tal cual y se avisa.
+ *     Solo el error de escala evidente y los importes que no son gasto se
+ *     quedan fuera de las sumas; los demás se suman tal cual y se avisa.
  *
  * Las reglas son configuración que se recorre (REGLAS_AVISO_IMPORTE). La web
  * explica cada una en sobre.html («Cómo leer las cifras»).
@@ -18,6 +18,7 @@
 import { claveOrganismo } from './entity-resolver.js';
 import { sumarImportes } from './importes.js';
 import { PROCEDIMIENTO } from './procedimientos.js';
+import { TIPO } from './tipos.js';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Acuerdos marco
@@ -37,10 +38,19 @@ const PATRONES_CONTRATO_DERIVADO = Object.freeze([
 ]);
 
 /**
+ * El objeto se describe a sí mismo como el acuerdo marco. Manda sobre los
+ * patrones de contrato derivado: un acuerdo marco suele hablar de sus
+ * «contratos basados».
+ */
+const PATRON_SE_DESCRIBE_ACUERDO_MARCO =
+  /\b(?:(?:el|este|el presente) acuerdo marco tiene por objeto|objeto del (?:presente )?acuerdo marco)\b/;
+
+/**
  * Indica si un contrato es un acuerdo marco (su importe es un techo de
  * gasto). PLACSP no informa el tipo de sistema de contratación en los datos
- * que se guardan, así que se deduce del objeto: lo menciona, no es un
- * contrato basado en él y no tiene el procedimiento de los basados.
+ * que se guardan, así que se deduce del objeto: lo menciona, no tiene el
+ * procedimiento de los basados y se describe como acuerdo marco o no es un
+ * contrato basado en él.
  * @param {{ objeto?: string|null, procedimiento?: string|null }} contrato
  * @returns {boolean}
  */
@@ -48,7 +58,8 @@ export function esAcuerdoMarco(contrato) {
   if (!contrato.objeto || contrato.procedimiento === PROCEDIMIENTO.BASADO_ACUERDO_MARCO) return false;
   const objeto = claveOrganismo(contrato.objeto);
   return PATRON_ACUERDO_MARCO.test(objeto)
-    && !PATRONES_CONTRATO_DERIVADO.some(patron => patron.test(objeto));
+    && (PATRON_SE_DESCRIBE_ACUERDO_MARCO.test(objeto)
+      || !PATRONES_CONTRATO_DERIVADO.some(patron => patron.test(objeto)));
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -61,6 +72,7 @@ export const AVISO_IMPORTE = Object.freeze({
   SUPERA_VALOR_ESTIMADO: 'supera_valor_estimado',
   SIMBOLICO: 'simbolico',
   LOTES_SUPERAN: 'lotes_superan',
+  NO_ES_GASTO: 'no_es_gasto',
 });
 
 /** Umbrales de los avisos */
@@ -118,14 +130,61 @@ function superaValorEstimado(contrato) {
 }
 
 /**
+ * Indica si los lotes suman más que un importe, con el margen de redondeo.
+ * @param {number|null} importe
+ * @param {object[]} lotes
+ * @returns {boolean} false si no consta el importe o ningún importe de lote
+ */
+export function sumaSuperaImporte(importe, lotes) {
+  if (importe == null) return false;
+  const sumaLotes = sumarImportes(lotes.map(lote => lote.importe));
+  return sumaLotes != null && sumaLotes > importe * (1 + UMBRAL_IMPORTE.TOLERANCIA_LOTES);
+}
+
+/**
  * Los lotes, tal como los publica la fuente, suman más que el importe.
  * @param {object} contrato
  * @returns {boolean}
  */
 function lotesSuperanImporte(contrato) {
-  if (contrato.importe == null || !contrato.lotes) return false;
-  const sumaLotes = sumarImportes(contrato.lotes.map(lote => lote.importe));
-  return sumaLotes != null && sumaLotes > contrato.importe * (1 + UMBRAL_IMPORTE.TOLERANCIA_LOTES);
+  return Boolean(contrato.lotes) && sumaSuperaImporte(contrato.importe, contrato.lotes);
+}
+
+/** Tipos de contrato en los que el importe puede no ser un gasto de la Administración */
+const TIPOS_SIN_GASTO = Object.freeze([TIPO.PATRIMONIAL, TIPO.PRIVADO]);
+
+/** Objetos que empiezan como una compra o un servicio: su importe sí es gasto */
+const PATRON_OBJETO_DE_GASTO = /^(servicios?|adquisicion|suministros?)\b/;
+
+/** Objetos cuyo importe es un ingreso o una financiación (normalizados con claveOrganismo) */
+const PATRONES_INGRESO_O_FINANCIACION = Object.freeze([
+  // Enajenaciones y ventas: la Administración cobra
+  /\benajenacion(es)?\b/,
+  /\bventa (mediante subasta publica )?de (la |las |los )?(parcelas?|inmuebles?|vehiculos?|fincas?|bienes|solar(es)?|madera|viviendas?|local(es)?)\b/,
+  /\badjudicar la venta\b/,
+  /\bderechos? de superficie\b/,
+  // Financiación: préstamos y operaciones de crédito
+  /\bprestamos?\b/,
+  /\boperacion(es)? de (credito|endeudamiento|tesoreria|prestamo)\b/,
+  /\bpolizas? de credito\b/,
+  // Uso del dominio público: paga quien lo usa
+  /\bdemanial(es)?\b/,
+  /\buso privativo\b/,
+  /\baprovechamientos?\b/,
+  /\bdominio publico\b/,
+]);
+
+/**
+ * El importe de un contrato patrimonial o privado es un ingreso, una
+ * financiación o lo que se paga por usar un bien público, no un gasto.
+ * @param {object} contrato
+ * @returns {boolean}
+ */
+function noEsGasto(contrato) {
+  if (contrato.importe == null || !contrato.objeto || !TIPOS_SIN_GASTO.includes(contrato.tipo)) return false;
+  const objeto = claveOrganismo(contrato.objeto);
+  return !PATRON_OBJETO_DE_GASTO.test(objeto)
+    && PATRONES_INGRESO_O_FINANCIACION.some(patron => patron.test(objeto));
 }
 
 /**
@@ -141,6 +200,7 @@ export const REGLAS_AVISO_IMPORTE = Object.freeze([
     aplica: contrato => contrato.importe != null && contrato.importe < UMBRAL_IMPORTE.IMPORTE_SIMBOLICO,
   },
   { aviso: AVISO_IMPORTE.LOTES_SUPERAN, fueraDeTotales: false, aplica: lotesSuperanImporte },
+  { aviso: AVISO_IMPORTE.NO_ES_GASTO, fueraDeTotales: true, aplica: noEsGasto },
 ]);
 
 /**

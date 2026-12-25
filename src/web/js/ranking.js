@@ -518,7 +518,9 @@ function actualizarEstadisticas() {
 
 /**
  * Nota de lo que no está sumado en el ranking. En la vista de lo adjudicado,
- * recuerda además que los acuerdos marco de estos años se ven en su vista.
+ * recuerda además que los acuerdos marco de estos años se ven en su vista. Las
+ * copias de otra publicación no entran en el ranking: se cuentan las de la
+ * vista.
  * @param {Set<object>} contratos - Contratos del ranking filtrado
  * @param {{ valor: string }} vista - Vista de importes elegida
  */
@@ -528,11 +530,12 @@ function mostrarNotaCifras(contratos, vista) {
   const resumen = DatosCAM.resumenImportes(lista);
   Presentacion.mostrarNotaCifras(document.getElementById('nota-cifras'), {
     fueraDeTotales: resumen.fueraDeTotales,
+    duplicados: DatosCAM.resumenImportes(contratosDeLaVista().filter(c => c.adjudicatario)).duplicados,
     sinImporte: resumen.sinImporte,
     sinRepartir: sinRepartir.length,
     importeSinRepartir: sinRepartir.reduce((s, c) => s + c.importe, 0),
     acuerdosMarcoAparte: vista.valor === DatosCAM.VISTA_IMPORTE_POR_DEFECTO
-      ? estado.contratos.filter(c => c.acuerdo_marco && c.adjudicatario).length
+      ? estado.contratos.filter(c => c.acuerdo_marco && c.adjudicatario && !c.duplicado_de).length
       : 0,
   }, formatearImporte);
 }

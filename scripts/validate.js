@@ -20,10 +20,12 @@
 
 import fs from 'fs';
 import path from 'path';
-import { claveDuplicado, CAMPOS_CLAVE_DUPLICADO } from './lib/clave-contrato.js';
+import { CAMPOS_CLAVE_DUPLICADO } from './lib/clave-contrato.js';
+import { CASO_DUPLICADO, CASOS_DUPLICADO, gruposDuplicados, clasificarDuplicados } from './lib/duplicados.js';
 import { ESQUEMA_CONTRATO, erroresDelEsquema, codigosFueraDeTabla } from './lib/esquema-contrato.js';
 import { ANIO_MINIMO_FECHA, ANIO_MAXIMO_FECHA, fechasImposibles } from './lib/fechas.js';
 import { calcularCompletitud, iconoCompletitud } from './lib/completitud.js';
+import { ivaMenorQueImporte } from './lib/importes.js';
 import { ESTADO_NIF, estadoNif } from './lib/nif.js';
 import { esNifEnmascarado, nifsSinEnmascarar } from './lib/enmascarar-nif.js';
 import {
@@ -60,9 +62,6 @@ const MIN_CONTRATOS_AVISO = 100;
  * sin contar los eliminados con autorización. Por encima no se puede publicar.
  */
 const UMBRAL_CAIDA_TOTAL_PCT = 2;
-
-/** Grupos de posibles duplicados que se muestran como ejemplo */
-const EJEMPLOS_DUPLICADOS = 5;
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Funciones de validación
@@ -118,10 +117,8 @@ function validarContrato(contrato, index, delEsquema) {
   const errores = delEsquema.filter(e => !e.integridad).map(e => `${prefix} ${e.mensaje}`);
 
   // Coherencia: importe_iva >= importe (si ambos existen)
-  if (contrato.importe != null && contrato.importe_iva != null) {
-    if (contrato.importe_iva < contrato.importe * 0.9) { // Margen del 10% por redondeos
-      errores.push(`${prefix} 'importe_iva' (${contrato.importe_iva}) es menor que 'importe' (${contrato.importe})`);
-    }
+  if (ivaMenorQueImporte(contrato)) {
+    errores.push(`${prefix} 'importe_iva' (${contrato.importe_iva}) es menor que 'importe' (${contrato.importe})`);
   }
 
   // lotes: detalle de las adjudicaciones, solo si hay varias (ver transform.js)
@@ -134,22 +131,6 @@ function validarContrato(contrato, index, delEsquema) {
   }
 
   return errores;
-}
-
-/**
- * Agrupa los contratos con la misma clave de posible duplicado
- * (lib/clave-contrato.js) y distinto id.
- * @param {object[]} contratos
- * @returns {object[][]} Grupos de dos o más contratos
- */
-function posiblesDuplicados(contratos) {
-  const porClave = new Map();
-  for (const contrato of contratos) {
-    const clave = claveDuplicado(contrato);
-    if (!clave) continue;
-    porClave.set(clave, [...(porClave.get(clave) || []), contrato]);
-  }
-  return [...porClave.values()].filter(grupo => new Set(grupo.map(c => c.id)).size > 1);
 }
 
 /**
@@ -338,13 +319,19 @@ async function main() {
 
   // Avisar de posibles duplicados: distinto id, mismo organismo, expediente y objeto
   console.log('\n🔍 Verificando duplicados...');
-  const duplicados = posiblesDuplicados(datos);
+  const duplicados = gruposDuplicados(datos);
   if (duplicados.length > 0) {
     const total = duplicados.reduce((suma, grupo) => suma + grupo.length, 0);
-    console.log(`  ⚠️  ${duplicados.length} grupos de posibles duplicados (${total} contratos con el mismo ${CAMPOS_CLAVE_DUPLICADO.join(', ')}). No se fusionan; ejemplos:`);
-    duplicados.slice(0, EJEMPLOS_DUPLICADOS).forEach(grupo => {
-      console.log(`     • ${grupo.map(c => c.id).join(', ')}: ${grupo[0].expediente} ${(grupo[0].objeto || '').substring(0, 60)}`);
-    });
+    console.log(`  ⚠️  ${duplicados.length} grupos de posibles duplicados (${total} contratos con el mismo ${CAMPOS_CLAVE_DUPLICADO.join(', ')}). No se fusionan; copias por caso:`);
+    const copias = [...clasificarDuplicados(datos)];
+    for (const { caso, cuentaEnTotales } of CASOS_DUPLICADO) {
+      const delCaso = copias.filter(([, copia]) => copia.caso === caso).length;
+      console.log(`     • ${caso}: ${delCaso} (${cuentaEnTotales ? 'suman' : 'no suman'} en la web)`);
+    }
+    const aRevisar = copias.filter(([, copia]) => copia.caso === CASO_DUPLICADO.REVISAR);
+    if (aRevisar.length > 0) {
+      console.log(`  ⚠️  Copias a revisar: ${aRevisar.map(([id, copia]) => `${id} (de ${copia.duplicado_de})`).join(', ')}`);
+    }
   } else {
     console.log('  ✅ No se encontraron duplicados');
   }

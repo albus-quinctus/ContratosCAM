@@ -352,6 +352,32 @@ function htmlMarcasFicha(c) {
     : '';
 }
 
+/**
+ * Otras publicaciones del mismo contrato: en una copia, la principal (con el
+ * caso de la copia); en la principal, sus copias. Cada una con su fecha y el
+ * enlace a su anuncio.
+ * @param {object} c - Contrato completo
+ * @returns {string} Vacío si no se publicó más veces
+ */
+function htmlPublicaciones(c) {
+  const otras = (c.otras_publicaciones || []).filter(p => !c.duplicado_de || p.id === c.duplicado_de);
+  if (otras.length === 0) return '';
+  const titulo = c.duplicado_de
+    ? t('indice.detalle.copiaDe') + ' · ' + t('casosDuplicado.' + c.caso_duplicado)
+    : t('indice.detalle.publicadoTambienComo');
+  return '<div class="modal-field"><div class="modal-field-label">' + esc(titulo) + '</div>' +
+    '<div class="modal-field-value"><ul class="ute-miembros-list">' +
+    otras.map(p => {
+      const url = sanitizarUrl(p.url_origen);
+      return '<li>' + formatearFecha(p.fecha_publicacion) +
+        (url
+          ? ' · <a href="' + esc(url) + '" target="_blank" rel="noopener noreferrer">' + esc(t('indice.detalle.verAnuncio')) + '</a>'
+          : '') +
+        '</li>';
+    }).join('') +
+    '</ul></div></div>';
+}
+
 function renderizarTabla() {
   const tbody = document.getElementById('tabla-body');
   const inicio = (estado.paginaActual - 1) * CONFIG.PAGE_SIZE;
@@ -508,6 +534,7 @@ function htmlFicha(c) {
             '<div class="modal-field-value">' + esc(c.criterios_adjudicacion) + '</div></div>'
           : '')
       : '') +
+    htmlPublicaciones(c) +
     (sanitizarUrl(c.url_origen)
       ? '<hr class="modal-divider" />' +
         '<div class="modal-field"><div class="modal-field-label">' + esc(t('indice.detalle.fuente')) + '</div>' +

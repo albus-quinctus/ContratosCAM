@@ -30,6 +30,9 @@ const ID_TIPOS = '004-tipos-contrato';
 const ID_DURACION = '005-duracion-cero-meses';
 /** Los textos de los contratos de corregir-datos.js están limpios: la 006 no modifica ninguno */
 const ID_LIMPIEZA = '006-limpieza-textos';
+/** Los contratos de corregir-datos.js no llevan lotes ni importes: la 007 y la 008 no modifican ninguno */
+const ID_SUMA_LOTES = '007-importe-suma-de-lotes';
+const ID_IVA = '008-importe-iva-incoherente';
 
 /** Valor de estado_xml que corrige la 003 */
 const ESTADO_XML_PRE_ANTIGUO = 'pre_adjudicacion';
@@ -168,6 +171,56 @@ console.log('\n📋 Tests: corrección de la duración de 0 meses');
   assert('describe la fila', duracion.describir(pasada.cambios[0]), '0 meses → sin duración');
 }
 
+console.log('\n📋 Tests: corrección del importe que era solo el del primer lote');
+
+{
+  const sumaLotes = correccion(ID_SUMA_LOTES);
+  const lote = (numero, importe, importe_iva) => ({ lote: numero, importe, importe_iva });
+  const conLotes = (lotes, cambios = {}) => almacenado(null, { importe: 100, importe_iva: 121, lotes, ...cambios });
+  const lotes = [lote('1', 100, 121), lote('2', 50, 60.5)];
+  const primerLote = conLotes(lotes);
+  const corregido = sumaLotes.corregir(primerLote);
+  assertDeep('pasa a la suma de los lotes, también con IVA', [corregido.importe, corregido.importe_iva], [150, 181.5]);
+  assert('no añade campos ni cambia su orden', Object.keys(corregido).join(), Object.keys(primerLote).join());
+  assert('no modifica el contrato que recibe', primerLote.importe, 100);
+  assert('una segunda pasada no lo cambia', sumaLotes.corregir(corregido), null);
+  assert('el IVA no consta si falta el de algún lote',
+    sumaLotes.corregir(conLotes([lote('1', 100, 121), lote('2', 50, null)])).importe_iva, null);
+  assert('no toca un IVA que no era el del primer lote', sumaLotes.corregir(conLotes(lotes, { importe_iva: 200 })).importe_iva, 200);
+  const sinCambios = [
+    ['sin importe', conLotes(lotes, { importe: null })],
+    ['sin lotes', conLotes(null)],
+    ['con un solo lote', conLotes([lotes[0]])],
+    ['con un lote sin número', conLotes([lotes[0], lote(null, 50, 60.5)])],
+    ['con números repetidos', conLotes([lotes[0], lote('1', 50, 60.5)])],
+    ['cuyo importe no es el del primer lote', conLotes(lotes, { importe: 90 })],
+    ['cuya suma no pasa del margen de redondeo', conLotes([lotes[0], lote('2', 1, 1.21)])],
+  ];
+  for (const [caso, contrato] of sinCambios) {
+    assert(`no toca un contrato ${caso}`, sumaLotes.corregir(contrato), null);
+  }
+  const pasada = aplicarCorreccion([primerLote, primerLote, corregido], sumaLotes);
+  assert('cuenta los que cambian', pasada.modificados, 2);
+  assert('describe la fila', sumaLotes.describir(pasada.cambios[0]),
+    'importe → suma de los lotes; el importe con IVA pasa a la suma de los lotes');
+}
+
+console.log('\n📋 Tests: corrección del importe con IVA menor que el importe');
+
+{
+  const iva = correccion(ID_IVA);
+  const incoherente = almacenado(null, { importe: 1000, importe_iva: 20 });
+  const corregido = iva.corregir(incoherente);
+  assert('el importe con IVA pasa a no constar', corregido.importe_iva, null);
+  assert('conserva el importe', corregido.importe, 1000);
+  assert('no añade campos ni cambia su orden', Object.keys(corregido).join(), Object.keys(incoherente).join());
+  assert('no modifica el contrato que recibe', incoherente.importe_iva, 20);
+  assert('una segunda pasada no lo cambia', iva.corregir(corregido), null);
+  assert('admite el margen de redondeo', iva.corregir(almacenado(null, { importe: 1000, importe_iva: 900 })), null);
+  assert('no toca un contrato sin importe', iva.corregir(almacenado(null, { importe: null, importe_iva: 20 })), null);
+  assert('describe la fila', iva.describir(iva.cambio(incoherente)), 'importe con IVA 20 → sin importe con IVA');
+}
+
 // ─────────────────────────────────────────────────────────────────────────────
 // Tests: scripts/corregir-datos.js
 // ─────────────────────────────────────────────────────────────────────────────
@@ -282,7 +335,7 @@ console.log('\n📋 Tests: corregir-datos.js con todas las pendientes');
 
   assert('con el número de contratos distintos termina sin errores', ejecutar(['--confirmar=4']).status, 0);
   assertDeep('anota una carga por corrección, en orden',
-    entorno.cargas().map(c => [c[CAMPO_ID], c.modificados]), [[ID_PLACSP, 2], [ID_TED, 1], [ID_ESTADO_XML, 2], [ID_TIPOS, 0], [ID_DURACION, 0], [ID_LIMPIEZA, 0]]);
+    entorno.cargas().map(c => [c[CAMPO_ID], c.modificados]), [[ID_PLACSP, 2], [ID_TED, 1], [ID_ESTADO_XML, 2], [ID_TIPOS, 0], [ID_DURACION, 0], [ID_LIMPIEZA, 0], [ID_SUMA_LOTES, 0], [ID_IVA, 0]]);
   assertDeep('aplica todas a los contratos',
     entorno.corregidos().map(c => [c.procedimiento, c.estado_xml ?? null]), [
       [PROCEDIMIENTO.ABIERTO_SIMPLIFICADO, ESTADO_XML_PRE],
@@ -304,7 +357,7 @@ console.log('\n📋 Tests: corregir-datos.js con una pendiente que no modifica n
   assert('se confirma con el número de las que sí modifican', entorno.ejecutar(['--confirmar=1']).status, 0);
   assertDeep('…y se anota también',
     entorno.cargas().map(c => [c[CAMPO_ID], c.modificados, c.cambios.length]),
-    [[ID_PLACSP, 1, 1], [ID_TED, 0, 0], [ID_ESTADO_XML, 0, 0], [ID_TIPOS, 0, 0], [ID_DURACION, 0, 0], [ID_LIMPIEZA, 0, 0]]);
+    [[ID_PLACSP, 1, 1], [ID_TED, 0, 0], [ID_ESTADO_XML, 0, 0], [ID_TIPOS, 0, 0], [ID_DURACION, 0, 0], [ID_LIMPIEZA, 0, 0], [ID_SUMA_LOTES, 0, 0], [ID_IVA, 0, 0]]);
 }
 
 console.log('\n📋 Tests: corregir-datos.js cuando ninguna pendiente modifica contratos');
@@ -353,7 +406,7 @@ console.log('\n📋 Tests: corregir-datos.js con la carga anterior de PLACSP');
   assert('aplica las demás', entorno.ejecutar(['--confirmar=2']).status, 0);
   assertDeep('…sin tocar las etiquetas de PLACSP',
     entorno.corregidos().map(c => [c.procedimiento, c.estado_xml ?? null]), [['negociado', ESTADO_XML_PRE], [null, null]]);
-  assertDeep('…y anota solo las que aplica', entorno.cargas().slice(1).map(c => c[CAMPO_ID]), [ID_TED, ID_ESTADO_XML, ID_TIPOS, ID_DURACION, ID_LIMPIEZA]);
+  assertDeep('…y anota solo las que aplica', entorno.cargas().slice(1).map(c => c[CAMPO_ID]), [ID_TED, ID_ESTADO_XML, ID_TIPOS, ID_DURACION, ID_LIMPIEZA, ID_SUMA_LOTES, ID_IVA]);
 }
 
 console.log('\n📋 Tests: corregir-datos.js con la carga anterior de la limpieza de textos');

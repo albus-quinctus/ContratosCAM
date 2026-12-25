@@ -70,6 +70,7 @@
     "techoAcuerdosMarco": "Framework agreement ceilings",
     "techoAparte": "Separately: {{importe}} in framework agreement ceilings",
     "acuerdoMarco": "Framework agreement",
+    "copiaPublicacion": "Copy of another publication",
     "resultados_zero": "· $t(comun.sinResultados)",
     "resultados_one": "· {{count, number}} result",
     "resultados_other": "· {{count, number}} results",
@@ -241,7 +242,9 @@
       "fuente": "Official source",
       "verAnuncio": "View original notice ↗",
       "valorEstimado": "Estimated value",
-      "marcasImporte": "About this amount"
+      "marcasImporte": "About this amount",
+      "copiaDe": "Copy of",
+      "publicadoTambienComo": "Also published as"
     },
     "statContratos": "contracts in {{anios}}",
     "statContratosRango": "contracts from {{desde}} to {{hasta}}",
@@ -330,8 +333,10 @@
     "fuente": "<strong>Source:</strong> Spanish Public Sector Procurement Platform and Transparency Portal of the Community of Madrid. Own elaboration.",
     "techo_one": "{{count, number}} framework agreement adds up separately to a ceiling of {{importe}}",
     "techo_other": "{{count, number}} framework agreements add up separately to ceilings of {{importe}}",
-    "fueraDeTotales_one": "{{count, number}} contract is not added up because of an obvious source error",
-    "fueraDeTotales_other": "{{count, number}} contracts are not added up because of an obvious source error",
+    "fueraDeTotales_one": "{{count, number}} contract is not added up: obvious source error or an amount that is not spending",
+    "fueraDeTotales_other": "{{count, number}} contracts are not added up: obvious source error or an amount that is not spending",
+    "duplicados_one": "{{count, number}} copy of another publication is not added up",
+    "duplicados_other": "{{count, number}} copies of other publications are not added up",
     "sinImporte_one": "{{count, number}} contract publishes no amount",
     "sinImporte_other": "{{count, number}} contracts publish no amount",
     "sinRepartir_one": "{{count, number}} contract with lots for several companies does not say how much goes to each ({{importe}})",
@@ -345,7 +350,7 @@
     "origenTitulo": "Where does the data come from?",
     "origenTexto": "The contracts come from the <a href=\"https://contrataciondelestado.es\" target=\"_blank\" rel=\"noopener noreferrer\">Public Sector Procurement Platform (PLACSP)</a>, the official portal of the Spanish Ministry of Finance where all public bodies must publish their tenders since <strong>Law 9/2017 on Public Sector Contracts</strong> came into force.",
     "procesoTitulo": "How is it processed?",
-    "procesoTexto": "An automated pipeline downloads the PLACSP Atom feed every week, keeps the contracts of the <strong>Community of Madrid</strong>, normalises the fields (dates, amounts, names of contracting bodies), removes duplicates and generates the JSON file this website loads. All the code is public and auditable on <a href=\"https://github.com/albus-quinctus/ContratosCAM\" target=\"_blank\" rel=\"noopener noreferrer\">GitHub</a>.",
+    "procesoTexto": "An automated pipeline downloads the PLACSP Atom feed every week, keeps the contracts of the <strong>Community of Madrid</strong>, normalises the fields (dates, amounts, names of contracting bodies), marks the copies and generates the JSON file this website loads. All the code is public and auditable on <a href=\"https://github.com/albus-quinctus/ContratosCAM\" target=\"_blank\" rel=\"noopener noreferrer\">GitHub</a>.",
     "alcanceTitulo": "Which contracts are included?",
     "alcanceLista": "<li>Contracts published on PLACSP by bodies of the Community of Madrid.</li><li>All procedures published on PLACSP: open, simplified open, negotiated, restricted, based on a framework agreement, etc.</li><li>Both ongoing tenders (not yet awarded) and awarded contracts.</li><li><strong>Minor contracts are not included.</strong> PLACSP publishes them separately, and only for bodies whose profile is hosted on the Platform itself, such as many town councils; those of the regional administration are not published on PLACSP.</li>",
     "correccionesTitulo": "Data corrections",
@@ -361,14 +366,17 @@
     "cifrasTitulo": "How to read the figures",
     "cifrasIntro": "Amounts are shown as published by the official source: excluding VAT and uncorrected. None are hidden or changed, but some must be read differently and carry a mark that links to this explanation. The downloadable CSV carries the same marks in the <code>acuerdo_marco</code> and <code>avisos_importe</code> columns.",
     "acuerdoMarcoTexto": "A framework agreement sets the terms and a <strong>spending ceiling</strong> for several years, but is not spending in itself: actual spending comes later, through the contracts based on it, which are published separately. Adding up the ceiling and the based contracts would count the same money twice, so framework agreement ceilings are added up separately («Framework agreement ceilings») and are not part of the awarded amount. In the ranking you can see who holds the framework agreements with the highest ceilings by choosing that view under «Amount». They are recognised by their subject («framework agreement for…»); contracts based on or derived from a framework agreement count as awarded.",
+    "duplicadosTitulo": "Contracts published more than once",
+    "duplicadosTexto": "The source sometimes publishes the same contract two or more times, under different addresses. They are recognised because the contracting body, file number and subject match. The main publication is the one with a contractor, not cancelled and most recent; the others that repeat its award, belong to an earlier stage with no contractor or carry the same amount with another company are marked as «Copy of another publication». They remain visible, but are <strong>not added</strong> to the totals or counted in the ranking. If the amount differs, they may be different awards and are added up.",
     "notasTitulo": "What is not added up",
-    "notasTexto": "Below the figures, a note says what has been left out of the sum: contracts that publish no amount, those set aside for an obvious error and, in the ranking, contracts with lots for several companies that do not say how much goes to each (they count as a contract of each company, but their amount is not attributed to any).",
+    "notasTexto": "Below the figures, a note says what has been left out of the sum: contracts that publish no amount, those set aside for an obvious error or because their amount is not spending, copies of another publication and, in the ranking, contracts with lots for several companies that do not say how much goes to each (they count as a contract of each company, but their amount is not attributed to any).",
     "erroresCifrasTexto": "If you see a wrongly published amount, tell the public body that published it, which is who can correct it at the source, or <a href=\"https://github.com/albus-quinctus/ContratosCAM/issues\" target=\"_blank\" rel=\"noopener noreferrer\">open an issue on GitHub</a>.",
     "avisosTexto": {
-      "error_escala": "The awarded amount is 100, 1,000 or more times the contract's estimated value, give or take less than 0.1%: almost certainly the figure was published with the zeros or the decimal point misplaced. It is shown as is, with this mark and its estimated value in the details, but it is <strong>not added</strong> to the totals, because a single figure like this can distort all the others. It is the only exception to adding up what the source publishes.",
+      "error_escala": "The awarded amount is 100, 1,000 or more times the contract's estimated value, give or take less than 0.1%: almost certainly the figure was published with the zeros or the decimal point misplaced. It is shown as is, with this mark and its estimated value in the details, but it is <strong>not added</strong> to the totals, because a single figure like this can distort all the others. Together with amounts that are not spending, it is the only exception to adding up what the source publishes.",
       "supera_valor_estimado": "The awarded amount is more than twice the contract's estimated value and exceeds it by €100,000 or more. It may be correct (extensions, modifications, a miscalculated estimated value) or a source error. It is added up as published by the source; the details show the estimated value for comparison.",
       "simbolico": "The amount is under €10. This usually happens in contracts with no direct cost (concessions, contracts paid by users) or in unit prices published as if they were the total. It is added up as published by the source.",
-      "lotes_superan": "The amounts of the contract's lots add up to more than the contract's awarded amount. The source does not make clear which of the two figures is right. The contract's amount is the one added up."
+      "lotes_superan": "The amounts of the contract's lots add up to more than the contract's awarded amount. The source does not make clear which of the two figures is right. The contract's amount is the one added up.",
+      "no_es_gasto": "A property or private-law contract whose amount the public body does not spend: it receives it as income (sale of plots, buildings or other assets), borrows it (loans and credit operations) or it is paid by whoever uses a public asset (concessions for the use of public property). It is recognised by its subject. It is shown as is, with this mark, but it is <strong>not added</strong> to the totals."
     }
   },
   "proyecto": {
@@ -388,6 +396,12 @@
     "error_escala": "Obvious source error",
     "supera_valor_estimado": "Exceeds estimated value",
     "simbolico": "Token amount",
-    "lotes_superan": "Lots add up to more"
+    "lotes_superan": "Lots add up to more",
+    "no_es_gasto": "Not spending"
+  },
+  "casosDuplicado": {
+    "copia_exacta": "same award published twice",
+    "fase_previa": "record of an earlier stage",
+    "otro_adjudicatario_mismo_importe": "same amount with another company"
   }
 }

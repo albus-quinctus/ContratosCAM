@@ -147,7 +147,8 @@ for (const pagina of PAGINAS_INDICE) {
     const errores = await abrirSinCdn(page, pagina.ruta);
     await comprobarDatosCargados(page, pagina);
     await page.locator('#tabla-body tr').first().click();
-    await expect(page.locator(ENLACE_ANUNCIO)).toHaveText(leerTraducciones(pagina.idioma).indice.detalle.verAnuncio);
+    // El último es el del propio contrato: antes van los de sus otras publicaciones
+    await expect(page.locator(ENLACE_ANUNCIO).last()).toHaveText(leerTraducciones(pagina.idioma).indice.detalle.verAnuncio);
     expect(errores).toEqual([]);
   });
 }
@@ -238,7 +239,7 @@ async function contratoConReparto(request) {
   const archivo = indice.archivos.find(a => a.anio).archivo;
   const listado = await (await request.get(RUTA_DATOS + archivo)).json();
   const candidatos = listado
-    .filter(c => c.reparto_lotes && c.reparto_lotes.otros.some(e => e.nif_adjudicatario))
+    .filter(c => !c.duplicado_de && c.reparto_lotes && c.reparto_lotes.otros.some(e => e.nif_adjudicatario))
     .sort((a, b) => (b.reparto_lotes.importe_propio || 0) - (a.reparto_lotes.importe_propio || 0));
   expect(candidatos.length).toBeGreaterThan(0);
   const [caso] = candidatos;
@@ -313,7 +314,7 @@ for (const pagina of PAGINAS) {
     // El ranking solo incluye contratos con adjudicatario, y cada uno cuenta una
     // vez; por defecto suma lo adjudicado, sin los acuerdos marco
     const contados = PAGINAS_RANKING.includes(pagina)
-      ? contratos.filter(c => c.adjudicatario && !c.acuerdo_marco)
+      ? contratos.filter(c => c.adjudicatario && !c.acuerdo_marco && !c.duplicado_de)
       : contratos;
     const { categoria, total } = categoriaMayoritaria(contados);
     const errores = await abrirSinCdn(page, pagina.ruta);
@@ -396,7 +397,7 @@ for (const pagina of PAGINAS) {
     const organismosRecientes = new Set(recientes.map(c => c.organismo));
     const antiguo = indice.archivos.filter(a => a.anio).at(-1);
     const listadoAntiguo = await (await request.get(RUTA_DATOS + antiguo.archivo)).json();
-    const organismo = listadoAntiguo.find(c => c.organismo && c.adjudicatario && !organismosRecientes.has(c.organismo)).organismo;
+    const organismo = listadoAntiguo.find(c => c.organismo && c.adjudicatario && !c.duplicado_de && !organismosRecientes.has(c.organismo)).organismo;
 
     const errores = await abrirSinCdn(page, pagina.ruta);
     await comprobarDatosCargados(page, pagina);
@@ -429,7 +430,7 @@ for (const pagina of PAGINAS) {
       const nifsRecientes = new Set(recientes.map(c => c.nif_adjudicatario));
       const antiguos = await Promise.all(indice.archivos.filter(a => a.anio).slice(ANIOS_POR_DEFECTO_TEST)
         .map(async a => (await request.get(RUTA_DATOS + a.archivo)).json()));
-      busqueda = antiguos.flat().find(c => c.adjudicatario && c.nif_adjudicatario && !nifsRecientes.has(c.nif_adjudicatario)).nif_adjudicatario;
+      busqueda = antiguos.flat().find(c => c.adjudicatario && !c.duplicado_de && c.nif_adjudicatario && !nifsRecientes.has(c.nif_adjudicatario)).nif_adjudicatario;
     }
     const traducciones = leerTraducciones(pagina.idioma).comun;
     await page.locator('#input-busqueda').fill(busqueda);
@@ -464,6 +465,7 @@ const VISTA_IMPORTE = '#vista-importe';
 const VISTA_TECHO = 'techo';
 const NOTA_CIFRAS = '#nota-cifras';
 const ENLACE_COMO_LEER = 'sobre.html#como-leer-cifras';
+const ENLACE_DUPLICADOS = 'sobre.html#duplicados';
 
 // Locale de Intl de cada idioma, como en js/i18n.js
 const LOCALE_INTL = Object.freeze({ es: 'es-ES', en: 'en-GB' });
@@ -485,6 +487,23 @@ for (const pagina of PAGINAS_INDICE) {
       formatear(suma(contratos.filter(c => !c.acuerdo_marco)), pagina.idioma));
     await expect(page.locator('#stat-techo')).toHaveAttribute('title', formatear(suma(acuerdosMarco), pagina.idioma));
     await expect(page.locator(`${NOTA_CIFRAS} a`)).toHaveAttribute('href', ENLACE_COMO_LEER);
+    expect(errores).toEqual([]);
+  });
+}
+
+for (const pagina of PAGINAS_INDICE) {
+  test(`${pagina.ruta}: una copia se marca y su ficha enlaza a la otra publicación`, async ({ page, request }) => {
+    const contratos = await listadosPorDefecto(request);
+    const copia = contratos.find(c => c.duplicado_de && c.expediente && c.organismo);
+    expect(copia).toBeDefined();
+    const traducciones = leerTraducciones(pagina.idioma);
+    const errores = await abrirSinCdn(page, pagina.ruta);
+    await comprobarDatosCargados(page, pagina);
+    await page.locator('#input-busqueda').fill(`${copia.expediente} ${copia.organismo}`);
+    await page.locator('#tabla-body tr', { hasText: traducciones.comun.copiaPublicacion }).first().click();
+    await expect(page.locator('#modal-content')).toContainText(traducciones.indice.detalle.copiaDe);
+    await expect(page.locator('#modal-content a.badge--marca', { hasText: traducciones.comun.copiaPublicacion }))
+      .toHaveAttribute('href', ENLACE_DUPLICADOS);
     expect(errores).toEqual([]);
   });
 }
@@ -519,7 +538,7 @@ for (const pagina of PAGINAS_RANKING) {
 
   test(`${pagina.ruta}: la vista del techo ordena los acuerdos marco`, async ({ page, request }) => {
     const contratos = await listadosPorDefecto(request);
-    const acuerdosMarco = contratos.filter(c => c.acuerdo_marco && c.adjudicatario);
+    const acuerdosMarco = contratos.filter(c => c.acuerdo_marco && c.adjudicatario && !c.duplicado_de);
     const { categoria, total } = categoriaMayoritaria(acuerdosMarco);
     const traducciones = leerTraducciones(pagina.idioma);
     const errores = await abrirSinCdn(page, pagina.ruta);

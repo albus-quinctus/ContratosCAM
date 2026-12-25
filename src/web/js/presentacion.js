@@ -165,6 +165,7 @@ function htmlMarcasImporte(c, esc, { conEnlace = false } = {}) {
 const PARTES_NOTA_CIFRAS = Object.freeze([
   { clave: 'notas.techo', cuenta: r => r.acuerdosMarco, importe: r => r.techo },
   { clave: 'notas.fueraDeTotales', cuenta: r => r.fueraDeTotales },
+  { clave: 'notas.duplicados', cuenta: r => r.duplicados || 0 },
   { clave: 'notas.sinImporte', cuenta: r => r.sinImporte },
   { clave: 'notas.sinRepartir', cuenta: r => r.sinRepartir || 0, importe: r => r.importeSinRepartir },
   { clave: 'notas.acuerdosMarcoAparte', cuenta: r => r.acuerdosMarcoAparte || 0 },
