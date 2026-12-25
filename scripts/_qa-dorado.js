@@ -27,6 +27,7 @@ import { FUENTE } from './lib/fuentes.js';
 import { CODIGO_ESTADO_XML, ESTADO, ESTADO_LEGACY, ESTADOS_XML } from './lib/estados.js';
 import { TIPO_NIF, tipoDeNif } from './lib/nif.js';
 import { nifsSinEnmascarar } from './lib/enmascarar-nif.js';
+import { ESQUEMA_OTROS } from './lib/nif-adjudicatario.js';
 import { limpiarTexto } from './lib/texto.js';
 import { esNifDeUte } from './lib/entity-resolver.js';
 import { INDICE_ARCHIVO } from './lib/almacen-contratos.js';
@@ -227,6 +228,9 @@ for (const { feed, xml } of fixtures) {
 assertDeep('parse conserva las entradas de la CAM y ninguna de fuera', Object.keys(obtenido.parse).sort(), urlsDeCAM.sort());
 
 console.log('\n🔒 Privacidad');
+const DNI_INVENTADO_CON_GUION = '12345678_Z';
+assertDeep('detecta un DNI escrito con guion bajo en un identificador de otro esquema',
+  nifsDePersonaFisica(`<cbc:ID schemeName="${ESQUEMA_OTROS}">${DNI_INVENTADO_CON_GUION}</cbc:ID>`), [DNI_INVENTADO_CON_GUION]);
 for (const { feed, xml } of fixtures) {
   const entradas = entradasDe(xml);
   const otrosNifs = nifsDePersonaFisica(xml).filter(nif => nif !== DNI_ESPECIMEN);

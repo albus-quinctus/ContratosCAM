@@ -10,15 +10,13 @@
 
 import {
   ESQUEMA_NIF,
+  ESQUEMA_OTROS,
   normalizarNif,
   nifDeIdentificadores,
   nifDelNombre,
   nifDeAdjudicacion,
 } from './lib/nif-adjudicatario.js';
 import { assert, terminar } from './lib/qa.js';
-
-/** Esquema de los identificadores que no declaran ser un NIF */
-const ESQUEMA_OTROS = 'OTROS';
 
 const conNif = valor => ({ esquema: ESQUEMA_NIF, valor });
 const conOtros = valor => ({ esquema: ESQUEMA_OTROS, valor });
@@ -56,6 +54,11 @@ const CASOS_NORMALIZAR = Object.freeze([
   { valor: '***-6945-**', esperado: null },
   { valor: 'B1660**44', esperado: null },
   { valor: '*A28002335', esperado: 'A28002335' },
+  { valor: '012345678Z', esperado: '12345678Z' },
+  { valor: 'XXX4567XX', esperado: null },
+  { valor: '1XXXXX78Z', esperado: null },
+  { valor: 'XXXXX678Z', esperado: null },
+  { valor: 'X1234567X', esperado: 'X1234567X' },
   { valor: null, esperado: null },
 ]);
 

@@ -17,6 +17,7 @@ import {
   controlValido,
   estadoNif,
   nifFiable,
+  sinCeroSobrante,
 } from './lib/nif.js';
 import { assert, assertDeep, terminar } from './lib/qa.js';
 
@@ -88,5 +89,20 @@ assertDeep('Solo la persona jurídica no es persona física',
 assert('Un NIF válido es fiable', nifFiable('B87654323'), true);
 assert('Un NIF con control erróneo no es fiable', nifFiable('B87654321'), false);
 assert('Un NIF vacío no es fiable', nifFiable(null), false);
+
+console.log('\n📋 Tests: cero que sobra delante de un DNI');
+
+const CASOS_CERO = Object.freeze([
+  ['un DNI con un cero delante lo pierde', '012345678Z', '12345678Z'],
+  ['aunque el control sea erróneo', '012345678A', '12345678A'],
+  ['un DNI que empieza por cero no cambia', '01234567L', '01234567L'],
+  ['nueve cifras que no empiezan por cero no cambian', '123456789Z', '123456789Z'],
+  ['un NIE no cambia', 'X1234567L', 'X1234567L'],
+  ['vacío', null, null],
+]);
+
+for (const [descripcion, nif, esperado] of CASOS_CERO) {
+  assert(descripcion, sinCeroSobrante(nif), esperado);
+}
 
 terminar();

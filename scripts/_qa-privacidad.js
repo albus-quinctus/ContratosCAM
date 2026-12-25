@@ -18,6 +18,7 @@ import {
   enmascararNif,
   esNifPersonaFisica,
   esNifEnmascarado,
+  esNifEnmascaradoPorFuente,
   enmascararTexto,
   enmascararDatos,
   nifsEnTexto,
@@ -43,6 +44,11 @@ const DNI_OTRO = '87654321X';
 const DNI_CONTROL_ERRONEO = '12345678A';
 const NIE = 'X1234567L';
 const CIF = 'B78949799';
+/** El DNI de prueba con un cero de más y tapado en parte con X, como lo publica a veces la fuente */
+const DNI_CON_CERO = `0${DNI}`;
+const DNI_TAPADOS = Object.freeze(['XXX4567XX', '1XXXXX78Z', 'XXXXX678Z']);
+/** NIE cuya letra de control es X: no es un DNI tapado */
+const NIE_LETRA_X = 'X1234567X';
 
 /** Carpetas que se publican y que no pueden llevar ningún NIF sin enmascarar */
 const CARPETAS_PUBLICADAS = Object.freeze([
@@ -67,6 +73,11 @@ const CASOS_NIF = Object.freeze([
   ['NIF de UTE: sin cambios', 'U12345674', 'U12345674'],
   ['Ya enmascarado: sin cambios', '***4567**', '***4567**'],
   ['Vacío: sin cambios', null, null],
+  ['DNI con un cero delante: la misma máscara que sin él', DNI_CON_CERO, '***4567**'],
+  ['Tapado por la fuente con las cifras visibles', DNI_TAPADOS[0], '***4567**'],
+  ['Tapado por la fuente en el centro: las X siguen ocultas', DNI_TAPADOS[1], '******7**'],
+  ['Tapado por la fuente al principio: las X siguen ocultas', DNI_TAPADOS[2], '*****67**'],
+  ['NIE con letra X: como cualquier NIE', NIE_LETRA_X, '****4567*'],
 ]);
 
 for (const [descripcion, nif, esperado] of CASOS_NIF) {
@@ -79,6 +90,16 @@ assert('Un NIF enmascarado ya no es de persona física sin enmascarar', esNifPer
 assert('El DNI enmascarado se reconoce', esNifEnmascarado('***4567**'), true);
 assert('El NIE enmascarado se reconoce', esNifEnmascarado('****4567*'), true);
 assert('Un DNI completo no está enmascarado', esNifEnmascarado(DNI), false);
+for (const tapado of DNI_TAPADOS) {
+  const mascara = enmascararNif(tapado);
+  assert(`${tapado} es un DNI tapado por la fuente`, esNifEnmascaradoPorFuente(tapado), true);
+  assert(`${tapado} es de persona física sin enmascarar`, esNifPersonaFisica(tapado), true);
+  assert(`${mascara} se reconoce como enmascarado`, esNifEnmascarado(mascara), true);
+  assert(`${mascara} no cambia al repetir`, enmascararNif(mascara), mascara);
+}
+for (const nif of [DNI, NIE, NIE_LETRA_X]) {
+  assert(`${nif} no es un DNI tapado por la fuente`, esNifEnmascaradoPorFuente(nif), false);
+}
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Tests: texto libre
@@ -94,6 +115,8 @@ const CASOS_TEXTO = Object.freeze([
   ['Cifras pegadas a otras letras: sin cambios', `EXP${DNI}`, `EXP${DNI}`],
   ['Sin DNI: sin cambios', 'Suministro de papel', 'Suministro de papel'],
   ['Un número: sin cambios', 5, 5],
+  ['DNI con un cero delante', `dni ${DNI_CON_CERO}.`, 'dni ***4567**.'],
+  ['Cero de más con control erróneo (p. ej. el código de una sociedad): sin cambios', `S.L.N.E. 0${DNI_CONTROL_ERRONEO}`, `S.L.N.E. 0${DNI_CONTROL_ERRONEO}`],
 ]);
 
 for (const [descripcion, texto, esperado] of CASOS_TEXTO) {
@@ -146,6 +169,14 @@ assert('Encuentra todos los NIF sin enmascarar del contrato', encontrados.length
 assert('Los da ya enmascarados, para poder mostrarlos', encontrados.some(({ enmascarado }) => enmascarado.includes(DNI)), false);
 assert('Da la ruta de cada uno', encontrados.some(({ ruta }) => ruta === 'c1.lotes[0].nif_adjudicatario'), true);
 assert('Nada en un contrato ya enmascarado', nifsSinEnmascarar(contratoEnmascarado).length, 0);
+
+const contratoDeFuente = {
+  nif_adjudicatario: DNI_CON_CERO,
+  entity_id: DNI_TAPADOS[0],
+  lotes: [{ nif_adjudicatario: DNI_TAPADOS[1] }],
+};
+assert('Encuentra los NIF con cero delante y los tapados por la fuente', nifsSinEnmascarar(contratoDeFuente).length, 3);
+assert('…y no queda ninguno tras enmascarar', nifsSinEnmascarar(enmascararDatos(contratoDeFuente)).length, 0);
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Tests: ids de persona física
@@ -231,6 +262,12 @@ console.log('\n📋 Tests: quitarNifsPersonaDelRegistro()');
   assert('Conserva el nombre canónico manual', limpio.empresas['pf-00001'].fuente, 'manual');
   assert('No modifica el original', DNI in registro.empresas, true);
   assert('Conserva los organismos', limpio.organismos.o.nombre_canonico, 'Ayuntamiento');
+}
+
+{
+  const registro = { empresas: Object.fromEntries([DNI_CON_CERO, ...DNI_TAPADOS].map(clave => [clave, { nombre_canonico: 'JUAN PÉREZ' }])) };
+  assertDeep('Descarta las claves con cero delante o tapadas por la fuente',
+    Object.keys(quitarNifsPersonaDelRegistro(registro, new Map()).empresas), []);
 }
 
 console.log('\n📋 Tests: resolución con ids de persona física');

@@ -36,6 +36,8 @@ const ID_SUMA_LOTES = '007-importe-suma-de-lotes';
 const ID_IVA = '008-importe-iva-incoherente';
 /** Los contratos de corregir-datos.js no llevan número de publicación: la 009 no modifica ninguno */
 const ID_RELECTURA = '009-relectura-ted';
+/** Los contratos de corregir-datos.js no llevan NIF: la 010 no modifica ninguno */
+const ID_NIF_PERSONA = '010-nif-persona-fuente';
 
 /** Valor de estado_xml que corrige la 003 */
 const ESTADO_XML_PRE_ANTIGUO = 'pre_adjudicacion';
@@ -264,6 +266,29 @@ console.log('\n📋 Tests: corrección de los anuncios de TED releídos');
     [vaciado.adjudicatario, vaciado.adjudicatario_original], [null, null]);
 }
 
+console.log('\n📋 Tests: corrección de los NIF de persona física publicados por la fuente');
+
+{
+  const nifPersona = correccion(ID_NIF_PERSONA);
+  // DNI inventado, con un cero de más y tapado en parte con X
+  const conCero = '012345678Z';
+  const tapado = 'XXX4567XX';
+  const sucio = almacenado(null, {
+    nif_adjudicatario: conCero,
+    entity_id: tapado,
+    lotes: [{ nif_adjudicatario: tapado }, { nif_adjudicatario: 'B78949799' }],
+  });
+  const corregido = nifPersona.corregir(sucio);
+  assertDeep('enmascara el NIF con cero y el entity_id, y vacía el tapado por la fuente',
+    [corregido.nif_adjudicatario, corregido.entity_id, corregido.lotes.map(l => l.nif_adjudicatario)],
+    ['***4567**', '***4567**', [null, 'B78949799']]);
+  assert('no modifica el contrato que recibe', sucio.nif_adjudicatario, conCero);
+  assert('una segunda pasada no lo cambia', nifPersona.corregir(corregido), null);
+  assert('no toca un contrato sin esos campos', nifPersona.corregir(almacenado(null)), null);
+  assert('describe la fila sin mostrar ningún valor', nifPersona.describir(nifPersona.cambio(sucio)),
+    'nif_adjudicatario, entity_id, lotes[].nif_adjudicatario');
+}
+
 // ─────────────────────────────────────────────────────────────────────────────
 // Tests: scripts/corregir-datos.js
 // ─────────────────────────────────────────────────────────────────────────────
@@ -378,7 +403,7 @@ console.log('\n📋 Tests: corregir-datos.js con todas las pendientes');
 
   assert('con el número de contratos distintos termina sin errores', ejecutar(['--confirmar=4']).status, 0);
   assertDeep('anota una carga por corrección, en orden',
-    entorno.cargas().map(c => [c[CAMPO_ID], c.modificados]), [[ID_PLACSP, 2], [ID_TED, 1], [ID_ESTADO_XML, 2], [ID_TIPOS, 0], [ID_DURACION, 0], [ID_LIMPIEZA, 0], [ID_SUMA_LOTES, 0], [ID_IVA, 0], [ID_RELECTURA, 0]]);
+    entorno.cargas().map(c => [c[CAMPO_ID], c.modificados]), [[ID_PLACSP, 2], [ID_TED, 1], [ID_ESTADO_XML, 2], [ID_TIPOS, 0], [ID_DURACION, 0], [ID_LIMPIEZA, 0], [ID_SUMA_LOTES, 0], [ID_IVA, 0], [ID_RELECTURA, 0], [ID_NIF_PERSONA, 0]]);
   assertDeep('aplica todas a los contratos',
     entorno.corregidos().map(c => [c.procedimiento, c.estado_xml ?? null]), [
       [PROCEDIMIENTO.ABIERTO_SIMPLIFICADO, ESTADO_XML_PRE],
@@ -400,7 +425,7 @@ console.log('\n📋 Tests: corregir-datos.js con una pendiente que no modifica n
   assert('se confirma con el número de las que sí modifican', entorno.ejecutar(['--confirmar=1']).status, 0);
   assertDeep('…y se anota también',
     entorno.cargas().map(c => [c[CAMPO_ID], c.modificados, c.cambios.length]),
-    [[ID_PLACSP, 1, 1], [ID_TED, 0, 0], [ID_ESTADO_XML, 0, 0], [ID_TIPOS, 0, 0], [ID_DURACION, 0, 0], [ID_LIMPIEZA, 0, 0], [ID_SUMA_LOTES, 0, 0], [ID_IVA, 0, 0], [ID_RELECTURA, 0, 0]]);
+    [[ID_PLACSP, 1, 1], [ID_TED, 0, 0], [ID_ESTADO_XML, 0, 0], [ID_TIPOS, 0, 0], [ID_DURACION, 0, 0], [ID_LIMPIEZA, 0, 0], [ID_SUMA_LOTES, 0, 0], [ID_IVA, 0, 0], [ID_RELECTURA, 0, 0], [ID_NIF_PERSONA, 0, 0]]);
 }
 
 console.log('\n📋 Tests: corregir-datos.js cuando ninguna pendiente modifica contratos');
@@ -449,7 +474,7 @@ console.log('\n📋 Tests: corregir-datos.js con la carga anterior de PLACSP');
   assert('aplica las demás', entorno.ejecutar(['--confirmar=2']).status, 0);
   assertDeep('…sin tocar las etiquetas de PLACSP',
     entorno.corregidos().map(c => [c.procedimiento, c.estado_xml ?? null]), [['negociado', ESTADO_XML_PRE], [null, null]]);
-  assertDeep('…y anota solo las que aplica', entorno.cargas().slice(1).map(c => c[CAMPO_ID]), [ID_TED, ID_ESTADO_XML, ID_TIPOS, ID_DURACION, ID_LIMPIEZA, ID_SUMA_LOTES, ID_IVA, ID_RELECTURA]);
+  assertDeep('…y anota solo las que aplica', entorno.cargas().slice(1).map(c => c[CAMPO_ID]), [ID_TED, ID_ESTADO_XML, ID_TIPOS, ID_DURACION, ID_LIMPIEZA, ID_SUMA_LOTES, ID_IVA, ID_RELECTURA, ID_NIF_PERSONA]);
 }
 
 console.log('\n📋 Tests: corregir-datos.js con la carga anterior de la limpieza de textos');
