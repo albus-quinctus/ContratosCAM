@@ -25,6 +25,7 @@ import { entero, texto } from './lib/xml.js';
 import { esFechaImposible } from './lib/fechas.js';
 import { sumarImportes } from './lib/importes.js';
 import { avisarUnidadesDesconocidas, duracionDe } from './lib/duracion.js';
+import { ESQUEMA_NIF, nifDeIdentificadores } from './lib/nif-adjudicatario.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const RAW_DIR = path.join(__dirname, '../data/raw');
@@ -62,9 +63,6 @@ const parser = new XMLParser({
   parseTagValue: true,
   trimValues: true,
 });
-
-/** Esquema de los identificadores que son un NIF */
-const ESQUEMA_NIF = 'NIF';
 
 /**
  * Esquemas de los identificadores que son un código de órgano: DIR3 en los
@@ -135,13 +133,8 @@ function fechaMasTemprana(fechas) {
  */
 function extraerAdjudicacion(result) {
   // Adjudicatario
-  let nifAdjudicatario = null;
-  const winningParty = get(result, 'cac:WinningParty', 'cac:PartyIdentification');
-  if (winningParty) {
-    const ids = Array.isArray(winningParty) ? winningParty : [winningParty];
-    const nifEntry = ids.find(id => get(id, 'cbc:ID', '@_schemeName') === ESQUEMA_NIF);
-    if (nifEntry) nifAdjudicatario = texto(get(nifEntry, 'cbc:ID'));
-  }
+  const identificadores = (get(result, 'cac:WinningParty', 'cac:PartyIdentification') || [])
+    .map(id => ({ esquema: get(id, 'cbc:ID', '@_schemeName'), valor: texto(get(id, 'cbc:ID')) }));
   const adjudicatario = texto(get(result, 'cac:WinningParty', 'cac:PartyName', 'cbc:Name'));
 
   // Lote e importe de adjudicación
@@ -156,7 +149,7 @@ function extraerAdjudicacion(result) {
   return {
     lote: texto(get(awarded, 'cbc:ProcurementProjectLotID')),
     adjudicatario,
-    nif_adjudicatario: nifAdjudicatario,
+    nif_adjudicatario: nifDeIdentificadores(identificadores),
     importe_adjudicacion: importe(get(legalTotal, 'cbc:TaxExclusiveAmount')),
     importe_adjudicacion_iva: importe(get(legalTotal, 'cbc:PayableAmount')),
     fecha_adjudicacion: texto(get(result, 'cbc:AwardDate')),

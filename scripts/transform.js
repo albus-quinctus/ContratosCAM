@@ -36,6 +36,7 @@ import { PROCEDIMIENTOS_PLACSP, PROCEDIMIENTOS_TED } from './lib/procedimientos.
 import { TIPOS_PLACSP, TIPOS_TED } from './lib/tipos.js';
 import { ORIGEN_FECHA_PUBLICACION } from './lib/origen-campos.js';
 import { traducirCodigo } from './lib/traducir-codigo.js';
+import { nifDeAdjudicacion } from './lib/nif-adjudicatario.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const INPUT_FILE = path.join(__dirname, '../data/raw/parsed-licitaciones.json');
@@ -143,20 +144,6 @@ const CPV_DIVISIONES = {
 // ─────────────────────────────────────────────────────────────────────────────
 // Funciones de transformación
 // ─────────────────────────────────────────────────────────────────────────────
-
-/**
- * Normaliza un NIF eliminando caracteres no alfanuméricos.
- * @param {string|null} nif
- * @returns {string|null}
- */
-function normalizarNIF(nif) {
-  if (!nif) return null;
-  // Eliminar guiones, puntos, espacios
-  const limpio = nif.replace(/[^A-Za-z0-9]/g, '').toUpperCase();
-  // Validar formato básico (letra + 8 dígitos o 8 dígitos + letra, o letra + 7 dígitos + letra)
-  if (limpio.length < 8 || limpio.length > 10) return null;
-  return limpio;
-}
 
 /**
  * Da formato ISO 8601 (YYYY-MM-DD) a una fecha, sin juzgar si es posible.
@@ -280,7 +267,7 @@ function transformarLotes(adjudicaciones) {
   return adjudicaciones.map(a => ({
     lote: limpiarVacio(a.lote),
     adjudicatario: limpiarCampoTexto(a.adjudicatario),
-    nif_adjudicatario: normalizarNIF(a.nif_adjudicatario),
+    nif_adjudicatario: nifDeAdjudicacion(a.nif_adjudicatario, limpiarCampoTexto(a.adjudicatario)),
     importe: normalizarImporte(a.importe_adjudicacion),
     importe_iva: normalizarImporte(a.importe_adjudicacion_iva),
     fecha_adjudicacion: normalizarFecha(a.fecha_adjudicacion),
@@ -341,7 +328,7 @@ function transformarContrato(crudo) {
     lotes: transformarLotes(crudo.adjudicaciones),
     adjudicatario: adjudicatarioLimpio,
     adjudicatario_original: adjudicatarioLimpio,
-    nif_adjudicatario: normalizarNIF(crudo.nif_adjudicatario),
+    nif_adjudicatario: nifDeAdjudicacion(crudo.nif_adjudicatario, adjudicatarioLimpio),
     fecha_publicacion: fechaPub,
     origen_fecha_publicacion: origenFechaPub,
     fecha_adjudicacion: fechaAdj,
