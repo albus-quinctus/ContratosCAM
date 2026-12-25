@@ -23,28 +23,25 @@
  */
 
 import fs from 'fs';
-import os from 'os';
 import path from 'path';
-import { execFileSync, spawnSync } from 'child_process';
-import { fileURLToPath } from 'url';
+import { execFileSync } from 'child_process';
 import { FEEDS_HISTORICO, feedDeFicheroSemanal, feedPorClave, periodosHistorico, urlAtomSemanal, urlZip } from './lib/feeds-placsp.js';
 import { FUENTE } from './lib/fuentes.js';
 import { PROCEDIMIENTO } from './lib/procedimientos.js';
 import { TIPO } from './lib/tipos.js';
 import { ORIGEN_FECHA_PUBLICACION } from './lib/origen-campos.js';
 import { ANIO_MINIMO_FECHA, ANIO_MAXIMO_FECHA } from './lib/fechas.js';
+import { UNIDAD_DURACION } from './lib/duracion.js';
+import { CODIGO_ESTADO_XML, ESTADOS_XML } from './lib/estados.js';
+import { erroresDelEsquema } from './lib/esquema-contrato.js';
 import { assert, assertDeep, terminar } from './lib/qa.js';
-
-const __dirname = path.dirname(fileURLToPath(import.meta.url));
+import { crearEntornoTemporal, ejecutarEnEntorno } from './lib/entorno-temporal.js';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Entorno de prueba
 // ─────────────────────────────────────────────────────────────────────────────
 
-const RAIZ = fs.mkdtempSync(path.join(os.tmpdir(), 'contratoscam-qa-'));
-process.on('exit', () => fs.rmSync(RAIZ, { recursive: true, force: true }));
-fs.cpSync(__dirname, path.join(RAIZ, 'scripts'), { recursive: true });
-fs.symlinkSync(path.join(__dirname, '../node_modules'), path.join(RAIZ, 'node_modules'));
+const RAIZ = crearEntornoTemporal();
 fs.mkdirSync(path.join(RAIZ, 'data/raw'), { recursive: true });
 
 const FEED_PERFILES = feedPorClave('perfiles');
@@ -63,7 +60,7 @@ const SALIDA_PARSE_TED = path.join(RAIZ, 'data/raw/parsed-ted.json');
  * @returns {{ codigo: number, salida: string }}
  */
 function ejecutar(script, args = []) {
-  const r = spawnSync(process.execPath, [path.join(RAIZ, 'scripts', script), ...args], { cwd: RAIZ, encoding: 'utf-8' });
+  const r = ejecutarEnEntorno(RAIZ, script, args);
   return { codigo: r.status, salida: r.stdout + r.stderr };
 }
 
@@ -157,10 +154,11 @@ const TIPO_POR_DEFECTO = '2';
 /**
  * Entrada de un feed Atom de PLACSP.
  * El código de procedimiento es opcional: si no se indica, no se emite.
- * @param {{expediente: string, jerarquia: string[], identificadores?: {esquema: string, id: string}[], resultados?: object[], anuncios?: object[], procedimiento?: string, tipo?: string}} datos
+ * La duración también es opcional, y su unidad puede faltar.
+ * @param {{expediente: string, jerarquia: string[], identificadores?: {esquema: string, id: string}[], resultados?: object[], anuncios?: object[], procedimiento?: string, tipo?: string, duracion?: {valor: number|string, unidad?: string}}} datos
  * @returns {string}
  */
-function entrada({ expediente, jerarquia, identificadores = [], resultados = [], anuncios = [], procedimiento, tipo = TIPO_POR_DEFECTO }) {
+function entrada({ expediente, jerarquia, identificadores = [], resultados = [], anuncios = [], procedimiento, tipo = TIPO_POR_DEFECTO, duracion }) {
   // La jerarquía se anida de abajo arriba: el primer padre es el más cercano
   const padres = [...jerarquia].reverse().reduce((interior, nombre) => `
         <cac-place-ext:ParentLocatedParty>
@@ -188,7 +186,10 @@ ${identificadores.map(({ esquema, id }) => `
         <cbc:TypeCode>${tipo}</cbc:TypeCode>
         <cac:BudgetAmount>
           <cbc:TaxExclusiveAmount currencyID="EUR">5000</cbc:TaxExclusiveAmount>
-        </cac:BudgetAmount>
+        </cac:BudgetAmount>${duracion === undefined ? '' : `
+        <cac:PlannedPeriod>
+          <cbc:DurationMeasure${duracion.unidad === undefined ? '' : ` unitCode="${duracion.unidad}"`}>${duracion.valor}</cbc:DurationMeasure>
+        </cac:PlannedPeriod>`}
       </cac:ProcurementProject>${procedimiento === undefined ? '' : `
       <cac:TenderingProcess>
         <cbc:ProcedureCode>${procedimiento}</cbc:ProcedureCode>
@@ -246,6 +247,25 @@ const TIPO_PATRIMONIAL = '50';
 const TIPO_DESCONOCIDO = '99';
 const EXPEDIENTE_PATRIMONIAL = 'CAM-PATRIMONIAL';
 const EXPEDIENTE_TIPO_DESCONOCIDO = 'CAM-TIPO-DESCONOCIDO';
+
+// Duraciones de prueba: lo que publica la fuente y [valor, unidad, meses] guardados
+const UNIDAD_DESCONOCIDA = 'WEE';
+const SIN_DURACION = Object.freeze([null, null, null]);
+const DURACIONES = Object.freeze([
+  { expediente: 'CAM-DURACION-DIAS', caso: '45 días son 2 meses', duracion: { valor: 45, unidad: UNIDAD_DURACION.DIA }, esperada: [45, UNIDAD_DURACION.DIA, 2] },
+  { expediente: 'CAM-DURACION-MESES', caso: '18 meses', duracion: { valor: 18, unidad: UNIDAD_DURACION.MES }, esperada: [18, UNIDAD_DURACION.MES, 18] },
+  { expediente: 'CAM-DURACION-ANIOS', caso: '2 años son 24 meses', duracion: { valor: 2, unidad: UNIDAD_DURACION.ANIO }, esperada: [2, UNIDAD_DURACION.ANIO, 24] },
+  { expediente: 'CAM-DURACION-SIN-UNIDAD', caso: 'sin unidad son meses', duracion: { valor: 6 }, esperada: [6, UNIDAD_DURACION.MES, 6] },
+  { expediente: 'CAM-DURACION-DESCONOCIDA', caso: 'una unidad desconocida se conserva sin meses', duracion: { valor: 3, unidad: UNIDAD_DESCONOCIDA }, esperada: [3, UNIDAD_DESCONOCIDA, null] },
+  { expediente: 'CAM-DURACION-DIEZ-DIAS', caso: '10 días no llegan a un mes', duracion: { valor: 10, unidad: UNIDAD_DURACION.DIA }, esperada: [10, UNIDAD_DURACION.DIA, null] },
+  { expediente: 'CAM-DURACION-QUINCE-DIAS', caso: '15 días son 1 mes', duracion: { valor: 15, unidad: UNIDAD_DURACION.DIA }, esperada: [15, UNIDAD_DURACION.DIA, 1] },
+  { expediente: 'CAM-DURACION-NO-NUMERICA', caso: 'un valor que no es un número no cuenta', duracion: { valor: '12abc', unidad: UNIDAD_DURACION.MES }, esperada: SIN_DURACION },
+  { expediente: 'CAM-DURACION-NEGATIVA', caso: 'un valor negativo no cuenta', duracion: { valor: -2, unidad: UNIDAD_DURACION.MES }, esperada: SIN_DURACION },
+]);
+const AVISO_UNIDAD_DESCONOCIDA = `Código de unidad de duración desconocido "${UNIDAD_DESCONOCIDA}" en 1 contratos`;
+
+/** [valor, unidad, meses] de la duración de un contrato */
+const duracionGuardada = c => [c.duracion_valor, c.duracion_unidad, c.duracion_meses];
 
 const JERARQUIA_CAM = ['Sector Público', 'Comunidad de Madrid', 'Consejería de Prueba'];
 const JERARQUIA_OTRA = ['Sector Público', 'Comunidad Autónoma de Prueba'];
@@ -308,6 +328,7 @@ fs.writeFileSync(path.join(RAIZ, 'data/raw', ficheroSemanal(FEED_PERFILES)), fee
   entrada({ expediente: EXPEDIENTE_PROCEDIMIENTO_DESCONOCIDO, jerarquia: JERARQUIA_CAM, procedimiento: PROCEDIMIENTO_DESCONOCIDO }),
   entrada({ expediente: EXPEDIENTE_PATRIMONIAL, jerarquia: JERARQUIA_CAM, tipo: TIPO_PATRIMONIAL }),
   entrada({ expediente: EXPEDIENTE_TIPO_DESCONOCIDO, jerarquia: JERARQUIA_CAM, tipo: TIPO_DESCONOCIDO }),
+  ...DURACIONES.map(({ expediente, duracion }) => entrada({ expediente, jerarquia: JERARQUIA_CAM, duracion })),
   entrada({ expediente: 'OTRA-CCAA', jerarquia: JERARQUIA_OTRA }),
 ]), 'utf-8');
 
@@ -372,6 +393,10 @@ const NATURALEZA_POR_DEFECTO = '4';
 const NATURALEZA_NO_PROCEDE = '9';
 const TED_PROCEDIMIENTO = '1';
 const TED_TIPO_DOCUMENTO = '7';
+const TED_TIPO_DOCUMENTO_LICITACION = '3';
+const TED_TIPO_DOCUMENTO_DESCONOCIDO = 'X';
+const TED_LICITACION = 'TED-LICITACION';
+const TED_DOCUMENTO_DESCONOCIDO = 'TED-DOCUMENTO-DESCONOCIDO';
 
 /**
  * Anuncio de adjudicación de TED de un contrato de Madrid. El número de ofertas
@@ -379,7 +404,7 @@ const TED_TIPO_DOCUMENTO = '7';
  * @param {{ofertas?: number, naturaleza?: string}} datos
  * @returns {string}
  */
-function anuncioTED({ ofertas, naturaleza = NATURALEZA_POR_DEFECTO }) {
+function anuncioTED({ ofertas, naturaleza = NATURALEZA_POR_DEFECTO, tipoDocumento = TED_TIPO_DOCUMENTO }) {
   return `<?xml version="1.0" encoding="UTF-8"?>
 <TED_EXPORT>
   <CODED_DATA_SECTION>
@@ -390,7 +415,7 @@ function anuncioTED({ ofertas, naturaleza = NATURALEZA_POR_DEFECTO }) {
     </NOTICE_DATA>
     <CODIF_DATA>
       <DS_DATE_DISPATCH>20260828</DS_DATE_DISPATCH>
-      <TD_DOCUMENT_TYPE CODE="${TED_TIPO_DOCUMENTO}"/>
+      <TD_DOCUMENT_TYPE CODE="${tipoDocumento}"/>
       <NC_CONTRACT_NATURE CODE="${naturaleza}"/>
       <PR_PROC CODE="${TED_PROCEDIMIENTO}"/>
     </CODIF_DATA>
@@ -421,6 +446,8 @@ fs.writeFileSync(path.join(DIR_TED, `ted-${TED_CON_OFERTAS}.xml`), anuncioTED({ 
 fs.writeFileSync(path.join(DIR_TED, `ted-${TED_DESIERTO}.xml`), anuncioTED({ ofertas: OFERTAS_TED_DESIERTO }), 'utf-8');
 fs.writeFileSync(path.join(DIR_TED, `ted-${TED_SIN_OFERTAS}.xml`), anuncioTED({}), 'utf-8');
 fs.writeFileSync(path.join(DIR_TED, `ted-${TED_TIPO_NO_PROCEDE}.xml`), anuncioTED({ naturaleza: NATURALEZA_NO_PROCEDE }), 'utf-8');
+fs.writeFileSync(path.join(DIR_TED, `ted-${TED_LICITACION}.xml`), anuncioTED({ tipoDocumento: TED_TIPO_DOCUMENTO_LICITACION }), 'utf-8');
+fs.writeFileSync(path.join(DIR_TED, `ted-${TED_DOCUMENTO_DESCONOCIDO}.xml`), anuncioTED({ tipoDocumento: TED_TIPO_DOCUMENTO_DESCONOCIDO }), 'utf-8');
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Tests: periodos y URL del histórico
@@ -460,8 +487,15 @@ console.log('\n📋 Tests: feeds semanales');
 console.log('\n📋 Tests: parseo del feed semanal');
 
 {
-  assert('parse termina sin errores', ejecutar('parse.js').codigo, 0);
+  const parseo = ejecutar('parse.js');
+  assert('parse termina sin errores', parseo.codigo, 0);
   const contratos = parseados();
+
+  for (const { expediente, caso, esperada } of DURACIONES) {
+    assertDeep(`duración: ${caso}`, duracionGuardada(contratos[expediente]), esperada);
+  }
+  assertDeep('sin duración no hay ni valor ni unidad ni meses', duracionGuardada(contratos['CAM-LOTES']), SIN_DURACION);
+  assert('parse avisa de la unidad de duración desconocida', parseo.salida.includes(AVISO_UNIDAD_DESCONOCIDA), true);
 
   assert('conserva el contrato de la CAM', 'CAM-LOTES' in contratos, true);
   assert('descarta el de otra administración', 'OTRA-CCAA' in contratos, false);
@@ -512,6 +546,9 @@ console.log('\n📋 Tests: parseo de TED');
   assert('sin el dato no hay ofertas', contratos[TED_SIN_OFERTAS].num_ofertas, null);
   assert('guarda el importe de adjudicación de TED', contratos[TED_CON_OFERTAS].importe_sin_iva, IMPORTE_TED);
   assert('…y no lo repite como importe con IVA', contratos[TED_CON_OFERTAS].importe_total, null);
+  assertDeep('deja el tipo de documento en crudo, sin traducirlo a estado',
+    [contratos[TED_LICITACION].tipo_documento_ted, 'estado' in contratos[TED_LICITACION]],
+    [TED_TIPO_DOCUMENTO_LICITACION, false]);
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -533,6 +570,13 @@ console.log('\n📋 Tests: histórico y transformación');
   const transformacion = ejecutar('transform.js');
   assert('transform termina sin errores', transformacion.codigo, 0);
   const normalizados = transformados();
+
+  assertDeep('transform conserva la duración de cada contrato',
+    DURACIONES.map(({ expediente }) => duracionGuardada(normalizados[expediente])),
+    DURACIONES.map(({ esperada }) => esperada));
+  assertDeep('…y el esquema la acepta',
+    DURACIONES.flatMap(({ expediente }) => erroresDelEsquema(normalizados[expediente])), []);
+  assertDeep('TED no trae duración', duracionGuardada(normalizados[TED_CON_OFERTAS]), SIN_DURACION);
 
   assertDeep('el código 9 es abierto simplificado, y se guarda el código',
     [normalizados[EXPEDIENTE_ABIERTO_SIMPLIFICADO].procedimiento, normalizados[EXPEDIENTE_ABIERTO_SIMPLIFICADO].procedimiento_codigo],
@@ -599,6 +643,16 @@ console.log('\n📋 Tests: histórico y transformación');
     [OFERTAS_TED, OFERTAS_TED_DESIERTO, null]);
   assertDeep('transform guarda el importe de TED sin inventar el importe con IVA',
     [normalizados[TED_CON_OFERTAS].importe, normalizados[TED_CON_OFERTAS].importe_iva], [IMPORTE_TED, null]);
+
+  const estadoTED = expediente => [normalizados[expediente].estado_xml, normalizados[expediente].estado_codigo];
+  assertDeep('TED: un anuncio de adjudicación queda adjudicado',
+    estadoTED(TED_CON_OFERTAS), [ESTADOS_XML[CODIGO_ESTADO_XML.ADJ], TED_TIPO_DOCUMENTO]);
+  assertDeep('TED: un anuncio de licitación queda publicado',
+    estadoTED(TED_LICITACION), [ESTADOS_XML[CODIGO_ESTADO_XML.PUB], TED_TIPO_DOCUMENTO_LICITACION]);
+  assertDeep('TED: un tipo de documento desconocido queda sin estado XML, pero se guarda el código',
+    estadoTED(TED_DOCUMENTO_DESCONOCIDO), [null, TED_TIPO_DOCUMENTO_DESCONOCIDO]);
+  assert('…y transform avisa de él',
+    transformacion.salida.includes(`Código de estado_xml desconocido "${TED_TIPO_DOCUMENTO_DESCONOCIDO}" en 1 contratos`), true);
 
   const conFechaImposible = normalizados[EXPEDIENTE_FECHA_IMPOSIBLE];
   assertDeep('transform descarta las fechas imposibles y conserva la publicación válida',

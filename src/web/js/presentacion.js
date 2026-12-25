@@ -3,13 +3,13 @@
  *
  * Utilidades de presentación compartidas por index.html (app.js) y
  * ranking.html (ranking.js): cifras abreviadas, marcas y notas de los
- * importes, y estilo de las gráficas.
+ * importes, estilo y alternativas de texto de las gráficas, y movimiento.
  */
 
 ;(function () {
 'use strict';
 
-const { t, locale } = window.I18n;
+const { t, locale, formatearNumero } = window.I18n;
 
 // A partir de este importe las cifras destacadas se muestran en millones
 const UN_MILLON = 1e6;
@@ -17,6 +17,22 @@ const UN_MILLON = 1e6;
 const MILLONES_SIN_DECIMALES = 100;
 // Lo que se muestra cuando no hay importe que sumar
 const SIN_IMPORTE = '—';
+
+// Marca con la que se separa la cifra de su unidad en 'comun.millones'
+const MARCA_CIFRA = '\u0000';
+
+// Titular por concentración: parte mínima del importe que reúnen los primeros
+const UMBRAL_CONCENTRACION = 0.5;
+
+// Formato de los porcentajes
+const OPCIONES_PORCENTAJE = Object.freeze({ style: 'percent', maximumFractionDigits: 0 });
+
+// Entradilla con cifras
+const CLAVE_ENTRADILLA = 'indice.entradillaCifras';
+const OPCIONES_FECHA_CORTE = Object.freeze({ day: 'numeric', month: 'long' });
+
+// Pie de cada gráfica: sufijo de su id y textos con y sin fecha de los datos
+const SUFIJO_PIE_GRAFICA = '-pie';
 
 // Colores de las gráficas: deben coincidir con las variables de css/styles.css
 const COLOR_PRINCIPAL = '#c8102e';
@@ -32,6 +48,37 @@ const COLORES = Object.freeze([
   '#3d5a73', '#b08d57', '#4f6b52', '#cfc9bd', '#8c5a3c',
 ]);
 
+// Preferencia del sistema para reducir las animaciones
+const CONSULTA_MOVIMIENTO_REDUCIDO = '(prefers-reduced-motion: reduce)';
+
+// Alternativas de texto de las gráficas: sufijo del id de su tabla (tras el del
+// canvas), separador de los datos de la etiqueta y dónde está el título
+const SUFIJO_TABLA_GRAFICA = '-tabla';
+const SEPARADOR_DATOS_GRAFICA = '; ';
+const SELECTOR_TARJETA_GRAFICA = '.chart-card';
+const SELECTOR_TITULO_GRAFICA = '.chart-title';
+// Celdas de cada fila de esa tabla: la cabecera tiene dos encabezados de
+// columna; cada fila de datos, el encabezado de la fila y su cifra
+const CELDAS_CABECERA_GRAFICA = Object.freeze([
+  { elemento: 'th', alcance: 'col' },
+  { elemento: 'th', alcance: 'col' },
+]);
+const CELDAS_FILA_GRAFICA = Object.freeze([
+  { elemento: 'th', alcance: 'row' },
+  { elemento: 'td' },
+]);
+
+/**
+ * Cifra en millones de un importe, sin la unidad.
+ * @param {number} valor - Al menos un millón
+ * @returns {string}
+ */
+function cifraEnMillones(valor) {
+  const millones = valor / UN_MILLON;
+  const decimales = millones >= MILLONES_SIN_DECIMALES ? 0 : 1;
+  return formatearNumero(millones, { maximumFractionDigits: decimales });
+}
+
 /**
  * Importe abreviado en millones si es grande.
  * @param {number} valor - Mayor que 0
@@ -40,16 +87,25 @@ const COLORES = Object.freeze([
  */
 function importeAbreviado(valor, exacto) {
   if (valor < UN_MILLON) return exacto;
-  const millones = valor / UN_MILLON;
-  const decimales = millones >= MILLONES_SIN_DECIMALES ? 0 : 1;
-  return t('comun.millones', {
-    cifra: millones.toLocaleString(locale, { maximumFractionDigits: decimales }),
-  });
+  return t('comun.millones', { cifra: cifraEnMillones(valor) });
 }
 
 /**
- * Muestra un importe destacado: abreviado en millones si es grande, con la
- * cifra exacta en el title, o una raya si no hay importe.
+ * Unidad de una cifra destacada, en pequeño.
+ * @param {string} texto
+ * @returns {HTMLElement|string} Cadena vacía si no hay unidad
+ */
+function unidadPequenia(texto) {
+  if (!texto) return '';
+  const small = document.createElement('small');
+  small.textContent = texto;
+  return small;
+}
+
+/**
+ * Muestra un importe destacado: abreviado en millones si es grande (con la
+ * unidad en pequeño y la cifra exacta en el title), o una raya si no hay
+ * importe.
  * @param {HTMLElement} el
  * @param {number} valor
  * @param {string} exacto - El importe ya formateado entero (p. ej. "11.763.175.469 €")
@@ -61,7 +117,12 @@ function mostrarImporteDestacado(el, valor, exacto) {
     return;
   }
   el.title = exacto;
-  el.textContent = importeAbreviado(valor, exacto);
+  if (valor < UN_MILLON) {
+    el.textContent = exacto;
+    return;
+  }
+  const [antes, despues] = t('comun.millones', { cifra: MARCA_CIFRA }).split(MARCA_CIFRA);
+  el.replaceChildren(unidadPequenia(antes), cifraEnMillones(valor), unidadPequenia(despues));
 }
 
 /**
@@ -80,8 +141,8 @@ function mostrarTecho(el, techo, formatear) {
 
 /**
  * HTML de las marcas del importe de un contrato (acuerdo marco y avisos).
- * Con enlace, cada una lleva a su explicación en sobre.html; sin él (dentro
- * de una fila que ya es un botón), queda como texto.
+ * Con enlace, cada una lleva a su explicación en sobre.html; sin él (en una
+ * fila de la tabla, que abre la ficha al pulsarla), queda como texto.
  * @param {object} c - Contrato del listado
  * @param {(texto: string) => string} esc - Escapa texto para HTML
  * @param {{ conEnlace?: boolean }} [opciones]
@@ -104,6 +165,7 @@ function htmlMarcasImporte(c, esc, { conEnlace = false } = {}) {
 const PARTES_NOTA_CIFRAS = Object.freeze([
   { clave: 'notas.techo', cuenta: r => r.acuerdosMarco, importe: r => r.techo },
   { clave: 'notas.fueraDeTotales', cuenta: r => r.fueraDeTotales },
+  { clave: 'notas.duplicados', cuenta: r => r.duplicados || 0 },
   { clave: 'notas.sinImporte', cuenta: r => r.sinImporte },
   { clave: 'notas.sinRepartir', cuenta: r => r.sinRepartir || 0, importe: r => r.importeSinRepartir },
   { clave: 'notas.acuerdosMarcoAparte', cuenta: r => r.acuerdosMarcoAparte || 0 },
@@ -133,6 +195,110 @@ function mostrarNotaCifras(el, resumen, formatear) {
 }
 
 /**
+ * Porcentaje en el idioma de la página.
+ * @param {number} parte - De 0 a 1
+ * @returns {string}
+ */
+function formatearPorcentaje(parte) {
+  return formatearNumero(parte, OPCIONES_PORCENTAJE);
+}
+
+/**
+ * Cabecera de los resultados de una tabla: título y cuántos hay.
+ * @param {HTMLElement} el
+ * @param {string} claveTitulo
+ * @param {number} total
+ */
+function mostrarRecuentoResultados(el, claveTitulo, total) {
+  const recuento = document.createElement('span');
+  recuento.className = 'results-count-num';
+  recuento.textContent = t('comun.resultados', { count: total });
+  el.replaceChildren(t(claveTitulo), ' ', recuento);
+}
+
+/**
+ * Titular que corresponde a unos hechos: el de la primera regla que se cumple.
+ * @param {ReadonlyArray<{ clave: string, condicion: (hechos: object) => boolean, valores: (hechos: object) => object }>} reglas
+ *   En orden de prioridad
+ * @param {object} hechos
+ * @returns {{ clave: string, valores: object }|null} null si no se cumple ninguna
+ */
+function elegirTitular(reglas, hechos) {
+  const regla = reglas.find(({ condicion }) => condicion(hechos));
+  return regla ? { clave: regla.clave, valores: regla.valores(hechos) } : null;
+}
+
+/**
+ * Escribe el titular (ver elegirTitular); sin regla cumplida, el fijo.
+ * @param {HTMLElement} el
+ * @param {Parameters<typeof elegirTitular>[0]} reglas
+ * @param {object} hechos
+ * @param {string} claveFija
+ */
+function mostrarTitular(el, reglas, hechos, claveFija) {
+  const titular = elegirTitular(reglas, hechos);
+  el.textContent = titular ? t(titular.clave, titular.valores) : t(claveFija);
+}
+
+/**
+ * Regla de titular (ver elegirTitular) para cuando unos pocos adjudicatarios
+ * reúnen buena parte del importe. Lee `hechos.concentracion`
+ * (ver DatosCAM.concentracionAdjudicado).
+ * @param {string} clave - Texto del titular en esa página
+ */
+function reglaConcentracion(clave) {
+  return Object.freeze({
+    clave,
+    condicion: ({ concentracion }) => concentracion.cuota >= UMBRAL_CONCENTRACION,
+    valores: ({ concentracion }) => ({
+      numero: concentracion.numero,
+      porcentaje: formatearPorcentaje(concentracion.cuota),
+    }),
+  });
+}
+
+/**
+ * Escribe la entradilla con las cifras del año más reciente. Se oculta si no
+ * hay fechas.
+ * @param {HTMLElement} el
+ * @param {object[]} contratos - Contratos de los años marcados
+ * @param {string} [generadoEn] - meta.generado_en
+ * @param {string} [clave] - Texto de la entradilla en esa página
+ */
+function mostrarEntradillaCifras(el, contratos, generadoEn, clave = CLAVE_ENTRADILLA) {
+  const periodo = DatosCAM.periodoReciente(contratos, generadoEn);
+  el.hidden = !periodo;
+  if (!periodo) return;
+  el.textContent = t(clave, {
+    anio: periodo.anio,
+    count: periodo.actual,
+    fecha: new Date(periodo.corte + 'T00:00:00').toLocaleDateString(locale, OPCIONES_FECHA_CORTE),
+  });
+}
+
+/**
+ * Pie de una gráfica: fuente, fecha de los datos y cómo se calcula. Se crea al
+ * final de su tarjeta la primera vez y después solo cambia su texto.
+ * @param {HTMLCanvasElement} canvas
+ * @param {string} claveCalculo
+ * @param {string|null} fechaDatos - Ya escrita (ver Comun.textoFechaDatos)
+ */
+function mostrarPieGrafica(canvas, claveCalculo, fechaDatos) {
+  const id = canvas.id + SUFIJO_PIE_GRAFICA;
+  let pie = document.getElementById(id);
+  if (!pie) {
+    pie = document.createElement('p');
+    pie.id = id;
+    pie.className = 'chart-pie';
+    canvas.closest(SELECTOR_TARJETA_GRAFICA).append(pie);
+  }
+  const calculo = t(claveCalculo);
+  pie.textContent = fechaDatos
+    ? t('comun.pieGrafica', { fecha: fechaDatos, calculo })
+    : t('comun.pieGraficaSinFecha', { calculo });
+}
+
+/**
  * Indica si Chart.js ha cargado. Se carga desde un CDN, así que puede faltar
  * (bloqueadores, CDN caído): en ese caso se oculta la sección de las gráficas
  * y el resto de la página sigue funcionando.
@@ -147,12 +313,98 @@ function graficasDisponibles(seccion) {
 
 /**
  * Aplica a Chart.js la tipografía y los colores de la web. Se llama antes de
- * crear cada gráfica.
+ * crear cada gráfica. La animación no se fija aquí sino con
+ * animacionGraficas, porque las opciones de cada gráfica pisan Chart.defaults.
  */
 function aplicarEstiloGraficas() {
   Chart.defaults.font.family = FUENTE_GRAFICAS;
   Chart.defaults.color = COLOR_TEXTO;
   Chart.defaults.borderColor = COLOR_FILETE;
+}
+
+/**
+ * Indica si el sistema pide reducir las animaciones.
+ * @returns {boolean}
+ */
+function movimientoReducido() {
+  return window.matchMedia(CONSULTA_MOVIMIENTO_REDUCIDO).matches;
+}
+
+/**
+ * Opción `animation` de Chart.js: sin animación con movimiento reducido.
+ * @param {number} duracionMs
+ * @returns {false|{ duration: number }}
+ */
+function animacionGraficas(duracionMs) {
+  return movimientoReducido() ? false : { duration: duracionMs };
+}
+
+/** Vuelve al principio de la página (al cambiar de página de una tabla). */
+function subirAlInicio() {
+  window.scrollTo({ top: 0, behavior: movimientoReducido() ? 'auto' : 'smooth' });
+}
+
+/**
+ * Fila de tabla con una celda por texto, según la configuración de cada columna.
+ * @param {string[]} textos
+ * @param {ReadonlyArray<{ elemento: string, alcance?: string }>} celdas
+ * @returns {HTMLTableRowElement}
+ */
+function filaTabla(textos, celdas) {
+  const fila = document.createElement('tr');
+  textos.forEach((texto, i) => {
+    const celda = document.createElement(celdas[i].elemento);
+    if (celdas[i].alcance) celda.scope = celdas[i].alcance;
+    celda.textContent = texto;
+    fila.append(celda);
+  });
+  return fila;
+}
+
+/**
+ * Elemento del título de una gráfica, el de su tarjeta.
+ * @param {HTMLCanvasElement} canvas
+ * @returns {HTMLElement}
+ */
+function tituloGrafica(canvas) {
+  return canvas.closest(SELECTOR_TARJETA_GRAFICA).querySelector(SELECTOR_TITULO_GRAFICA);
+}
+
+/** Crea, tras el contenedor de la gráfica, el desplegable con su tabla de datos. */
+function crearTablaGrafica(canvas) {
+  const detalles = document.createElement('details');
+  detalles.className = 'tabla-grafica';
+  detalles.id = canvas.id + SUFIJO_TABLA_GRAFICA;
+  const resumen = document.createElement('summary');
+  resumen.textContent = t('comun.verComoTabla');
+  const tabla = document.createElement('table');
+  const titulo = document.createElement('caption');
+  titulo.className = 'sr-only';
+  tabla.append(titulo, document.createElement('thead'), document.createElement('tbody'));
+  detalles.append(resumen, tabla);
+  canvas.parentElement.after(detalles);
+  return detalles;
+}
+
+/**
+ * Da a una gráfica sus alternativas de texto: la etiqueta del canvas con las
+ * cifras y una tabla desplegable con los mismos datos.
+ * @param {HTMLCanvasElement} canvas
+ * @param {[string, string]} columnas - Encabezados de la tabla
+ * @param {Array<[string, string]>} filas - Etiqueta y cifra ya formateada, en el orden de la gráfica
+ */
+function describirGrafica(canvas, columnas, filas) {
+  const titulo = tituloGrafica(canvas).textContent;
+  const datos = filas
+    .map(([etiqueta, valor]) => t('comun.datoGrafica', { etiqueta, valor }))
+    .join(SEPARADOR_DATOS_GRAFICA);
+  canvas.setAttribute('aria-label', t('comun.etiquetaGrafica', { titulo, datos }));
+
+  // Si la tabla ya existe solo cambia su contenido, para que siga como estaba
+  const detalles = document.getElementById(canvas.id + SUFIJO_TABLA_GRAFICA) || crearTablaGrafica(canvas);
+  detalles.querySelector('caption').textContent = titulo;
+  detalles.querySelector('thead').replaceChildren(filaTabla(columnas, CELDAS_CABECERA_GRAFICA));
+  detalles.querySelector('tbody').replaceChildren(...filas.map(fila => filaTabla(fila, CELDAS_FILA_GRAFICA)));
 }
 
 window.Presentacion = Object.freeze({
@@ -164,8 +416,18 @@ window.Presentacion = Object.freeze({
   mostrarTecho,
   htmlMarcasImporte,
   mostrarNotaCifras,
+  mostrarRecuentoResultados,
+  elegirTitular,
+  mostrarTitular,
+  reglaConcentracion,
+  mostrarEntradillaCifras,
+  mostrarPieGrafica,
+  tituloGrafica,
   graficasDisponibles,
   aplicarEstiloGraficas,
+  animacionGraficas,
+  subirAlInicio,
+  describirGrafica,
 });
 
 })();

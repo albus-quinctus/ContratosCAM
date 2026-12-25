@@ -9,8 +9,10 @@
  * - Nunca se sustituye un valor por uno vacío (salvo la fecha de comprobación
  *   de un campo verificado, que se vacía para que se vuelva a comprobar; las
  *   fechas imposibles, lib/fechas.js, que no son un dato: se anulan al
- *   integrar, también las ya almacenadas; y un código cuando el valor al que
- *   acompaña pasa a venir de una versión que no lo trae).
+ *   integrar, también las ya almacenadas; un código cuando el valor al que
+ *   acompaña pasa a venir de una versión que no lo trae; y un campo de un
+ *   bloque (BLOQUES: adjudicación y duración) cuando el bloque pasa a venir de
+ *   una copia que no lo trae).
  * - Un código (lib/origen-campos.js) sale siempre de la misma versión que el
  *   valor al que acompaña, y el origen de la fecha de publicación, de la misma
  *   que la fecha.
@@ -18,9 +20,14 @@
  * - El resultado no depende del orden de carga. Cada versión de un contrato
  *   tiene un rango: primero la prioridad de su fuente y, a igualdad, su fecha
  *   de modificación en origen (fecha_actualizacion). Cada campo toma el valor
- *   de la versión de mayor rango que lo tenga. Así, cargar un mes antiguo del
- *   histórico después del feed semanal no pisa datos más nuevos, pero sí
- *   rellena lo que a la versión nueva le falte.
+ *   de la versión de mayor rango que lo tenga, salvo los de un bloque
+ *   (adjudicación y duración), que van juntos: el bloque sale entero de la
+ *   versión de mayor rango que traiga alguno de sus campos; a igualdad de
+ *   versión se rellenan los huecos campo a campo. En la duración, a igualdad
+ *   de versión gana entera la copia que trae el valor y la unidad, para no
+ *   mezclar los meses antiguos con la unidad nueva.
+ *   Así, cargar un mes antiguo del histórico después del feed semanal no pisa
+ *   datos más nuevos, pero sí rellena lo que a la versión nueva le falte.
  *
  * Cuando un campo viene de una versión distinta de la principal del contrato,
  * su versión queda anotada en `origen_campos`, para poder seguir decidiendo
@@ -57,6 +64,42 @@ export const CAMPOS_DERIVADOS = new Set([
   'categoria_organismo',
   'es_ute',
   'miembros_ute',
+]);
+
+/**
+ * Campos de la adjudicación, que se fusionan en bloque para no mezclar
+ * adjudicaciones de versiones distintas. Todos salen de cac:TenderResult.
+ * No entran importe ni importe_iva (el importe mezcla adjudicación y
+ * presupuesto), estado (tiene su propia comprobación, CAMPOS_VERIFICADOS) ni
+ * es_ute, miembros_ute y entity_id (los recalcula resolve-entities).
+ */
+export const CAMPOS_ADJUDICACION = Object.freeze([
+  'lotes',
+  'adjudicatario',
+  'adjudicatario_original',
+  'nif_adjudicatario',
+  'fecha_adjudicacion',
+  'fecha_formalizacion',
+  'num_ofertas',
+]);
+
+/** Duración del contrato tal como la publica la fuente */
+const CAMPOS_DURACION_PUBLICADA = Object.freeze(['duracion_valor', 'duracion_unidad']);
+
+/**
+ * Campos de la duración, que se fusionan en bloque para que los meses
+ * (calculados) correspondan al valor y la unidad publicados.
+ */
+export const CAMPOS_DURACION = Object.freeze([...CAMPOS_DURACION_PUBLICADA, 'duracion_meses']);
+
+/**
+ * Bloques de campos que se fusionan juntos. `camposDeLaFuente` son los campos
+ * que, a igualdad de versión, hacen que una copia gane el bloque entero cuando
+ * solo una de las dos los trae todos; sin ellos, se decide campo a campo.
+ */
+export const BLOQUES = Object.freeze([
+  Object.freeze({ campos: CAMPOS_ADJUDICACION, camposDeLaFuente: Object.freeze([]) }),
+  Object.freeze({ campos: CAMPOS_DURACION, camposDeLaFuente: CAMPOS_DURACION_PUBLICADA }),
 ]);
 
 /**
@@ -245,6 +288,41 @@ function elegirVersion(existente, nuevo, campo) {
 }
 
 /**
+ * Versión de un bloque en un contrato: la de mayor rango entre las de sus
+ * campos con valor.
+ * @param {object} contrato
+ * @param {readonly string[]} campos - Campos del bloque
+ * @returns {{ fuente: string, fecha_actualizacion: string }|null} null si no tiene ninguno
+ */
+function versionDelBloque(contrato, campos) {
+  return campos
+    .filter(campo => !esVacio(contrato[campo]))
+    .map(campo => versionDelCampo(contrato, campo))
+    .reduce((mejor, version) => (mejor && compararVersiones(mejor, version) <= 0 ? mejor : version), null);
+}
+
+/**
+ * El contrato del que se toma entero un bloque: el único que lo tiene o el de
+ * bloque de mayor rango y, a igualdad de versión, el único que trae todos los
+ * campos de la fuente.
+ * @param {object} existente
+ * @param {object} nuevo
+ * @param {{ campos: readonly string[], camposDeLaFuente: readonly string[] }} bloque
+ * @returns {object|null} null si se decide campo a campo
+ */
+function elegirBloque(existente, nuevo, { campos, camposDeLaFuente }) {
+  const conBloque = [existente, nuevo]
+    .map(contrato => ({ contrato, version: versionDelBloque(contrato, campos) }))
+    .filter(({ version }) => version);
+  const deMayorRango = conBloque
+    .filter(({ version }) => conBloque.every(otro => compararVersiones(version, otro.version) <= 0))
+    .map(({ contrato }) => contrato);
+  if (deMayorRango.length === 1) return deMayorRango[0];
+  const completos = deMayorRango.filter(contrato => camposDeLaFuente.every(campo => !esVacio(contrato[campo])));
+  return completos.length === 1 ? completos[0] : null;
+}
+
+/**
  * Fusiona dos versiones del mismo contrato.
  * @param {object} existente - Versión almacenada
  * @param {object} nuevo - Versión que llega en el lote
@@ -261,17 +339,23 @@ export function fusionarContrato(existente, nuevo) {
   const fusionado = Object.fromEntries(campos.map(campo => [campo, null]));
 
   const origen = {};
-  // Toma el campo de la versión elegida y anota su origen si no es la principal
+  // Toma el campo de la versión elegida y, si tiene valor, anota su origen
+  // cuando no es la principal
   const tomarDe = (elegida, campo) => {
     if (!elegida) {
       fusionado[campo] = principal[campo] ?? null;
       return;
     }
-    fusionado[campo] = elegida[campo];
+    fusionado[campo] = elegida[campo] ?? null;
     const version = versionDelCampo(elegida, campo);
-    if (compararVersiones(version, versionDe(principal)) !== 0) origen[campo] = version;
+    if (!esVacio(fusionado[campo]) && compararVersiones(version, versionDe(principal)) !== 0) origen[campo] = version;
   };
 
+  // Contrato del que se toma cada campo que va en bloque
+  const elegidoPorBloque = new Map(BLOQUES.flatMap(bloque => {
+    const elegido = elegirBloque(existente, nuevo, bloque);
+    return bloque.campos.map(campo => [campo, elegido]);
+  }));
   const elegidas = {};
   for (const campo of campos) {
     const regla = REGLAS_CAMPO[campo];
@@ -282,7 +366,7 @@ export function fusionarContrato(existente, nuevo) {
     } else if (CAMPOS_DERIVADOS.has(campo)) {
       fusionado[campo] = esVacio(principal[campo]) && !esVacio(secundaria[campo]) ? secundaria[campo] : principal[campo] ?? null;
     } else {
-      elegidas[campo] = elegirVersion(existente, nuevo, campo);
+      elegidas[campo] = elegidoPorBloque.get(campo) || elegirVersion(existente, nuevo, campo);
       tomarDe(elegidas[campo], campo);
     }
   }

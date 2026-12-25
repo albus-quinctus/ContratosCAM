@@ -12,8 +12,8 @@
 import fs from 'fs';
 import path from 'path';
 import crypto from 'crypto';
-import { spawnSync } from 'child_process';
-import { crearEntorno, ejecutarScript, enEntorno, camposDistintos } from './simular-etl.js';
+import { crearEntorno, ejecutarScript, camposDistintos } from './simular-etl.js';
+import { ejecutarEnEntorno, rutaEnEntorno } from './lib/entorno-temporal.js';
 import { DIR_FIXTURES } from './recortar-fixtures.js';
 import { FEEDS_HISTORICO, EXTENSION_ATOM } from './lib/feeds-placsp.js';
 import { PUBLICADO_DIR, TRABAJO_RAIZ, TRABAJO_DIR, INDICE_ARCHIVO, anioDe, leerContratosDe, leerIndice } from './lib/almacen-contratos.js';
@@ -79,8 +79,7 @@ function prepararProyecto() {
       destino: `${feed.prefijoSemanal}-fixture${EXTENSION_ATOM}`,
     })),
   });
-  process.on('exit', () => fs.rmSync(raiz, { recursive: true, force: true }));
-  fs.cpSync(DIR_FIXTURES, enEntorno(raiz, DIR_FIXTURES), { recursive: true });
+  fs.cpSync(DIR_FIXTURES, rutaEnEntorno(raiz, DIR_FIXTURES), { recursive: true });
 
   for (const script of ['parse.js', 'transform.js', 'resolve-entities.js']) {
     const paso = ejecutarScript(raiz, script);
@@ -90,10 +89,10 @@ function prepararProyecto() {
       terminar();
     }
   }
-  const publicado = enEntorno(raiz, PUBLICADO_DIR);
-  fs.cpSync(enEntorno(raiz, TRABAJO_DIR), publicado, { recursive: true });
-  fs.rmSync(enEntorno(raiz, TRABAJO_RAIZ), { recursive: true });
-  fs.rmSync(enEntorno(raiz, path.join(RAIZ, 'data/raw')), { recursive: true });
+  const publicado = rutaEnEntorno(raiz, PUBLICADO_DIR);
+  fs.cpSync(rutaEnEntorno(raiz, TRABAJO_DIR), publicado, { recursive: true });
+  fs.rmSync(rutaEnEntorno(raiz, TRABAJO_RAIZ), { recursive: true });
+  fs.rmSync(rutaEnEntorno(raiz, path.join(RAIZ, 'data/raw')), { recursive: true });
 
   const contratos = leerContratosDe(publicado);
   const [a, b, c, modelo] = contratos;
@@ -118,13 +117,15 @@ assertDeep('distintos, nuevos y quitados', camposDistintos({ a: 1, b: 2 }, { a: 
 
 console.log('\n📋 Preparación');
 const { raiz, a, b, c, d } = prepararProyecto();
-const procesado = enEntorno(raiz, path.dirname(PUBLICADO_DIR));
-const trabajo = enEntorno(raiz, TRABAJO_RAIZ);
+const procesado = rutaEnEntorno(raiz, path.dirname(PUBLICADO_DIR));
+const trabajo = rutaEnEntorno(raiz, TRABAJO_RAIZ);
 const dirTemporal = path.join(raiz, 'temporal');
 fs.mkdirSync(dirTemporal);
 const huellaInicial = huella(procesado);
 const rutaInforme = path.join(raiz, 'informe.json');
-const esperado = Object.values(leerJson(path.join(DIR_FIXTURES, 'esperado.json')).transform);
+// El simulador parte de ficheros Atom: los anuncios de TED de esperado.json no entran
+const esperado = Object.values(leerJson(path.join(DIR_FIXTURES, 'esperado.json')).transform)
+  .filter(c => c.fuente !== FUENTE.TED);
 
 /**
  * Ejecuta el simulador del proyecto de prueba, con sus carpetas temporales
@@ -134,9 +135,7 @@ const esperado = Object.values(leerJson(path.join(DIR_FIXTURES, 'esperado.json')
  */
 function simular(args) {
   fs.rmSync(rutaInforme, { force: true });
-  const r = spawnSync(process.execPath, [path.join(raiz, 'scripts/simular-etl.js'), ...args], {
-    cwd: raiz,
-    encoding: 'utf-8',
+  const r = ejecutarEnEntorno(raiz, 'simular-etl.js', args, {
     env: { ...process.env, TMPDIR: dirTemporal, TEMP: dirTemporal, TMP: dirTemporal },
   });
   return {
@@ -192,7 +191,7 @@ console.log('\n📋 Desde cero');
 console.log('\n📋 Un solo fichero de entrada');
 {
   const [perfiles] = FIXTURES;
-  const { codigo, informe } = simular([`--entrada=${path.join(enEntorno(raiz, DIR_FIXTURES), perfiles)}`, `--informe=${rutaInforme}`]);
+  const { codigo, informe } = simular([`--entrada=${path.join(rutaEnEntorno(raiz, DIR_FIXTURES), perfiles)}`, `--informe=${rutaInforme}`]);
   assert('termina sin errores', codigo, 0);
   assert('la muestra son los contratos de ese feed', informe.muestra.total,
     esperado.filter(x => x.fuente === FUENTE.PLACSP).length);

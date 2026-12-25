@@ -25,13 +25,18 @@
  * Las marcas de importe (ver lib/marcas-importe.js) también se calculan aquí:
  * `acuerdo_marco` (su importe es un techo de gasto), `avisos_importe` y
  * `fuera_de_totales`. El importe publicado no cambia nunca.
+ *
+ * Los contratos publicados más de una vez llegan ya anotados (ver
+ * anotarDuplicados en lib/duplicados.js): las copias no suman
+ * (`duplicado_de`, `caso_duplicado`) y cada ficha enlaza a las demás
+ * publicaciones (`otras_publicaciones`).
  */
 
 import path from 'path';
 import { FUENTE } from './fuentes.js';
-import { claveEmpresa, detectarUTE } from './entity-resolver.js';
+import { claveAdjudicatario, claveEmpresa, detectarUTE } from './entity-resolver.js';
 import { sumarImportes } from './importes.js';
-import { esAcuerdoMarco, avisosImporte, fueraDeTotales } from './marcas-importe.js';
+import { esAcuerdoMarco, avisosImporte, fueraDeTotales, sumaSuperaImporte } from './marcas-importe.js';
 
 /** Carpeta de los datos de la web dentro del sitio (también la usa src/web/js/datos.js) */
 export const RUTA_DATOS_WEB = 'data/web';
@@ -63,16 +68,6 @@ export const CAMPOS_EMPRESA_LOTE = Object.freeze([
 ]);
 
 /**
- * Clave que identifica a la empresa adjudicataria de un lote: su NIF o, si no
- * lo tiene, su nombre normalizado.
- * @param {{ adjudicatario: string, nif_adjudicatario?: string|null }} lote
- * @returns {string}
- */
-function claveLote(lote) {
-  return lote.nif_adjudicatario || claveEmpresa(lote.adjudicatario);
-}
-
-/**
  * Lotes con adjudicatario, sin las repeticiones exactas (mismo número de
  * lote, misma empresa y mismo importe). Los lotes sin número no se comparan.
  * @param {object[]} lotes
@@ -83,12 +78,31 @@ function lotesAdjudicados(lotes) {
   return lotes.filter(lote => {
     if (!lote.adjudicatario) return false;
     if (lote.lote == null) return true;
-    const huella = [lote.lote, claveLote(lote), lote.importe].join('|');
+    const huella = [lote.lote, claveAdjudicatario(lote), lote.importe].join('|');
     if (vistos.has(huella)) return false;
     vistos.add(huella);
     return true;
   });
 }
+
+/**
+ * Motivos por los que unos lotes sin número no se reparten: sin número no se
+ * sabe si son lotes distintos, y sumarlos contaría dos veces la misma
+ * adjudicación.
+ */
+const MOTIVOS_SIN_REPARTO = Object.freeze([
+  {
+    motivo: 'repiten_adjudicacion',
+    aplica: (contrato, lotes) => sumaSuperaImporte(contrato.importe, lotes),
+  },
+  {
+    motivo: 'socio_de_ute',
+    aplica: (contrato, lotes) => {
+      const socios = new Set((contrato.miembros_ute || []).map(claveEmpresa));
+      return lotes.some(lote => socios.has(claveEmpresa(lote.adjudicatario)));
+    },
+  },
+]);
 
 /**
  * Reparto de un contrato con lotes entre las empresas que se los adjudican.
@@ -100,13 +114,16 @@ function lotesAdjudicados(lotes) {
  *   es lo que suman los lotes de la empresa del contrato y `otros` las demás
  *   empresas, por orden de primera aparición, con la suma de sus lotes. Los
  *   importes que no constan se omiten. null si el contrato no tiene lotes, si
- *   todos son de la misma empresa o si ninguno es de la empresa del contrato.
+ *   todos son de la misma empresa, si ninguno es de la empresa del contrato o
+ *   si ningún lote tiene número y se da alguno de MOTIVOS_SIN_REPARTO.
  */
 export function repartoLotes(contrato) {
   if (!contrato.adjudicatario || !contrato.lotes) return null;
 
   const lotes = lotesAdjudicados(contrato.lotes);
-  if (new Set(lotes.map(claveLote)).size < 2) return null;
+  if (new Set(lotes.map(claveAdjudicatario)).size < 2) return null;
+  if (lotes.every(lote => lote.lote == null)
+    && MOTIVOS_SIN_REPARTO.some(({ aplica }) => aplica(contrato, lotes))) return null;
 
   const esPropio = lote =>
     (Boolean(lote.nif_adjudicatario) && lote.nif_adjudicatario === contrato.nif_adjudicatario)
@@ -116,7 +133,7 @@ export function repartoLotes(contrato) {
 
   const lotesPorEmpresa = new Map();
   for (const lote of lotes.filter(l => !esPropio(l))) {
-    const clave = claveLote(lote);
+    const clave = claveAdjudicatario(lote);
     lotesPorEmpresa.set(clave, [...(lotesPorEmpresa.get(clave) || []), lote]);
   }
 
@@ -152,8 +169,12 @@ export const DERIVADOS_LISTADO = Object.freeze({
   acuerdo_marco: esAcuerdoMarco,
   // Avisos sobre el importe (claves de AVISO_IMPORTE)
   avisos_importe: avisosImporte,
-  // El importe se muestra pero no entra en las sumas (error evidente de la fuente)
-  fuera_de_totales: fueraDeTotales,
+  // Principal y caso de una copia que no suma (ver lib/duplicados.js)
+  duplicado_de: contrato => contrato.duplicado_de,
+  caso_duplicado: contrato => contrato.caso_duplicado,
+  // El importe se muestra pero no entra en las sumas (error evidente de la
+  // fuente, importe que no es gasto o copia de otra publicación)
+  fuera_de_totales: contrato => fueraDeTotales(contrato) || Boolean(contrato.duplicado_de),
 });
 
 /** Campos de cada contrato que solo se piden al abrir su ficha o al exportar el CSV */
@@ -161,6 +182,12 @@ export const CAMPOS_DETALLE = Object.freeze([
   'importe_iva', 'valor_estimado', 'estado_xml', 'fecha_adjudicacion', 'fecha_formalizacion',
   'url_origen', 'fuente', 'num_ofertas', 'ted_publication_number', 'criterios_adjudicacion',
 ]);
+
+/** Campos del detalle que no son del contrato guardado, sino calculados al generar la web */
+export const DERIVADOS_DETALLE = Object.freeze({
+  // Las demás veces que se publicó el contrato (ver lib/duplicados.js)
+  otras_publicaciones: contrato => contrato.otras_publicaciones,
+});
 
 /**
  * Indica si un valor no hace falta publicarlo: la web trata igual su ausencia.
@@ -251,7 +278,7 @@ export function datosWebDeArchivo(entrada, contratos, tamanoTrozo = TAMANO_TROZO
     const ruta = nombreTrozo(entrada.archivo, inicio / tamanoTrozo);
     const trozo = {};
     for (const contrato of contratos.slice(inicio, inicio + tamanoTrozo)) {
-      trozo[contrato.id] = compactar(contrato, CAMPOS_DETALLE);
+      trozo[contrato.id] = compactar(contrato, CAMPOS_DETALLE, DERIVADOS_DETALLE);
     }
     ficheros.push({ ruta, contenido: trozo });
     detalle.push(ruta);

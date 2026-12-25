@@ -9,9 +9,11 @@
  * - Genera los datos que lee la web (_site/data/web/): el listado de cada año
  *   y su detalle en trozos (ver scripts/lib/datos-web.js). Solo escribe en
  *   _site/; los datos de data/ no se modifican.
- * - Genera las páginas de cada idioma traducido (p. ej. _site/en/) a partir
- *   de las páginas en español: mismo HTML con su `lang` y las rutas a los
- *   recursos compartidos subidas un nivel. Los textos se traducen en el
+ * - Genera las páginas de cada idioma (la raíz y p. ej. _site/en/) a partir de
+ *   las páginas en español: mismo HTML con su `lang`, las rutas a los recursos
+ *   compartidos relativas a su directorio y, para buscadores y redes sociales,
+ *   su og:url, og:locale y los enlaces hreflang a cada idioma. La URL pública
+ *   del sitio es la og:url de src/web/index.html. Los textos se traducen en el
  *   navegador (src/web/js/i18n.js + src/web/locales/).
  * - Comprueba que el sitio no lleva ningún NIF de persona física sin
  *   enmascarar (lib/privacidad.js). Si encuentra alguno, falla.
@@ -27,6 +29,7 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 import { PUBLICADO_DIR, INDICE_ARCHIVO, leerIndice, leerArchivoContratos } from './lib/almacen-contratos.js';
 import { RUTA_DATOS_WEB, datosWebDeArchivo, indiceWeb } from './lib/datos-web.js';
+import { anotarDuplicados } from './lib/duplicados.js';
 import { buscarNifsEnCarpeta } from './lib/privacidad.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -45,20 +48,34 @@ const FICHEROS_NO_PUBLICADOS = ['nif-cache.json'];
 // NIF sin enmascarar que se muestran como máximo si el sitio lleva alguno
 const MAX_NIFS_MOSTRADOS = 10;
 
-// Idioma de las páginas de src/web/ y de los idiomas con subdirectorio propio
-const IDIOMA_ORIGEN = 'es';
-const IDIOMAS_TRADUCIDOS = ['en'];
+// Idiomas del sitio. El primero es el de las páginas de src/web/ (raíz de
+// _site/). Mismos codigo, ruta y locale que IDIOMAS de src/web/js/i18n.js (el
+// test tests/idiomas-web.spec.js comprueba que coinciden). `raizRelativa` sube
+// desde el directorio del idioma a los recursos compartidos.
+const IDIOMAS = [
+  { codigo: 'es', ruta: '',    locale: 'es-ES', raizRelativa: '' },
+  { codigo: 'en', ruta: 'en/', locale: 'en-GB', raizRelativa: '../' },
+];
+const IDIOMA_ORIGEN = IDIOMAS[0];
+
+// Página que se publica con la URL de su directorio
+const PAGINA_INDICE = 'index.html';
+// hreflang de la página para quien no tiene versión en su idioma
+const HREFLANG_DEFECTO = 'x-default';
+// Línea de la og:url de una página: captura la sangría y la URL
+const PATRON_OG_URL = /^([ \t]*)<meta property="og:url" content="([^"]+)"\s*\/?>$/m;
 
 /**
- * Cambios que convierten una página de la raíz en su versión de /<idioma>/.
- * Todos los patrones deben aparecer en cada página: si falta alguno el build
- * falla, para no publicar una página con rutas rotas.
+ * Cambios que convierten una página de src/web/ en su versión de un idioma (en
+ * el de origen no cambian nada). Todos los patrones deben aparecer en cada
+ * página: si falta alguno el build falla, para no publicar una página con rutas
+ * rotas.
  */
 function transformaciones(idioma) {
   return [
-    { buscar: `<html lang="${IDIOMA_ORIGEN}">`, reemplazar: `<html lang="${idioma}">` },
-    { buscar: 'href="css/', reemplazar: 'href="../css/' },
-    { buscar: 'src="js/',   reemplazar: 'src="../js/' },
+    { buscar: `<html lang="${IDIOMA_ORIGEN.codigo}">`, reemplazar: `<html lang="${idioma.codigo}">` },
+    { buscar: 'href="css/', reemplazar: `href="${idioma.raizRelativa}css/` },
+    { buscar: 'src="js/',   reemplazar: `src="${idioma.raizRelativa}js/` },
   ];
 }
 
@@ -98,7 +115,8 @@ function escribirJson(ruta, datos) {
 
 /**
  * Genera en _site/ los datos de la web (listados y trozos de detalle de cada
- * año, más su índice) a partir de los contratos publicados.
+ * año, más su índice) a partir de los contratos publicados. Las copias de un
+ * contrato pueden estar en años distintos, así que se leen todos antes.
  * @returns {{ numListados: number, numTrozos: number, bytes: number }}
  */
 function generarDatosWeb() {
@@ -106,8 +124,13 @@ function generarDatosWeb() {
   let numTrozos = 0;
   const entradasIndice = [];
 
-  for (const entrada of leerIndice(PUBLICADO_DIR).archivos) {
-    const { entradaIndice, ficheros } = datosWebDeArchivo(entrada, leerArchivoContratos(PUBLICADO_DIR, entrada.archivo));
+  const porAnio = leerIndice(PUBLICADO_DIR).archivos
+    .map(entrada => ({ entrada, contratos: leerArchivoContratos(PUBLICADO_DIR, entrada.archivo) }));
+  const anotaciones = anotarDuplicados(porAnio.flatMap(({ contratos }) => contratos));
+
+  for (const { entrada, contratos } of porAnio) {
+    const anotados = contratos.map(c => ({ ...c, ...anotaciones.get(c.id) }));
+    const { entradaIndice, ficheros } = datosWebDeArchivo(entrada, anotados);
     for (const { ruta, contenido } of ficheros) {
       bytes += escribirJson(path.join(SALIDA_DATOS_WEB_DIR, ruta), contenido);
     }
@@ -119,25 +142,67 @@ function generarDatosWeb() {
   return { numListados: entradasIndice.length, numTrozos, bytes };
 }
 
-function generarPaginaTraducida(html, idioma, nombrePagina) {
+/**
+ * @returns {RegExpMatchArray} Línea de la og:url, su sangría y la URL
+ * @throws {Error} Si la página no la tiene
+ */
+function buscarOgUrl(html, nombrePagina) {
+  const coincidencia = html.match(PATRON_OG_URL);
+  if (!coincidencia) throw new Error(`${nombrePagina}: no se encontró <meta property="og:url">`);
+  return coincidencia;
+}
+
+/** URL pública del sitio, con barra final: la og:url de la portada. */
+function leerUrlSitio() {
+  const html = fs.readFileSync(path.join(WEB_DIR, PAGINA_INDICE), 'utf8');
+  const [, , url] = buscarOgUrl(html, PAGINA_INDICE);
+  return url.replace(/\/*$/, '/');
+}
+
+/** URL pública de una página en un idioma. */
+function urlPagina(urlSitio, idioma, pagina) {
+  return urlSitio + idioma.ruta + (pagina === PAGINA_INDICE ? '' : pagina);
+}
+
+/** Locale con el formato de Open Graph (p. ej. es_ES). */
+const localeOg = idioma => idioma.locale.replace('-', '_');
+
+/** Etiquetas de la cabecera que dependen del idioma de la página. */
+function etiquetasIdioma(urlSitio, idioma, pagina) {
+  const enlaceAlternativo = (hreflang, alternativo) =>
+    `<link rel="alternate" hreflang="${hreflang}" href="${urlPagina(urlSitio, alternativo, pagina)}" />`;
+  return [
+    `<meta property="og:url" content="${urlPagina(urlSitio, idioma, pagina)}" />`,
+    `<meta property="og:locale" content="${localeOg(idioma)}" />`,
+    ...IDIOMAS.filter(otro => otro !== idioma)
+      .map(otro => `<meta property="og:locale:alternate" content="${localeOg(otro)}" />`),
+    ...IDIOMAS.map(alternativo => enlaceAlternativo(alternativo.codigo, alternativo)),
+    enlaceAlternativo(HREFLANG_DEFECTO, IDIOMA_ORIGEN),
+  ];
+}
+
+function generarPagina(html, idioma, nombrePagina, urlSitio) {
   let resultado = html;
   for (const { buscar, reemplazar } of transformaciones(idioma)) {
     if (!resultado.includes(buscar)) {
-      throw new Error(`${nombrePagina}: no se encontró "${buscar}" al generar /${idioma}/`);
+      throw new Error(`${nombrePagina}: no se encontró "${buscar}" al generar /${idioma.ruta}`);
     }
     resultado = resultado.replaceAll(buscar, reemplazar);
   }
-  return resultado;
+  const [lineaOgUrl, sangria] = buscarOgUrl(resultado, nombrePagina);
+  const etiquetas = etiquetasIdioma(urlSitio, idioma, nombrePagina).map(etiqueta => sangria + etiqueta);
+  return resultado.replace(lineaOgUrl, etiquetas.join('\n'));
 }
 
 function generarIdiomas() {
   const paginas = fs.readdirSync(WEB_DIR).filter(f => f.endsWith('.html'));
-  for (const idioma of IDIOMAS_TRADUCIDOS) {
-    const dirIdioma = path.join(SALIDA_DIR, idioma);
+  const urlSitio = leerUrlSitio();
+  for (const idioma of IDIOMAS) {
+    const dirIdioma = path.join(SALIDA_DIR, idioma.ruta);
     fs.mkdirSync(dirIdioma, { recursive: true });
     for (const pagina of paginas) {
       const html = fs.readFileSync(path.join(WEB_DIR, pagina), 'utf8');
-      fs.writeFileSync(path.join(dirIdioma, pagina), generarPaginaTraducida(html, idioma, pagina));
+      fs.writeFileSync(path.join(dirIdioma, pagina), generarPagina(html, idioma, pagina, urlSitio));
     }
   }
   return paginas;
@@ -167,8 +232,8 @@ function main() {
   console.log(`✅ Sitio generado en ${path.relative(RAIZ, SALIDA_DIR)}/`);
   console.log(`   Datos: ${numJsons} JSON copiados`);
   console.log(`   Datos web: ${datosWeb.numListados} listados, ${datosWeb.numTrozos} trozos de detalle (${(datosWeb.bytes / BYTES_POR_MB).toFixed(1)} MB)`);
-  for (const idioma of IDIOMAS_TRADUCIDOS) {
-    console.log(`   /${idioma}/: ${paginas.join(', ')}`);
+  for (const idioma of IDIOMAS) {
+    console.log(`   /${idioma.ruta}: ${paginas.join(', ')}`);
   }
   console.log(`   Privacidad: ningún NIF de persona física sin enmascarar en ${numRevisados} ficheros`);
 }

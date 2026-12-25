@@ -24,6 +24,7 @@ import { atomsDeZip, leerDeZip } from './lib/zip.js';
 import { entero, texto } from './lib/xml.js';
 import { esFechaImposible } from './lib/fechas.js';
 import { sumarImportes } from './lib/importes.js';
+import { avisarUnidadesDesconocidas, duracionDe } from './lib/duracion.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const RAW_DIR = path.join(__dirname, '../data/raw');
@@ -253,18 +254,9 @@ function extraerContrato(entry, fuente) {
     }
   }
 
-  // Duración del contrato (meses o días)
-  const periodo = get(project, 'cac:PlannedPeriod');
-  const duracionMedida = get(periodo, 'cbc:DurationMeasure');
-  let duracionMeses = null;
-  if (duracionMedida) {
-    const valor = parseFloat(texto(duracionMedida));
-    const unidad = duracionMedida['@_unitCode'] || 'MON';
-    if (!isNaN(valor)) {
-      // Convertir a meses si está en días
-      duracionMeses = unidad === 'DAY' ? Math.round(valor / 30) : Math.round(valor);
-    }
-  }
+  // Duración del contrato, tal como se publica y en meses
+  const duracionMedida = get(project, 'cac:PlannedPeriod', 'cbc:DurationMeasure');
+  const duracion = duracionDe(texto(duracionMedida), duracionMedida?.['@_unitCode']);
 
   // Número de lotes
   const lotes = get(contractFolder, 'cac:ProcurementProjectLot');
@@ -335,7 +327,7 @@ function extraerContrato(entry, fuente) {
     // Campos adicionales (Fase mejora calidad)
     cpv,
     cpv_descripcion: cpvDescripcion,
-    duracion_meses: duracionMeses,
+    ...duracion,
     num_lotes: numLotes,
     adjudicaciones,
   };
@@ -470,6 +462,7 @@ async function main() {
   console.log(`  🚫 Descartados (otras administraciones): ${descartadosOtrasCCAA}`);
   console.log(`  ❌ Errores: ${errores}`);
   console.log('─'.repeat(60));
+  avisarUnidadesDesconocidas(todosLosContratos);
 
   // Guardar JSON intermedio
   fs.writeFileSync(OUTPUT_FILE, JSON.stringify(todosLosContratos, null, 2), 'utf-8');

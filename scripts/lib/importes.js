@@ -1,9 +1,21 @@
 /**
  * scripts/lib/importes.js
  *
- * Operaciones con importes que comparten el ETL (parse.js) y los datos de la
- * web (datos-web.js).
+ * Operaciones con importes que comparten el ETL (parse.js), los datos de la
+ * web (datos-web.js), la validación y las correcciones.
  */
+
+/** El importe con IVA no puede bajar de esta parte del importe sin IVA (margen por redondeos) */
+export const PROPORCION_MINIMA_IVA = 0.9;
+
+/**
+ * Indica si el importe con IVA es incoherente por ser menor que el importe.
+ * @param {{ importe?: number|null, importe_iva?: number|null }} contrato
+ * @returns {boolean} false si falta alguno de los dos
+ */
+export function ivaMenorQueImporte({ importe, importe_iva }) {
+  return importe != null && importe_iva != null && importe_iva < importe * PROPORCION_MINIMA_IVA;
+}
 
 /**
  * Suma los importes conocidos de una lista.

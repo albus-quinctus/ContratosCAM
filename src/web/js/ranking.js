@@ -14,13 +14,14 @@
 // Configuración
 // ─────────────────────────────────────────────────────────────────────────────
 
-// Traducción y locale del idioma de la página (ver js/i18n.js)
-const { t, locale } = window.I18n;
+// Traducción al idioma de la página (ver js/i18n.js)
+const { t } = window.I18n;
 
 const CONFIG = Object.freeze({
   PAGE_SIZE: 50,
   DEBOUNCE_MS: 300,
   TOP_CHART: 10,
+  ANIMACION_GRAFICA_MS: 400,
 });
 
 // Contratos que lista el modal de una empresa (los de mayor importe)
@@ -29,14 +30,45 @@ const MAX_CONTRATOS_MODAL = 20;
 const SIN_ENLACE = '—';
 // Comienzo del nombre del CSV exportado
 const PREFIJO_CSV = 'ranking-adjudicatarios';
+// Botón de cada fila que abre el detalle de la empresa
+const SELECTOR_BOTON_DETALLE = '.btn-detalle';
 
 const { COLOR_PRINCIPAL } = window.Presentacion;
 const { Filtros } = window;
 const {
-  TECLA_CERRAR,
-  formatearImporte, formatearFecha, esc, sanitizarUrl, debounce, badgeClass,
-  mostrarFechaActualizacion, descargarCsv, inicializarModalSobre,
+  formatearNumero, formatearImporte, formatearFecha, esc, sanitizarUrl, debounce, badgeClass,
+  textoFechaDatos, mostrarFechaActualizacion, descargarCsv, inicializarModalSobre, prepararDialogoDetalle,
 } = window.Comun;
+
+// Titulares de la página, en orden de prioridad (ver Presentacion.elegirTitular)
+const REGLAS_TITULAR = Object.freeze([
+  Presentacion.reglaConcentracion('ranking.titulares.concentracion'),
+]);
+
+// Texto de la entradilla con cifras
+const CLAVE_ENTRADILLA = 'ranking.entradillaCifras';
+
+// Métricas de la gráfica: su botón (data-metric) y el criterio de ordenación
+// del mismo nombre
+const METRICA = Object.freeze({ importe: 'importe', contratos: 'contratos' });
+
+// Lo que cambia en la gráfica según su métrica
+const GRAFICA_METRICA = Object.freeze({
+  [METRICA.importe]: Object.freeze({
+    titulo:   'ranking.graficaTitulo',
+    calculo:  'ranking.calculoImporte',
+    eje:      'ranking.ejeImporte',
+    formatear: formatearImporte,
+    tooltip:   formatearImporte,
+  }),
+  [METRICA.contratos]: Object.freeze({
+    titulo:   'ranking.graficaTituloContratos',
+    calculo:  'ranking.calculoContratos',
+    eje:      'ranking.ejeContratos',
+    formatear: formatearNumero,
+    tooltip:   count => t('ranking.tooltipContratos', { count }),
+  }),
+});
 
 // Mapa de criterio de ordenación → función comparadora
 const ORDENADORES = {
@@ -74,7 +106,8 @@ const estado = {
   rankingFiltrado: [],    // Subconjunto tras aplicar filtros/búsqueda
   contratosRanking: [],   // Contratos distintos del ranking (alimentan los selectores de filtro)
   paginaActual: 1,
-  metricaGrafica: 'importe',  // 'importe' | 'contratos'
+  metricaGrafica: METRICA.importe, // Ver METRICA
+  meta: null,             // Contenido de meta.json
   chartTop10: null,
   incluirEstimacionUte: false, // Toggle para incluir importes estimados de UTEs
 };
@@ -108,33 +141,6 @@ function claveNombre(nombre) {
     .replace(/[.,;]/g, '')
     .replace(/\s+/g, ' ')
     .trim();
-}
-
-/**
- * Clave de agrupación de una empresa adjudicataria: entity_id > NIF > nombre
- * normalizado.
- * @param {{ entity_id?: string, nif_adjudicatario?: string, adjudicatario: string }} empresa
- * @returns {string}
- */
-function claveEntidad(empresa) {
-  return empresa.entity_id || empresa.nif_adjudicatario || claveNombre(empresa.adjudicatario);
-}
-
-/**
- * Empresas a las que se atribuye un contrato y el importe de cada una. Un
- * contrato sin reparto de lotes es de su adjudicatario por entero; con
- * reparto, cada empresa recibe solo lo que suman sus lotes (lo que no consta
- * no se atribuye a nadie).
- * @param {object} c - Contrato del listado
- * @returns {Array<{ empresa: object, importe: number }>} Vacío si no tiene adjudicatario
- */
-function participaciones(c) {
-  if (!c.adjudicatario) return [];
-  if (!c.reparto_lotes) return [{ empresa: c, importe: DatosCAM.importeSumable(c, c.importe) }];
-  return [
-    { empresa: c, importe: DatosCAM.importeSumable(c, c.reparto_lotes.importe_propio) },
-    ...c.reparto_lotes.otros.map(empresa => ({ empresa, importe: DatosCAM.importeSumable(c, empresa.importe) })),
-  ];
 }
 
 /**
@@ -189,8 +195,8 @@ function construirRanking(contratos) {
   const mapa = new Map();
 
   for (const c of contratos) {
-    for (const { empresa, importe } of participaciones(c)) {
-      const clave = claveEntidad(empresa);
+    for (const { empresa, importe } of DatosCAM.participaciones(c)) {
+      const clave = DatosCAM.claveEntidad(empresa, claveNombre);
 
       if (!mapa.has(clave)) {
         mapa.set(clave, {
@@ -363,20 +369,22 @@ function aplicarFiltros() {
   estado.paginaActual = 1;
 
   // Sincronizar la métrica de la gráfica con el criterio de ordenación
-  if (f.ordenarPor === 'contratos') {
-    estado.metricaGrafica = 'contratos';
-  } else {
-    estado.metricaGrafica = 'importe';
-  }
-  // Actualizar visualmente los botones toggle de la gráfica
-  document.querySelectorAll('.chart-toggle-btn').forEach(btn => {
-    btn.classList.toggle('active', btn.dataset.metric === estado.metricaGrafica);
-  });
+  estado.metricaGrafica = METRICA[f.ordenarPor] || METRICA.importe;
+  marcarMetrica();
 
   renderizarTabla();
   renderizarPaginacion();
   actualizarEstadisticas();
   renderizarGrafica();
+}
+
+/** Marca el botón de la métrica que muestra la gráfica. */
+function marcarMetrica() {
+  document.querySelectorAll('.chart-toggle-btn').forEach(btn => {
+    const activo = btn.dataset.metric === estado.metricaGrafica;
+    btn.classList.toggle('active', activo);
+    btn.setAttribute('aria-pressed', String(activo));
+  });
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -389,14 +397,12 @@ function renderizarTabla() {
   const pagina = estado.rankingFiltrado.slice(inicio, inicio + CONFIG.PAGE_SIZE);
   const total  = estado.rankingFiltrado.length;
 
-  document.getElementById('results-count').textContent =
-    total === 0
-      ? t('comun.sinResultados')
-      : t('ranking.adjudicatariosEncontrados', { count: total });
+  Presentacion.mostrarRecuentoResultados(
+    document.getElementById('results-count'), 'ranking.tituloResultados', total);
 
   if (pagina.length === 0) {
     tbody.innerHTML =
-      '<tr><td colspan="7"><div class="empty-state">' +
+      '<tr><td colspan="' + DatosCAM.columnasTabla(tbody) + '"><div class="empty-state">' +
       '<p>' + esc(t('ranking.sinAdjudicatarios')) + '</p>' +
       '</div></td></tr>';
     Filtros.sugerirTodosLosAnios(tbody.querySelector('.empty-state'), CAMPOS_FUERA_DE_ANIOS);
@@ -420,7 +426,7 @@ function renderizarTabla() {
     const numUtes = entrada.participacionesUte.length;
 
     return (
-      '<tr data-idx="' + (inicio + i) + '" tabindex="0" role="button" aria-label="' + esc(t('ranking.verDetalleDe', { nombre: entrada.nombre })) + '">' +
+      '<tr data-idx="' + (inicio + i) + '">' +
       '<td class="col-pos">' +
         '<div class="pos-wrapper">' +
           '<span class="pos-number">' + posicion + '</span>' +
@@ -440,7 +446,7 @@ function renderizarTabla() {
         '</div>' +
       '</td>' +
       '<td class="col-ncontratos">' +
-        '<span class="num-contratos">' + entrada.numContratos.toLocaleString(locale) + '</span>' +
+        '<span class="num-contratos">' + formatearNumero(entrada.numContratos) + '</span>' +
         (estado.incluirEstimacionUte && entrada.numContratosUte > 0
           ? '<div class="ute-estimacion">' + esc(t('ranking.viaUte', { count: entrada.numContratosUte })) + '</div>'
           : '') +
@@ -463,14 +469,11 @@ function renderizarTabla() {
     );
   }).join('');
 
-  // Un único querySelectorAll: el click en el botón burbujea hasta la fila
+  // El click en el botón (también con Enter o Espacio) burbujea hasta la fila
   tbody.querySelectorAll('tr[data-idx]').forEach(fila => {
-    const idx   = parseInt(fila.dataset.idx);
-    const abrir = () => abrirModal(estado.rankingFiltrado[idx]);
-    fila.addEventListener('click', abrir);
-    fila.addEventListener('keydown', e => {
-      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); abrir(); }
-    });
+    const idx = parseInt(fila.dataset.idx);
+    fila.addEventListener('click', () => abrirModal(
+      estado.rankingFiltrado[idx], fila.querySelector(SELECTOR_BOTON_DETALLE)));
   });
 }
 
@@ -495,11 +498,10 @@ function renderizarPaginacion() {
 function actualizarEstadisticas() {
   const datos = estado.rankingFiltrado;
 
-  document.getElementById('stat-total-adj').textContent =
-    datos.length.toLocaleString(locale);
+  document.getElementById('stat-total-adj').textContent = formatearNumero(datos.length);
 
   const contratos = new Set(datos.flatMap(e => e.contratosFiltrados || e.contratos));
-  document.getElementById('stat-total-contratos').textContent = contratos.size.toLocaleString(locale);
+  document.getElementById('stat-total-contratos').textContent = formatearNumero(contratos.size);
 
   const importeTotal = datos.reduce((s, e) => s + e.importeTotal, 0);
   Presentacion.mostrarImporteDestacado(
@@ -516,7 +518,9 @@ function actualizarEstadisticas() {
 
 /**
  * Nota de lo que no está sumado en el ranking. En la vista de lo adjudicado,
- * recuerda además que los acuerdos marco de estos años se ven en su vista.
+ * recuerda además que los acuerdos marco de estos años se ven en su vista. Las
+ * copias de otra publicación no entran en el ranking: se cuentan las de la
+ * vista.
  * @param {Set<object>} contratos - Contratos del ranking filtrado
  * @param {{ valor: string }} vista - Vista de importes elegida
  */
@@ -526,11 +530,12 @@ function mostrarNotaCifras(contratos, vista) {
   const resumen = DatosCAM.resumenImportes(lista);
   Presentacion.mostrarNotaCifras(document.getElementById('nota-cifras'), {
     fueraDeTotales: resumen.fueraDeTotales,
+    duplicados: DatosCAM.resumenImportes(contratosDeLaVista().filter(c => c.adjudicatario)).duplicados,
     sinImporte: resumen.sinImporte,
     sinRepartir: sinRepartir.length,
     importeSinRepartir: sinRepartir.reduce((s, c) => s + c.importe, 0),
     acuerdosMarcoAparte: vista.valor === DatosCAM.VISTA_IMPORTE_POR_DEFECTO
-      ? estado.contratos.filter(c => c.acuerdo_marco && c.adjudicatario).length
+      ? estado.contratos.filter(c => c.acuerdo_marco && c.adjudicatario && !c.duplicado_de).length
       : 0,
   }, formatearImporte);
 }
@@ -543,12 +548,13 @@ function renderizarGrafica() {
   const canvas = document.getElementById('chart-top10');
   if (!canvas || !Presentacion.graficasDisponibles(canvas.closest('section'))) return;
 
-  const esContratos = estado.metricaGrafica === 'contratos';
-  const top10       = estado.rankingFiltrado.slice(0, CONFIG.TOP_CHART);
-  const labels      = top10.map(e => e.nombre.length > 30 ? e.nombre.substring(0, 30) + '…' : e.nombre);
-  const valores     = top10.map(e => esContratos ? e.numContratos : e.importeTotal);
-  const labelEje    = esContratos ? t('ranking.ejeContratos') : t('ranking.ejeImporte');
-  const formatTick  = val => esContratos ? val.toLocaleString(locale) : formatearImporte(val);
+  const metrica  = GRAFICA_METRICA[estado.metricaGrafica];
+  const top10    = estado.rankingFiltrado.slice(0, CONFIG.TOP_CHART);
+  const labels   = top10.map(e => e.nombre.length > 30 ? e.nombre.substring(0, 30) + '…' : e.nombre);
+  const valores  = top10.map(e => e[CAMPO_METRICA[estado.metricaGrafica]]);
+  const labelEje = t(metrica.eje);
+  // El título va antes de describir la gráfica: su tabla de datos lo usa
+  Presentacion.tituloGrafica(canvas).textContent = t(metrica.titulo);
 
   if (estado.chartTop10) {
     estado.chartTop10.destroy();
@@ -569,27 +575,28 @@ function renderizarGrafica() {
     options: {
       responsive: true,
       maintainAspectRatio: false,
-      animation: { duration: 400 },
+      animation: Presentacion.animacionGraficas(CONFIG.ANIMACION_GRAFICA_MS),
       indexAxis: 'y',
       plugins: {
         legend: { display: false },
         tooltip: {
           callbacks: {
-            label: ctx => esContratos
-              ? t('ranking.tooltipContratos', { count: ctx.parsed.x })
-              : formatearImporte(ctx.parsed.x),
+            label: ctx => metrica.tooltip(ctx.parsed.x),
           },
         },
       },
       scales: {
         x: {
           grid: { display: false },
-          ticks: { font: { size: 10 }, callback: formatTick },
+          ticks: { font: { size: 10 }, callback: valor => metrica.formatear(valor) },
         },
         y: { ticks: { font: { size: 11 } } },
       },
     },
   });
+  Presentacion.describirGrafica(canvas, [t('ranking.colEmpresa'), labelEje],
+    top10.map((e, i) => [e.nombre, metrica.formatear(valores[i])]));
+  Presentacion.mostrarPieGrafica(canvas, metrica.calculo, textoFechaDatos(estado.meta));
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -599,6 +606,9 @@ function renderizarGrafica() {
 // Número del último modal abierto: si mientras se cargan los enlaces de sus
 // contratos se abre otro modal o se cierra, la respuesta ya no vale
 let ultimoModal = 0;
+
+// Abre el diálogo de detalle (ver Comun.prepararDialogo); se prepara en init
+let abrirDialogoDetalle;
 
 /**
  * HTML de la celda del enlace al anuncio oficial de un contrato.
@@ -641,9 +651,12 @@ async function rellenarEnlaces(contratos, peticion) {
   }
 }
 
-function abrirModal(entrada) {
+/**
+ * @param {object} entrada - Empresa del ranking
+ * @param {HTMLElement} disparador - Recibe el foco al cerrar
+ */
+function abrirModal(entrada, disparador) {
   const peticion = ++ultimoModal;
-  const overlay   = document.getElementById('modal-overlay');
   const contenido = document.getElementById('modal-content');
 
   // Actualizar el título accesible del modal con el nombre real de la empresa
@@ -732,7 +745,7 @@ function abrirModal(entrada) {
     '<div class="modal-metricas">' +
       '<div class="modal-metrica">' +
         '<div class="modal-field-label">' + esc(t('ranking.contratosAdjudicados')) + '</div>' +
-        '<div class="modal-metrica-valor">' + entrada.numContratos.toLocaleString(locale) + '</div>' +
+        '<div class="modal-metrica-valor">' + formatearNumero(entrada.numContratos) + '</div>' +
       '</div>' +
       '<div class="modal-metrica">' +
         '<div class="modal-field-label">' + esc(t('comun.importeTotal')) + '</div>' +
@@ -763,6 +776,7 @@ function abrirModal(entrada) {
       '<div class="modal-field-label">' + esc(t('ranking.detalle.contratosIndividuales')) + '</div>' +
       '<div class="modal-tabla-wrapper">' +
         '<table class="modal-contratos-table">' +
+          '<caption class="sr-only">' + esc(t('ranking.detalle.contratosIndividuales')) + '</caption>' +
           '<thead><tr>' +
             ['ranking.detalle.colObjeto', 'comun.organismo', 'comun.importe', 'comun.fecha', 'ranking.detalle.colEnlace']
               .map(clave => '<th>' + esc(t(clave)) + '</th>').join('') +
@@ -773,16 +787,13 @@ function abrirModal(entrada) {
       masContratos +
     '</div>';
 
-  overlay.hidden = false;
-  document.body.style.overflow = 'hidden';
-  document.getElementById('modal-close').focus();
+  abrirDialogoDetalle(disparador);
   rellenarEnlaces(contratosModal, peticion);
 }
 
-function cerrarModal() {
+/** Al cerrar el diálogo, los enlaces que se estén cargando dejan de valer. */
+function anularModal() {
   ultimoModal++;
-  document.getElementById('modal-overlay').hidden = true;
-  document.body.style.overflow = '';
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -838,7 +849,21 @@ function repoblarFiltros() {
  */
 function mostrarAnios(contratos) {
   estado.contratos = contratos;
+  actualizarEntradilla();
   recalcularRanking();
+}
+
+/**
+ * Titular y entradilla con cifras. Salen de los contratos de los años
+ * marcados, sin filtros, para que no cambien con cada búsqueda.
+ */
+function actualizarEntradilla() {
+  Presentacion.mostrarEntradillaCifras(document.getElementById('entradilla-cifras'),
+    estado.contratos, estado.meta?.generado_en, CLAVE_ENTRADILLA);
+  const titular = document.getElementById('apertura-titular');
+  Presentacion.mostrarTitular(titular, REGLAS_TITULAR, {
+    concentracion: DatosCAM.concentracionAdjudicado(estado.contratos),
+  }, titular.dataset.i18n);
 }
 
 /**
@@ -857,10 +882,10 @@ function recalcularRanking() {
 
 async function init() {
   // 1. Cargar índice, metadatos y traducciones, y los años por defecto
-  let contratos, meta;
+  let contratos;
   try {
     let encontrado;
-    [encontrado, meta] = await Promise.all([DatosCAM.cargarIndice(), DatosCAM.cargarMeta(), window.I18n.listo]);
+    [encontrado, estado.meta] = await Promise.all([DatosCAM.cargarIndice(), DatosCAM.cargarMeta(), window.I18n.listo]);
     DatosCAM.mostrarPeriodo(encontrado.indice);
     // Antes que los años: al cambiarlos, el ranking lee la vista de importes
     DatosCAM.poblarVistaImporte(ID_VISTA_IMPORTE);
@@ -881,7 +906,8 @@ async function init() {
     estado.ranking = construirRanking(contratosDeLaVista());
   }
   estado.rankingFiltrado = [...estado.ranking];
-  mostrarFechaActualizacion(meta);
+  mostrarFechaActualizacion(estado.meta);
+  actualizarEntradilla();
 
   inicializarFiltros();
 
@@ -948,7 +974,7 @@ async function init() {
       estado.paginaActual--;
       renderizarTabla();
       renderizarPaginacion();
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      Presentacion.subirAlInicio();
     }
   });
 
@@ -958,32 +984,24 @@ async function init() {
       estado.paginaActual++;
       renderizarTabla();
       renderizarPaginacion();
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      Presentacion.subirAlInicio();
     }
   });
 
   // 8. Modal de empresa
-  document.getElementById('modal-close').addEventListener('click', cerrarModal);
-  document.getElementById('modal-overlay').addEventListener('click', e => {
-    if (e.target === e.currentTarget) cerrarModal();
-  });
+  abrirDialogoDetalle = prepararDialogoDetalle(anularModal);
 
   // 9. Modal "Sobre los datos"
   inicializarModalSobre();
 
-  document.addEventListener('keydown', e => {
-    if (e.key === TECLA_CERRAR) cerrarModal();
-  });
-
   // 10. Toggle de métrica en la gráfica (sincroniza con la ordenación)
   document.querySelectorAll('.chart-toggle-btn').forEach(btn => {
     btn.addEventListener('click', () => {
-      document.querySelectorAll('.chart-toggle-btn').forEach(b => b.classList.remove('active'));
-      btn.classList.add('active');
       estado.metricaGrafica = btn.dataset.metric;
+      marcarMetrica();
 
       // Sincronizar el selector de ordenación con la métrica elegida
-      const nuevoOrden = btn.dataset.metric === 'contratos' ? 'contratos' : 'importe';
+      const nuevoOrden = btn.dataset.metric;
       const selectOrden = document.getElementById('ordenar-por');
       if (selectOrden.value !== nuevoOrden) {
         selectOrden.value = nuevoOrden;

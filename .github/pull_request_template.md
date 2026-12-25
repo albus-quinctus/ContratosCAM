@@ -14,6 +14,7 @@
 - [ ] `npm run validate` sobre los datos afectados
 - [ ] Web revisada con `npm run preview:web` (rutas: …)
 - [ ] Scripts que escriben datos probados antes con `--dry-run`
+- [ ] Si cierra un código A/B, actualiza `plans/informe-riesgos.md` (columna «Estado / PR») y `plans/roadmap.md`
 
 ## Datos afectados
 

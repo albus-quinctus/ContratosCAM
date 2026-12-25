@@ -8,7 +8,7 @@ del Sector Público, que usa el test dorado (`scripts/_qa-dorado.js`).
 | `perfiles.atom`  | Recorte del feed de perfiles de contratante (sindicación 643)    |
 | `agregadas.atom` | Recorte del feed de plataformas agregadas (sindicación 1044)     |
 | `seleccion.json` | Entradas elegidas, por id Atom, con el caso que cubre cada una   |
-| `esperado.json`  | Resultado de `parse.js` y `transform.js` sobre las dos fixtures  |
+| `esperado.json`  | Resultado del pipeline sobre estas fixtures y las de TED         |
 
 ## Origen y licencia
 
@@ -69,7 +69,7 @@ elegir las entradas. Las descargas se guardan fuera del repositorio.
 
 ## Cuando cambia el pipeline
 
-La tarea que cambie `parse.js` o `transform.js` debe regenerar `esperado.json`
+La tarea que cambie `parse.js`, `parse-ted.js` o `transform.js` debe regenerar `esperado.json`
 y revisar el diff:
 
 ```
@@ -80,9 +80,10 @@ El estado de los anuncios publicados y la fecha de las cargas dependen del día
 en que se ejecuta: se guardan con una marca y no se comparan.
 
 `esperado.json` recoge lo que hace hoy el pipeline, no necesariamente lo
-correcto: las duraciones en años (`unitCode="ANN"`) se leen como meses.
+correcto.
 
 ## Lo que no cubren
 
-- TED: `ted.europa.eu` no permite descargar los avisos.
+- TED: sus anuncios reales tienen sus propias fixtures, en
+  [`../ted/avisos/`](../ted/avisos/LEEME.md).
 - Adjudicatarios personas físicas, excluidos a propósito.

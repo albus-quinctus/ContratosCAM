@@ -12,12 +12,13 @@ import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import {
-  RUTA_DATOS_WEB, CAMPOS_LISTADO, DERIVADOS_LISTADO, CAMPOS_DETALLE,
+  RUTA_DATOS_WEB, CAMPOS_LISTADO, DERIVADOS_LISTADO, CAMPOS_DETALLE, DERIVADOS_DETALLE,
   compactar, nombreTrozo, datosWebDeArchivo, indiceWeb, repartoLotes,
 } from './lib/datos-web.js';
 import { claveEmpresa } from './lib/entity-resolver.js';
 import { sumarImportes } from './lib/importes.js';
 import { AVISO_IMPORTE } from './lib/marcas-importe.js';
+import { CASO_DUPLICADO, CASOS_DUPLICADO } from './lib/duplicados.js';
 import { PROCEDIMIENTOS_VALIDOS } from './lib/procedimientos.js';
 import { TIPOS_VALIDOS } from './lib/tipos.js';
 import { ARCHIVO_SIN_FECHA } from './lib/almacen-contratos.js';
@@ -248,6 +249,23 @@ console.log('\n📋 Tests: reparto de los lotes entre empresas');
   assert('Una empresa que no es UTE no lleva es_ute',
     'es_ute' in repartoLotes(conLotes([lote(1, PROPIA, 100), lote(2, OTRA, 40)])).otros[0], false);
 
+  const sinNumero = (empresas, cambios) => repartoLotes(conLotes(
+    empresas.map(([empresa, importe]) => lote(null, empresa, importe)), cambios,
+  ));
+  assert('Lotes sin número que suman más que el importe repiten la adjudicación: no se reparte',
+    sinNumero([[PROPIA, 100], [OTRA, 100]], { importe: 100 }), null);
+  assert('Lotes sin número que caben en el importe se reparten',
+    sinNumero([[PROPIA, 60], [OTRA, 40]], { importe: 100 }).importe_propio, 60);
+  assert('Sin importe del contrato no se puede saber si repiten: se reparte',
+    sinNumero([[PROPIA, 100], [OTRA, 100]], { importe: null }).importe_propio, 100);
+  assert('Con número de lote se reparte aunque sumen más que el importe',
+    repartoLotes(conLotes([lote(1, PROPIA, 100), lote(2, OTRA, 100)], { importe: 100 })).importe_propio, 100);
+  assert('Un lote sin número de un socio de la UTE no se reparte',
+    sinNumero([[PROPIA, null], [OTRA, null]], { miembros_ute: ['OTRA SL', 'Tercera, S.L.'] }), null);
+  assert('Con número de lote el socio de la UTE se reparte',
+    repartoLotes(conLotes([lote(1, PROPIA, 5), lote(2, OTRA, 5)], { miembros_ute: [OTRA.adjudicatario] }))
+      .otros.length, 1);
+
   assert('El listado de un contrato con reparto lo incluye',
     listadoDe(conLotes([lote(1, PROPIA, 100), lote(2, OTRA, 40)])).reparto_lotes.otros.length, 1);
   assert('El listado de un contrato sin reparto no lleva reparto_lotes',
@@ -294,6 +312,33 @@ console.log('\n📋 Tests: marcas de importe del listado');
 // Tests: sin fecha y datos incorrectos
 // ─────────────────────────────────────────────────────────────────────────────
 
+console.log('\n📋 Tests: copias de otra publicación');
+
+{
+  const listadoDe = cambios => compactar(contrato(1, cambios), CAMPOS_LISTADO, DERIVADOS_LISTADO);
+  const copia = listadoDe({ duplicado_de: 'id-2', caso_duplicado: CASO_DUPLICADO.COPIA_EXACTA });
+  assert('Una copia lleva duplicado_de', copia.duplicado_de, 'id-2');
+  assert('…su caso', copia.caso_duplicado, CASO_DUPLICADO.COPIA_EXACTA);
+  assert('…y queda fuera de las sumas', copia.fuera_de_totales, true);
+  assert('…sin cambiar su importe', copia.importe, 1000);
+  assert('Un contrato que no es copia no lleva duplicado_de', 'duplicado_de' in listadoDe(), false);
+
+  const publicaciones = [{ id: 'id-2', fecha_publicacion: '2026-05-01', url_origen: 'https://example.org/2' }];
+  const resultado = datosWebDeArchivo(ENTRADA_2026, [contrato(1, { otras_publicaciones: publicaciones })], TROZO_PRUEBA);
+  assertDeep('Las demás publicaciones van en el detalle',
+    fichero(resultado, resultado.entradaIndice.detalle[0]).contenido['id-1'].otras_publicaciones, publicaciones);
+
+  for (const idioma of ['es', 'en']) {
+    const locale = JSON.parse(fs.readFileSync(path.join(LOCALES_DIR, `${idioma}.json`), 'utf-8'));
+    assertDeep(`locales/${idioma}.json: casosDuplicado == casos que no suman`,
+      Object.keys(locale.casosDuplicado), CASOS_DUPLICADO.filter(c => !c.cuentaEnTotales).map(c => c.caso));
+  }
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Tests: sin fecha y datos incorrectos
+// ─────────────────────────────────────────────────────────────────────────────
+
 console.log('\n📋 Tests: contratos sin fecha y datos incorrectos');
 
 {
@@ -315,7 +360,9 @@ console.log('\n📋 Tests: contratos sin fecha y datos incorrectos');
 console.log('\n📋 Tests: ningún campo que use la web se queda fuera');
 
 {
-  const publicados = new Set([...CAMPOS_LISTADO, ...Object.keys(DERIVADOS_LISTADO), ...CAMPOS_DETALLE]);
+  const publicados = new Set([
+    ...CAMPOS_LISTADO, ...Object.keys(DERIVADOS_LISTADO), ...CAMPOS_DETALLE, ...Object.keys(DERIVADOS_DETALLE),
+  ]);
   // En el código de la web, el contrato siempre se llama `c`
   const CAMPO_DE_CONTRATO = /\bc\.([a-z_]+)/g;
 
@@ -415,8 +462,9 @@ function textoDeClave(locale, clave) {
   const anclas = new Set([...sobre.matchAll(/\bid="([^"]+)"/g)].map(m => m[1]));
   assert('datos.js enlaza a sobre.html', valorConstante(datosJs, 'PAGINA_CIFRAS'), 'sobre.html');
   const prefijo = valorConstante(datosJs, 'PREFIJO_ANCLA_AVISO');
-  assertDeep('sobre.html tiene el ancla de «Cómo leer las cifras», la de acuerdo marco y una por aviso',
+  assertDeep('sobre.html tiene el ancla de «Cómo leer las cifras», la de acuerdo marco, la de duplicados y una por aviso',
     [valorConstante(datosJs, 'ANCLA_COMO_LEER_CIFRAS'), valorConstante(datosJs, 'ANCLA_ACUERDO_MARCO'),
+      valorConstante(datosJs, 'ANCLA_DUPLICADOS'),
       ...AVISOS.map(aviso => prefijo + aviso)].filter(ancla => !anclas.has(ancla)), []);
 }
 

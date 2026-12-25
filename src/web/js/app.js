@@ -20,6 +20,7 @@ const { t, locale } = window.I18n;
 const CONFIG = Object.freeze({
   PAGE_SIZE: 25,
   DEBOUNCE_MS: 300,
+  ANIMACION_GRAFICAS_MS: 300,
 });
 
 // Columnas del CSV exportado, en orden (también son las claves de cada contrato)
@@ -36,13 +37,36 @@ const PREFIJO_CSV = 'contratoscam';
 // Sección de index.html que contiene las gráficas
 const ID_SECCION_GRAFICAS = 'estadisticas';
 
+// Cabeceras de la tabla que ordenan, y valor de aria-sort de cada dirección
+const SELECTOR_CABECERAS_ORDEN = '.contratos-table th.sortable';
+const ARIA_SORT = Object.freeze({ asc: 'ascending', desc: 'descending' });
+// Botón de cada fila que abre la ficha del contrato
+const SELECTOR_BOTON_FICHA = '.btn-ficha';
+
 const { COLORES, COLOR_PRINCIPAL, COLOR_RELLENO, COLOR_FONDO } = window.Presentacion;
 const { Filtros } = window;
 const {
-  SIN_DATO, CLASE_BADGE_DEFECTO, TECLA_CERRAR,
-  formatearImporte, formatearFecha, esc, sanitizarUrl, debounce, badgeClass,
-  mostrarFechaActualizacion, descargarCsv, inicializarModalSobre,
+  SIN_DATO, CLASE_BADGE_DEFECTO,
+  formatearNumero, formatearImporte, formatearFecha, esc, sanitizarUrl, debounce, badgeClass,
+  textoFechaDatos, mostrarFechaActualizacion, descargarCsv, inicializarModalSobre, prepararDialogoDetalle,
 } = window.Comun;
+
+// Cómo se calcula cada gráfica (se indica en su pie), por id de su canvas
+const CALCULO_GRAFICAS = Object.freeze({
+  'chart-tipos':          'indice.graficas.calculo.tipos',
+  'chart-organismos':     'indice.graficas.calculo.organismos',
+  'chart-evolucion':      'indice.graficas.calculo.evolucion',
+  'chart-procedimientos': 'indice.graficas.calculo.procedimientos',
+});
+
+// Titulares de la portada, en orden de prioridad (ver Presentacion.elegirTitular)
+const REGLAS_TITULAR = Object.freeze([
+  Presentacion.reglaConcentracion('indice.titulares.concentracion'),
+]);
+
+// Hasta cuántos años se enumeran en la etiqueta de la cifra de contratos; con
+// más, se indica el intervalo
+const MAX_ANIOS_ENUMERADOS = 3;
 
 // Clase CSS de cada estado, en el orden del ciclo de vida (la etiqueta sale de
 // locales/*.json → estados.<estado>). Las claves son los ESTADOS_VALIDOS del ETL
@@ -92,6 +116,8 @@ const estado = {
   ordenDir: 'desc',
   charts: {},
   terminosBusqueda: [],
+  anios: [],     // Entradas del índice marcadas en el selector de años
+  meta: null,    // Contenido de meta.json
 };
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -300,6 +326,20 @@ function htmlMarcasFila(c) {
 }
 
 /**
+ * Línea bajo el objeto de una fila: el tipo de contrato y la marca de datos
+ * europeos.
+ * @param {object} c
+ * @returns {string}
+ */
+function htmlTipoFila(c) {
+  const partes = [
+    c.tipo ? esc(Filtros.etiquetaValor('tipo', c.tipo)) : '',
+    c.ted ? '<span class="badge badge--ted" title="' + esc(t('indice.tedTitulo')) + '">TED</span>' : '',
+  ].filter(Boolean);
+  return partes.length > 0 ? '<div class="cell-tipo">' + partes.join(' · ') + '</div>' : '';
+}
+
+/**
  * Marcas del importe en la ficha, cada una con enlace a su explicación.
  * @param {object} c
  * @returns {string}
@@ -312,20 +352,44 @@ function htmlMarcasFicha(c) {
     : '';
 }
 
+/**
+ * Otras publicaciones del mismo contrato: en una copia, la principal (con el
+ * caso de la copia); en la principal, sus copias. Cada una con su fecha y el
+ * enlace a su anuncio.
+ * @param {object} c - Contrato completo
+ * @returns {string} Vacío si no se publicó más veces
+ */
+function htmlPublicaciones(c) {
+  const otras = (c.otras_publicaciones || []).filter(p => !c.duplicado_de || p.id === c.duplicado_de);
+  if (otras.length === 0) return '';
+  const titulo = c.duplicado_de
+    ? t('indice.detalle.copiaDe') + ' · ' + t('casosDuplicado.' + c.caso_duplicado)
+    : t('indice.detalle.publicadoTambienComo');
+  return '<div class="modal-field"><div class="modal-field-label">' + esc(titulo) + '</div>' +
+    '<div class="modal-field-value"><ul class="ute-miembros-list">' +
+    otras.map(p => {
+      const url = sanitizarUrl(p.url_origen);
+      return '<li>' + formatearFecha(p.fecha_publicacion) +
+        (url
+          ? ' · <a href="' + esc(url) + '" target="_blank" rel="noopener noreferrer">' + esc(t('indice.detalle.verAnuncio')) + '</a>'
+          : '') +
+        '</li>';
+    }).join('') +
+    '</ul></div></div>';
+}
+
 function renderizarTabla() {
   const tbody = document.getElementById('tabla-body');
   const inicio = (estado.paginaActual - 1) * CONFIG.PAGE_SIZE;
   const pagina = estado.filtrados.slice(inicio, inicio + CONFIG.PAGE_SIZE);
   const total = estado.filtrados.length;
 
-  document.getElementById('results-count').textContent =
-    total === 0
-      ? t('comun.sinResultados')
-      : t('indice.contratosEncontrados', { count: total });
+  Presentacion.mostrarRecuentoResultados(
+    document.getElementById('results-count'), 'indice.tituloResultados', total);
 
   if (pagina.length === 0) {
     tbody.innerHTML =
-      '<tr><td colspan="7"><div class="empty-state">' +
+      '<tr><td colspan="' + DatosCAM.columnasTabla(tbody) + '"><div class="empty-state">' +
       '<p>' + esc(t('indice.sinContratos')) + '</p>' +
       '</div></td></tr>';
     Filtros.sugerirTodosLosAnios(tbody.querySelector('.empty-state'), CAMPOS_FUERA_DE_ANIOS);
@@ -334,13 +398,11 @@ function renderizarTabla() {
 
   tbody.innerHTML = pagina.map((c, i) => {
     const est = badgeEstado(c.estado);
-    return '<tr data-idx="' + (inicio + i) + '" tabindex="0" role="button" aria-label="' + esc(t('indice.verDetalle')) + '">' +
-    '<td class="col-objeto"><div class="cell-objeto">' + (resaltar(c.objeto) || '—') + '</div></td>' +
+    return '<tr data-idx="' + (inicio + i) + '">' +
+    '<td class="col-objeto"><button type="button" class="btn-ficha" aria-haspopup="dialog">' +
+      '<span class="cell-objeto">' + (resaltar(c.objeto) || '—') + '</span></button>' +
+      htmlTipoFila(c) + '</td>' +
     '<td class="col-organismo"><div class="cell-organismo">' + (resaltar(c.organismo) || '—') + '</div></td>' +
-    '<td class="col-tipo">' +
-      '<span class="badge ' + badgeClass(c.tipo) + '">' + (esc(c.tipo && Filtros.etiquetaValor('tipo', c.tipo)) || '—') + '</span>' +
-      (c.ted ? ' <span class="badge badge--ted" title="' + esc(t('indice.tedTitulo')) + '">TED</span>' : '') +
-    '</td>' +
     '<td class="col-estado"><span class="badge ' + est.cls + '">' + esc(est.label) + '</span></td>' +
     '<td class="col-importe"><span class="cell-importe">' + formatearImporte(c.importe) + '</span>' +
       htmlMarcasFila(c) + '</td>' +
@@ -350,12 +412,10 @@ function renderizarTabla() {
     '</tr>';
   }).join('');
 
+  // Enter o Espacio en el botón generan un click que burbujea hasta la fila
   tbody.querySelectorAll('tr[data-idx]').forEach(fila => {
-    const abrir = () => abrirModal(estado.filtrados[parseInt(fila.dataset.idx)]);
-    fila.addEventListener('click', abrir);
-    fila.addEventListener('keydown', e => {
-      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); abrir(); }
-    });
+    fila.addEventListener('click', () => abrirModal(
+      estado.filtrados[parseInt(fila.dataset.idx)], fila.querySelector(SELECTOR_BOTON_FICHA)));
   });
 }
 
@@ -380,6 +440,9 @@ function renderizarPaginacion() {
 // Número de la última ficha pedida: si mientras se carga su detalle se abre
 // otra ficha o se cierra el modal, la respuesta ya no vale
 let ultimaFicha = 0;
+
+// Abre el diálogo de la ficha (ver Comun.prepararDialogo); se prepara en init
+let abrirDialogoDetalle;
 
 /**
  * Muestra un mensaje en el cuerpo del modal (en vez de una ficha).
@@ -471,6 +534,7 @@ function htmlFicha(c) {
             '<div class="modal-field-value">' + esc(c.criterios_adjudicacion) + '</div></div>'
           : '')
       : '') +
+    htmlPublicaciones(c) +
     (sanitizarUrl(c.url_origen)
       ? '<hr class="modal-divider" />' +
         '<div class="modal-field"><div class="modal-field-label">' + esc(t('indice.detalle.fuente')) + '</div>' +
@@ -482,17 +546,15 @@ function htmlFicha(c) {
  * Abre la ficha de un contrato: el modal aparece enseguida y, cuando llega su
  * detalle, se pinta la ficha.
  * @param {object} c - Contrato del listado
+ * @param {HTMLElement} disparador - Recibe el foco al cerrar
  */
-async function abrirModal(c) {
+async function abrirModal(c, disparador) {
   const peticion = ++ultimaFicha;
-  const overlay = document.getElementById('modal-overlay');
   const contenido = document.getElementById('modal-content');
 
   mostrarEstadoModal(contenido, t('comun.cargandoDetalle'), true);
   contenido.setAttribute('aria-busy', 'true');
-  overlay.hidden = false;
-  document.body.style.overflow = 'hidden';
-  document.getElementById('modal-close').focus();
+  abrirDialogoDetalle(disparador);
 
   let ficha;
   try {
@@ -509,10 +571,9 @@ async function abrirModal(c) {
   contenido.removeAttribute('aria-busy');
 }
 
-function cerrarModal() {
+/** Al cerrar el diálogo, la ficha que se esté cargando deja de valer. */
+function anularFicha() {
   ultimaFicha++;
-  document.getElementById('modal-overlay').hidden = true;
-  document.body.style.overflow = '';
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -546,11 +607,41 @@ async function exportarCsv() {
 // Estadísticas y gráficas
 // ─────────────────────────────────────────────────────────────────────────────
 
+/**
+ * Etiqueta de la cifra de contratos, con los años marcados.
+ * @param {Array<{anio: string|null}>} marcadas - Entradas del índice
+ * @returns {string}
+ */
+function etiquetaContratos(marcadas) {
+  const anios = marcadas.map(a => a.anio).filter(Boolean).sort();
+  if (anios.length === 0) return t('indice.statContratosSinFecha');
+  if (anios.length > MAX_ANIOS_ENUMERADOS) {
+    return t('indice.statContratosRango', { desde: anios[0], hasta: anios[anios.length - 1] });
+  }
+  return t('indice.statContratos', {
+    anios: new Intl.ListFormat(locale, { type: 'conjunction' }).format(anios),
+  });
+}
+
+/**
+ * Titular y entradilla con cifras. Salen de los años marcados, sin filtros,
+ * para que no cambien con cada búsqueda.
+ */
+function actualizarEntradilla() {
+  const generadoEn = estado.meta?.generado_en;
+  Presentacion.mostrarEntradillaCifras(
+    document.getElementById('entradilla-cifras'), estado.datos, generadoEn);
+  const titular = document.getElementById('apertura-titular');
+  Presentacion.mostrarTitular(titular, REGLAS_TITULAR, {
+    concentracion: DatosCAM.concentracionAdjudicado(estado.datos),
+  }, titular.dataset.i18n);
+}
+
 function actualizarEstadisticas() {
   const datos = estado.filtrados;
 
-  document.getElementById('stat-total').textContent =
-    datos.length.toLocaleString(locale);
+  document.getElementById('stat-total').textContent = formatearNumero(datos.length);
+  document.getElementById('stat-total-etiqueta').textContent = etiquetaContratos(estado.anios);
 
   // Lo adjudicado y el techo de los acuerdos marco no se mezclan (ver sobre.html)
   const resumen = DatosCAM.resumenImportes(datos);
@@ -560,18 +651,29 @@ function actualizarEstadisticas() {
   Presentacion.mostrarNotaCifras(document.getElementById('nota-cifras'), resumen, formatearImporte);
 
   document.getElementById('stat-organismos').textContent =
-    new Set(datos.map(c => c.organismo).filter(Boolean)).size.toLocaleString(locale);
+    formatearNumero(new Set(datos.map(c => c.organismo).filter(Boolean)).size);
 
   document.getElementById('stat-adjudicatarios').textContent =
-    new Set(datos.map(c => c.adjudicatario).filter(Boolean)).size.toLocaleString(locale);
+    formatearNumero(new Set(datos.map(c => c.adjudicatario).filter(Boolean)).size);
 }
 
-function crearOActualizarChart(canvasId, tipo, data, opciones) {
+/**
+ * @param {string} canvasId
+ * @param {string} tipo - Tipo de gráfica de Chart.js
+ * @param {object} data
+ * @param {object} opciones
+ * @param {{ columnas: [string, string], filas: Array<[string, string]> }} tabla - Datos en texto
+ */
+function crearOActualizarChart(canvasId, tipo, data, opciones, tabla) {
   const canvas = document.getElementById(canvasId);
   if (!canvas) return;
 
   const opcionesCompletas = Object.assign(
-    { responsive: true, maintainAspectRatio: false, animation: { duration: 300 } },
+    {
+      responsive: true,
+      maintainAspectRatio: false,
+      animation: Presentacion.animacionGraficas(CONFIG.ANIMACION_GRAFICAS_MS),
+    },
     opciones
   );
 
@@ -586,6 +688,17 @@ function crearOActualizarChart(canvasId, tipo, data, opciones) {
     data,
     options: opcionesCompletas,
   });
+  Presentacion.describirGrafica(canvas, tabla.columnas, tabla.filas);
+  Presentacion.mostrarPieGrafica(canvas, CALCULO_GRAFICAS[canvasId], textoFechaDatos(estado.meta));
+}
+
+/**
+ * Filas de la tabla de una gráfica a partir de sus pares etiqueta-recuento.
+ * @param {Array<[string, number]>} pares
+ * @returns {Array<[string, string]>}
+ */
+function filasRecuento(pares) {
+  return pares.map(([etiqueta, recuento]) => [etiqueta, formatearNumero(recuento)]);
 }
 
 function renderizarGraficas() {
@@ -601,7 +714,8 @@ function renderizarGraficas() {
   crearOActualizarChart('chart-tipos', 'doughnut', {
     labels: Object.keys(conteoTipos),
     datasets: [{ data: Object.values(conteoTipos), backgroundColor: COLORES, borderWidth: 2, borderColor: COLOR_FONDO }],
-  }, { plugins: { legend: { position: 'right', labels: { font: { size: 11 } } } } });
+  }, { plugins: { legend: { position: 'right', labels: { font: { size: 11 } } } } },
+  { columnas: [t('comun.tipo'), t('comun.contratos')], filas: filasRecuento(Object.entries(conteoTipos)) });
 
   // Gráfica 2: Top 10 organismos (barras horizontales)
   const conteoOrg = {};
@@ -614,7 +728,7 @@ function renderizarGraficas() {
     indexAxis: 'y',
     plugins: { legend: { display: false } },
     scales: { x: { grid: { display: false } }, y: { ticks: { font: { size: 10 } } } },
-  });
+  }, { columnas: [t('comun.organismo'), t('comun.contratos')], filas: filasRecuento(topOrg) });
 
   // Gráfica 3: Evolución mensual (línea)
   const conteoMes = {};
@@ -625,8 +739,9 @@ function renderizarGraficas() {
     }
   });
   const meses = Object.keys(conteoMes).sort();
+  const etiquetasMes = meses.map(m => { const [a, mo] = m.split('-'); return mo + '/' + a; });
   crearOActualizarChart('chart-evolucion', 'line', {
-    labels: meses.map(m => { const [a, mo] = m.split('-'); return mo + '/' + a; }),
+    labels: etiquetasMes,
     datasets: [{
       label: t('indice.graficas.contratosPublicados'),
       data: meses.map(m => conteoMes[m]),
@@ -639,6 +754,9 @@ function renderizarGraficas() {
   }, {
     plugins: { legend: { display: false } },
     scales: { x: { ticks: { maxTicksLimit: 12, font: { size: 10 } } }, y: { beginAtZero: true } },
+  }, {
+    columnas: [t('indice.graficas.mes'), t('comun.contratos')],
+    filas: filasRecuento(meses.map((m, i) => [etiquetasMes[i], conteoMes[m]])),
   });
 
   // Gráfica 4: Distribución por procedimiento (donut)
@@ -650,7 +768,8 @@ function renderizarGraficas() {
   crearOActualizarChart('chart-procedimientos', 'doughnut', {
     labels: Object.keys(conteoProcedimiento),
     datasets: [{ data: Object.values(conteoProcedimiento), backgroundColor: COLORES.slice(1), borderWidth: 2, borderColor: COLOR_FONDO }],
-  }, { plugins: { legend: { position: 'right', labels: { font: { size: 11 } } } } });
+  }, { plugins: { legend: { position: 'right', labels: { font: { size: 11 } } } } },
+  { columnas: [t('comun.procedimiento'), t('comun.contratos')], filas: filasRecuento(Object.entries(conteoProcedimiento)) });
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -697,16 +816,27 @@ function repoblarFiltros() {
 /**
  * Muestra los contratos de los años marcados en el selector de años.
  * @param {Array} datos
+ * @param {Array} marcadas - Entradas del índice de esos años
  */
-function mostrarAnios(datos) {
+function mostrarAnios(datos, marcadas) {
   estado.datos = datos;
+  estado.anios = marcadas;
+  actualizarEntradilla();
   repoblarFiltros();
   aplicarFiltros();
 }
 
+/** Marca con aria-sort la cabecera de la columna por la que se ordena. */
+function marcarOrden() {
+  document.querySelectorAll(SELECTOR_CABECERAS_ORDEN).forEach(th => {
+    if (th.dataset.col === estado.ordenCol) th.setAttribute('aria-sort', ARIA_SORT[estado.ordenDir]);
+    else th.removeAttribute('aria-sort');
+  });
+}
+
 function inicializarOrdenacion() {
-  document.querySelectorAll('.contratos-table th.sortable').forEach(th => {
-    th.addEventListener('click', () => {
+  document.querySelectorAll(SELECTOR_CABECERAS_ORDEN).forEach(th => {
+    th.querySelector('button').addEventListener('click', () => {
       const col = th.dataset.col;
       if (estado.ordenCol === col) {
         estado.ordenDir = estado.ordenDir === 'asc' ? 'desc' : 'asc';
@@ -714,13 +844,11 @@ function inicializarOrdenacion() {
         estado.ordenCol = col;
         estado.ordenDir = 'asc';
       }
-      document.querySelectorAll('.contratos-table th.sortable').forEach(h => {
-        h.classList.remove('sorted-asc', 'sorted-desc');
-      });
-      th.classList.add(estado.ordenDir === 'asc' ? 'sorted-asc' : 'sorted-desc');
+      marcarOrden();
       aplicarFiltros();
     });
   });
+  marcarOrden();
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -729,12 +857,13 @@ function inicializarOrdenacion() {
 
 async function init() {
   // 1. Cargar índice, metadatos y traducciones, y los años por defecto
-  let datosRaw, meta;
+  let datosRaw;
   try {
     let encontrado;
-    [encontrado, meta] = await Promise.all([DatosCAM.cargarIndice(), DatosCAM.cargarMeta(), window.I18n.listo]);
+    [encontrado, estado.meta] = await Promise.all([DatosCAM.cargarIndice(), DatosCAM.cargarMeta(), window.I18n.listo]);
     DatosCAM.mostrarPeriodo(encontrado.indice);
-    datosRaw = await DatosCAM.cargarSeleccion(DatosCAM.montarSelectorAnios(encontrado.indice, mostrarAnios));
+    estado.anios = DatosCAM.montarSelectorAnios(encontrado.indice, mostrarAnios);
+    datosRaw = await DatosCAM.cargarSeleccion(estado.anios);
   } catch (err) {
     console.error(err);
     await window.I18n.listo;
@@ -745,13 +874,14 @@ async function init() {
   // Si ya se ha marcado otra selección, sus contratos llegan por mostrarAnios
   if (datosRaw) estado.datos = datosRaw;
   estado.filtrados = [...estado.datos];
-  mostrarFechaActualizacion(meta);
+  mostrarFechaActualizacion(estado.meta);
 
   // 2. Inicializar UI
   DatosCAM.poblarFiltroUte('filtro-ute');
   inicializarFiltros();
   inicializarOrdenacion();
   aplicarFiltros(); // También actualiza estadísticas y gráficas
+  actualizarEntradilla();
 
   // 3. Eventos de búsqueda y filtros
   const debouncedFiltrar = debounce(aplicarFiltros, CONFIG.DEBOUNCE_MS);
@@ -787,7 +917,7 @@ async function init() {
       estado.paginaActual--;
       renderizarTabla();
       renderizarPaginacion();
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      Presentacion.subirAlInicio();
     }
   });
 
@@ -797,7 +927,7 @@ async function init() {
       estado.paginaActual++;
       renderizarTabla();
       renderizarPaginacion();
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      Presentacion.subirAlInicio();
     }
   });
 
@@ -805,17 +935,10 @@ async function init() {
   document.getElementById('btn-exportar').addEventListener('click', exportarCsv);
 
   // 7. Modal de contrato
-  document.getElementById('modal-close').addEventListener('click', cerrarModal);
-  document.getElementById('modal-overlay').addEventListener('click', e => {
-    if (e.target === e.currentTarget) cerrarModal();
-  });
+  abrirDialogoDetalle = prepararDialogoDetalle(anularFicha);
 
   // 8. Modal "Sobre los datos"
   inicializarModalSobre();
-
-  document.addEventListener('keydown', e => {
-    if (e.key === TECLA_CERRAR) cerrarModal();
-  });
 }
 
 // Arrancar cuando el DOM esté listo

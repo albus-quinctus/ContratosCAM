@@ -35,7 +35,7 @@
   --color-rule:         #16191f;   /* Regla gruesa */
   --color-text:         #16191f;
   --color-text-soft:    #3d434d;
-  --color-text-muted:   #6a6f78;
+  --color-text-muted:   #666a73;
 
   --font-serif: 'Iowan Old Style', 'Palatino Linotype', Palatino, 'Book Antiqua', Georgia, serif;
   --font-sans:  system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
@@ -62,6 +62,21 @@ a { color: var(--color-primary); text-decoration: none; }
 a:hover { text-decoration: underline; text-underline-offset: 3px; }
 
 :focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
+
+/* Enlace para saltar la cabecera: solo se ve al recibir el foco */
+.saltar-contenido {
+  position: absolute;
+  left: 1rem;
+  top: -10rem;
+  z-index: 300;
+  padding: .5rem 1rem;
+  background: var(--color-rule);
+  color: var(--color-surface);
+}
+
+.saltar-contenido:focus { top: 1rem; }
+
+main[tabindex="-1"]:focus { outline: none; }
 
 /* Cifras alineadas en columnas */
 .stat-number,
@@ -201,6 +216,13 @@ a:hover { text-decoration: underline; text-underline-offset: 3px; }
   color: var(--color-text-soft);
 }
 
+/* Frase con las cifras del año más reciente */
+.entradilla-cifras {
+  font-size: .95rem;
+  color: var(--color-text-soft);
+  margin-top: .6rem;
+}
+
 /* Datos clave */
 .stats-bar {
   display: grid;
@@ -221,6 +243,9 @@ a:hover { text-decoration: underline; text-underline-offset: 3px; }
   line-height: 1.05;
   overflow-wrap: anywhere;
 }
+
+/* Unidad de la cifra (millones) */
+.stat-number small { font-size: 1.05rem; }
 
 /* Dato que es un nombre y no una cifra (mayor adjudicatario) */
 .stat-number--texto {
@@ -477,6 +502,11 @@ a:hover { text-decoration: underline; text-underline-offset: 3px; }
   font-weight: 700;
 }
 
+.results-count-num {
+  font-weight: 400;
+  color: var(--color-text-soft);
+}
+
 /* ── Tabla ───────────────────────────────────────────────────────────────── */
 .table-wrapper {
   overflow-x: auto;
@@ -508,6 +538,21 @@ a:hover { text-decoration: underline; text-underline-offset: 3px; }
 
 .contratos-table th.sortable:hover { color: var(--color-primary); }
 
+/* La cabecera que ordena es un botón con el aspecto del resto */
+.boton-orden {
+  display: inline-flex;
+  align-items: center;
+  gap: .15rem;
+  min-height: 24px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
 .contratos-table th.sortable .sort-icon {
   opacity: .35;
   font-size: .7rem;
@@ -515,11 +560,10 @@ a:hover { text-decoration: underline; text-underline-offset: 3px; }
   transition: opacity var(--transition);
 }
 
-.contratos-table th.sorted-asc .sort-icon::after { content: '▲'; font-size: .6rem; }
-.contratos-table th.sorted-desc .sort-icon::after { content: '▼'; font-size: .6rem; }
+.contratos-table th[aria-sort="ascending"] .sort-icon::after { content: '▲'; font-size: .6rem; }
+.contratos-table th[aria-sort="descending"] .sort-icon::after { content: '▼'; font-size: .6rem; }
 
-.contratos-table th.sorted-asc .sort-icon,
-.contratos-table th.sorted-desc .sort-icon {
+.contratos-table th[aria-sort] .sort-icon {
   opacity: 1;
   font-size: 0; /* Oculta el ↕ original */
   color: var(--color-primary);
@@ -540,11 +584,23 @@ a:hover { text-decoration: underline; text-underline-offset: 3px; }
 
 .col-objeto      { min-width: 280px; max-width: 400px; }
 .col-organismo   { min-width: 180px; max-width: 240px; }
-.col-tipo        { min-width: 100px; }
 .col-estado      { min-width: 110px; white-space: nowrap; }
 .col-importe     { min-width: 110px; text-align: right; white-space: nowrap; }
 .col-fecha       { min-width: 95px; white-space: nowrap; }
 .col-adjudicatario { min-width: 160px; max-width: 220px; }
+
+/* El objeto es el botón que abre la ficha, con aspecto de texto */
+.btn-ficha {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
 
 .cell-objeto {
   font-weight: 500;
@@ -552,6 +608,12 @@ a:hover { text-decoration: underline; text-underline-offset: 3px; }
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
+}
+
+/* Tipo de contrato, bajo el objeto */
+.cell-tipo {
+  font-size: .82rem;
+  color: var(--color-text-muted);
 }
 
 /* Resaltado de términos de búsqueda */
@@ -707,6 +769,12 @@ a.badge--marca { text-decoration: underline dotted; text-underline-offset: .15em
   text-underline-offset: 3px;
 }
 
+.pagination .btn,
+.selector-anios .btn--sm,
+.chart-toggle-btn { min-height: 24px; }
+
+.pagination .btn { min-width: 24px; }
+
 .pagination-info {
   font-size: .85rem;
   color: var(--color-text-muted);
@@ -778,30 +846,62 @@ a.badge--marca { text-decoration: underline dotted; text-underline-offset: .15em
   width: 100%;
 }
 
-/* ── Modal de detalle ────────────────────────────────────────────────────── */
-.modal-overlay {
-  position: fixed;
-  inset: 0;
-  background: rgba(22, 25, 31, .55);
-  z-index: 200;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 1rem;
+/* Datos de cada gráfica en una tabla desplegable */
+.tabla-grafica { margin-top: .5rem; font-size: .8rem; }
+
+.tabla-grafica summary {
+  min-height: 24px;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
-.modal-overlay[hidden] { display: none; }
+.tabla-grafica table { width: 100%; border-collapse: collapse; }
 
+.tabla-grafica th,
+.tabla-grafica td {
+  padding: .25rem 0;
+  border-bottom: 1px solid var(--color-border);
+  text-align: left;
+}
+
+.tabla-grafica tbody th { font-weight: 400; }
+
+.tabla-grafica td,
+.tabla-grafica thead th:last-child {
+  padding-left: .75rem;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Fuente, fecha y cálculo de cada gráfica */
+.chart-pie {
+  margin-top: .6rem;
+  padding-top: .4rem;
+  border-top: 1px solid var(--color-border);
+  font-size: .78rem;
+  color: var(--color-text-muted);
+}
+
+/* ── Modal de detalle ────────────────────────────────────────────────────── */
+/* Diálogos nativos; margin: auto los centra pese al reset de márgenes */
 .modal {
   background: var(--color-bg);
+  color: var(--color-text);
+  border: none;
   border-top: 4px solid var(--color-primary);
+  margin: auto;
   max-width: 680px;
-  width: 100%;
+  width: calc(100% - 2rem);
   max-height: 90vh;
   overflow-y: auto;
-  position: relative;
   padding: 2rem;
 }
+
+.modal::backdrop { background: rgba(22, 25, 31, .55); }
+
+/* Con un diálogo abierto, la página no se desplaza */
+body:has(dialog.modal[open]) { overflow: hidden; }
 
 .modal-close {
   position: absolute;
@@ -813,6 +913,8 @@ a.badge--marca { text-decoration: underline dotted; text-underline-offset: .15em
   cursor: pointer;
   color: var(--color-text-muted);
   padding: .25rem .5rem;
+  min-width: 24px;
+  min-height: 24px;
   transition: color var(--transition);
 }
 
@@ -937,7 +1039,7 @@ a.badge--marca { text-decoration: underline dotted; text-underline-offset: .15em
     grid-template-areas:
       "objeto objeto objeto importe"
       "organismo organismo organismo organismo"
-      "estado fecha tipo tipo"
+      "estado fecha . ."
       "adjudicatario adjudicatario adjudicatario adjudicatario";
     column-gap: .75rem;
     padding: .8rem 0;
@@ -948,7 +1050,6 @@ a.badge--marca { text-decoration: underline dotted; text-underline-offset: .15em
   .contratos-table:not(.ranking-table) .col-organismo     { grid-area: organismo; margin-top: .15rem; }
   .contratos-table:not(.ranking-table) .col-estado        { grid-area: estado; margin-top: .2rem; }
   .contratos-table:not(.ranking-table) .col-fecha         { grid-area: fecha; margin-top: .2rem; }
-  .contratos-table:not(.ranking-table) .col-tipo          { grid-area: tipo; margin-top: .2rem; }
   .contratos-table:not(.ranking-table) .col-adjudicatario { grid-area: adjudicatario; margin-top: .1rem; }
   .contratos-table:not(.ranking-table) .col-organismo .cell-organismo { -webkit-line-clamp: 1; }
   .contratos-table:not(.ranking-table) td[colspan] { grid-column: 1 / -1; }
@@ -1455,4 +1556,14 @@ a.badge--marca { text-decoration: underline dotted; text-underline-offset: .15em
 .modal-ute-detalle {
   font-size: .78rem;
   color: var(--color-text-muted);
+}
+
+/* ── Movimiento reducido ─────────────────────────────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
 }

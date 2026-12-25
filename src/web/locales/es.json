@@ -18,6 +18,7 @@
     "lema": "Datos abiertos · Proyecto de código abierto"
   },
   "nav": {
+    "saltarContenido": "Saltar al contenido",
     "aria": "Navegación principal",
     "contratos": "Contratos",
     "ranking": "Ranking",
@@ -33,6 +34,9 @@
     "frecuencia": "Se actualiza cada semana"
   },
   "comun": {
+    "verComoTabla": "Ver como tabla",
+    "etiquetaGrafica": "{{titulo}}. {{datos}}",
+    "datoGrafica": "{{etiqueta}}: {{valor}}",
     "fueraDeAnios": "Solo se busca en los años marcados. Puede haber resultados en otros años.",
     "buscarTodosAnios": "Buscar en todos los años",
     "contratos": "Contratos",
@@ -65,7 +69,13 @@
     "importeAdjudicado": "Importe adjudicado",
     "techoAcuerdosMarco": "Techo en acuerdos marco",
     "techoAparte": "Aparte: {{importe}} de techo en acuerdos marco",
-    "acuerdoMarco": "Acuerdo marco"
+    "acuerdoMarco": "Acuerdo marco",
+    "copiaPublicacion": "Copia de otra publicación",
+    "resultados_zero": "· $t(comun.sinResultados)",
+    "resultados_one": "· {{count, number}} resultado",
+    "resultados_other": "· {{count, number}} resultados",
+    "pieGrafica": "Fuente: PLACSP y Portal de Transparencia de la CAM · Datos del {{fecha}} · {{calculo}}",
+    "pieGraficaSinFecha": "Fuente: PLACSP y Portal de Transparencia de la CAM · {{calculo}}"
   },
   "filtros": {
     "quitados_one": "Se ha quitado un filtro porque los años elegidos no tienen contratos con ese valor: {{lista}}",
@@ -113,8 +123,8 @@
     "contratos_other": "{{count, number}} contratos"
   },
   "paginacion": {
-    "anterior": "← Anterior",
-    "siguiente": "Siguiente →",
+    "anterior": "← Anteriores",
+    "siguiente": "Siguientes →",
     "primera": "Página 1",
     "pagina": "Página {{actual}} de {{total}}"
   },
@@ -139,8 +149,7 @@
     "colaboracion_publico_privada": "Colaboración público-privada",
     "concesion_obras": "Concesión de obras",
     "concesion_servicios": "Concesión de servicios",
-    "patrimonial": "Patrimonial",
-    "otros": "Otros"
+    "patrimonial": "Patrimonial"
   },
   "procedimientos": {
     "abierto": "Abierto",
@@ -187,22 +196,19 @@
     "titular": "¿En qué gasta la Comunidad de Madrid?",
     "entradilla": "Los contratos públicos adjudicados por la Comunidad, sus organismos y los ayuntamientos de la región, reunidos a partir de fuentes oficiales y consultables en abierto.",
     "notaImporte": "Suma de los importes sin IVA de los contratos que cumplen la búsqueda y los filtros, en los años seleccionados, tal como los publica la fuente. El techo de gasto de los acuerdos marco se suma aparte.",
-    "organismos": "Organismos",
     "busquedaAria": "Búsqueda y filtros",
     "busquedaPlaceholder": "Buscar por objeto, organismo, adjudicatario, NIF o expediente...",
     "busquedaInputAria": "Buscar contratos",
     "buscando": "Buscando:",
     "modoBusqueda": "( todos deben coincidir )",
     "resultadosAria": "Resultados de búsqueda",
-    "contratosEncontrados_one": "{{count, number}} contrato encontrado",
-    "contratosEncontrados_other": "{{count, number}} contratos encontrados",
     "sinContratos": "No se encontraron contratos con los filtros aplicados.",
     "cargandoContratos": "Cargando contratos...",
     "paginacionAria": "Paginación de resultados",
-    "verDetalle": "Ver detalle",
     "colObjeto": "Objeto del contrato",
     "tedTitulo": "Datos europeos (TED-UE)",
     "graficas": {
+      "mes": "Mes",
       "aria": "Estadísticas y gráficas",
       "titulo": "Estadísticas",
       "porTipo": "Contratos por tipo",
@@ -213,7 +219,13 @@
       "evolucionAria": "Gráfica de evolución mensual",
       "procedimientos": "Distribución por procedimiento",
       "procedimientosAria": "Gráfica de distribución por procedimiento",
-      "contratosPublicados": "Contratos publicados"
+      "contratosPublicados": "Contratos publicados",
+      "calculo": {
+        "tipos": "Número de contratos de cada tipo entre los que cumplen la búsqueda y los filtros.",
+        "organismos": "Los diez organismos con más contratos entre los que cumplen la búsqueda y los filtros.",
+        "evolucion": "Número de contratos por mes de publicación; los que no tienen fecha no se cuentan.",
+        "procedimientos": "Número de contratos de cada procedimiento entre los que cumplen la búsqueda y los filtros."
+      }
     },
     "detalle": {
       "titulo": "Detalle del contrato",
@@ -230,7 +242,22 @@
       "fuente": "Fuente oficial",
       "verAnuncio": "Ver anuncio original ↗",
       "valorEstimado": "Valor estimado",
-      "marcasImporte": "Sobre este importe"
+      "marcasImporte": "Sobre este importe",
+      "copiaDe": "Copia de",
+      "publicadoTambienComo": "Publicado también como"
+    },
+    "statContratos": "contratos en {{anios}}",
+    "statContratosRango": "contratos de {{desde}} a {{hasta}}",
+    "statContratosSinFecha": "contratos sin fecha",
+    "statImporte": "importe adjudicado",
+    "statOrganismos": "organismos contratantes",
+    "statAdjudicatarios": "adjudicatarios distintos",
+    "tituloResultados": "Contratos",
+    "tablaCaption": "Contratos que cumplen la búsqueda y los filtros",
+    "entradillaCifras_one": "Del 1 de enero al {{fecha}} de {{anio}} consta {{count, number}} contrato con fecha de publicación en ese año.",
+    "entradillaCifras_other": "Del 1 de enero al {{fecha}} de {{anio}} constan {{count, number}} contratos con fecha de publicación en ese año.",
+    "titulares": {
+      "concentracion": "{{numero}} adjudicatarios reúnen el {{porcentaje}} del importe adjudicado"
     }
   },
   "ranking": {
@@ -264,10 +291,7 @@
     "colDetalle": "Detalle",
     "cargandoRanking": "Cargando ranking...",
     "paginacionAria": "Paginación del ranking",
-    "adjudicatariosEncontrados_one": "{{count, number}} adjudicatario encontrado",
-    "adjudicatariosEncontrados_other": "{{count, number}} adjudicatarios encontrados",
     "sinAdjudicatarios": "No se encontraron adjudicatarios con los filtros aplicados.",
-    "verDetalleDe": "Ver detalle de {{nombre}}",
     "verContratosDe": "Ver contratos de {{nombre}}",
     "ver": "Ver →",
     "participaUtes_one": "Participa en {{count}} UTE",
@@ -278,10 +302,10 @@
     "detalle": {
       "importeMedioContrato": "Importe medio por contrato",
       "desgloseTipo": "Desglose por tipo de contrato",
-      "organismosContratantes": "Organismos contratantes ({{count}})",
+      "organismosContratantes": "Organismos contratantes ({{count, number}})",
       "participacionUtes": "Participación en UTEs ({{count}})",
-      "uteContratos_one": "{{count}} contrato",
-      "uteContratos_other": "{{count}} contratos",
+      "uteContratos_one": "{{count, number}} contrato",
+      "uteContratos_other": "{{count, number}} contratos",
       "uteTotal": "{{importe}} total",
       "uteEstimado": "~{{importe}} estimado (÷{{miembros}})",
       "contratosIndividuales": "Contratos individuales",
@@ -289,7 +313,17 @@
       "colEnlace": "Enlace",
       "verAnuncioOficial": "Ver anuncio oficial",
       "masContratos": "Mostrando los 20 contratos de mayor importe de un total de {{total, number}}."
-    }
+    },
+    "graficaTituloContratos": "Top 10 adjudicatarios por número de contratos",
+    "calculoImporte": "Suma de los importes sin IVA de los contratos de cada adjudicatario; se muestran los diez primeros de la tabla.",
+    "calculoContratos": "Número de contratos de cada adjudicatario; se muestran los diez primeros de la tabla.",
+    "tituloResultados": "Adjudicatarios",
+    "tablaCaption": "Adjudicatarios que cumplen la búsqueda y los filtros",
+    "titulares": {
+      "concentracion": "{{numero}} adjudicatarios reúnen el {{porcentaje}} del importe adjudicado"
+    },
+    "entradillaCifras_one": "Del 1 de enero al {{fecha}} de {{anio}} consta {{count, number}} contrato con fecha de publicación en ese año. El ranking suma los que ya tienen adjudicatario.",
+    "entradillaCifras_other": "Del 1 de enero al {{fecha}} de {{anio}} constan {{count, number}} contratos con fecha de publicación en ese año. El ranking suma los que ya tienen adjudicatario."
   },
   "footer": {
     "fuentes": "Datos procedentes del <a href=\"https://contrataciondelestado.es\" target=\"_blank\" rel=\"noopener noreferrer\">Portal de Contratación del Estado</a> y del <a href=\"https://www.comunidad.madrid/transparencia\" target=\"_blank\" rel=\"noopener noreferrer\">Portal de Transparencia de la CAM</a>. Reutilización amparada por la <a href=\"https://www.boe.es/buscar/act.php?id=BOE-A-2007-19814\" target=\"_blank\" rel=\"noopener noreferrer\">Ley 37/2007</a>.",
@@ -297,16 +331,18 @@
   },
   "notas": {
     "fuente": "<strong>Fuente:</strong> Plataforma de Contratación del Sector Público y Portal de Transparencia de la Comunidad de Madrid. Elaboración propia.",
-    "techo_one": "{{count}} acuerdo marco suma aparte {{importe}} de techo",
-    "techo_other": "{{count}} acuerdos marco suman aparte {{importe}} de techo",
-    "fueraDeTotales_one": "{{count}} contrato no se suma por un error evidente de la fuente",
-    "fueraDeTotales_other": "{{count}} contratos no se suman por un error evidente de la fuente",
-    "sinImporte_one": "{{count}} contrato no publica importe",
-    "sinImporte_other": "{{count}} contratos no publican importe",
-    "sinRepartir_one": "{{count}} contrato con lotes de varias empresas no dice cuánto es de cada una ({{importe}})",
-    "sinRepartir_other": "{{count}} contratos con lotes de varias empresas no dicen cuánto es de cada una ({{importe}})",
-    "acuerdosMarcoAparte_one": "{{count}} acuerdo marco de estos años está en la vista «Techo en acuerdos marco»",
-    "acuerdosMarcoAparte_other": "{{count}} acuerdos marco de estos años están en la vista «Techo en acuerdos marco»",
+    "techo_one": "{{count, number}} acuerdo marco suma aparte {{importe}} de techo",
+    "techo_other": "{{count, number}} acuerdos marco suman aparte {{importe}} de techo",
+    "fueraDeTotales_one": "{{count, number}} contrato no se suma: error evidente de la fuente o importe que no es gasto",
+    "fueraDeTotales_other": "{{count, number}} contratos no se suman: error evidente de la fuente o importe que no es gasto",
+    "duplicados_one": "{{count, number}} copia de otra publicación no se suma",
+    "duplicados_other": "{{count, number}} copias de otras publicaciones no se suman",
+    "sinImporte_one": "{{count, number}} contrato no publica importe",
+    "sinImporte_other": "{{count, number}} contratos no publican importe",
+    "sinRepartir_one": "{{count, number}} contrato con lotes de varias empresas no dice cuánto es de cada una ({{importe}})",
+    "sinRepartir_other": "{{count, number}} contratos con lotes de varias empresas no dicen cuánto es de cada una ({{importe}})",
+    "acuerdosMarcoAparte_one": "{{count, number}} acuerdo marco de estos años está en la vista «Techo en acuerdos marco»",
+    "acuerdosMarcoAparte_other": "{{count, number}} acuerdos marco de estos años están en la vista «Techo en acuerdos marco»",
     "comoLeer": "Cómo leer las cifras"
   },
   "sobre": {
@@ -314,7 +350,7 @@
     "origenTitulo": "¿De dónde vienen los datos?",
     "origenTexto": "Los contratos provienen de la <a href=\"https://contrataciondelestado.es\" target=\"_blank\" rel=\"noopener noreferrer\">Plataforma de Contratación del Sector Público (PLACSP)</a>, el portal oficial del Ministerio de Hacienda donde todos los organismos públicos están obligados a publicar sus licitaciones desde la entrada en vigor de la <strong>Ley 9/2017 de Contratos del Sector Público</strong>.",
     "procesoTitulo": "¿Cómo se procesan?",
-    "procesoTexto": "Un pipeline automatizado descarga semanalmente el feed Atom de PLACSP, filtra los contratos de la <strong>Comunidad de Madrid</strong>, normaliza los campos (fechas, importes, nombres de organismos), elimina duplicados y genera el archivo JSON que carga esta web. Todo el código es público y auditable en <a href=\"https://github.com/albus-quinctus/ContratosCAM\" target=\"_blank\" rel=\"noopener noreferrer\">GitHub</a>.",
+    "procesoTexto": "Un pipeline automatizado descarga semanalmente el feed Atom de PLACSP, filtra los contratos de la <strong>Comunidad de Madrid</strong>, normaliza los campos (fechas, importes, nombres de organismos), marca las copias y genera el archivo JSON que carga esta web. Todo el código es público y auditable en <a href=\"https://github.com/albus-quinctus/ContratosCAM\" target=\"_blank\" rel=\"noopener noreferrer\">GitHub</a>.",
     "alcanceTitulo": "¿Qué contratos incluye?",
     "alcanceLista": "<li>Contratos publicados en PLACSP por organismos de la Comunidad de Madrid.</li><li>Todos los procedimientos que se publican en PLACSP: abierto, abierto simplificado, negociado, restringido, basado en acuerdo marco, etc.</li><li>Incluye licitaciones en curso (sin adjudicatario aún) y contratos adjudicados.</li><li><strong>No incluye los contratos menores.</strong> PLACSP los publica aparte y solo los de los organismos que tienen su perfil en la propia Plataforma, como muchos ayuntamientos; los de la administración autonómica no se publican en PLACSP.</li>",
     "correccionesTitulo": "Correcciones de los datos",
@@ -330,14 +366,17 @@
     "cifrasTitulo": "Cómo leer las cifras",
     "cifrasIntro": "Los importes se muestran tal como los publica la fuente oficial: sin IVA y sin corregir. No se ocultan ni se cambian, pero algunos se leen de otra manera y llevan una marca que enlaza a esta explicación. El CSV descargable trae las mismas marcas en las columnas <code>acuerdo_marco</code> y <code>avisos_importe</code>.",
     "acuerdoMarcoTexto": "Un acuerdo marco fija las condiciones y un <strong>techo de gasto</strong> durante varios años, pero no es un gasto en sí: el gasto real llega después, con los contratos basados en él, que se publican aparte. Sumar el techo y los contratos basados contaría dos veces el mismo dinero, así que el techo de los acuerdos marco se suma por separado («Techo en acuerdos marco») y no entra en el importe adjudicado. En el ranking puedes ver quién tiene los acuerdos marco de más techo eligiendo esa vista en «Importe». Se reconocen por su objeto («acuerdo marco para…»); los contratos basados o derivados de un acuerdo marco cuentan como adjudicado.",
+    "duplicadosTitulo": "Contratos publicados más de una vez",
+    "duplicadosTexto": "La fuente publica a veces el mismo contrato dos o más veces, con direcciones distintas. Se reconocen porque coinciden el organismo, el expediente y el objeto. Se toma como principal la publicación con adjudicatario, no anulada y más reciente; las demás que repiten su adjudicación, son de una fase anterior sin adjudicatario o llevan el mismo importe con otra empresa se marcan como «Copia de otra publicación». Siguen visibles, pero <strong>no se suman</strong> ni cuentan en el ranking. Si el importe es distinto, pueden ser adjudicaciones diferentes y se suman.",
     "notasTitulo": "Lo que no se suma",
-    "notasTexto": "Bajo las cifras, una nota dice qué ha quedado fuera de la suma: los contratos que no publican importe, los apartados por un error evidente y, en el ranking, los contratos con lotes de varias empresas que no dicen cuánto es de cada una (cuentan como contrato de cada empresa, pero su importe no se atribuye a ninguna).",
+    "notasTexto": "Bajo las cifras, una nota dice qué ha quedado fuera de la suma: los contratos que no publican importe, los apartados por un error evidente o porque su importe no es gasto, las copias de otra publicación y, en el ranking, los contratos con lotes de varias empresas que no dicen cuánto es de cada una (cuentan como contrato de cada empresa, pero su importe no se atribuye a ninguna).",
     "erroresCifrasTexto": "Si ves un importe mal publicado, avisa al organismo que lo publicó, que es quien puede corregirlo en la fuente, o <a href=\"https://github.com/albus-quinctus/ContratosCAM/issues\" target=\"_blank\" rel=\"noopener noreferrer\">abre un issue en GitHub</a>.",
     "avisosTexto": {
-      "error_escala": "El importe adjudicado es 100, 1.000 o más veces el valor estimado del contrato, con menos de un 0,1 % de diferencia: casi seguro, la cifra se publicó con los ceros o la coma mal puestos. Se muestra tal cual, con esta marca y su valor estimado en la ficha, pero <strong>no se suma</strong> en los totales, porque una sola cifra así puede falsear todas las demás. Es la única excepción a sumar lo que publica la fuente.",
+      "error_escala": "El importe adjudicado es 100, 1.000 o más veces el valor estimado del contrato, con menos de un 0,1 % de diferencia: casi seguro, la cifra se publicó con los ceros o la coma mal puestos. Se muestra tal cual, con esta marca y su valor estimado en la ficha, pero <strong>no se suma</strong> en los totales, porque una sola cifra así puede falsear todas las demás. Junto con los importes que no son gasto, es la única excepción a sumar lo que publica la fuente.",
       "supera_valor_estimado": "El importe adjudicado es más del doble del valor estimado del contrato y lo supera en 100.000 € o más. Puede ser correcto (prórrogas, modificados, un valor estimado mal calculado) o un error de la fuente. Se suma como lo publica la fuente; la ficha muestra el valor estimado para comparar.",
       "simbolico": "El importe es menor de 10 €. Suele pasar en contratos sin coste directo (concesiones, contratos en los que paga el usuario) o en importes unitarios publicados como si fueran el total. Se suma como lo publica la fuente.",
-      "lotes_superan": "Los importes de los lotes del contrato suman más que el importe adjudicado del contrato. La fuente no deja claro cuál de las dos cifras es la buena. Se suma el importe del contrato."
+      "lotes_superan": "Los importes de los lotes del contrato suman más que el importe adjudicado del contrato. La fuente no deja claro cuál de las dos cifras es la buena. Se suma el importe del contrato.",
+      "no_es_gasto": "Es un contrato patrimonial o privado cuyo importe la Administración no gasta: lo ingresa (venta de parcelas, inmuebles u otros bienes), lo recibe prestado (préstamos y operaciones de crédito) o lo paga quien usa un bien público (concesiones demaniales y aprovechamientos). Se reconoce por su objeto. Se muestra tal cual, con esta marca, pero <strong>no se suma</strong> en los totales."
     }
   },
   "proyecto": {
@@ -357,6 +396,12 @@
     "error_escala": "Error evidente de la fuente",
     "supera_valor_estimado": "Supera el valor estimado",
     "simbolico": "Importe simbólico",
-    "lotes_superan": "Los lotes suman más"
+    "lotes_superan": "Los lotes suman más",
+    "no_es_gasto": "No es gasto"
+  },
+  "casosDuplicado": {
+    "copia_exacta": "misma adjudicación publicada dos veces",
+    "fase_previa": "ficha de una fase anterior",
+    "otro_adjudicatario_mismo_importe": "mismo importe con otra empresa"
   }
 }

@@ -35,9 +35,6 @@ const META_URLS = Object.freeze([
   '/data/processed/meta.json',
 ]);
 
-// Número de columnas de las tablas de index.html y ranking.html
-const COLUMNAS_TABLA = 7;
-
 /**
  * Devuelve el primer JSON que cumpla `esValido` de entre las URLs dadas.
  * @param {string[]} urls
@@ -194,6 +191,15 @@ async function cargarMeta() {
 }
 
 /**
+ * Número de columnas de una tabla, según su cabecera (para los colspan).
+ * @param {HTMLTableSectionElement} tbody
+ * @returns {number}
+ */
+function columnasTabla(tbody) {
+  return tbody.closest('table').tHead.rows[0].cells.length;
+}
+
+/**
  * Sustituye el contenido de la tabla por un mensaje de error de carga.
  * Requiere las traducciones cargadas (window.I18n.listo).
  */
@@ -202,7 +208,7 @@ function mostrarErrorCarga() {
   document.getElementById('results-count').textContent = t('comun.datosNoDisponibles');
   const tbody = document.getElementById('tabla-body');
   tbody.innerHTML =
-    '<tr><td colspan="' + COLUMNAS_TABLA + '"><div class="empty-state">' +
+    '<tr><td colspan="' + columnasTabla(tbody) + '"><div class="empty-state">' +
     '<p></p>' +
     '</div></td></tr>';
   tbody.querySelector('.empty-state p').textContent = t('comun.errorCargaDatos');
@@ -212,7 +218,8 @@ function mostrarErrorCarga() {
  * Carga los contratos de los años marcados en el selector de años, mostrando
  * que se están cargando o, si falla, el error de carga.
  * @param {Array<{archivo: string}>} archivos - Entradas del índice marcadas
- * @param {(contratos: Array) => void} alCargar - Recibe los contratos cargados
+ * @param {(contratos: Array, marcadas: Array<object>) => void} alCargar - Recibe los contratos
+ *   cargados y las entradas marcadas
  */
 async function cargarAniosMarcados(archivos, alCargar) {
   document.getElementById('results-count').textContent = window.I18n.t('comun.cargandoDatos');
@@ -225,7 +232,7 @@ async function cargarAniosMarcados(archivos, alCargar) {
     return;
   }
   // Si se ha marcado otra selección mientras tanto, se descarta esta
-  if (contratos) alCargar(contratos);
+  if (contratos) alCargar(contratos, archivos);
 }
 
 /**
@@ -234,7 +241,8 @@ async function cargarAniosMarcados(archivos, alCargar) {
  * Al cambiar los años marcados, carga sus contratos y se los pasa a alCargar.
  * Requiere las traducciones cargadas (window.I18n.listo).
  * @param {object} indice
- * @param {(contratos: Array) => void} alCargar - Recibe los contratos de los años marcados
+ * @param {(contratos: Array, marcadas: Array<object>) => void} alCargar - Recibe los contratos
+ *   de los años marcados y sus entradas del índice
  * @returns {Array} Entradas del índice marcadas al empezar
  */
 function montarSelectorAnios(indice, alCargar) {
@@ -270,6 +278,42 @@ function montarSelectorAnios(indice, alCargar) {
   });
 
   return marcadas();
+}
+
+// Caracteres de la fecha (AAAA-MM-DD) dentro de una fecha ISO, y del año en ella
+const LARGO_FECHA = 10;
+const LARGO_ANIO = 4;
+
+/**
+ * Cuántas fechas son de un año y no posteriores al corte.
+ * @param {string[]} fechas - AAAA-MM-DD
+ * @param {number} anio
+ * @param {string} corte - AAAA-MM-DD
+ * @returns {number}
+ */
+function contarHasta(fechas, anio, corte) {
+  const prefijo = String(anio);
+  return fechas.filter(f => f.startsWith(prefijo) && f <= corte).length;
+}
+
+/**
+ * Periodo del año más reciente de unos contratos: del 1 de enero a la última
+ * fecha de publicación de ese año, sin pasar de la fecha de los datos (las
+ * fechas futuras son errores de la fuente).
+ * @param {object[]} contratos - Contratos del listado
+ * @param {string} [generadoEn] - meta.generado_en (fecha ISO de los datos)
+ * @returns {{ anio: number, corte: string, actual: number }|null} null si ninguno tiene fecha
+ */
+function periodoReciente(contratos, generadoEn) {
+  const fechas = contratos.map(contrato => contrato.fecha_publicacion).filter(Boolean);
+  const limite = generadoEn ? generadoEn.slice(0, LARGO_FECHA) : null;
+  const mayor = (a, b) => (a > b ? a : b);
+  const pasadas = fechas.filter(f => !limite || f <= limite);
+  if (pasadas.length === 0) return null;
+  const anio = Number(pasadas.reduce(mayor).slice(0, LARGO_ANIO));
+  const ultima = fechas.filter(f => f.startsWith(String(anio))).reduce(mayor);
+  const corte = limite && ultima > limite ? limite : ultima;
+  return { anio, corte, actual: contarHasta(fechas, anio, corte) };
 }
 
 /**
@@ -345,6 +389,7 @@ const ANCLA_COMO_LEER_CIFRAS = 'como-leer-cifras';
 const URL_COMO_LEER_CIFRAS = PAGINA_CIFRAS + '#' + ANCLA_COMO_LEER_CIFRAS;
 const ANCLA_ACUERDO_MARCO = 'acuerdo-marco';
 const PREFIJO_ANCLA_AVISO = 'aviso-';
+const ANCLA_DUPLICADOS = 'duplicados';
 // Prefijo de la traducción del nombre de cada aviso (locales: avisosImporte)
 const PREFIJO_CLAVE_AVISO = 'avisosImporte.';
 
@@ -381,8 +426,9 @@ function vistaImporte(valor) {
 
 /**
  * Importe de un contrato (o de su parte) que entra en las sumas: el
- * publicado, salvo un error evidente de la fuente, que se muestra pero no se
- * suma.
+ * publicado, salvo el de un contrato fuera de las sumas (error evidente de la
+ * fuente, importe que no es gasto o copia de otra publicación), que se muestra
+ * pero no se suma.
  * @param {object} c - Contrato del listado
  * @param {number|null|undefined} importe - El del contrato o el de su parte (sin importe: 0)
  * @returns {number}
@@ -393,13 +439,18 @@ function importeSumable(c, importe) {
 
 /**
  * Resumen de los importes de unos contratos: lo adjudicado y el techo de los
- * acuerdos marco por separado, y cuántos no suman.
+ * acuerdos marco por separado, y cuántos no suman. Las copias de otra
+ * publicación solo se cuentan en `duplicados`.
  * @param {object[]} contratos - Contratos del listado
- * @returns {{ adjudicado: number, techo: number, acuerdosMarco: number, sinImporte: number, fueraDeTotales: number }}
+ * @returns {{ adjudicado: number, techo: number, acuerdosMarco: number, sinImporte: number, fueraDeTotales: number, duplicados: number }}
  */
 function resumenImportes(contratos) {
-  const resumen = { adjudicado: 0, techo: 0, acuerdosMarco: 0, sinImporte: 0, fueraDeTotales: 0 };
+  const resumen = { adjudicado: 0, techo: 0, acuerdosMarco: 0, sinImporte: 0, fueraDeTotales: 0, duplicados: 0 };
   for (const c of contratos) {
+    if (c.duplicado_de) {
+      resumen.duplicados++;
+      continue;
+    }
     if (c.importe == null) resumen.sinImporte++;
     if (c.fuera_de_totales) resumen.fueraDeTotales++;
     if (c.acuerdo_marco) {
@@ -413,8 +464,59 @@ function resumenImportes(contratos) {
 }
 
 /**
+ * Clave de agrupación de una empresa adjudicataria: entity_id > NIF > nombre.
+ * @param {{ entity_id?: string, nif_adjudicatario?: string, adjudicatario: string }} empresa
+ * @param {(nombre: string) => string} [normalizarNombre] - Para agrupar por nombre
+ * @returns {string}
+ */
+function claveEntidad(empresa, normalizarNombre = nombre => nombre) {
+  return empresa.entity_id || empresa.nif_adjudicatario || normalizarNombre(empresa.adjudicatario);
+}
+
+/**
+ * Empresas a las que se atribuye un contrato y el importe de cada una. Un
+ * contrato sin reparto de lotes es de su adjudicatario por entero; con
+ * reparto, cada empresa recibe solo lo que suman sus lotes (lo que no consta
+ * no se atribuye a nadie). La copia de otra publicación no se atribuye: ya
+ * cuenta en su principal.
+ * @param {object} c - Contrato del listado
+ * @returns {Array<{ empresa: object, importe: number }>} Vacío si no tiene adjudicatario o es una copia
+ */
+function participaciones(c) {
+  if (!c.adjudicatario || c.duplicado_de) return [];
+  if (!c.reparto_lotes) return [{ empresa: c, importe: importeSumable(c, c.importe) }];
+  return [
+    { empresa: c, importe: importeSumable(c, c.reparto_lotes.importe_propio) },
+    ...c.reparto_lotes.otros.map(empresa => ({ empresa, importe: importeSumable(c, empresa.importe) })),
+  ];
+}
+
+// Adjudicatarios que se miran para medir la concentración del importe
+const TOP_CONCENTRACION = 10;
+
+/**
+ * Qué parte del importe adjudicado reúnen los adjudicatarios que más suman.
+ * @param {object[]} contratos - Contratos del listado
+ * @returns {{ numero: number, cuota: number }} Cuántos se cuentan y su parte (de 0 a 1)
+ */
+function concentracionAdjudicado(contratos) {
+  const porEmpresa = new Map();
+  for (const contrato of contratos.filter(c => !c.acuerdo_marco)) {
+    for (const { empresa, importe } of participaciones(contrato)) {
+      const clave = claveEntidad(empresa);
+      porEmpresa.set(clave, (porEmpresa.get(clave) || 0) + importe);
+    }
+  }
+  const mayores = [...porEmpresa.values()].sort((a, b) => b - a).slice(0, TOP_CONCENTRACION);
+  const { adjudicado } = resumenImportes(contratos);
+  const suma = mayores.reduce((s, importe) => s + importe, 0);
+  return { numero: mayores.length, cuota: adjudicado > 0 ? suma / adjudicado : 0 };
+}
+
+/**
  * Marcas del importe de un contrato, con su texto y el ancla de sobre.html que
- * las explica: primero si es un acuerdo marco y después sus avisos.
+ * las explica: primero si es un acuerdo marco, después sus avisos y si es una
+ * copia de otra publicación.
  * Requiere las traducciones cargadas (window.I18n.listo).
  * @param {object} c - Contrato del listado
  * @returns {Array<{ texto: string, url: string }>}
@@ -427,6 +529,7 @@ function marcasImporte(c) {
       texto: t(PREFIJO_CLAVE_AVISO + aviso),
       url: PAGINA_CIFRAS + '#' + PREFIJO_ANCLA_AVISO + aviso,
     })),
+    ...(c.duplicado_de ? [{ texto: t('comun.copiaPublicacion'), url: PAGINA_CIFRAS + '#' + ANCLA_DUPLICADOS }] : []),
   ];
 }
 
@@ -470,6 +573,8 @@ window.DatosCAM = Object.freeze({
   cargarMeta,
   montarSelectorAnios,
   mostrarPeriodo,
+  periodoReciente,
+  columnasTabla,
   mostrarErrorCarga,
   leerValores,
   restaurarValores,
@@ -482,6 +587,9 @@ window.DatosCAM = Object.freeze({
   vistaImporte,
   importeSumable,
   resumenImportes,
+  claveEntidad,
+  participaciones,
+  concentracionAdjudicado,
   marcasImporte,
 });
 

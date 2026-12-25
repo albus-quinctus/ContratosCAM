@@ -317,11 +317,40 @@ Esta fase se activó al superar los umbrales iniciales (JSON de más de ~20 MB o
 - [x] Añadir meta tags Open Graph completos para redes sociales
 - [ ] Registrar dominio propio (ej. `contratoscam.es`) — opcional
 - [x] README completo con capturas de pantalla de la web en producción
+- [ ] **Puerta de calidad para la difusión**: el artículo, el contacto con periodistas y la publicación en comunidades esperan a que se cumpla todo (cómo se comprueba cada condición, en [`plans/difusion.md`](difusion.md))
+  - [x] Procedimientos según la lista CODICE 2.13, con los datos corregidos, publicados en `main`
+  - [x] DNI y NIE de las personas físicas enmascarados como recomienda la AEPD, publicados en `main`
+  - [x] Primera publicación `develop` → `main` ([`plans/proceso-publicacion.md`](proceso-publicacion.md))
+  - [x] Limitaciones visibles en "Sobre", incluida la ausencia de los contratos menores
+  - [ ] Cifras de los documentos desde una fuente única ([`docs/estado-datos.md`](../docs/estado-datos.md))
+  - [ ] Canal de correcciones (plantilla de issue "Error en los datos") y registro público ([`docs/correcciones.md`](../docs/correcciones.md)), publicados en `main`
 - [ ] Escribir un artículo explicando el proyecto (para LinkedIn, blog o prensa)
 - [ ] Contactar con periodistas de datos o medios interesados en transparencia
 - [ ] Publicar en comunidades de datos abiertos y periodismo de datos
 
 **Entregable:** Proyecto listo para presentar en entrevistas, portfolio y para uso real por ciudadanos y periodistas.
+
+---
+
+### Plan de mejora de diciembre de 2026
+> Correcciones y saneamiento antes de la v1.0 (propuestas 1 a 24 del plan de mejora del 23-12-2026)
+
+- [x] **1** Procedimientos de PLACSP según la lista CODICE 2.13, con `procedimiento_codigo`, test contra la lista oficial y los datos corregidos ([`docs/correcciones.md`](../docs/correcciones.md))
+- [x] **2** Contratos menores medidos (sindicación 1143, [`docs/fuentes-datos.md`](../docs/fuentes-datos.md)) y aviso en "Sobre" de que no se incluyen
+- [x] **3** Primera publicación `develop` → `main` y proceso fijo ([`plans/proceso-publicacion.md`](proceso-publicacion.md))
+- [x] **4** Estado de la Fase 6 al día
+- [x] **5** Ramas `tarea/*` y un dueño por fichero caliente ([`plans/proceso-trabajo.md`](proceso-trabajo.md))
+- [x] **6** Acciones de los workflows fijadas por SHA
+- [x] **7** DNI y NIE de las personas físicas enmascarados en todo lo publicado, con identificador propio y test que falla si queda alguno
+- [x] **8** Tabla propia de procedimientos de TED (`PROCEDIMIENTOS_TED`), sin recurrir a la de PLACSP
+- [x] **9** Aviso de estados del XML desconocidos, test de estados contra CODICE y aviso de posibles duplicados
+- [x] **10** Campo `origen_fecha_publicacion` (`anuncio` o `respaldo`)
+- [x] **11** `npm run check` antes de la actualización semanal y umbral de caída del total en `validate.js`
+- [x] **13** Puerta de calidad para la difusión (Fase 7), plantilla "Error en los datos" y registro de correcciones
+- [x] **14** Utilidades compartidas de la web en `src/web/js/comun.js`
+- [x] **18** Fixtures reales de PLACSP con test dorado (los de TED quedan pendientes)
+
+Quedan las propuestas 12, 15 a 17 y 19 a 24.
 
 ---
 
