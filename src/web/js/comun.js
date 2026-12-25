@@ -38,6 +38,12 @@ const SEPARADOR_LISTA_CSV = ' | ';
 // Marca de orden de bytes: Excel abre el CSV como UTF-8
 const BOM = '\uFEFF';
 
+// Repositorio del proyecto, y plantilla y título (el `title:` de la plantilla,
+// en .github/ISSUE_TEMPLATE/) de las issues de errores en los datos
+const URL_REPOSITORIO = 'https://github.com/albus-quinctus/ContratosCAM';
+const PLANTILLA_ERROR = 'error-en-datos.md';
+const TITULO_ERROR = 'Error en los datos: ';
+
 // Elementos del modal "Sobre los datos"
 const IDS_MODAL_SOBRE = Object.freeze({
   boton: 'btn-sobre-datos',
@@ -173,6 +179,33 @@ function descargarCsv(prefijo, cabecera, filas) {
 }
 
 /**
+ * Enlace para abrir una issue que avise de un error en un contrato. Solo lleva
+ * la plantilla y el título: con `body` se perdería el texto de la plantilla.
+ * @param {object} contrato
+ * @param {string} urlFicha - Enlace a su ficha
+ * @returns {string}
+ */
+function urlAvisarError(contrato, urlFicha) {
+  const parametros = new URLSearchParams({
+    template: PLANTILLA_ERROR,
+    title: TITULO_ERROR + (contrato.expediente || contrato.id) + ' · ' + urlFicha,
+  });
+  return URL_REPOSITORIO + '/issues/new?' + parametros;
+}
+
+/**
+ * Muestra un mensaje en el cuerpo del modal (en vez de una ficha).
+ * @param {HTMLElement} contenido - Cuerpo del modal
+ * @param {string} texto
+ * @param {boolean} [cargando] - Si es true, con indicador de carga
+ */
+function mostrarEstadoModal(contenido, texto, cargando = false) {
+  contenido.innerHTML =
+    '<div class="empty-state">' + (cargando ? '<div class="loading-spinner"></div>' : '') + '<p></p></div>';
+  contenido.querySelector('p').textContent = texto;
+}
+
+/**
  * Indica si un clic cae fuera del cuadro del diálogo. Un clic en el fondo
  * (::backdrop) llega con el propio diálogo como destino.
  * @param {HTMLDialogElement} dialogo
@@ -250,6 +283,8 @@ window.Comun = Object.freeze({
   textoFechaDatos,
   mostrarFechaActualizacion,
   descargarCsv,
+  urlAvisarError,
+  mostrarEstadoModal,
   prepararDialogo,
   prepararDialogoDetalle,
   inicializarModalSobre,

@@ -186,6 +186,15 @@ async function cargarDetalle(contrato) {
 }
 
 /**
+ * Entrada del índice de la que salió un contrato del listado.
+ * @param {object} contrato - Contrato del listado devuelto por cargarSeleccion
+ * @returns {object|null} null si no viene de un listado cargado
+ */
+function entradaDe(contrato) {
+  return ubicaciones.get(contrato)?.entrada ?? null;
+}
+
+/**
  * Carga los contratos completos de varios contratos del listado.
  * @param {object[]} contratos
  * @returns {Promise<object[]>} Los contratos completos, en el mismo orden
@@ -475,6 +484,7 @@ window.DatosCAM = Object.freeze({
   cargarSeleccion,
   cargarDetalle,
   cargarDetalles,
+  entradaDe,
   cargarMeta,
   cargarResumen,
   montarSelectorAnios,
