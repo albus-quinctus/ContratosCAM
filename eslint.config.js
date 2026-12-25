@@ -28,11 +28,13 @@ export default [
       sourceType: 'script',
       globals: {
         ...globals.browser,
-        // Definidos por otros <script> de la página: Chart.js (CDN),
-        // i18next (js/vendor/), DatosCAM (js/datos.js), Filtros (js/filtros.js) y Presentacion
-        // (js/presentacion.js)
+        // Definidos por otros <script> de la página: Chart.js (js/vendor/, se
+        // carga cuando se ven las gráficas), i18next (js/vendor/), CalculosCAM
+        // (js/calculos.js), DatosCAM (js/datos.js), Filtros (js/filtros.js) y
+        // Presentacion (js/presentacion.js)
         Chart: 'readonly',
         i18next: 'readonly',
+        CalculosCAM: 'readonly',
         DatosCAM: 'readonly',
         Filtros: 'readonly',
         Presentacion: 'readonly',

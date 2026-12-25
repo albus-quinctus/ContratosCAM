@@ -48,6 +48,11 @@ const COLORES = Object.freeze([
   '#3d5a73', '#b08d57', '#4f6b52', '#cfc9bd', '#8c5a3c',
 ]);
 
+// Chart.js, servido desde el propio sitio: solo se descarga cuando se va a ver
+// alguna gráfica
+const VERSION_CHART = '4.4.0';
+const URL_CHART = window.I18n.urlRaiz + 'js/vendor/chart.js-' + VERSION_CHART + '/chart.umd.js';
+
 // Preferencia del sistema para reducir las animaciones
 const CONSULTA_MOVIMIENTO_REDUCIDO = '(prefers-reduced-motion: reduce)';
 
@@ -258,15 +263,25 @@ function reglaConcentracion(clave) {
 }
 
 /**
- * Escribe la entradilla con las cifras del año más reciente. Se oculta si no
- * hay fechas.
+ * Escribe la entradilla con las cifras del año más reciente de unos
+ * contratos (ver mostrarEntradillaPeriodo).
  * @param {HTMLElement} el
  * @param {object[]} contratos - Contratos de los años marcados
  * @param {string} [generadoEn] - meta.generado_en
  * @param {string} [clave] - Texto de la entradilla en esa página
  */
-function mostrarEntradillaCifras(el, contratos, generadoEn, clave = CLAVE_ENTRADILLA) {
-  const periodo = DatosCAM.periodoReciente(contratos, generadoEn);
+function mostrarEntradillaCifras(el, contratos, generadoEn, clave) {
+  mostrarEntradillaPeriodo(el, DatosCAM.periodoReciente(contratos, generadoEn), clave);
+}
+
+/**
+ * Escribe la entradilla con las cifras de un periodo ya calculado (p. ej. el
+ * del resumen de la portada). Se oculta si no hay periodo.
+ * @param {HTMLElement} el
+ * @param {{ anio: number, corte: string, actual: number }|null} periodo - Ver DatosCAM.periodoReciente
+ * @param {string} [clave] - Texto de la entradilla en esa página
+ */
+function mostrarEntradillaPeriodo(el, periodo, clave = CLAVE_ENTRADILLA) {
   el.hidden = !periodo;
   if (!periodo) return;
   el.textContent = t(clave, {
@@ -298,17 +313,71 @@ function mostrarPieGrafica(canvas, claveCalculo, fechaDatos) {
     : t('comun.pieGraficaSinFecha', { calculo });
 }
 
+// Descarga de Chart.js, única para toda la página
+let cargaChart = null;
+// Carga de las gráficas de cada sección, para observarla una sola vez
+const cargasPorSeccion = new WeakMap();
+
 /**
- * Indica si Chart.js ha cargado. Se carga desde un CDN, así que puede faltar
- * (bloqueadores, CDN caído): en ese caso se oculta la sección de las gráficas
- * y el resto de la página sigue funcionando.
- * @param {HTMLElement} seccion - Sección que contiene las gráficas
+ * Indica si Chart.js está disponible.
  * @returns {boolean}
  */
-function graficasDisponibles(seccion) {
-  const disponibles = typeof window.Chart === 'function';
-  if (!disponibles) seccion.hidden = true;
-  return disponibles;
+function chartCargado() {
+  return typeof window.Chart === 'function';
+}
+
+/**
+ * Inserta el <script> de Chart.js la primera vez que se pide.
+ * @returns {Promise<boolean>} false si no se ha podido cargar
+ */
+function descargarChart() {
+  if (!cargaChart) {
+    cargaChart = new Promise(resolve => {
+      const script = document.createElement('script');
+      script.src = URL_CHART;
+      script.addEventListener('load', () => resolve(chartCargado()));
+      script.addEventListener('error', () => resolve(false));
+      document.head.append(script);
+    });
+  }
+  return cargaChart;
+}
+
+/**
+ * Espera a que un elemento entre en pantalla. Sin IntersectionObserver no
+ * espera.
+ * @param {HTMLElement} elemento
+ * @returns {Promise<void>}
+ */
+function esperarEnPantalla(elemento) {
+  if (!('IntersectionObserver' in window)) return Promise.resolve();
+  return new Promise(resolve => {
+    const observador = new IntersectionObserver(entradas => {
+      if (!entradas.some(entrada => entrada.isIntersecting)) return;
+      observador.disconnect();
+      resolve();
+    });
+    observador.observe(elemento);
+  });
+}
+
+/**
+ * Carga Chart.js cuando la sección de las gráficas entra en pantalla. Si la
+ * descarga falla, oculta la sección y el resto de la página sigue funcionando.
+ * @param {HTMLElement} seccion - Sección que contiene las gráficas
+ * @returns {Promise<boolean>} true cuando ya se pueden crear las gráficas
+ */
+function cargarGraficas(seccion) {
+  if (chartCargado()) return Promise.resolve(true);
+  if (!cargasPorSeccion.has(seccion)) {
+    cargasPorSeccion.set(seccion, esperarEnPantalla(seccion)
+      .then(descargarChart)
+      .then(cargado => {
+        if (!cargado) seccion.hidden = true;
+        return cargado;
+      }));
+  }
+  return cargasPorSeccion.get(seccion);
 }
 
 /**
@@ -421,9 +490,10 @@ window.Presentacion = Object.freeze({
   mostrarTitular,
   reglaConcentracion,
   mostrarEntradillaCifras,
+  mostrarEntradillaPeriodo,
   mostrarPieGrafica,
   tituloGrafica,
-  graficasDisponibles,
+  cargarGraficas,
   aplicarEstiloGraficas,
   animacionGraficas,
   subirAlInicio,
