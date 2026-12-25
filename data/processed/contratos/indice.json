@@ -811,6 +811,56 @@
       "anadidos": 0,
       "modificados": 619,
       "sin_cambios": 66986
+    },
+    {
+      "tipo": "correccion",
+      "fecha": "2026-12-25T02:34:34.247Z",
+      "correccion": "005-duracion-cero-meses",
+      "motivo": "Duración de 0 meses: eran plazos de menos de 15 días redondeados a meses, cuyo valor no se guardó; pasa a no constar",
+      "modificados": 7930,
+      "cambios": [
+        {
+          "antes": 0,
+          "despues": null,
+          "total": 7930
+        }
+      ]
+    },
+    {
+      "tipo": "correccion",
+      "fecha": "2026-12-25T02:34:34.247Z",
+      "correccion": "007-importe-suma-de-lotes",
+      "motivo": "Importe de contratos con varios lotes: se guardó solo el del primer lote; pasa a ser la suma de todos",
+      "modificados": 353,
+      "cambios": [
+        {
+          "iva": "suma",
+          "total": 323
+        },
+        {
+          "iva": "sin_constar",
+          "total": 30
+        }
+      ]
+    },
+    {
+      "tipo": "correccion",
+      "fecha": "2026-12-25T02:34:34.247Z",
+      "correccion": "008-importe-iva-incoherente",
+      "motivo": "Importe con IVA menor que el importe sin IVA: no puede ser correcto; pasa a no constar",
+      "modificados": 2,
+      "cambios": [
+        {
+          "antes": 100,
+          "despues": null,
+          "total": 1
+        },
+        {
+          "antes": 20,
+          "despues": null,
+          "total": 1
+        }
+      ]
     }
   ]
 }
