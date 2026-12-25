@@ -69,7 +69,12 @@
     "importeAdjudicado": "Awarded amount",
     "techoAcuerdosMarco": "Framework agreement ceilings",
     "techoAparte": "Separately: {{importe}} in framework agreement ceilings",
-    "acuerdoMarco": "Framework agreement"
+    "acuerdoMarco": "Framework agreement",
+    "resultados_zero": "· $t(comun.sinResultados)",
+    "resultados_one": "· {{count, number}} result",
+    "resultados_other": "· {{count, number}} results",
+    "pieGrafica": "Source: PLACSP and CAM Transparency Portal · Data as of {{fecha}} · {{calculo}}",
+    "pieGraficaSinFecha": "Source: PLACSP and CAM Transparency Portal · {{calculo}}"
   },
   "filtros": {
     "quitados_one": "A filter was removed because the selected years have no contracts with that value: {{lista}}",
@@ -191,15 +196,12 @@
     "titular": "What does the Community of Madrid spend its money on?",
     "entradilla": "The public contracts awarded by the Community, its bodies and the region's town councils, gathered from official sources and openly searchable.",
     "notaImporte": "Sum of the amounts excluding VAT of the contracts that match the search and filters, in the selected years, as published by the source. Framework agreement spending ceilings are added up separately.",
-    "organismos": "Contracting bodies",
     "busquedaAria": "Search and filters",
     "busquedaPlaceholder": "Search by subject, contracting body, contractor, tax ID or file number...",
     "busquedaInputAria": "Search contracts",
     "buscando": "Searching:",
     "modoBusqueda": "( all must match )",
     "resultadosAria": "Search results",
-    "contratosEncontrados_one": "{{count, number}} contract found",
-    "contratosEncontrados_other": "{{count, number}} contracts found",
     "sinContratos": "No contracts match the selected filters.",
     "cargandoContratos": "Loading contracts...",
     "paginacionAria": "Results pagination",
@@ -217,7 +219,13 @@
       "evolucionAria": "Monthly trend chart",
       "procedimientos": "Breakdown by procedure",
       "procedimientosAria": "Chart of the breakdown by procedure",
-      "contratosPublicados": "Contracts published"
+      "contratosPublicados": "Contracts published",
+      "calculo": {
+        "tipos": "Number of contracts of each type among those matching the search and filters.",
+        "organismos": "The ten contracting bodies with the most contracts among those matching the search and filters.",
+        "evolucion": "Number of contracts by month of publication; contracts with no date are not counted.",
+        "procedimientos": "Number of contracts under each procedure among those matching the search and filters."
+      }
     },
     "detalle": {
       "titulo": "Contract details",
@@ -235,6 +243,19 @@
       "verAnuncio": "View original notice ↗",
       "valorEstimado": "Estimated value",
       "marcasImporte": "About this amount"
+    },
+    "statContratos": "contracts in {{anios}}",
+    "statContratosRango": "contracts from {{desde}} to {{hasta}}",
+    "statContratosSinFecha": "contracts with no date",
+    "statImporte": "awarded amount",
+    "statOrganismos": "contracting bodies",
+    "statAdjudicatarios": "distinct contractors",
+    "tituloResultados": "Contracts",
+    "tablaCaption": "Contracts that match the search and filters",
+    "entradillaCifras_one": "From 1 January to {{fecha}} {{anio}}, there is {{count, number}} contract with a publication date in that year.",
+    "entradillaCifras_other": "From 1 January to {{fecha}} {{anio}}, there are {{count, number}} contracts with a publication date in that year.",
+    "titulares": {
+      "concentracion": "{{numero}} contractors account for {{porcentaje}} of the awarded amount"
     }
   },
   "ranking": {
@@ -268,8 +289,6 @@
     "colDetalle": "Details",
     "cargandoRanking": "Loading ranking...",
     "paginacionAria": "Ranking pagination",
-    "adjudicatariosEncontrados_one": "{{count, number}} contractor found",
-    "adjudicatariosEncontrados_other": "{{count, number}} contractors found",
     "sinAdjudicatarios": "No contractors match the selected filters.",
     "verContratosDe": "View contracts for {{nombre}}",
     "ver": "View →",
@@ -281,10 +300,10 @@
     "detalle": {
       "importeMedioContrato": "Average amount per contract",
       "desgloseTipo": "Breakdown by contract type",
-      "organismosContratantes": "Contracting bodies ({{count}})",
+      "organismosContratantes": "Contracting bodies ({{count, number}})",
       "participacionUtes": "UTE participation ({{count}})",
-      "uteContratos_one": "{{count}} contract",
-      "uteContratos_other": "{{count}} contracts",
+      "uteContratos_one": "{{count, number}} contract",
+      "uteContratos_other": "{{count, number}} contracts",
       "uteTotal": "{{importe}} total",
       "uteEstimado": "~{{importe}} estimated (÷{{miembros}})",
       "contratosIndividuales": "Individual contracts",
@@ -292,7 +311,17 @@
       "colEnlace": "Link",
       "verAnuncioOficial": "View official notice",
       "masContratos": "Showing the 20 highest-value contracts out of {{total, number}}."
-    }
+    },
+    "graficaTituloContratos": "Top 10 contractors by number of contracts",
+    "calculoImporte": "Sum of the amounts excluding VAT of each contractor's contracts; the first ten in the table are shown.",
+    "calculoContratos": "Number of contracts of each contractor; the first ten in the table are shown.",
+    "tituloResultados": "Contractors",
+    "tablaCaption": "Contractors that match the search and filters",
+    "titulares": {
+      "concentracion": "{{numero}} contractors account for {{porcentaje}} of the awarded amount"
+    },
+    "entradillaCifras_one": "From 1 January to {{fecha}} {{anio}}, there is {{count, number}} contract with a publication date in that year. The ranking adds up those that already have a contractor.",
+    "entradillaCifras_other": "From 1 January to {{fecha}} {{anio}}, there are {{count, number}} contracts with a publication date in that year. The ranking adds up those that already have a contractor."
   },
   "footer": {
     "fuentes": "Data from the <a href=\"https://contrataciondelestado.es\" target=\"_blank\" rel=\"noopener noreferrer\">Spanish Public Procurement Platform</a> and the <a href=\"https://www.comunidad.madrid/transparencia\" target=\"_blank\" rel=\"noopener noreferrer\">CAM Transparency Portal</a>. Reuse permitted under <a href=\"https://www.boe.es/buscar/act.php?id=BOE-A-2007-19814\" target=\"_blank\" rel=\"noopener noreferrer\">Law 37/2007</a>.",
@@ -300,16 +329,16 @@
   },
   "notas": {
     "fuente": "<strong>Source:</strong> Spanish Public Sector Procurement Platform and Transparency Portal of the Community of Madrid. Own elaboration.",
-    "techo_one": "{{count}} framework agreement adds up separately to a ceiling of {{importe}}",
-    "techo_other": "{{count}} framework agreements add up separately to ceilings of {{importe}}",
-    "fueraDeTotales_one": "{{count}} contract is not added up because of an obvious source error",
-    "fueraDeTotales_other": "{{count}} contracts are not added up because of an obvious source error",
-    "sinImporte_one": "{{count}} contract publishes no amount",
-    "sinImporte_other": "{{count}} contracts publish no amount",
-    "sinRepartir_one": "{{count}} contract with lots for several companies does not say how much goes to each ({{importe}})",
-    "sinRepartir_other": "{{count}} contracts with lots for several companies do not say how much goes to each ({{importe}})",
-    "acuerdosMarcoAparte_one": "{{count}} framework agreement from these years is in the «Framework agreement ceilings» view",
-    "acuerdosMarcoAparte_other": "{{count}} framework agreements from these years are in the «Framework agreement ceilings» view",
+    "techo_one": "{{count, number}} framework agreement adds up separately to a ceiling of {{importe}}",
+    "techo_other": "{{count, number}} framework agreements add up separately to ceilings of {{importe}}",
+    "fueraDeTotales_one": "{{count, number}} contract is not added up because of an obvious source error",
+    "fueraDeTotales_other": "{{count, number}} contracts are not added up because of an obvious source error",
+    "sinImporte_one": "{{count, number}} contract publishes no amount",
+    "sinImporte_other": "{{count, number}} contracts publish no amount",
+    "sinRepartir_one": "{{count, number}} contract with lots for several companies does not say how much goes to each ({{importe}})",
+    "sinRepartir_other": "{{count, number}} contracts with lots for several companies do not say how much goes to each ({{importe}})",
+    "acuerdosMarcoAparte_one": "{{count, number}} framework agreement from these years is in the «Framework agreement ceilings» view",
+    "acuerdosMarcoAparte_other": "{{count, number}} framework agreements from these years are in the «Framework agreement ceilings» view",
     "comoLeer": "How to read the figures"
   },
   "sobre": {

@@ -17,10 +17,10 @@ import { test, expect } from '@playwright/test';
 // Páginas del sitio, el dato que solo aparece cuando han cargado los contratos,
 // la sección que contiene sus gráficas y el botón de cada fila que abre el detalle
 const PAGINAS = [
-  { ruta: '/', botonDetalle: '.btn-ficha', idioma: 'es', estadistica: '#stat-total', graficas: '#estadisticas' },
-  { ruta: '/ranking.html', botonDetalle: '.btn-detalle', idioma: 'es', estadistica: '#stat-total-adj', graficas: '.chart-section-ranking' },
-  { ruta: '/en/', botonDetalle: '.btn-ficha', idioma: 'en', estadistica: '#stat-total', graficas: '#estadisticas' },
-  { ruta: '/en/ranking.html', botonDetalle: '.btn-detalle', idioma: 'en', estadistica: '#stat-total-adj', graficas: '.chart-section-ranking' },
+  { ruta: '/', botonDetalle: '.btn-ficha', idioma: 'es', estadistica: '#stat-total', graficas: '#estadisticas', tabla: '#tabla-contratos', entradilla: 'indice' },
+  { ruta: '/ranking.html', botonDetalle: '.btn-detalle', idioma: 'es', estadistica: '#stat-total-adj', graficas: '.chart-section-ranking', tabla: '#tabla-ranking', entradilla: 'ranking' },
+  { ruta: '/en/', botonDetalle: '.btn-ficha', idioma: 'en', estadistica: '#stat-total', graficas: '#estadisticas', tabla: '#tabla-contratos', entradilla: 'indice' },
+  { ruta: '/en/ranking.html', botonDetalle: '.btn-detalle', idioma: 'en', estadistica: '#stat-total-adj', graficas: '.chart-section-ranking', tabla: '#tabla-ranking', entradilla: 'ranking' },
 ];
 
 // Páginas de contenido estático: sin datos que cargar, solo idioma y textos
@@ -179,6 +179,8 @@ for (const pagina of PAGINAS_RANKING) {
     await comprobarDatosCargados(page, pagina);
     await page.locator('#tabla-body tr').first().click();
     await expect(page.locator(`${CELDA_ENLACE_RANKING} a[href^="http"]`).first()).toBeVisible();
+    await expect(page.locator('#modal-content table caption'))
+      .toHaveText(leerTraducciones(pagina.idioma).ranking.detalle.contratosIndividuales);
     expect(errores).toEqual([]);
   });
 }
@@ -360,7 +362,7 @@ for (const pagina of PAGINAS_INDICE) {
     await expect(page.locator('#aviso-importe')).toHaveText(traducciones.filtros.importeRangoInvalido);
     await expect(page.locator('#filtro-importe-min')).toHaveAttribute('aria-invalid', 'true');
     await expect(page.locator('#filtro-importe-max')).toHaveAttribute('aria-invalid', 'true');
-    await expect(page.locator('#results-count')).not.toHaveText(traducciones.comun.sinResultados);
+    await expect(page.locator('#results-count')).not.toContainText(traducciones.comun.sinResultados);
     await page.locator('#filtro-importe-min').fill('');
     await expect(page.locator('#aviso-importe')).toBeHidden();
     expect(errores).toEqual([]);
@@ -686,8 +688,15 @@ test('al cambiar de métrica, la tabla de la gráfica del ranking y el botón pu
   await expect(cabecera).toHaveText(textos.ejeImporte);
   const porContratos = page.locator('.chart-toggle-btn[data-metric="contratos"]');
   await expect(porContratos).toHaveAttribute('aria-pressed', 'false');
+  const titulo = page.locator(`${pagina.graficas} .chart-title`);
+  const pie = page.locator(PIE_GRAFICA_RANKING);
+  await expect(titulo).toHaveText(textos.graficaTitulo);
+  await expect(pie).toContainText(textos.calculoImporte);
   await porContratos.click();
   await expect(cabecera).toHaveText(textos.ejeContratos);
+  await expect(titulo).toHaveText(textos.graficaTituloContratos);
+  await expect(pie).toContainText(textos.calculoContratos);
+  await expect(page.locator(`${TABLA_GRAFICA} caption`)).toHaveText(textos.graficaTituloContratos);
   await expect(porContratos).toHaveAttribute('aria-pressed', 'true');
   await expect(page.locator('.chart-toggle-btn[aria-pressed="true"]')).toHaveCount(1);
   expect(errores).toEqual([]);
@@ -727,3 +736,179 @@ test('los controles pequeños miden al menos 24 px', async ({ page }) => {
     }
   }
 });
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Diseño de informe: números, cifras en texto, pies de gráfica y tablas
+// ─────────────────────────────────────────────────────────────────────────────
+
+// Metadatos de la última actualización (ver src/web/js/datos.js)
+const RUTA_META = '/data/processed/meta.json';
+const FORMATO_FECHA_DATOS = Object.freeze({ year: 'numeric', month: 'long', day: 'numeric' });
+const PIE_GRAFICA_RANKING = '#chart-top10-pie';
+const ENTRADILLA_CIFRAS = '#entradilla-cifras';
+const TITULAR = '#apertura-titular';
+// Número de cuatro cifras, el que es-ES no separa por defecto
+const NUMERO_CUATRO_CIFRAS = 8319;
+// Cómo se escribe ese número en cada idioma, suelto, como importe y en un texto
+const NUMEROS_ESPERADOS = Object.freeze({
+  es: { numero: '8.319', importe: /^8\.319\s€$/ },
+  en: { numero: '8,319', importe: /^€8,319$/ },
+});
+// Relación de contraste mínima de WCAG AA para texto normal
+const CONTRASTE_AA = 4.5;
+
+for (const pagina of PAGINAS_INDICE) {
+  test(`${pagina.ruta}: los números de cuatro cifras llevan separador de miles`, async ({ page }) => {
+    const errores = await abrirSinCdn(page, pagina.ruta);
+    await comprobarDatosCargados(page, pagina);
+    const textos = await page.evaluate(valor => ({
+      numero: window.Comun.formatearNumero(valor),
+      importe: window.Comun.formatearImporte(valor),
+      traducido: window.I18n.t('anios.contratos', { count: valor }),
+    }), NUMERO_CUATRO_CIFRAS);
+    const esperado = NUMEROS_ESPERADOS[pagina.idioma];
+    expect(textos.numero).toBe(esperado.numero);
+    expect(textos.importe).toMatch(esperado.importe);
+    expect(textos.traducido).toContain(esperado.numero);
+    expect(errores).toEqual([]);
+  });
+}
+
+for (const pagina of PAGINAS_ESPANOL) {
+  test(`${pagina.ruta}: cada gráfica tiene un pie con la fecha de los datos`, async ({ page, request }) => {
+    const meta = await (await request.get(RUTA_META)).json();
+    const fecha = new Date(meta.generado_en).toLocaleDateString(LOCALE_INTL[pagina.idioma], FORMATO_FECHA_DATOS);
+    const errores = vigilarErrores(page);
+    await page.goto(pagina.ruta);
+    await comprobarDatosCargados(page, pagina);
+    await expect(page.locator(TABLA_GRAFICA).first()).toBeAttached();
+    for (const grafica of await page.locator(`${pagina.graficas} canvas`).all()) {
+      await expect(page.locator(`#${await grafica.getAttribute('id')}-pie`)).toContainText(fecha);
+    }
+    expect(errores).toEqual([]);
+  });
+}
+
+/**
+ * Contratos inventados de un año, repartidos entre varios adjudicatarios.
+ * @param {string} anio
+ * @param {number} cuantos
+ * @param {number} [adjudicatarios] - Por defecto, uno distinto en cada contrato
+ */
+function contratosSinteticos(anio, cuantos, adjudicatarios = cuantos) {
+  return Array.from({ length: cuantos }, (_, i) => ({
+    id: `${anio}-${i}`,
+    expediente: `${i}/${anio}`,
+    objeto: `Contrato de prueba ${i}`,
+    organismo: 'Organismo de prueba',
+    adjudicatario: `Empresa de prueba ${i % adjudicatarios}`,
+    importe: 1000,
+    fecha_publicacion: `${anio}-01-01`,
+  }));
+}
+
+/**
+ * Sirve contratos inventados en lugar de los de los dos años más recientes.
+ * @param {import('@playwright/test').Page} page
+ * @param {import('@playwright/test').APIRequestContext} request
+ * @param {(anio: string, posicion: number) => object[]} contratosDe - posicion 0 es el más reciente
+ * @returns {Promise<string>} El año más reciente
+ */
+async function servirSinteticos(page, request, contratosDe) {
+  const indice = await (await request.get(RUTA_INDICE)).json();
+  const recientes = indice.archivos.filter(a => a.anio).slice(0, 2);
+  for (const [posicion, entrada] of recientes.entries()) {
+    await page.route(`**${RUTA_DATOS}${entrada.archivo}`,
+      ruta => ruta.fulfill({ json: contratosDe(entrada.anio, posicion) }));
+  }
+  return recientes[0].anio;
+}
+
+// Contratos de cada año, adjudicatarios entre los que se reparten y el titular que sale
+const CASOS_TITULAR = Object.freeze([
+  { nombre: 'con el importe concentrado en 10 adjudicatarios', contratos: 600, adjudicatarios: 10, clave: 'concentracion' },
+  { nombre: 'sin concentración', contratos: 600, adjudicatarios: 600, clave: null },
+]);
+
+for (const { nombre, contratos, adjudicatarios, clave } of CASOS_TITULAR) {
+  test(`el titular de la portada, ${nombre}`, async ({ page, request }) => {
+    const pagina = PAGINAS_INDICE[0];
+    await servirSinteticos(page, request, anio => contratosSinteticos(anio, contratos, adjudicatarios));
+    const errores = await abrirSinCdn(page, pagina.ruta);
+    await comprobarDatosCargados(page, pagina);
+    const textos = leerTraducciones(pagina.idioma).indice;
+    const porcentaje = (1).toLocaleString(LOCALE_INTL[pagina.idioma], { style: 'percent' });
+    const esperado = clave
+      ? textos.titulares[clave].replace('{{numero}}', adjudicatarios).replace('{{porcentaje}}', porcentaje)
+      : textos.titular;
+    await expect(page.locator(TITULAR)).toHaveText(esperado);
+    expect(errores).toEqual([]);
+  });
+}
+
+for (const pagina of PAGINAS_ESPANOL) {
+  test(`${pagina.ruta}: la entradilla cuenta solo los contratos del año más reciente`, async ({ page, request }) => {
+    const anio = await servirSinteticos(page, request,
+      (anioServido, posicion) => contratosSinteticos(anioServido, posicion === 0 ? NUMERO_CUATRO_CIFRAS : 1));
+    const errores = await abrirSinCdn(page, pagina.ruta);
+    await comprobarDatosCargados(page, pagina);
+    const esperado = leerTraducciones(pagina.idioma)[pagina.entradilla].entradillaCifras_other
+      .replace('{{fecha}}', '1 de enero')
+      .replace('{{anio}}', anio)
+      .replace(MARCADOR_NUMERO, NUMEROS_ESPERADOS[pagina.idioma].numero);
+    await expect(page.locator(ENTRADILLA_CIFRAS)).toHaveText(esperado);
+    expect(errores).toEqual([]);
+  });
+
+  test(`${pagina.ruta}: sus tablas tienen título`, async ({ page }) => {
+    const errores = vigilarErrores(page);
+    await page.goto(pagina.ruta);
+    await comprobarDatosCargados(page, pagina);
+    const textos = leerTraducciones(pagina.idioma)[pagina.entradilla];
+    await expect(page.locator(`${pagina.tabla} caption`)).toHaveText(textos.tablaCaption);
+    await expect(page.locator(TABLA_GRAFICA).first()).toBeAttached();
+    for (const tabla of await page.locator(`${TABLA_GRAFICA} table`).all()) {
+      await expect(tabla.locator('caption')).toHaveText(/\S/);
+    }
+    expect(errores).toEqual([]);
+  });
+}
+
+/**
+ * Relación de contraste (WCAG) entre el texto de un elemento y el fondo de su fila.
+ * @param {import('@playwright/test').Locator} texto
+ */
+function contrasteConSuFila(texto) {
+  return texto.evaluate(el => {
+    const luminancia = color => {
+      const [r, g, b] = color.match(/[\d.]+/g).slice(0, 3)
+        .map(canal => canal / 255)
+        .map(c => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4));
+      return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+    };
+    const [menor, mayor] = [getComputedStyle(el).color, getComputedStyle(el.closest('tr')).backgroundColor]
+      .map(luminancia).sort((a, b) => a - b);
+    return (mayor + 0.05) / (menor + 0.05);
+  });
+}
+
+test('el texto apagado de una fila resaltada cumple el contraste AA', async ({ page }) => {
+  const errores = await abrirSinCdn(page, PAGINAS_INDICE[0].ruta);
+  await comprobarDatosCargados(page, PAGINAS_INDICE[0]);
+  const fila = page.locator('#tabla-body tr').first();
+  await fila.hover();
+  for (const selector of ['.cell-organismo', '.cell-tipo']) {
+    await expect.poll(() => contrasteConSuFila(fila.locator(selector)), selector).toBeGreaterThanOrEqual(CONTRASTE_AA);
+  }
+  expect(errores).toEqual([]);
+});
+
+for (const pagina of PAGINAS_INDICE) {
+  test(`${pagina.ruta}: el tipo va bajo el objeto, sin columna propia`, async ({ page }) => {
+    const errores = await abrirSinCdn(page, pagina.ruta);
+    await comprobarDatosCargados(page, pagina);
+    await expect(page.locator('#tabla-body td.col-objeto .cell-tipo').first()).toHaveText(/\S/);
+    await expect(page.locator('th.col-tipo')).toHaveCount(0);
+    expect(errores).toEqual([]);
+  });
+}

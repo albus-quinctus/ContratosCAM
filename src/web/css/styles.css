@@ -35,7 +35,7 @@
   --color-rule:         #16191f;   /* Regla gruesa */
   --color-text:         #16191f;
   --color-text-soft:    #3d434d;
-  --color-text-muted:   #6a6f78;
+  --color-text-muted:   #666a73;
 
   --font-serif: 'Iowan Old Style', 'Palatino Linotype', Palatino, 'Book Antiqua', Georgia, serif;
   --font-sans:  system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
@@ -216,6 +216,13 @@ main[tabindex="-1"]:focus { outline: none; }
   color: var(--color-text-soft);
 }
 
+/* Frase con las cifras del año más reciente */
+.entradilla-cifras {
+  font-size: .95rem;
+  color: var(--color-text-soft);
+  margin-top: .6rem;
+}
+
 /* Datos clave */
 .stats-bar {
   display: grid;
@@ -236,6 +243,9 @@ main[tabindex="-1"]:focus { outline: none; }
   line-height: 1.05;
   overflow-wrap: anywhere;
 }
+
+/* Unidad de la cifra (millones) */
+.stat-number small { font-size: 1.05rem; }
 
 /* Dato que es un nombre y no una cifra (mayor adjudicatario) */
 .stat-number--texto {
@@ -492,6 +502,11 @@ main[tabindex="-1"]:focus { outline: none; }
   font-weight: 700;
 }
 
+.results-count-num {
+  font-weight: 400;
+  color: var(--color-text-soft);
+}
+
 /* ── Tabla ───────────────────────────────────────────────────────────────── */
 .table-wrapper {
   overflow-x: auto;
@@ -569,7 +584,6 @@ main[tabindex="-1"]:focus { outline: none; }
 
 .col-objeto      { min-width: 280px; max-width: 400px; }
 .col-organismo   { min-width: 180px; max-width: 240px; }
-.col-tipo        { min-width: 100px; }
 .col-estado      { min-width: 110px; white-space: nowrap; }
 .col-importe     { min-width: 110px; text-align: right; white-space: nowrap; }
 .col-fecha       { min-width: 95px; white-space: nowrap; }
@@ -594,6 +608,12 @@ main[tabindex="-1"]:focus { outline: none; }
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
+}
+
+/* Tipo de contrato, bajo el objeto */
+.cell-tipo {
+  font-size: .82rem;
+  color: var(--color-text-muted);
 }
 
 /* Resaltado de términos de búsqueda */
@@ -854,6 +874,15 @@ a.badge--marca { text-decoration: underline dotted; text-underline-offset: .15em
   font-variant-numeric: tabular-nums;
 }
 
+/* Fuente, fecha y cálculo de cada gráfica */
+.chart-pie {
+  margin-top: .6rem;
+  padding-top: .4rem;
+  border-top: 1px solid var(--color-border);
+  font-size: .78rem;
+  color: var(--color-text-muted);
+}
+
 /* ── Modal de detalle ────────────────────────────────────────────────────── */
 /* Diálogos nativos; margin: auto los centra pese al reset de márgenes */
 .modal {
@@ -1010,7 +1039,7 @@ body:has(dialog.modal[open]) { overflow: hidden; }
     grid-template-areas:
       "objeto objeto objeto importe"
       "organismo organismo organismo organismo"
-      "estado fecha tipo tipo"
+      "estado fecha . ."
       "adjudicatario adjudicatario adjudicatario adjudicatario";
     column-gap: .75rem;
     padding: .8rem 0;
@@ -1021,7 +1050,6 @@ body:has(dialog.modal[open]) { overflow: hidden; }
   .contratos-table:not(.ranking-table) .col-organismo     { grid-area: organismo; margin-top: .15rem; }
   .contratos-table:not(.ranking-table) .col-estado        { grid-area: estado; margin-top: .2rem; }
   .contratos-table:not(.ranking-table) .col-fecha         { grid-area: fecha; margin-top: .2rem; }
-  .contratos-table:not(.ranking-table) .col-tipo          { grid-area: tipo; margin-top: .2rem; }
   .contratos-table:not(.ranking-table) .col-adjudicatario { grid-area: adjudicatario; margin-top: .1rem; }
   .contratos-table:not(.ranking-table) .col-organismo .cell-organismo { -webkit-line-clamp: 1; }
   .contratos-table:not(.ranking-table) td[colspan] { grid-column: 1 / -1; }

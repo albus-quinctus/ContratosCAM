@@ -89,25 +89,26 @@
         <p class="antetitulo" data-i18n="indice.antetitulo">Transparencia</p>
         <h2 class="apertura-titular" id="apertura-titular" data-i18n="indice.titular">¿En qué gasta la Comunidad de Madrid?</h2>
         <p class="entradilla" data-i18n="indice.entradilla">Los contratos públicos adjudicados por la Comunidad, sus organismos y los ayuntamientos de la región, reunidos a partir de fuentes oficiales y consultables en abierto.</p>
+        <p class="entradilla-cifras" id="entradilla-cifras" aria-live="polite" hidden></p>
       </div>
 
       <div class="stats-bar" id="stats-bar" role="group" aria-label="Resumen de datos" data-i18n-aria-label="indice.statsAria">
         <div class="stat-card">
           <span class="stat-number" id="stat-total">—</span>
-          <span class="stat-label" data-i18n="comun.contratos">Contratos</span>
+          <span class="stat-label" id="stat-total-etiqueta" data-i18n="comun.contratos">Contratos</span>
         </div>
         <div class="stat-card">
           <span class="stat-number" id="stat-importe">—</span>
-          <span class="stat-label"><span data-i18n="comun.importeAdjudicado">Importe adjudicado</span><sup class="llamada"><a href="#nota-importe">1</a></sup></span>
+          <span class="stat-label"><span data-i18n="indice.statImporte">importe adjudicado</span><sup class="llamada"><a href="#nota-importe">1</a></sup></span>
           <span class="stat-extra" id="stat-techo" hidden></span>
         </div>
         <div class="stat-card">
           <span class="stat-number" id="stat-organismos">—</span>
-          <span class="stat-label" data-i18n="indice.organismos">Organismos</span>
+          <span class="stat-label" data-i18n="indice.statOrganismos">organismos contratantes</span>
         </div>
         <div class="stat-card">
           <span class="stat-number" id="stat-adjudicatarios">—</span>
-          <span class="stat-label" data-i18n="comun.adjudicatarios">Adjudicatarios</span>
+          <span class="stat-label" data-i18n="indice.statAdjudicatarios">adjudicatarios distintos</span>
         </div>
       </div>
     </section>
@@ -221,11 +222,11 @@
       <!-- Tabla de contratos -->
       <div class="table-wrapper">
         <table class="contratos-table" id="tabla-contratos">
+          <caption class="sr-only" data-i18n="indice.tablaCaption">Contratos que cumplen la búsqueda y los filtros</caption>
           <thead>
             <tr>
               <th class="col-objeto sortable" data-col="objeto"><button type="button" class="boton-orden"><span data-i18n="indice.colObjeto">Objeto del contrato</span> <span class="sort-icon" aria-hidden="true">↕</span></button></th>
               <th class="col-organismo sortable" data-col="organismo"><button type="button" class="boton-orden"><span data-i18n="comun.organismo">Organismo</span> <span class="sort-icon" aria-hidden="true">↕</span></button></th>
-              <th class="col-tipo" data-i18n="comun.tipo">Tipo</th>
               <th class="col-estado" data-i18n="comun.estado">Estado</th>
               <th class="col-importe sortable" data-col="importe"><button type="button" class="boton-orden"><span data-i18n="comun.importe">Importe</span> <span class="sort-icon" aria-hidden="true">↕</span></button></th>
               <th class="col-fecha sortable" data-col="fecha_publicacion"><button type="button" class="boton-orden"><span data-i18n="comun.fecha">Fecha</span> <span class="sort-icon" aria-hidden="true">↕</span></button></th>
@@ -234,7 +235,7 @@
           </thead>
           <tbody id="tabla-body">
             <tr>
-              <td colspan="7" class="loading-cell">
+              <td colspan="6" class="loading-cell">
                 <div class="loading-spinner"></div>
                 <p data-i18n="indice.cargandoContratos">Cargando contratos...</p>
               </td>
@@ -245,9 +246,9 @@
 
       <!-- Paginación -->
       <nav class="pagination" id="paginacion" aria-label="Paginación de resultados" data-i18n-aria-label="indice.paginacionAria">
-        <button id="btn-anterior" class="btn btn--secondary btn--sm" type="button" disabled data-i18n="paginacion.anterior">← Anterior</button>
+        <button id="btn-anterior" class="btn btn--secondary btn--sm" type="button" disabled data-i18n="paginacion.anterior">← Anteriores</button>
         <span class="pagination-info" id="pagination-info" aria-live="polite" data-i18n="paginacion.primera">Página 1</span>
-        <button id="btn-siguiente" class="btn btn--secondary btn--sm" type="button" disabled data-i18n="paginacion.siguiente">Siguiente →</button>
+        <button id="btn-siguiente" class="btn btn--secondary btn--sm" type="button" disabled data-i18n="paginacion.siguiente">Siguientes →</button>
       </nav>
 
       <!-- Notas al pie de la tabla, como en un informe -->

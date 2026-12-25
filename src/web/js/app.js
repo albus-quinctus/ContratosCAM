@@ -47,9 +47,26 @@ const { COLORES, COLOR_PRINCIPAL, COLOR_RELLENO, COLOR_FONDO } = window.Presenta
 const { Filtros } = window;
 const {
   SIN_DATO, CLASE_BADGE_DEFECTO,
-  formatearImporte, formatearFecha, esc, sanitizarUrl, debounce, badgeClass,
-  mostrarFechaActualizacion, descargarCsv, inicializarModalSobre, prepararDialogoDetalle,
+  formatearNumero, formatearImporte, formatearFecha, esc, sanitizarUrl, debounce, badgeClass,
+  textoFechaDatos, mostrarFechaActualizacion, descargarCsv, inicializarModalSobre, prepararDialogoDetalle,
 } = window.Comun;
+
+// Cómo se calcula cada gráfica (se indica en su pie), por id de su canvas
+const CALCULO_GRAFICAS = Object.freeze({
+  'chart-tipos':          'indice.graficas.calculo.tipos',
+  'chart-organismos':     'indice.graficas.calculo.organismos',
+  'chart-evolucion':      'indice.graficas.calculo.evolucion',
+  'chart-procedimientos': 'indice.graficas.calculo.procedimientos',
+});
+
+// Titulares de la portada, en orden de prioridad (ver Presentacion.elegirTitular)
+const REGLAS_TITULAR = Object.freeze([
+  Presentacion.reglaConcentracion('indice.titulares.concentracion'),
+]);
+
+// Hasta cuántos años se enumeran en la etiqueta de la cifra de contratos; con
+// más, se indica el intervalo
+const MAX_ANIOS_ENUMERADOS = 3;
 
 // Clase CSS de cada estado, en el orden del ciclo de vida (la etiqueta sale de
 // locales/*.json → estados.<estado>). Las claves son los ESTADOS_VALIDOS del ETL
@@ -99,6 +116,8 @@ const estado = {
   ordenDir: 'desc',
   charts: {},
   terminosBusqueda: [],
+  anios: [],     // Entradas del índice marcadas en el selector de años
+  meta: null,    // Contenido de meta.json
 };
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -307,6 +326,20 @@ function htmlMarcasFila(c) {
 }
 
 /**
+ * Línea bajo el objeto de una fila: el tipo de contrato y la marca de datos
+ * europeos.
+ * @param {object} c
+ * @returns {string}
+ */
+function htmlTipoFila(c) {
+  const partes = [
+    c.tipo ? esc(Filtros.etiquetaValor('tipo', c.tipo)) : '',
+    c.ted ? '<span class="badge badge--ted" title="' + esc(t('indice.tedTitulo')) + '">TED</span>' : '',
+  ].filter(Boolean);
+  return partes.length > 0 ? '<div class="cell-tipo">' + partes.join(' · ') + '</div>' : '';
+}
+
+/**
  * Marcas del importe en la ficha, cada una con enlace a su explicación.
  * @param {object} c
  * @returns {string}
@@ -325,14 +358,12 @@ function renderizarTabla() {
   const pagina = estado.filtrados.slice(inicio, inicio + CONFIG.PAGE_SIZE);
   const total = estado.filtrados.length;
 
-  document.getElementById('results-count').textContent =
-    total === 0
-      ? t('comun.sinResultados')
-      : t('indice.contratosEncontrados', { count: total });
+  Presentacion.mostrarRecuentoResultados(
+    document.getElementById('results-count'), 'indice.tituloResultados', total);
 
   if (pagina.length === 0) {
     tbody.innerHTML =
-      '<tr><td colspan="7"><div class="empty-state">' +
+      '<tr><td colspan="' + DatosCAM.columnasTabla(tbody) + '"><div class="empty-state">' +
       '<p>' + esc(t('indice.sinContratos')) + '</p>' +
       '</div></td></tr>';
     Filtros.sugerirTodosLosAnios(tbody.querySelector('.empty-state'), CAMPOS_FUERA_DE_ANIOS);
@@ -343,12 +374,9 @@ function renderizarTabla() {
     const est = badgeEstado(c.estado);
     return '<tr data-idx="' + (inicio + i) + '">' +
     '<td class="col-objeto"><button type="button" class="btn-ficha" aria-haspopup="dialog">' +
-      '<span class="cell-objeto">' + (resaltar(c.objeto) || '—') + '</span></button></td>' +
+      '<span class="cell-objeto">' + (resaltar(c.objeto) || '—') + '</span></button>' +
+      htmlTipoFila(c) + '</td>' +
     '<td class="col-organismo"><div class="cell-organismo">' + (resaltar(c.organismo) || '—') + '</div></td>' +
-    '<td class="col-tipo">' +
-      '<span class="badge ' + badgeClass(c.tipo) + '">' + (esc(c.tipo && Filtros.etiquetaValor('tipo', c.tipo)) || '—') + '</span>' +
-      (c.ted ? ' <span class="badge badge--ted" title="' + esc(t('indice.tedTitulo')) + '">TED</span>' : '') +
-    '</td>' +
     '<td class="col-estado"><span class="badge ' + est.cls + '">' + esc(est.label) + '</span></td>' +
     '<td class="col-importe"><span class="cell-importe">' + formatearImporte(c.importe) + '</span>' +
       htmlMarcasFila(c) + '</td>' +
@@ -552,11 +580,41 @@ async function exportarCsv() {
 // Estadísticas y gráficas
 // ─────────────────────────────────────────────────────────────────────────────
 
+/**
+ * Etiqueta de la cifra de contratos, con los años marcados.
+ * @param {Array<{anio: string|null}>} marcadas - Entradas del índice
+ * @returns {string}
+ */
+function etiquetaContratos(marcadas) {
+  const anios = marcadas.map(a => a.anio).filter(Boolean).sort();
+  if (anios.length === 0) return t('indice.statContratosSinFecha');
+  if (anios.length > MAX_ANIOS_ENUMERADOS) {
+    return t('indice.statContratosRango', { desde: anios[0], hasta: anios[anios.length - 1] });
+  }
+  return t('indice.statContratos', {
+    anios: new Intl.ListFormat(locale, { type: 'conjunction' }).format(anios),
+  });
+}
+
+/**
+ * Titular y entradilla con cifras. Salen de los años marcados, sin filtros,
+ * para que no cambien con cada búsqueda.
+ */
+function actualizarEntradilla() {
+  const generadoEn = estado.meta?.generado_en;
+  Presentacion.mostrarEntradillaCifras(
+    document.getElementById('entradilla-cifras'), estado.datos, generadoEn);
+  const titular = document.getElementById('apertura-titular');
+  Presentacion.mostrarTitular(titular, REGLAS_TITULAR, {
+    concentracion: DatosCAM.concentracionAdjudicado(estado.datos),
+  }, titular.dataset.i18n);
+}
+
 function actualizarEstadisticas() {
   const datos = estado.filtrados;
 
-  document.getElementById('stat-total').textContent =
-    datos.length.toLocaleString(locale);
+  document.getElementById('stat-total').textContent = formatearNumero(datos.length);
+  document.getElementById('stat-total-etiqueta').textContent = etiquetaContratos(estado.anios);
 
   // Lo adjudicado y el techo de los acuerdos marco no se mezclan (ver sobre.html)
   const resumen = DatosCAM.resumenImportes(datos);
@@ -566,10 +624,10 @@ function actualizarEstadisticas() {
   Presentacion.mostrarNotaCifras(document.getElementById('nota-cifras'), resumen, formatearImporte);
 
   document.getElementById('stat-organismos').textContent =
-    new Set(datos.map(c => c.organismo).filter(Boolean)).size.toLocaleString(locale);
+    formatearNumero(new Set(datos.map(c => c.organismo).filter(Boolean)).size);
 
   document.getElementById('stat-adjudicatarios').textContent =
-    new Set(datos.map(c => c.adjudicatario).filter(Boolean)).size.toLocaleString(locale);
+    formatearNumero(new Set(datos.map(c => c.adjudicatario).filter(Boolean)).size);
 }
 
 /**
@@ -604,6 +662,7 @@ function crearOActualizarChart(canvasId, tipo, data, opciones, tabla) {
     options: opcionesCompletas,
   });
   Presentacion.describirGrafica(canvas, tabla.columnas, tabla.filas);
+  Presentacion.mostrarPieGrafica(canvas, CALCULO_GRAFICAS[canvasId], textoFechaDatos(estado.meta));
 }
 
 /**
@@ -612,7 +671,7 @@ function crearOActualizarChart(canvasId, tipo, data, opciones, tabla) {
  * @returns {Array<[string, string]>}
  */
 function filasRecuento(pares) {
-  return pares.map(([etiqueta, recuento]) => [etiqueta, recuento.toLocaleString(locale)]);
+  return pares.map(([etiqueta, recuento]) => [etiqueta, formatearNumero(recuento)]);
 }
 
 function renderizarGraficas() {
@@ -730,9 +789,12 @@ function repoblarFiltros() {
 /**
  * Muestra los contratos de los años marcados en el selector de años.
  * @param {Array} datos
+ * @param {Array} marcadas - Entradas del índice de esos años
  */
-function mostrarAnios(datos) {
+function mostrarAnios(datos, marcadas) {
   estado.datos = datos;
+  estado.anios = marcadas;
+  actualizarEntradilla();
   repoblarFiltros();
   aplicarFiltros();
 }
@@ -768,12 +830,13 @@ function inicializarOrdenacion() {
 
 async function init() {
   // 1. Cargar índice, metadatos y traducciones, y los años por defecto
-  let datosRaw, meta;
+  let datosRaw;
   try {
     let encontrado;
-    [encontrado, meta] = await Promise.all([DatosCAM.cargarIndice(), DatosCAM.cargarMeta(), window.I18n.listo]);
+    [encontrado, estado.meta] = await Promise.all([DatosCAM.cargarIndice(), DatosCAM.cargarMeta(), window.I18n.listo]);
     DatosCAM.mostrarPeriodo(encontrado.indice);
-    datosRaw = await DatosCAM.cargarSeleccion(DatosCAM.montarSelectorAnios(encontrado.indice, mostrarAnios));
+    estado.anios = DatosCAM.montarSelectorAnios(encontrado.indice, mostrarAnios);
+    datosRaw = await DatosCAM.cargarSeleccion(estado.anios);
   } catch (err) {
     console.error(err);
     await window.I18n.listo;
@@ -784,13 +847,14 @@ async function init() {
   // Si ya se ha marcado otra selección, sus contratos llegan por mostrarAnios
   if (datosRaw) estado.datos = datosRaw;
   estado.filtrados = [...estado.datos];
-  mostrarFechaActualizacion(meta);
+  mostrarFechaActualizacion(estado.meta);
 
   // 2. Inicializar UI
   DatosCAM.poblarFiltroUte('filtro-ute');
   inicializarFiltros();
   inicializarOrdenacion();
   aplicarFiltros(); // También actualiza estadísticas y gráficas
+  actualizarEntradilla();
 
   // 3. Eventos de búsqueda y filtros
   const debouncedFiltrar = debounce(aplicarFiltros, CONFIG.DEBOUNCE_MS);
