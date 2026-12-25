@@ -19,13 +19,8 @@ export const TIPO = Object.freeze({
   PATRIMONIAL: 'patrimonial',
 });
 
-/** Lo guardaba la tabla antigua y no sale de ningún código; válido mientras haya datos sin la corrección 004 */
-export const TIPO_LEGACY = Object.freeze({
-  OTROS: 'otros',
-});
-
 /** Todos los tipos válidos */
-export const TIPOS_VALIDOS = Object.freeze([...Object.values(TIPO), ...Object.values(TIPO_LEGACY)]);
+export const TIPOS_VALIDOS = Object.freeze(Object.values(TIPO));
 
 /**
  * Tipos de contrato según PLACSP ContractCode.

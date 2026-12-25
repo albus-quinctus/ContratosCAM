@@ -13,7 +13,8 @@
 import { integrarLote, fusionarContrato, ordenarContratos, idDeContrato, esVacio, normalizarFechaVersion, CAMPO_ORIGEN, CAMPOS_ADJUDICACION, CAMPOS_DURACION, BLOQUES } from './lib/integrar-lote.js';
 import { claveContrato } from './lib/clave-contrato.js';
 import { FUENTE } from './lib/fuentes.js';
-import { TIPO, TIPO_LEGACY } from './lib/tipos.js';
+import { TIPO } from './lib/tipos.js';
+import { TIPO_OTROS_ANTIGUO } from './correcciones/004-tipos-contrato.js';
 import { ORIGEN_FECHA_PUBLICACION } from './lib/origen-campos.js';
 import { esFechaImposible, anularFechasImposibles, ANIO_MINIMO_FECHA, ANIO_MAXIMO_FECHA } from './lib/fechas.js';
 import { assert, assertDeep, terminar } from './lib/qa.js';
@@ -187,8 +188,8 @@ console.log('\n📋 Tests: el código va con su valor');
   const integrar = (almacenado, nuevo) => integrarLote(integrarLote([], [almacenado]).contratos, [nuevo]).contratos[0];
 
   assertDeep('Recargar la misma versión no añade el código de otro valor',
-    tipoYCodigo(integrar(contrato(1, { tipo: TIPO_LEGACY.OTROS }), contrato(1, { tipo: TIPO.PATRIMONIAL, tipo_codigo: '50' }))),
-    [TIPO_LEGACY.OTROS, null]);
+    tipoYCodigo(integrar(contrato(1, { tipo: TIPO_OTROS_ANTIGUO }), contrato(1, { tipo: TIPO.PATRIMONIAL, tipo_codigo: '50' }))),
+    [TIPO_OTROS_ANTIGUO, null]);
 
   const sinValor = contrato(1, { tipo: null, tipo_codigo: '99' });
   const antigua = contrato(1, { tipo: TIPO.SERVICIOS, tipo_codigo: '2', fecha_actualizacion: ANTERIOR });

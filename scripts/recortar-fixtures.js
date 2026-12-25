@@ -12,7 +12,14 @@
  * se puede pasar más de una página, separadas por comas y en orden: la cabecera
  * sale de la primera.
  *
+ * Con --ted-paquete hace lo mismo con los anuncios de TED elegidos en
+ * tests/fixtures/ted/avisos/seleccion.json: los extrae de un paquete mensual
+ * ya descargado (AAAA-M.tar.gz, ver scripts/descargar-paquetes-ted.js), les
+ * quita los datos de contacto y sustituye los DNI y NIE.
+ *
  * Uso:
+ *   node scripts/recortar-fixtures.js --ted-paquete=<AAAA-M.tar.gz>                     (simulación)
+ *   node scripts/recortar-fixtures.js --ted-paquete=<AAAA-M.tar.gz> --confirmar=N
  *   node scripts/recortar-fixtures.js --perfiles=<atom> --agregadas=<atom> --candidatos
  *   node scripts/recortar-fixtures.js --perfiles=<atom> --agregadas=<atom>              (simulación)
  *   node scripts/recortar-fixtures.js --perfiles=<atom> --agregadas=<atom> --confirmar=N
@@ -26,6 +33,8 @@ import { opcion, leerConfirmacion, CONFIRMACION } from './lib/argumentos.js';
 import { esNifPersonaFisica, nifsEnTexto } from './lib/enmascarar-nif.js';
 import { detectarUTE } from './lib/entity-resolver.js';
 import { esDeCAM } from './lib/filtro-cam.js';
+import { crearCarpetaTemporal } from './lib/entorno-temporal.js';
+import { extraerAnuncios, nombreXml } from './descargar-paquetes-ted.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
@@ -34,6 +43,18 @@ const SEPARADOR_PAGINAS = ',';
 
 /** Carpeta de las fixtures y de la selección de entradas */
 export const DIR_FIXTURES = path.join(__dirname, '../tests/fixtures/placsp');
+
+/** Carpeta de los anuncios de TED y de su selección */
+export const DIR_AVISOS_TED = path.join(__dirname, '../tests/fixtures/ted/avisos');
+
+/** Fichero de cada carpeta de fixtures con lo elegido */
+export const ARCHIVO_SELECCION = 'seleccion.json';
+
+/** Opción con la ruta del paquete de TED */
+const OPCION_PAQUETE_TED = 'ted-paquete';
+
+/** Prefijo de la carpeta temporal donde se extraen los anuncios de TED */
+const PREFIJO_EXTRACCION = 'contratoscam-fixtures-';
 
 /** DNI de espécimen que sustituye a los DNI y NIE de las fixtures */
 export const DNI_ESPECIMEN = '99999999R';
@@ -45,6 +66,22 @@ export const ELEMENTOS_QUITADOS = Object.freeze([
   'cac:TechnicalDocumentReference',
   'cac:AdditionalDocumentReference',
   'cac-place-ext:GeneralDocument',
+]);
+
+/** Elementos de contacto que se quitan de cada anuncio de TED: parse-ted.js no lee ninguno */
+export const ELEMENTOS_QUITADOS_TED = Object.freeze([
+  'E_MAIL',
+  'E_MAILS',
+  'PHONE',
+  'FAX',
+  'CONTACT_POINT',
+  'ATTENTION',
+]);
+
+/** Elementos que guardan un NIF, en los feeds de PLACSP y en los anuncios de TED */
+const CAMPOS_NIF_XML = Object.freeze([
+  { nombre: 'cbc:ID', esquema: 'NIF' },
+  { nombre: 'NATIONALID' },
 ]);
 
 /** Elemento del adjudicatario y los únicos hijos suyos que se conservan */
@@ -119,7 +156,27 @@ function esCampoDePersonaFisica(valor) {
  * @returns {string[]} Tal como están escritos
  */
 export function nifsDePersonaFisica(xml) {
-  return [...valores(xml, 'cbc:ID', 'NIF').filter(esCampoDePersonaFisica), ...nifsEnTexto(xml)];
+  const deCampos = CAMPOS_NIF_XML.flatMap(({ nombre, esquema }) => valores(xml, nombre, esquema));
+  return [...deCampos.filter(esCampoDePersonaFisica), ...nifsEnTexto(xml)];
+}
+
+/**
+ * Quita de un XML los elementos completos con esos nombres.
+ * @param {string} xml
+ * @param {ReadonlyArray<string>} nombres
+ * @returns {string}
+ */
+function quitarElementos(xml, nombres) {
+  return nombres.reduce((resto, nombre) => resto.replace(patronElemento(nombre), ''), xml);
+}
+
+/**
+ * Sustituye los DNI y NIE de un XML por el de espécimen.
+ * @param {string} xml
+ * @returns {string}
+ */
+function sustituirNifs(xml) {
+  return nifsDePersonaFisica(xml).reduce((resto, nif) => resto.replaceAll(nif, DNI_ESPECIMEN), xml);
 }
 
 /**
@@ -128,7 +185,7 @@ export function nifsDePersonaFisica(xml) {
  * @returns {string}
  */
 function anonimizar(entrada) {
-  const sinElementos = ELEMENTOS_QUITADOS.reduce((xml, nombre) => xml.replace(patronElemento(nombre), ''), entrada);
+  const sinElementos = quitarElementos(entrada, ELEMENTOS_QUITADOS);
   const conAdjudicatarioMinimo = sinElementos.replace(
     new RegExp(`(<${ELEMENTO_ADJUDICATARIO}>)([\\s\\S]*?)(\\s*</${ELEMENTO_ADJUDICATARIO}>)`, 'g'),
     (bloque, apertura, interior, cierre) => {
@@ -137,8 +194,7 @@ function anonimizar(entrada) {
         .map(parte => parte.trimEnd());
       return `${apertura}\n${conservadas.join('\n')}${cierre}`;
     });
-  return nifsDePersonaFisica(conAdjudicatarioMinimo)
-    .reduce((xml, nif) => xml.replaceAll(nif, DNI_ESPECIMEN), conAdjudicatarioMinimo);
+  return sustituirNifs(conAdjudicatarioMinimo);
 }
 
 /**
@@ -212,10 +268,59 @@ function listarCandidatos(paginas) {
   }
 }
 
+/**
+ * Indica si hay que escribir las fixtures: exige --confirmar=N con el número
+ * de lo que se va a escribir.
+ * @param {string[]} args
+ * @param {number} total
+ * @param {{ articulo: string, nombre: string }} unidad - Qué se cuenta
+ * @returns {boolean} false en una simulación
+ * @throws {Error} Si el número no coincide
+ */
+function confirmarEscritura(args, total, { articulo, nombre }) {
+  const confirmacion = leerConfirmacion(args, total);
+  if (confirmacion === CONFIRMACION.NO_COINCIDE) {
+    throw new Error(`La confirmación no coincide: son ${total} ${nombre} (--confirmar=${total})`);
+  }
+  if (confirmacion === CONFIRMACION.CONFIRMADA) return true;
+  console.log(`\n🔎 Simulación: no se ha escrito nada. Para escribir ${articulo} ${total} ${nombre}: --confirmar=${total}`);
+  return false;
+}
+
+/**
+ * Extrae de un paquete mensual de TED los anuncios elegidos y los guarda como
+ * fixtures, sin datos de contacto.
+ * @param {string[]} args
+ * @param {string} paquete - Ruta del tar.gz
+ */
+function recortarAvisosTed(args, paquete) {
+  const seleccion = JSON.parse(fs.readFileSync(path.join(DIR_AVISOS_TED, ARCHIVO_SELECCION), 'utf-8'));
+  const temporal = crearCarpetaTemporal({ prefijo: PREFIJO_EXTRACCION });
+  const extraccion = path.join(temporal, 'avisos');
+  const encontrados = extraerAnuncios(paquete, seleccion.map(({ numero }) => numero), temporal, extraccion);
+  for (const { numero, caso } of seleccion) {
+    if (!encontrados.includes(numero)) throw new Error(`El paquete no contiene el anuncio ${numero}`);
+    console.log(`  • ${numero}: ${caso}`);
+  }
+  if (!confirmarEscritura(args, seleccion.length, { articulo: 'los', nombre: 'anuncios' })) return;
+
+  for (const { numero } of seleccion) {
+    const xml = fs.readFileSync(path.join(extraccion, nombreXml(numero)), 'utf-8');
+    const destino = path.join(DIR_AVISOS_TED, nombreXml(numero));
+    fs.writeFileSync(destino, sustituirNifs(quitarElementos(xml, ELEMENTOS_QUITADOS_TED)), 'utf-8');
+    console.log(`💾 ${path.relative(process.cwd(), destino)}`);
+  }
+}
+
 function main() {
   const args = process.argv.slice(2);
-  console.log('✂️  ContratosCAM — Fixtures reales de PLACSP');
+  const paqueteTed = opcion(args, OPCION_PAQUETE_TED);
+  console.log(`✂️  ContratosCAM — Fixtures reales de ${paqueteTed === null ? 'PLACSP' : 'TED'}`);
   console.log('═'.repeat(60));
+  if (paqueteTed !== null) {
+    recortarAvisosTed(args, paqueteTed);
+    return;
+  }
 
   const paginas = FEEDS_HISTORICO.map(feed => {
     const rutas = opcion(args, feed.clave)?.split(SEPARADOR_PAGINAS);
@@ -230,7 +335,7 @@ function main() {
     return;
   }
 
-  const seleccion = JSON.parse(fs.readFileSync(path.join(DIR_FIXTURES, 'seleccion.json'), 'utf-8'));
+  const seleccion = JSON.parse(fs.readFileSync(path.join(DIR_FIXTURES, ARCHIVO_SELECCION), 'utf-8'));
   const recortes = paginas.map(pagina => {
     const porId = new Map(pagina.entradas.map(entrada => [idAtom(entrada), entrada]));
     const elegidas = seleccion[pagina.feed.clave].map(({ id, caso }) => {
@@ -243,14 +348,7 @@ function main() {
   });
 
   const total = recortes.reduce((suma, { elegidas }) => suma + elegidas.length, 0);
-  const confirmacion = leerConfirmacion(args, total);
-  if (confirmacion === CONFIRMACION.NO_COINCIDE) {
-    throw new Error(`La confirmación no coincide: son ${total} entradas (--confirmar=${total})`);
-  }
-  if (confirmacion === CONFIRMACION.SIMULAR) {
-    console.log(`\n🔎 Simulación: no se ha escrito nada. Para escribir las ${total} entradas: --confirmar=${total}`);
-    return;
-  }
+  if (!confirmarEscritura(args, total, { articulo: 'las', nombre: 'entradas' })) return;
 
   for (const recorte of recortes) {
     const destino = path.join(DIR_FIXTURES, `${recorte.feed.clave}${EXTENSION_ATOM}`);

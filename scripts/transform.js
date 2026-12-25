@@ -29,7 +29,7 @@ import { dirVigente, leerContratos, guardarContratos, tamanoContratosKb, idsElim
 import { integrarLote, ordenarContratos, idDeContrato, normalizarFechaVersion } from './lib/integrar-lote.js';
 import { FUENTE } from './lib/fuentes.js';
 import { esFechaImposible } from './lib/fechas.js';
-import { ESTADOS_XML, derivarEstado } from './lib/estados.js';
+import { ESTADOS_XML, ESTADOS_TED, derivarEstado } from './lib/estados.js';
 import { esDeCAM } from './lib/filtro-cam.js';
 import { limpiarVacio, limpiarCampoTexto, normalizarOrganismo } from './lib/texto.js';
 import { PROCEDIMIENTOS_PLACSP, PROCEDIMIENTOS_TED } from './lib/procedimientos.js';
@@ -68,6 +68,10 @@ const CODIGOS_TED = Object.freeze({
   tipo: Object.freeze({
     campo: 'tipo', tabla: TIPOS_TED,
     nombreTabla: 'TIPOS_TED', modulo: 'lib/tipos.js', desconocidos: {},
+  }),
+  estado: Object.freeze({
+    campo: 'estado_xml', tabla: ESTADOS_TED,
+    nombreTabla: 'ESTADOS_TED', modulo: 'lib/estados.js', desconocidos: {},
   }),
 });
 
@@ -366,9 +370,12 @@ function transformarContratoTED(crudo) {
   const fechaAdj = normalizarFecha(crudo.fecha_adjudicacion);
   const adjudicatarioLimpio = limpiarCampoTexto(crudo.adjudicatario);
 
+  // TED no da estado: sale del tipo de documento del anuncio
+  const estadoXml = traducir(CODIGOS_TED.estado, crudo.tipo_documento_ted);
+
   // Derivar estado inteligente
   const estadoDerivado = derivarEstado({
-    estadoXml: crudo.estado,
+    estadoXml,
     adjudicatario: adjudicatarioLimpio,
     fechaAdjudicacion: fechaAdj,
     fechaFormalizacion: null,
@@ -386,7 +393,7 @@ function transformarContratoTED(crudo) {
     // Código de las listas de TED: se interpreta según la fuente del campo (lib/origen-campos.js)
     procedimiento_codigo: crudo.procedimiento_code || null,
     estado: estadoDerivado,
-    estado_xml: ESTADOS_XML[crudo.estado] || crudo.estado || null,
+    estado_xml: ESTADOS_XML[estadoXml] ?? null,
     estado_codigo: crudo.tipo_documento_ted || null,
     estado_verificado_en: null,
     organismo: normalizarOrganismo(crudo.organismo),

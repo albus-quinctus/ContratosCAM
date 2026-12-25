@@ -23,10 +23,8 @@
  */
 
 import fs from 'fs';
-import os from 'os';
 import path from 'path';
-import { execFileSync, spawnSync } from 'child_process';
-import { fileURLToPath } from 'url';
+import { execFileSync } from 'child_process';
 import { FEEDS_HISTORICO, feedDeFicheroSemanal, feedPorClave, periodosHistorico, urlAtomSemanal, urlZip } from './lib/feeds-placsp.js';
 import { FUENTE } from './lib/fuentes.js';
 import { PROCEDIMIENTO } from './lib/procedimientos.js';
@@ -34,19 +32,16 @@ import { TIPO } from './lib/tipos.js';
 import { ORIGEN_FECHA_PUBLICACION } from './lib/origen-campos.js';
 import { ANIO_MINIMO_FECHA, ANIO_MAXIMO_FECHA } from './lib/fechas.js';
 import { UNIDAD_DURACION } from './lib/duracion.js';
+import { CODIGO_ESTADO_XML, ESTADOS_XML } from './lib/estados.js';
 import { erroresDelEsquema } from './lib/esquema-contrato.js';
 import { assert, assertDeep, terminar } from './lib/qa.js';
-
-const __dirname = path.dirname(fileURLToPath(import.meta.url));
+import { crearEntornoTemporal, ejecutarEnEntorno } from './lib/entorno-temporal.js';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Entorno de prueba
 // ─────────────────────────────────────────────────────────────────────────────
 
-const RAIZ = fs.mkdtempSync(path.join(os.tmpdir(), 'contratoscam-qa-'));
-process.on('exit', () => fs.rmSync(RAIZ, { recursive: true, force: true }));
-fs.cpSync(__dirname, path.join(RAIZ, 'scripts'), { recursive: true });
-fs.symlinkSync(path.join(__dirname, '../node_modules'), path.join(RAIZ, 'node_modules'));
+const RAIZ = crearEntornoTemporal();
 fs.mkdirSync(path.join(RAIZ, 'data/raw'), { recursive: true });
 
 const FEED_PERFILES = feedPorClave('perfiles');
@@ -65,7 +60,7 @@ const SALIDA_PARSE_TED = path.join(RAIZ, 'data/raw/parsed-ted.json');
  * @returns {{ codigo: number, salida: string }}
  */
 function ejecutar(script, args = []) {
-  const r = spawnSync(process.execPath, [path.join(RAIZ, 'scripts', script), ...args], { cwd: RAIZ, encoding: 'utf-8' });
+  const r = ejecutarEnEntorno(RAIZ, script, args);
   return { codigo: r.status, salida: r.stdout + r.stderr };
 }
 
@@ -398,6 +393,10 @@ const NATURALEZA_POR_DEFECTO = '4';
 const NATURALEZA_NO_PROCEDE = '9';
 const TED_PROCEDIMIENTO = '1';
 const TED_TIPO_DOCUMENTO = '7';
+const TED_TIPO_DOCUMENTO_LICITACION = '3';
+const TED_TIPO_DOCUMENTO_DESCONOCIDO = 'X';
+const TED_LICITACION = 'TED-LICITACION';
+const TED_DOCUMENTO_DESCONOCIDO = 'TED-DOCUMENTO-DESCONOCIDO';
 
 /**
  * Anuncio de adjudicación de TED de un contrato de Madrid. El número de ofertas
@@ -405,7 +404,7 @@ const TED_TIPO_DOCUMENTO = '7';
  * @param {{ofertas?: number, naturaleza?: string}} datos
  * @returns {string}
  */
-function anuncioTED({ ofertas, naturaleza = NATURALEZA_POR_DEFECTO }) {
+function anuncioTED({ ofertas, naturaleza = NATURALEZA_POR_DEFECTO, tipoDocumento = TED_TIPO_DOCUMENTO }) {
   return `<?xml version="1.0" encoding="UTF-8"?>
 <TED_EXPORT>
   <CODED_DATA_SECTION>
@@ -416,7 +415,7 @@ function anuncioTED({ ofertas, naturaleza = NATURALEZA_POR_DEFECTO }) {
     </NOTICE_DATA>
     <CODIF_DATA>
       <DS_DATE_DISPATCH>20260828</DS_DATE_DISPATCH>
-      <TD_DOCUMENT_TYPE CODE="${TED_TIPO_DOCUMENTO}"/>
+      <TD_DOCUMENT_TYPE CODE="${tipoDocumento}"/>
       <NC_CONTRACT_NATURE CODE="${naturaleza}"/>
       <PR_PROC CODE="${TED_PROCEDIMIENTO}"/>
     </CODIF_DATA>
@@ -447,6 +446,8 @@ fs.writeFileSync(path.join(DIR_TED, `ted-${TED_CON_OFERTAS}.xml`), anuncioTED({ 
 fs.writeFileSync(path.join(DIR_TED, `ted-${TED_DESIERTO}.xml`), anuncioTED({ ofertas: OFERTAS_TED_DESIERTO }), 'utf-8');
 fs.writeFileSync(path.join(DIR_TED, `ted-${TED_SIN_OFERTAS}.xml`), anuncioTED({}), 'utf-8');
 fs.writeFileSync(path.join(DIR_TED, `ted-${TED_TIPO_NO_PROCEDE}.xml`), anuncioTED({ naturaleza: NATURALEZA_NO_PROCEDE }), 'utf-8');
+fs.writeFileSync(path.join(DIR_TED, `ted-${TED_LICITACION}.xml`), anuncioTED({ tipoDocumento: TED_TIPO_DOCUMENTO_LICITACION }), 'utf-8');
+fs.writeFileSync(path.join(DIR_TED, `ted-${TED_DOCUMENTO_DESCONOCIDO}.xml`), anuncioTED({ tipoDocumento: TED_TIPO_DOCUMENTO_DESCONOCIDO }), 'utf-8');
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Tests: periodos y URL del histórico
@@ -545,6 +546,9 @@ console.log('\n📋 Tests: parseo de TED');
   assert('sin el dato no hay ofertas', contratos[TED_SIN_OFERTAS].num_ofertas, null);
   assert('guarda el importe de adjudicación de TED', contratos[TED_CON_OFERTAS].importe_sin_iva, IMPORTE_TED);
   assert('…y no lo repite como importe con IVA', contratos[TED_CON_OFERTAS].importe_total, null);
+  assertDeep('deja el tipo de documento en crudo, sin traducirlo a estado',
+    [contratos[TED_LICITACION].tipo_documento_ted, 'estado' in contratos[TED_LICITACION]],
+    [TED_TIPO_DOCUMENTO_LICITACION, false]);
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -639,6 +643,16 @@ console.log('\n📋 Tests: histórico y transformación');
     [OFERTAS_TED, OFERTAS_TED_DESIERTO, null]);
   assertDeep('transform guarda el importe de TED sin inventar el importe con IVA',
     [normalizados[TED_CON_OFERTAS].importe, normalizados[TED_CON_OFERTAS].importe_iva], [IMPORTE_TED, null]);
+
+  const estadoTED = expediente => [normalizados[expediente].estado_xml, normalizados[expediente].estado_codigo];
+  assertDeep('TED: un anuncio de adjudicación queda adjudicado',
+    estadoTED(TED_CON_OFERTAS), [ESTADOS_XML[CODIGO_ESTADO_XML.ADJ], TED_TIPO_DOCUMENTO]);
+  assertDeep('TED: un anuncio de licitación queda publicado',
+    estadoTED(TED_LICITACION), [ESTADOS_XML[CODIGO_ESTADO_XML.PUB], TED_TIPO_DOCUMENTO_LICITACION]);
+  assertDeep('TED: un tipo de documento desconocido queda sin estado XML, pero se guarda el código',
+    estadoTED(TED_DOCUMENTO_DESCONOCIDO), [null, TED_TIPO_DOCUMENTO_DESCONOCIDO]);
+  assert('…y transform avisa de él',
+    transformacion.salida.includes(`Código de estado_xml desconocido "${TED_TIPO_DOCUMENTO_DESCONOCIDO}" en 1 contratos`), true);
 
   const conFechaImposible = normalizados[EXPEDIENTE_FECHA_IMPOSIBLE];
   assertDeep('transform descarta las fechas imposibles y conserva la publicación válida',
