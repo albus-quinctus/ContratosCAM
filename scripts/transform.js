@@ -397,7 +397,8 @@ function transformarContratoTED(crudo) {
     estado_codigo: crudo.tipo_documento_ted || null,
     estado_verificado_en: null,
     organismo: normalizarOrganismo(crudo.organismo),
-    importe: normalizarImporte(crudo.importe_sin_iva || crudo.importe_total),
+    // importe es siempre sin IVA: un importe de TED con IVA solo va a importe_iva
+    importe: normalizarImporte(crudo.importe_sin_iva),
     importe_iva: normalizarImporte(crudo.importe_total),
     valor_estimado: null,
     cpv: null, // TED usa CPV pero con formato diferente; se puede mapear en el futuro

@@ -861,6 +861,27 @@
           "total": 1
         }
       ]
+    },
+    {
+      "tipo": "correccion",
+      "fecha": "2026-12-25T12:17:15.716Z",
+      "correccion": "009-relectura-ted",
+      "motivo": "Anuncios de TED releídos: título, adjudicatario, ofertas, importes, fecha de adjudicación y estado que se leyeron mal o no se leyeron",
+      "modificados": 619,
+      "cambios": [
+        {
+          "adjudicatario": null,
+          "total": 455
+        },
+        {
+          "adjudicatario": "gana",
+          "total": 160
+        },
+        {
+          "adjudicatario": "pierde",
+          "total": 4
+        }
+      ]
     }
   ]
 }

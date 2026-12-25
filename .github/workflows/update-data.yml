@@ -51,15 +51,6 @@ jobs:
       - name: Ejecutar pipeline ETL PLACSP
         run: node scripts/medir-pasos.js download && node scripts/medir-pasos.js parse
 
-      - name: Descargar y parsear datos TED-UE
-        id: ted
-        run: node scripts/medir-pasos.js download:ted && node scripts/medir-pasos.js parse:ted
-        continue-on-error: true  # TED es fuente complementaria, no bloquear si falla
-
-      - name: Registrar estado de TED
-        if: steps.ted.outcome == 'failure'
-        run: echo "⚠️ TED-UE falló en esta ejecución. Los datos se publican solo con PLACSP." >> "$GITHUB_STEP_SUMMARY"
-
       - name: Transformar, resolver entidades e importar datos combinados
         run: node scripts/medir-pasos.js transform && node scripts/medir-pasos.js resolve && node scripts/medir-pasos.js import-db
 
@@ -112,7 +103,6 @@ jobs:
           echo "| Métrica | Valor |" >> "$GITHUB_STEP_SUMMARY"
           echo "|---------|-------|" >> "$GITHUB_STEP_SUMMARY"
           echo "| **Contratos totales** | ${{ steps.verificar.outputs.total_contratos }} |" >> "$GITHUB_STEP_SUMMARY"
-          echo "| **TED-UE** | ${{ steps.ted.outcome == 'success' && '✅ OK' || '⚠️ Falló (no bloqueante)' }} |" >> "$GITHUB_STEP_SUMMARY"
           echo "| **Datos actualizados** | ${{ steps.commit.outputs.changes_detected == 'true' && '✅ Sí (commit realizado)' || '⏭️ Sin cambios' }} |" >> "$GITHUB_STEP_SUMMARY"
           echo "| **Fecha** | $(date -u '+%Y-%m-%d %H:%M UTC') |" >> "$GITHUB_STEP_SUMMARY"
           echo "" >> "$GITHUB_STEP_SUMMARY"

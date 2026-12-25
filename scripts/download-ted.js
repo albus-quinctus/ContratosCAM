@@ -15,7 +15,12 @@
  * API: POST https://api.ted.europa.eu/v3/notices/search
  * Docs: https://docs.ted.europa.eu
  *
- * Uso: node scripts/download-ted.js
+ * No forma parte del ETL semanal: TED es una fuente histórica (avisos de
+ * 2016-2017). La búsqueda no pide orden y se queda en MAX_PAGINAS, así que
+ * cada ejecución traía los mismos avisos, los más antiguos de la API, y los
+ * posteriores en eForms (desde 2023) no se leen. Ver docs/fuentes-datos.md.
+ *
+ * Uso: node scripts/download-ted.js (solo manual)
  */
 
 import fs from 'fs';
