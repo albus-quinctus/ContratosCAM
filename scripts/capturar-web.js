@@ -66,7 +66,7 @@ const CAPTURAS = Object.freeze([
     ventana: VENTANA_ESCRITORIO, escala: ESCALA_README },
   { archivo: 'docs/capturas/ficha.png', ruta: '/', esperar: '#stat-total',
     seleccionar: { abrir: BOTON_FILTROS, selector: FILTRO_ESTADO, valor: ESTADO_ADJUDICADO },
-    clic: '#tabla-body tr', visible: '#modal-overlay',
+    clic: '#tabla-body tr', visible: '#modal-detalle',
     ventana: VENTANA_ESCRITORIO, escala: ESCALA_README },
   { archivo: 'src/web/img/compartir.png', ruta: '/', esperar: '#stat-total',
     ventana: { width: 1200, height: 630 }, escala: 1 },

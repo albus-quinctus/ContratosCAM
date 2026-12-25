@@ -87,11 +87,12 @@
     <section class="apertura" aria-label="Introducción al ranking" data-i18n-aria-label="ranking.heroAria">
       <div class="apertura-texto">
         <p class="antetitulo" data-i18n="ranking.antetitulo">Quién recibe los contratos</p>
-        <h2 class="apertura-titular" data-i18n="ranking.titulo">Ranking de adjudicatarios</h2>
+        <h2 class="apertura-titular" id="apertura-titular" data-i18n="ranking.titulo">Ranking de adjudicatarios</h2>
         <p class="entradilla" data-i18n="ranking.descripcion">
           ¿Qué empresas reciben más dinero público de la Comunidad de Madrid?
           Explora el ranking de adjudicatarios ordenado por importe total acumulado o por número de contratos.
         </p>
+        <p class="entradilla-cifras" id="entradilla-cifras" aria-live="polite" hidden></p>
       </div>
 
       <div class="stats-bar" id="stats-bar" role="group" aria-label="Resumen del ranking" data-i18n-aria-label="ranking.statsAria">
@@ -226,6 +227,7 @@
 
       <div class="table-wrapper">
         <table class="contratos-table ranking-table" id="tabla-ranking">
+          <caption class="sr-only" data-i18n="ranking.tablaCaption">Adjudicatarios que cumplen la búsqueda y los filtros</caption>
           <thead>
             <tr>
               <th class="col-pos">#</th>
@@ -250,9 +252,9 @@
 
       <!-- Paginación -->
       <nav class="pagination" id="paginacion" aria-label="Paginación del ranking" data-i18n-aria-label="ranking.paginacionAria">
-        <button id="btn-anterior" class="btn btn--secondary btn--sm" type="button" disabled data-i18n="paginacion.anterior">← Anterior</button>
+        <button id="btn-anterior" class="btn btn--secondary btn--sm" type="button" disabled data-i18n="paginacion.anterior">← Anteriores</button>
         <span class="pagination-info" id="pagination-info" aria-live="polite" data-i18n="paginacion.primera">Página 1</span>
-        <button id="btn-siguiente" class="btn btn--secondary btn--sm" type="button" disabled data-i18n="paginacion.siguiente">Siguiente →</button>
+        <button id="btn-siguiente" class="btn btn--secondary btn--sm" type="button" disabled data-i18n="paginacion.siguiente">Siguientes →</button>
       </nav>
 
       <!-- Notas al pie de la tabla, como en un informe -->

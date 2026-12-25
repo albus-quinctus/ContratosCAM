@@ -10,7 +10,7 @@
 ;(function () {
 'use strict';
 
-const { t, locale } = window.I18n;
+const { t, locale, formatearNumero } = window.I18n;
 
 // Lo que se muestra cuando falta un importe o una fecha
 const SIN_DATO = '—';
@@ -24,6 +24,9 @@ const CLASES_TIPO = Object.freeze([
   { fragmento: 'servicio',   clase: 'badge--servicios' },
   { fragmento: 'suministro', clase: 'badge--suministros' },
 ]);
+
+// Formato entero de los importes
+const OPCIONES_IMPORTE = Object.freeze({ style: 'currency', currency: 'EUR', maximumFractionDigits: 0 });
 
 // Formato de la fecha de actualización de los datos
 const OPCIONES_FECHA_ACTUALIZACION = Object.freeze({ year: 'numeric', month: 'long', day: 'numeric' });
@@ -50,11 +53,7 @@ const IDS_DIALOGO_DETALLE = Object.freeze({
 
 function formatearImporte(valor) {
   if (valor === null || valor === undefined || isNaN(valor)) return SIN_DATO;
-  return valor.toLocaleString(locale, {
-    style: 'currency',
-    currency: 'EUR',
-    maximumFractionDigits: 0,
-  });
+  return formatearNumero(valor, OPCIONES_IMPORTE);
 }
 
 /**
@@ -114,18 +113,24 @@ function badgeClass(tipo) {
 }
 
 /**
+ * Fecha en que se generaron los datos, ya escrita en el idioma de la página.
+ * @param {object|null} meta - Contenido de meta.json, o null si no se pudo cargar
+ * @returns {string|null} null si no se conoce
+ */
+function textoFechaDatos(meta) {
+  if (!meta || !meta.generado_en) return null;
+  return new Date(meta.generado_en).toLocaleDateString(locale, OPCIONES_FECHA_ACTUALIZACION);
+}
+
+/**
  * Muestra en la cabecera la fecha en que se generaron los datos.
  * @param {object|null} meta - Contenido de meta.json, o null si no se pudo cargar
  */
 function mostrarFechaActualizacion(meta) {
   const el = document.getElementById('data-update-date');
   if (!el) return;
-  if (!meta || !meta.generado_en) {
-    el.textContent = t('actualizacion.desconocida');
-    return;
-  }
-  const fecha = new Date(meta.generado_en);
-  el.textContent = t('actualizacion.fecha', { fecha: fecha.toLocaleDateString(locale, OPCIONES_FECHA_ACTUALIZACION) });
+  const fecha = textoFechaDatos(meta);
+  el.textContent = fecha ? t('actualizacion.fecha', { fecha }) : t('actualizacion.desconocida');
 }
 
 /**
@@ -235,12 +240,14 @@ function inicializarModalSobre() {
 window.Comun = Object.freeze({
   SIN_DATO,
   CLASE_BADGE_DEFECTO,
+  formatearNumero,
   formatearImporte,
   formatearFecha,
   esc,
   sanitizarUrl,
   debounce,
   badgeClass,
+  textoFechaDatos,
   mostrarFechaActualizacion,
   descargarCsv,
   prepararDialogo,

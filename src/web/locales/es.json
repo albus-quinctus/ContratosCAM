@@ -69,7 +69,12 @@
     "importeAdjudicado": "Importe adjudicado",
     "techoAcuerdosMarco": "Techo en acuerdos marco",
     "techoAparte": "Aparte: {{importe}} de techo en acuerdos marco",
-    "acuerdoMarco": "Acuerdo marco"
+    "acuerdoMarco": "Acuerdo marco",
+    "resultados_zero": "· $t(comun.sinResultados)",
+    "resultados_one": "· {{count, number}} resultado",
+    "resultados_other": "· {{count, number}} resultados",
+    "pieGrafica": "Fuente: PLACSP y Portal de Transparencia de la CAM · Datos del {{fecha}} · {{calculo}}",
+    "pieGraficaSinFecha": "Fuente: PLACSP y Portal de Transparencia de la CAM · {{calculo}}"
   },
   "filtros": {
     "quitados_one": "Se ha quitado un filtro porque los años elegidos no tienen contratos con ese valor: {{lista}}",
@@ -117,8 +122,8 @@
     "contratos_other": "{{count, number}} contratos"
   },
   "paginacion": {
-    "anterior": "← Anterior",
-    "siguiente": "Siguiente →",
+    "anterior": "← Anteriores",
+    "siguiente": "Siguientes →",
     "primera": "Página 1",
     "pagina": "Página {{actual}} de {{total}}"
   },
@@ -191,15 +196,12 @@
     "titular": "¿En qué gasta la Comunidad de Madrid?",
     "entradilla": "Los contratos públicos adjudicados por la Comunidad, sus organismos y los ayuntamientos de la región, reunidos a partir de fuentes oficiales y consultables en abierto.",
     "notaImporte": "Suma de los importes sin IVA de los contratos que cumplen la búsqueda y los filtros, en los años seleccionados, tal como los publica la fuente. El techo de gasto de los acuerdos marco se suma aparte.",
-    "organismos": "Organismos",
     "busquedaAria": "Búsqueda y filtros",
     "busquedaPlaceholder": "Buscar por objeto, organismo, adjudicatario, NIF o expediente...",
     "busquedaInputAria": "Buscar contratos",
     "buscando": "Buscando:",
     "modoBusqueda": "( todos deben coincidir )",
     "resultadosAria": "Resultados de búsqueda",
-    "contratosEncontrados_one": "{{count, number}} contrato encontrado",
-    "contratosEncontrados_other": "{{count, number}} contratos encontrados",
     "sinContratos": "No se encontraron contratos con los filtros aplicados.",
     "cargandoContratos": "Cargando contratos...",
     "paginacionAria": "Paginación de resultados",
@@ -217,7 +219,13 @@
       "evolucionAria": "Gráfica de evolución mensual",
       "procedimientos": "Distribución por procedimiento",
       "procedimientosAria": "Gráfica de distribución por procedimiento",
-      "contratosPublicados": "Contratos publicados"
+      "contratosPublicados": "Contratos publicados",
+      "calculo": {
+        "tipos": "Número de contratos de cada tipo entre los que cumplen la búsqueda y los filtros.",
+        "organismos": "Los diez organismos con más contratos entre los que cumplen la búsqueda y los filtros.",
+        "evolucion": "Número de contratos por mes de publicación; los que no tienen fecha no se cuentan.",
+        "procedimientos": "Número de contratos de cada procedimiento entre los que cumplen la búsqueda y los filtros."
+      }
     },
     "detalle": {
       "titulo": "Detalle del contrato",
@@ -235,6 +243,19 @@
       "verAnuncio": "Ver anuncio original ↗",
       "valorEstimado": "Valor estimado",
       "marcasImporte": "Sobre este importe"
+    },
+    "statContratos": "contratos en {{anios}}",
+    "statContratosRango": "contratos de {{desde}} a {{hasta}}",
+    "statContratosSinFecha": "contratos sin fecha",
+    "statImporte": "importe adjudicado",
+    "statOrganismos": "organismos contratantes",
+    "statAdjudicatarios": "adjudicatarios distintos",
+    "tituloResultados": "Contratos",
+    "tablaCaption": "Contratos que cumplen la búsqueda y los filtros",
+    "entradillaCifras_one": "Del 1 de enero al {{fecha}} de {{anio}} consta {{count, number}} contrato con fecha de publicación en ese año.",
+    "entradillaCifras_other": "Del 1 de enero al {{fecha}} de {{anio}} constan {{count, number}} contratos con fecha de publicación en ese año.",
+    "titulares": {
+      "concentracion": "{{numero}} adjudicatarios reúnen el {{porcentaje}} del importe adjudicado"
     }
   },
   "ranking": {
@@ -268,8 +289,6 @@
     "colDetalle": "Detalle",
     "cargandoRanking": "Cargando ranking...",
     "paginacionAria": "Paginación del ranking",
-    "adjudicatariosEncontrados_one": "{{count, number}} adjudicatario encontrado",
-    "adjudicatariosEncontrados_other": "{{count, number}} adjudicatarios encontrados",
     "sinAdjudicatarios": "No se encontraron adjudicatarios con los filtros aplicados.",
     "verContratosDe": "Ver contratos de {{nombre}}",
     "ver": "Ver →",
@@ -281,10 +300,10 @@
     "detalle": {
       "importeMedioContrato": "Importe medio por contrato",
       "desgloseTipo": "Desglose por tipo de contrato",
-      "organismosContratantes": "Organismos contratantes ({{count}})",
+      "organismosContratantes": "Organismos contratantes ({{count, number}})",
       "participacionUtes": "Participación en UTEs ({{count}})",
-      "uteContratos_one": "{{count}} contrato",
-      "uteContratos_other": "{{count}} contratos",
+      "uteContratos_one": "{{count, number}} contrato",
+      "uteContratos_other": "{{count, number}} contratos",
       "uteTotal": "{{importe}} total",
       "uteEstimado": "~{{importe}} estimado (÷{{miembros}})",
       "contratosIndividuales": "Contratos individuales",
@@ -292,7 +311,17 @@
       "colEnlace": "Enlace",
       "verAnuncioOficial": "Ver anuncio oficial",
       "masContratos": "Mostrando los 20 contratos de mayor importe de un total de {{total, number}}."
-    }
+    },
+    "graficaTituloContratos": "Top 10 adjudicatarios por número de contratos",
+    "calculoImporte": "Suma de los importes sin IVA de los contratos de cada adjudicatario; se muestran los diez primeros de la tabla.",
+    "calculoContratos": "Número de contratos de cada adjudicatario; se muestran los diez primeros de la tabla.",
+    "tituloResultados": "Adjudicatarios",
+    "tablaCaption": "Adjudicatarios que cumplen la búsqueda y los filtros",
+    "titulares": {
+      "concentracion": "{{numero}} adjudicatarios reúnen el {{porcentaje}} del importe adjudicado"
+    },
+    "entradillaCifras_one": "Del 1 de enero al {{fecha}} de {{anio}} consta {{count, number}} contrato con fecha de publicación en ese año. El ranking suma los que ya tienen adjudicatario.",
+    "entradillaCifras_other": "Del 1 de enero al {{fecha}} de {{anio}} constan {{count, number}} contratos con fecha de publicación en ese año. El ranking suma los que ya tienen adjudicatario."
   },
   "footer": {
     "fuentes": "Datos procedentes del <a href=\"https://contrataciondelestado.es\" target=\"_blank\" rel=\"noopener noreferrer\">Portal de Contratación del Estado</a> y del <a href=\"https://www.comunidad.madrid/transparencia\" target=\"_blank\" rel=\"noopener noreferrer\">Portal de Transparencia de la CAM</a>. Reutilización amparada por la <a href=\"https://www.boe.es/buscar/act.php?id=BOE-A-2007-19814\" target=\"_blank\" rel=\"noopener noreferrer\">Ley 37/2007</a>.",
@@ -300,16 +329,16 @@
   },
   "notas": {
     "fuente": "<strong>Fuente:</strong> Plataforma de Contratación del Sector Público y Portal de Transparencia de la Comunidad de Madrid. Elaboración propia.",
-    "techo_one": "{{count}} acuerdo marco suma aparte {{importe}} de techo",
-    "techo_other": "{{count}} acuerdos marco suman aparte {{importe}} de techo",
-    "fueraDeTotales_one": "{{count}} contrato no se suma por un error evidente de la fuente",
-    "fueraDeTotales_other": "{{count}} contratos no se suman por un error evidente de la fuente",
-    "sinImporte_one": "{{count}} contrato no publica importe",
-    "sinImporte_other": "{{count}} contratos no publican importe",
-    "sinRepartir_one": "{{count}} contrato con lotes de varias empresas no dice cuánto es de cada una ({{importe}})",
-    "sinRepartir_other": "{{count}} contratos con lotes de varias empresas no dicen cuánto es de cada una ({{importe}})",
-    "acuerdosMarcoAparte_one": "{{count}} acuerdo marco de estos años está en la vista «Techo en acuerdos marco»",
-    "acuerdosMarcoAparte_other": "{{count}} acuerdos marco de estos años están en la vista «Techo en acuerdos marco»",
+    "techo_one": "{{count, number}} acuerdo marco suma aparte {{importe}} de techo",
+    "techo_other": "{{count, number}} acuerdos marco suman aparte {{importe}} de techo",
+    "fueraDeTotales_one": "{{count, number}} contrato no se suma por un error evidente de la fuente",
+    "fueraDeTotales_other": "{{count, number}} contratos no se suman por un error evidente de la fuente",
+    "sinImporte_one": "{{count, number}} contrato no publica importe",
+    "sinImporte_other": "{{count, number}} contratos no publican importe",
+    "sinRepartir_one": "{{count, number}} contrato con lotes de varias empresas no dice cuánto es de cada una ({{importe}})",
+    "sinRepartir_other": "{{count, number}} contratos con lotes de varias empresas no dicen cuánto es de cada una ({{importe}})",
+    "acuerdosMarcoAparte_one": "{{count, number}} acuerdo marco de estos años está en la vista «Techo en acuerdos marco»",
+    "acuerdosMarcoAparte_other": "{{count, number}} acuerdos marco de estos años están en la vista «Techo en acuerdos marco»",
     "comoLeer": "Cómo leer las cifras"
   },
   "sobre": {
