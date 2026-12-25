@@ -39,7 +39,7 @@
     "enrich:nif": "node scripts/enrich-nif.js",
     "etl": "npm run download && npm run parse && npm run transform && npm run resolve && npm run import-db && npm run validate && npm run publicar",
     "etl:ted": "npm run download:ted && npm run parse:ted",
-    "etl:all": "npm run download && npm run download:ted && npm run parse && npm run parse:ted && npm run transform && npm run resolve && npm run import-db && npm run validate && npm run publicar",
+    "etl:all": "npm run download && npm run parse && npm run transform && npm run resolve && npm run import-db && npm run validate && npm run publicar",
     "etl:validate": "npm run etl:all && npm run validate",
     "etl:full": "npm run etl:all && npm run validate && npm run publicar",
     "update:estados": "node scripts/update-estados.js",

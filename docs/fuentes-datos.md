@@ -246,6 +246,8 @@ https://www.hacienda.gob.es/.../contratos_2023.xml
 **Documentación:** https://docs.ted.europa.eu
 **Mantenida por:** Oficina de Publicaciones de la Unión Europea
 
+> **Fuente histórica.** Desde diciembre de 2026 TED no se descarga en la actualización semanal. Se conservan los 619 contratos ya cargados, con avisos de 2016 y 2017, que se corrigen aparte. Ver [Situación actual](#situación-actual-de-ted-diciembre-de-2026).
+
 Los contratos que superan los **umbrales europeos** se publican obligatoriamente en el Diario Oficial de la UE a través de TED. Para la Comunidad de Madrid, esto incluye:
 - Contratos de servicios > ~221.000€
 - Contratos de obras > ~5.538.000€
@@ -313,7 +315,7 @@ https://ted.europa.eu/packages/monthly/AAAA-M
 - El mes del paquete es el de la fecha de publicación del anuncio.
 - Las rutas `/packages/notice/monthly/…` y `/en/notice/…/xml` responden 202 sin contenido: no sirven.
 
-`scripts/descargar-paquetes-ted.js` los usa para completar los contratos de TED almacenados sin `procedimiento` o sin `tipo`:
+`scripts/descargar-paquetes-ted.js` los usa para recuperar los anuncios de contratos ya almacenados (no descubre anuncios nuevos) y completar los contratos de TED almacenados sin `procedimiento` o sin `tipo`:
 
 ```bash
 npm run descargar-paquetes-ted                  # simulación: contratos, meses y URL
@@ -323,9 +325,15 @@ npm run parse:ted && npm run transform          # los integra, rellenando solo l
 
 `transform.js` exige `data/raw/parsed-licitaciones.json`: si no existe, hay que crearlo con `[]` antes. Con `--todos` se recuperan los anuncios de todos los contratos de TED, y con `--paquetes=CARPETA` se usan los `AAAA-M.tar.gz` ya descargados.
 
-### Estado actual (verificado agosto 2026)
+### Situación actual de TED (diciembre de 2026)
 
-✅ **Integrado.** La API v3 de TED está operativa y se usa en el pipeline mediante `scripts/download-ted.js` y `scripts/parse-ted.js`.
+📦 **Fuente histórica.** La base conserva 619 contratos de TED (617 publicados en 2016 y 2 en 2017). `transform` no los borra aunque el lote no traiga TED: integrar solo añade o fusiona. La actualización semanal ya no descarga TED, por estos motivos:
+
+- `scripts/download-ted.js` pide `buyer-country=ESP AND buyer-city=Madrid` sin orden y se queda en 20 páginas de 100. La API devuelve primero lo más antiguo, así que cada semana se volvían a bajar los mismos 2.000 avisos de 2016 y, al avanzar la ventana de diez años, irían entrando avisos de 2017 sin haberlo decidido.
+- Los avisos en formato eForms (desde 2023) no se leen.
+- En las adjudicaciones de Madrid publicadas en TED en 2025, el 77 % son de la Administración General del Estado y de empresas estatales, y solo en torno al 16 % de la Comunidad. Lo de la Comunidad ya entra por PLACSP, con NIF.
+
+Los scripts `download:ted`, `parse:ted`, `etl:ted` y `descargar-paquetes-ted` se mantienen para uso manual. Para volver a leer anuncios antiguos se usan los [paquetes mensuales](#anuncios-antiguos-paquetes-mensuales), no la API.
 
 **Resultados de la integración (agosto 2026):**
 - ~139.735 notices disponibles para Madrid (filtro: `buyer-country=ESP AND buyer-city=Madrid`)
@@ -368,10 +376,9 @@ Prioridad 1: PLACSP (feed Atom) ✅ ACTIVO
 └── Modo completo: 500 páginas por feed
 └── Acumulación incremental: transform.js combina con histórico existente
 
-Prioridad 2: TED-UE (API REST v3) ✅ ACTIVO
-└── Contratos sobre umbrales europeos con datos enriquecidos
-└── Actualización: diaria (API en tiempo real)
-└── Automatizado en scripts/download-ted.js + parse-ted.js
+Prioridad 2: TED-UE 📦 HISTÓRICA (fuera de la actualización semanal)
+└── Contratos sobre umbrales europeos con datos enriquecidos, avisos de 2016-2017
+└── Actualización: ninguna; los scripts download-ted.js y parse-ted.js quedan para uso manual
 └── Contratos integrados: ver docs/estado-datos.md (campo ted_publication_number)
 
 Prioridad 3: PLACE — Registro de Contratos (XML anuales) ❌ NO ACCESIBLE

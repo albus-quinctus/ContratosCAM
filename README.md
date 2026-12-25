@@ -78,7 +78,7 @@ contratoscam/
 ├── scripts/               # Pipeline ETL (descarga → parseo → transformación → BD)
 │   ├── download.js        # Descarga los feeds Atom semanales de PLACSP
 │   ├── download-historico.js # Descarga los ZIP anuales del histórico de PLACSP
-│   ├── download-ted.js    # Descarga los anuncios de TED (UE)
+│   ├── download-ted.js    # Descarga los anuncios de TED (UE), solo a mano
 │   ├── parse.js           # Convierte CSV/XML a JSON
 │   ├── transform.js       # Limpia, normaliza e integra el lote en lo almacenado
 │   ├── import-db.js       # Importa a SQLite y genera meta.json
@@ -212,7 +212,7 @@ Para eliminar contratos hay que usar `npm run eliminar`, que exige motivo y conf
 
 El pipeline de datos se ejecuta **automáticamente cada lunes a las 6:00 UTC** mediante GitHub Actions. El workflow:
 
-1. Descarga los datos más recientes de PLACSP (y opcionalmente TED-UE)
+1. Descarga los datos más recientes de PLACSP (TED-UE ya no se descarga: es una fuente histórica)
 2. Parsea, transforma y valida los datos, y publica la copia de trabajo solo si la validación es correcta
 3. Verifica que el JSON resultante tiene al menos 100 contratos (umbral de salud)
 4. Hace commit automático si los datos cambiaron
@@ -239,7 +239,7 @@ La copia validada se guarda 14 días. Los dos workflows de datos no se ejecutan 
 
 ### Monitorización
 
-- **Job Summary**: Cada ejecución publica un resumen con métricas (contratos totales, estado de TED, si hubo cambios)
+- **Job Summary**: Cada ejecución publica un resumen con métricas (contratos totales, si hubo cambios)
 - **Issues automáticos**: Si el pipeline falla, se crea un issue con la etiqueta `pipeline-error`
 - **Logs**: Disponibles en la pestaña Actions → seleccionar la ejecución → ver logs de cada step
 
@@ -273,7 +273,7 @@ Solo si se cumple alguno de los disparadores de la §6 de [`plans/decision-fase6
 |--------|------------|---------|
 | [PLACSP](https://contrataciondelestado.es) — perfiles del contratante | Licitaciones publicadas directamente en la Plataforma; feed semanal e histórico anual desde 2017 | Atom (CODICE), ZIP anuales |
 | [PLACSP](https://contrataciondelestado.es) — plataformas agregadas | Licitaciones de la plataforma propia de la Comunidad de Madrid, que PLACSP agrega | Atom (CODICE), ZIP anuales |
-| [TED](https://ted.europa.eu) — Diario Oficial de la UE | Contratos que superan los umbrales europeos: número de ofertas y criterios de adjudicación | API v3, XML |
+| [TED](https://ted.europa.eu) — Diario Oficial de la UE | Fuente histórica (avisos de 2016-2017, sin actualización semanal): contratos que superan los umbrales europeos, con número de ofertas y criterios de adjudicación | API v3, XML |
 
 El Portal de Transparencia y Datos Abiertos de la Comunidad de Madrid se estudiaron como fuente, pero no publican contratos individuales descargables. Ver [`docs/fuentes-datos.md`](docs/fuentes-datos.md).
 

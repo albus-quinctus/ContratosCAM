@@ -179,6 +179,8 @@ El proyecto es open source por diseño: cualquiera puede auditar cómo se obtien
 ### FASE 5c — Integración de TED (Tenders Electronic Daily, UE) ✅
 > Enriquecer los contratos grandes con datos europeos
 
+**Diciembre de 2026:** TED pasa a ser una fuente histórica (avisos de 2016-2017) y sale de la actualización semanal; no se leen los avisos eForms. Motivos en [`docs/fuentes-datos.md`](../docs/fuentes-datos.md).
+
 Los contratos que superan los umbrales europeos (~221.000€ servicios, ~5,5M€ obras) se publican obligatoriamente en el Diario Oficial de la UE. TED tiene una API REST pública y gratuita con datos XML estructurados.
 
 **API:** https://api.ted.europa.eu/v3/notices/search (POST, paginación por página, sin autenticación)
