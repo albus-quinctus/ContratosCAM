@@ -10,9 +10,9 @@
  * Uso: node scripts/_qa-tipos.js
  */
 
-import correccion, { TIPOS_PLACSP_ANTIGUA } from './correcciones/004-tipos-contrato.js';
+import correccion, { TIPOS_PLACSP_ANTIGUA, TIPO_OTROS_ANTIGUO } from './correcciones/004-tipos-contrato.js';
 import { aplicarCorreccion } from './correcciones/index.js';
-import { TIPO, TIPO_LEGACY, TIPOS_VALIDOS, TIPOS_PLACSP, TIPOS_TED } from './lib/tipos.js';
+import { TIPO, TIPOS_VALIDOS, TIPOS_PLACSP, TIPOS_TED } from './lib/tipos.js';
 import { traducirCodigo } from './lib/traducir-codigo.js';
 import { CAMPO_ORIGEN } from './lib/origen-campos.js';
 import { FUENTE } from './lib/fuentes.js';
@@ -79,9 +79,10 @@ console.log('\n📋 Tests: tipos válidos');
   assertDeep('solo las concesiones de obras (31 y 32) comparten tipo',
     Object.values(TIPO).map(codigosDe).filter(codigos => codigos.length > 1), [['31', '32']]);
   assert('todo TIPO sale de algún código de PLACSP', Object.values(TIPO).every(t => codigosDe(t).length > 0), true);
-  assert('ningún código da un TIPO_LEGACY',
-    TABLAS.some(({ tabla }) => Object.values(TIPO_LEGACY).some(t => Object.values(tabla).includes(t))), false);
-  assertDeep('TIPOS_VALIDOS son los de TIPO y TIPO_LEGACY', TIPOS_VALIDOS, [...Object.values(TIPO), ...Object.values(TIPO_LEGACY)]);
+  assert('ningún código da el tipo antiguo',
+    TABLAS.some(({ tabla }) => Object.values(tabla).includes(TIPO_OTROS_ANTIGUO)), false);
+  assertDeep('TIPOS_VALIDOS son los de TIPO', TIPOS_VALIDOS, Object.values(TIPO));
+  assert('…y el tipo antiguo ya no es válido', TIPOS_VALIDOS.includes(TIPO_OTROS_ANTIGUO), false);
   assert('…sin repetidos', new Set(TIPOS_VALIDOS).size, TIPOS_VALIDOS.length);
 }
 
@@ -142,7 +143,7 @@ console.log('\n📋 Tests: corrección 004 de los tipos guardados');
     ['concesion_obras', TIPO.GESTION_SERVICIOS_PUBLICOS, '21'],
     ['concesion_servicios', TIPO.CONCESION_OBRAS, '31'],
     ['patrimonial', TIPO.COLABORACION_PUBLICO_PRIVADA, '40'],
-    [TIPO_LEGACY.OTROS, TIPO.PATRIMONIAL, '50'],
+    [TIPO_OTROS_ANTIGUO, TIPO.PATRIMONIAL, '50'],
   ];
   for (const fuente of [FUENTE.PLACSP, FUENTE.PLACSP_AGREGADAS]) {
     assertDeep(`${fuente}: cada etiqueta antigua pasa a su tipo, con su código`,
@@ -154,7 +155,7 @@ console.log('\n📋 Tests: corrección 004 de los tipos guardados');
     [TIPO.OBRAS, TIPO.SUMINISTROS].map(tipo => tipoYCodigo(correccion.corregir(deTed(tipo)))),
     [[TIPO.OBRAS, '1'], [TIPO.SUMINISTROS, '2']]);
   assertDeep('TED: servicios (3 o 4) y otros (9 o Z) no se pueden deducir',
-    [TIPO.SERVICIOS, TIPO_LEGACY.OTROS].map(tipo => tipoYCodigo(correccion.corregir(deTed(tipo)))),
+    [TIPO.SERVICIOS, TIPO_OTROS_ANTIGUO].map(tipo => tipoYCodigo(correccion.corregir(deTed(tipo)))),
     [[null, null], [null, null]]);
 
   assert('el código queda junto al tipo',
@@ -172,16 +173,16 @@ console.log('\n📋 Tests: corrección 004 de los tipos guardados');
     correccion.corregir(almacenado(TIPO.PATRIMONIAL, { tipo_codigo: '50' })), null);
   assert('no toca una etiqueta que la tabla antigua no daba',
     correccion.corregir(almacenado(TIPO.GESTION_SERVICIOS_PUBLICOS)), null);
-  const original = almacenado(TIPO_LEGACY.OTROS);
+  const original = almacenado(TIPO_OTROS_ANTIGUO);
   correccion.corregir(original);
-  assertDeep('no modifica el contrato que recibe', original, almacenado(TIPO_LEGACY.OTROS));
+  assertDeep('no modifica el contrato que recibe', original, almacenado(TIPO_OTROS_ANTIGUO));
 }
 
 console.log('\n📋 Tests: aplicarCorreccion() con los tipos');
 
 {
   const contratos = [
-    almacenado(TIPO_LEGACY.OTROS), almacenado(TIPO_LEGACY.OTROS), deTed(TIPO.SERVICIOS), almacenado(TIPO.SERVICIOS),
+    almacenado(TIPO_OTROS_ANTIGUO), almacenado(TIPO_OTROS_ANTIGUO), deTed(TIPO.SERVICIOS), almacenado(TIPO.SERVICIOS),
   ];
   const primera = aplicarCorreccion(contratos, correccion);
   assert('corrige todos los que lo necesitan', primera.modificados, 4);

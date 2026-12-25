@@ -30,8 +30,15 @@ const META_PATH = path.join(PROCESSED_DIR, 'meta.json');
 // Esquema de la base de datos
 // ─────────────────────────────────────────────────────────────────────────────
 
+/** Nombres de las tablas */
+const TABLA = Object.freeze({
+  CONTRATOS: 'contratos',
+  IMPORTACIONES: 'importaciones',
+  BUSQUEDA: 'contratos_busqueda',
+});
+
 const SQL_CREAR_TABLAS = `
-  CREATE TABLE IF NOT EXISTS contratos (
+  CREATE TABLE IF NOT EXISTS ${TABLA.CONTRATOS} (
     id                      INTEGER PRIMARY KEY AUTOINCREMENT,
     expediente              TEXT UNIQUE,
     objeto                  TEXT NOT NULL,
@@ -53,25 +60,25 @@ const SQL_CREAR_TABLAS = `
     updated_at              TEXT DEFAULT (datetime('now'))
   );
 
-  CREATE INDEX IF NOT EXISTS idx_contratos_organismo
-    ON contratos(organismo);
+  CREATE INDEX IF NOT EXISTS idx_${TABLA.CONTRATOS}_organismo
+    ON ${TABLA.CONTRATOS}(organismo);
 
-  CREATE INDEX IF NOT EXISTS idx_contratos_tipo
-    ON contratos(tipo);
+  CREATE INDEX IF NOT EXISTS idx_${TABLA.CONTRATOS}_tipo
+    ON ${TABLA.CONTRATOS}(tipo);
 
-  CREATE INDEX IF NOT EXISTS idx_contratos_fecha_publicacion
-    ON contratos(fecha_publicacion);
+  CREATE INDEX IF NOT EXISTS idx_${TABLA.CONTRATOS}_fecha_publicacion
+    ON ${TABLA.CONTRATOS}(fecha_publicacion);
 
-  CREATE INDEX IF NOT EXISTS idx_contratos_importe
-    ON contratos(importe);
+  CREATE INDEX IF NOT EXISTS idx_${TABLA.CONTRATOS}_importe
+    ON ${TABLA.CONTRATOS}(importe);
 
-  CREATE INDEX IF NOT EXISTS idx_contratos_adjudicatario
-    ON contratos(adjudicatario);
+  CREATE INDEX IF NOT EXISTS idx_${TABLA.CONTRATOS}_adjudicatario
+    ON ${TABLA.CONTRATOS}(adjudicatario);
 
-  CREATE INDEX IF NOT EXISTS idx_contratos_fuente
-    ON contratos(fuente);
+  CREATE INDEX IF NOT EXISTS idx_${TABLA.CONTRATOS}_fuente
+    ON ${TABLA.CONTRATOS}(fuente);
 
-  CREATE TABLE IF NOT EXISTS importaciones (
+  CREATE TABLE IF NOT EXISTS ${TABLA.IMPORTACIONES} (
     id           INTEGER PRIMARY KEY AUTOINCREMENT,
     fecha        TEXT DEFAULT (datetime('now')),
     registros    INTEGER,
@@ -85,14 +92,14 @@ const SQL_CREAR_TABLAS = `
 // Cuando se migre a Turso/better-sqlite3 (Fase 6), se activará FTS5 real.
 // Por ahora, usamos una tabla auxiliar con texto concatenado para búsqueda LIKE.
 const SQL_CREAR_BUSQUEDA = `
-  DROP TABLE IF EXISTS contratos_busqueda;
+  DROP TABLE IF EXISTS ${TABLA.BUSQUEDA};
 
-  CREATE TABLE contratos_busqueda (
+  CREATE TABLE ${TABLA.BUSQUEDA} (
     contrato_id  INTEGER PRIMARY KEY,
     texto        TEXT NOT NULL
   );
 
-  INSERT INTO contratos_busqueda (contrato_id, texto)
+  INSERT INTO ${TABLA.BUSQUEDA} (contrato_id, texto)
     SELECT id,
       LOWER(
         COALESCE(objeto, '') || ' ' ||
@@ -100,10 +107,10 @@ const SQL_CREAR_BUSQUEDA = `
         COALESCE(adjudicatario, '') || ' ' ||
         COALESCE(expediente, '')
       )
-    FROM contratos;
+    FROM ${TABLA.CONTRATOS};
 
   CREATE INDEX IF NOT EXISTS idx_busqueda_texto
-    ON contratos_busqueda(texto);
+    ON ${TABLA.BUSQUEDA}(texto);
 `;
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -178,7 +185,7 @@ async function main() {
       if (contrato.expediente) {
         // UPSERT: INSERT con ON CONFLICT maneja inserción y actualización atómicamente
         db.run(`
-          INSERT INTO contratos (
+          INSERT INTO ${TABLA.CONTRATOS} (
             expediente, objeto, tipo, procedimiento, organismo,
             importe, importe_iva, adjudicatario, nif_adjudicatario,
             fecha_publicacion, fecha_adjudicacion, fecha_formalizacion,
@@ -205,7 +212,7 @@ async function main() {
       } else {
         // Sin expediente: insertar sin clave única (no se puede deduplicar)
         db.run(`
-          INSERT INTO contratos (
+          INSERT INTO ${TABLA.CONTRATOS} (
             expediente, objeto, tipo, procedimiento, organismo,
             importe, importe_iva, adjudicatario, nif_adjudicatario,
             fecha_publicacion, fecha_adjudicacion, fecha_formalizacion,
@@ -227,20 +234,20 @@ async function main() {
 
   // Registrar la importación
   db.run(
-    'INSERT INTO importaciones (registros, insertados, errores) VALUES (?, ?, ?)',
+    `INSERT INTO ${TABLA.IMPORTACIONES} (registros, insertados, errores) VALUES (?, ?, ?)`,
     [contratos.length, procesados, errores]
   );
 
   // Crear tabla auxiliar de búsqueda de texto
   console.log('\n🔍 Creando índice de búsqueda de texto...');
   db.run(SQL_CREAR_BUSQUEDA);
-  const searchCount = db.exec('SELECT COUNT(*) FROM contratos_busqueda')[0]?.values[0][0] ?? 0;
+  const searchCount = db.exec(`SELECT COUNT(*) FROM ${TABLA.BUSQUEDA}`)[0]?.values[0][0] ?? 0;
   console.log(`   Registros indexados para búsqueda: ${searchCount}`);
 
   // Estadísticas finales
-  const totalEnBD = db.exec('SELECT COUNT(*) FROM contratos')[0]?.values[0][0] ?? 0;
-  const organismos = db.exec('SELECT COUNT(DISTINCT organismo) FROM contratos')[0]?.values[0][0] ?? 0;
-  const importeRow = db.exec('SELECT SUM(importe) FROM contratos')[0]?.values[0][0];
+  const totalEnBD = db.exec(`SELECT COUNT(*) FROM ${TABLA.CONTRATOS}`)[0]?.values[0][0] ?? 0;
+  const organismos = db.exec(`SELECT COUNT(DISTINCT organismo) FROM ${TABLA.CONTRATOS}`)[0]?.values[0][0] ?? 0;
+  const importeRow = db.exec(`SELECT SUM(importe) FROM ${TABLA.CONTRATOS}`)[0]?.values[0][0];
 
   // Guardar la BD en disco
   console.log('\n💾 Guardando base de datos en disco...');

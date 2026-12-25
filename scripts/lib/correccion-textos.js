@@ -4,7 +4,7 @@
  * Limpieza de los textos libres ya guardados: transform.js los limpia con
  * lib/texto.js al integrarlos, pero los contratos almacenados antes, o con
  * una limpieza anterior, siguen como llegaron. La usa
- * scripts/corregir-textos.js.
+ * scripts/correcciones/006-limpieza-textos.js.
  *
  * Cada campo se deja igual que lo dejaría transform.js. Una segunda pasada no
  * cambia nada.
@@ -14,6 +14,12 @@
  */
 
 import { limpiarCampoTexto, normalizarOrganismo } from './texto.js';
+
+/**
+ * Motivo que queda en el registro de cargas. Es un dato congelado: las cargas
+ * que no anotaban el id de la corrección se reconocen por él.
+ */
+export const MOTIVO_LIMPIEZA_TEXTOS = 'Limpieza de los textos libres guardados (entidades HTML, «&» rotos, etiquetas HTML, mojibake, saltos de línea y espacios)';
 
 /**
  * Campos del contrato que se limpian, con la misma función con la que los
@@ -37,9 +43,6 @@ const CAMPOS_LOTE = Object.freeze([
 
 /** Campo del contrato con el detalle por lote */
 const CAMPO_LOTES = 'lotes';
-
-/** Cambios de ejemplo que se devuelven como máximo */
-const MAX_MUESTRA = 10;
 
 /**
  * Limpia los campos indicados de un contrato o de un lote.
@@ -81,47 +84,4 @@ export function corregirTextosDeContrato(contrato) {
     contrato: { ...limpio, [CAMPO_LOTES]: lotes.map(l => l.registro) },
     cambios: [...cambios, ...cambiosLotes],
   };
-}
-
-/**
- * Elige los ejemplos alternando entre campos, para que se vean todos.
- * @param {Array<Array<object>>} porCampo - Cambios de cada campo
- * @returns {object[]} Como máximo MAX_MUESTRA cambios
- */
-function elegirMuestra(porCampo) {
-  const rondas = Math.min(MAX_MUESTRA, Math.max(0, ...porCampo.map(lista => lista.length)));
-  return Array.from({ length: rondas }, (_, i) => porCampo.flatMap(lista => lista.slice(i, i + 1)))
-    .flat()
-    .slice(0, MAX_MUESTRA);
-}
-
-/**
- * Limpia los textos de todos los contratos.
- * @param {object[]} contratos
- * @returns {{
- *   contratos: object[],
- *   corregidos: number,
- *   cambios: Array<{ campo: string, total: number }>,
- *   muestra: Array<{ id: string, campo: string, antes: string, despues: string|null }>
- * }} Los contratos (corregidos o tal cual), cuántos cambian, cuántos contratos
- *   cambian en cada campo y unos cambios de ejemplo
- */
-export function corregirTextos(contratos) {
-  const porCampo = new Map();
-  let corregidos = 0;
-  const resultado = contratos.map(contrato => {
-    const { contrato: limpio, cambios } = corregirTextosDeContrato(contrato);
-    if (cambios.length === 0) return contrato;
-    corregidos++;
-    // Un contrato cuenta una vez por campo, aunque cambie en varios lotes
-    const primeros = new Map(cambios.toReversed().map(c => [c.campo, c]));
-    for (const [campo, cambio] of primeros) {
-      if (!porCampo.has(campo)) porCampo.set(campo, []);
-      porCampo.get(campo).push({ id: contrato.id, ...cambio });
-    }
-    return limpio;
-  });
-
-  const cambios = [...porCampo].map(([campo, lista]) => ({ campo, total: lista.length }));
-  return { contratos: resultado, corregidos, cambios, muestra: elegirMuestra([...porCampo.values()]) };
 }

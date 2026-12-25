@@ -22,9 +22,7 @@
  */
 
 import fs from 'fs';
-import os from 'os';
 import path from 'path';
-import { spawnSync } from 'child_process';
 import { fileURLToPath } from 'url';
 import { DIR_FIXTURES } from './recortar-fixtures.js';
 import { FEEDS_HISTORICO, EXTENSION_ATOM, feedDeFicheroSemanal } from './lib/feeds-placsp.js';
@@ -32,6 +30,7 @@ import { PUBLICADO_DIR, TRABAJO_RAIZ, TRABAJO_DIR, hayContratosEn, leerContratos
 import { idDeContrato } from './lib/integrar-lote.js';
 import { opcion } from './lib/argumentos.js';
 import { RAIZ } from './lib/comprobaciones.js';
+import { crearEntornoTemporal, ejecutarEnEntorno, rutaEnEntorno } from './lib/entorno-temporal.js';
 
 const DATA_DIR = path.join(RAIZ, 'data');
 const PROCESADO_DIR = path.dirname(PUBLICADO_DIR);
@@ -55,9 +54,6 @@ const LONGITUD_MAXIMA_VALOR = 80;
 const MAX_IDS_LISTADOS = 10;
 /** Marca de un campo que un contrato no tiene */
 const SIN_CAMPO = '(sin campo)';
-/** Salida máxima que se recoge de un paso, en bytes */
-const MAX_SALIDA = 64 * 1024 * 1024;
-
 const PREFIJO_CARPETA = 'contratoscam-simulacion-';
 
 /** Forma en que corregir-datos.js pide que se confirmen las correcciones pendientes */
@@ -98,16 +94,6 @@ const PASOS = Object.freeze([
 const PASO_VALIDACION = 'validate.js';
 
 /**
- * Ruta de la copia temporal que corresponde a una ruta del proyecto.
- * @param {string} raiz - Carpeta temporal
- * @param {string} ruta - Ruta dentro del proyecto
- * @returns {string}
- */
-export function enEntorno(raiz, ruta) {
-  return path.join(raiz, path.relative(RAIZ, ruta));
-}
-
-/**
  * Crea una copia de los scripts en una carpeta temporal, con la muestra en
  * data/raw/ y data/processed/: vacía o, si se indica, una copia.
  * @param {object} opciones
@@ -115,23 +101,20 @@ export function enEntorno(raiz, ruta) {
  * @param {Array<{ origen: string, destino: string }>} opciones.entradas - Ficheros Atom y su nombre en data/raw/
  * @param {boolean} [opciones.procesado] - Copiar data/processed/
  * @param {boolean} [opciones.contratos] - Copiar también sus contratos
+ * @param {boolean} [opciones.borrarAlSalir] - Borrarla cuando termine el proceso
  * @returns {string} Ruta de la carpeta
  */
-export function crearEntorno({ prefijo, entradas, procesado = false, contratos = false }) {
-  // Ruta real: los scripts comparan la suya con la que se les pasa para saber si se ejecutan
-  const raiz = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), prefijo)));
-  fs.cpSync(path.join(RAIZ, 'scripts'), path.join(raiz, 'scripts'), { recursive: true });
-  fs.copyFileSync(path.join(RAIZ, 'package.json'), path.join(raiz, 'package.json'));
-  fs.symlinkSync(path.join(RAIZ, 'node_modules'), path.join(raiz, 'node_modules'), 'dir');
+export function crearEntorno({ prefijo, entradas, procesado = false, contratos = false, borrarAlSalir }) {
+  const raiz = crearEntornoTemporal({ prefijo, borrarAlSalir });
 
-  const dirRaw = enEntorno(raiz, RAW_DIR);
+  const dirRaw = rutaEnEntorno(raiz, RAW_DIR);
   fs.mkdirSync(dirRaw, { recursive: true });
   for (const { origen, destino } of entradas) fs.copyFileSync(origen, path.join(dirRaw, destino));
 
   // resolve-entities.js escribe su registro aquí: la carpeta tiene que existir
-  fs.mkdirSync(enEntorno(raiz, PROCESADO_DIR), { recursive: true });
+  fs.mkdirSync(rutaEnEntorno(raiz, PROCESADO_DIR), { recursive: true });
   if (procesado && fs.existsSync(PROCESADO_DIR)) {
-    fs.cpSync(PROCESADO_DIR, enEntorno(raiz, PROCESADO_DIR), {
+    fs.cpSync(PROCESADO_DIR, rutaEnEntorno(raiz, PROCESADO_DIR), {
       recursive: true,
       filter: origen => contratos || path.resolve(origen) !== PUBLICADO_DIR,
     });
@@ -147,8 +130,7 @@ export function crearEntorno({ prefijo, entradas, procesado = false, contratos =
  * @returns {{ estado: string, codigo: number|null, salida: string }}
  */
 export function ejecutarScript(raiz, script, args = []) {
-  const r = spawnSync(process.execPath, [path.join(raiz, 'scripts', script), ...args],
-    { cwd: raiz, encoding: 'utf-8', maxBuffer: MAX_SALIDA });
+  const r = ejecutarEnEntorno(raiz, script, args);
   return {
     estado: r.status === 0 ? ESTADO_PASO.OK : ESTADO_PASO.FALLO,
     codigo: r.status,
@@ -394,10 +376,9 @@ function simular(args) {
   }
 
   const raiz = crearEntorno({
-    prefijo: PREFIJO_CARPETA, entradas, procesado: true, contratos: modo === MODO.NORMAL,
+    prefijo: PREFIJO_CARPETA, entradas, procesado: true, contratos: modo === MODO.NORMAL, borrarAlSalir: !conservar,
   });
   if (conservar) console.log(`📂 Carpeta temporal: ${raiz}`);
-  else process.on('exit', () => fs.rmSync(raiz, { recursive: true, force: true }));
 
   const informe = { carpeta: raiz, entrada, modo, pasos: [] };
   const guardarInforme = () => {
@@ -421,11 +402,11 @@ function simular(args) {
     }
   }
 
-  const parseados = JSON.parse(fs.readFileSync(enEntorno(raiz, PARSEADO_FILE), 'utf-8'));
+  const parseados = JSON.parse(fs.readFileSync(rutaEnEntorno(raiz, PARSEADO_FILE), 'utf-8'));
   Object.assign(informe, comparar({
     muestra: new Set(parseados.map(idDeContrato)),
     base: hayContratosEn(PUBLICADO_DIR) ? leerContratosDe(PUBLICADO_DIR) : [],
-    resultado: leerContratosDe(enEntorno(raiz, TRABAJO_DIR)),
+    resultado: leerContratosDe(rutaEnEntorno(raiz, TRABAJO_DIR)),
     modo,
     maxEjemplos,
   }));

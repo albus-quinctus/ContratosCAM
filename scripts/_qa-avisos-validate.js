@@ -11,16 +11,12 @@
  */
 
 import fs from 'fs';
-import os from 'os';
 import path from 'path';
-import { spawnSync } from 'child_process';
-import { fileURLToPath } from 'url';
 import { claveDuplicado } from './lib/clave-contrato.js';
 import { ESTADO, CODIGO_ESTADO_XML, ESTADOS_XML } from './lib/estados.js';
 import { FUENTE } from './lib/fuentes.js';
 import { assert, terminar } from './lib/qa.js';
-
-const __dirname = path.dirname(fileURLToPath(import.meta.url));
+import { crearEntornoTemporal, ejecutarEnEntorno } from './lib/entorno-temporal.js';
 
 /** Código de estado que no está en la lista de CODICE */
 const CODIGO_DESCONOCIDO = 'XYZ';
@@ -75,9 +71,7 @@ console.log('\n📋 Tests: claveDuplicado()');
 console.log('\n📋 Tests: avisos de validate.js');
 
 {
-  const RAIZ = fs.mkdtempSync(path.join(os.tmpdir(), 'contratoscam-qa-'));
-  process.on('exit', () => fs.rmSync(RAIZ, { recursive: true, force: true }));
-  fs.cpSync(__dirname, path.join(RAIZ, 'scripts'), { recursive: true });
+  const RAIZ = crearEntornoTemporal();
   const publicado = path.join(RAIZ, 'data/processed/contratos');
   fs.mkdirSync(publicado, { recursive: true });
 
@@ -90,7 +84,7 @@ console.log('\n📋 Tests: avisos de validate.js');
     fs.writeFileSync(path.join(publicado, '2026.json'), JSON.stringify(contratos), 'utf-8');
     fs.writeFileSync(path.join(publicado, 'indice.json'),
       JSON.stringify({ total: contratos.length, archivos: [{ anio: '2026', archivo: '2026.json', total: contratos.length }], cargas: [] }), 'utf-8');
-    return spawnSync(process.execPath, [path.join(RAIZ, 'scripts/validate.js')], { cwd: RAIZ, encoding: 'utf-8' });
+    return ejecutarEnEntorno(RAIZ, 'validate.js');
   };
 
   const limpio = validar([almacenado('qa-1'), almacenado('qa-2')]);

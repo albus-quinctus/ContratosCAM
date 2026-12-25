@@ -11,7 +11,7 @@
 import { FUENTE, FUENTES_VALIDAS } from './fuentes.js';
 import { TIPOS_VALIDOS, TIPOS_PLACSP, TIPOS_TED } from './tipos.js';
 import { PROCEDIMIENTOS_VALIDOS, PROCEDIMIENTOS_PLACSP, PROCEDIMIENTOS_TED } from './procedimientos.js';
-import { ESTADOS_VALIDOS, ESTADOS_XML, ESTADOS_XML_CONOCIDOS } from './estados.js';
+import { ESTADOS_VALIDOS, ESTADOS_XML, ESTADOS_XML_CONOCIDOS, ESTADOS_TED } from './estados.js';
 import { CAMPO_CODIGO, CAMPO_DE_CODIGO, CAMPO_ORIGEN, ORIGEN_FECHA_PUBLICACION, fuenteDelCampo } from './origen-campos.js';
 import { FECHA_SOLO_DIA } from './fechas.js';
 import { esNifEnmascarado } from './enmascarar-nif.js';
@@ -107,7 +107,7 @@ const tablaCodigos = (tabla, nombre, modulo) => Object.freeze({ tabla, nombre, m
 /**
  * Tablas de un código por fuente; las agregadas usan las de PLACSP.
  * @param {object} placsp
- * @param {object|null} ted - null si TED no tiene lista con la que comprobarlo
+ * @param {object} ted
  */
 const porFuente = (placsp, ted) => Object.freeze({
   [FUENTE.PLACSP]: placsp,
@@ -148,10 +148,10 @@ export const ESQUEMA_CONTRATO = Object.freeze({
   )),
   estado: texto({ nulo: false, valores: ESTADOS_VALIDOS }),
   estado_xml: texto({ conocidos: ESTADOS_XML_CONOCIDOS }),
-  // TED: tipo de documento (TD_DOCUMENT_TYPE), del que no hay lista con la que comprobarlo
+  // En TED, el código es el tipo de documento (TD_DOCUMENT_TYPE)
   [CAMPO_CODIGO.estado_xml]: codigo(CAMPO_CODIGO.estado_xml, porFuente(
     tablaCodigos(ESTADOS_XML, 'ESTADOS_XML', 'lib/estados.js'),
-    null,
+    tablaCodigos(ESTADOS_TED, 'ESTADOS_TED', 'lib/estados.js'),
   )),
   estado_verificado_en: texto(),
   organismo: texto({ obligatorio: SALVO_TED }),

@@ -11,9 +11,7 @@
  */
 
 import fs from 'fs';
-import os from 'os';
 import path from 'path';
-import { spawnSync } from 'child_process';
 import { fileURLToPath } from 'url';
 import {
   TIPO_CAMPO, PASO, ESQUEMA_CONTRATO, ESQUEMA_LOTE, CAMPOS_ESQUEMA, erroresDelEsquema, codigosFueraDeTabla,
@@ -25,10 +23,12 @@ import { CAMPOS_FECHA } from './lib/fechas.js';
 import { CAMPOS_CLAVE_DUPLICADO } from './lib/clave-contrato.js';
 import { CAMPO_CODIGO, CAMPO_ORIGEN } from './lib/origen-campos.js';
 import { FUENTE, FUENTES_VALIDAS } from './lib/fuentes.js';
-import { TIPO, TIPO_LEGACY, TIPOS_VALIDOS } from './lib/tipos.js';
+import { TIPO, TIPOS_VALIDOS } from './lib/tipos.js';
+import { TIPO_OTROS_ANTIGUO } from './correcciones/004-tipos-contrato.js';
 import { PROCEDIMIENTO, PROCEDIMIENTOS_VALIDOS } from './lib/procedimientos.js';
 import { ESTADO, ESTADOS_VALIDOS, CODIGO_ESTADO_XML, ESTADOS_XML } from './lib/estados.js';
 import { assert, assertDeep, terminar } from './lib/qa.js';
+import { crearEntornoTemporal, ejecutarEnEntorno } from './lib/entorno-temporal.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ESPERADO_FILE = path.join(__dirname, '../tests/fixtures/placsp/esperado.json');
@@ -44,7 +44,6 @@ const CODIGO_SOLO_PLACSP = '50';
 const CRUDO_TED = Object.freeze({
   expediente: '239313-2016',
   objeto: 'Suministro de prueba',
-  estado: CODIGO_ESTADO_XML.ADJ,
   tipo_code: '2',
   procedimiento_code: '1',
   organismo: 'Ayuntamiento de Prueba',
@@ -101,19 +100,6 @@ const deTed = (cambios = {}) => almacenado({
   ...cambios,
 });
 
-/** Carpeta temporal con una copia de los scripts, que se borra al terminar */
-function copiaDeScripts() {
-  const raiz = fs.mkdtempSync(path.join(os.tmpdir(), 'contratoscam-qa-'));
-  process.on('exit', () => fs.rmSync(raiz, { recursive: true, force: true }));
-  fs.cpSync(__dirname, path.join(raiz, 'scripts'), { recursive: true });
-  // Sin él, Node no trata como módulos los ficheros copiados
-  fs.cpSync(path.join(__dirname, '../package.json'), path.join(raiz, 'package.json'));
-  return raiz;
-}
-
-const ejecutar = (raiz, script) =>
-  spawnSync(process.execPath, [path.join(raiz, 'scripts', script)], { cwd: raiz, encoding: 'utf-8' });
-
 const ordenados = nombres => [...new Set(nombres)].sort();
 const camposDelPaso = paso => ordenados(CAMPOS_ESQUEMA.filter(n => ESQUEMA_CONTRATO[n].paso === paso));
 const enElEsquema = nombres => nombres.filter(n => !CAMPOS_ESQUEMA.includes(n));
@@ -125,19 +111,19 @@ const enElEsquema = nombres => nombres.filter(n => !CAMPOS_ESQUEMA.includes(n));
 console.log('\n📋 Tests: campos que escribe el pipeline');
 
 {
-  const placsp = Object.values(JSON.parse(fs.readFileSync(ESPERADO_FILE, 'utf-8')).transform);
+  const dorados = Object.values(JSON.parse(fs.readFileSync(ESPERADO_FILE, 'utf-8')).transform);
 
-  const raiz = copiaDeScripts();
+  const raiz = crearEntornoTemporal();
   const crudos = path.join(raiz, 'data/raw');
   fs.mkdirSync(crudos, { recursive: true });
   fs.writeFileSync(path.join(crudos, 'parsed-licitaciones.json'), '[]', 'utf-8');
   fs.writeFileSync(path.join(crudos, 'parsed-ted.json'), JSON.stringify([CRUDO_TED]), 'utf-8');
-  assert('transform.js transforma un aviso de TED', ejecutar(raiz, 'transform.js').status, 0);
+  assert('transform.js transforma un aviso de TED', ejecutarEnEntorno(raiz, 'transform.js').status, 0);
   const trabajo = path.join(raiz, 'data/trabajo/contratos');
   const ted = JSON.parse(fs.readFileSync(path.join(trabajo, 'indice.json'), 'utf-8')).archivos
     .flatMap(({ archivo }) => JSON.parse(fs.readFileSync(path.join(trabajo, archivo), 'utf-8')));
 
-  const transformados = [...placsp, ...ted];
+  const transformados = [...dorados, ...ted];
   assertDeep('los campos de transform.js son los del esquema',
     ordenados(transformados.flatMap(Object.keys)), camposDelPaso(PASO.TRANSFORM));
   assertDeep('la integración añade el origen de los campos', camposDelPaso(PASO.INTEGRACION), [CAMPO_ORIGEN]);
@@ -145,7 +131,7 @@ console.log('\n📋 Tests: campos que escribe el pipeline');
   assertDeep('los campos de cada lote son los de ESQUEMA_LOTE',
     ordenados(transformados.flatMap(c => c.lotes || []).flatMap(Object.keys)), ordenados(Object.keys(ESQUEMA_LOTE)));
   // esperado.json guarda con una marca los estados que dependen del día de ejecución
-  const conEstado = [...placsp.map(c => ({ ...c, estado: ESTADO.EN_LICITACION })), ...ted];
+  const conEstado = [...dorados.map(c => ({ ...c, estado: ESTADO.EN_LICITACION })), ...ted];
   assertDeep('lo que escribe transform.js cumple el esquema', conEstado.flatMap(erroresDelEsquema), []);
   assertDeep('…y sus códigos están en las tablas', transformados.flatMap(codigosFueraDeTabla), []);
 }
@@ -168,7 +154,7 @@ console.log('\n📋 Tests: coherencia con las demás listas de campos');
   assert('valores de procedimiento', ESQUEMA_CONTRATO.procedimiento.valores, PROCEDIMIENTOS_VALIDOS);
   assert('valores de estado', ESQUEMA_CONTRATO.estado.valores, ESTADOS_VALIDOS);
   assert('valores de fuente', ESQUEMA_CONTRATO.fuente.valores, FUENTES_VALIDAS);
-  assert('el tipo antiguo sigue siendo válido', erroresDelEsquema(almacenado({ tipo: TIPO_LEGACY.OTROS })).length, 0);
+  assert('el tipo antiguo «otros» ya no es válido', erroresDelEsquema(almacenado({ tipo: TIPO_OTROS_ANTIGUO })).length, 1);
   assert('todos los tipos de dato son de TIPO_CAMPO',
     CAMPOS_ESQUEMA.every(n => Object.values(TIPO_CAMPO).includes(ESQUEMA_CONTRATO[n].tipo)), true);
 }
@@ -251,9 +237,13 @@ console.log('\n📋 Tests: codigosFueraDeTabla()');
     [CAMPO_ORIGEN]: { tipo: { fuente: FUENTE.PLACSP, fecha_actualizacion: '2026-10-05' } },
   })), []);
   assert('…y sin origen, la del contrato', codigosFueraDeTabla(deTed({ tipo_codigo: CODIGO_SOLO_PLACSP })).length, 1);
-  assertDeep('el código de estado de TED no se comprueba',
-    codigosFueraDeTabla(deTed({ estado_codigo: CODIGO_DESCONOCIDO })), []);
-  assert('el de PLACSP sí', codigosFueraDeTabla(almacenado({ estado_codigo: CODIGO_DESCONOCIDO })).length, 1);
+  assertDeep('el código de estado de TED se comprueba contra sus tipos de documento',
+    codigosFueraDeTabla(deTed({ estado_codigo: CODIGO_DESCONOCIDO })),
+    [{
+      campoCodigo: CAMPO_CODIGO.estado_xml, codigo: CODIGO_DESCONOCIDO, fuente: FUENTE.TED,
+      nombreTabla: 'ESTADOS_TED', modulo: 'lib/estados.js',
+    }]);
+  assert('el de PLACSP también', codigosFueraDeTabla(almacenado({ estado_codigo: CODIGO_DESCONOCIDO })).length, 1);
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -263,7 +253,7 @@ console.log('\n📋 Tests: codigosFueraDeTabla()');
 console.log('\n📋 Tests: validate.js con el esquema');
 
 {
-  const raiz = copiaDeScripts();
+  const raiz = crearEntornoTemporal();
   const publicado = path.join(raiz, 'data/processed/contratos');
   fs.mkdirSync(publicado, { recursive: true });
 
@@ -275,7 +265,7 @@ console.log('\n📋 Tests: validate.js con el esquema');
     fs.writeFileSync(path.join(publicado, '2026.json'), JSON.stringify(contratos), 'utf-8');
     fs.writeFileSync(path.join(publicado, 'indice.json'),
       JSON.stringify({ total: contratos.length, archivos: [{ anio: '2026', archivo: '2026.json', total: contratos.length }], cargas: [] }), 'utf-8');
-    return ejecutar(raiz, 'validate.js');
+    return ejecutarEnEntorno(raiz, 'validate.js');
   };
 
   const limpio = validar([almacenado()]);

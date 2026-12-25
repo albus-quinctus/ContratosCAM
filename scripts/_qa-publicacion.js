@@ -15,23 +15,17 @@
  */
 
 import fs from 'fs';
-import os from 'os';
 import path from 'path';
-import { spawnSync } from 'child_process';
-import { fileURLToPath } from 'url';
 import { ARCHIVO_SIN_FECHA } from './lib/almacen-contratos.js';
 import { LONGITUD_DIA, ANIO_MINIMO_FECHA, ANIO_MAXIMO_FECHA } from './lib/fechas.js';
 import { assert, assertDeep, terminar } from './lib/qa.js';
-
-const __dirname = path.dirname(fileURLToPath(import.meta.url));
+import { crearEntornoTemporal, ejecutarEnEntorno } from './lib/entorno-temporal.js';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Entorno de prueba
 // ─────────────────────────────────────────────────────────────────────────────
 
-const RAIZ = fs.mkdtempSync(path.join(os.tmpdir(), 'contratoscam-qa-'));
-process.on('exit', () => fs.rmSync(RAIZ, { recursive: true, force: true }));
-fs.cpSync(__dirname, path.join(RAIZ, 'scripts'), { recursive: true });
+const RAIZ = crearEntornoTemporal();
 fs.mkdirSync(path.join(RAIZ, 'data/raw'), { recursive: true });
 
 const PUBLICADO = path.join(RAIZ, 'data/processed/contratos');
@@ -50,7 +44,7 @@ const NUEVOS_CAIDA = 100;
  * @returns {{ codigo: number, salida: string }}
  */
 function ejecutar(script, args = []) {
-  const r = spawnSync(process.execPath, [path.join(RAIZ, 'scripts', script), ...args], { cwd: RAIZ, encoding: 'utf-8' });
+  const r = ejecutarEnEntorno(RAIZ, script, args);
   return { codigo: r.status, salida: r.stdout + r.stderr };
 }
 

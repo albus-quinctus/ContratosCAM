@@ -27,8 +27,10 @@ export const LISTA = Object.freeze({
   PROCEDIMIENTOS_PLACSP: 'procedimientos-placsp',
   ESTADOS_PLACSP: 'estados-placsp',
   TIPOS_PLACSP: 'tipos-placsp',
+  UNIDADES_DURACION: 'unidades-duracion',
   PROCEDIMIENTOS_TED: 'procedimientos-ted',
   TIPOS_TED: 'tipos-ted',
+  ESTADOS_TED: 'estados-ted',
 });
 
 /** ZIP de TED con las tablas de codificación del esquema R2.0.9 */
@@ -65,6 +67,14 @@ export const LISTAS_OFICIALES = Object.freeze([
     fichero: 'codice/ContractCode-2.08.gc',
   },
   {
+    id: LISTA.UNIDADES_DURACION,
+    nombre: 'PeriodUnitCode',
+    version: '1.04',
+    formato: FORMATO.GENERICODE,
+    url: 'https://contrataciondelestado.es/codice/cl/1.04/PeriodUnitCode-1.04.gc',
+    fichero: 'codice/PeriodUnitCode-1.04.gc',
+  },
+  {
     id: LISTA.PROCEDIMIENTOS_TED,
     nombre: 'PR_PROC',
     version: 'R2.0.9',
@@ -83,6 +93,16 @@ export const LISTAS_OFICIALES = Object.freeze([
     fichero: 'ted/code_market-R2.0.9.xml',
     entradaZip: 'code_market.xml',
     filas: ['MARKET', 'NC'],
+  },
+  {
+    id: LISTA.ESTADOS_TED,
+    nombre: 'TD_DOCUMENT_TYPE',
+    version: 'R2.0.9',
+    formato: FORMATO.TED,
+    url: URL_CODIF_TED,
+    fichero: 'ted/code_natnotice-R2.0.9.xml',
+    entradaZip: 'code_natnotice.xml',
+    filas: ['NAT_NOTICE', 'TD'],
   },
 ].map(lista => Object.freeze(lista)));
 
@@ -113,7 +133,7 @@ const BYTES_DECLARACION = 200;
 const IDIOMA_TED = 'ES';
 
 /** Elementos que se leen como array aunque solo haya uno */
-const ELEMENTOS_REPETIBLES = Object.freeze(['Row', 'Value', 'elem', 'PR', 'NC']);
+const ELEMENTOS_REPETIBLES = Object.freeze(['Row', 'Value', 'elem', 'PR', 'NC', 'TD']);
 
 const parser = new XMLParser({
   ignoreAttributes: false,

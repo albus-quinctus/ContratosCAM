@@ -2,28 +2,29 @@
  * scripts/_qa-dorado.js
  *
  * Test dorado del pipeline con entradas reales de PLACSP
- * (tests/fixtures/placsp/, ver su LEEME.md). Ejecuta de verdad parse.js y
+ * (tests/fixtures/placsp/) y anuncios reales de TED (tests/fixtures/ted/avisos/),
+ * cada carpeta con su LEEME.md. Ejecuta de verdad parse.js, parse-ted.js y
  * transform.js sobre las fixtures, en una copia de los scripts en una carpeta
  * temporal, y compara el resultado campo a campo con esperado.json. Comprueba
  * también qué casos cubren las fixtures y que no llevan datos personales.
  *
- * Quien cambie parse.js o transform.js regenera esperado.json con --actualizar
+ * Quien cambie parse.js, parse-ted.js o transform.js regenera esperado.json con --actualizar
  * y revisa el diff.
  *
  * Uso: node scripts/_qa-dorado.js [--actualizar]
  */
 
 import fs from 'fs';
-import os from 'os';
 import path from 'path';
-import { spawnSync } from 'child_process';
-import { fileURLToPath } from 'url';
 import {
-  DIR_FIXTURES, DNI_ESPECIMEN, ELEMENTOS_QUITADOS, elementos, entradasDe, idAtom, nifsDePersonaFisica, valores,
+  ARCHIVO_SELECCION, DIR_AVISOS_TED, DIR_FIXTURES, DNI_ESPECIMEN, ELEMENTOS_QUITADOS, ELEMENTOS_QUITADOS_TED,
+  elementos, entradasDe, idAtom, nifsDePersonaFisica, valores,
 } from './recortar-fixtures.js';
+import { nombreXml } from './descargar-paquetes-ted.js';
+import { crearEntornoTemporal, ejecutarEnEntorno } from './lib/entorno-temporal.js';
 import { FEEDS_HISTORICO, EXTENSION_ATOM } from './lib/feeds-placsp.js';
 import { FUENTE } from './lib/fuentes.js';
-import { ESTADO, ESTADO_LEGACY } from './lib/estados.js';
+import { CODIGO_ESTADO_XML, ESTADO, ESTADO_LEGACY, ESTADOS_XML } from './lib/estados.js';
 import { TIPO_NIF, tipoDeNif } from './lib/nif.js';
 import { nifsSinEnmascarar } from './lib/enmascarar-nif.js';
 import { limpiarTexto } from './lib/texto.js';
@@ -31,9 +32,11 @@ import { esNifDeUte } from './lib/entity-resolver.js';
 import { INDICE_ARCHIVO } from './lib/almacen-contratos.js';
 import { assert, assertDeep, terminar } from './lib/qa.js';
 
-const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ESPERADO_FILE = path.join(DIR_FIXTURES, 'esperado.json');
 const ACTUALIZAR = process.argv.includes('--actualizar');
+
+/** Extensión de los anuncios de TED */
+const EXTENSION_XML = '.xml';
 
 /** Marca que sustituye a los valores que dependen del día en que se ejecuta */
 const MARCA_FECHA_ACTUAL = '(según la fecha de ejecución)';
@@ -57,7 +60,7 @@ const BUZONES_INSTITUCIONALES = Object.freeze(['licitacionE@hacienda.gob.es']);
 /** Dirección de correo dentro de un texto */
 const PATRON_CORREO = /[\w.+-]+@[\w-]+(?:\.[\w-]+)+/g;
 
-/** Casos que las fixtures tienen que seguir cubriendo */
+/** Casos que las fixtures de PLACSP tienen que seguir cubriendo */
 const CASOS_CUBIERTOS = Object.freeze([
   { descripcion: 'un contrato con varios lotes', cumple: c => c.lotes?.length >= 2 },
   { descripcion: 'un contrato desierto (0 ofertas)', cumple: c => c.num_ofertas === 0 },
@@ -67,6 +70,21 @@ const CASOS_CUBIERTOS = Object.freeze([
   { descripcion: 'un contrato de plataformas agregadas', cumple: c => c.fuente === FUENTE.PLACSP_AGREGADAS },
   { descripcion: 'un estado que depende de la fecha', cumple: c => c.estado === MARCA_FECHA_ACTUAL },
 ]);
+
+/** Casos que los anuncios de TED tienen que seguir cubriendo */
+const CASOS_CUBIERTOS_TED = Object.freeze([
+  {
+    descripcion: 'una adjudicación de TED con adjudicatario',
+    cumple: c => c.estado_xml === ESTADOS_XML[CODIGO_ESTADO_XML.ADJ] && Boolean(c.adjudicatario),
+  },
+  { descripcion: 'una licitación de TED', cumple: c => c.estado_xml === ESTADOS_XML[CODIGO_ESTADO_XML.PUB] },
+]);
+
+/** Versión del esquema de TED anterior a la de los formularios de 2014 */
+const PATRON_FORMATO_ANTIGUO_TED = /VERSION="R2\.0\.8/;
+
+/** Scripts que se ejecutan, en el orden del ETL (etl:all de package.json) */
+const PASOS = Object.freeze(['parse.js', 'parse-ted.js', 'transform.js']);
 
 /**
  * Copia de un valor con las claves de sus objetos ordenadas.
@@ -101,22 +119,23 @@ function leerJson(ruta) {
 }
 
 /**
- * Ejecuta parse.js y transform.js sobre las fixtures en una carpeta temporal.
- * @returns {{ parse: object, transform: object, indice: object }}
+ * Ejecuta el pipeline sobre las fixtures en una carpeta temporal.
+ * @returns {{ parse: object, parseTed: object, transform: object, indice: object }}
  */
 function ejecutarPipeline() {
-  const raiz = fs.mkdtempSync(path.join(os.tmpdir(), 'contratoscam-qa-'));
-  process.on('exit', () => fs.rmSync(raiz, { recursive: true, force: true }));
-  fs.cpSync(__dirname, path.join(raiz, 'scripts'), { recursive: true });
-  fs.symlinkSync(path.join(__dirname, '../node_modules'), path.join(raiz, 'node_modules'));
+  const raiz = crearEntornoTemporal();
   const dirRaw = path.join(raiz, 'data/raw');
-  fs.mkdirSync(dirRaw, { recursive: true });
+  const dirTed = path.join(dirRaw, 'ted');
+  fs.mkdirSync(dirTed, { recursive: true });
   for (const feed of FEEDS_HISTORICO) {
     fs.copyFileSync(path.join(DIR_FIXTURES, `${feed.clave}${EXTENSION_ATOM}`), path.join(dirRaw, `${feed.prefijoSemanal}-fixture${EXTENSION_ATOM}`));
   }
+  for (const { numero } of seleccionTed) {
+    fs.copyFileSync(path.join(DIR_AVISOS_TED, nombreXml(numero)), path.join(dirTed, nombreXml(numero)));
+  }
 
-  for (const script of ['parse.js', 'transform.js']) {
-    const r = spawnSync(process.execPath, [path.join(raiz, 'scripts', script)], { cwd: raiz, encoding: 'utf-8' });
+  for (const script of PASOS) {
+    const r = ejecutarEnEntorno(raiz, script);
     assert(`${script} termina sin errores`, r.status, 0);
     if (r.status !== 0) {
       console.error(r.stdout + r.stderr);
@@ -128,8 +147,10 @@ function ejecutarPipeline() {
   const indice = leerJson(path.join(dirTrabajo, INDICE_ARCHIVO));
   const contratos = indice.archivos.flatMap(({ archivo }) => leerJson(path.join(dirTrabajo, archivo)));
   const parseados = leerJson(path.join(dirRaw, 'parsed-licitaciones.json'));
+  const parseadosTed = leerJson(path.join(dirRaw, 'parsed-ted.json'));
   return ordenarClaves(marcarSegunFecha({
     parse: Object.fromEntries(parseados.map(c => [c.url_origen, c])),
+    parseTed: Object.fromEntries(parseadosTed.map(c => [c.ted_publication_number, c])),
     transform: Object.fromEntries(contratos.map(c => [c.id, c])),
     indice,
   }));
@@ -152,7 +173,8 @@ function compararContratos(etapa, obtenidos, esperados) {
   }
 }
 
-console.log('🧪 Test dorado con entradas reales de PLACSP');
+console.log('🧪 Test dorado con entradas reales de PLACSP y TED');
+const seleccionTed = leerJson(path.join(DIR_AVISOS_TED, ARCHIVO_SELECCION));
 const obtenido = ejecutarPipeline();
 
 if (ACTUALIZAR) {
@@ -165,16 +187,30 @@ const esperado = marcarSegunFecha(leerJson(ESPERADO_FILE));
 if (!ACTUALIZAR) {
   console.log('\n📋 Comparación con esperado.json');
   compararContratos('parse', obtenido.parse, esperado.parse);
+  compararContratos('parse-ted', obtenido.parseTed, esperado.parseTed);
   compararContratos('transform', obtenido.transform, esperado.transform);
   assertDeep('índice de la copia de trabajo', obtenido.indice, esperado.indice);
 }
 
 console.log('\n📋 Casos cubiertos');
-for (const { descripcion, cumple } of CASOS_CUBIERTOS) {
-  assert(`Hay ${descripcion}`, Object.values(obtenido.transform).some(cumple), true);
+const transformados = Object.values(obtenido.transform);
+const casosPorOrigen = [
+  { casos: CASOS_CUBIERTOS, contratos: transformados.filter(c => c.fuente !== FUENTE.TED) },
+  { casos: CASOS_CUBIERTOS_TED, contratos: transformados.filter(c => c.fuente === FUENTE.TED) },
+];
+for (const { casos, contratos } of casosPorOrigen) {
+  for (const { descripcion, cumple } of casos) assert(`Hay ${descripcion}`, contratos.some(cumple), true);
 }
+const avisosTed = seleccionTed.map(({ numero }) => ({
+  numero,
+  xml: fs.readFileSync(path.join(DIR_AVISOS_TED, nombreXml(numero)), 'utf-8'),
+}));
+assert('Hay un anuncio de TED en el formato antiguo',
+  avisosTed.some(({ xml }) => PATRON_FORMATO_ANTIGUO_TED.test(xml)), true);
+assertDeep('parse-ted conserva todos los anuncios elegidos',
+  Object.keys(obtenido.parseTed).sort(), seleccionTed.map(({ numero }) => numero).sort());
 
-const seleccion = leerJson(path.join(DIR_FIXTURES, 'seleccion.json'));
+const seleccion = leerJson(path.join(DIR_FIXTURES, ARCHIVO_SELECCION));
 const fixtures = FEEDS_HISTORICO.map(feed => ({
   feed,
   xml: fs.readFileSync(path.join(DIR_FIXTURES, `${feed.clave}${EXTENSION_ATOM}`), 'utf-8'),
@@ -203,6 +239,15 @@ for (const { feed, xml } of fixtures) {
   assert(`${feed.clave}: todos los adjudicatarios son personas jurídicas`, adjudicatariosNoJuridicos.length, 0);
   const correos = entradas.flatMap(e => e.match(PATRON_CORREO) ?? []).filter(correo => !BUZONES_INSTITUCIONALES.includes(correo));
   assert(`${feed.clave}: las entradas no llevan correos de personas`, correos.length, 0);
+}
+assertDeep('TED: las fixtures son los anuncios de seleccion.json',
+  fs.readdirSync(DIR_AVISOS_TED).filter(fichero => path.extname(fichero) === EXTENSION_XML).sort(),
+  seleccionTed.map(({ numero }) => nombreXml(numero)).sort());
+for (const { numero, xml } of avisosTed) {
+  const otrosNifs = nifsDePersonaFisica(xml).filter(nif => nif !== DNI_ESPECIMEN);
+  assert(`${numero}: no hay más DNI ni NIE que el espécimen`, otrosNifs.length, 0);
+  assertDeep(`${numero}: no quedan contactos`, ELEMENTOS_QUITADOS_TED.filter(nombre => elementos(xml, nombre).length > 0), []);
+  assert(`${numero}: no lleva correos`, (xml.match(PATRON_CORREO) ?? []).length, 0);
 }
 const esperadoSinEspecimen = JSON.parse(JSON.stringify(esperado).replaceAll(DNI_ESPECIMEN, ''));
 assert('esperado.json no lleva más DNI ni NIE que el espécimen', nifsSinEnmascarar(esperadoSinEspecimen).length, 0);

@@ -18,6 +18,7 @@ import fs from 'fs';
 import path from 'path';
 import { fileURLToPath, pathToFileURL } from 'url';
 import { TIPO_CARGA } from '../lib/almacen-contratos.js';
+import { MOTIVO_LIMPIEZA_TEXTOS } from '../lib/correccion-textos.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
@@ -44,6 +45,7 @@ export const CAMPO_ID = 'correccion';
 export const ID_POR_MOTIVO_ANTERIOR = Object.freeze({
   'Procedimientos según la lista CODICE 2.13 (SyndicationTenderingProcessCode)': '001-procedimientos-placsp',
   'Procedimientos de TED según la lista PR_PROC (TED_EXPORT R2.0.9); null donde la etiqueta guardada no permite deducirlo': '002-procedimientos-ted',
+  [MOTIVO_LIMPIEZA_TEXTOS]: '006-limpieza-textos',
 });
 
 /**
