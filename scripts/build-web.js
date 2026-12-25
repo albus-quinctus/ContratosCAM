@@ -12,6 +12,8 @@
  *   los datos de data/ no se modifican.
  * - Genera los indicadores de competencia (indicadores.json, ver
  *   scripts/lib/indicadores.js) junto a los datos de la web.
+ * - Genera la completitud de los datos (completitud.json), que muestra
+ *   sobre.html.
  * - Genera las páginas de cada idioma (la raíz y p. ej. _site/en/) a partir de
  *   las páginas en español: mismo HTML con su `lang`, las rutas a los recursos
  *   compartidos relativas a su directorio y, para buscadores y redes sociales,
@@ -31,7 +33,10 @@ import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import { PUBLICADO_DIR, INDICE_ARCHIVO, leerIndice, leerArchivoContratos } from './lib/almacen-contratos.js';
-import { RUTA_DATOS_WEB, ARCHIVO_RESUMEN, datosWebDeArchivo, indiceWeb, resumenPortada } from './lib/datos-web.js';
+import {
+  RUTA_DATOS_WEB, ARCHIVO_RESUMEN, ARCHIVO_COMPLETITUD, datosWebDeArchivo, indiceWeb, resumenPortada,
+  completitudWeb,
+} from './lib/datos-web.js';
 import { CalculosCAM } from './lib/calculos-web.js';
 import { anotarDuplicados } from './lib/duplicados.js';
 import { ARCHIVO_INDICADORES, calcularIndicadores } from './lib/indicadores.js';
@@ -134,9 +139,10 @@ function leerGeneradoEn() {
 
 /**
  * Genera en _site/ los datos de la web (listados y trozos de detalle de cada
- * año, más su índice, el resumen de la portada y los indicadores) a partir de los contratos publicados. Las copias de un
+ * año, más su índice, el resumen de la portada, los indicadores y la
+ * completitud) a partir de los contratos publicados. Las copias de un
  * contrato pueden estar en años distintos, así que se leen todos antes.
- * @returns {{ numListados: number, numTrozos: number, bytes: number, bytesResumen: number, bytesIndicadores: number }}
+ * @returns {{ numListados: number, numTrozos: number, bytes: number, bytesResumen: number, bytesIndicadores: number, bytesCompletitud: number }}
  */
 function generarDatosWeb() {
   let bytes = 0;
@@ -172,7 +178,10 @@ function generarDatosWeb() {
   const bytesIndicadores = escribirJson(path.join(SALIDA_DATOS_WEB_DIR, ARCHIVO_INDICADORES),
     calcularIndicadores(todos, generadoEn, CalculosCAM));
   bytes += bytesIndicadores;
-  return { numListados: entradasIndice.length, numTrozos, bytes, bytesResumen, bytesIndicadores };
+  const bytesCompletitud = escribirJson(path.join(SALIDA_DATOS_WEB_DIR, ARCHIVO_COMPLETITUD),
+    completitudWeb(porAnio.map(({ entrada, contratos }) => ({ anio: entrada.anio, contratos })), generadoEn));
+  bytes += bytesCompletitud;
+  return { numListados: entradasIndice.length, numTrozos, bytes, bytesResumen, bytesIndicadores, bytesCompletitud };
 }
 
 /**
@@ -267,6 +276,7 @@ function main() {
   console.log(`   Datos web: ${datosWeb.numListados} listados, ${datosWeb.numTrozos} trozos de detalle (${(datosWeb.bytes / BYTES_POR_MB).toFixed(1)} MB)`);
   console.log(`   Resumen de la portada: ${(datosWeb.bytesResumen / BYTES_POR_KB).toFixed(1)} KB`);
   console.log(`   Indicadores: ${(datosWeb.bytesIndicadores / BYTES_POR_KB).toFixed(1)} KB`);
+  console.log(`   Completitud: ${(datosWeb.bytesCompletitud / BYTES_POR_KB).toFixed(1)} KB`);
   for (const idioma of IDIOMAS) {
     console.log(`   /${idioma.ruta}: ${paginas.join(', ')}`);
   }

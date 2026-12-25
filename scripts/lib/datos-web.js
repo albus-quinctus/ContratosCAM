@@ -8,6 +8,7 @@
  *
  *   data/web/indice.json                  ← años, ficheros de cada año, los de por defecto y tamaño de trozo
  *   data/web/resumen.json                 ← lo que pinta la portada para los años por defecto, sin filtros
+ *   data/web/completitud.json             ← cuántos contratos traen cada dato, en total y por año
  *   data/web/listado/<año>.json           ← lo que necesitan la tabla, los filtros y el ranking
  *   data/web/detalle/<año>-<kkk>.json     ← el resto de campos, en trozos de TAMANO_TROZO contratos
  *
@@ -37,6 +38,9 @@ import path from 'path';
 import { FUENTE } from './fuentes.js';
 import { claveAdjudicatario, claveEmpresa, detectarUTE } from './entity-resolver.js';
 import { sumarImportes } from './importes.js';
+import { anioDe } from './almacen-contratos.js';
+import { CAMPOS_COMPLETITUD, calcularCompletitud, calcularAdjudicadosSinNif } from './completitud.js';
+import { ORIGEN_FECHA_PUBLICACION } from './origen-campos.js';
 import { esAcuerdoMarco, avisosImporte, fueraDeTotales, sumaSuperaImporte } from './marcas-importe.js';
 
 /** Carpeta de los datos de la web dentro del sitio (también la usa src/web/js/datos.js) */
@@ -55,6 +59,10 @@ export const ANIOS_POR_DEFECTO = 2;
 /** Resumen de la portada y versión de su formato (también los usa src/web/js/datos.js) */
 export const ARCHIVO_RESUMEN = 'resumen.json';
 export const VERSION_RESUMEN = 1;
+
+/** Completitud de los datos y versión de su formato (también los usa src/web/js/datos.js) */
+export const ARCHIVO_COMPLETITUD = 'completitud.json';
+export const VERSION_COMPLETITUD = 1;
 
 /** Contratos que agrupa cada trozo del detalle */
 export const TAMANO_TROZO = 500;
@@ -166,6 +174,34 @@ export function repartoLotes(contrato) {
   return importePropio == null ? { otros } : { importe_propio: importePropio, otros };
 }
 
+/** Motivos para avisar de que la fecha de publicación no es la de la adjudicación */
+export const AVISO_FECHA = Object.freeze({
+  FECHA_RESPALDO: 'fecha_respaldo',
+  OTRO_ANIO_ADJUDICACION: 'otro_anio_adjudicacion',
+});
+
+/** Reglas de los avisos de fecha, en el orden en que se publican */
+export const REGLAS_AVISO_FECHA = Object.freeze([
+  {
+    aviso: AVISO_FECHA.FECHA_RESPALDO,
+    aplica: contrato => contrato.origen_fecha_publicacion === ORIGEN_FECHA_PUBLICACION.RESPALDO,
+  },
+  {
+    aviso: AVISO_FECHA.OTRO_ANIO_ADJUDICACION,
+    aplica: contrato => Boolean(contrato.fecha_publicacion && contrato.fecha_adjudicacion)
+      && anioDe(contrato) !== contrato.fecha_adjudicacion.substring(0, 4),
+  },
+]);
+
+/**
+ * Avisos sobre las fechas de un contrato.
+ * @param {object} contrato
+ * @returns {string[]} Claves de AVISO_FECHA
+ */
+export function avisosFecha(contrato) {
+  return REGLAS_AVISO_FECHA.filter(({ aplica }) => aplica(contrato)).map(({ aviso }) => aviso);
+}
+
 /** Campos que se calculan al generar el listado a partir del contrato completo */
 export const DERIVADOS_LISTADO = Object.freeze({
   // Si el contrato aparece en TED (la tabla muestra su insignia)
@@ -198,7 +234,22 @@ export const CAMPOS_DETALLE = Object.freeze([
 export const DERIVADOS_DETALLE = Object.freeze({
   // Las demás veces que se publicó el contrato (ver lib/duplicados.js)
   otras_publicaciones: contrato => contrato.otras_publicaciones,
+  // Avisos sobre las fechas (claves de AVISO_FECHA)
+  avisos_fecha: avisosFecha,
 });
+
+/** Campos con completitud que la web no muestra como dato del contrato */
+export const CAMPOS_FUERA_DE_COMPLETITUD = Object.freeze([
+  'fuente', 'estado_xml', 'url_origen', 'ted_publication_number', 'criterios_adjudicacion',
+]);
+
+/** Filas de la tabla de completitud de sobre.html: los datos que publica la web */
+export const CAMPOS_TABLA_COMPLETITUD = Object.freeze(CAMPOS_COMPLETITUD.filter(campo =>
+  (CAMPOS_LISTADO.includes(campo) || CAMPOS_DETALLE.includes(campo))
+  && !CAMPOS_FUERA_DE_COMPLETITUD.includes(campo)));
+
+/** Campos que se completarán al volver a cargar los datos ya publicados */
+export const CAMPOS_PENDIENTES_RECARGA = Object.freeze(['fecha_formalizacion', 'num_ofertas']);
 
 /**
  * Indica si un valor no hace falta publicarlo: la web trata igual su ausencia.
@@ -340,5 +391,31 @@ export function resumenPortada(listados, generadoEn, calculos) {
     concentracion: calculos.concentracionAdjudicado(contratos),
     graficas: calculos.seriesGraficas(contratos),
     primeraPagina: calculos.primeraPagina(contratos),
+  };
+}
+
+/**
+ * Cuántos contratos traen cada dato y cuántos adjudicados no tienen NIF, en
+ * total y por año. Cuenta todos los contratos publicados, copias incluidas,
+ * como scripts/completitud.js. Función pura: no escribe nada.
+ * @param {Array<{ anio: string|null, contratos: object[] }>} porAnio - En el
+ *   orden del índice de contratos
+ * @param {string|null} generadoEn - meta.generado_en
+ * @returns {{ version: number, generado_en: string|null, tabla: ReadonlyArray<string>,
+ *   pendientes: ReadonlyArray<string>, total: object, porAnio: object[] }}
+ */
+export function completitudWeb(porAnio, generadoEn) {
+  const medir = contratos => ({
+    contratos: contratos.length,
+    campos: calcularCompletitud(contratos),
+    nif: calcularAdjudicadosSinNif(contratos),
+  });
+  return {
+    version: VERSION_COMPLETITUD,
+    generado_en: generadoEn,
+    tabla: CAMPOS_TABLA_COMPLETITUD,
+    pendientes: CAMPOS_PENDIENTES_RECARGA,
+    total: medir(porAnio.flatMap(({ contratos }) => contratos)),
+    porAnio: porAnio.map(({ anio, contratos }) => ({ anio, ...medir(contratos) })),
   };
 }

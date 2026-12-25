@@ -43,6 +43,11 @@ const INDICE_ARCHIVO = 'indice.json';
 // scripts/_qa-datos-web.js).
 const ARCHIVO_RESUMEN = 'resumen.json';
 const VERSION_RESUMEN = 1;
+// Completitud de los datos, junto al índice. Nombre y versión deben coincidir
+// con ARCHIVO_COMPLETITUD y VERSION_COMPLETITUD de scripts/lib/datos-web.js (lo
+// comprueba scripts/_qa-datos-web.js).
+const ARCHIVO_COMPLETITUD = 'completitud.json';
+const VERSION_COMPLETITUD = 1;
 const META_URLS = Object.freeze([
   window.I18n.urlRaiz + 'data/processed/meta.json',
   '/data/processed/meta.json',
@@ -124,6 +129,24 @@ async function cargarResumen() {
   const encontrado = await cargarPrimeraUrl([dir + ARCHIVO_RESUMEN],
     json => Boolean(json) && json.version === VERSION_RESUMEN
       && Boolean(json.cifras && json.graficas) && Array.isArray(json.primeraPagina));
+  return encontrado && encontrado.json;
+}
+
+/**
+ * Carga la completitud de los datos (ver completitudWeb en
+ * scripts/lib/datos-web.js).
+ * @returns {Promise<object|null>} null si no está disponible o no tiene el formato esperado
+ */
+async function cargarCompletitud() {
+  let dir;
+  try {
+    ({ dir } = await cargarIndice());
+  } catch {
+    return null;
+  }
+  const encontrado = await cargarPrimeraUrl([dir + ARCHIVO_COMPLETITUD],
+    json => Boolean(json) && json.version === VERSION_COMPLETITUD
+      && Boolean(json.total) && Array.isArray(json.tabla) && Array.isArray(json.porAnio));
   return encontrado && encontrado.json;
 }
 
@@ -395,6 +418,10 @@ const PREFIJO_ANCLA_AVISO = 'aviso-';
 const ANCLA_DUPLICADOS = 'duplicados';
 // Prefijo de la traducción del nombre de cada aviso (locales: avisosImporte)
 const PREFIJO_CLAVE_AVISO = 'avisosImporte.';
+// Apartado de sobre.html sobre la fecha de publicación y prefijo de la
+// traducción de cada aviso de fecha (locales: avisosFecha)
+const ANCLA_FECHA_PUBLICACION = 'fecha-publicacion';
+const PREFIJO_CLAVE_AVISO_FECHA = 'avisosFecha.';
 
 /**
  * Importes que puede sumar el ranking: lo adjudicado o el techo de gasto de
@@ -448,6 +475,20 @@ function marcasImporte(c) {
 }
 
 /**
+ * Marcas de las fechas de un contrato, con su texto y el ancla de sobre.html
+ * que las explica.
+ * Requiere las traducciones cargadas (window.I18n.listo).
+ * @param {object} c - Contrato completo
+ * @returns {Array<{ texto: string, url: string }>}
+ */
+function marcasFecha(c) {
+  return (c.avisos_fecha || []).map(aviso => ({
+    texto: window.I18n.t(PREFIJO_CLAVE_AVISO_FECHA + aviso),
+    url: PAGINA_CIFRAS + '#' + ANCLA_FECHA_PUBLICACION,
+  }));
+}
+
+/**
  * Valores elegidos en unos selectores, con el texto de la opción elegida.
  * @param {string[]} ids - Ids de los <select>
  * @returns {Map<string, {valor: string, texto: string}>} Elección de cada selector, por id
@@ -487,6 +528,7 @@ window.DatosCAM = Object.freeze({
   entradaDe,
   cargarMeta,
   cargarResumen,
+  cargarCompletitud,
   montarSelectorAnios,
   mostrarPeriodo,
   periodoReciente,
@@ -507,6 +549,7 @@ window.DatosCAM = Object.freeze({
   participaciones,
   concentracionAdjudicado,
   marcasImporte,
+  marcasFecha,
 });
 
 })();

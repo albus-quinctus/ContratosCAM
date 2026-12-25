@@ -878,6 +878,9 @@ a.badge--marca { text-decoration: underline dotted; text-underline-offset: .15em
   font-variant-numeric: tabular-nums;
 }
 
+/* En la tabla de completitud la columna central también es de cifras */
+#tabla-completitud thead th:nth-child(2) { padding-left: .75rem; text-align: right; }
+
 /* Fuente, fecha y cálculo de cada gráfica */
 .chart-pie {
   margin-top: .6rem;
