@@ -39,7 +39,9 @@ const URL_SINDICACION = 'https://contrataciondelsectorpublico.gob.es/sindicacion
  * Feeds de PLACSP. `paginasSemanales` es el máximo de páginas del feed Atom
  * que se descargan cada semana: el de perfiles trae unas 450 entradas por
  * página, y el de plataformas agregadas unas dos páginas por día, así que
- * con 30 cubre unas dos semanas por si falla una ejecución.
+ * con 30 cubre unas dos semanas por si falla una ejecución. El de menores
+ * trae unas 460 entradas cada 12 horas, así que con 30 cubre también unas
+ * dos semanas. `primerAnio`, si está, es el primer año con ZIP publicado.
  */
 export const FEEDS_HISTORICO = Object.freeze([
   {
@@ -58,6 +60,15 @@ export const FEEDS_HISTORICO = Object.freeze([
     prefijoSemanal: 'placsp-agregadas',
     paginasSemanales: 30,
   },
+  {
+    clave: 'menores',
+    descripcion: 'Contratos menores de los perfiles alojados en PLACSP (sindicación 1143)',
+    fuente: FUENTE.PLACSP_MENORES,
+    urlBase: `${URL_SINDICACION}/sindicacion_1143/contratosMenoresPerfilesContratantes`,
+    prefijoSemanal: 'placsp-menores',
+    paginasSemanales: 30,
+    primerAnio: 2018,
+  },
 ]);
 
 /**
@@ -73,6 +84,16 @@ export function feedPorClave(clave) {
     throw new Error(`Feed desconocido "${clave}". Valores válidos: ${validas}`);
   }
   return feed;
+}
+
+/**
+ * Feeds sobre los que actúa una orden: el de la clave dada o, sin ella, todos.
+ * @param {string|null} clave
+ * @returns {ReadonlyArray<object>}
+ * @throws {Error} Si no hay ningún feed con esa clave
+ */
+export function feedsElegidos(clave) {
+  return clave ? [feedPorClave(clave)] : FEEDS_HISTORICO;
 }
 
 /**
@@ -97,6 +118,19 @@ export function periodosHistorico(desde, hasta, hoy) {
     }
   }
   return periodos;
+}
+
+/**
+ * Periodos publicados en ZIP de un feed para un rango de años, sin los
+ * anteriores a su primer año publicado.
+ * @param {object} feed - Elemento de FEEDS_HISTORICO
+ * @param {number} desde - Primer año
+ * @param {number} hasta - Último año
+ * @param {Date} hoy - Fecha de referencia
+ * @returns {string[]}
+ */
+export function periodosDeFeed(feed, desde, hasta, hoy) {
+  return periodosHistorico(Math.max(desde, feed.primerAnio ?? desde), hasta, hoy);
 }
 
 /**

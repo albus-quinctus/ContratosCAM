@@ -4,7 +4,7 @@
       {
         "anio": "2026",
         "archivo": "2026.json",
-        "total": 7
+        "total": 9
       },
       {
         "anio": "2016",
@@ -14,23 +14,23 @@
     ],
     "cargas": [
       {
-        "anadidos": 10,
+        "anadidos": 12,
         "fecha": "(según la fecha de ejecución)",
         "lote": {
-          "placsp": 7,
+          "placsp": 9,
           "ted_ue": 3
         },
         "modificados": 0,
         "periodo_origen": {
           "desde": "2016-08-03",
-          "hasta": "2026-12-23T17:56:07.628Z"
+          "hasta": "2026-12-23T20:14:57.528Z"
         },
-        "recibidos": 10,
+        "recibidos": 12,
         "sin_cambios": 0,
         "tipo": "integracion"
       }
     ],
-    "total": 10
+    "total": 12
   },
   "parse": {
     "https://contrataciondelestado.es/wps/poc?uri=deeplink:detalle_licitacion&idEvl=%2FPdnFoHjnfF4zIRvjBVCSw%3D%3D": {
@@ -159,6 +159,69 @@
       "tipo_code": "3",
       "tramitacion_code": "1",
       "url_origen": "https://contrataciondelestado.es/wps/poc?uri=deeplink:detalle_licitacion&idEvl=0PaGnhscoOyS81gZFETWmA%3D%3D"
+    },
+    "https://contrataciondelestado.es/wps/poc?uri=deeplink:detalle_licitacion&idEvl=BPsam%2FAx%2FeYeIBJRHQiPkQ%3D%3D": {
+      "adjudicaciones": [
+        {
+          "adjudicatario": "CEGID SMB SAU",
+          "fecha_adjudicacion": "2026-10-16",
+          "fecha_formalizacion": null,
+          "importe_adjudicacion": 504,
+          "importe_adjudicacion_iva": 609.84,
+          "lote": null,
+          "nif_adjudicatario": "A08147811",
+          "num_ofertas": 1,
+          "oferta_maxima": null,
+          "oferta_minima": null,
+          "pyme": false
+        }
+      ],
+      "adjudicatario": "CEGID SMB SAU",
+      "adjudicatario_pyme": false,
+      "codigos_organo": [
+        "L01280549"
+      ],
+      "cpv": null,
+      "cpv_descripcion": null,
+      "dir3_organismo": "L01280549",
+      "duracion_meses": 12,
+      "duracion_unidad": "ANN",
+      "duracion_valor": 1,
+      "estado": "RES",
+      "expediente": "13968/2026",
+      "fecha_actualizacion": "2026-12-23T20:19:59.249+01:00",
+      "fecha_adjudicacion": "2026-10-16",
+      "fecha_fin_plazo": null,
+      "fecha_formalizacion": null,
+      "fecha_publicacion": "2026-12-23",
+      "fuente": "placsp_menores",
+      "importe_adjudicacion": 504,
+      "importe_adjudicacion_iva": 609.84,
+      "importe_estimado": 504,
+      "importe_sin_iva": 504,
+      "importe_total": 609.84,
+      "jerarquia": [
+        "Sector Público",
+        "ENTIDADES LOCALES",
+        "Comunidad de Madrid",
+        "Ayuntamientos",
+        "El Escorial"
+      ],
+      "nif_adjudicatario": "A08147811",
+      "nif_organismo": "P2805400E",
+      "num_lotes": null,
+      "num_ofertas": 1,
+      "nuts_code": "ES300",
+      "objeto": "Suscripción anual licencia de uso menfis v.10 profesional",
+      "oferta_maxima": null,
+      "oferta_minima": null,
+      "organismo": "Alcaldía del Ayuntamiento de la Leal Villa de El Escorial",
+      "procedimiento_code": "6",
+      "provincia": "Madrid",
+      "subtipo_code": "1",
+      "tipo_code": "1",
+      "tramitacion_code": "1",
+      "url_origen": "https://contrataciondelestado.es/wps/poc?uri=deeplink:detalle_licitacion&idEvl=BPsam%2FAx%2FeYeIBJRHQiPkQ%3D%3D"
     },
     "https://contrataciondelestado.es/wps/poc?uri=deeplink:detalle_licitacion&idEvl=GgkyTA6nsC04NavIWzMcHA%3D%3D": {
       "adjudicaciones": [
@@ -361,6 +424,69 @@
       "tipo_code": "1",
       "tramitacion_code": "1",
       "url_origen": "https://contrataciondelestado.es/wps/poc?uri=deeplink:detalle_licitacion&idEvl=hmlg3Yh3UP5QFSeKCRun4Q%3D%3D"
+    },
+    "https://contrataciondelestado.es/wps/poc?uri=deeplink:detalle_licitacion&idEvl=ka79e33u0b99PLkba5eRog%3D%3D": {
+      "adjudicaciones": [
+        {
+          "adjudicatario": "EMERGENCIAS Y FORMACION SANITARIA SL",
+          "fecha_adjudicacion": "2026-08-31",
+          "fecha_formalizacion": null,
+          "importe_adjudicacion": 1550,
+          "importe_adjudicacion_iva": 1875.5,
+          "lote": null,
+          "nif_adjudicatario": "B86635745",
+          "num_ofertas": 1,
+          "oferta_maxima": null,
+          "oferta_minima": null,
+          "pyme": false
+        }
+      ],
+      "adjudicatario": "EMERGENCIAS Y FORMACION SANITARIA SL",
+      "adjudicatario_pyme": false,
+      "codigos_organo": [
+        "L01280549"
+      ],
+      "cpv": null,
+      "cpv_descripcion": null,
+      "dir3_organismo": "L01280549",
+      "duracion_meses": 12,
+      "duracion_unidad": "ANN",
+      "duracion_valor": 1,
+      "estado": "RES",
+      "expediente": "11812/2026",
+      "fecha_actualizacion": "2026-12-23T21:14:57.528+01:00",
+      "fecha_adjudicacion": "2026-08-31",
+      "fecha_fin_plazo": null,
+      "fecha_formalizacion": null,
+      "fecha_publicacion": "2026-12-23",
+      "fuente": "placsp_menores",
+      "importe_adjudicacion": 1550,
+      "importe_adjudicacion_iva": 1875.5,
+      "importe_estimado": 1550,
+      "importe_sin_iva": 1550,
+      "importe_total": 1875.5,
+      "jerarquia": [
+        "Sector Público",
+        "ENTIDADES LOCALES",
+        "Comunidad de Madrid",
+        "Ayuntamientos",
+        "El Escorial"
+      ],
+      "nif_adjudicatario": "B86635745",
+      "nif_organismo": "P2805400E",
+      "num_lotes": null,
+      "num_ofertas": 1,
+      "nuts_code": "ES300",
+      "objeto": "Reposición de uniformidad",
+      "oferta_maxima": null,
+      "oferta_minima": null,
+      "organismo": "Alcaldía del Ayuntamiento de la Leal Villa de El Escorial",
+      "procedimiento_code": "6",
+      "provincia": "Madrid",
+      "subtipo_code": "2",
+      "tipo_code": "1",
+      "tramitacion_code": "1",
+      "url_origen": "https://contrataciondelestado.es/wps/poc?uri=deeplink:detalle_licitacion&idEvl=ka79e33u0b99PLkba5eRog%3D%3D"
     },
     "https://contratos-publicos.comunidad.madrid/contrato-publico/servicios-arrendamiento-camiones-cisterna-agua-potable-consumo-humano-conductor": {
       "adjudicaciones": [
@@ -758,6 +884,53 @@
       "url_origen": "https://contrataciondelestado.es/wps/poc?uri=deeplink:detalle_licitacion&idEvl=%2FPdnFoHjnfF4zIRvjBVCSw%3D%3D",
       "valor_estimado": 21417.48
     },
+    "7db8827cc1fc": {
+      "adjudicatario": "CEGID SMB SAU",
+      "adjudicatario_original": "CEGID SMB SAU",
+      "adjudicatario_pyme": false,
+      "cpv": null,
+      "cpv_descripcion": null,
+      "dir3_organismo": "L01280549",
+      "duracion_meses": 12,
+      "duracion_unidad": "ANN",
+      "duracion_valor": 1,
+      "estado": "resuelto",
+      "estado_codigo": "RES",
+      "estado_verificado_en": null,
+      "estado_xml": "resuelto",
+      "expediente": "13968/2026",
+      "fecha_actualizacion": "2026-12-23T19:19:59.249Z",
+      "fecha_adjudicacion": "2026-10-16",
+      "fecha_fin_plazo": null,
+      "fecha_formalizacion": null,
+      "fecha_publicacion": "2026-12-23",
+      "fuente": "placsp_menores",
+      "fuentes": [
+        "placsp_menores"
+      ],
+      "id": "7db8827cc1fc",
+      "importe": 504,
+      "importe_iva": 609.84,
+      "lotes": null,
+      "nif_adjudicatario": "A08147811",
+      "num_lotes": null,
+      "num_ofertas": 1,
+      "objeto": "Suscripción anual licencia de uso menfis v.10 profesional",
+      "oferta_maxima": null,
+      "oferta_minima": null,
+      "organismo": "Alcaldía del Ayuntamiento de la Leal Villa de El Escorial",
+      "origen_fecha_publicacion": "anuncio",
+      "procedimiento": "menor",
+      "procedimiento_codigo": "6",
+      "subtipo": "1",
+      "ted_publication_number": null,
+      "tipo": "suministros",
+      "tipo_codigo": "1",
+      "tramitacion": "ordinaria",
+      "tramitacion_codigo": "1",
+      "url_origen": "https://contrataciondelestado.es/wps/poc?uri=deeplink:detalle_licitacion&idEvl=BPsam%2FAx%2FeYeIBJRHQiPkQ%3D%3D",
+      "valor_estimado": 504
+    },
     "ab91fd03f772": {
       "adjudicatario": "UTE CONSTRUCCIONES SARRION - CYOPSA SISOCIA - BECSA",
       "adjudicatario_original": "UTE CONSTRUCCIONES SARRION - CYOPSA SISOCIA - BECSA",
@@ -999,6 +1172,53 @@
       "tramitacion_codigo": "1",
       "url_origen": "https://contratos-publicos.comunidad.madrid/contrato-publico/servicios-arrendamiento-camiones-cisterna-agua-potable-consumo-humano-conductor",
       "valor_estimado": 193782.4
+    },
+    "d60920e6bdd9": {
+      "adjudicatario": "EMERGENCIAS Y FORMACION SANITARIA SL",
+      "adjudicatario_original": "EMERGENCIAS Y FORMACION SANITARIA SL",
+      "adjudicatario_pyme": false,
+      "cpv": null,
+      "cpv_descripcion": null,
+      "dir3_organismo": "L01280549",
+      "duracion_meses": 12,
+      "duracion_unidad": "ANN",
+      "duracion_valor": 1,
+      "estado": "resuelto",
+      "estado_codigo": "RES",
+      "estado_verificado_en": null,
+      "estado_xml": "resuelto",
+      "expediente": "11812/2026",
+      "fecha_actualizacion": "2026-12-23T20:14:57.528Z",
+      "fecha_adjudicacion": "2026-08-31",
+      "fecha_fin_plazo": null,
+      "fecha_formalizacion": null,
+      "fecha_publicacion": "2026-12-23",
+      "fuente": "placsp_menores",
+      "fuentes": [
+        "placsp_menores"
+      ],
+      "id": "d60920e6bdd9",
+      "importe": 1550,
+      "importe_iva": 1875.5,
+      "lotes": null,
+      "nif_adjudicatario": "B86635745",
+      "num_lotes": null,
+      "num_ofertas": 1,
+      "objeto": "Reposición de uniformidad",
+      "oferta_maxima": null,
+      "oferta_minima": null,
+      "organismo": "Alcaldía del Ayuntamiento de la Leal Villa de El Escorial",
+      "origen_fecha_publicacion": "anuncio",
+      "procedimiento": "menor",
+      "procedimiento_codigo": "6",
+      "subtipo": "2",
+      "ted_publication_number": null,
+      "tipo": "suministros",
+      "tipo_codigo": "1",
+      "tramitacion": "ordinaria",
+      "tramitacion_codigo": "1",
+      "url_origen": "https://contrataciondelestado.es/wps/poc?uri=deeplink:detalle_licitacion&idEvl=ka79e33u0b99PLkba5eRog%3D%3D",
+      "valor_estimado": 1550
     },
     "f1fe90da3d96": {
       "adjudicatario": null,

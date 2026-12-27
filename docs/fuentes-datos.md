@@ -90,7 +90,7 @@ El campo `estado` es un valor **derivado** calculado por `scripts/transform.js` 
 
 El campo `estado_xml` guarda el estado del feed traducido a texto (`PUB` → `publicado`, `ADJ` → `adjudicado`…, según `ESTADOS_XML` de `scripts/lib/estados.js`); solo conserva el código original si no está en esa tabla. El campo `estado_verificado_en` registra la fecha en que se verificó el estado actual contra la web de PLACSP (mediante `scripts/update-estados.js`).
 
-### Contratos menores (sindicación 1143): no se cargan
+### Contratos menores (sindicación 1143)
 
 PLACSP publica tres conjuntos de datos de licitaciones ([datos abiertos de PLACSP](https://contrataciondelsectorpublico.gob.es/wps/portal/plataforma/datos_abiertos/datos_abiertos), consultado el 23-12-2026):
 
@@ -98,13 +98,13 @@ PLACSP publica tres conjuntos de datos de licitaciones ([datos abiertos de PLACS
 |-------------|-----------|------------------------|
 | 643 | Perfiles de contratante alojados en PLACSP, **sin contratos menores** | Sí (`FUENTE.PLACSP`) |
 | 1044 | Plataformas agregadas (como la de la Comunidad de Madrid), **sin contratos menores** | Sí (`FUENTE.PLACSP_AGREGADAS`) |
-| 1143 | **Contratos menores** de los perfiles alojados en PLACSP | No |
+| 1143 | **Contratos menores** de los perfiles alojados en PLACSP | Sí (`FUENTE.PLACSP_MENORES`) |
 
-Por tanto, **la base de datos no tiene contratos menores.** Antes de la corrección de procedimientos según CODICE 2.13 (#73), 33 contratos salían con procedimiento `menor` sin serlo: llevaban el código 8, que es concurso de proyectos. Hoy no hay ninguno.
+El feed de menores se descarga cada semana como los otros dos (30 páginas como máximo, unos 135 MB si cada una ocupa 4,5 MB) y el histórico, en ZIP, **desde 2018**: el de 2017 no está publicado. Sus contratos aparecen en el almacén cuando se ejecute el pipeline con estos ficheros. Antes de la corrección de procedimientos según CODICE 2.13 (#73), 33 contratos salían con procedimiento `menor` sin serlo: llevaban el código 8, que es concurso de proyectos. En los otros dos feeds hoy no hay ninguno.
 
-Además, PLACSP **no publica en ningún feed los menores de las plataformas agregadas**. Los de la administración autonómica que contrata desde su propia plataforma (consejerías, SERMAS y entes de la CAM, que llegan por la 1044) no se podrían cargar desde PLACSP aunque se añadiera la 1143.
+**Los menores de la propia Comunidad de Madrid siguen sin estar:** PLACSP **no publica en ningún feed los menores de las plataformas agregadas**. Los de la administración autonómica que contrata desde su propia plataforma (consejerías, SERMAS y entes de la CAM, que llegan por la 1044) no se pueden cargar desde PLACSP con la 1143.
 
-**Medición (23-12-2026).** Se descargó **una sola página** del feed, sin seguir la paginación:
+**Medición previa a la incorporación (23-12-2026).** Se descargó **una sola página** del feed, sin seguir la paginación:
 
 ```
 https://contrataciondelsectorpublico.gob.es/sindicacion/sindicacion_1143/contratosMenoresPerfilesContratantes.atom
@@ -124,7 +124,7 @@ https://contrataciondelsectorpublico.gob.es/sindicacion/sindicacion_1143/contrat
 
 Una sola página de medio día no permite estimar el volumen anual con fiabilidad. A ese ritmo serían decenas de menores al día del territorio de la Comunidad, del orden de miles al año, todos de entidades locales.
 
-**Para incorporarlos** (pendiente): una entrada nueva en `FEEDS_HISTORICO` (`scripts/lib/feeds-placsp.js`) y `FUENTE.PLACSP_MENORES` en `scripts/lib/fuentes.js`. Alcance decidido: se incorporarán los menores de todo el territorio de la Comunidad, entidades locales incluidas. Falta medir el coste de descargar el histórico sin repetir el bloqueo de IP por descarga masiva.
+**Alcance:** los menores de todo el territorio de la Comunidad, entidades locales incluidas (el filtro es el mismo que en los otros feeds). **Histórico:** falta medir cuánto ocupan los ZIP; conviene bajarlos año a año (`node scripts/download-historico.js --desde=AAAA --hasta=AAAA --feed=menores`, primero con `--dry-run`) para no repetir el bloqueo de IP por descarga masiva.
 
 ---
 
@@ -143,7 +143,7 @@ Portal informativo de la Comunidad de Madrid sobre contratación pública. Inclu
 
 ⚠️ **Este portal NO ofrece datos descargables** (CSV, JSON, XML) de contratos individuales. Es un portal informativo construido con Drupal que enlaza a PLACSP para la publicación de licitaciones.
 
-Los contratos de la CAM se publican **a través de PLACSP**, que es la fuente que usa nuestro pipeline. Los contratos menores no se cargan: ver [Contratos menores](#contratos-menores-sindicación-1143-no-se-cargan).
+Los contratos de la CAM se publican **a través de PLACSP**, que es la fuente que usa nuestro pipeline. De los contratos menores solo se cargan los de los perfiles alojados en PLACSP, no los de la administración autonómica: ver [Contratos menores](#contratos-menores-sindicación-1143).
 
 ### Contacto
 
@@ -369,10 +369,10 @@ No se usa como fuente primaria del pipeline por la dificultad de parsear PDFs, p
 Prioridad 1: PLACSP (feed Atom) ✅ ACTIVO
 └── Licitaciones recientes de todos los organismos CAM
 └── Actualización: diaria (el feed se actualiza continuamente)
-└── Automatizado en scripts/download.js, con dos feeds (scripts/lib/feeds-placsp.js):
+└── Automatizado en scripts/download.js, con tres feeds (scripts/lib/feeds-placsp.js):
     └── Perfiles de contratante (sindicación 643): 50 páginas por semana
     └── Plataformas agregadas sin menores (sindicación 1044): 30 páginas por semana (~2 semanas)
-    └── Contratos menores (sindicación 1143): no se carga (ver "Contratos menores")
+    └── Contratos menores (sindicación 1143): 30 páginas por semana (ver "Contratos menores")
 └── Modo completo: 500 páginas por feed
 └── Acumulación incremental: transform.js combina con histórico existente
 
