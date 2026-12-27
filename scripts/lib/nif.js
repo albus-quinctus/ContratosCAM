@@ -54,6 +54,19 @@ export function esNifDeRelleno(nif) {
   return NIFS_DE_RELLENO.includes(nif) || PATRONES_NIF_RELLENO.some(patron => patron.test(nif));
 }
 
+/** DNI al que la fuente antepone un cero que no es suyo (0 + 8 cifras + letra) */
+export const PATRON_DNI_CERO_SOBRANTE = /^0(\d{8}[A-Z])$/;
+
+/**
+ * Quita el cero que sobra delante de un DNI. Cualquier otro valor se devuelve
+ * tal cual.
+ * @param {string|null} nif
+ * @returns {string|null}
+ */
+export function sinCeroSobrante(nif) {
+  return nif?.replace(PATRON_DNI_CERO_SOBRANTE, '$1') ?? nif;
+}
+
 /** Letras del control de DNI, NIE y KLM, indexadas por el resto de dividir entre 23 */
 const LETRAS_DNI = 'TRWAGMYFPDXBNJZSQVHLCKE';
 const MODULO_LETRAS_DNI = LETRAS_DNI.length;

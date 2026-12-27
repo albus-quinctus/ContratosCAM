@@ -8,10 +8,14 @@
  * Sin efectos secundarios.
  */
 
-import { nifFiable } from './nif.js';
+import { nifFiable, sinCeroSobrante } from './nif.js';
+import { esNifEnmascaradoPorFuente } from './enmascarar-nif.js';
 
 /** Esquema de los identificadores que son un NIF */
 export const ESQUEMA_NIF = 'NIF';
+
+/** Esquema de los identificadores que no declaran ser un NIF */
+export const ESQUEMA_OTROS = 'OTROS';
 
 /** Longitudes entre las que un valor puede ser un NIF */
 const LONGITUD_NIF = Object.freeze({ minima: 8, maxima: 10 });
@@ -20,7 +24,8 @@ const LONGITUD_NIF = Object.freeze({ minima: 8, maxima: 10 });
  * Normaliza un NIF: mayúsculas y sin símbolos. Los que la fuente publica ya
  * enmascarados (***6945**) quedan en null a propósito: al quitar los
  * asteriscos no llegan a 8 caracteres, y con solo 4 cifras el resolver
- * agruparía a adjudicatarios distintos.
+ * agruparía a adjudicatarios distintos. Lo mismo con los que tapa en parte con
+ * X. El cero que a veces sobra delante de un DNI se quita.
  * @param {string|null} nif
  * @returns {string|null}
  */
@@ -28,7 +33,8 @@ export function normalizarNif(nif) {
   if (!nif) return null;
   const limpio = nif.replace(/[^A-Za-z0-9]/g, '').toUpperCase();
   if (limpio.length < LONGITUD_NIF.minima || limpio.length > LONGITUD_NIF.maxima) return null;
-  return limpio;
+  if (esNifEnmascaradoPorFuente(limpio)) return null;
+  return sinCeroSobrante(limpio);
 }
 
 /**

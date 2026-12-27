@@ -8,7 +8,9 @@
  * 12345678X se publica ***4567** y del NIE X1234567L, ****4567*.
  *
  * - Los campos de NIF se enmascaran siempre que tengan la forma de un NIF de
- *   persona física, aunque su control sea erróneo o les falte la letra.
+ *   persona física, aunque su control sea erróneo, les falte la letra, lleven
+ *   un cero de más delante o la fuente ya haya tapado algunas cifras con X
+ *   (esas formas, combinadas, casi reconstruyen el DNI).
  * - En el texto libre solo se enmascaran los DNI y NIE con el control
  *   correcto, para no estropear códigos con la misma forma (p. ej. los de las
  *   rutas escolares, 28045049X).
@@ -19,7 +21,14 @@
  * como la deja normalizarNif en lib/nif-adjudicatario.js). Sin efectos secundarios.
  */
 
-import { TIPO_NIF, TIPOS_NIF, tipoDeNif, controlValido } from './nif.js';
+import {
+  TIPO_NIF,
+  TIPOS_NIF,
+  PATRON_DNI_CERO_SOBRANTE,
+  sinCeroSobrante,
+  tipoDeNif,
+  controlValido,
+} from './nif.js';
 
 /** Carácter que sustituye a las posiciones ocultas */
 export const CARACTER_OCULTO = '*';
@@ -39,9 +48,19 @@ const VISIBLES_POR_TIPO = Object.freeze({
 });
 
 /**
+ * DNI que la fuente publica tapando con X dos o más de sus posiciones. Las dos
+ * X van antes de la letra, así que un NIE (que solo tiene una) no entra.
+ */
+const PATRON_ENMASCARADO_POR_FUENTE = /^(?=\d*X\d*X[\dX]*[A-Z]$)[\dX]{8}[A-Z]$/;
+
+/** Lo único de un NIF que puede quedar a la vista */
+const PATRON_CIFRA = /\d/;
+
+/**
  * Formatos de NIF de persona física que se enmascaran, con las posiciones que
- * quedan a la vista: los tipos de persona física de lib/nif.js y los mismos
- * sin la letra de control, que también son de una persona.
+ * quedan a la vista: los tipos de persona física de lib/nif.js, los mismos
+ * sin la letra de control, el DNI con un cero de más y el que la fuente tapa
+ * en parte con X, que también son de una persona.
  * @type {ReadonlyArray<{ patron: RegExp, visibles: { desde: number, hasta: number } }>}
  */
 export const FORMATOS_PERSONA_FISICA = Object.freeze([
@@ -50,13 +69,18 @@ export const FORMATOS_PERSONA_FISICA = Object.freeze([
     .map(({ tipo, patron }) => ({ patron, visibles: VISIBLES_POR_TIPO[tipo] })),
   { patron: /^\d{8}$/, visibles: VISIBLES_DNI },
   { patron: /^[XYZKLM]\d{7}$/, visibles: VISIBLES_NIE },
+  { patron: PATRON_DNI_CERO_SOBRANTE, visibles: VISIBLES_DNI },
+  { patron: PATRON_ENMASCARADO_POR_FUENTE, visibles: VISIBLES_DNI },
 ]);
 
-/** Forma de un NIF ya enmascarado: cuatro cifras entre posiciones ocultas */
-const PATRON_ENMASCARADO = /^\*{3,4}\d{4}\**$/;
+/**
+ * Forma de un NIF ya enmascarado: cuatro posiciones entre otras ocultas; las
+ * que la fuente ya había tapado siguen ocultas.
+ */
+const PATRON_ENMASCARADO = /^\*{3,4}[\d*]{4}\**$/;
 
-/** DNI o NIE completo dentro de un texto, sin letras ni cifras pegadas */
-const PATRON_NIF_EN_TEXTO = /(?<![A-Za-z0-9])(?:\d{8}|[XYZKLMxyzklm]\d{7})[A-Za-z](?![A-Za-z0-9])/g;
+/** DNI (con o sin un cero de más) o NIE completo dentro de un texto, sin letras ni cifras pegadas */
+const PATRON_NIF_EN_TEXTO = /(?<![A-Za-z0-9])(?:0?\d{8}|[XYZKLMxyzklm]\d{7})[A-Za-z](?![A-Za-z0-9])/g;
 
 /**
  * Campos que guardan un NIF o un identificador que puede serlo, en el
@@ -87,6 +111,15 @@ export function esNifPersonaFisica(nif) {
 }
 
 /**
+ * Indica si un NIF es un DNI que la fuente publica tapado en parte con X.
+ * @param {string|null} nif
+ * @returns {boolean}
+ */
+export function esNifEnmascaradoPorFuente(nif) {
+  return typeof nif === 'string' && PATRON_ENMASCARADO_POR_FUENTE.test(nif);
+}
+
+/**
  * Indica si un NIF ya está enmascarado.
  * @param {string|null} nif
  * @returns {boolean}
@@ -105,7 +138,9 @@ export function enmascararNif(nif) {
   const formato = formatoPersonaFisica(nif);
   if (formato === null) return nif;
   const { desde, hasta } = formato.visibles;
-  return [...nif].map((caracter, posicion) => (posicion >= desde && posicion < hasta ? caracter : CARACTER_OCULTO)).join('');
+  return [...sinCeroSobrante(nif)]
+    .map((caracter, posicion) => (posicion >= desde && posicion < hasta && PATRON_CIFRA.test(caracter) ? caracter : CARACTER_OCULTO))
+    .join('');
 }
 
 /**
@@ -114,7 +149,7 @@ export function enmascararNif(nif) {
  * @returns {boolean}
  */
 function esNifEnTexto(candidato) {
-  const nif = candidato.toUpperCase();
+  const nif = sinCeroSobrante(candidato.toUpperCase());
   return Boolean(tipoDeNif(nif)?.personaFisica) && controlValido(nif);
 }
 

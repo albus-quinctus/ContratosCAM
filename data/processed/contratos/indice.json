@@ -882,6 +882,28 @@
           "total": 4
         }
       ]
+    },
+    {
+      "tipo": "correccion",
+      "fecha": "2026-12-25T16:15:45.777Z",
+      "correccion": "010-nif-persona-fuente",
+      "motivo": "DNI publicado con un cero de más o tapado en parte con X: se enmascara o pasa a no constar",
+      "modificados": 6,
+      "cambios": [
+        {
+          "campos": [
+            "nif_adjudicatario",
+            "entity_id"
+          ],
+          "total": 3
+        },
+        {
+          "campos": [
+            "nif_adjudicatario"
+          ],
+          "total": 3
+        }
+      ]
     }
   ]
 }
