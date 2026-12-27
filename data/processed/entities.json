@@ -24484,11 +24484,6 @@
       ],
       "fuente": "auto"
     },
-    "XXXXX110V": {
-      "nombre_canonico": "EMILIO SEGURA NAVAZO",
-      "aliases": [],
-      "fuente": "auto"
-    },
     "B82621020": {
       "nombre_canonico": "EUROIMMUN DIAGNOSTICS ESPAÑA, S.L.U.",
       "aliases": [
@@ -26192,11 +26187,6 @@
       "aliases": [
         "TRASTOLILLOS EDUCADORAS INFANTILES S.L"
       ],
-      "fuente": "auto"
-    },
-    "0XXXXX65H": {
-      "nombre_canonico": "ÁNGELA GARCÍA GARCÍA",
-      "aliases": [],
       "fuente": "auto"
     },
     "F80660608": {
@@ -43044,11 +43034,6 @@
       ],
       "fuente": "auto"
     },
-    "089367665H": {
-      "nombre_canonico": "Ángela García García",
-      "aliases": [],
-      "fuente": "auto"
-    },
     "B21620364": {
       "nombre_canonico": "CLARINES Y TIMBALES, S.L.",
       "aliases": [],
@@ -45257,11 +45242,6 @@
       ],
       "fuente": "auto"
     },
-    "XXX0447XX": {
-      "nombre_canonico": "Luis Lentijo Gutiérrez",
-      "aliases": [],
-      "fuente": "auto"
-    },
     "B84070937": {
       "nombre_canonico": "DISA PENINSULA, S.L.U.",
       "aliases": [],
@@ -46195,11 +46175,6 @@
     },
     "B13436910": {
       "nombre_canonico": "VIVEROS JARDIMAM, S.L.",
-      "aliases": [],
-      "fuente": "auto"
-    },
-    "4XXXXX44D": {
-      "nombre_canonico": "IRENE FERNANDEZ JIMENEZ",
       "aliases": [],
       "fuente": "auto"
     },
@@ -51039,11 +51014,6 @@
     },
     "A28396042": {
       "nombre_canonico": "GMP PROPERTY SOCIMI, S.A.",
-      "aliases": [],
-      "fuente": "auto"
-    },
-    "XXXXX665H": {
-      "nombre_canonico": "ANGELA GARCÍA GARCÍA",
       "aliases": [],
       "fuente": "auto"
     },
@@ -70536,6 +70506,7 @@
     "ramon y conchi sa": "A28970614",
     "promociones musicales get in sl": "B20981593",
     "artisti-k producciones musicales y culturales slu": "B24588360",
+    "angela garcia garcia": "pf-00386",
     "inteligencia para el ahorro energetico sl": "B13520069",
     "iluminacines luvisaz sl": "B19253954",
     "kombu data services slu": "B42719112",

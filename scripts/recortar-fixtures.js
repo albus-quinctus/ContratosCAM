@@ -31,6 +31,7 @@ import { fileURLToPath } from 'url';
 import { FEEDS_HISTORICO, EXTENSION_ATOM, urlAtomSemanal } from './lib/feeds-placsp.js';
 import { opcion, leerConfirmacion, CONFIRMACION } from './lib/argumentos.js';
 import { esNifPersonaFisica, nifsEnTexto } from './lib/enmascarar-nif.js';
+import { ESQUEMA_NIF, ESQUEMA_OTROS } from './lib/nif-adjudicatario.js';
 import { detectarUTE } from './lib/entity-resolver.js';
 import { esDeCAM } from './lib/filtro-cam.js';
 import { crearCarpetaTemporal } from './lib/entorno-temporal.js';
@@ -80,7 +81,8 @@ export const ELEMENTOS_QUITADOS_TED = Object.freeze([
 
 /** Elementos que guardan un NIF, en los feeds de PLACSP y en los anuncios de TED */
 const CAMPOS_NIF_XML = Object.freeze([
-  { nombre: 'cbc:ID', esquema: 'NIF' },
+  { nombre: 'cbc:ID', esquema: ESQUEMA_NIF },
+  { nombre: 'cbc:ID', esquema: ESQUEMA_OTROS },
   { nombre: 'NATIONALID' },
 ]);
 
@@ -229,7 +231,7 @@ const CASOS = Object.freeze([
   { caso: 'publicado sin resultados', patron: /^(?![\s\S]*<cac:TenderResult>)[\s\S]*<cbc-place-ext:ContractFolderStatusCode[^>]*>PUB</ },
   { caso: 'con anuncios (ValidNoticeInfo)', patron: /<cac-place-ext:ValidNoticeInfo>/ },
   { caso: 'adjudicatario persona física', patron: { test: entrada => elementos(entrada, ELEMENTO_ADJUDICATARIO)
-    .some(parte => valores(parte, 'cbc:ID', 'NIF').some(esCampoDePersonaFisica)) } },
+    .some(parte => valores(parte, 'cbc:ID').some(esCampoDePersonaFisica)) } },
 ]);
 
 /**
