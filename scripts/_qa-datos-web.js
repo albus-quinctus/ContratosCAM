@@ -32,6 +32,7 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const JS_WEB_DIR = path.join(__dirname, '../src/web/js');
 const LOCALES_DIR = path.join(__dirname, '../src/web/locales');
 const SOBRE_HTML = path.join(__dirname, '../src/web/sobre.html');
+const PLANTILLAS_ISSUE_DIR = path.join(__dirname, '../.github/ISSUE_TEMPLATE');
 const leerJsWeb = nombre => fs.readFileSync(path.join(JS_WEB_DIR, nombre), 'utf-8');
 
 /**
@@ -549,9 +550,9 @@ function textoDeClave(locale, clave) {
   // Claves de traducción con nombre en las utilidades compartidas de la web
   // (los prefijos como 'avisosImporte.' se comprueban aparte, con AVISO_IMPORTE)
   const CLAVE_LITERAL = /(?:clave|etiqueta): '([a-zA-Z.]*[a-zA-Z])'|\bt\('([a-zA-Z.]*[a-zA-Z])'/g;
-  const clavesUsadas = ['datos.js', 'presentacion.js']
+  const clavesUsadas = ['datos.js', 'presentacion.js', 'comun.js']
     .flatMap(nombre => [...leerJsWeb(nombre).matchAll(CLAVE_LITERAL)].map(m => m[1] || m[2]));
-  assert('Se encuentran las claves de traducción de datos.js y presentacion.js',
+  assert('Se encuentran las claves de traducción de datos.js, presentacion.js y comun.js',
     clavesUsadas.includes('notas.comoLeer'), true);
 
   for (const idioma of ['es', 'en']) {
@@ -560,7 +561,7 @@ function textoDeClave(locale, clave) {
       Object.keys(locale.avisosImporte).sort(), [...AVISOS].sort());
     assertDeep(`locales/${idioma}.json: sobre.avisosTexto explica cada AVISO_IMPORTE`,
       Object.keys(locale.sobre.avisosTexto).sort(), [...AVISOS].sort());
-    assertDeep(`locales/${idioma}.json: existen las claves que usan datos.js y presentacion.js`,
+    assertDeep(`locales/${idioma}.json: existen las claves que usan datos.js, presentacion.js y comun.js`,
       clavesUsadas.filter(clave => !textoDeClave(locale, clave)), []);
   }
 
@@ -574,6 +575,16 @@ function textoDeClave(locale, clave) {
     [valorConstante(datosJs, 'ANCLA_COMO_LEER_CIFRAS'), valorConstante(datosJs, 'ANCLA_ACUERDO_MARCO'),
       valorConstante(datosJs, 'ANCLA_DUPLICADOS'),
       ...AVISOS.map(aviso => prefijo + aviso)].filter(ancla => !anclas.has(ancla)), []);
+}
+
+console.log('\n📋 Tests: la plantilla de «Avisar de un error» (src/web/js/comun.js)');
+
+{
+  const comunJs = leerJsWeb('comun.js');
+  const ruta = path.join(PLANTILLAS_ISSUE_DIR, valorConstante(comunJs, 'PLANTILLA_ERROR'));
+  assert('Existe la plantilla de issue que abre la web', fs.existsSync(ruta), true);
+  const titulo = fs.readFileSync(ruta, 'utf-8').match(/^title: "(.*)"$/m);
+  assert('TITULO_ERROR es el título de la plantilla', valorConstante(comunJs, 'TITULO_ERROR'), titulo?.[1]);
 }
 
 terminar();

@@ -34,10 +34,11 @@ const PREFIJO_CSV = 'ranking-adjudicatarios';
 const SELECTOR_BOTON_DETALLE = '.btn-detalle';
 
 const { COLOR_PRINCIPAL } = window.Presentacion;
-const { Filtros } = window;
+const { Filtros, EstadoUrl } = window;
 const {
   formatearNumero, formatearImporte, formatearFecha, esc, sanitizarUrl, debounce, badgeClass,
   textoFechaDatos, mostrarFechaActualizacion, descargarCsv, inicializarModalSobre, prepararDialogoDetalle,
+  mostrarEstadoModal,
 } = window.Comun;
 
 // Titulares de la página, en orden de prioridad (ver Presentacion.elegirTitular)
@@ -102,6 +103,7 @@ const CAMPOS_FUERA_DE_ANIOS = Object.freeze(['input-busqueda']);
 
 const estado = {
   contratos: [],          // Contratos de los años marcados
+  anios: [],              // Entradas del índice marcadas en el selector de años
   ranking: [],            // Array de entradas agregadas por adjudicatario
   rankingFiltrado: [],    // Subconjunto tras aplicar filtros/búsqueda
   contratosRanking: [],   // Contratos distintos del ranking (alimentan los selectores de filtro)
@@ -200,6 +202,7 @@ function construirRanking(contratos) {
 
       if (!mapa.has(clave)) {
         mapa.set(clave, {
+          clave,
           nif: empresa.nif_adjudicatario || null,
           frecuenciaNombres: new Map(),
           contratos: [],
@@ -250,6 +253,7 @@ function construirRanking(contratos) {
       .sort((a, b) => b[1] - a[1] || b[0].length - a[0].length);
 
     return {
+      clave: entrada.clave,
       nombre: nombreCanónico[0],
       nif: entrada.nif,
       numContratos: n,
@@ -376,6 +380,12 @@ function aplicarFiltros() {
   renderizarPaginacion();
   actualizarEstadisticas();
   renderizarGrafica();
+  escribirUrl();
+}
+
+/** Lleva a la URL los años y los filtros. */
+function escribirUrl() {
+  EstadoUrl.escribir({ anios: estado.anios });
 }
 
 /** Marca el botón de la métrica que muestra la gráfica. */
@@ -672,6 +682,7 @@ async function rellenarEnlaces(contratos, peticion) {
  * @param {HTMLElement} disparador - Recibe el foco al cerrar
  */
 function abrirModal(entrada, disparador) {
+  EstadoUrl.abrirEnUrl(EstadoUrl.PARAMETRO.EMPRESA, entrada.clave);
   const peticion = ++ultimoModal;
   const contenido = document.getElementById('modal-content');
 
@@ -810,6 +821,27 @@ function abrirModal(entrada, disparador) {
 /** Al cerrar el diálogo, los enlaces que se estén cargando dejan de valer. */
 function anularModal() {
   ultimoModal++;
+  EstadoUrl.cerrarEnUrl(EstadoUrl.PARAMETRO.EMPRESA);
+}
+
+/**
+ * Abre el detalle de la empresa que pide la URL; si no está en el ranking que
+ * se ve, lo dice en el diálogo.
+ * @param {string} clave
+ */
+function abrirDesdeUrl(clave) {
+  const buscador = document.getElementById('input-busqueda');
+  const posicion = estado.rankingFiltrado.findIndex(entrada => entrada.clave === clave);
+  if (posicion >= 0) {
+    const boton = document.querySelector('#tabla-body tr[data-idx="' + posicion + '"] ' + SELECTOR_BOTON_DETALLE);
+    abrirModal(estado.rankingFiltrado[posicion], boton || buscador);
+    return;
+  }
+  ultimoModal++;
+  const mensaje = t('comun.enlaceNoEncontrado');
+  document.getElementById('modal-heading').textContent = mensaje;
+  abrirDialogoDetalle(buscador);
+  mostrarEstadoModal(document.getElementById('modal-content'), mensaje);
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -863,8 +895,9 @@ function repoblarFiltros() {
  * de años.
  * @param {Array} contratos
  */
-function mostrarAnios(contratos) {
+function mostrarAnios(contratos, marcadas) {
   estado.contratos = contratos;
+  estado.anios = marcadas;
   actualizarEntradilla();
   recalcularRanking();
 }
@@ -899,13 +932,20 @@ function recalcularRanking() {
 async function init() {
   // 1. Cargar índice, metadatos y traducciones, y los años por defecto
   let contratos;
+  // Antes de que cualquier cambio reescriba la URL
+  const parametros = EstadoUrl.leer();
   try {
     let encontrado;
     [encontrado, estado.meta] = await Promise.all([DatosCAM.cargarIndice(), DatosCAM.cargarMeta(), window.I18n.listo]);
     DatosCAM.mostrarPeriodo(encontrado.indice);
     // Antes que los años: al cambiarlos, el ranking lee la vista de importes
     DatosCAM.poblarVistaImporte(ID_VISTA_IMPORTE);
-    contratos = await DatosCAM.cargarSeleccion(DatosCAM.montarSelectorAnios(encontrado.indice, mostrarAnios));
+    DatosCAM.poblarFiltroUte('filtro-ute');
+    EstadoUrl.preparar();
+    EstadoUrl.restaurarControles(parametros, [ID_VISTA_IMPORTE]);
+    DatosCAM.montarSelectorAnios(encontrado.indice, mostrarAnios);
+    estado.anios = EstadoUrl.restaurarAnios(parametros, encontrado.indice);
+    contratos = await DatosCAM.cargarSeleccion(estado.anios);
   } catch (err) {
     console.error(err);
     await window.I18n.listo;
@@ -914,24 +954,19 @@ async function init() {
     return;
   }
   // 2. Inicializar filtros con valores únicos del ranking
-  DatosCAM.poblarFiltroUte('filtro-ute');
-
   // Si ya se ha marcado otra selección, sus contratos llegan por mostrarAnios
   if (contratos) {
     estado.contratos = contratos;
     estado.ranking = construirRanking(contratosDeLaVista());
   }
-  estado.rankingFiltrado = [...estado.ranking];
   mostrarFechaActualizacion(estado.meta);
   actualizarEntradilla();
 
   inicializarFiltros();
+  EstadoUrl.restaurarFiltros(parametros, estado.contratosRanking);
 
   // 3. Renderizado inicial
-  renderizarTabla();
-  renderizarPaginacion();
-  actualizarEstadisticas();
-  renderizarGrafica();
+  aplicarFiltros();
 
   // 4. Eventos de búsqueda y filtros
   const debouncedFiltrar = debounce(aplicarFiltros, CONFIG.DEBOUNCE_MS);
@@ -1027,10 +1062,20 @@ async function init() {
         renderizarTabla();
         renderizarPaginacion();
         actualizarEstadisticas();
+        escribirUrl();
       }
       renderizarGrafica();
     });
   });
+
+  // 11. Empresa de la URL, ahora y al ir atrás o adelante
+  EstadoUrl.alVolver(actuales => {
+    const clave = actuales.get(EstadoUrl.PARAMETRO.EMPRESA);
+    if (clave) abrirDesdeUrl(clave);
+    else document.getElementById('modal-detalle').close();
+  });
+  const clave = parametros.get(EstadoUrl.PARAMETRO.EMPRESA);
+  if (clave) abrirDesdeUrl(clave);
 }
 
 // Arrancar cuando el DOM esté listo

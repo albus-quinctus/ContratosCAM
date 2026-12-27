@@ -65,11 +65,12 @@ const CONTROLES_CON_LISTADOS = Object.freeze([
 const LARGO_ETIQUETA_ORGANISMO = 35;
 
 const { COLORES, COLOR_PRINCIPAL, COLOR_RELLENO, COLOR_FONDO } = window.Presentacion;
-const { Filtros } = window;
+const { Filtros, EstadoUrl } = window;
 const {
   SIN_DATO, CLASE_BADGE_DEFECTO,
   formatearNumero, formatearImporte, formatearFecha, esc, sanitizarUrl, debounce, badgeClass,
   textoFechaDatos, mostrarFechaActualizacion, descargarCsv, inicializarModalSobre, prepararDialogoDetalle,
+  urlAvisarError, mostrarEstadoModal,
 } = window.Comun;
 
 // Cómo se calcula cada gráfica (se indica en su pie), por id de su canvas
@@ -272,6 +273,13 @@ function aplicarFiltros() {
   renderizarPaginacion();
   actualizarEstadisticas();
   renderizarGraficas(seriesGraficas(estado.filtrados));
+  EstadoUrl.escribir({ anios: estado.anios, extra: ordenParaUrl() });
+}
+
+/** @returns {Object<string, string>} Orden de la tabla, si no es el de por defecto */
+function ordenParaUrl() {
+  if (estado.ordenCol === ORDEN_POR_DEFECTO.col && estado.ordenDir === ORDEN_POR_DEFECTO.dir) return {};
+  return { [EstadoUrl.PARAMETRO.COLUMNA]: estado.ordenCol, [EstadoUrl.PARAMETRO.DIRECCION]: estado.ordenDir };
 }
 
 /**
@@ -490,23 +498,12 @@ let ultimaFicha = 0;
 let abrirDialogoDetalle;
 
 /**
- * Muestra un mensaje en el cuerpo del modal (en vez de una ficha).
- * @param {HTMLElement} contenido - Cuerpo del modal
- * @param {string} texto
- * @param {boolean} [cargando] - Si es true, con indicador de carga
- */
-function mostrarEstadoModal(contenido, texto, cargando = false) {
-  contenido.innerHTML =
-    '<div class="empty-state">' + (cargando ? '<div class="loading-spinner"></div>' : '') + '<p></p></div>';
-  contenido.querySelector('p').textContent = texto;
-}
-
-/**
  * HTML de la ficha de un contrato completo (listado y detalle).
  * @param {object} c
+ * @param {string} urlFicha - Enlace a esta ficha, para avisar de un error
  * @returns {string}
  */
-function htmlFicha(c) {
+function htmlFicha(c, urlFicha) {
   return (
     '<div class="modal-field">' +
     '<div class="modal-field-label">' + esc(t('indice.colObjeto')) + '</div>' +
@@ -580,6 +577,9 @@ function htmlFicha(c) {
           : '')
       : '') +
     htmlPublicaciones(c) +
+    // Antes de la fuente: el enlace al anuncio queda como último de la ficha
+    '<div class="modal-field"><div class="modal-field-value">' +
+    '<a href="' + esc(urlAvisarError(c, urlFicha)) + '" target="_blank" rel="noopener noreferrer">' + esc(t('indice.detalle.avisarError')) + '</a></div></div>' +
     (sanitizarUrl(c.url_origen)
       ? '<hr class="modal-divider" />' +
         '<div class="modal-field"><div class="modal-field-label">' + esc(t('indice.detalle.fuente')) + '</div>' +
@@ -607,7 +607,10 @@ async function abrirModal(contrato, disparador) {
     const c = await contrato;
     // Si al llegar los listados se ha repintado la tabla, el foco vuelve a la fila nueva
     if (peticion === ultimaFicha && !disparador.isConnected) abrirDialogoDetalle(botonFicha(c));
-    ficha = htmlFicha(await DatosCAM.cargarDetalle(c));
+    const anio = { [EstadoUrl.PARAMETRO.ANIO_CONTRATO]: EstadoUrl.anioDeEntrada(DatosCAM.entradaDe(c)) };
+    if (peticion === ultimaFicha) EstadoUrl.abrirEnUrl(EstadoUrl.PARAMETRO.CONTRATO, c.id, anio);
+    ficha = htmlFicha(await DatosCAM.cargarDetalle(c),
+      EstadoUrl.urlFicha(EstadoUrl.PARAMETRO.CONTRATO, c.id, anio));
   } catch (err) {
     console.error(err);
     if (peticion !== ultimaFicha) return;
@@ -623,6 +626,24 @@ async function abrirModal(contrato, disparador) {
 /** Al cerrar el diálogo, la ficha que se esté cargando deja de valer. */
 function anularFicha() {
   ultimaFicha++;
+  EstadoUrl.cerrarEnUrl(EstadoUrl.PARAMETRO.CONTRATO);
+}
+
+/**
+ * Abre la ficha del contrato que pide la URL; si no está en los años cargados,
+ * lo dice en el diálogo.
+ * @param {string} id
+ */
+function abrirDesdeUrl(id) {
+  const buscador = document.getElementById('input-busqueda');
+  const contrato = estado.datos.find(c => c.id === id);
+  if (contrato) {
+    abrirModal(contrato, botonFicha(contrato) || buscador);
+    return;
+  }
+  ultimaFicha++;
+  abrirDialogoDetalle(buscador);
+  mostrarEstadoModal(document.getElementById('modal-content'), t('comun.enlaceNoEncontrado'));
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -905,6 +926,16 @@ function marcarOrden() {
   });
 }
 
+/** @param {URLSearchParams} parametros - Toma de ellos el orden de la tabla, si es válido */
+function restaurarOrden(parametros) {
+  const col = parametros.get(EstadoUrl.PARAMETRO.COLUMNA);
+  const dir = parametros.get(EstadoUrl.PARAMETRO.DIRECCION);
+  const columnas = [...document.querySelectorAll(SELECTOR_CABECERAS_ORDEN)].map(th => th.dataset.col);
+  if (!columnas.includes(col) || !Object.hasOwn(ARIA_SORT, dir)) return;
+  estado.ordenCol = col;
+  estado.ordenDir = dir;
+}
+
 function inicializarOrdenacion() {
   document.querySelectorAll(SELECTOR_CABECERAS_ORDEN).forEach(th => {
     th.querySelector('button').addEventListener('click', () => {
@@ -976,6 +1007,8 @@ async function init() {
   // y cargar los años por defecto
   let datosRaw;
   let conResumen;
+  // Antes de que cualquier cambio reescriba la URL
+  const parametros = EstadoUrl.leer();
   try {
     let encontrado;
     let resumen;
@@ -983,12 +1016,15 @@ async function init() {
       DatosCAM.cargarIndice(), DatosCAM.cargarMeta(), DatosCAM.cargarResumen(), window.I18n.listo,
     ]);
     DatosCAM.mostrarPeriodo(encontrado.indice);
-    estado.anios = DatosCAM.montarSelectorAnios(encontrado.indice, mostrarAnios);
+    DatosCAM.montarSelectorAnios(encontrado.indice, mostrarAnios);
+    DatosCAM.poblarFiltroUte('filtro-ute');
+    EstadoUrl.preparar();
+    estado.anios = EstadoUrl.restaurarAnios(parametros, encontrado.indice);
     // Los diálogos sirven ya con la portada del resumen
     abrirDialogoDetalle = prepararDialogoDetalle(anularFicha);
     inicializarModalSobre();
     const listados = DatosCAM.cargarSeleccion(estado.anios);
-    conResumen = Boolean(resumen) && resumeSeleccion(resumen, estado.anios);
+    conResumen = Boolean(resumen) && !EstadoUrl.hayFiltros(parametros) && resumeSeleccion(resumen, estado.anios);
     if (conResumen) mostrarResumen(resumen, listados);
     datosRaw = await listados;
   } catch (err) {
@@ -1006,8 +1042,9 @@ async function init() {
   // 2. Inicializar UI
   // Antes de pintar: la paginación decide después qué botones quedan activos
   if (conResumen) habilitarControles(true);
-  DatosCAM.poblarFiltroUte('filtro-ute');
   inicializarFiltros();
+  EstadoUrl.restaurarFiltros(parametros, estado.datos);
+  restaurarOrden(parametros);
   inicializarOrdenacion();
   aplicarFiltros(); // También actualiza estadísticas y gráficas
   actualizarEntradilla();
@@ -1062,6 +1099,15 @@ async function init() {
 
   // 6. Exportar CSV
   document.getElementById('btn-exportar').addEventListener('click', exportarCsv);
+
+  // 7. Ficha de la URL, ahora y al ir atrás o adelante
+  EstadoUrl.alVolver(actuales => {
+    const id = actuales.get(EstadoUrl.PARAMETRO.CONTRATO);
+    if (id) abrirDesdeUrl(id);
+    else document.getElementById('modal-detalle').close();
+  });
+  const id = parametros.get(EstadoUrl.PARAMETRO.CONTRATO);
+  if (id) abrirDesdeUrl(id);
 }
 
 // Arrancar cuando el DOM esté listo

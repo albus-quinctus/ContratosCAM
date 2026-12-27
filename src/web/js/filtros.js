@@ -235,6 +235,7 @@ window.Filtros = Object.freeze({
   poblarSelectOrganismoConOptgroup,
   poblarSelectCategoria,
   filtrarOrganismosPorCategoria,
+  avisarFiltrosQuitados,
   repoblarConservando,
   sugerirTodosLosAnios,
 });
