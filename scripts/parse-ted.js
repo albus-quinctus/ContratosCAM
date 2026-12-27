@@ -7,8 +7,15 @@
  * Entrada: data/raw/ted/ted-*.xml
  * Salida:  data/raw/parsed-ted.json
  *
- * Formato XML de TED: TED_EXPORT (schema R2.0.9)
+ * Formato XML de TED: TED_EXPORT (esquemas R2.0.9 y R2.0.8)
  * Contiene: CODED_DATA_SECTION (metadatos) + FORM_SECTION (datos del formulario)
+ * - R2.0.9: formularios de 2014 (FORM_SECTION > F03_2014…)
+ * - R2.0.8: formularios antiguos (FORM_SECTION > CONTRACT_AWARD > FD_CONTRACT_AWARD…)
+ *
+ * El adjudicatario, las ofertas, la fecha y el importe de adjudicación solo se
+ * leen en los avisos de adjudicación. Los tres primeros son los del primer
+ * contrato adjudicado; el importe es el total del anuncio o, si no lo da, la
+ * suma de todos los contratos adjudicados.
  *
  * Uso: node scripts/parse-ted.js
  */
@@ -19,6 +26,9 @@ import { fileURLToPath } from 'url';
 import { XMLParser } from 'fast-xml-parser';
 import { FUENTE } from './lib/fuentes.js';
 import { entero, texto } from './lib/xml.js';
+import { CODIGO_ESTADO_XML, ESTADOS_TED } from './lib/estados.js';
+import { FECHA_SOLO_DIA, esFechaImposible } from './lib/fechas.js';
+import { sumarImportes } from './lib/importes.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const RAW_DIR = path.join(__dirname, '../data/raw/ted');
@@ -70,6 +80,69 @@ const CRITERIOS_ADJUDICACION_CODES = {
 };
 
 // ─────────────────────────────────────────────────────────────────────────────
+// Formatos de los bloques de adjudicación
+// ─────────────────────────────────────────────────────────────────────────────
+
+/** Marca de IVA de un coste de R2.0.8 y el campo en el que se guarda su importe */
+const MARCAS_IVA = Object.freeze([
+  { marca: 'EXCLUDING_VAT', campo: 'importe_sin_iva' },
+  { marca: 'INCLUDING_VAT', campo: 'importe_total' },
+]);
+
+/** Partes de una fecha de R2.0.8, en el orden de AAAA-MM-DD */
+const PARTES_FECHA = Object.freeze(['YEAR', 'MONTH', 'DAY']);
+
+/** Coste con su marca de IVA en R2.0.8 */
+const COSTE_R208 = 'COSTS_RANGE_AND_CURRENCY_WITH_VAT_RATE';
+
+/**
+ * Dónde está cada dato de adjudicación en cada formato. `bloques` es la ruta a
+ * los contratos adjudicados y `total`, las del valor total final del anuncio,
+ * que parten del formulario; las demás parten de cada bloque. Las rutas se
+ * prueban en orden.
+ */
+const FORMATOS_ADJUDICACION = Object.freeze([
+  // R2.0.9: un lote sin adjudicar no tiene AWARDED_CONTRACT
+  {
+    bloques: ['AWARD_CONTRACT', 'AWARDED_CONTRACT'],
+    total: [['OBJECT_CONTRACT', 'VAL_TOTAL']],
+    adjudicatario: [
+      ['CONTRACTOR', 'ADDRESS_CONTRACTOR', 'OFFICIALNAME'],
+      ['CONTRACTOR', 'OFFICIALNAME'],
+      // F06 (sectores especiales)
+      ['CONTRACTORS', 'CONTRACTOR', 'ADDRESS_CONTRACTOR', 'OFFICIALNAME'],
+    ],
+    ofertas: [['NB_TENDERS_RECEIVED'], ['TENDERS', 'NB_TENDERS_RECEIVED']],
+    fecha: { rutas: [['DATE_CONCLUSION_CONTRACT']], leer: fechaValida },
+    // En R2.0.9 el importe adjudicado es siempre sin IVA
+    importe: {
+      rutas: [['VAL_TOTAL'], ['VALUE', 'VAL_TOTAL'], ['VALUES', 'VALUE']],
+      leer: importeSinIva,
+    },
+  },
+  // R2.0.8: FD_CONTRACT_AWARD
+  {
+    bloques: ['AWARD_OF_CONTRACT'],
+    total: [['OBJECT_CONTRACT_INFORMATION_CONTRACT_AWARD_NOTICE', 'TOTAL_FINAL_VALUE', COSTE_R208]],
+    adjudicatario: [
+      ['ECONOMIC_OPERATOR_NAME_ADDRESS', 'CONTACT_DATA_WITHOUT_RESPONSIBLE_NAME', 'ORGANISATION', 'OFFICIALNAME'],
+    ],
+    ofertas: [['OFFERS_RECEIVED_NUMBER']],
+    fecha: { rutas: [['CONTRACT_AWARD_DATE']], leer: fechaPorPartes },
+    importe: { rutas: [['CONTRACT_VALUE_INFORMATION', COSTE_R208]], leer: importeConMarcaIva },
+  },
+  // R2.0.8: FD_CONTRACT_AWARD_UTILITIES (sectores especiales)
+  {
+    bloques: ['AWARD_CONTRACT_CONTRACT_AWARD_UTILITIES', 'AWARD_AND_CONTRACT_VALUE'],
+    total: [['OBJECT_CONTRACT_AWARD_UTILITIES', COSTE_R208]],
+    adjudicatario: [['CONTACT_DATA_WITHOUT_RESPONSIBLE_NAME_CHP', 'ORGANISATION', 'OFFICIALNAME']],
+    ofertas: [['OFFERS_RECEIVED_NUMBER']],
+    fecha: { rutas: [['DATE_OF_CONTRACT_AWARD']], leer: fechaPorPartes },
+    importe: { rutas: [['INFORMATION_VALUE_CONTRACT', COSTE_R208]], leer: importeConMarcaIva },
+  },
+]);
+
+// ─────────────────────────────────────────────────────────────────────────────
 // Funciones de extracción
 // ─────────────────────────────────────────────────────────────────────────────
 
@@ -83,6 +156,108 @@ function get(obj, ...keys) {
     current = current[key];
   }
   return current;
+}
+
+/**
+ * Nodos que hay al final de una ruta, recorriendo todos los repetidos.
+ */
+function nodos(obj, ruta) {
+  return ruta.reduce((actuales, clave) => actuales.flatMap(nodo => get(nodo, clave) ?? []), [obj]);
+}
+
+/**
+ * Primer valor legible que hay en alguna de las rutas, probadas en orden.
+ * @param {object} obj
+ * @param {string[][]} rutas
+ * @param {(nodo: *) => *} leer - Devuelve null si el nodo no tiene el dato
+ */
+function primerValor(obj, rutas, leer) {
+  return rutas.flatMap(ruta => nodos(obj, ruta)).map(leer).find(valor => valor != null) ?? null;
+}
+
+/**
+ * @returns {string|null} La fecha (AAAA-MM-DD) del nodo, o null si no es válida
+ */
+function fechaValida(nodo) {
+  const fecha = texto(nodo);
+  return fecha && FECHA_SOLO_DIA.test(fecha) && !esFechaImposible(fecha) ? fecha : null;
+}
+
+/**
+ * Fecha de R2.0.8, con el día, el mes y el año en elementos separados.
+ * @returns {string|null}
+ */
+function fechaPorPartes(nodo) {
+  const partes = PARTES_FECHA.map(parte => texto(get(nodo, parte))?.padStart(2, '0'));
+  return fechaValida(partes.join('-'));
+}
+
+/**
+ * Importe en los campos del contrato. El que no se conoce queda a null.
+ * @param {string} campo - importe_sin_iva o importe_total
+ * @param {string|number|null|undefined} valor
+ * @returns {{ importe_sin_iva: number|null, importe_total: number|null }|null}
+ */
+function importeEn(campo, valor) {
+  const importe = parseFloat(valor);
+  return Number.isNaN(importe) ? null : { importe_sin_iva: null, importe_total: null, [campo]: importe };
+}
+
+/** Importe de R2.0.9 */
+function importeSinIva(nodo) {
+  return importeEn('importe_sin_iva', texto(nodo));
+}
+
+/**
+ * Importe de R2.0.8: el texto lleva espacios y coma decimal, así que se lee de
+ * FMTVAL. Sin marca de IVA no se sabe qué es y no se guarda.
+ */
+function importeConMarcaIva(coste) {
+  const iva = MARCAS_IVA.find(({ marca }) => Object.hasOwn(coste, marca));
+  return iva ? importeEn(iva.campo, get(coste, 'VALUE_COST', '@_FMTVAL')) : null;
+}
+
+/**
+ * Suma de los importes de todos los contratos adjudicados. Solo se conoce si
+ * todos lo traen y con la misma marca de IVA.
+ * @param {object[]} bloques - Contratos adjudicados
+ * @param {object} formato - Elemento de FORMATOS_ADJUDICACION
+ * @returns {{ importe_sin_iva: number|null, importe_total: number|null }|null}
+ */
+function sumaDeAdjudicados(bloques, { importe }) {
+  const importes = bloques.map(bloque => primerValor(bloque, importe.rutas, importe.leer));
+  const iva = MARCAS_IVA.find(({ campo }) => importes.every(i => i?.[campo] != null));
+  return iva ? importeEn(iva.campo, sumarImportes(importes.map(i => i[iva.campo]))) : null;
+}
+
+/**
+ * Datos de un aviso de adjudicación: los del primer contrato adjudicado y el
+ * importe de todo el anuncio.
+ * @param {object} form - Formulario parseado
+ * @returns {{ adjudicatario: string|null, numOfertas: number|null, fechaAdjudicacion: string|null, importe: object|null }|null}
+ */
+function extraerAdjudicacion(form) {
+  for (const formato of FORMATOS_ADJUDICACION) {
+    const bloques = nodos(form, formato.bloques);
+    const total = primerValor(form, formato.total, formato.importe.leer);
+    // Un anuncio puede dar el total sin detallar ningún contrato
+    if (bloques.length === 0 && !total) continue;
+    const [bloque] = bloques;
+    return {
+      adjudicatario: primerValor(bloque, formato.adjudicatario, texto),
+      numOfertas: primerValor(bloque, formato.ofertas, entero),
+      fechaAdjudicacion: primerValor(bloque, formato.fecha.rutas, formato.fecha.leer),
+      importe: total ?? sumaDeAdjudicados(bloques, formato),
+    };
+  }
+  return null;
+}
+
+/**
+ * Texto de un título, con o sin párrafos.
+ */
+function textoTitulo(title) {
+  return textoParrafos(get(title, 'P')) || textoParrafos(title);
 }
 
 /**
@@ -247,19 +422,11 @@ function extraerContratoTED(parsed, publicationNumber) {
     fechaPublicacion = `${fechaPub.substring(0, 4)}-${fechaPub.substring(4, 6)}-${fechaPub.substring(6, 8)}`;
   }
 
-  // Fecha de envío
-  const fechaDispatch = texto(get(codifData, 'DS_DATE_DISPATCH'));
-  let fechaAdjudicacion = null;
-  if (fechaDispatch && fechaDispatch.length === 8) {
-    fechaAdjudicacion = `${fechaDispatch.substring(0, 4)}-${fechaDispatch.substring(4, 6)}-${fechaDispatch.substring(6, 8)}`;
-  }
-
   // Extraer datos del formulario (FORM_SECTION)
   const formSection = get(tedExport, 'FORM_SECTION');
   let organismo = null;
   let objeto = null;
-  let adjudicatario = null;
-  let numOfertas = null;
+  let adjudicacion = null;
   let criteriosAdjudicacion = null;
 
   if (formSection) {
@@ -277,15 +444,14 @@ function extraerContratoTED(parsed, publicationNumber) {
 
       // Fallback: buscar OFFICIALNAME recursivamente en el formulario
       if (!organismo) {
-        organismo = buscarOfficialName(form);
+        organismo = buscarPrimero(form, 'OFFICIALNAME');
       }
 
       // Objeto del contrato
       const objectContract = get(form, 'OBJECT_CONTRACT');
       if (objectContract) {
         const oc = Array.isArray(objectContract) ? objectContract[0] : objectContract;
-        const title = get(oc, 'TITLE');
-        objeto = textoParrafos(get(title, 'P')) || textoParrafos(title);
+        objeto = textoTitulo(get(oc, 'TITLE'));
 
         // Short description como fallback
         if (!objeto) {
@@ -297,45 +463,14 @@ function extraerContratoTED(parsed, publicationNumber) {
         }
       }
 
+      // En R2.0.8 el objeto va en TITLE_CONTRACT, en una ruta distinta en cada formulario
+      objeto ??= buscarPrimero(form, 'TITLE_CONTRACT', textoTitulo);
+
       // Criterios de adjudicación (nuevo — Fase 5c)
       criteriosAdjudicacion = extraerCriteriosAdjudicacion(form, codifData);
 
-      // Adjudicación (si es un contract award notice)
-      const awardContracts = get(form, 'AWARD_CONTRACT');
-      if (awardContracts) {
-        const awards = Array.isArray(awardContracts) ? awardContracts : [awardContracts];
-        const firstAward = awards[0];
-
-        // Número de ofertas
-        const nbTenders = get(firstAward, 'AWARDED_CONTRACT');
-        if (nbTenders) {
-          const ac = Array.isArray(nbTenders) ? nbTenders[0] : nbTenders;
-          const nb = get(ac, 'NB_TENDERS_RECEIVED');
-          numOfertas = entero(nb);
-
-          // Adjudicatario
-          const contractors = get(ac, 'CONTRACTOR') || get(ac, 'CONTRACTORS');
-          if (contractors) {
-            const contractorList = Array.isArray(contractors) ? contractors : [contractors];
-            const firstContractor = contractorList[0];
-            const addr = get(firstContractor, 'ADDRESS_CONTRACTOR');
-            const addrObj = Array.isArray(addr) ? addr[0] : addr;
-            adjudicatario = texto(get(addrObj, 'OFFICIALNAME')) || texto(get(firstContractor, 'OFFICIALNAME'));
-          }
-
-          // Importe de adjudicación (más preciso que el de CODED_DATA)
-          const valTotal = get(ac, 'VALUES', 'VALUE');
-          if (valTotal) {
-            const vt = Array.isArray(valTotal) ? valTotal[0] : valTotal;
-            const amount = parseFloat(texto(vt));
-            if (!isNaN(amount)) importeTotal = amount;
-          }
-          const valElement = get(ac, 'VAL_TOTAL');
-          if (valElement) {
-            const amount = parseFloat(texto(valElement));
-            if (!isNaN(amount)) importeTotal = amount;
-          }
-        }
+      if (ESTADOS_TED[tdCode] === CODIGO_ESTADO_XML.ADJ) {
+        adjudicacion = extraerAdjudicacion(form);
       }
     }
   }
@@ -355,18 +490,19 @@ function extraerContratoTED(parsed, publicationNumber) {
     tipo_code: ncCode,
     procedimiento_code: prCode,
     organismo,
-    importe_sin_iva: importeTotal,
-    // TED da un solo importe y no dice si lleva IVA: no se repite como importe con IVA
-    importe_total: null,
-    adjudicatario,
+    // El importe adjudicado va sin o con IVA según lo que marque el anuncio. El
+    // de CODED_DATA es el de reserva: no dice si lleva IVA y no se repite como
+    // importe con IVA
+    ...(adjudicacion?.importe ?? { importe_sin_iva: importeTotal, importe_total: null }),
+    adjudicatario: adjudicacion?.adjudicatario ?? null,
     fecha_publicacion: fechaPublicacion,
-    fecha_adjudicacion: fechaAdjudicacion,
+    fecha_adjudicacion: adjudicacion?.fechaAdjudicacion ?? null,
     nuts_code: nutsCodes[0] || 'ES300',
     url_origen: urlOrigen,
     fuente: FUENTE.TED,
     // Campos enriquecidos exclusivos de TED
     ted_publication_number: publicationNumber,
-    num_ofertas: numOfertas,
+    num_ofertas: adjudicacion?.numOfertas ?? null,
     criterios_adjudicacion: criteriosAdjudicacion,
     tipo_documento_ted: tdCode,
   };
@@ -389,7 +525,9 @@ function findForm(formSection) {
                      // Formularios legacy (pre-2014) — nivel directo
                      'FD_CONTRACT_AWARD', 'FD_OTH_NOT',
                      'FD_PRIOR_INFORMATION', 'FD_CONTRACT',
-                     'FD_UTILITIES_CONTRACT', 'FD_UTILITIES_CONTRACT_AWARD'];
+                     'FD_UTILITIES_CONTRACT', 'FD_UTILITIES_CONTRACT_AWARD',
+                     'FD_CONTRACT_UTILITIES', 'FD_CONTRACT_AWARD_UTILITIES',
+                     'FD_VOLUNTARY_EX_ANTE_TRANSPARENCY_NOTICE'];
 
   // Buscar directamente en FORM_SECTION
   for (const name of formNames) {
@@ -400,6 +538,8 @@ function findForm(formSection) {
   // TED legacy usa: FORM_SECTION > PRIOR_INFORMATION > FD_PRIOR_INFORMATION
   const wrapperNames = ['PRIOR_INFORMATION', 'CONTRACT_AWARD', 'CONTRACT',
                         'UTILITIES_CONTRACT', 'UTILITIES_CONTRACT_AWARD',
+                        'CONTRACT_UTILITIES', 'CONTRACT_AWARD_UTILITIES',
+                        'VOLUNTARY_EX_ANTE_TRANSPARENCY_NOTICE',
                         'OTH_NOT', 'DESIGN_CONTEST'];
   for (const wrapper of wrapperNames) {
     if (formSection[wrapper] && typeof formSection[wrapper] === 'object') {
@@ -449,18 +589,20 @@ function extraerNombreOrganismo(ca) {
 }
 
 /**
- * Busca recursivamente el primer OFFICIALNAME en un objeto.
- * Fallback cuando las rutas conocidas no funcionan.
+ * Busca recursivamente el primer elemento con un nombre que tenga valor.
+ * Fallback cuando las rutas cambian según el formulario.
  * @param {object} obj - Objeto a buscar
- * @param {number} depth - Profundidad máxima de búsqueda
+ * @param {string} nombre - Elemento buscado
+ * @param {(nodo: *) => string|null} [leer] - Cómo se lee su valor
+ * @param {number} [depth] - Profundidad máxima de búsqueda
  * @returns {string|null}
  */
-function buscarOfficialName(obj, depth = 6) {
+function buscarPrimero(obj, nombre, leer = texto, depth = 6) {
   if (!obj || typeof obj !== 'object' || depth <= 0) return null;
 
   // Buscar directamente
-  if (obj.OFFICIALNAME) {
-    const result = texto(obj.OFFICIALNAME);
+  if (obj[nombre]) {
+    const result = leer(obj[nombre]);
     if (result) return result;
   }
 
@@ -469,7 +611,7 @@ function buscarOfficialName(obj, depth = 6) {
     if (key.startsWith('@_')) continue; // Saltar atributos XML
     const child = obj[key];
     if (child && typeof child === 'object') {
-      const result = buscarOfficialName(child, depth - 1);
+      const result = buscarPrimero(child, nombre, leer, depth - 1);
       if (result) return result;
     }
   }
@@ -554,7 +696,7 @@ async function main() {
   if (contratos.length > 0) {
     const conAdjudicatario = contratos.filter(c => c.adjudicatario).length;
     const conOfertas = contratos.filter(c => c.num_ofertas != null).length;
-    const conImporte = contratos.filter(c => c.importe_sin_iva).length;
+    const conImporte = contratos.filter(c => c.importe_sin_iva || c.importe_total).length;
     const conCriterios = contratos.filter(c => c.criterios_adjudicacion).length;
     console.log(`\n📈 Estadísticas:`);
     console.log(`   Con adjudicatario: ${conAdjudicatario} (${(conAdjudicatario / contratos.length * 100).toFixed(0)}%)`);

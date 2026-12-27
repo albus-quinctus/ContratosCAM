@@ -10,6 +10,7 @@
 export const FUENTE = Object.freeze({
   PLACSP: 'placsp',                         // Plataforma de Contratación del Sector Público
   PLACSP_AGREGADAS: 'placsp_agregadas',     // Plataformas autonómicas que agrega PLACSP (sindicación 1044)
+  PLACSP_MENORES: 'placsp_menores',         // Contratos menores de los perfiles alojados en PLACSP (sindicación 1143)
   TED: 'ted_ue',                            // Tenders Electronic Daily (Diario Oficial de la UE)
   PLACE_HISTORICO: 'place_historico',
   CAM_TRANSPARENCIA: 'cam_transparencia',
@@ -22,13 +23,14 @@ export const FUENTES_VALIDAS = Object.freeze(Object.values(FUENTE));
 /**
  * Prioridad de las fuentes que se integran hoy cuando aportan el mismo
  * contrato: gana la mayor. PLACSP es la fuente oficial española, tanto en
- * los perfiles de contratante como en las plataformas que agrega (a igualdad
- * de prioridad gana la versión más reciente); TED solo complementa. Una
- * fuente nueva necesita su prioridad antes de integrarse.
+ * los perfiles de contratante y sus contratos menores como en las plataformas
+ * que agrega (a igualdad de prioridad gana la versión más reciente); TED solo
+ * complementa. Una fuente nueva necesita su prioridad antes de integrarse.
  */
 const PRIORIDAD_FUENTE = Object.freeze({
   [FUENTE.PLACSP]: 2,
   [FUENTE.PLACSP_AGREGADAS]: 2,
+  [FUENTE.PLACSP_MENORES]: 2,
   [FUENTE.TED]: 1,
 });
 

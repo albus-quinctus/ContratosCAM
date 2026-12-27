@@ -6,7 +6,8 @@
  * muestra al compartir el enlace en redes (src/web/img/compartir.png, 1200x630).
  *
  * Necesita la web servida en local (el build de _site/) y datos publicados.
- * Las gráficas se cargan desde un CDN: sin acceso a él no aparecen.
+ * Las gráficas se cargan al entrar en pantalla: ninguna de estas capturas las
+ * muestra.
  *
  * Uso:
  *   npm run preview:web      → en otra terminal, construye y sirve el sitio
@@ -15,9 +16,6 @@
  * Variables de entorno (opcionales):
  *   CAPTURAS_URL   URL base del sitio (por defecto http://localhost:3000)
  *   CHROMIUM_PATH  Ejecutable de Chromium a usar en lugar del de Playwright
- *   CAPTURAS_SIN_GRAFICAS=1  Sustituye Chart.js por un stub vacío, para entornos sin acceso
- *                  al CDN: sin él, el error "Chart is not defined" aborta la inicialización
- *                  de app.js y los filtros no responden (las gráficas no se dibujan)
  */
 
 import fs from 'fs';
@@ -44,11 +42,6 @@ const BOTON_FILTROS = '#btn-filtros';
 const FILTRO_ESTADO = '#filtro-estado';
 const ESTADO_ADJUDICADO = 'adjudicado';
 
-// Con CAPTURAS_SIN_GRAFICAS=1 se sustituye Chart.js (CDN) por un stub mínimo
-const SIN_GRAFICAS = process.env.CAPTURAS_SIN_GRAFICAS === '1';
-const STUB_CHART = `window.Chart = class { constructor() {} update() {} destroy() {} };
-  window.Chart.register = () => {}; window.Chart.defaults = { font: {}, plugins: {} };`;
-
 /**
  * Capturas a generar. Campos:
  *  - archivo: ruta de salida, relativa a la raíz del repositorio
@@ -74,7 +67,6 @@ const CAPTURAS = Object.freeze([
 
 /** Abre la página, espera a que tenga datos y, si se pide, elige un filtro y abre el detalle. */
 async function prepararPagina(page, { ruta, esperar, seleccionar, clic, visible }) {
-  if (SIN_GRAFICAS) await page.addInitScript(STUB_CHART);
   await page.goto(URL_BASE + ruta, { waitUntil: 'networkidle' });
   await page.locator(esperar).filter({ hasText: /\d/ }).waitFor();
   await page.evaluate('document.fonts.ready');

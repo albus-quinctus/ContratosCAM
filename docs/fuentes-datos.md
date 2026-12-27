@@ -90,7 +90,7 @@ El campo `estado` es un valor **derivado** calculado por `scripts/transform.js` 
 
 El campo `estado_xml` guarda el estado del feed traducido a texto (`PUB` → `publicado`, `ADJ` → `adjudicado`…, según `ESTADOS_XML` de `scripts/lib/estados.js`); solo conserva el código original si no está en esa tabla. El campo `estado_verificado_en` registra la fecha en que se verificó el estado actual contra la web de PLACSP (mediante `scripts/update-estados.js`).
 
-### Contratos menores (sindicación 1143): no se cargan
+### Contratos menores (sindicación 1143)
 
 PLACSP publica tres conjuntos de datos de licitaciones ([datos abiertos de PLACSP](https://contrataciondelsectorpublico.gob.es/wps/portal/plataforma/datos_abiertos/datos_abiertos), consultado el 23-12-2026):
 
@@ -98,13 +98,13 @@ PLACSP publica tres conjuntos de datos de licitaciones ([datos abiertos de PLACS
 |-------------|-----------|------------------------|
 | 643 | Perfiles de contratante alojados en PLACSP, **sin contratos menores** | Sí (`FUENTE.PLACSP`) |
 | 1044 | Plataformas agregadas (como la de la Comunidad de Madrid), **sin contratos menores** | Sí (`FUENTE.PLACSP_AGREGADAS`) |
-| 1143 | **Contratos menores** de los perfiles alojados en PLACSP | No |
+| 1143 | **Contratos menores** de los perfiles alojados en PLACSP | Sí (`FUENTE.PLACSP_MENORES`) |
 
-Por tanto, **la base de datos no tiene contratos menores.** Antes de la corrección de procedimientos según CODICE 2.13 (#73), 33 contratos salían con procedimiento `menor` sin serlo: llevaban el código 8, que es concurso de proyectos. Hoy no hay ninguno.
+El feed de menores se descarga cada semana como los otros dos (30 páginas como máximo, unos 135 MB si cada una ocupa 4,5 MB) y el histórico, en ZIP, **desde 2018**: el de 2017 no está publicado. Sus contratos aparecen en el almacén cuando se ejecute el pipeline con estos ficheros; el histórico se carga con el workflow "Carga histórica de contratos" (`carga-historica.yml`, `feed` = `menores` o `todos`). Antes de la corrección de procedimientos según CODICE 2.13 (#73), 33 contratos salían con procedimiento `menor` sin serlo: llevaban el código 8, que es concurso de proyectos. En los otros dos feeds hoy no hay ninguno.
 
-Además, PLACSP **no publica en ningún feed los menores de las plataformas agregadas**. Los de la administración autonómica que contrata desde su propia plataforma (consejerías, SERMAS y entes de la CAM, que llegan por la 1044) no se podrían cargar desde PLACSP aunque se añadiera la 1143.
+**Los menores de la propia Comunidad de Madrid siguen sin estar:** PLACSP **no publica en ningún feed los menores de las plataformas agregadas**. Los de la administración autonómica que contrata desde su propia plataforma (consejerías, SERMAS y entes de la CAM, que llegan por la 1044) no se pueden cargar desde PLACSP con la 1143.
 
-**Medición (23-12-2026).** Se descargó **una sola página** del feed, sin seguir la paginación:
+**Medición previa a la incorporación (23-12-2026).** Se descargó **una sola página** del feed, sin seguir la paginación:
 
 ```
 https://contrataciondelsectorpublico.gob.es/sindicacion/sindicacion_1143/contratosMenoresPerfilesContratantes.atom
@@ -124,7 +124,7 @@ https://contrataciondelsectorpublico.gob.es/sindicacion/sindicacion_1143/contrat
 
 Una sola página de medio día no permite estimar el volumen anual con fiabilidad. A ese ritmo serían decenas de menores al día del territorio de la Comunidad, del orden de miles al año, todos de entidades locales.
 
-**Para incorporarlos** (pendiente): una entrada nueva en `FEEDS_HISTORICO` (`scripts/lib/feeds-placsp.js`) y `FUENTE.PLACSP_MENORES` en `scripts/lib/fuentes.js`. Alcance decidido: se incorporarán los menores de todo el territorio de la Comunidad, entidades locales incluidas. Falta medir el coste de descargar el histórico sin repetir el bloqueo de IP por descarga masiva.
+**Alcance:** los menores de todo el territorio de la Comunidad, entidades locales incluidas (el filtro es el mismo que en los otros feeds). **Histórico:** falta medir cuánto ocupan los ZIP. Se carga con el workflow "Carga histórica de contratos", que baja cada año en un job distinto, con cuatro a la vez como máximo, para no repetir el bloqueo de IP por descarga masiva.
 
 ---
 
@@ -143,7 +143,7 @@ Portal informativo de la Comunidad de Madrid sobre contratación pública. Inclu
 
 ⚠️ **Este portal NO ofrece datos descargables** (CSV, JSON, XML) de contratos individuales. Es un portal informativo construido con Drupal que enlaza a PLACSP para la publicación de licitaciones.
 
-Los contratos de la CAM se publican **a través de PLACSP**, que es la fuente que usa nuestro pipeline. Los contratos menores no se cargan: ver [Contratos menores](#contratos-menores-sindicación-1143-no-se-cargan).
+Los contratos de la CAM se publican **a través de PLACSP**, que es la fuente que usa nuestro pipeline. De los contratos menores solo se cargan los de los perfiles alojados en PLACSP, no los de la administración autonómica: ver [Contratos menores](#contratos-menores-sindicación-1143).
 
 ### Contacto
 
@@ -246,6 +246,8 @@ https://www.hacienda.gob.es/.../contratos_2023.xml
 **Documentación:** https://docs.ted.europa.eu
 **Mantenida por:** Oficina de Publicaciones de la Unión Europea
 
+> **Fuente histórica.** Desde diciembre de 2026 TED no se descarga en la actualización semanal. Se conservan los 619 contratos ya cargados, con avisos de 2016 y 2017, que se corrigen aparte. Ver [Situación actual](#situación-actual-de-ted-diciembre-de-2026).
+
 Los contratos que superan los **umbrales europeos** se publican obligatoriamente en el Diario Oficial de la UE a través de TED. Para la Comunidad de Madrid, esto incluye:
 - Contratos de servicios > ~221.000€
 - Contratos de obras > ~5.538.000€
@@ -313,7 +315,7 @@ https://ted.europa.eu/packages/monthly/AAAA-M
 - El mes del paquete es el de la fecha de publicación del anuncio.
 - Las rutas `/packages/notice/monthly/…` y `/en/notice/…/xml` responden 202 sin contenido: no sirven.
 
-`scripts/descargar-paquetes-ted.js` los usa para completar los contratos de TED almacenados sin `procedimiento` o sin `tipo`:
+`scripts/descargar-paquetes-ted.js` los usa para recuperar los anuncios de contratos ya almacenados (no descubre anuncios nuevos) y completar los contratos de TED almacenados sin `procedimiento` o sin `tipo`:
 
 ```bash
 npm run descargar-paquetes-ted                  # simulación: contratos, meses y URL
@@ -323,9 +325,15 @@ npm run parse:ted && npm run transform          # los integra, rellenando solo l
 
 `transform.js` exige `data/raw/parsed-licitaciones.json`: si no existe, hay que crearlo con `[]` antes. Con `--todos` se recuperan los anuncios de todos los contratos de TED, y con `--paquetes=CARPETA` se usan los `AAAA-M.tar.gz` ya descargados.
 
-### Estado actual (verificado agosto 2026)
+### Situación actual de TED (diciembre de 2026)
 
-✅ **Integrado.** La API v3 de TED está operativa y se usa en el pipeline mediante `scripts/download-ted.js` y `scripts/parse-ted.js`.
+📦 **Fuente histórica.** La base conserva 619 contratos de TED (617 publicados en 2016 y 2 en 2017). `transform` no los borra aunque el lote no traiga TED: integrar solo añade o fusiona. La actualización semanal ya no descarga TED, por estos motivos:
+
+- `scripts/download-ted.js` pide `buyer-country=ESP AND buyer-city=Madrid` sin orden y se queda en 20 páginas de 100. La API devuelve primero lo más antiguo, así que cada semana se volvían a bajar los mismos 2.000 avisos de 2016 y, al avanzar la ventana de diez años, irían entrando avisos de 2017 sin haberlo decidido.
+- Los avisos en formato eForms (desde 2023) no se leen.
+- En las adjudicaciones de Madrid publicadas en TED en 2025, el 77 % son de la Administración General del Estado y de empresas estatales, y solo en torno al 16 % de la Comunidad. Lo de la Comunidad ya entra por PLACSP, con NIF.
+
+Los scripts `download:ted`, `parse:ted`, `etl:ted` y `descargar-paquetes-ted` se mantienen para uso manual. Para volver a leer anuncios antiguos se usan los [paquetes mensuales](#anuncios-antiguos-paquetes-mensuales), no la API.
 
 **Resultados de la integración (agosto 2026):**
 - ~139.735 notices disponibles para Madrid (filtro: `buyer-country=ESP AND buyer-city=Madrid`)
@@ -361,17 +369,16 @@ No se usa como fuente primaria del pipeline por la dificultad de parsear PDFs, p
 Prioridad 1: PLACSP (feed Atom) ✅ ACTIVO
 └── Licitaciones recientes de todos los organismos CAM
 └── Actualización: diaria (el feed se actualiza continuamente)
-└── Automatizado en scripts/download.js, con dos feeds (scripts/lib/feeds-placsp.js):
+└── Automatizado en scripts/download.js, con tres feeds (scripts/lib/feeds-placsp.js):
     └── Perfiles de contratante (sindicación 643): 50 páginas por semana
     └── Plataformas agregadas sin menores (sindicación 1044): 30 páginas por semana (~2 semanas)
-    └── Contratos menores (sindicación 1143): no se carga (ver "Contratos menores")
+    └── Contratos menores (sindicación 1143): 30 páginas por semana (ver "Contratos menores")
 └── Modo completo: 500 páginas por feed
 └── Acumulación incremental: transform.js combina con histórico existente
 
-Prioridad 2: TED-UE (API REST v3) ✅ ACTIVO
-└── Contratos sobre umbrales europeos con datos enriquecidos
-└── Actualización: diaria (API en tiempo real)
-└── Automatizado en scripts/download-ted.js + parse-ted.js
+Prioridad 2: TED-UE 📦 HISTÓRICA (fuera de la actualización semanal)
+└── Contratos sobre umbrales europeos con datos enriquecidos, avisos de 2016-2017
+└── Actualización: ninguna; los scripts download-ted.js y parse-ted.js quedan para uso manual
 └── Contratos integrados: ver docs/estado-datos.md (campo ted_publication_number)
 
 Prioridad 3: PLACE — Registro de Contratos (XML anuales) ❌ NO ACCESIBLE

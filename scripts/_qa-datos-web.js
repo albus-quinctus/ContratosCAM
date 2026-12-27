@@ -3,7 +3,8 @@
  *
  * Suite de tests de los datos que publica la web (scripts/lib/datos-web.js):
  * reparto de cada año en listado y trozos de detalle, formato compactado,
- * índice, y que la web no usa ningún campo que se haya quedado fuera.
+ * índice, resumen de la portada, completitud, avisos de fecha, y que la web no usa ningún campo que se haya
+ * quedado fuera.
  *
  * Uso: node scripts/_qa-datos-web.js
  */
@@ -14,7 +15,11 @@ import { fileURLToPath } from 'url';
 import {
   RUTA_DATOS_WEB, CAMPOS_LISTADO, DERIVADOS_LISTADO, CAMPOS_DETALLE, DERIVADOS_DETALLE,
   compactar, nombreTrozo, datosWebDeArchivo, indiceWeb, repartoLotes,
+  ANIOS_POR_DEFECTO, ARCHIVO_RESUMEN, VERSION_RESUMEN, resumenPortada,
+  ARCHIVO_COMPLETITUD, VERSION_COMPLETITUD, completitudWeb, AVISO_FECHA, avisosFecha,
+  CAMPOS_TABLA_COMPLETITUD, CAMPOS_PENDIENTES_RECARGA,
 } from './lib/datos-web.js';
+import { CalculosCAM } from './lib/calculos-web.js';
 import { claveEmpresa } from './lib/entity-resolver.js';
 import { sumarImportes } from './lib/importes.js';
 import { AVISO_IMPORTE } from './lib/marcas-importe.js';
@@ -22,6 +27,8 @@ import { CASO_DUPLICADO, CASOS_DUPLICADO } from './lib/duplicados.js';
 import { PROCEDIMIENTOS_VALIDOS } from './lib/procedimientos.js';
 import { TIPOS_VALIDOS } from './lib/tipos.js';
 import { ARCHIVO_SIN_FECHA } from './lib/almacen-contratos.js';
+import { calcularCompletitud, calcularAdjudicadosSinNif } from './lib/completitud.js';
+import { ORIGEN_FECHA_PUBLICACION } from './lib/origen-campos.js';
 import { FUENTE } from './lib/fuentes.js';
 import { assert, assertDeep, terminar } from './lib/qa.js';
 
@@ -29,7 +36,19 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const JS_WEB_DIR = path.join(__dirname, '../src/web/js');
 const LOCALES_DIR = path.join(__dirname, '../src/web/locales');
 const SOBRE_HTML = path.join(__dirname, '../src/web/sobre.html');
+const PLANTILLAS_ISSUE_DIR = path.join(__dirname, '../.github/ISSUE_TEMPLATE');
 const leerJsWeb = nombre => fs.readFileSync(path.join(JS_WEB_DIR, nombre), 'utf-8');
+
+/**
+ * Valor de una constante numérica declarada en el código fuente.
+ * @param {string} codigo
+ * @param {string} constante
+ * @returns {number|null} El valor, o null si no está declarada
+ */
+function numeroConstante(codigo, constante) {
+  const declaracion = codigo.match(new RegExp(`const ${constante} = (\\d+);`));
+  return declaracion ? Number(declaracion[1]) : null;
+}
 
 /**
  * Valor de una constante de texto declarada en el código fuente.
@@ -40,6 +59,19 @@ const leerJsWeb = nombre => fs.readFileSync(path.join(JS_WEB_DIR, nombre), 'utf-
 function valorConstante(codigo, constante) {
   const declaracion = codigo.match(new RegExp(`const ${constante} = '([^']*)';`));
   return declaracion ? declaracion[1] : null;
+}
+
+/**
+ * Texto de una clave de traducción, aceptando sus formas de plural.
+ * @param {object} locale
+ * @param {string} clave - Clave con puntos (p. ej. 'notas.techo')
+ * @returns {string|undefined}
+ */
+function textoDeClave(locale, clave) {
+  const partes = clave.split('.');
+  const ultima = partes.pop();
+  const nodo = partes.reduce((n, parte) => (n ? n[parte] : undefined), locale);
+  return nodo ? (nodo[ultima] ?? nodo[`${ultima}_other`]) : undefined;
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -121,6 +153,96 @@ console.log('\n📋 Tests: reparto de un año en listado y trozos de detalle');
   assert('El índice suma los totales', indice.total, 9);
   assert('El índice indica el tamaño de trozo', indice.tamanoTrozo, TROZO_PRUEBA);
   assertDeep('El índice conserva el orden de los años', indice.archivos.map(a => a.anio), ['2026', '2025']);
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Tests: años por defecto y resumen de la portada
+// ─────────────────────────────────────────────────────────────────────────────
+
+console.log('\n📋 Tests: años por defecto del índice');
+
+{
+  const entrada = anio => ({ anio, archivo: `listado/${anio || 'sin-fecha'}.json`, total: 1, detalle: [] });
+  const indice = indiceWeb([entrada(null), entrada('2026'), entrada('2025'), entrada('2024')]);
+  assert('Se cargan por defecto ANIOS_POR_DEFECTO años', indice.porDefecto.length, ANIOS_POR_DEFECTO);
+  assertDeep('Son los primeros con año, sin contar los contratos sin fecha',
+    indice.porDefecto, ['listado/2026.json', 'listado/2025.json']);
+  assertDeep('Con menos años se cargan los que haya',
+    indiceWeb([entrada('2026'), entrada(null)]).porDefecto, ['listado/2026.json']);
+}
+
+console.log('\n📋 Tests: resumen de la portada');
+
+{
+  const GENERADO_EN = '2026-12-21T16:00:00.000Z';
+  const propio = contrato(1, {
+    organismo: 'Organismo A', adjudicatario: 'Alfa', entity_id: 'alfa', importe: 500,
+    fecha_publicacion: '2026-03-10', tipo: 'Obras',
+  });
+  const marco = contrato(2, {
+    organismo: 'Organismo A', adjudicatario: 'Beta', entity_id: 'beta', importe: 9000,
+    objeto: 'Acuerdo marco de papel', fecha_publicacion: '2026-03-20', tipo: null, procedimiento: null,
+  });
+  const antiguo = contrato(3, {
+    organismo: 'Organismo B', adjudicatario: 'Alfa', entity_id: 'alfa', importe: 300,
+    fecha_publicacion: '2025-07-01',
+  });
+  // Fecha posterior a la de los datos: error de la fuente
+  const futuro = contrato(4, {
+    organismo: 'Organismo A', adjudicatario: null, entity_id: null, importe: null,
+    fecha_publicacion: '2026-12-30',
+  });
+  const relleno = Array.from({ length: CalculosCAM.TAMANO_PAGINA }, (_, i) => contrato(100 + i, {
+    organismo: 'Organismo B', adjudicatario: null, entity_id: null, importe: null, fecha_publicacion: '2025-01-15',
+  }));
+  const listadoDe = lista => lista.map(c => compactar(c, CAMPOS_LISTADO, DERIVADOS_LISTADO));
+  const listados = [
+    { archivo: 'listado/2026.json', contratos: listadoDe([propio, marco, futuro]) },
+    { archivo: 'listado/2025.json', contratos: listadoDe([antiguo, ...relleno]) },
+  ];
+  const todos = listados.flatMap(l => l.contratos);
+  const resumen = resumenPortada(listados, GENERADO_EN, CalculosCAM);
+  const total = 4 + relleno.length;
+
+  assert('Lleva la versión del formato', resumen.version, VERSION_RESUMEN);
+  assertDeep('Lleva los listados que resume', resumen.archivos, ['listado/2026.json', 'listado/2025.json']);
+  assertDeep('Cifras: total, importes, organismos y adjudicatarios', resumen.cifras, {
+    total,
+    importes: {
+      adjudicado: 800, techo: 9000, acuerdosMarco: 1,
+      sinImporte: 1 + relleno.length, fueraDeTotales: 0, duplicados: 0,
+    },
+    organismos: 2,
+    adjudicatarios: 2,
+  });
+  assertDeep('Periodo del año más reciente sin pasar de la fecha de los datos',
+    resumen.periodo, { anio: 2026, corte: '2026-12-21', actual: 2 });
+  assertDeep('Concentración sin contar los acuerdos marco', resumen.concentracion, { numero: 1, cuota: 1 });
+  assertDeep('Tipos por código, en orden de primera aparición', resumen.graficas.tipos,
+    [['Obras', 1], [null, 1], ['Servicios', 1 + 1 + relleno.length]]);
+  assertDeep('Organismos de más a menos contratos', resumen.graficas.organismos,
+    [['Organismo B', 1 + relleno.length], ['Organismo A', 3]]);
+  assertDeep('Meses en orden cronológico', resumen.graficas.meses,
+    [['2025-01', relleno.length], ['2025-07', 1], ['2026-03', 2], ['2026-12', 1]]);
+  assertDeep('Procedimientos por código', resumen.graficas.procedimientos,
+    [['Abierto', total - 1], [null, 1]]);
+  assert('La primera página tiene TAMANO_PAGINA contratos', resumen.primeraPagina.length, CalculosCAM.TAMANO_PAGINA);
+  assertDeep('Va de la publicación más reciente a la más antigua',
+    resumen.primeraPagina.slice(0, 5).map(c => c.id), ['id-4', 'id-2', 'id-1', 'id-3', 'id-100']);
+  assertDeep('Ordenar no cambia los listados', listados[0].contratos.map(c => c.id), ['id-1', 'id-2', 'id-4']);
+  assertDeep('El resumen coincide con el cálculo directo de CalculosCAM', resumen, {
+    version: VERSION_RESUMEN,
+    archivos: listados.map(l => l.archivo),
+    cifras: CalculosCAM.cifrasPortada(todos),
+    periodo: CalculosCAM.periodoReciente(todos, GENERADO_EN),
+    concentracion: CalculosCAM.concentracionAdjudicado(todos),
+    graficas: CalculosCAM.seriesGraficas(todos),
+    primeraPagina: CalculosCAM.primeraPagina(todos),
+  });
+
+  const ascendente = [...todos].sort(CalculosCAM.compararContratos('importe', 'asc'));
+  assertDeep('compararContratos ordena los importes como números, con los ausentes primero',
+    ascendente.slice(-3).map(c => c.importe), [300, 500, 9000]);
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -366,7 +488,7 @@ console.log('\n📋 Tests: ningún campo que use la web se queda fuera');
   // En el código de la web, el contrato siempre se llama `c`
   const CAMPO_DE_CONTRATO = /\bc\.([a-z_]+)/g;
 
-  for (const nombre of ['app.js', 'ranking.js']) {
+  for (const nombre of ['app.js', 'ranking.js', 'calculos.js']) {
     const usados = new Set([...leerJsWeb(nombre).matchAll(CAMPO_DE_CONTRATO)].map(m => m[1]));
     assert(`${nombre}: se encuentran campos de contrato (el test no pasa en vacío)`,
       CAMPOS_LISTADO.some(campo => usados.has(campo)), true);
@@ -374,10 +496,10 @@ console.log('\n📋 Tests: ningún campo que use la web se queda fuera');
       [...usados].filter(campo => !publicados.has(campo)), []);
   }
 
-  // Las utilidades de importes de datos.js (el resto del archivo llama `c` a otras cosas)
-  const importesDatosJs = leerJsWeb('datos.js').split('// Importes: qué se suma')[1].split(' * Valores elegidos')[0];
+  // Las marcas y la vista de importes de datos.js (el resto del archivo llama `c` a otras cosas)
+  const importesDatosJs = leerJsWeb('datos.js').split('// Importes: marcas y vista')[1].split(' * Valores elegidos')[0];
   const usadosEnImportes = new Set([...importesDatosJs.matchAll(CAMPO_DE_CONTRATO)].map(m => m[1]));
-  assert('datos.js: las utilidades de importes leen campos de contrato', usadosEnImportes.has('importe'), true);
+  assert('datos.js: las utilidades de importes leen campos de contrato', usadosEnImportes.has('acuerdo_marco'), true);
   assertDeep('datos.js: todos los campos que leen las utilidades de importes se publican',
     [...usadosEnImportes].filter(campo => !publicados.has(campo)), []);
 
@@ -400,6 +522,71 @@ console.log('\n📋 Tests: ningún campo que use la web se queda fuera');
     [...CAMPOS_LISTADO, ...CAMPOS_DETALLE].map(campo => completo[campo]));
 }
 
+console.log('\n📋 Tests: completitud de los datos');
+
+{
+  const GENERADO_EN = '2026-12-21T16:00:00.000Z';
+  const porAnio = [
+    { anio: '2026', contratos: [contrato(1), contrato(2, { nif_adjudicatario: null, num_ofertas: null })] },
+    { anio: null, contratos: [contrato(3, { adjudicatario: null, fecha_publicacion: null, duplicado_de: 'id-1' })] },
+  ];
+  const todos = porAnio.flatMap(a => a.contratos);
+  const completitud = completitudWeb(porAnio, GENERADO_EN);
+
+  assert('Lleva la versión del formato', completitud.version, VERSION_COMPLETITUD);
+  assert('Lleva la fecha de los datos', completitud.generado_en, GENERADO_EN);
+  assertDeep('El total es calcularCompletitud de todos, copias incluidas',
+    completitud.total.campos, calcularCompletitud(todos));
+  assertDeep('El NIF del total es calcularAdjudicadosSinNif', completitud.total.nif, calcularAdjudicadosSinNif(todos));
+  assertDeep('Cada año es calcularCompletitud de sus contratos, en el orden recibido',
+    completitud.porAnio.map(a => [a.anio, a.campos, a.nif]),
+    porAnio.map(a => [a.anio, calcularCompletitud(a.contratos), calcularAdjudicadosSinNif(a.contratos)]));
+  assert('Los años suman el total',
+    completitud.porAnio.reduce((suma, a) => suma + a.contratos, 0), completitud.total.contratos);
+  assertDeep('Lleva las filas de la tabla', completitud.tabla, CAMPOS_TABLA_COMPLETITUD);
+  assert('Cada fila de la tabla tiene su cifra',
+    CAMPOS_TABLA_COMPLETITUD.every(campo => campo in completitud.total.campos), true);
+  assertDeep('Los pendientes de recarga están en la tabla',
+    CAMPOS_PENDIENTES_RECARGA.filter(campo => !CAMPOS_TABLA_COMPLETITUD.includes(campo)), []);
+}
+
+console.log('\n📋 Tests: avisos de fecha');
+
+{
+  const avisos = cambios => avisosFecha(contrato(1, cambios));
+  assertDeep('Publicado y adjudicado el mismo año: sin avisos', avisos(), []);
+  assertDeep('Años distintos',
+    avisos({ fecha_adjudicacion: '2025-12-30' }), [AVISO_FECHA.OTRO_ANIO_ADJUDICACION]);
+  assertDeep('Sin fecha de adjudicación no hay aviso', avisos({ fecha_adjudicacion: null }), []);
+  assertDeep('Sin fecha de publicación no hay aviso', avisos({ fecha_publicacion: null }), []);
+  assertDeep('Fecha de respaldo',
+    avisos({ origen_fecha_publicacion: ORIGEN_FECHA_PUBLICACION.RESPALDO }), [AVISO_FECHA.FECHA_RESPALDO]);
+  assertDeep('Fecha de anuncio: sin aviso',
+    avisos({ origen_fecha_publicacion: ORIGEN_FECHA_PUBLICACION.ANUNCIO }), []);
+
+  const resultado = datosWebDeArchivo(ENTRADA_2026,
+    [contrato(1, { fecha_adjudicacion: '2025-12-30' }), contrato(2)], TROZO_PRUEBA);
+  const detalle = fichero(resultado, resultado.entradaIndice.detalle[0]).contenido;
+  assertDeep('Los avisos van en el detalle', detalle['id-1'].avisos_fecha, [AVISO_FECHA.OTRO_ANIO_ADJUDICACION]);
+  assert('Sin avisos no se publica el campo', 'avisos_fecha' in detalle['id-2'], false);
+
+  const sobre = fs.readFileSync(SOBRE_HTML, 'utf-8');
+  assert('sobre.html tiene el ancla a la que enlazan los avisos',
+    sobre.includes(`id="${valorConstante(leerJsWeb('datos.js'), 'ANCLA_FECHA_PUBLICACION')}"`), true);
+
+  const clavesSobreJs = [...leerJsWeb('sobre.js').matchAll(/\bt\('([a-zA-Z.]*[a-zA-Z])'/g)].map(m => m[1]);
+  assert('Se encuentran las claves de traducción de sobre.js', clavesSobreJs.includes('completitud.nif'), true);
+  for (const idioma of ['es', 'en']) {
+    const locale = JSON.parse(fs.readFileSync(path.join(LOCALES_DIR, `${idioma}.json`), 'utf-8'));
+    assertDeep(`locales/${idioma}.json: avisosFecha == AVISO_FECHA`,
+      Object.keys(locale.avisosFecha).sort(), Object.values(AVISO_FECHA).sort());
+    assertDeep(`locales/${idioma}.json: completitud.campos == filas de la tabla`,
+      Object.keys(locale.completitud.campos), [...CAMPOS_TABLA_COMPLETITUD]);
+    assertDeep(`locales/${idioma}.json: existen las claves que usa sobre.js`,
+      clavesSobreJs.filter(clave => !textoDeClave(locale, clave)), []);
+  }
+}
+
 console.log('\n📋 Tests: configuración');
 
 assertDeep('Ningún campo está a la vez en el listado y en el detalle',
@@ -410,6 +597,15 @@ console.log('\n📋 Tests: ruta de los datos en la web (src/web/js/datos.js)');
 // datos.js lleva la ruta con barra final; la librería, sin ella
 assert('RUTA_DATOS_WEB de datos.js coincide con la de scripts/lib/datos-web.js',
   valorConstante(leerJsWeb('datos.js'), 'RUTA_DATOS_WEB'), `${RUTA_DATOS_WEB}/`);
+assert('ARCHIVO_RESUMEN de datos.js coincide con el de scripts/lib/datos-web.js',
+  valorConstante(leerJsWeb('datos.js'), 'ARCHIVO_RESUMEN'), ARCHIVO_RESUMEN);
+assert('VERSION_RESUMEN de datos.js coincide con la de scripts/lib/datos-web.js',
+  numeroConstante(leerJsWeb('datos.js'), 'VERSION_RESUMEN'), VERSION_RESUMEN);
+
+assert('ARCHIVO_COMPLETITUD de datos.js coincide con el de scripts/lib/datos-web.js',
+  valorConstante(leerJsWeb('datos.js'), 'ARCHIVO_COMPLETITUD'), ARCHIVO_COMPLETITUD);
+assert('VERSION_COMPLETITUD de datos.js coincide con la de scripts/lib/datos-web.js',
+  numeroConstante(leerJsWeb('datos.js'), 'VERSION_COMPLETITUD'), VERSION_COMPLETITUD);
 
 console.log('\n📋 Tests: etiquetas de tipo y procedimiento (src/web/locales)');
 
@@ -423,27 +619,14 @@ for (const idioma of ['es', 'en']) {
 
 console.log('\n📋 Tests: marcas de importe en la web (locales y sobre.html)');
 
-/**
- * Texto de una clave de traducción, aceptando sus formas de plural.
- * @param {object} locale
- * @param {string} clave - Clave con puntos (p. ej. 'notas.techo')
- * @returns {string|undefined}
- */
-function textoDeClave(locale, clave) {
-  const partes = clave.split('.');
-  const ultima = partes.pop();
-  const nodo = partes.reduce((n, parte) => (n ? n[parte] : undefined), locale);
-  return nodo ? (nodo[ultima] ?? nodo[`${ultima}_other`]) : undefined;
-}
-
 {
   const AVISOS = Object.values(AVISO_IMPORTE);
   // Claves de traducción con nombre en las utilidades compartidas de la web
   // (los prefijos como 'avisosImporte.' se comprueban aparte, con AVISO_IMPORTE)
   const CLAVE_LITERAL = /(?:clave|etiqueta): '([a-zA-Z.]*[a-zA-Z])'|\bt\('([a-zA-Z.]*[a-zA-Z])'/g;
-  const clavesUsadas = ['datos.js', 'presentacion.js']
+  const clavesUsadas = ['datos.js', 'presentacion.js', 'comun.js']
     .flatMap(nombre => [...leerJsWeb(nombre).matchAll(CLAVE_LITERAL)].map(m => m[1] || m[2]));
-  assert('Se encuentran las claves de traducción de datos.js y presentacion.js',
+  assert('Se encuentran las claves de traducción de datos.js, presentacion.js y comun.js',
     clavesUsadas.includes('notas.comoLeer'), true);
 
   for (const idioma of ['es', 'en']) {
@@ -452,7 +635,7 @@ function textoDeClave(locale, clave) {
       Object.keys(locale.avisosImporte).sort(), [...AVISOS].sort());
     assertDeep(`locales/${idioma}.json: sobre.avisosTexto explica cada AVISO_IMPORTE`,
       Object.keys(locale.sobre.avisosTexto).sort(), [...AVISOS].sort());
-    assertDeep(`locales/${idioma}.json: existen las claves que usan datos.js y presentacion.js`,
+    assertDeep(`locales/${idioma}.json: existen las claves que usan datos.js, presentacion.js y comun.js`,
       clavesUsadas.filter(clave => !textoDeClave(locale, clave)), []);
   }
 
@@ -466,6 +649,16 @@ function textoDeClave(locale, clave) {
     [valorConstante(datosJs, 'ANCLA_COMO_LEER_CIFRAS'), valorConstante(datosJs, 'ANCLA_ACUERDO_MARCO'),
       valorConstante(datosJs, 'ANCLA_DUPLICADOS'),
       ...AVISOS.map(aviso => prefijo + aviso)].filter(ancla => !anclas.has(ancla)), []);
+}
+
+console.log('\n📋 Tests: la plantilla de «Avisar de un error» (src/web/js/comun.js)');
+
+{
+  const comunJs = leerJsWeb('comun.js');
+  const ruta = path.join(PLANTILLAS_ISSUE_DIR, valorConstante(comunJs, 'PLANTILLA_ERROR'));
+  assert('Existe la plantilla de issue que abre la web', fs.existsSync(ruta), true);
+  const titulo = fs.readFileSync(ruta, 'utf-8').match(/^title: "(.*)"$/m);
+  assert('TITULO_ERROR es el título de la plantilla', valorConstante(comunJs, 'TITULO_ERROR'), titulo?.[1]);
 }
 
 terminar();

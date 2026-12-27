@@ -24,9 +24,7 @@ Es información del sector público, reutilizable. Fuente: TED, © Unión Europe
 - Una adjudicación con los formularios de 2014 (`F03_2014`), con una empresa
   como adjudicataria.
 - Una licitación (`F02_2014`).
-- Una adjudicación en el formato antiguo (R2.0.8). `parse-ted.js` no lee en él
-  el objeto, el adjudicatario, el importe ni el número de ofertas: es un fallo
-  conocido, que `esperado.json` deja registrado.
+- Una adjudicación en el formato antiguo (R2.0.8).
 
 ## Anonimización
 

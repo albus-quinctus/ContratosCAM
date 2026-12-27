@@ -233280,7 +233280,7 @@
     "num_lotes": null,
     "lotes": null,
     "adjudicatario": "ÁNGELA GARCÍA GARCÍA",
-    "nif_adjudicatario": "089367665H",
+    "nif_adjudicatario": "***6766**",
     "fecha_publicacion": "2025-09-17",
     "fecha_adjudicacion": null,
     "fecha_formalizacion": null,
@@ -352373,7 +352373,7 @@
     "num_lotes": null,
     "lotes": null,
     "adjudicatario": "Luis Lentijo Gutiérrez",
-    "nif_adjudicatario": "XXX0447XX",
+    "nif_adjudicatario": null,
     "fecha_publicacion": "2025-07-07",
     "fecha_adjudicacion": null,
     "fecha_formalizacion": null,
@@ -352385,7 +352385,7 @@
     "fecha_actualizacion": "2025-07-07T08:41:42.985Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": "XXX0447XX",
+    "entity_id": "luis lentijo gutierrez",
     "categoria_organismo": "consejerias"
   },
   {
@@ -405064,7 +405064,7 @@
     "num_lotes": null,
     "lotes": null,
     "adjudicatario": "IRENE FERNANDEZ JIMENEZ",
-    "nif_adjudicatario": "4XXXXX44D",
+    "nif_adjudicatario": null,
     "fecha_publicacion": "2025-06-10",
     "fecha_adjudicacion": null,
     "fecha_formalizacion": null,
@@ -405076,7 +405076,7 @@
     "fecha_actualizacion": "2025-06-10T10:56:21.812Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": "4XXXXX44D",
+    "entity_id": "irene fernandez jimenez",
     "categoria_organismo": "investigacion"
   },
   {
