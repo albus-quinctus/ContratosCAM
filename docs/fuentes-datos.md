@@ -100,7 +100,7 @@ PLACSP publica tres conjuntos de datos de licitaciones ([datos abiertos de PLACS
 | 1044 | Plataformas agregadas (como la de la Comunidad de Madrid), **sin contratos menores** | Sí (`FUENTE.PLACSP_AGREGADAS`) |
 | 1143 | **Contratos menores** de los perfiles alojados en PLACSP | Sí (`FUENTE.PLACSP_MENORES`) |
 
-El feed de menores se descarga cada semana como los otros dos (30 páginas como máximo, unos 135 MB si cada una ocupa 4,5 MB) y el histórico, en ZIP, **desde 2018**: el de 2017 no está publicado. Sus contratos aparecen en el almacén cuando se ejecute el pipeline con estos ficheros. Antes de la corrección de procedimientos según CODICE 2.13 (#73), 33 contratos salían con procedimiento `menor` sin serlo: llevaban el código 8, que es concurso de proyectos. En los otros dos feeds hoy no hay ninguno.
+El feed de menores se descarga cada semana como los otros dos (30 páginas como máximo, unos 135 MB si cada una ocupa 4,5 MB) y el histórico, en ZIP, **desde 2018**: el de 2017 no está publicado. Sus contratos aparecen en el almacén cuando se ejecute el pipeline con estos ficheros; el histórico se carga con el workflow "Carga histórica de contratos" (`carga-historica.yml`, `feed` = `menores` o `todos`). Antes de la corrección de procedimientos según CODICE 2.13 (#73), 33 contratos salían con procedimiento `menor` sin serlo: llevaban el código 8, que es concurso de proyectos. En los otros dos feeds hoy no hay ninguno.
 
 **Los menores de la propia Comunidad de Madrid siguen sin estar:** PLACSP **no publica en ningún feed los menores de las plataformas agregadas**. Los de la administración autonómica que contrata desde su propia plataforma (consejerías, SERMAS y entes de la CAM, que llegan por la 1044) no se pueden cargar desde PLACSP con la 1143.
 
@@ -124,7 +124,7 @@ https://contrataciondelsectorpublico.gob.es/sindicacion/sindicacion_1143/contrat
 
 Una sola página de medio día no permite estimar el volumen anual con fiabilidad. A ese ritmo serían decenas de menores al día del territorio de la Comunidad, del orden de miles al año, todos de entidades locales.
 
-**Alcance:** los menores de todo el territorio de la Comunidad, entidades locales incluidas (el filtro es el mismo que en los otros feeds). **Histórico:** falta medir cuánto ocupan los ZIP; conviene bajarlos año a año (`node scripts/download-historico.js --desde=AAAA --hasta=AAAA --feed=menores`, primero con `--dry-run`) para no repetir el bloqueo de IP por descarga masiva.
+**Alcance:** los menores de todo el territorio de la Comunidad, entidades locales incluidas (el filtro es el mismo que en los otros feeds). **Histórico:** falta medir cuánto ocupan los ZIP. Se carga con el workflow "Carga histórica de contratos", que baja cada año en un job distinto, con cuatro a la vez como máximo, para no repetir el bloqueo de IP por descarga masiva.
 
 ---
 

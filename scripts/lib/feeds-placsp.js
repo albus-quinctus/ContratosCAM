@@ -121,6 +121,17 @@ export function periodosHistorico(desde, hasta, hoy) {
 }
 
 /**
+ * Primer año que se puede pedir a un feed dentro de un rango: el pedido o, si
+ * es posterior, el primero con ZIP publicado.
+ * @param {object} feed - Elemento de FEEDS_HISTORICO
+ * @param {number} desde - Primer año pedido
+ * @returns {number}
+ */
+export function primerAnioDeFeed(feed, desde) {
+  return Math.max(desde, feed.primerAnio ?? desde);
+}
+
+/**
  * Periodos publicados en ZIP de un feed para un rango de años, sin los
  * anteriores a su primer año publicado.
  * @param {object} feed - Elemento de FEEDS_HISTORICO
@@ -130,7 +141,7 @@ export function periodosHistorico(desde, hasta, hoy) {
  * @returns {string[]}
  */
 export function periodosDeFeed(feed, desde, hasta, hoy) {
-  return periodosHistorico(Math.max(desde, feed.primerAnio ?? desde), hasta, hoy);
+  return periodosHistorico(primerAnioDeFeed(feed, desde), hasta, hoy);
 }
 
 /**

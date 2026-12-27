@@ -14,7 +14,7 @@
 import fs from 'fs';
 import path from 'path';
 import { FUENTE, prioridadDe } from './lib/fuentes.js';
-import { FEEDS_HISTORICO, feedPorClave, periodosDeFeed } from './lib/feeds-placsp.js';
+import { FEEDS_HISTORICO, feedPorClave, periodosDeFeed, primerAnioDeFeed } from './lib/feeds-placsp.js';
 import { assert, assertDeep, terminar } from './lib/qa.js';
 import { crearEntornoTemporal, ejecutarEnEntorno } from './lib/entorno-temporal.js';
 
@@ -32,6 +32,9 @@ console.log('\n📋 Tests: feeds de PLACSP (prioridad y periodos del histórico)
 
   const hoy = new Date('2026-03-15T12:00:00Z');
   const menores = feedPorClave('menores');
+  assert('un rango que empieza antes del primer año del feed se recorta', primerAnioDeFeed(menores, 2017), menores.primerAnio);
+  assert('un rango que empieza después del primer año no cambia', primerAnioDeFeed(menores, 2020), 2020);
+  assert('un feed sin primer año empieza en el pedido', primerAnioDeFeed(feedPorClave('perfiles'), 2017), 2017);
   assertDeep('no pide periodos anteriores al primer año del feed', periodosDeFeed(menores, 2017, 2018, hoy), ['2018']);
   assertDeep('un rango anterior al primer año no tiene periodos', periodosDeFeed(menores, 2017, 2017, hoy), []);
   assertDeep('un feed sin primer año pide todo el rango', periodosDeFeed(feedPorClave('perfiles'), 2017, 2018, hoy), ['2017', '2018']);

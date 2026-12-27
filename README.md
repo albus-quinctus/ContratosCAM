@@ -136,7 +136,7 @@ npm run preview:web
 | Comando | Descripción |
 |---------|-------------|
 | `npm run download` | Descarga las últimas páginas de los feeds Atom de PLACSP (perfiles de contratante y plataformas agregadas) |
-| `npm run download:historico -- --desde=2017 --dry-run` | Lista los ZIP del histórico de PLACSP (perfiles de contratante y plataformas agregadas) que se descargarían; sin `--dry-run` los descarga, sin descomprimir, en `data/raw/historico/` |
+| `npm run download:historico -- --desde=2017 --dry-run` | Lista los ZIP del histórico de PLACSP (perfiles de contratante, plataformas agregadas y, desde 2018, contratos menores) que se descargarían; sin `--dry-run` los descarga, sin descomprimir, en `data/raw/historico/` |
 | `npm run parse` | Convierte CSV/XML descargados a JSON; con `-- --historico` incluye el histórico descargado |
 | `npm run transform` | Limpia y normaliza los datos |
 | `npm run import-db` | Importa a SQLite y genera el JSON para el frontend |
@@ -235,6 +235,8 @@ El workflow **"Carga histórica de contratos"** (`carga-historica.yml`) carga el
 1. **Simulación.** Lánzalo con los años y el feed que quieras, dejando vacíos `run_id` y `confirmar`. Descarga cada año y feed en un job distinto, integra los lotes y valida el resultado. No escribe nada en el repositorio: el resumen muestra los cambios por año, el tamaño de los ficheros y los valores para confirmar.
 2. **Confirmación.** Lánzalo desde `main` con el `run_id` de la simulación y `confirmar` igual al número de contratos que indica. No vuelve a descargar: publica la copia validada de esa simulación, hace commit de los datos y despliega la web. Si los datos publicados han cambiado desde la simulación (por ejemplo, por la actualización semanal), se detiene y hay que simular de nuevo.
 
+El feed se elige con la entrada `feed`: `todos` (por defecto), `perfiles`, `agregadas` o `menores`. Los menores solo tienen histórico desde 2018, así que no se crean jobs para los años anteriores. Lanza los dos pasos desde `main`. Si falla algún año, usa **"Re-run failed jobs"** en la misma ejecución: repite solo lo que falló y lo que dependía de ello.
+
 La copia validada se guarda 14 días. Los dos workflows de datos no se ejecutan a la vez.
 
 ### Monitorización
@@ -273,13 +275,14 @@ Solo si se cumple alguno de los disparadores de la §6 de [`plans/decision-fase6
 |--------|------------|---------|
 | [PLACSP](https://contrataciondelestado.es) — perfiles del contratante | Licitaciones publicadas directamente en la Plataforma; feed semanal e histórico anual desde 2017 | Atom (CODICE), ZIP anuales |
 | [PLACSP](https://contrataciondelestado.es) — plataformas agregadas | Licitaciones de la plataforma propia de la Comunidad de Madrid, que PLACSP agrega | Atom (CODICE), ZIP anuales |
+| [PLACSP](https://contrataciondelestado.es) — contratos menores | Contratos menores de los perfiles alojados en PLACSP (sindicación 1143); feed semanal e histórico anual desde 2018 | Atom (CODICE), ZIP anuales |
 | [TED](https://ted.europa.eu) — Diario Oficial de la UE | Fuente histórica (avisos de 2016-2017, sin actualización semanal): contratos que superan los umbrales europeos, con número de ofertas y criterios de adjudicación | API v3, XML |
 
 El Portal de Transparencia y Datos Abiertos de la Comunidad de Madrid se estudiaron como fuente, pero no publican contratos individuales descargables. Ver [`docs/fuentes-datos.md`](docs/fuentes-datos.md).
 
 **Completitud de los datos:** el total, el porcentaje de contratos con valor en cada campo y los adjudicados sin NIF por año están en [`docs/estado-datos.md`](docs/estado-datos.md).
 
-**Contratos menores:** aún no se incluyen. Se incorporarán los de todo el territorio de la Comunidad, entidades locales incluidas (ver [`docs/fuentes-datos.md`](docs/fuentes-datos.md)).
+**Contratos menores:** el pipeline incluye los de los perfiles alojados en PLACSP, de todo el territorio de la Comunidad y entidades locales incluidas; los de la administración autonómica que contrata desde su propia plataforma no, porque PLACSP no los publica (ver [`docs/fuentes-datos.md`](docs/fuentes-datos.md)). El histórico, desde 2018, se incorpora con la [carga histórica](#carga-histórica).
 
 Los datos son de **dominio público** y su reutilización está amparada por la [Ley 37/2007](https://www.boe.es/buscar/act.php?id=BOE-A-2007-19814) sobre reutilización de la información del sector público y la [Ley 19/2013](https://www.boe.es/buscar/act.php?id=BOE-A-2013-12887) de transparencia.
 
