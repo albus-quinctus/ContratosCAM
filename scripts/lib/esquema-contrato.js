@@ -11,6 +11,7 @@
 import { FUENTE, FUENTES_VALIDAS } from './fuentes.js';
 import { TIPOS_VALIDOS, TIPOS_PLACSP, TIPOS_TED } from './tipos.js';
 import { PROCEDIMIENTOS_VALIDOS, PROCEDIMIENTOS_PLACSP, PROCEDIMIENTOS_TED } from './procedimientos.js';
+import { TRAMITACIONES_VALIDAS, TRAMITACIONES_PLACSP } from './tramitacion.js';
 import { ESTADOS_VALIDOS, ESTADOS_XML, ESTADOS_XML_CONOCIDOS, ESTADOS_TED } from './estados.js';
 import { CAMPO_CODIGO, CAMPO_DE_CODIGO, CAMPO_ORIGEN, ORIGEN_FECHA_PUBLICACION, fuenteDelCampo } from './origen-campos.js';
 import { FECHA_SOLO_DIA } from './fechas.js';
@@ -95,6 +96,7 @@ const importe = nombre => campo(TIPO_CAMPO.NUMERO, {
   mensajes: { [REGLA.MINIMO]: valor => `'${nombre}' es negativo: ${valor}` },
 });
 const entero = reglas => campo(TIPO_CAMPO.ENTERO, { minimo: 0, ...reglas });
+const booleano = () => campo(TIPO_CAMPO.BOOLEANO);
 
 /**
  * Tabla de códigos de una fuente.
@@ -146,6 +148,12 @@ export const ESQUEMA_CONTRATO = Object.freeze({
     tablaCodigos(PROCEDIMIENTOS_PLACSP, 'PROCEDIMIENTOS_PLACSP', 'lib/procedimientos.js'),
     tablaCodigos(PROCEDIMIENTOS_TED, 'PROCEDIMIENTOS_TED', 'lib/procedimientos.js'),
   )),
+  tramitacion: texto({ valores: TRAMITACIONES_VALIDAS }),
+  // TED no publica la tramitación
+  [CAMPO_CODIGO.tramitacion]: codigo(CAMPO_CODIGO.tramitacion, porFuente(
+    tablaCodigos(TRAMITACIONES_PLACSP, 'TRAMITACIONES_PLACSP', 'lib/tramitacion.js'),
+    null,
+  )),
   estado: texto({ nulo: false, valores: ESTADOS_VALIDOS }),
   estado_xml: texto({ conocidos: ESTADOS_XML_CONOCIDOS }),
   // En TED, el código es el tipo de documento (TD_DOCUMENT_TYPE)
@@ -155,6 +163,7 @@ export const ESQUEMA_CONTRATO = Object.freeze({
   )),
   estado_verificado_en: texto(),
   organismo: texto({ obligatorio: SALVO_TED }),
+  dir3_organismo: texto(),
   importe: importe('importe'),
   importe_iva: importe('importe_iva'),
   valor_estimado: importe('valor_estimado'),
@@ -176,8 +185,10 @@ export const ESQUEMA_CONTRATO = Object.freeze({
     formato: FORMATO.NIF,
     mensajes: { [REGLA.FORMATO]: valor => `'nif_adjudicatario' formato inválido: "${valor}"` },
   }),
+  adjudicatario_pyme: booleano(),
   fecha_publicacion: dia(),
   origen_fecha_publicacion: texto({ valores: Object.freeze(Object.values(ORIGEN_FECHA_PUBLICACION)) }),
+  fecha_fin_plazo: dia(),
   fecha_adjudicacion: dia(),
   fecha_formalizacion: dia(),
   url_origen: texto({
@@ -199,6 +210,8 @@ export const ESQUEMA_CONTRATO = Object.freeze({
     nulo: false, obligatorio: SIEMPRE, integridad: true, motivo: 'decide qué versión gana al integrar',
   }),
   num_ofertas: entero(),
+  oferta_minima: importe('oferta_minima'),
+  oferta_maxima: importe('oferta_maxima'),
   ted_publication_number: texto({
     obligatorio: SOLO_TED, formato: FORMATO.TED_PUB,
     mensajes: { [REGLA.REQUERIDO]: () => `Fuente '${FUENTE.TED}' pero falta 'ted_publication_number'` },
@@ -223,6 +236,9 @@ export const ESQUEMA_LOTE = Object.freeze({
   fecha_adjudicacion: dia(),
   num_ofertas: campo(TIPO_CAMPO.ENTERO),
   fecha_formalizacion: dia(),
+  pyme: booleano(),
+  oferta_minima: campo(TIPO_CAMPO.NUMERO),
+  oferta_maxima: campo(TIPO_CAMPO.NUMERO),
 });
 
 /** Nombres de los campos del contrato, en orden */

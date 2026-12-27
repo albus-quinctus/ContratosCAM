@@ -20,7 +20,7 @@ import { assert, assertDeep, terminar } from './lib/qa.js';
 // ─────────────────────────────────────────────────────────────────────────────
 
 console.log('\n📋 Campos');
-assert('hay 25 campos de completitud', CAMPOS_COMPLETITUD.length, 25);
+assert('hay 31 campos de completitud', CAMPOS_COMPLETITUD.length, 31);
 assertDeep('los campos van en el orden del informe de validación', CAMPOS_COMPLETITUD.slice(0, 3), ['expediente', 'objeto', 'tipo']);
 assert('el último campo es criterios_adjudicacion', CAMPOS_COMPLETITUD.at(-1), 'criterios_adjudicacion');
 assert('fecha_formalizacion va justo después de fecha_adjudicacion', CAMPOS_COMPLETITUD[CAMPOS_COMPLETITUD.indexOf('fecha_adjudicacion') + 1], 'fecha_formalizacion');

@@ -34,6 +34,7 @@ import { esDeCAM } from './lib/filtro-cam.js';
 import { limpiarVacio, limpiarCampoTexto, normalizarOrganismo } from './lib/texto.js';
 import { PROCEDIMIENTOS_PLACSP, PROCEDIMIENTOS_TED } from './lib/procedimientos.js';
 import { TIPOS_PLACSP, TIPOS_TED } from './lib/tipos.js';
+import { TRAMITACIONES_PLACSP } from './lib/tramitacion.js';
 import { ORIGEN_FECHA_PUBLICACION } from './lib/origen-campos.js';
 import { traducirCodigo } from './lib/traducir-codigo.js';
 import { nifDeAdjudicacion } from './lib/nif-adjudicatario.js';
@@ -58,6 +59,10 @@ const CODIGOS_PLACSP = Object.freeze({
   tipo: Object.freeze({
     campo: 'tipo', tabla: TIPOS_PLACSP,
     nombreTabla: 'TIPOS_PLACSP', modulo: 'lib/tipos.js', desconocidos: {},
+  }),
+  tramitacion: Object.freeze({
+    campo: 'tramitacion', tabla: TRAMITACIONES_PLACSP,
+    nombreTabla: 'TRAMITACIONES_PLACSP', modulo: 'lib/tramitacion.js', desconocidos: {},
   }),
 });
 
@@ -273,6 +278,9 @@ function transformarLotes(adjudicaciones) {
     fecha_adjudicacion: normalizarFecha(a.fecha_adjudicacion),
     num_ofertas: a.num_ofertas ?? null,
     fecha_formalizacion: normalizarFecha(a.fecha_formalizacion),
+    pyme: a.pyme ?? null,
+    oferta_minima: normalizarImporte(a.oferta_minima),
+    oferta_maxima: normalizarImporte(a.oferta_maxima),
   }));
 }
 
@@ -311,11 +319,14 @@ function transformarContrato(crudo) {
     subtipo: limpiarVacio(crudo.subtipo_code),
     procedimiento: traducir(CODIGOS_PLACSP.procedimiento, crudo.procedimiento_code),
     procedimiento_codigo: crudo.procedimiento_code || null,
+    tramitacion: traducir(CODIGOS_PLACSP.tramitacion, crudo.tramitacion_code),
+    tramitacion_codigo: crudo.tramitacion_code || null,
     estado: estadoDerivado,
     estado_xml: ESTADOS_XML[crudo.estado] || crudo.estado || null,
     estado_codigo: crudo.estado || null,
     estado_verificado_en: null, // Se actualiza con scripts/update-estados.js
     organismo: normalizarOrganismo(crudo.organismo),
+    dir3_organismo: limpiarVacio(crudo.dir3_organismo),
     importe: normalizarImporte(importeFinal),
     importe_iva: normalizarImporte(importeIvaFinal),
     valor_estimado: normalizarImporte(crudo.importe_estimado),
@@ -329,8 +340,10 @@ function transformarContrato(crudo) {
     adjudicatario: adjudicatarioLimpio,
     adjudicatario_original: adjudicatarioLimpio,
     nif_adjudicatario: nifDeAdjudicacion(crudo.nif_adjudicatario, adjudicatarioLimpio),
+    adjudicatario_pyme: crudo.adjudicatario_pyme ?? null,
     fecha_publicacion: fechaPub,
     origen_fecha_publicacion: origenFechaPub,
+    fecha_fin_plazo: normalizarFecha(crudo.fecha_fin_plazo),
     fecha_adjudicacion: fechaAdj,
     fecha_formalizacion: fechaForm,
     url_origen: limpiarVacio(crudo.url_origen),
@@ -340,6 +353,8 @@ function transformarContrato(crudo) {
     fecha_actualizacion: normalizarFechaVersion(crudo.fecha_actualizacion),
     // 0 es un dato real (contrato desierto): se conserva con ??
     num_ofertas: crudo.num_ofertas ?? null,
+    oferta_minima: normalizarImporte(crudo.oferta_minima),
+    oferta_maxima: normalizarImporte(crudo.oferta_maxima),
     // Campo enriquecido: se rellena si hay datos de TED
     ted_publication_number: null,
   };
@@ -379,11 +394,14 @@ function transformarContratoTED(crudo) {
     procedimiento: traducir(CODIGOS_TED.procedimiento, crudo.procedimiento_code),
     // Código de las listas de TED: se interpreta según la fuente del campo (lib/origen-campos.js)
     procedimiento_codigo: crudo.procedimiento_code || null,
+    tramitacion: null,
+    tramitacion_codigo: null,
     estado: estadoDerivado,
     estado_xml: ESTADOS_XML[estadoXml] ?? null,
     estado_codigo: crudo.tipo_documento_ted || null,
     estado_verificado_en: null,
     organismo: normalizarOrganismo(crudo.organismo),
+    dir3_organismo: null,
     // importe es siempre sin IVA: un importe de TED con IVA solo va a importe_iva
     importe: normalizarImporte(crudo.importe_sin_iva),
     importe_iva: normalizarImporte(crudo.importe_total),
@@ -397,8 +415,10 @@ function transformarContratoTED(crudo) {
     adjudicatario: adjudicatarioLimpio,
     adjudicatario_original: adjudicatarioLimpio,
     nif_adjudicatario: null, // TED no proporciona NIF español
+    adjudicatario_pyme: null,
     fecha_publicacion: fechaPub,
     origen_fecha_publicacion: origenFechaPub,
+    fecha_fin_plazo: null,
     fecha_adjudicacion: fechaAdj,
     fecha_formalizacion: null,
     url_origen: limpiarVacio(crudo.url_origen),
@@ -410,6 +430,8 @@ function transformarContratoTED(crudo) {
     // Campos enriquecidos exclusivos de TED
     // 0 es un dato real (contrato desierto): se conserva con ??
     num_ofertas: crudo.num_ofertas ?? null,
+    oferta_minima: null,
+    oferta_maxima: null,
     ted_publication_number: crudo.ted_publication_number || null,
     criterios_adjudicacion: limpiarVacio(crudo.criterios_adjudicacion) || null,
   };

@@ -32,6 +32,7 @@ import { FEEDS_HISTORICO, feedDeFicheroSemanal, feedPorClave, periodosHistorico,
 import { FUENTE } from './lib/fuentes.js';
 import { PROCEDIMIENTO } from './lib/procedimientos.js';
 import { TIPO } from './lib/tipos.js';
+import { TRAMITACION } from './lib/tramitacion.js';
 import { ORIGEN_FECHA_PUBLICACION } from './lib/origen-campos.js';
 import { ANIO_MINIMO_FECHA, ANIO_MAXIMO_FECHA } from './lib/fechas.js';
 import { UNIDAD_DURACION } from './lib/duracion.js';
@@ -102,19 +103,24 @@ const ADJUDICACION_POR_DEFECTO = '2026-09-01';
 /** Día de la última modificación (<updated>) de las entradas y del feed de prueba */
 const DIA_ACTUALIZACION = '2026-10-05';
 
+/** Elemento XML con un valor, o nada si no se indica */
+const etiqueta = (nombre, valor) => (valor === undefined ? '' : `
+        <${nombre}>${valor}</${nombre}>`);
+
 /**
  * Resultado de adjudicación de un lote.
  * Las ofertas y la formalización son opcionales: si no se indican, no se emiten
  * sus etiquetas (el resultado queda sin esos datos).
- * @param {{lote: string, empresa: string, nif: string, importe: number, ofertas?: number, formalizacion?: string, adjudicacion?: string}} datos
+ * @param {{lote: string, empresa: string, nif: string, importe: number, ofertas?: number, formalizacion?: string, adjudicacion?: string,
+ *   pyme?: boolean, ofertaMinima?: number, ofertaMaxima?: number}} datos
  * @returns {string}
  */
-function resultado({ lote, empresa, nif, importe, ofertas, formalizacion, adjudicacion = ADJUDICACION_POR_DEFECTO }) {
+function resultado({ lote, empresa, nif, importe, ofertas, formalizacion, adjudicacion = ADJUDICACION_POR_DEFECTO, pyme, ofertaMinima, ofertaMaxima }) {
   return `
       <cac:TenderResult>
         <cbc:ResultCode>8</cbc:ResultCode>
         <cbc:AwardDate>${adjudicacion}</cbc:AwardDate>${ofertas === undefined ? '' : `
-        <cbc:ReceivedTenderQuantity>${ofertas}</cbc:ReceivedTenderQuantity>`}
+        <cbc:ReceivedTenderQuantity>${ofertas}</cbc:ReceivedTenderQuantity>`}${etiqueta('cbc:SMEAwardedIndicator', pyme)}${etiqueta('cbc:LowerTenderAmount', ofertaMinima)}${etiqueta('cbc:HigherTenderAmount', ofertaMaxima)}
         <cac:WinningParty>
           <cac:PartyIdentification><cbc:ID schemeName="NIF">${nif}</cbc:ID></cac:PartyIdentification>
           <cac:PartyName><cbc:Name>${empresa}</cbc:Name></cac:PartyName>
@@ -158,10 +164,10 @@ const TIPO_POR_DEFECTO = '2';
  * Entrada de un feed Atom de PLACSP.
  * El código de procedimiento es opcional: si no se indica, no se emite.
  * La duración también es opcional, y su unidad puede faltar.
- * @param {{expediente: string, jerarquia: string[], identificadores?: {esquema: string, id: string}[], resultados?: object[], anuncios?: object[], procedimiento?: string, tipo?: string, duracion?: {valor: number|string, unidad?: string}}} datos
+ * @param {{expediente: string, jerarquia: string[], identificadores?: {esquema: string, id: string}[], resultados?: object[], anuncios?: object[], procedimiento?: string, tipo?: string, duracion?: {valor: number|string, unidad?: string}, tramitacion?: string, finPlazo?: string}} datos
  * @returns {string}
  */
-function entrada({ expediente, jerarquia, identificadores = [], resultados = [], anuncios = [], procedimiento, tipo = TIPO_POR_DEFECTO, duracion }) {
+function entrada({ expediente, jerarquia, identificadores = [], resultados = [], anuncios = [], procedimiento, tipo = TIPO_POR_DEFECTO, duracion, tramitacion, finPlazo }) {
   // La jerarquía se anida de abajo arriba: el primer padre es el más cercano
   const padres = [...jerarquia].reverse().reduce((interior, nombre) => `
         <cac-place-ext:ParentLocatedParty>
@@ -193,9 +199,10 @@ ${identificadores.map(({ esquema, id }) => `
         <cac:PlannedPeriod>
           <cbc:DurationMeasure${duracion.unidad === undefined ? '' : ` unitCode="${duracion.unidad}"`}>${duracion.valor}</cbc:DurationMeasure>
         </cac:PlannedPeriod>`}
-      </cac:ProcurementProject>${procedimiento === undefined ? '' : `
-      <cac:TenderingProcess>
-        <cbc:ProcedureCode>${procedimiento}</cbc:ProcedureCode>
+      </cac:ProcurementProject>${[procedimiento, tramitacion, finPlazo].every(v => v === undefined) ? '' : `
+      <cac:TenderingProcess>${etiqueta('cbc:ProcedureCode', procedimiento)}${etiqueta('cbc:UrgencyCode', tramitacion)}${finPlazo === undefined ? '' : `
+        <cac:TenderSubmissionDeadlinePeriod>${etiqueta('cbc:EndDate', finPlazo)}
+        </cac:TenderSubmissionDeadlinePeriod>`}
       </cac:TenderingProcess>`}${resultados.map(resultado).join('')}${anuncios.map(anuncio).join('')}
     </cac-place-ext:ContractFolderStatus>
   </entry>`;
@@ -270,6 +277,20 @@ const AVISO_UNIDAD_DESCONOCIDA = `Código de unidad de duración desconocido "${
 /** [valor, unidad, meses] de la duración de un contrato */
 const duracionGuardada = c => [c.duracion_valor, c.duracion_unidad, c.duracion_meses];
 
+// Tramitación, fin de plazo, PYME y ofertas extremas de prueba
+const TRAMITACION_URGENTE = '2';
+const TRAMITACION_DESCONOCIDA = '7';
+const EXPEDIENTE_URGENTE = 'CAM-URGENTE';
+const EXPEDIENTE_TRAMITACION_DESCONOCIDA = 'CAM-TRAMITACION-DESCONOCIDA';
+const FIN_PLAZO = '2026-08-20';
+const DIR3 = 'LA0000001';
+const OFERTAS_EXTREMAS_LOTE_1 = Object.freeze({ pyme: true, ofertaMinima: 800, ofertaMaxima: 1200 });
+const OFERTAS_EXTREMAS_LOTE_2 = Object.freeze({ pyme: false, ofertaMinima: 2000, ofertaMaxima: 2600.25 });
+
+/** Campos nuevos de PLACSP que guarda un contrato */
+const camposPlacsp = c => [c.fecha_fin_plazo, c.tramitacion, c.tramitacion_codigo, c.dir3_organismo,
+  c.adjudicatario_pyme, c.oferta_minima, c.oferta_maxima];
+
 const JERARQUIA_CAM = ['Sector Público', 'Comunidad de Madrid', 'Consejería de Prueba'];
 const JERARQUIA_OTRA = ['Sector Público', 'Comunidad Autónoma de Prueba'];
 
@@ -291,9 +312,11 @@ fs.writeFileSync(path.join(RAIZ, 'data/raw', ficheroSemanal(FEED_PERFILES)), fee
   entrada({
     expediente: 'CAM-LOTES',
     jerarquia: JERARQUIA_CAM,
+    identificadores: [{ esquema: 'DIR3', id: DIR3 }],
+    finPlazo: FIN_PLAZO,
     resultados: [
-      { lote: '1', empresa: 'Empresa Uno SL', nif: 'B11111111', importe: 1000, ofertas: OFERTAS_LOTE_1, formalizacion: FORMALIZACION_LOTE_1 },
-      { lote: '2', empresa: 'Empresa Dos SA', nif: 'A22222222', importe: 2500.5, ofertas: OFERTAS_LOTE_2, formalizacion: FORMALIZACION_LOTE_2 },
+      { lote: '1', empresa: 'Empresa Uno SL', nif: 'B11111111', importe: 1000, ofertas: OFERTAS_LOTE_1, formalizacion: FORMALIZACION_LOTE_1, ...OFERTAS_EXTREMAS_LOTE_1 },
+      { lote: '2', empresa: 'Empresa Dos SA', nif: 'A22222222', importe: 2500.5, ofertas: OFERTAS_LOTE_2, formalizacion: FORMALIZACION_LOTE_2, ...OFERTAS_EXTREMAS_LOTE_2 },
     ],
     // Publicado en 2025 aunque la entrada se modificó en 2026
     anuncios: [
@@ -331,6 +354,8 @@ fs.writeFileSync(path.join(RAIZ, 'data/raw', ficheroSemanal(FEED_PERFILES)), fee
   entrada({ expediente: EXPEDIENTE_PROCEDIMIENTO_DESCONOCIDO, jerarquia: JERARQUIA_CAM, procedimiento: PROCEDIMIENTO_DESCONOCIDO }),
   entrada({ expediente: EXPEDIENTE_PATRIMONIAL, jerarquia: JERARQUIA_CAM, tipo: TIPO_PATRIMONIAL }),
   entrada({ expediente: EXPEDIENTE_TIPO_DESCONOCIDO, jerarquia: JERARQUIA_CAM, tipo: TIPO_DESCONOCIDO }),
+  entrada({ expediente: EXPEDIENTE_URGENTE, jerarquia: JERARQUIA_CAM, tramitacion: TRAMITACION_URGENTE }),
+  entrada({ expediente: EXPEDIENTE_TRAMITACION_DESCONOCIDA, jerarquia: JERARQUIA_CAM, tramitacion: TRAMITACION_DESCONOCIDA }),
   ...DURACIONES.map(({ expediente, duracion }) => entrada({ expediente, jerarquia: JERARQUIA_CAM, duracion })),
   entrada({ expediente: 'OTRA-CCAA', jerarquia: JERARQUIA_OTRA }),
 ]), 'utf-8');
@@ -808,6 +833,24 @@ console.log('\n📋 Tests: histórico y transformación');
     [null, PROCEDIMIENTO_DESCONOCIDO]);
   assert('…y transform avisa de él', transformacion.salida.includes(`desconocido "${PROCEDIMIENTO_DESCONOCIDO}" en 1 contratos`), true);
   assert('sin código no hay procedimiento ni código', normalizados['CAM-LOTES'].procedimiento_codigo, null);
+
+  const tramitacionYCodigo = expediente => [normalizados[expediente].tramitacion, normalizados[expediente].tramitacion_codigo];
+  assertDeep('el código de tramitación 2 es urgente, y se guarda el código',
+    tramitacionYCodigo(EXPEDIENTE_URGENTE), [TRAMITACION.URGENTE, TRAMITACION_URGENTE]);
+  assertDeep('un código de tramitación desconocido queda sin tramitación, pero se guarda el código',
+    tramitacionYCodigo(EXPEDIENTE_TRAMITACION_DESCONOCIDA), [null, TRAMITACION_DESCONOCIDA]);
+  assert('…y transform avisa de él',
+    transformacion.salida.includes(`Código de tramitacion desconocido "${TRAMITACION_DESCONOCIDA}" en 1 contratos`), true);
+
+  assertDeep('fin de plazo, DIR3, PYME del primer lote y ofertas extremas de todos',
+    camposPlacsp(normalizados['CAM-LOTES']), [FIN_PLAZO, null, null, DIR3, true, 800, 2600.25]);
+  assertDeep('…y el detalle de cada lote',
+    normalizados['CAM-LOTES'].lotes.map(l => [l.pyme, l.oferta_minima, l.oferta_maxima]),
+    [OFERTAS_EXTREMAS_LOTE_1, OFERTAS_EXTREMAS_LOTE_2].map(o => [o.pyme, o.ofertaMinima, o.ofertaMaxima]));
+  assertDeep('sin plazo, PYME ni ofertas quedan vacíos, y un ID_OC_PLAT no es un DIR3',
+    camposPlacsp(normalizados['CAM-CODIGO-ORGANO']), [null, null, null, null, null, null, null]);
+  assertDeep('TED no trae ninguno de estos campos', camposPlacsp(normalizados[TED_CON_OFERTAS]),
+    [null, null, null, null, null, null, null]);
 
   const tipoYCodigo = expediente => [normalizados[expediente].tipo, normalizados[expediente].tipo_codigo];
   assertDeep('el código de tipo 50 es patrimonial, y se guarda el código',
