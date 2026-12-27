@@ -179,6 +179,8 @@ El proyecto es open source por diseño: cualquiera puede auditar cómo se obtien
 ### FASE 5c — Integración de TED (Tenders Electronic Daily, UE) ✅
 > Enriquecer los contratos grandes con datos europeos
 
+**Diciembre de 2026:** TED pasa a ser una fuente histórica (avisos de 2016-2017) y sale de la actualización semanal; no se leen los avisos eForms. Motivos en [`docs/fuentes-datos.md`](../docs/fuentes-datos.md).
+
 Los contratos que superan los umbrales europeos (~221.000€ servicios, ~5,5M€ obras) se publican obligatoriamente en el Diario Oficial de la UE. TED tiene una API REST pública y gratuita con datos XML estructurados.
 
 **API:** https://api.ted.europa.eu/v3/notices/search (POST, paginación por página, sin autenticación)
@@ -290,7 +292,7 @@ Esta fase se activó al superar los umbrales iniciales (JSON de más de ~20 MB o
 - [x] **6.2** `build-web.js` genera `listado/` y `detalle/` (N = 500) a partir de los ficheros por año, con las listas de campos en una configuración compartida
 - [x] **6.3** `datos.js` carga el listado en lugar de los ficheros completos; la ficha pide el trozo de detalle al abrir
 - [x] **6.4** Modal del ranking y exportación CSV con detalle bajo demanda — medidas de 6.2 a 6.4 en la §9.x de [`plans/decision-fase6.md`](decision-fase6.md): con 4G y CPU 6× la tabla pasa de 8,0 s a 5,8 s, por encima de los 3 s de NF-02
-- [ ] **6.5** (opcional) Según las medidas de 6.3: formato de tuplas, precalcular el texto de búsqueda, dejar de publicar `entities.json` / `nif-cache.json` si no se ofrecen como descarga
+- [x] **6.5** (W5) Resumen precalculado de la portada (`data/web/resumen.json`) y Chart.js servido desde el propio sitio y cargado al verse — con 4G y CPU 6× la tabla pasa de 8,0 s a 1,3 s, ver la §9.y de [`plans/decision-fase6.md`](decision-fase6.md). Queda como opcional, si la medida lo pide: formato de tuplas, precalcular el texto de búsqueda y dejar de publicar `entities.json` si no se ofrece como descarga
 - [ ] Migrar a Turso — aplazado: solo si se cumple un disparador de la §6 de [`plans/decision-fase6.md`](decision-fase6.md)
   - [ ] Crear cuenta en [Turso](https://turso.tech) y configurar base de datos
   - [ ] Añadir `@libsql/client` como dependencia

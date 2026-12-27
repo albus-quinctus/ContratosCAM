@@ -57,6 +57,7 @@
     "errorCargaDatos": "The contract data could not be loaded. Please try again later.",
     "cargandoDetalle": "Loading details…",
     "errorCargaDetalle": "The contract details could not be loaded. Reload the page and try again.",
+    "enlaceNoEncontrado": "The item in this link was not found: the data may have been updated.",
     "exportarCsv": "Download CSV",
     "preparandoCsv": "Preparing CSV…",
     "errorCsv": "The CSV could not be prepared. Retry",
@@ -204,6 +205,7 @@
     "resultadosAria": "Search results",
     "sinContratos": "No contracts match the selected filters.",
     "cargandoContratos": "Loading contracts...",
+    "cargandoResto": "Loading the rest of the contracts…",
     "paginacionAria": "Results pagination",
     "colObjeto": "Contract subject",
     "tedTitulo": "European data (TED-EU)",
@@ -241,10 +243,12 @@
       "criterios": "Award criteria",
       "fuente": "Official source",
       "verAnuncio": "View original notice ↗",
+      "avisarError": "Report an error",
       "valorEstimado": "Estimated value",
       "marcasImporte": "About this amount",
       "copiaDe": "Copy of",
-      "publicadoTambienComo": "Also published as"
+      "publicadoTambienComo": "Also published as",
+      "sobreLaFecha": "About the date"
     },
     "statContratos": "contracts in {{anios}}",
     "statContratosRango": "contracts from {{desde}} to {{hasta}}",
@@ -353,6 +357,7 @@
     "procesoTexto": "An automated pipeline downloads the PLACSP Atom feed every week, keeps the contracts of the <strong>Community of Madrid</strong>, normalises the fields (dates, amounts, names of contracting bodies), marks the copies and generates the JSON file this website loads. All the code is public and auditable on <a href=\"https://github.com/albus-quinctus/ContratosCAM\" target=\"_blank\" rel=\"noopener noreferrer\">GitHub</a>.",
     "alcanceTitulo": "Which contracts are included?",
     "alcanceLista": "<li>Contracts published on PLACSP by bodies of the Community of Madrid.</li><li>All procedures published on PLACSP: open, simplified open, negotiated, restricted, based on a framework agreement, etc.</li><li>Both ongoing tenders (not yet awarded) and awarded contracts.</li><li><strong>Minor contracts are not included.</strong> PLACSP publishes them separately, and only for bodies whose profile is hosted on the Platform itself, such as many town councils; those of the regional administration are not published on PLACSP.</li>",
+    "tedHistoricoTexto": "European data from TED only covers 2016 and 2017: 619 contracts (617 from 2016 and 2 from 2017), kept as a historical source. Since December 2026 the weekly update no longer downloads TED; later contracts come from PLACSP.",
     "correccionesTitulo": "Data corrections",
     "correccionProcedimientosTexto": "Procedures used to be translated with a code table that did not match the official PLACSP list (<a href=\"https://contrataciondelestado.es/codice/cl/2.13/SyndicationTenderingProcessCode-2.13.gc\" target=\"_blank\" rel=\"noopener noreferrer\">CODICE 2.13</a>), and they have been corrected: some 17,000 contracts shown as “negotiated without publication” are actually <strong>simplified open</strong> procedures; those shown as “negotiated” are negotiated without publication, and the few shown as “minor contract” were design contests. If you compare with an earlier download, the figures by procedure differ for this reason.",
     "periodo": "Available period: contracts published between {{desde}} and {{hasta}}.",
@@ -377,7 +382,11 @@
       "simbolico": "The amount is under €10. This usually happens in contracts with no direct cost (concessions, contracts paid by users) or in unit prices published as if they were the total. It is added up as published by the source.",
       "lotes_superan": "The amounts of the contract's lots add up to more than the contract's awarded amount. The source does not make clear which of the two figures is right. The contract's amount is the one added up.",
       "no_es_gasto": "A property or private-law contract whose amount the public body does not spend: it receives it as income (sale of plots, buildings or other assets), borrows it (loans and credit operations) or it is paid by whoever uses a public asset (concessions for the use of public property). It is recognised by its subject. It is shown as is, with this mark, but it is <strong>not added</strong> to the totals."
-    }
+    },
+    "fechaPublicacionTitulo": "The publication date",
+    "completitudTitulo": "What data is missing",
+    "fechaPublicacionTexto": "The publication date is that of the notice at the source, not of the award, which is usually earlier. Contracts are grouped by year according to their publication date, so a contract awarded at the end of one year may count in the next. The contract details say so when publication and award fall in different years, or when the source has no notice and the date is that of its last update.",
+    "completitudTexto": "Not every contract publishes every item. This table shows how many contracts have each one, counting all publications, copies included. A missing item is not always an error: a contract not yet awarded has no contractor and no award date."
   },
   "proyecto": {
     "antetitulo": "An open-source civic project",
@@ -403,5 +412,38 @@
     "copia_exacta": "same award published twice",
     "fase_previa": "record of an earlier stage",
     "otro_adjudicatario_mismo_importe": "same amount with another company"
+  },
+  "completitud": {
+    "anio": "Year",
+    "anioTodos": "All years",
+    "caption": "Contracts with each item",
+    "colDato": "Item",
+    "colConDato": "Contracts with it",
+    "colPct": "%",
+    "nDeM": "{{n}} of {{m}}",
+    "pendiente": "pending a reload",
+    "nif": "Without tax ID (NIF): {{sinNif}} of {{adjudicados}} contracts with a contractor ({{pct}}).",
+    "errorCarga": "The table of missing data could not be loaded.",
+    "campos": {
+      "expediente": "File number",
+      "objeto": "Subject",
+      "tipo": "Type",
+      "procedimiento": "Procedure",
+      "estado": "Status",
+      "organismo": "Contracting body",
+      "importe": "Amount (excl. VAT)",
+      "importe_iva": "Amount (incl. VAT)",
+      "valor_estimado": "Estimated value",
+      "adjudicatario": "Contractor",
+      "nif_adjudicatario": "Contractor tax ID (NIF)",
+      "fecha_publicacion": "Publication date",
+      "fecha_adjudicacion": "Award date",
+      "fecha_formalizacion": "Signature date",
+      "num_ofertas": "Bids received"
+    }
+  },
+  "avisosFecha": {
+    "fecha_respaldo": "No notice date: this is the update date",
+    "otro_anio_adjudicacion": "Published and awarded in different years"
   }
 }

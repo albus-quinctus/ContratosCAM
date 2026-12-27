@@ -5,6 +5,10 @@
  *
  * Carga los datos por años desde JSON estáticos, gestiona búsqueda, filtros,
  * paginación, ordenación, modal de detalle, exportación CSV y gráficas.
+ *
+ * Al abrir, la portada se pinta con el resumen precalculado y, cuando llegan
+ * los listados, se vuelve a pintar con ellos. Las funciones «pintar…» reciben
+ * los valores ya calculados (ver js/calculos.js) y sirven para los dos casos.
  */
 
 ;(function () {
@@ -17,8 +21,9 @@
 // Traducción y locale del idioma de la página (ver js/i18n.js)
 const { t, locale } = window.I18n;
 
+const { ORDEN_POR_DEFECTO, compararContratos, TAMANO_PAGINA, cifrasPortada, seriesGraficas } = window.CalculosCAM;
+
 const CONFIG = Object.freeze({
-  PAGE_SIZE: 25,
   DEBOUNCE_MS: 300,
   ANIMACION_GRAFICAS_MS: 300,
 });
@@ -43,12 +48,29 @@ const ARIA_SORT = Object.freeze({ asc: 'ascending', desc: 'descending' });
 // Botón de cada fila que abre la ficha del contrato
 const SELECTOR_BOTON_FICHA = '.btn-ficha';
 
+// Controles que se desactivan mientras la portada se ve con el resumen: todos
+// necesitan los listados
+const CONTROLES_CON_LISTADOS = Object.freeze([
+  '#input-busqueda',
+  '#btn-filtros',
+  '#selector-anios-casillas input',
+  '#btn-todos-anios',
+  SELECTOR_CABECERAS_ORDEN + ' button',
+  '#btn-anterior',
+  '#btn-siguiente',
+  '#btn-exportar',
+]);
+
+// Caracteres del nombre de un organismo en la etiqueta de su barra
+const LARGO_ETIQUETA_ORGANISMO = 35;
+
 const { COLORES, COLOR_PRINCIPAL, COLOR_RELLENO, COLOR_FONDO } = window.Presentacion;
-const { Filtros } = window;
+const { Filtros, EstadoUrl } = window;
 const {
   SIN_DATO, CLASE_BADGE_DEFECTO,
   formatearNumero, formatearImporte, formatearFecha, esc, sanitizarUrl, debounce, badgeClass,
   textoFechaDatos, mostrarFechaActualizacion, descargarCsv, inicializarModalSobre, prepararDialogoDetalle,
+  urlAvisarError, mostrarEstadoModal,
 } = window.Comun;
 
 // Cómo se calcula cada gráfica (se indica en su pie), por id de su canvas
@@ -112,8 +134,8 @@ const estado = {
   datos: [],
   filtrados: [],
   paginaActual: 1,
-  ordenCol: 'fecha_publicacion',
-  ordenDir: 'desc',
+  ordenCol: ORDEN_POR_DEFECTO.col,
+  ordenDir: ORDEN_POR_DEFECTO.dir,
   charts: {},
   terminosBusqueda: [],
   anios: [],     // Entradas del índice marcadas en el selector de años
@@ -242,14 +264,7 @@ function aplicarFiltros() {
     return true;
   });
 
-  estado.filtrados.sort((a, b) => {
-    const va = a[estado.ordenCol] ?? '';
-    const vb = b[estado.ordenCol] ?? '';
-    const cmp = typeof va === 'number'
-      ? va - vb
-      : String(va).localeCompare(String(vb), 'es');
-    return estado.ordenDir === 'asc' ? cmp : -cmp;
-  });
+  estado.filtrados.sort(compararContratos(estado.ordenCol, estado.ordenDir));
 
   estado.paginaActual = 1;
   renderizarTerminosBusqueda();
@@ -257,7 +272,14 @@ function aplicarFiltros() {
   renderizarTabla();
   renderizarPaginacion();
   actualizarEstadisticas();
-  renderizarGraficas();
+  renderizarGraficas(seriesGraficas(estado.filtrados));
+  EstadoUrl.escribir({ anios: estado.anios, extra: ordenParaUrl() });
+}
+
+/** @returns {Object<string, string>} Orden de la tabla, si no es el de por defecto */
+function ordenParaUrl() {
+  if (estado.ordenCol === ORDEN_POR_DEFECTO.col && estado.ordenDir === ORDEN_POR_DEFECTO.dir) return {};
+  return { [EstadoUrl.PARAMETRO.COLUMNA]: estado.ordenCol, [EstadoUrl.PARAMETRO.DIRECCION]: estado.ordenDir };
 }
 
 /**
@@ -353,6 +375,21 @@ function htmlMarcasFicha(c) {
 }
 
 /**
+ * Avisos sobre las fechas en la ficha, cada uno con enlace a su explicación.
+ * @param {object} c - Contrato completo
+ * @returns {string} Vacío si no tiene avisos
+ */
+function htmlAvisosFecha(c) {
+  const avisos = DatosCAM.marcasFecha(c)
+    .map(({ texto, url }) => '<a class="badge badge--marca" href="' + esc(url) + '">' + esc(texto) + '</a>')
+    .join(' ');
+  return avisos
+    ? '<div class="modal-field"><div class="modal-field-label">' + esc(t('indice.detalle.sobreLaFecha')) + '</div>' +
+      '<div class="modal-field-value marcas-importe">' + avisos + '</div></div>'
+    : '';
+}
+
+/**
  * Otras publicaciones del mismo contrato: en una copia, la principal (con el
  * caso de la copia); en la principal, sus copias. Cada una con su fecha y el
  * enlace a su anuncio.
@@ -378,24 +415,15 @@ function htmlPublicaciones(c) {
     '</ul></div></div>';
 }
 
-function renderizarTabla() {
+/**
+ * Pinta las filas de una página de la tabla.
+ * @param {object[]} pagina - Contratos de la página
+ * @param {number} inicio - Posición del primero entre todos los resultados
+ * @param {(c: object) => object|Promise<object>} [contratoDe] - Contrato del
+ *   listado cuya ficha abre cada fila (por defecto, el de la propia fila)
+ */
+function pintarFilas(pagina, inicio, contratoDe = c => c) {
   const tbody = document.getElementById('tabla-body');
-  const inicio = (estado.paginaActual - 1) * CONFIG.PAGE_SIZE;
-  const pagina = estado.filtrados.slice(inicio, inicio + CONFIG.PAGE_SIZE);
-  const total = estado.filtrados.length;
-
-  Presentacion.mostrarRecuentoResultados(
-    document.getElementById('results-count'), 'indice.tituloResultados', total);
-
-  if (pagina.length === 0) {
-    tbody.innerHTML =
-      '<tr><td colspan="' + DatosCAM.columnasTabla(tbody) + '"><div class="empty-state">' +
-      '<p>' + esc(t('indice.sinContratos')) + '</p>' +
-      '</div></td></tr>';
-    Filtros.sugerirTodosLosAnios(tbody.querySelector('.empty-state'), CAMPOS_FUERA_DE_ANIOS);
-    return;
-  }
-
   tbody.innerHTML = pagina.map((c, i) => {
     const est = badgeEstado(c.estado);
     return '<tr data-idx="' + (inicio + i) + '">' +
@@ -415,16 +443,56 @@ function renderizarTabla() {
   // Enter o Espacio en el botón generan un click que burbujea hasta la fila
   tbody.querySelectorAll('tr[data-idx]').forEach(fila => {
     fila.addEventListener('click', () => abrirModal(
-      estado.filtrados[parseInt(fila.dataset.idx)], fila.querySelector(SELECTOR_BOTON_FICHA)));
+      contratoDe(pagina[fila.dataset.idx - inicio]), fila.querySelector(SELECTOR_BOTON_FICHA)));
   });
+}
+
+function renderizarTabla() {
+  const tbody = document.getElementById('tabla-body');
+  const inicio = (estado.paginaActual - 1) * TAMANO_PAGINA;
+  const pagina = estado.filtrados.slice(inicio, inicio + TAMANO_PAGINA);
+  const total = estado.filtrados.length;
+
+  Presentacion.mostrarRecuentoResultados(
+    document.getElementById('results-count'), 'indice.tituloResultados', total);
+
+  if (pagina.length === 0) {
+    tbody.innerHTML =
+      '<tr><td colspan="' + DatosCAM.columnasTabla(tbody) + '"><div class="empty-state">' +
+      '<p>' + esc(t('indice.sinContratos')) + '</p>' +
+      '</div></td></tr>';
+    Filtros.sugerirTodosLosAnios(tbody.querySelector('.empty-state'), CAMPOS_FUERA_DE_ANIOS);
+    return;
+  }
+
+  pintarFilas(pagina, inicio);
+}
+
+/**
+ * Botón de la fila que ahora muestra un contrato.
+ * @param {object} c - Contrato del listado
+ * @returns {HTMLElement|null} null si no está en la página que se ve
+ */
+function botonFicha(c) {
+  return document.querySelector(
+    '#tabla-body tr[data-idx="' + estado.filtrados.indexOf(c) + '"] ' + SELECTOR_BOTON_FICHA);
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Paginación
 // ─────────────────────────────────────────────────────────────────────────────
 
-function renderizarPaginacion() {
-  const totalPaginas = Math.ceil(estado.filtrados.length / CONFIG.PAGE_SIZE);
+/**
+ * @param {number} total - Resultados
+ * @returns {number} Páginas de la tabla
+ */
+function contarPaginas(total) {
+  return Math.ceil(total / TAMANO_PAGINA);
+}
+
+/** @param {number} [total] - Resultados; por defecto, los filtrados */
+function renderizarPaginacion(total = estado.filtrados.length) {
+  const totalPaginas = contarPaginas(total);
   document.getElementById('btn-anterior').disabled = estado.paginaActual <= 1;
   document.getElementById('btn-siguiente').disabled = estado.paginaActual >= totalPaginas;
   document.getElementById('pagination-info').textContent =
@@ -445,23 +513,12 @@ let ultimaFicha = 0;
 let abrirDialogoDetalle;
 
 /**
- * Muestra un mensaje en el cuerpo del modal (en vez de una ficha).
- * @param {HTMLElement} contenido - Cuerpo del modal
- * @param {string} texto
- * @param {boolean} [cargando] - Si es true, con indicador de carga
- */
-function mostrarEstadoModal(contenido, texto, cargando = false) {
-  contenido.innerHTML =
-    '<div class="empty-state">' + (cargando ? '<div class="loading-spinner"></div>' : '') + '<p></p></div>';
-  contenido.querySelector('p').textContent = texto;
-}
-
-/**
  * HTML de la ficha de un contrato completo (listado y detalle).
  * @param {object} c
+ * @param {string} urlFicha - Enlace a esta ficha, para avisar de un error
  * @returns {string}
  */
-function htmlFicha(c) {
+function htmlFicha(c, urlFicha) {
   return (
     '<div class="modal-field">' +
     '<div class="modal-field-label">' + esc(t('indice.colObjeto')) + '</div>' +
@@ -518,6 +575,7 @@ function htmlFicha(c) {
         '<div class="modal-field-value">' + c.num_ofertas + '</div></div>'
       : '') +
     '</div>' +
+    htmlAvisosFecha(c) +
     // Sección de datos enriquecidos TED-UE (solo si hay datos)
     ((c.criterios_adjudicacion || c.ted_publication_number)
       ? '<hr class="modal-divider" />' +
@@ -535,6 +593,9 @@ function htmlFicha(c) {
           : '')
       : '') +
     htmlPublicaciones(c) +
+    // Antes de la fuente: el enlace al anuncio queda como último de la ficha
+    '<div class="modal-field"><div class="modal-field-value">' +
+    '<a href="' + esc(urlAvisarError(c, urlFicha)) + '" target="_blank" rel="noopener noreferrer">' + esc(t('indice.detalle.avisarError')) + '</a></div></div>' +
     (sanitizarUrl(c.url_origen)
       ? '<hr class="modal-divider" />' +
         '<div class="modal-field"><div class="modal-field-label">' + esc(t('indice.detalle.fuente')) + '</div>' +
@@ -545,10 +606,11 @@ function htmlFicha(c) {
 /**
  * Abre la ficha de un contrato: el modal aparece enseguida y, cuando llega su
  * detalle, se pinta la ficha.
- * @param {object} c - Contrato del listado
+ * @param {object|Promise<object>} contrato - Contrato del listado, o su promesa
+ *   si los listados aún no han llegado
  * @param {HTMLElement} disparador - Recibe el foco al cerrar
  */
-async function abrirModal(c, disparador) {
+async function abrirModal(contrato, disparador) {
   const peticion = ++ultimaFicha;
   const contenido = document.getElementById('modal-content');
 
@@ -558,7 +620,13 @@ async function abrirModal(c, disparador) {
 
   let ficha;
   try {
-    ficha = htmlFicha(await DatosCAM.cargarDetalle(c));
+    const c = await contrato;
+    // Si al llegar los listados se ha repintado la tabla, el foco vuelve a la fila nueva
+    if (peticion === ultimaFicha && !disparador.isConnected) abrirDialogoDetalle(botonFicha(c));
+    const anio = { [EstadoUrl.PARAMETRO.ANIO_CONTRATO]: EstadoUrl.anioDeEntrada(DatosCAM.entradaDe(c)) };
+    if (peticion === ultimaFicha) EstadoUrl.abrirEnUrl(EstadoUrl.PARAMETRO.CONTRATO, c.id, anio);
+    ficha = htmlFicha(await DatosCAM.cargarDetalle(c),
+      EstadoUrl.urlFicha(EstadoUrl.PARAMETRO.CONTRATO, c.id, anio));
   } catch (err) {
     console.error(err);
     if (peticion !== ultimaFicha) return;
@@ -574,6 +642,24 @@ async function abrirModal(c, disparador) {
 /** Al cerrar el diálogo, la ficha que se esté cargando deja de valer. */
 function anularFicha() {
   ultimaFicha++;
+  EstadoUrl.cerrarEnUrl(EstadoUrl.PARAMETRO.CONTRATO);
+}
+
+/**
+ * Abre la ficha del contrato que pide la URL; si no está en los años cargados,
+ * lo dice en el diálogo.
+ * @param {string} id
+ */
+function abrirDesdeUrl(id) {
+  const buscador = document.getElementById('input-busqueda');
+  const contrato = estado.datos.find(c => c.id === id);
+  if (contrato) {
+    abrirModal(contrato, botonFicha(contrato) || buscador);
+    return;
+  }
+  ultimaFicha++;
+  abrirDialogoDetalle(buscador);
+  mostrarEstadoModal(document.getElementById('modal-content'), t('comun.enlaceNoEncontrado'));
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -624,37 +710,46 @@ function etiquetaContratos(marcadas) {
 }
 
 /**
+ * @param {{ numero: number, cuota: number }} concentracion - De los años
+ *   marcados (ver CalculosCAM.concentracionAdjudicado)
+ */
+function pintarTitular(concentracion) {
+  const titular = document.getElementById('apertura-titular');
+  Presentacion.mostrarTitular(titular, REGLAS_TITULAR, { concentracion }, titular.dataset.i18n);
+}
+
+/**
  * Titular y entradilla con cifras. Salen de los años marcados, sin filtros,
  * para que no cambien con cada búsqueda.
  */
 function actualizarEntradilla() {
-  const generadoEn = estado.meta?.generado_en;
   Presentacion.mostrarEntradillaCifras(
-    document.getElementById('entradilla-cifras'), estado.datos, generadoEn);
-  const titular = document.getElementById('apertura-titular');
-  Presentacion.mostrarTitular(titular, REGLAS_TITULAR, {
-    concentracion: DatosCAM.concentracionAdjudicado(estado.datos),
-  }, titular.dataset.i18n);
+    document.getElementById('entradilla-cifras'), estado.datos, estado.meta?.generado_en);
+  pintarTitular(DatosCAM.concentracionAdjudicado(estado.datos));
+}
+
+/**
+ * Pinta las cifras destacadas.
+ * @param {ReturnType<typeof cifrasPortada>} cifras
+ * @param {Array<{anio: string|null}>} marcadas - Entradas del índice de esos contratos
+ */
+function pintarCifras(cifras, marcadas) {
+  document.getElementById('stat-total').textContent = formatearNumero(cifras.total);
+  document.getElementById('stat-total-etiqueta').textContent = etiquetaContratos(marcadas);
+
+  // Lo adjudicado y el techo de los acuerdos marco no se mezclan (ver sobre.html)
+  const { importes } = cifras;
+  Presentacion.mostrarImporteDestacado(
+    document.getElementById('stat-importe'), importes.adjudicado, formatearImporte(importes.adjudicado));
+  Presentacion.mostrarTecho(document.getElementById('stat-techo'), importes.techo, formatearImporte);
+  Presentacion.mostrarNotaCifras(document.getElementById('nota-cifras'), importes, formatearImporte);
+
+  document.getElementById('stat-organismos').textContent = formatearNumero(cifras.organismos);
+  document.getElementById('stat-adjudicatarios').textContent = formatearNumero(cifras.adjudicatarios);
 }
 
 function actualizarEstadisticas() {
-  const datos = estado.filtrados;
-
-  document.getElementById('stat-total').textContent = formatearNumero(datos.length);
-  document.getElementById('stat-total-etiqueta').textContent = etiquetaContratos(estado.anios);
-
-  // Lo adjudicado y el techo de los acuerdos marco no se mezclan (ver sobre.html)
-  const resumen = DatosCAM.resumenImportes(datos);
-  Presentacion.mostrarImporteDestacado(
-    document.getElementById('stat-importe'), resumen.adjudicado, formatearImporte(resumen.adjudicado));
-  Presentacion.mostrarTecho(document.getElementById('stat-techo'), resumen.techo, formatearImporte);
-  Presentacion.mostrarNotaCifras(document.getElementById('nota-cifras'), resumen, formatearImporte);
-
-  document.getElementById('stat-organismos').textContent =
-    formatearNumero(new Set(datos.map(c => c.organismo).filter(Boolean)).size);
-
-  document.getElementById('stat-adjudicatarios').textContent =
-    formatearNumero(new Set(datos.map(c => c.adjudicatario).filter(Boolean)).size);
+  pintarCifras(cifrasPortada(estado.filtrados), estado.anios);
 }
 
 /**
@@ -701,28 +796,32 @@ function filasRecuento(pares) {
   return pares.map(([etiqueta, recuento]) => [etiqueta, formatearNumero(recuento)]);
 }
 
-function renderizarGraficas() {
-  if (!Presentacion.graficasDisponibles(document.getElementById(ID_SECCION_GRAFICAS))) return;
-  const datos = estado.filtrados;
+/**
+ * Cambia las claves de una serie por sus etiquetas.
+ * @param {Array<[string|null, number]>} serie
+ * @param {(clave: string|null) => string} etiqueta
+ * @returns {Array<[string, number]>}
+ */
+function etiquetarSerie(serie, etiqueta) {
+  return serie.map(([clave, recuento]) => [etiqueta(clave), recuento]);
+}
 
+/** @param {ReturnType<typeof seriesGraficas>} series */
+function pintarGraficas(series) {
   // Gráfica 1: Contratos por tipo (donut)
-  const conteoTipos = {};
-  datos.forEach(c => {
-    const tipo = c.tipo ? Filtros.etiquetaValor('tipo', c.tipo) : t('comun.sinClasificar');
-    conteoTipos[tipo] = (conteoTipos[tipo] || 0) + 1;
-  });
+  const tipos = etiquetarSerie(series.tipos,
+    tipo => (tipo ? Filtros.etiquetaValor('tipo', tipo) : t('comun.sinClasificar')));
   crearOActualizarChart('chart-tipos', 'doughnut', {
-    labels: Object.keys(conteoTipos),
-    datasets: [{ data: Object.values(conteoTipos), backgroundColor: COLORES, borderWidth: 2, borderColor: COLOR_FONDO }],
+    labels: tipos.map(([etiqueta]) => etiqueta),
+    datasets: [{ data: tipos.map(([, v]) => v), backgroundColor: COLORES, borderWidth: 2, borderColor: COLOR_FONDO }],
   }, { plugins: { legend: { position: 'right', labels: { font: { size: 11 } } } } },
-  { columnas: [t('comun.tipo'), t('comun.contratos')], filas: filasRecuento(Object.entries(conteoTipos)) });
+  { columnas: [t('comun.tipo'), t('comun.contratos')], filas: filasRecuento(tipos) });
 
   // Gráfica 2: Top 10 organismos (barras horizontales)
-  const conteoOrg = {};
-  datos.forEach(c => { if (c.organismo) conteoOrg[c.organismo] = (conteoOrg[c.organismo] || 0) + 1; });
-  const topOrg = Object.entries(conteoOrg).sort((a, b) => b[1] - a[1]).slice(0, 10);
+  const topOrg = series.organismos;
   crearOActualizarChart('chart-organismos', 'bar', {
-    labels: topOrg.map(([k]) => k.length > 35 ? k.substring(0, 35) + '…' : k),
+    labels: topOrg.map(([k]) => (k.length > LARGO_ETIQUETA_ORGANISMO
+      ? k.substring(0, LARGO_ETIQUETA_ORGANISMO) + '…' : k)),
     datasets: [{ label: t('comun.contratos'), data: topOrg.map(([, v]) => v), backgroundColor: COLOR_PRINCIPAL }],
   }, {
     indexAxis: 'y',
@@ -731,20 +830,12 @@ function renderizarGraficas() {
   }, { columnas: [t('comun.organismo'), t('comun.contratos')], filas: filasRecuento(topOrg) });
 
   // Gráfica 3: Evolución mensual (línea)
-  const conteoMes = {};
-  datos.forEach(c => {
-    if (c.fecha_publicacion) {
-      const mes = c.fecha_publicacion.substring(0, 7);
-      conteoMes[mes] = (conteoMes[mes] || 0) + 1;
-    }
-  });
-  const meses = Object.keys(conteoMes).sort();
-  const etiquetasMes = meses.map(m => { const [a, mo] = m.split('-'); return mo + '/' + a; });
+  const meses = etiquetarSerie(series.meses, m => { const [a, mo] = m.split('-'); return mo + '/' + a; });
   crearOActualizarChart('chart-evolucion', 'line', {
-    labels: etiquetasMes,
+    labels: meses.map(([etiqueta]) => etiqueta),
     datasets: [{
       label: t('indice.graficas.contratosPublicados'),
-      data: meses.map(m => conteoMes[m]),
+      data: meses.map(([, v]) => v),
       borderColor: COLOR_PRINCIPAL,
       backgroundColor: COLOR_RELLENO,
       fill: true,
@@ -756,20 +847,37 @@ function renderizarGraficas() {
     scales: { x: { ticks: { maxTicksLimit: 12, font: { size: 10 } } }, y: { beginAtZero: true } },
   }, {
     columnas: [t('indice.graficas.mes'), t('comun.contratos')],
-    filas: filasRecuento(meses.map((m, i) => [etiquetasMes[i], conteoMes[m]])),
+    filas: filasRecuento(meses),
   });
 
   // Gráfica 4: Distribución por procedimiento (donut)
-  const conteoProcedimiento = {};
-  datos.forEach(c => {
-    const p = c.procedimiento ? Filtros.etiquetaValor('procedimiento', c.procedimiento) : t('comun.sinEspecificar');
-    conteoProcedimiento[p] = (conteoProcedimiento[p] || 0) + 1;
-  });
+  const procedimientos = etiquetarSerie(series.procedimientos,
+    p => (p ? Filtros.etiquetaValor('procedimiento', p) : t('comun.sinEspecificar')));
   crearOActualizarChart('chart-procedimientos', 'doughnut', {
-    labels: Object.keys(conteoProcedimiento),
-    datasets: [{ data: Object.values(conteoProcedimiento), backgroundColor: COLORES.slice(1), borderWidth: 2, borderColor: COLOR_FONDO }],
+    labels: procedimientos.map(([etiqueta]) => etiqueta),
+    datasets: [{ data: procedimientos.map(([, v]) => v), backgroundColor: COLORES.slice(1), borderWidth: 2, borderColor: COLOR_FONDO }],
   }, { plugins: { legend: { position: 'right', labels: { font: { size: 11 } } } } },
-  { columnas: [t('comun.procedimiento'), t('comun.contratos')], filas: filasRecuento(Object.entries(conteoProcedimiento)) });
+  { columnas: [t('comun.procedimiento'), t('comun.contratos')], filas: filasRecuento(procedimientos) });
+}
+
+// Series que esperan a Chart.js para pintarse, o null si no hay ninguna
+let seriesPendientes = null;
+
+/**
+ * Pinta las gráficas cuando Chart.js está disponible (ver
+ * Presentacion.cargarGraficas). Si llegan varias series mientras tanto, solo se
+ * pintan las últimas.
+ * @param {ReturnType<typeof seriesGraficas>} series
+ */
+function renderizarGraficas(series) {
+  const pintadoEnCurso = seriesPendientes !== null;
+  seriesPendientes = series;
+  if (pintadoEnCurso) return;
+  Presentacion.cargarGraficas(document.getElementById(ID_SECCION_GRAFICAS)).then(disponibles => {
+    const ultimas = seriesPendientes;
+    seriesPendientes = null;
+    if (disponibles) pintarGraficas(ultimas);
+  });
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -834,6 +942,16 @@ function marcarOrden() {
   });
 }
 
+/** @param {URLSearchParams} parametros - Toma de ellos el orden de la tabla, si es válido */
+function restaurarOrden(parametros) {
+  const col = parametros.get(EstadoUrl.PARAMETRO.COLUMNA);
+  const dir = parametros.get(EstadoUrl.PARAMETRO.DIRECCION);
+  const columnas = [...document.querySelectorAll(SELECTOR_CABECERAS_ORDEN)].map(th => th.dataset.col);
+  if (!columnas.includes(col) || !Object.hasOwn(ARIA_SORT, dir)) return;
+  estado.ordenCol = col;
+  estado.ordenDir = dir;
+}
+
 function inicializarOrdenacion() {
   document.querySelectorAll(SELECTOR_CABECERAS_ORDEN).forEach(th => {
     th.querySelector('button').addEventListener('click', () => {
@@ -852,18 +970,79 @@ function inicializarOrdenacion() {
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
+// Portada con el resumen, antes de que lleguen los listados
+// ─────────────────────────────────────────────────────────────────────────────
+
+/**
+ * @param {boolean} activos - Si se pueden usar los controles que necesitan los listados
+ */
+function habilitarControles(activos) {
+  document.querySelectorAll(CONTROLES_CON_LISTADOS.join(', ')).forEach(control => {
+    control.disabled = !activos;
+  });
+}
+
+/**
+ * @param {object} resumen - Ver DatosCAM.cargarResumen
+ * @param {Array<{archivo: string}>} marcadas - Entradas del índice marcadas
+ * @returns {boolean} true si resume justo esos listados
+ */
+function resumeSeleccion(resumen, marcadas) {
+  return resumen.archivos.length === marcadas.length
+    && marcadas.every((entrada, i) => entrada.archivo === resumen.archivos[i]);
+}
+
+/**
+ * Pinta la portada con el resumen y desactiva lo que necesita los listados.
+ * @param {object} resumen - De los años marcados
+ * @param {Promise<object[]>} listados - Contratos de esos años, ya pedidos
+ */
+function mostrarResumen(resumen, listados) {
+  const { cifras, periodo, concentracion, graficas, primeraPagina } = resumen;
+  mostrarFechaActualizacion(estado.meta);
+  pintarCifras(cifras, estado.anios);
+  pintarTitular(concentracion);
+  Presentacion.mostrarEntradillaPeriodo(document.getElementById('entradilla-cifras'), periodo);
+  document.getElementById('results-count').textContent = t('indice.cargandoResto');
+  marcarOrden();
+  // Los contratos del resumen no sirven para pedir el detalle: la ficha se abre
+  // con el del listado
+  pintarFilas(primeraPagina, 0,
+    c => listados.then(contratos => contratos.find(otro => otro.id === c.id)));
+  renderizarPaginacion(cifras.total);
+  habilitarControles(false);
+  renderizarGraficas(graficas);
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
 // Punto de entrada
 // ─────────────────────────────────────────────────────────────────────────────
 
 async function init() {
-  // 1. Cargar índice, metadatos y traducciones, y los años por defecto
+  // 1. Cargar índice, metadatos, resumen y traducciones; pintar con el resumen
+  // y cargar los años por defecto
   let datosRaw;
+  let conResumen;
+  // Antes de que cualquier cambio reescriba la URL
+  const parametros = EstadoUrl.leer();
   try {
     let encontrado;
-    [encontrado, estado.meta] = await Promise.all([DatosCAM.cargarIndice(), DatosCAM.cargarMeta(), window.I18n.listo]);
+    let resumen;
+    [encontrado, estado.meta, resumen] = await Promise.all([
+      DatosCAM.cargarIndice(), DatosCAM.cargarMeta(), DatosCAM.cargarResumen(), window.I18n.listo,
+    ]);
     DatosCAM.mostrarPeriodo(encontrado.indice);
-    estado.anios = DatosCAM.montarSelectorAnios(encontrado.indice, mostrarAnios);
-    datosRaw = await DatosCAM.cargarSeleccion(estado.anios);
+    DatosCAM.montarSelectorAnios(encontrado.indice, mostrarAnios);
+    DatosCAM.poblarFiltroUte('filtro-ute');
+    EstadoUrl.preparar();
+    estado.anios = EstadoUrl.restaurarAnios(parametros, encontrado.indice);
+    // Los diálogos sirven ya con la portada del resumen
+    abrirDialogoDetalle = prepararDialogoDetalle(anularFicha);
+    inicializarModalSobre();
+    const listados = DatosCAM.cargarSeleccion(estado.anios);
+    conResumen = Boolean(resumen) && !EstadoUrl.hayFiltros(parametros) && resumeSeleccion(resumen, estado.anios);
+    if (conResumen) mostrarResumen(resumen, listados);
+    datosRaw = await listados;
   } catch (err) {
     console.error(err);
     await window.I18n.listo;
@@ -877,8 +1056,11 @@ async function init() {
   mostrarFechaActualizacion(estado.meta);
 
   // 2. Inicializar UI
-  DatosCAM.poblarFiltroUte('filtro-ute');
+  // Antes de pintar: la paginación decide después qué botones quedan activos
+  if (conResumen) habilitarControles(true);
   inicializarFiltros();
+  EstadoUrl.restaurarFiltros(parametros, estado.datos);
+  restaurarOrden(parametros);
   inicializarOrdenacion();
   aplicarFiltros(); // También actualiza estadísticas y gráficas
   actualizarEntradilla();
@@ -922,7 +1104,7 @@ async function init() {
   });
 
   document.getElementById('btn-siguiente').addEventListener('click', () => {
-    const totalPaginas = Math.ceil(estado.filtrados.length / CONFIG.PAGE_SIZE);
+    const totalPaginas = contarPaginas(estado.filtrados.length);
     if (estado.paginaActual < totalPaginas) {
       estado.paginaActual++;
       renderizarTabla();
@@ -934,11 +1116,14 @@ async function init() {
   // 6. Exportar CSV
   document.getElementById('btn-exportar').addEventListener('click', exportarCsv);
 
-  // 7. Modal de contrato
-  abrirDialogoDetalle = prepararDialogoDetalle(anularFicha);
-
-  // 8. Modal "Sobre los datos"
-  inicializarModalSobre();
+  // 7. Ficha de la URL, ahora y al ir atrás o adelante
+  EstadoUrl.alVolver(actuales => {
+    const id = actuales.get(EstadoUrl.PARAMETRO.CONTRATO);
+    if (id) abrirDesdeUrl(id);
+    else document.getElementById('modal-detalle').close();
+  });
+  const id = parametros.get(EstadoUrl.PARAMETRO.CONTRATO);
+  if (id) abrirDesdeUrl(id);
 }
 
 // Arrancar cuando el DOM esté listo

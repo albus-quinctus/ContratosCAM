@@ -457,6 +457,31 @@ los años en unos 340 ms, sin descargas adicionales. El modal de una empresa del
 ranking pide los trozos de sus 20 contratos de mayor importe: según cómo se
 reparten, de 1 a 20 trozos (15 en la empresa de mayor importe).
 
+### 9.y Resumen precalculado y Chart.js propio (W5)
+
+Medido el 25-12-2026 con los datos de `develop` (67.605 contratos; años por
+defecto 2025 y 2026, 36.749 contratos). Antes: `develop` en 2a7bc3a. Después: la
+portada se pinta con `data/web/resumen.json` (18 KB, 6 KB con gzip) y los
+listados llegan detrás; Chart.js se sirve desde `js/vendor/` y se pide cuando
+las gráficas se ven.
+
+Mismo entorno y misma red que la §9 (4G: 100 ms, 10/3 Mbit/s), CDN bloqueado en
+el "antes", navegador forzado a gzip, caché desactivada, ventana de móvil
+(412 × 915). Medianas de 3 repeticiones (mín–máx). "Pintar" es cuando
+`#stat-total` tiene un dígito y la tabla tiene filas; "Completo", cuando han
+llegado los listados y se puede buscar y filtrar.
+
+| Escenario | Pintar antes (ms) | Pintar después (ms) | Transferido hasta pintar (KB), antes → después | Completo antes (ms) | Completo después (ms) |
+|---|---:|---:|---:|---:|---:|
+| A. Sin ralentizar | 1.019 (975–1.129) | 170 (170–194) | 4.703 → 86 | 1.023 | 1.103 |
+| C. CPU 6× | 5.676 (5.470–5.691) | 1.131 (1.051–2.210) | 4.703 → 86 | 5.697 | 5.959 |
+| E. 4G + CPU 6× | 8.040 (7.808–8.472) | 1.311 (1.237–1.352) | 4.703 → 86 | 8.061 | 8.795 |
+
+En el escenario E la tabla y las cifras pasan de 8,0 s a 1,3 s, por debajo de
+los 3 s de NF-02. La búsqueda y los filtros siguen esperando a los listados,
+unos 0,7 s más que antes porque se piden después del resumen; mientras tanto
+están desactivados y la tabla avisa de que se carga el resto.
+
 ---
 
 ## Anexo: método de medida

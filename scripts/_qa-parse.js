@@ -12,7 +12,10 @@
  * fecha más antigua; 0 ofertas es un contrato desierto), que el histórico solo se lee
  * con --historico, de dentro de sus ZIP, y que cada feed, semanal o
  * histórico, anota su fuente. También parsea anuncios de TED (parse-ted.js)
- * para comprobar que el 0 de ofertas de TED llega intacto hasta transform.
+ * para comprobar que el 0 de ofertas de TED llega intacto hasta transform, que
+ * lee los formatos R2.0.9 (F03 y F06) y R2.0.8, y que solo los avisos de
+ * adjudicación llevan datos de adjudicación. El importe es el total del anuncio
+ * o la suma de sus lotes, y si lleva IVA no pasa al importe sin IVA.
  * Comprueba también que las fechas imposibles (0003-03-30, 2023-02-30…) no
  * llegan a los contratos ni cuentan como la fecha de publicación más antigua.
  * Y que transform traduce los códigos de procedimiento y de tipo con las
@@ -29,6 +32,7 @@ import { FEEDS_HISTORICO, feedDeFicheroSemanal, feedPorClave, periodosHistorico,
 import { FUENTE } from './lib/fuentes.js';
 import { PROCEDIMIENTO } from './lib/procedimientos.js';
 import { TIPO } from './lib/tipos.js';
+import { TRAMITACION } from './lib/tramitacion.js';
 import { ORIGEN_FECHA_PUBLICACION } from './lib/origen-campos.js';
 import { ANIO_MINIMO_FECHA, ANIO_MAXIMO_FECHA } from './lib/fechas.js';
 import { UNIDAD_DURACION } from './lib/duracion.js';
@@ -99,19 +103,24 @@ const ADJUDICACION_POR_DEFECTO = '2026-09-01';
 /** Día de la última modificación (<updated>) de las entradas y del feed de prueba */
 const DIA_ACTUALIZACION = '2026-10-05';
 
+/** Elemento XML con un valor, o nada si no se indica */
+const etiqueta = (nombre, valor) => (valor === undefined ? '' : `
+        <${nombre}>${valor}</${nombre}>`);
+
 /**
  * Resultado de adjudicación de un lote.
  * Las ofertas y la formalización son opcionales: si no se indican, no se emiten
  * sus etiquetas (el resultado queda sin esos datos).
- * @param {{lote: string, empresa: string, nif: string, importe: number, ofertas?: number, formalizacion?: string, adjudicacion?: string}} datos
+ * @param {{lote: string, empresa: string, nif: string, importe: number, ofertas?: number, formalizacion?: string, adjudicacion?: string,
+ *   pyme?: boolean, ofertaMinima?: number, ofertaMaxima?: number}} datos
  * @returns {string}
  */
-function resultado({ lote, empresa, nif, importe, ofertas, formalizacion, adjudicacion = ADJUDICACION_POR_DEFECTO }) {
+function resultado({ lote, empresa, nif, importe, ofertas, formalizacion, adjudicacion = ADJUDICACION_POR_DEFECTO, pyme, ofertaMinima, ofertaMaxima }) {
   return `
       <cac:TenderResult>
         <cbc:ResultCode>8</cbc:ResultCode>
         <cbc:AwardDate>${adjudicacion}</cbc:AwardDate>${ofertas === undefined ? '' : `
-        <cbc:ReceivedTenderQuantity>${ofertas}</cbc:ReceivedTenderQuantity>`}
+        <cbc:ReceivedTenderQuantity>${ofertas}</cbc:ReceivedTenderQuantity>`}${etiqueta('cbc:SMEAwardedIndicator', pyme)}${etiqueta('cbc:LowerTenderAmount', ofertaMinima)}${etiqueta('cbc:HigherTenderAmount', ofertaMaxima)}
         <cac:WinningParty>
           <cac:PartyIdentification><cbc:ID schemeName="NIF">${nif}</cbc:ID></cac:PartyIdentification>
           <cac:PartyName><cbc:Name>${empresa}</cbc:Name></cac:PartyName>
@@ -155,10 +164,10 @@ const TIPO_POR_DEFECTO = '2';
  * Entrada de un feed Atom de PLACSP.
  * El código de procedimiento es opcional: si no se indica, no se emite.
  * La duración también es opcional, y su unidad puede faltar.
- * @param {{expediente: string, jerarquia: string[], identificadores?: {esquema: string, id: string}[], resultados?: object[], anuncios?: object[], procedimiento?: string, tipo?: string, duracion?: {valor: number|string, unidad?: string}}} datos
+ * @param {{expediente: string, jerarquia: string[], identificadores?: {esquema: string, id: string}[], resultados?: object[], anuncios?: object[], procedimiento?: string, tipo?: string, duracion?: {valor: number|string, unidad?: string}, tramitacion?: string, finPlazo?: string}} datos
  * @returns {string}
  */
-function entrada({ expediente, jerarquia, identificadores = [], resultados = [], anuncios = [], procedimiento, tipo = TIPO_POR_DEFECTO, duracion }) {
+function entrada({ expediente, jerarquia, identificadores = [], resultados = [], anuncios = [], procedimiento, tipo = TIPO_POR_DEFECTO, duracion, tramitacion, finPlazo }) {
   // La jerarquía se anida de abajo arriba: el primer padre es el más cercano
   const padres = [...jerarquia].reverse().reduce((interior, nombre) => `
         <cac-place-ext:ParentLocatedParty>
@@ -190,9 +199,10 @@ ${identificadores.map(({ esquema, id }) => `
         <cac:PlannedPeriod>
           <cbc:DurationMeasure${duracion.unidad === undefined ? '' : ` unitCode="${duracion.unidad}"`}>${duracion.valor}</cbc:DurationMeasure>
         </cac:PlannedPeriod>`}
-      </cac:ProcurementProject>${procedimiento === undefined ? '' : `
-      <cac:TenderingProcess>
-        <cbc:ProcedureCode>${procedimiento}</cbc:ProcedureCode>
+      </cac:ProcurementProject>${[procedimiento, tramitacion, finPlazo].every(v => v === undefined) ? '' : `
+      <cac:TenderingProcess>${etiqueta('cbc:ProcedureCode', procedimiento)}${etiqueta('cbc:UrgencyCode', tramitacion)}${finPlazo === undefined ? '' : `
+        <cac:TenderSubmissionDeadlinePeriod>${etiqueta('cbc:EndDate', finPlazo)}
+        </cac:TenderSubmissionDeadlinePeriod>`}
       </cac:TenderingProcess>`}${resultados.map(resultado).join('')}${anuncios.map(anuncio).join('')}
     </cac-place-ext:ContractFolderStatus>
   </entry>`;
@@ -267,6 +277,20 @@ const AVISO_UNIDAD_DESCONOCIDA = `Código de unidad de duración desconocido "${
 /** [valor, unidad, meses] de la duración de un contrato */
 const duracionGuardada = c => [c.duracion_valor, c.duracion_unidad, c.duracion_meses];
 
+// Tramitación, fin de plazo, PYME y ofertas extremas de prueba
+const TRAMITACION_URGENTE = '2';
+const TRAMITACION_DESCONOCIDA = '7';
+const EXPEDIENTE_URGENTE = 'CAM-URGENTE';
+const EXPEDIENTE_TRAMITACION_DESCONOCIDA = 'CAM-TRAMITACION-DESCONOCIDA';
+const FIN_PLAZO = '2026-08-20';
+const DIR3 = 'LA0000001';
+const OFERTAS_EXTREMAS_LOTE_1 = Object.freeze({ pyme: true, ofertaMinima: 800, ofertaMaxima: 1200 });
+const OFERTAS_EXTREMAS_LOTE_2 = Object.freeze({ pyme: false, ofertaMinima: 2000, ofertaMaxima: 2600.25 });
+
+/** Campos nuevos de PLACSP que guarda un contrato */
+const camposPlacsp = c => [c.fecha_fin_plazo, c.tramitacion, c.tramitacion_codigo, c.dir3_organismo,
+  c.adjudicatario_pyme, c.oferta_minima, c.oferta_maxima];
+
 const JERARQUIA_CAM = ['Sector Público', 'Comunidad de Madrid', 'Consejería de Prueba'];
 const JERARQUIA_OTRA = ['Sector Público', 'Comunidad Autónoma de Prueba'];
 
@@ -288,9 +312,11 @@ fs.writeFileSync(path.join(RAIZ, 'data/raw', ficheroSemanal(FEED_PERFILES)), fee
   entrada({
     expediente: 'CAM-LOTES',
     jerarquia: JERARQUIA_CAM,
+    identificadores: [{ esquema: 'DIR3', id: DIR3 }],
+    finPlazo: FIN_PLAZO,
     resultados: [
-      { lote: '1', empresa: 'Empresa Uno SL', nif: 'B11111111', importe: 1000, ofertas: OFERTAS_LOTE_1, formalizacion: FORMALIZACION_LOTE_1 },
-      { lote: '2', empresa: 'Empresa Dos SA', nif: 'A22222222', importe: 2500.5, ofertas: OFERTAS_LOTE_2, formalizacion: FORMALIZACION_LOTE_2 },
+      { lote: '1', empresa: 'Empresa Uno SL', nif: 'B11111111', importe: 1000, ofertas: OFERTAS_LOTE_1, formalizacion: FORMALIZACION_LOTE_1, ...OFERTAS_EXTREMAS_LOTE_1 },
+      { lote: '2', empresa: 'Empresa Dos SA', nif: 'A22222222', importe: 2500.5, ofertas: OFERTAS_LOTE_2, formalizacion: FORMALIZACION_LOTE_2, ...OFERTAS_EXTREMAS_LOTE_2 },
     ],
     // Publicado en 2025 aunque la entrada se modificó en 2026
     anuncios: [
@@ -328,6 +354,8 @@ fs.writeFileSync(path.join(RAIZ, 'data/raw', ficheroSemanal(FEED_PERFILES)), fee
   entrada({ expediente: EXPEDIENTE_PROCEDIMIENTO_DESCONOCIDO, jerarquia: JERARQUIA_CAM, procedimiento: PROCEDIMIENTO_DESCONOCIDO }),
   entrada({ expediente: EXPEDIENTE_PATRIMONIAL, jerarquia: JERARQUIA_CAM, tipo: TIPO_PATRIMONIAL }),
   entrada({ expediente: EXPEDIENTE_TIPO_DESCONOCIDO, jerarquia: JERARQUIA_CAM, tipo: TIPO_DESCONOCIDO }),
+  entrada({ expediente: EXPEDIENTE_URGENTE, jerarquia: JERARQUIA_CAM, tramitacion: TRAMITACION_URGENTE }),
+  entrada({ expediente: EXPEDIENTE_TRAMITACION_DESCONOCIDA, jerarquia: JERARQUIA_CAM, tramitacion: TRAMITACION_DESCONOCIDA }),
   ...DURACIONES.map(({ expediente, duracion }) => entrada({ expediente, jerarquia: JERARQUIA_CAM, duracion })),
   entrada({ expediente: 'OTRA-CCAA', jerarquia: JERARQUIA_OTRA }),
 ]), 'utf-8');
@@ -378,7 +406,7 @@ fs.writeFileSync(path.join(DIR_CONTENIDO_ZIP, 'historico.atom'), feed([
 execFileSync('zip', ['-q', '-j', ZIP_HISTORICO, ...fs.readdirSync(DIR_CONTENIDO_ZIP).map(f => path.join(DIR_CONTENIDO_ZIP, f))]);
 
 // ─────────────────────────────────────────────────────────────────────────────
-// Anuncios de adjudicación de TED de prueba (formulario F03 de 2014)
+// Anuncios de TED de prueba (formularios F03 y F06 de 2014 y formato R2.0.8)
 // ─────────────────────────────────────────────────────────────────────────────
 
 const OFERTAS_TED = 6;
@@ -397,14 +425,22 @@ const TED_TIPO_DOCUMENTO_LICITACION = '3';
 const TED_TIPO_DOCUMENTO_DESCONOCIDO = 'X';
 const TED_LICITACION = 'TED-LICITACION';
 const TED_DOCUMENTO_DESCONOCIDO = 'TED-DOCUMENTO-DESCONOCIDO';
+const IMPORTE_R208 = 307979.5;
+const TED_CON_IVA = '100003-2016';
+
+const FECHA_ENVIO_TED = '20260828';
+const FECHA_ADJUDICACION_TED = '2026-08-03';
+const [ANIO_TED, MES_TED, DIA_TED] = FECHA_ADJUDICACION_TED.split('-');
+const ADJUDICATARIO_TED = 'Empresa TED SL';
+const OBJETO_TED = 'Servicio de prueba de TED';
 
 /**
- * Anuncio de adjudicación de TED de un contrato de Madrid. El número de ofertas
- * es opcional: si no se indica, no se emite su etiqueta.
- * @param {{ofertas?: number, naturaleza?: string}} datos
+ * Anuncio de TED de un contrato de Madrid, con el formulario indicado.
+ * @param {string} formulario - Contenido de FORM_SECTION
+ * @param {{naturaleza?: string, tipoDocumento?: string}} [datos]
  * @returns {string}
  */
-function anuncioTED({ ofertas, naturaleza = NATURALEZA_POR_DEFECTO, tipoDocumento = TED_TIPO_DOCUMENTO }) {
+function sobreTED(formulario, { naturaleza = NATURALEZA_POR_DEFECTO, tipoDocumento = TED_TIPO_DOCUMENTO } = {}) {
   return `<?xml version="1.0" encoding="UTF-8"?>
 <TED_EXPORT>
   <CODED_DATA_SECTION>
@@ -414,31 +450,222 @@ function anuncioTED({ ofertas, naturaleza = NATURALEZA_POR_DEFECTO, tipoDocument
       <ORIGINAL_NUTS CODE="ES300"/>
     </NOTICE_DATA>
     <CODIF_DATA>
-      <DS_DATE_DISPATCH>20260828</DS_DATE_DISPATCH>
+      <DS_DATE_DISPATCH>${FECHA_ENVIO_TED}</DS_DATE_DISPATCH>
       <TD_DOCUMENT_TYPE CODE="${tipoDocumento}"/>
       <NC_CONTRACT_NATURE CODE="${naturaleza}"/>
       <PR_PROC CODE="${TED_PROCEDIMIENTO}"/>
     </CODIF_DATA>
   </CODED_DATA_SECTION>
-  <FORM_SECTION>
+  <FORM_SECTION>${formulario}
+  </FORM_SECTION>
+</TED_EXPORT>`;
+}
+
+/**
+ * Contrato adjudicado de un formulario F03. El número de ofertas y el importe
+ * son opcionales: si no se indican, no se emiten sus etiquetas.
+ * @param {{ofertas?: number, importe?: number}} datos
+ * @returns {string}
+ */
+function adjudicadoF03({ ofertas, importe }) {
+  return `
+      <AWARD_CONTRACT>
+        <AWARDED_CONTRACT>
+          <DATE_CONCLUSION_CONTRACT>${FECHA_ADJUDICACION_TED}</DATE_CONCLUSION_CONTRACT>${ofertas === undefined ? '' : `
+          <NB_TENDERS_RECEIVED>${ofertas}</NB_TENDERS_RECEIVED>`}
+          <CONTRACTOR>
+            <ADDRESS_CONTRACTOR><OFFICIALNAME>${ADJUDICATARIO_TED}</OFFICIALNAME></ADDRESS_CONTRACTOR>
+          </CONTRACTOR>${importe === undefined ? '' : `
+          <VAL_TOTAL CURRENCY="EUR">${importe}</VAL_TOTAL>`}
+        </AWARDED_CONTRACT>
+      </AWARD_CONTRACT>`;
+}
+
+/**
+ * Anuncio con el formulario F03. Sin indicar los contratos adjudicados lleva
+ * uno solo; sin indicar el total, el anuncio no lo da.
+ * @param {{ofertas?: number, total?: number, contratos?: object[], naturaleza?: string, tipoDocumento?: string}} datos
+ * @returns {string}
+ */
+function anuncioTED({ ofertas, total, contratos = [{ ofertas, importe: IMPORTE_TED }], ...datos }) {
+  return sobreTED(`
     <F03_2014>
       <CONTRACTING_BODY>
         <ADDRESS_CONTRACTING_BODY><OFFICIALNAME>Consejería de Prueba</OFFICIALNAME></ADDRESS_CONTRACTING_BODY>
       </CONTRACTING_BODY>
-      <OBJECT_CONTRACT><TITLE><P>Servicio de prueba de TED</P></TITLE></OBJECT_CONTRACT>
+      <OBJECT_CONTRACT>
+        <TITLE><P>${OBJETO_TED}</P></TITLE>${total === undefined ? '' : `
+        <VAL_TOTAL CURRENCY="EUR">${total}</VAL_TOTAL>`}
+      </OBJECT_CONTRACT>${contratos.map(adjudicadoF03).join('')}
+    </F03_2014>`, datos);
+}
+
+/** Anuncio F06 cuyo primer lote quedó sin adjudicar */
+const ANUNCIO_F06 = sobreTED(`
+    <F06_2014>
+      <OBJECT_CONTRACT><TITLE><P>${OBJETO_TED}</P></TITLE></OBJECT_CONTRACT>
+      <AWARD_CONTRACT><NO_AWARDED_CONTRACT/></AWARD_CONTRACT>
       <AWARD_CONTRACT>
-        <AWARDED_CONTRACT>${ofertas === undefined ? '' : `
-          <NB_TENDERS_RECEIVED>${ofertas}</NB_TENDERS_RECEIVED>`}
-          <CONTRACTOR>
-            <ADDRESS_CONTRACTOR><OFFICIALNAME>Empresa TED SL</OFFICIALNAME></ADDRESS_CONTRACTOR>
-          </CONTRACTOR>
-          <VAL_TOTAL CURRENCY="EUR">${IMPORTE_TED}</VAL_TOTAL>
+        <AWARDED_CONTRACT>
+          <DATE_CONCLUSION_CONTRACT>${FECHA_ADJUDICACION_TED}</DATE_CONCLUSION_CONTRACT>
+          <TENDERS><NB_TENDERS_RECEIVED>${OFERTAS_TED}</NB_TENDERS_RECEIVED></TENDERS>
+          <CONTRACTORS>
+            <CONTRACTOR>
+              <ADDRESS_CONTRACTOR><OFFICIALNAME>${ADJUDICATARIO_TED}</OFFICIALNAME></ADDRESS_CONTRACTOR>
+            </CONTRACTOR>
+          </CONTRACTORS>
+          <VALUE><VAL_TOTAL CURRENCY="EUR">${IMPORTE_TED}</VAL_TOTAL></VALUE>
         </AWARDED_CONTRACT>
       </AWARD_CONTRACT>
-    </F03_2014>
-  </FORM_SECTION>
-</TED_EXPORT>`;
+    </F06_2014>`);
+
+/** Marcas de IVA de un coste de R2.0.8 */
+const SIN_IVA = '<EXCLUDING_VAT/>';
+const CON_IVA = '<INCLUDING_VAT><VAT_PRCT FMTVAL="21">21</VAT_PRCT></INCLUDING_VAT>';
+
+// Anuncios con varios lotes: el total del anuncio no coincide con la suma, para
+// distinguir de dónde sale el importe
+const IMPORTES_LOTES = Object.freeze([1000, 2500.5]);
+const SUMA_LOTES = 3500.5;
+const TOTAL_ANUNCIO = 4000;
+const LOTES_F03 = Object.freeze(IMPORTES_LOTES.map(importe => ({ ofertas: OFERTAS_TED, importe })));
+
+/** Lotes de R2.0.8, cada uno con la marca de IVA indicada */
+function lotesR208(...marcas) {
+  return marcas.map((marca, i) => ({ marca, importe: IMPORTES_LOTES[i] }));
 }
+
+/**
+ * Coste de R2.0.8, con el texto como lo escribe TED y la marca de IVA indicada.
+ * @param {string} marca - Elemento que acompaña al importe, o vacío
+ * @param {number} [importe]
+ * @returns {string}
+ */
+function costeR208(marca, importe = IMPORTE_R208) {
+  return `<COSTS_RANGE_AND_CURRENCY_WITH_VAT_RATE CURRENCY="EUR">
+              <VALUE_COST FMTVAL="${importe}">${importe.toLocaleString('es-ES')}</VALUE_COST>${marca}
+            </COSTS_RANGE_AND_CURRENCY_WITH_VAT_RATE>`;
+}
+
+/**
+ * Contrato adjudicado de R2.0.8.
+ * @param {{marca: string, importe?: number}} datos
+ * @returns {string}
+ */
+function adjudicadoR208({ marca, importe }) {
+  return `
+        <AWARD_OF_CONTRACT>
+          <CONTRACT_AWARD_DATE><DAY>${DIA_TED}</DAY><MONTH>${MES_TED}</MONTH><YEAR>${ANIO_TED}</YEAR></CONTRACT_AWARD_DATE>
+          <OFFERS_RECEIVED_NUMBER>${OFERTAS_TED}</OFFERS_RECEIVED_NUMBER>
+          <ECONOMIC_OPERATOR_NAME_ADDRESS>
+            <CONTACT_DATA_WITHOUT_RESPONSIBLE_NAME>
+              <ORGANISATION><OFFICIALNAME>${ADJUDICATARIO_TED}</OFFICIALNAME></ORGANISATION>
+            </CONTACT_DATA_WITHOUT_RESPONSIBLE_NAME>
+          </ECONOMIC_OPERATOR_NAME_ADDRESS>
+          <CONTRACT_VALUE_INFORMATION>
+            ${costeR208(marca, importe)}
+          </CONTRACT_VALUE_INFORMATION>
+        </AWARD_OF_CONTRACT>`;
+}
+
+/**
+ * Anuncio de adjudicación R2.0.8 (FD_CONTRACT_AWARD).
+ * @param {{contratos: object[], total?: {marca: string, importe: number}}} datos
+ * @returns {string}
+ */
+function anuncioR208({ contratos, total }) {
+  return sobreTED(`
+    <CONTRACT_AWARD>
+      <FD_CONTRACT_AWARD>
+        <OBJECT_CONTRACT_INFORMATION_CONTRACT_AWARD_NOTICE>
+          <DESCRIPTION_AWARD_NOTICE_INFORMATION><TITLE_CONTRACT><P>${OBJETO_TED}</P></TITLE_CONTRACT></DESCRIPTION_AWARD_NOTICE_INFORMATION>${total === undefined ? '' : `
+          <TOTAL_FINAL_VALUE>
+            ${costeR208(total.marca, total.importe)}
+          </TOTAL_FINAL_VALUE>`}
+        </OBJECT_CONTRACT_INFORMATION_CONTRACT_AWARD_NOTICE>${contratos.map(adjudicadoR208).join('')}
+      </FD_CONTRACT_AWARD>
+    </CONTRACT_AWARD>`);
+}
+
+/** Anuncio de adjudicación R2.0.8 de sectores especiales */
+const ANUNCIO_R208_SECTORES = sobreTED(`
+    <CONTRACT_AWARD_UTILITIES>
+      <FD_CONTRACT_AWARD_UTILITIES>
+        <AWARD_CONTRACT_CONTRACT_AWARD_UTILITIES>
+          <AWARD_AND_CONTRACT_VALUE>
+            <TITLE_CONTRACT><P>${OBJETO_TED}</P></TITLE_CONTRACT>
+            <DATE_OF_CONTRACT_AWARD><DAY>${DIA_TED}</DAY><MONTH>${MES_TED}</MONTH><YEAR>${ANIO_TED}</YEAR></DATE_OF_CONTRACT_AWARD>
+            <OFFERS_RECEIVED_NUMBER>${OFERTAS_TED}</OFFERS_RECEIVED_NUMBER>
+            <CONTACT_DATA_WITHOUT_RESPONSIBLE_NAME_CHP>
+              <ORGANISATION><OFFICIALNAME>${ADJUDICATARIO_TED}</OFFICIALNAME></ORGANISATION>
+            </CONTACT_DATA_WITHOUT_RESPONSIBLE_NAME_CHP>
+            <INFORMATION_VALUE_CONTRACT>
+              ${costeR208(SIN_IVA)}
+            </INFORMATION_VALUE_CONTRACT>
+          </AWARD_AND_CONTRACT_VALUE>
+        </AWARD_CONTRACT_CONTRACT_AWARD_UTILITIES>
+      </FD_CONTRACT_AWARD_UTILITIES>
+    </CONTRACT_AWARD_UTILITIES>`);
+
+/** Anuncio de sectores especiales con el total, sin detallar ningún contrato */
+const ANUNCIO_R208_SOLO_TOTAL = sobreTED(`
+    <CONTRACT_AWARD_UTILITIES>
+      <FD_CONTRACT_AWARD_UTILITIES>
+        <OBJECT_CONTRACT_AWARD_UTILITIES>
+          ${costeR208(SIN_IVA)}
+        </OBJECT_CONTRACT_AWARD_UTILITIES>
+        <AWARD_CONTRACT_CONTRACT_AWARD_UTILITIES/>
+      </FD_CONTRACT_AWARD_UTILITIES>
+    </CONTRACT_AWARD_UTILITIES>`);
+const TED_SOLO_TOTAL = 'TED-SOLO-TOTAL';
+
+/**
+ * Anuncios de adjudicación de cada formato y [importe sin IVA, importe con IVA]
+ * esperados. El expediente es el número de publicación, con el formato de TED.
+ */
+const ADJUDICACIONES_TED = Object.freeze([
+  { expediente: '100001-2016', caso: 'F06 con un primer lote sin adjudicar', xml: ANUNCIO_F06, importes: [IMPORTE_TED, null] },
+  { expediente: '100002-2016', caso: 'R2.0.8 con importe sin IVA', xml: anuncioR208({ contratos: [{ marca: SIN_IVA }] }), importes: [IMPORTE_R208, null] },
+  { expediente: TED_CON_IVA, caso: 'R2.0.8 con importe con IVA', xml: anuncioR208({ contratos: [{ marca: CON_IVA }] }), importes: [null, IMPORTE_R208] },
+  { expediente: '100004-2016', caso: 'R2.0.8 sin marca de IVA', xml: anuncioR208({ contratos: [{ marca: '' }] }), importes: [null, null] },
+  { expediente: '100005-2016', caso: 'R2.0.8 de sectores especiales', xml: ANUNCIO_R208_SECTORES, importes: [IMPORTE_R208, null] },
+  {
+    expediente: '100006-2016',
+    caso: 'F03 con varios lotes y total del anuncio',
+    xml: anuncioTED({ total: TOTAL_ANUNCIO, contratos: LOTES_F03 }),
+    importes: [TOTAL_ANUNCIO, null],
+  },
+  {
+    expediente: '100007-2016',
+    caso: 'F03 con varios lotes sin total: la suma',
+    xml: anuncioTED({ contratos: LOTES_F03 }),
+    importes: [SUMA_LOTES, null],
+  },
+  {
+    expediente: '100008-2016',
+    caso: 'F03 sin total y con un lote sin importe',
+    xml: anuncioTED({ contratos: [LOTES_F03[0], { ofertas: OFERTAS_TED }] }),
+    importes: [null, null],
+  },
+  {
+    expediente: '100009-2016',
+    caso: 'R2.0.8 con varios lotes y total con IVA',
+    xml: anuncioR208({ total: { marca: CON_IVA, importe: TOTAL_ANUNCIO }, contratos: lotesR208(CON_IVA, CON_IVA) }),
+    importes: [null, TOTAL_ANUNCIO],
+  },
+  {
+    expediente: '100010-2016',
+    caso: 'R2.0.8 con varios lotes con IVA sin total: la suma',
+    xml: anuncioR208({ contratos: lotesR208(CON_IVA, CON_IVA) }),
+    importes: [null, SUMA_LOTES],
+  },
+  {
+    expediente: '100011-2016',
+    caso: 'R2.0.8 sin total y con lotes con distinta marca de IVA',
+    xml: anuncioR208({ contratos: lotesR208(SIN_IVA, CON_IVA) }),
+    importes: [null, null],
+  },
+]);
 
 // parse-ted.js usa el número de publicación (el nombre del fichero) como expediente
 fs.mkdirSync(DIR_TED, { recursive: true });
@@ -448,6 +675,10 @@ fs.writeFileSync(path.join(DIR_TED, `ted-${TED_SIN_OFERTAS}.xml`), anuncioTED({}
 fs.writeFileSync(path.join(DIR_TED, `ted-${TED_TIPO_NO_PROCEDE}.xml`), anuncioTED({ naturaleza: NATURALEZA_NO_PROCEDE }), 'utf-8');
 fs.writeFileSync(path.join(DIR_TED, `ted-${TED_LICITACION}.xml`), anuncioTED({ tipoDocumento: TED_TIPO_DOCUMENTO_LICITACION }), 'utf-8');
 fs.writeFileSync(path.join(DIR_TED, `ted-${TED_DOCUMENTO_DESCONOCIDO}.xml`), anuncioTED({ tipoDocumento: TED_TIPO_DOCUMENTO_DESCONOCIDO }), 'utf-8');
+fs.writeFileSync(path.join(DIR_TED, `ted-${TED_SOLO_TOTAL}.xml`), ANUNCIO_R208_SOLO_TOTAL, 'utf-8');
+for (const { expediente, xml } of ADJUDICACIONES_TED) {
+  fs.writeFileSync(path.join(DIR_TED, `ted-${expediente}.xml`), xml, 'utf-8');
+}
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Tests: periodos y URL del histórico
@@ -549,6 +780,20 @@ console.log('\n📋 Tests: parseo de TED');
   assertDeep('deja el tipo de documento en crudo, sin traducirlo a estado',
     [contratos[TED_LICITACION].tipo_documento_ted, 'estado' in contratos[TED_LICITACION]],
     [TED_TIPO_DOCUMENTO_LICITACION, false]);
+
+  const datosAdjudicacion = c => [c.adjudicatario, c.num_ofertas, c.fecha_adjudicacion];
+  assertDeep('la fecha de adjudicación es la del contrato, no la de envío del anuncio',
+    datosAdjudicacion(contratos[TED_CON_OFERTAS]), [ADJUDICATARIO_TED, OFERTAS_TED, FECHA_ADJUDICACION_TED]);
+  assertDeep('una licitación no lleva datos de adjudicación',
+    [...datosAdjudicacion(contratos[TED_LICITACION]), contratos[TED_LICITACION].importe_sin_iva],
+    [null, null, null, null]);
+  assert('toma el total aunque no se detalle ningún contrato', contratos[TED_SOLO_TOTAL].importe_sin_iva, IMPORTE_R208);
+  for (const { expediente, caso, importes } of ADJUDICACIONES_TED) {
+    const c = contratos[expediente];
+    assertDeep(`${caso}: objeto, adjudicatario, ofertas y fecha`,
+      [c.objeto, ...datosAdjudicacion(c)], [OBJETO_TED, ADJUDICATARIO_TED, OFERTAS_TED, FECHA_ADJUDICACION_TED]);
+    assertDeep(`${caso}: importes`, [c.importe_sin_iva, c.importe_total], importes);
+  }
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -588,6 +833,24 @@ console.log('\n📋 Tests: histórico y transformación');
     [null, PROCEDIMIENTO_DESCONOCIDO]);
   assert('…y transform avisa de él', transformacion.salida.includes(`desconocido "${PROCEDIMIENTO_DESCONOCIDO}" en 1 contratos`), true);
   assert('sin código no hay procedimiento ni código', normalizados['CAM-LOTES'].procedimiento_codigo, null);
+
+  const tramitacionYCodigo = expediente => [normalizados[expediente].tramitacion, normalizados[expediente].tramitacion_codigo];
+  assertDeep('el código de tramitación 2 es urgente, y se guarda el código',
+    tramitacionYCodigo(EXPEDIENTE_URGENTE), [TRAMITACION.URGENTE, TRAMITACION_URGENTE]);
+  assertDeep('un código de tramitación desconocido queda sin tramitación, pero se guarda el código',
+    tramitacionYCodigo(EXPEDIENTE_TRAMITACION_DESCONOCIDA), [null, TRAMITACION_DESCONOCIDA]);
+  assert('…y transform avisa de él',
+    transformacion.salida.includes(`Código de tramitacion desconocido "${TRAMITACION_DESCONOCIDA}" en 1 contratos`), true);
+
+  assertDeep('fin de plazo, DIR3, PYME del primer lote y ofertas extremas de todos',
+    camposPlacsp(normalizados['CAM-LOTES']), [FIN_PLAZO, null, null, DIR3, true, 800, 2600.25]);
+  assertDeep('…y el detalle de cada lote',
+    normalizados['CAM-LOTES'].lotes.map(l => [l.pyme, l.oferta_minima, l.oferta_maxima]),
+    [OFERTAS_EXTREMAS_LOTE_1, OFERTAS_EXTREMAS_LOTE_2].map(o => [o.pyme, o.ofertaMinima, o.ofertaMaxima]));
+  assertDeep('sin plazo, PYME ni ofertas quedan vacíos, y un ID_OC_PLAT no es un DIR3',
+    camposPlacsp(normalizados['CAM-CODIGO-ORGANO']), [null, null, null, null, null, null, null]);
+  assertDeep('TED no trae ninguno de estos campos', camposPlacsp(normalizados[TED_CON_OFERTAS]),
+    [null, null, null, null, null, null, null]);
 
   const tipoYCodigo = expediente => [normalizados[expediente].tipo, normalizados[expediente].tipo_codigo];
   assertDeep('el código de tipo 50 es patrimonial, y se guarda el código',
@@ -643,6 +906,8 @@ console.log('\n📋 Tests: histórico y transformación');
     [OFERTAS_TED, OFERTAS_TED_DESIERTO, null]);
   assertDeep('transform guarda el importe de TED sin inventar el importe con IVA',
     [normalizados[TED_CON_OFERTAS].importe, normalizados[TED_CON_OFERTAS].importe_iva], [IMPORTE_TED, null]);
+  assertDeep('…y un importe de TED con IVA no pasa al importe sin IVA',
+    [normalizados[TED_CON_IVA].importe, normalizados[TED_CON_IVA].importe_iva], [null, IMPORTE_R208]);
 
   const estadoTED = expediente => [normalizados[expediente].estado_xml, normalizados[expediente].estado_codigo];
   assertDeep('TED: un anuncio de adjudicación queda adjudicado',

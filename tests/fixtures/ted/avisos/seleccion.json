@@ -1,5 +1,5 @@
 [
   { "numero": "287455-2016", "caso": "adjudicación (F03_2014) con adjudicatario empresa" },
   { "numero": "267684-2016", "caso": "licitación (F02_2014)" },
-  { "numero": "270139-2016", "caso": "adjudicación en el formato antiguo (R2.0.8): parse-ted.js no lee el adjudicatario ni el importe" }
+  { "numero": "270139-2016", "caso": "adjudicación en el formato antiguo (R2.0.8)" }
 ]

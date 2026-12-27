@@ -9,7 +9,7 @@
  * no identifica a una empresa y no se puede usar para agrupar contratos.
  *
  * La entrada debe venir ya normalizada (mayúsculas y sin símbolos, como la
- * deja normalizarNIF en transform.js). Sin efectos secundarios.
+ * deja normalizarNif en lib/nif-adjudicatario.js). Sin efectos secundarios.
  */
 
 /** Tipos de NIF reconocidos */
@@ -52,6 +52,19 @@ export const PATRONES_NIF_RELLENO = Object.freeze([
  */
 export function esNifDeRelleno(nif) {
   return NIFS_DE_RELLENO.includes(nif) || PATRONES_NIF_RELLENO.some(patron => patron.test(nif));
+}
+
+/** DNI al que la fuente antepone un cero que no es suyo (0 + 8 cifras + letra) */
+export const PATRON_DNI_CERO_SOBRANTE = /^0(\d{8}[A-Z])$/;
+
+/**
+ * Quita el cero que sobra delante de un DNI. Cualquier otro valor se devuelve
+ * tal cual.
+ * @param {string|null} nif
+ * @returns {string|null}
+ */
+export function sinCeroSobrante(nif) {
+  return nif?.replace(PATRON_DNI_CERO_SOBRANTE, '$1') ?? nif;
 }
 
 /** Letras del control de DNI, NIE y KLM, indexadas por el resto de dividir entre 23 */

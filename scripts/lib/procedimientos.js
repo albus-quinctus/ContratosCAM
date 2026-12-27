@@ -83,3 +83,37 @@ export const PROCEDIMIENTOS_TED = Object.freeze({
   'V': PROCEDIMIENTO.NEGOCIADO_SIN_PUBLICIDAD, // Adjudicación sin publicación previa
   'Z': null, // Sin especificar
 });
+
+/** Métodos de contratación de OCDS (lista de códigos `method`) */
+export const METODO_OCDS = Object.freeze({
+  OPEN: 'open',
+  SELECTIVE: 'selective',
+  LIMITED: 'limited',
+  DIRECT: 'direct',
+});
+
+/**
+ * `tender.procurementMethod` de OCDS de cada procedimiento (lib/ocds.js).
+ * null: el procedimiento no dice el método y el campo se omite.
+ * Equivalencias sin verificar contra la guía oficial: basado en acuerdo marco,
+ * derivado de asociación para la innovación y concurso de proyectos.
+ */
+export const PROCEDIMIENTOS_OCDS = Object.freeze({
+  [PROCEDIMIENTO.ABIERTO]: METODO_OCDS.OPEN,
+  [PROCEDIMIENTO.ABIERTO_SIMPLIFICADO]: METODO_OCDS.OPEN,
+  [PROCEDIMIENTO.ABIERTO_SIMPLIFICADO_ABREVIADO]: METODO_OCDS.OPEN,
+  [PROCEDIMIENTO.RESTRINGIDO]: METODO_OCDS.SELECTIVE,
+  [PROCEDIMIENTO.NEGOCIADO_CON_PUBLICIDAD]: METODO_OCDS.SELECTIVE,
+  [PROCEDIMIENTO.LICITACION_CON_NEGOCIACION]: METODO_OCDS.SELECTIVE,
+  [PROCEDIMIENTO.DIALOGO_COMPETITIVO]: METODO_OCDS.SELECTIVE,
+  [PROCEDIMIENTO.ASOCIACION_INNOVACION]: METODO_OCDS.SELECTIVE,
+  [PROCEDIMIENTO.SISTEMA_DINAMICO]: METODO_OCDS.SELECTIVE,
+  [PROCEDIMIENTO.BASADO_ACUERDO_MARCO]: METODO_OCDS.SELECTIVE,
+  [PROCEDIMIENTO.NEGOCIADO_SIN_PUBLICIDAD]: METODO_OCDS.LIMITED,
+  [PROCEDIMIENTO.DERIVADO_ASOCIACION_INNOVACION]: METODO_OCDS.LIMITED,
+  [PROCEDIMIENTO.MENOR]: METODO_OCDS.DIRECT,
+  [PROCEDIMIENTO.NEGOCIADO]: null,
+  [PROCEDIMIENTO.CONCURSO_PROYECTOS]: null,
+  [PROCEDIMIENTO.NORMAS_INTERNAS]: null,
+  [PROCEDIMIENTO.OTROS]: null,
+});

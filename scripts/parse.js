@@ -25,6 +25,7 @@ import { entero, texto } from './lib/xml.js';
 import { esFechaImposible } from './lib/fechas.js';
 import { sumarImportes } from './lib/importes.js';
 import { avisarUnidadesDesconocidas, duracionDe } from './lib/duracion.js';
+import { ESQUEMA_NIF, nifDeIdentificadores } from './lib/nif-adjudicatario.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const RAW_DIR = path.join(__dirname, '../data/raw');
@@ -63,14 +64,41 @@ const parser = new XMLParser({
   trimValues: true,
 });
 
-/** Esquema de los identificadores que son un NIF */
-const ESQUEMA_NIF = 'NIF';
+/** Esquema del identificador DIR3 (directorio común de órganos y oficinas) */
+const ESQUEMA_DIR3 = 'DIR3';
 
 /**
  * Esquemas de los identificadores que son un código de órgano: DIR3 en los
  * perfiles alojados en PLACSP e ID_OC_PLAT en las plataformas agregadas.
  */
-const ESQUEMAS_CODIGO_ORGANO = ['DIR3', 'ID_OC_PLAT'];
+const ESQUEMAS_CODIGO_ORGANO = [ESQUEMA_DIR3, 'ID_OC_PLAT'];
+
+/** Textos de un indicador booleano */
+const INDICADORES = new Map([['true', true], ['false', false]]);
+
+/** Campos que se leen de <cac:TenderingProcess> */
+const CAMPOS_TENDERING_PROCESS = Object.freeze([
+  { campo: 'fecha_fin_plazo', ruta: ['cac:TenderSubmissionDeadlinePeriod', 'cbc:EndDate'], conversor: texto },
+  { campo: 'tramitacion_code', ruta: ['cbc:UrgencyCode'], conversor: texto },
+]);
+
+/** Campos que se leen de cada <cac:TenderResult> */
+const CAMPOS_RESULTADO = Object.freeze([
+  { campo: 'pyme', ruta: ['cbc:SMEAwardedIndicator'], conversor: indicador },
+  { campo: 'oferta_minima', ruta: ['cbc:LowerTenderAmount'], conversor: importe },
+  { campo: 'oferta_maxima', ruta: ['cbc:HigherTenderAmount'], conversor: importe },
+]);
+
+/**
+ * Datos del contrato que se calculan a partir de sus adjudicaciones: la PYME es
+ * la del primer resultado (como el adjudicatario) y las ofertas, las extremas
+ * de todos los lotes.
+ */
+const AGREGADOS_ADJUDICACION = Object.freeze([
+  { campo: 'adjudicatario_pyme', de: 'pyme', agregar: valores => valores[0] ?? null },
+  { campo: 'oferta_minima', de: 'oferta_minima', agregar: minimo },
+  { campo: 'oferta_maxima', de: 'oferta_maxima', agregar: maximo },
+]);
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Funciones de extracción
@@ -104,14 +132,44 @@ function importe(node) {
 }
 
 /**
- * Máximo de los valores conocidos de una lista.
+ * Lee un indicador booleano. El parser entrega «true» y «false» como booleanos.
+ * @param {*} node
+ * @returns {boolean|null}
+ */
+function indicador(node) {
+  if (typeof node === 'boolean') return node;
+  const val = texto(node);
+  return INDICADORES.has(val) ? INDICADORES.get(val) : null;
+}
+
+/**
+ * Extremo de los valores conocidos de una lista.
  * @param {(number|null)[]} valores
+ * @param {(...n: number[]) => number} elegir - Math.min o Math.max
  * @returns {number|null} null si no hay ningún valor conocido
  */
-function maximo(valores) {
+function extremo(valores, elegir) {
   const conocidos = valores.filter(v => v != null);
   if (conocidos.length === 0) return null;
-  return Math.max(...conocidos);
+  return elegir(...conocidos);
+}
+
+function minimo(valores) {
+  return extremo(valores, Math.min);
+}
+
+function maximo(valores) {
+  return extremo(valores, Math.max);
+}
+
+/**
+ * Lee de un nodo los campos de una lista de configuración.
+ * @param {object} nodo
+ * @param {{campo: string, ruta: string[], conversor: (node: *) => *}[]} campos
+ * @returns {object}
+ */
+function leerCampos(nodo, campos) {
+  return Object.fromEntries(campos.map(({ campo, ruta, conversor }) => [campo, conversor(get(nodo, ...ruta))]));
 }
 
 /**
@@ -135,13 +193,8 @@ function fechaMasTemprana(fechas) {
  */
 function extraerAdjudicacion(result) {
   // Adjudicatario
-  let nifAdjudicatario = null;
-  const winningParty = get(result, 'cac:WinningParty', 'cac:PartyIdentification');
-  if (winningParty) {
-    const ids = Array.isArray(winningParty) ? winningParty : [winningParty];
-    const nifEntry = ids.find(id => get(id, 'cbc:ID', '@_schemeName') === ESQUEMA_NIF);
-    if (nifEntry) nifAdjudicatario = texto(get(nifEntry, 'cbc:ID'));
-  }
+  const identificadores = (get(result, 'cac:WinningParty', 'cac:PartyIdentification') || [])
+    .map(id => ({ esquema: get(id, 'cbc:ID', '@_schemeName'), valor: texto(get(id, 'cbc:ID')) }));
   const adjudicatario = texto(get(result, 'cac:WinningParty', 'cac:PartyName', 'cbc:Name'));
 
   // Lote e importe de adjudicación
@@ -156,12 +209,13 @@ function extraerAdjudicacion(result) {
   return {
     lote: texto(get(awarded, 'cbc:ProcurementProjectLotID')),
     adjudicatario,
-    nif_adjudicatario: nifAdjudicatario,
+    nif_adjudicatario: nifDeIdentificadores(identificadores),
     importe_adjudicacion: importe(get(legalTotal, 'cbc:TaxExclusiveAmount')),
     importe_adjudicacion_iva: importe(get(legalTotal, 'cbc:PayableAmount')),
     fecha_adjudicacion: texto(get(result, 'cbc:AwardDate')),
     num_ofertas: entero(get(result, 'cbc:ReceivedTenderQuantity')),
     fecha_formalizacion: texto(get(contrato, 'cbc:IssueDate')),
+    ...leerCampos(result, CAMPOS_RESULTADO),
   };
 }
 
@@ -218,6 +272,9 @@ function extraerContrato(entry, fuente) {
     .filter(p => ESQUEMAS_CODIGO_ORGANO.includes(get(p, 'cbc:ID', '@_schemeName')))
     .map(p => texto(get(p, 'cbc:ID')))
     .filter(Boolean);
+
+  const dir3Organismo = texto(get(
+    (partyIds || []).find(p => get(p, 'cbc:ID', '@_schemeName') === ESQUEMA_DIR3), 'cbc:ID'));
 
   // Jerarquía de organismos padre (para filtrar por CAM)
   const jerarquia = extraerJerarquia(locatedParty);
@@ -290,6 +347,9 @@ function extraerContrato(entry, fuente) {
   const numOfertas = maximo(adjudicaciones.map(a => a.num_ofertas));
   const fechaFormalizacion = fechaMasTemprana(adjudicaciones.map(a => a.fecha_formalizacion));
 
+  const agregados = Object.fromEntries(AGREGADOS_ADJUDICACION.map(
+    ({ campo, de, agregar }) => [campo, agregar(adjudicaciones.map(a => a[de]))]));
+
   // URL del anuncio
   const urlOrigen = texto(get(entry, 'link', '@_href'));
 
@@ -307,6 +367,7 @@ function extraerContrato(entry, fuente) {
     organismo: organismoNombre,
     nif_organismo: nifOrganismo,
     codigos_organo: codigosOrgano,
+    dir3_organismo: dir3Organismo,
     jerarquia,
     importe_sin_iva: importeSinIva,
     importe_total: importeTotal,
@@ -318,6 +379,8 @@ function extraerContrato(entry, fuente) {
     fecha_adjudicacion: fechaAdjudicacion,
     fecha_formalizacion: fechaFormalizacion,
     num_ofertas: numOfertas,
+    ...agregados,
+    ...leerCampos(tenderingProcess, CAMPOS_TENDERING_PROCESS),
     fecha_publicacion: fechaPublicacion,
     fecha_actualizacion: fechaActualizacion,
     provincia,
