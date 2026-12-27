@@ -247,7 +247,8 @@
       "valorEstimado": "Estimated value",
       "marcasImporte": "About this amount",
       "copiaDe": "Copy of",
-      "publicadoTambienComo": "Also published as"
+      "publicadoTambienComo": "Also published as",
+      "sobreLaFecha": "About the date"
     },
     "statContratos": "contracts in {{anios}}",
     "statContratosRango": "contracts from {{desde}} to {{hasta}}",
@@ -381,7 +382,11 @@
       "simbolico": "The amount is under €10. This usually happens in contracts with no direct cost (concessions, contracts paid by users) or in unit prices published as if they were the total. It is added up as published by the source.",
       "lotes_superan": "The amounts of the contract's lots add up to more than the contract's awarded amount. The source does not make clear which of the two figures is right. The contract's amount is the one added up.",
       "no_es_gasto": "A property or private-law contract whose amount the public body does not spend: it receives it as income (sale of plots, buildings or other assets), borrows it (loans and credit operations) or it is paid by whoever uses a public asset (concessions for the use of public property). It is recognised by its subject. It is shown as is, with this mark, but it is <strong>not added</strong> to the totals."
-    }
+    },
+    "fechaPublicacionTitulo": "The publication date",
+    "completitudTitulo": "What data is missing",
+    "fechaPublicacionTexto": "The publication date is that of the notice at the source, not of the award, which is usually earlier. Contracts are grouped by year according to their publication date, so a contract awarded at the end of one year may count in the next. The contract details say so when publication and award fall in different years, or when the source has no notice and the date is that of its last update.",
+    "completitudTexto": "Not every contract publishes every item. This table shows how many contracts have each one, counting all publications, copies included. A missing item is not always an error: a contract not yet awarded has no contractor and no award date."
   },
   "proyecto": {
     "antetitulo": "An open-source civic project",
@@ -407,5 +412,38 @@
     "copia_exacta": "same award published twice",
     "fase_previa": "record of an earlier stage",
     "otro_adjudicatario_mismo_importe": "same amount with another company"
+  },
+  "completitud": {
+    "anio": "Year",
+    "anioTodos": "All years",
+    "caption": "Contracts with each item",
+    "colDato": "Item",
+    "colConDato": "Contracts with it",
+    "colPct": "%",
+    "nDeM": "{{n}} of {{m}}",
+    "pendiente": "pending a reload",
+    "nif": "Without tax ID (NIF): {{sinNif}} of {{adjudicados}} contracts with a contractor ({{pct}}).",
+    "errorCarga": "The table of missing data could not be loaded.",
+    "campos": {
+      "expediente": "File number",
+      "objeto": "Subject",
+      "tipo": "Type",
+      "procedimiento": "Procedure",
+      "estado": "Status",
+      "organismo": "Contracting body",
+      "importe": "Amount (excl. VAT)",
+      "importe_iva": "Amount (incl. VAT)",
+      "valor_estimado": "Estimated value",
+      "adjudicatario": "Contractor",
+      "nif_adjudicatario": "Contractor tax ID (NIF)",
+      "fecha_publicacion": "Publication date",
+      "fecha_adjudicacion": "Award date",
+      "fecha_formalizacion": "Signature date",
+      "num_ofertas": "Bids received"
+    }
+  },
+  "avisosFecha": {
+    "fecha_respaldo": "No notice date: this is the update date",
+    "otro_anio_adjudicacion": "Published and awarded in different years"
   }
 }

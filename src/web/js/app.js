@@ -375,6 +375,21 @@ function htmlMarcasFicha(c) {
 }
 
 /**
+ * Avisos sobre las fechas en la ficha, cada uno con enlace a su explicación.
+ * @param {object} c - Contrato completo
+ * @returns {string} Vacío si no tiene avisos
+ */
+function htmlAvisosFecha(c) {
+  const avisos = DatosCAM.marcasFecha(c)
+    .map(({ texto, url }) => '<a class="badge badge--marca" href="' + esc(url) + '">' + esc(texto) + '</a>')
+    .join(' ');
+  return avisos
+    ? '<div class="modal-field"><div class="modal-field-label">' + esc(t('indice.detalle.sobreLaFecha')) + '</div>' +
+      '<div class="modal-field-value marcas-importe">' + avisos + '</div></div>'
+    : '';
+}
+
+/**
  * Otras publicaciones del mismo contrato: en una copia, la principal (con el
  * caso de la copia); en la principal, sus copias. Cada una con su fecha y el
  * enlace a su anuncio.
@@ -560,6 +575,7 @@ function htmlFicha(c, urlFicha) {
         '<div class="modal-field-value">' + c.num_ofertas + '</div></div>'
       : '') +
     '</div>' +
+    htmlAvisosFecha(c) +
     // Sección de datos enriquecidos TED-UE (solo si hay datos)
     ((c.criterios_adjudicacion || c.ted_publication_number)
       ? '<hr class="modal-divider" />' +

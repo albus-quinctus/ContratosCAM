@@ -3,7 +3,7 @@
  *
  * Suite de tests de los datos que publica la web (scripts/lib/datos-web.js):
  * reparto de cada año en listado y trozos de detalle, formato compactado,
- * índice, resumen de la portada, y que la web no usa ningún campo que se haya
+ * índice, resumen de la portada, completitud, avisos de fecha, y que la web no usa ningún campo que se haya
  * quedado fuera.
  *
  * Uso: node scripts/_qa-datos-web.js
@@ -16,6 +16,8 @@ import {
   RUTA_DATOS_WEB, CAMPOS_LISTADO, DERIVADOS_LISTADO, CAMPOS_DETALLE, DERIVADOS_DETALLE,
   compactar, nombreTrozo, datosWebDeArchivo, indiceWeb, repartoLotes,
   ANIOS_POR_DEFECTO, ARCHIVO_RESUMEN, VERSION_RESUMEN, resumenPortada,
+  ARCHIVO_COMPLETITUD, VERSION_COMPLETITUD, completitudWeb, AVISO_FECHA, avisosFecha,
+  CAMPOS_TABLA_COMPLETITUD, CAMPOS_PENDIENTES_RECARGA,
 } from './lib/datos-web.js';
 import { CalculosCAM } from './lib/calculos-web.js';
 import { claveEmpresa } from './lib/entity-resolver.js';
@@ -25,6 +27,8 @@ import { CASO_DUPLICADO, CASOS_DUPLICADO } from './lib/duplicados.js';
 import { PROCEDIMIENTOS_VALIDOS } from './lib/procedimientos.js';
 import { TIPOS_VALIDOS } from './lib/tipos.js';
 import { ARCHIVO_SIN_FECHA } from './lib/almacen-contratos.js';
+import { calcularCompletitud, calcularAdjudicadosSinNif } from './lib/completitud.js';
+import { ORIGEN_FECHA_PUBLICACION } from './lib/origen-campos.js';
 import { FUENTE } from './lib/fuentes.js';
 import { assert, assertDeep, terminar } from './lib/qa.js';
 
@@ -55,6 +59,19 @@ function numeroConstante(codigo, constante) {
 function valorConstante(codigo, constante) {
   const declaracion = codigo.match(new RegExp(`const ${constante} = '([^']*)';`));
   return declaracion ? declaracion[1] : null;
+}
+
+/**
+ * Texto de una clave de traducción, aceptando sus formas de plural.
+ * @param {object} locale
+ * @param {string} clave - Clave con puntos (p. ej. 'notas.techo')
+ * @returns {string|undefined}
+ */
+function textoDeClave(locale, clave) {
+  const partes = clave.split('.');
+  const ultima = partes.pop();
+  const nodo = partes.reduce((n, parte) => (n ? n[parte] : undefined), locale);
+  return nodo ? (nodo[ultima] ?? nodo[`${ultima}_other`]) : undefined;
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -505,6 +522,71 @@ console.log('\n📋 Tests: ningún campo que use la web se queda fuera');
     [...CAMPOS_LISTADO, ...CAMPOS_DETALLE].map(campo => completo[campo]));
 }
 
+console.log('\n📋 Tests: completitud de los datos');
+
+{
+  const GENERADO_EN = '2026-12-21T16:00:00.000Z';
+  const porAnio = [
+    { anio: '2026', contratos: [contrato(1), contrato(2, { nif_adjudicatario: null, num_ofertas: null })] },
+    { anio: null, contratos: [contrato(3, { adjudicatario: null, fecha_publicacion: null, duplicado_de: 'id-1' })] },
+  ];
+  const todos = porAnio.flatMap(a => a.contratos);
+  const completitud = completitudWeb(porAnio, GENERADO_EN);
+
+  assert('Lleva la versión del formato', completitud.version, VERSION_COMPLETITUD);
+  assert('Lleva la fecha de los datos', completitud.generado_en, GENERADO_EN);
+  assertDeep('El total es calcularCompletitud de todos, copias incluidas',
+    completitud.total.campos, calcularCompletitud(todos));
+  assertDeep('El NIF del total es calcularAdjudicadosSinNif', completitud.total.nif, calcularAdjudicadosSinNif(todos));
+  assertDeep('Cada año es calcularCompletitud de sus contratos, en el orden recibido',
+    completitud.porAnio.map(a => [a.anio, a.campos, a.nif]),
+    porAnio.map(a => [a.anio, calcularCompletitud(a.contratos), calcularAdjudicadosSinNif(a.contratos)]));
+  assert('Los años suman el total',
+    completitud.porAnio.reduce((suma, a) => suma + a.contratos, 0), completitud.total.contratos);
+  assertDeep('Lleva las filas de la tabla', completitud.tabla, CAMPOS_TABLA_COMPLETITUD);
+  assert('Cada fila de la tabla tiene su cifra',
+    CAMPOS_TABLA_COMPLETITUD.every(campo => campo in completitud.total.campos), true);
+  assertDeep('Los pendientes de recarga están en la tabla',
+    CAMPOS_PENDIENTES_RECARGA.filter(campo => !CAMPOS_TABLA_COMPLETITUD.includes(campo)), []);
+}
+
+console.log('\n📋 Tests: avisos de fecha');
+
+{
+  const avisos = cambios => avisosFecha(contrato(1, cambios));
+  assertDeep('Publicado y adjudicado el mismo año: sin avisos', avisos(), []);
+  assertDeep('Años distintos',
+    avisos({ fecha_adjudicacion: '2025-12-30' }), [AVISO_FECHA.OTRO_ANIO_ADJUDICACION]);
+  assertDeep('Sin fecha de adjudicación no hay aviso', avisos({ fecha_adjudicacion: null }), []);
+  assertDeep('Sin fecha de publicación no hay aviso', avisos({ fecha_publicacion: null }), []);
+  assertDeep('Fecha de respaldo',
+    avisos({ origen_fecha_publicacion: ORIGEN_FECHA_PUBLICACION.RESPALDO }), [AVISO_FECHA.FECHA_RESPALDO]);
+  assertDeep('Fecha de anuncio: sin aviso',
+    avisos({ origen_fecha_publicacion: ORIGEN_FECHA_PUBLICACION.ANUNCIO }), []);
+
+  const resultado = datosWebDeArchivo(ENTRADA_2026,
+    [contrato(1, { fecha_adjudicacion: '2025-12-30' }), contrato(2)], TROZO_PRUEBA);
+  const detalle = fichero(resultado, resultado.entradaIndice.detalle[0]).contenido;
+  assertDeep('Los avisos van en el detalle', detalle['id-1'].avisos_fecha, [AVISO_FECHA.OTRO_ANIO_ADJUDICACION]);
+  assert('Sin avisos no se publica el campo', 'avisos_fecha' in detalle['id-2'], false);
+
+  const sobre = fs.readFileSync(SOBRE_HTML, 'utf-8');
+  assert('sobre.html tiene el ancla a la que enlazan los avisos',
+    sobre.includes(`id="${valorConstante(leerJsWeb('datos.js'), 'ANCLA_FECHA_PUBLICACION')}"`), true);
+
+  const clavesSobreJs = [...leerJsWeb('sobre.js').matchAll(/\bt\('([a-zA-Z.]*[a-zA-Z])'/g)].map(m => m[1]);
+  assert('Se encuentran las claves de traducción de sobre.js', clavesSobreJs.includes('completitud.nif'), true);
+  for (const idioma of ['es', 'en']) {
+    const locale = JSON.parse(fs.readFileSync(path.join(LOCALES_DIR, `${idioma}.json`), 'utf-8'));
+    assertDeep(`locales/${idioma}.json: avisosFecha == AVISO_FECHA`,
+      Object.keys(locale.avisosFecha).sort(), Object.values(AVISO_FECHA).sort());
+    assertDeep(`locales/${idioma}.json: completitud.campos == filas de la tabla`,
+      Object.keys(locale.completitud.campos), [...CAMPOS_TABLA_COMPLETITUD]);
+    assertDeep(`locales/${idioma}.json: existen las claves que usa sobre.js`,
+      clavesSobreJs.filter(clave => !textoDeClave(locale, clave)), []);
+  }
+}
+
 console.log('\n📋 Tests: configuración');
 
 assertDeep('Ningún campo está a la vez en el listado y en el detalle',
@@ -520,6 +602,11 @@ assert('ARCHIVO_RESUMEN de datos.js coincide con el de scripts/lib/datos-web.js'
 assert('VERSION_RESUMEN de datos.js coincide con la de scripts/lib/datos-web.js',
   numeroConstante(leerJsWeb('datos.js'), 'VERSION_RESUMEN'), VERSION_RESUMEN);
 
+assert('ARCHIVO_COMPLETITUD de datos.js coincide con el de scripts/lib/datos-web.js',
+  valorConstante(leerJsWeb('datos.js'), 'ARCHIVO_COMPLETITUD'), ARCHIVO_COMPLETITUD);
+assert('VERSION_COMPLETITUD de datos.js coincide con la de scripts/lib/datos-web.js',
+  numeroConstante(leerJsWeb('datos.js'), 'VERSION_COMPLETITUD'), VERSION_COMPLETITUD);
+
 console.log('\n📋 Tests: etiquetas de tipo y procedimiento (src/web/locales)');
 
 for (const idioma of ['es', 'en']) {
@@ -531,19 +618,6 @@ for (const idioma of ['es', 'en']) {
 }
 
 console.log('\n📋 Tests: marcas de importe en la web (locales y sobre.html)');
-
-/**
- * Texto de una clave de traducción, aceptando sus formas de plural.
- * @param {object} locale
- * @param {string} clave - Clave con puntos (p. ej. 'notas.techo')
- * @returns {string|undefined}
- */
-function textoDeClave(locale, clave) {
-  const partes = clave.split('.');
-  const ultima = partes.pop();
-  const nodo = partes.reduce((n, parte) => (n ? n[parte] : undefined), locale);
-  return nodo ? (nodo[ultima] ?? nodo[`${ultima}_other`]) : undefined;
-}
 
 {
   const AVISOS = Object.values(AVISO_IMPORTE);

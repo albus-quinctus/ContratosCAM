@@ -247,7 +247,8 @@
       "valorEstimado": "Valor estimado",
       "marcasImporte": "Sobre este importe",
       "copiaDe": "Copia de",
-      "publicadoTambienComo": "Publicado también como"
+      "publicadoTambienComo": "Publicado también como",
+      "sobreLaFecha": "Sobre la fecha"
     },
     "statContratos": "contratos en {{anios}}",
     "statContratosRango": "contratos de {{desde}} a {{hasta}}",
@@ -381,7 +382,11 @@
       "simbolico": "El importe es menor de 10 €. Suele pasar en contratos sin coste directo (concesiones, contratos en los que paga el usuario) o en importes unitarios publicados como si fueran el total. Se suma como lo publica la fuente.",
       "lotes_superan": "Los importes de los lotes del contrato suman más que el importe adjudicado del contrato. La fuente no deja claro cuál de las dos cifras es la buena. Se suma el importe del contrato.",
       "no_es_gasto": "Es un contrato patrimonial o privado cuyo importe la Administración no gasta: lo ingresa (venta de parcelas, inmuebles u otros bienes), lo recibe prestado (préstamos y operaciones de crédito) o lo paga quien usa un bien público (concesiones demaniales y aprovechamientos). Se reconoce por su objeto. Se muestra tal cual, con esta marca, pero <strong>no se suma</strong> en los totales."
-    }
+    },
+    "fechaPublicacionTitulo": "La fecha de publicación",
+    "completitudTitulo": "Qué datos faltan",
+    "fechaPublicacionTexto": "La fecha de publicación es la del anuncio en la fuente, no la de la adjudicación, que suele ser anterior. Los contratos se agrupan por año según su fecha de publicación, así que un contrato adjudicado a finales de un año puede contar en el siguiente. La ficha avisa cuando la publicación y la adjudicación son de años distintos, o cuando la fuente no trae ningún anuncio y la fecha es la de su última actualización.",
+    "completitudTexto": "No todos los contratos publican todos los datos. Esta tabla dice en cuántos consta cada uno, contando todas las publicaciones, incluidas las copias. Que un dato falte no siempre es un error: un contrato aún sin adjudicar no tiene adjudicatario ni fecha de adjudicación."
   },
   "proyecto": {
     "antetitulo": "Un proyecto cívico de código abierto",
@@ -407,5 +412,38 @@
     "copia_exacta": "misma adjudicación publicada dos veces",
     "fase_previa": "ficha de una fase anterior",
     "otro_adjudicatario_mismo_importe": "mismo importe con otra empresa"
+  },
+  "completitud": {
+    "anio": "Año",
+    "anioTodos": "Todos los años",
+    "caption": "Contratos con cada dato",
+    "colDato": "Dato",
+    "colConDato": "Contratos con el dato",
+    "colPct": "%",
+    "nDeM": "{{n}} de {{m}}",
+    "pendiente": "pendiente de volver a cargar",
+    "nif": "Sin NIF: {{sinNif}} de {{adjudicados}} contratos con adjudicatario ({{pct}}).",
+    "errorCarga": "No se ha podido cargar la tabla de datos que faltan.",
+    "campos": {
+      "expediente": "Expediente",
+      "objeto": "Objeto",
+      "tipo": "Tipo",
+      "procedimiento": "Procedimiento",
+      "estado": "Estado",
+      "organismo": "Organismo",
+      "importe": "Importe (sin IVA)",
+      "importe_iva": "Importe (con IVA)",
+      "valor_estimado": "Valor estimado",
+      "adjudicatario": "Adjudicatario",
+      "nif_adjudicatario": "NIF del adjudicatario",
+      "fecha_publicacion": "Fecha de publicación",
+      "fecha_adjudicacion": "Fecha de adjudicación",
+      "fecha_formalizacion": "Fecha de formalización",
+      "num_ofertas": "Ofertas recibidas"
+    }
+  },
+  "avisosFecha": {
+    "fecha_respaldo": "Sin fecha de anuncio: es la de actualización",
+    "otro_anio_adjudicacion": "Publicado y adjudicado en años distintos"
   }
 }
