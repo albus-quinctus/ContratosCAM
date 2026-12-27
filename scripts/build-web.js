@@ -10,6 +10,8 @@
  *   y su detalle en trozos, y el resumen con el que se pinta la portada antes de
  *   bajar los listados (ver scripts/lib/datos-web.js). Solo escribe en _site/;
  *   los datos de data/ no se modifican.
+ * - Genera los indicadores de competencia (indicadores.json, ver
+ *   scripts/lib/indicadores.js) junto a los datos de la web.
  * - Genera las páginas de cada idioma (la raíz y p. ej. _site/en/) a partir de
  *   las páginas en español: mismo HTML con su `lang`, las rutas a los recursos
  *   compartidos relativas a su directorio y, para buscadores y redes sociales,
@@ -32,6 +34,7 @@ import { PUBLICADO_DIR, INDICE_ARCHIVO, leerIndice, leerArchivoContratos } from 
 import { RUTA_DATOS_WEB, ARCHIVO_RESUMEN, datosWebDeArchivo, indiceWeb, resumenPortada } from './lib/datos-web.js';
 import { CalculosCAM } from './lib/calculos-web.js';
 import { anotarDuplicados } from './lib/duplicados.js';
+import { ARCHIVO_INDICADORES, calcularIndicadores } from './lib/indicadores.js';
 import { buscarNifsEnCarpeta } from './lib/privacidad.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -131,15 +134,16 @@ function leerGeneradoEn() {
 
 /**
  * Genera en _site/ los datos de la web (listados y trozos de detalle de cada
- * año, más su índice y el resumen de la portada) a partir de los contratos publicados. Las copias de un
+ * año, más su índice, el resumen de la portada y los indicadores) a partir de los contratos publicados. Las copias de un
  * contrato pueden estar en años distintos, así que se leen todos antes.
- * @returns {{ numListados: number, numTrozos: number, bytes: number, bytesResumen: number }}
+ * @returns {{ numListados: number, numTrozos: number, bytes: number, bytesResumen: number, bytesIndicadores: number }}
  */
 function generarDatosWeb() {
   let bytes = 0;
   let numTrozos = 0;
   const entradasIndice = [];
   const listados = new Map();
+  const todos = [];
 
   const porAnio = leerIndice(PUBLICADO_DIR).archivos
     .map(entrada => ({ entrada, contratos: leerArchivoContratos(PUBLICADO_DIR, entrada.archivo) }));
@@ -147,6 +151,7 @@ function generarDatosWeb() {
 
   for (const { entrada, contratos } of porAnio) {
     const anotados = contratos.map(c => ({ ...c, ...anotaciones.get(c.id) }));
+    todos.push(...anotados);
     const { entradaIndice, ficheros } = datosWebDeArchivo(entrada, anotados);
     for (const { ruta, contenido } of ficheros) {
       bytes += escribirJson(path.join(SALIDA_DATOS_WEB_DIR, ruta), contenido);
@@ -158,12 +163,16 @@ function generarDatosWeb() {
 
   const indice = indiceWeb(entradasIndice);
   bytes += escribirJson(path.join(SALIDA_DATOS_WEB_DIR, INDICE_ARCHIVO), indice);
+  const generadoEn = leerGeneradoEn();
   const resumen = resumenPortada(
     indice.porDefecto.map(archivo => ({ archivo, contratos: listados.get(archivo) })),
-    leerGeneradoEn(), CalculosCAM);
+    generadoEn, CalculosCAM);
   const bytesResumen = escribirJson(path.join(SALIDA_DATOS_WEB_DIR, ARCHIVO_RESUMEN), resumen);
   bytes += bytesResumen;
-  return { numListados: entradasIndice.length, numTrozos, bytes, bytesResumen };
+  const bytesIndicadores = escribirJson(path.join(SALIDA_DATOS_WEB_DIR, ARCHIVO_INDICADORES),
+    calcularIndicadores(todos, generadoEn, CalculosCAM));
+  bytes += bytesIndicadores;
+  return { numListados: entradasIndice.length, numTrozos, bytes, bytesResumen, bytesIndicadores };
 }
 
 /**
@@ -257,6 +266,7 @@ function main() {
   console.log(`   Datos: ${numJsons} JSON copiados`);
   console.log(`   Datos web: ${datosWeb.numListados} listados, ${datosWeb.numTrozos} trozos de detalle (${(datosWeb.bytes / BYTES_POR_MB).toFixed(1)} MB)`);
   console.log(`   Resumen de la portada: ${(datosWeb.bytesResumen / BYTES_POR_KB).toFixed(1)} KB`);
+  console.log(`   Indicadores: ${(datosWeb.bytesIndicadores / BYTES_POR_KB).toFixed(1)} KB`);
   for (const idioma of IDIOMAS) {
     console.log(`   /${idioma.ruta}: ${paginas.join(', ')}`);
   }
