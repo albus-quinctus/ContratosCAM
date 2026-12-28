@@ -11,6 +11,7 @@
 
 import fs from 'fs';
 import path from 'path';
+import vm from 'vm';
 import { fileURLToPath } from 'url';
 import {
   RUTA_DATOS_WEB, CAMPOS_LISTADO, DERIVADOS_LISTADO, CAMPOS_DETALLE, DERIVADOS_DETALLE,
@@ -240,9 +241,17 @@ console.log('\n📋 Tests: resumen de la portada');
     primeraPagina: CalculosCAM.primeraPagina(todos),
   });
 
-  const ascendente = [...todos].sort(CalculosCAM.compararContratos('importe', 'asc'));
-  assertDeep('compararContratos ordena los importes como números, con los ausentes primero',
-    ascendente.slice(-3).map(c => c.importe), [300, 500, 9000]);
+  const conAusentes = [{ importe: 300 }, {}, { importe: 9000 }, { importe: null }, { importe: 500 }];
+  const importesOrdenados = dir =>
+    [...conAusentes].sort(CalculosCAM.compararContratos('importe', dir)).map(c => c.importe ?? null);
+  assertDeep('compararContratos ordena los importes como números, con los ausentes al final',
+    importesOrdenados(CalculosCAM.DIRECCION_ASCENDENTE), [300, 500, 9000, null, null]);
+  assertDeep('Los ausentes siguen al final de mayor a menor',
+    importesOrdenados(CalculosCAM.DIRECCION_DESCENDENTE), [9000, 500, 300, null, null]);
+  const nombres = ['Zeta', 'Ábaco', '', 'Árbol'].map(organismo => ({ organismo }));
+  assertDeep('Los textos se ordenan en español, con los vacíos al final',
+    nombres.sort(CalculosCAM.compararContratos('organismo', CalculosCAM.DIRECCION_ASCENDENTE)).map(c => c.organismo),
+    ['Ábaco', 'Árbol', 'Zeta', '']);
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -399,11 +408,25 @@ console.log('\n📋 Tests: reparto de los lotes entre empresas');
 console.log('\n📋 Tests: la normalización de nombres del ranking es la de claveEmpresa');
 
 {
-  // ranking.js (código de navegador) no puede importar el módulo: se evalúa su función
-  const declaracion = leerJsWeb('ranking.js').match(/function claveNombre\(nombre\) \{[\s\S]*?\n\}/);
-  assert('Se encuentra claveNombre en ranking.js', declaracion !== null, true);
-  const claveNombre = new Function(`${declaracion[0]}; return claveNombre;`)();
-  for (const nombre of ['RECIO, S.L.', 'Recio S.L.', 'Ñandú  Médica; S.A.', '  UTE  Alfa-Beta ', 'Acción.Verde']) {
+  // comun.js (código de navegador) no puede importar el módulo: se ejecuta en
+  // un contexto aparte, con lo mínimo de window.I18n que usa al cargarse
+  const contexto = { window: { I18n: { locale: 'es-ES' } }, Intl };
+  vm.runInNewContext(leerJsWeb('comun.js'), contexto);
+  const { claveNombre, terminosDe, contieneTerminos, normalizarTexto } = contexto.window.Comun;
+  for (const [nombre, clave] of [['RECIO, S. L.', 'recio sl'], ['RECIO - S.L.', 'recio sl'], ['Alfa S L U', 'alfa slu'], ['Alfa-Beta', 'alfa-beta']]) {
+    assert(`claveNombre junta siglas y quita guiones sueltos en «${nombre}»`, claveNombre(nombre), clave);
+  }
+  assert('Buscar sin tildes encuentra el texto con ellas',
+    contieneTerminos(normalizarTexto('Consejería de Educación'), terminosDe('educacion CONSEJERIA')), true);
+  assert('Deben aparecer todos los términos',
+    contieneTerminos(normalizarTexto('Consejería de Educación'), terminosDe('educacion sanidad')), false);
+  assert('Buscar «ano» no encuentra «año»',
+    contieneTerminos(normalizarTexto('Contrato del año'), terminosDe('ano')), false);
+  assert('Buscar «AÑO» encuentra «año», también descompuesto',
+    contieneTerminos(normalizarTexto('Contrato del an\u0303o'), terminosDe('AÑO')), true);
+  assert('La diéresis no hace falta al buscar',
+    contieneTerminos(normalizarTexto('Lingüística'), terminosDe('linguistica')), true);
+  for (const nombre of ['RECIO, S. L.', 'RECIO - S.L.', 'RECIO, S.L.', 'Recio S.L.', 'Ñandú  Médica; S.A.', '  UTE  Alfa-Beta ', 'Acción.Verde']) {
     assert(`claveNombre y claveEmpresa coinciden con «${nombre}»`, claveNombre(nombre), claveEmpresa(nombre));
   }
 }

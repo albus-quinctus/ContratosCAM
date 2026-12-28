@@ -14,12 +14,15 @@
 ;(function () {
 'use strict';
 
-// Orden de la tabla al abrir la página, y valor de `dir` que ordena de menor a mayor
+// Valores de `dir` al ordenar la tabla, y orden al abrir la página
 const DIRECCION_ASCENDENTE = 'asc';
-const ORDEN_POR_DEFECTO = Object.freeze({ col: 'fecha_publicacion', dir: 'desc' });
+const DIRECCION_DESCENDENTE = 'desc';
+const ORDEN_POR_DEFECTO = Object.freeze({ col: 'fecha_publicacion', dir: DIRECCION_DESCENDENTE });
 
-// Idioma con el que se comparan los textos al ordenar
+// Idioma con el que se comparan los textos al ordenar. El comparador se crea una
+// sola vez: hacerlo en cada comparación es mucho más lento
 const IDIOMA_ORDEN = 'es';
+const compararTextos = new Intl.Collator(IDIOMA_ORDEN).compare;
 
 // Contratos por página de la tabla
 const TAMANO_PAGINA = 25;
@@ -155,21 +158,38 @@ function periodoReciente(contratos, generadoEn) {
   return { anio, corte, actual: contarHasta(fechas, anio, corte) };
 }
 
+/** Compara números, o textos cuyo orden es el de sus caracteres (fechas ISO). */
+function compararDirecto(a, b) {
+  if (a < b) return -1;
+  return a > b ? 1 : 0;
+}
+
+// Columnas que no se comparan como texto
+const COMPARADOR_POR_COLUMNA = Object.freeze({
+  fecha_publicacion: compararDirecto,
+  importe: compararDirecto,
+});
+
+/** @returns {boolean} Si el contrato no trae ese valor */
+function sinValor(valor) {
+  return valor === null || valor === undefined || valor === '';
+}
+
 /**
- * Comparador de contratos por una columna, como ordena la tabla. Los valores
- * ausentes cuentan como texto vacío.
+ * Comparador de contratos por una columna, como ordena la tabla. Los contratos
+ * sin ese valor van siempre al final, en las dos direcciones.
  * @param {string} col - Campo del contrato
- * @param {string} dir - 'asc' o 'desc'
+ * @param {string} dir - DIRECCION_ASCENDENTE o DIRECCION_DESCENDENTE
  * @returns {(a: object, b: object) => number}
  */
 function compararContratos(col, dir) {
+  const comparar = COMPARADOR_POR_COLUMNA[col] ?? compararTextos;
+  const signo = dir === DIRECCION_ASCENDENTE ? 1 : -1;
   return (a, b) => {
-    const va = a[col] ?? '';
-    const vb = b[col] ?? '';
-    const cmp = typeof va === 'number'
-      ? va - vb
-      : String(va).localeCompare(String(vb), IDIOMA_ORDEN);
-    return dir === DIRECCION_ASCENDENTE ? cmp : -cmp;
+    const va = a[col];
+    const vb = b[col];
+    if (sinValor(va) || sinValor(vb)) return sinValor(va) - sinValor(vb);
+    return signo * comparar(va, vb);
   };
 }
 
@@ -249,7 +269,10 @@ globalThis.CalculosCAM = Object.freeze({
   participaciones,
   concentracionAdjudicado,
   periodoReciente,
+  DIRECCION_ASCENDENTE,
+  DIRECCION_DESCENDENTE,
   ORDEN_POR_DEFECTO,
+  compararTextos,
   compararContratos,
   TAMANO_PAGINA,
   primeraPagina,

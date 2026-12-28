@@ -29,9 +29,13 @@
   <!-- Favicon -->
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' fill='%23faf8f3'/><text x='16' y='25' font-family='Georgia,serif' font-size='26' font-weight='700' text-anchor='middle' fill='%23c8102e'>C</text></svg>" />
 
+  <!-- Los datos se piden ya, sin esperar a los scripts (ver js/datos.js). El
+       build adapta la ruta a cada idioma (ver scripts/build-web.js) -->
+  <link rel="preload" as="fetch" crossorigin href="data/web/indice.json" />
+
   <!-- i18next + detector de idioma, servidos desde el propio sitio: sin ellos
        la página no arranca, así que no deben depender de un CDN externo -->
-  <script src="js/vendor/i18next-26.4.2/i18next.min.js"></script>
+  <script src="js/vendor/i18next-26.4.2/i18next.min.js" defer></script>
   <script src="js/vendor/i18next-browser-languagedetector-8.2.1/i18nextBrowserLanguageDetector.min.js"></script>
   <!-- Síncrono: redirige a /en/ antes de pintar si el idioma preferido es inglés -->
   <script src="js/i18n.js"></script>

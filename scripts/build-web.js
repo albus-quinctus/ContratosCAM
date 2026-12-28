@@ -90,6 +90,8 @@ function transformaciones(idioma) {
     { buscar: `<html lang="${IDIOMA_ORIGEN.codigo}">`, reemplazar: `<html lang="${idioma.codigo}">` },
     { buscar: 'href="css/', reemplazar: `href="${idioma.raizRelativa}css/` },
     { buscar: 'src="js/',   reemplazar: `src="${idioma.raizRelativa}js/` },
+    // Datos que las páginas piden por adelantado (preload)
+    { buscar: 'href="data/', reemplazar: `href="${idioma.raizRelativa}data/` },
   ];
 }
 

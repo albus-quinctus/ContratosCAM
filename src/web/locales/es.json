@@ -265,6 +265,7 @@
     }
   },
   "ranking": {
+    "medalla": "Entre los {{puesto}} primeros",
     "heroAria": "Introducción al ranking",
     "antetitulo": "Quién recibe los contratos",
     "titulo": "Ranking de adjudicatarios",

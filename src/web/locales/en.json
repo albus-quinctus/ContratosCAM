@@ -265,6 +265,7 @@
     }
   },
   "ranking": {
+    "medalla": "Top {{puesto}}",
     "heroAria": "Ranking introduction",
     "antetitulo": "Who gets the contracts",
     "titulo": "Contractor ranking",

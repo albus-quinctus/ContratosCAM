@@ -10,8 +10,10 @@
  * - Traduce el HTML estático marcado con atributos data-i18n* y expone
  *   window.I18n para que app.js y ranking.js traduzcan sus textos dinámicos.
  *
- * Debe cargarse de forma síncrona en <head>, después de i18next y del detector,
- * para que la redirección ocurra antes de pintar la página.
+ * Debe cargarse de forma síncrona en <head>, después del detector, para que la
+ * redirección ocurra antes de pintar la página. i18next va con `defer` (no
+ * hace falta para redirigir y así no bloquea el pintado): no está disponible
+ * hasta antes de DOMContentLoaded.
  */
 
 ;(function () {
@@ -92,6 +94,10 @@ if (redirigiendo) location.replace(urlEnIdioma(idiomaPreferido));
 // Números
 // ─────────────────────────────────────────────────────────────────────────────
 
+// Formateadores ya creados, por sus opciones: crearlos es caro y se formatean
+// cientos de números en cada pintado
+const formateadoresNumero = new Map();
+
 /**
  * Número con el formato del idioma de la página (ver OPCIONES_NUMERO).
  * @param {number} valor
@@ -99,7 +105,12 @@ if (redirigiendo) location.replace(urlEnIdioma(idiomaPreferido));
  * @returns {string}
  */
 function formatearNumero(valor, opciones = {}) {
-  return new Intl.NumberFormat(idiomaPagina.locale, { ...OPCIONES_NUMERO, ...opciones }).format(valor);
+  const clave = JSON.stringify(opciones);
+  if (!formateadoresNumero.has(clave)) {
+    formateadoresNumero.set(clave,
+      new Intl.NumberFormat(idiomaPagina.locale, { ...OPCIONES_NUMERO, ...opciones }));
+  }
+  return formateadoresNumero.get(clave).format(valor);
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -134,6 +145,9 @@ function inicializarSelectorIdioma() {
   });
 }
 
+// Se escucha desde el principio: al llegar las traducciones puede haber pasado ya
+const documentoLeido = new Promise(resolve => document.addEventListener('DOMContentLoaded', resolve, { once: true }));
+
 async function inicializar() {
   const idiomasACargar = [...new Set([idiomaPagina, IDIOMA_DEFECTO])];
   const traducciones = await Promise.all(idiomasACargar.map(cargarTraducciones));
@@ -141,6 +155,10 @@ async function inicializar() {
   idiomasACargar.forEach((idioma, i) => {
     resources[idioma.codigo] = { translation: traducciones[i] };
   });
+
+  // i18next va con `defer`: si aún no se ha ejecutado, lo hará antes de DOMContentLoaded
+  if (!window.i18next || document.readyState === 'loading') await documentoLeido;
+  if (!window.i18next) throw new Error('No se ha cargado i18next');
 
   await i18next.init({
     lng: idiomaPagina.codigo,
@@ -151,9 +169,6 @@ async function inicializar() {
   });
   i18next.services.formatter.add(FORMATEADOR_NUMERO, valor => formatearNumero(valor));
 
-  if (document.readyState === 'loading') {
-    await new Promise(resolve => document.addEventListener('DOMContentLoaded', resolve, { once: true }));
-  }
   traducirDocumento();
   inicializarSelectorIdioma();
 }

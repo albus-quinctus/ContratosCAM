@@ -6,9 +6,10 @@
  * Carga los datos por años desde JSON estáticos, gestiona búsqueda, filtros,
  * paginación, ordenación, modal de detalle, exportación CSV y gráficas.
  *
- * Al abrir, la portada se pinta con el resumen precalculado y, cuando llegan
- * los listados, se vuelve a pintar con ellos. Las funciones «pintar…» reciben
- * los valores ya calculados (ver js/calculos.js) y sirven para los dos casos.
+ * Al abrir, la portada se pinta con el resumen precalculado. Cuando llegan los
+ * listados solo se vuelve a pintar si hay filtros o si no hubo resumen. Las
+ * funciones «pintar…» reciben los valores ya calculados (ver js/calculos.js) y
+ * sirven para los dos casos.
  */
 
 ;(function () {
@@ -21,7 +22,17 @@
 // Traducción y locale del idioma de la página (ver js/i18n.js)
 const { t, locale } = window.I18n;
 
-const { ORDEN_POR_DEFECTO, compararContratos, TAMANO_PAGINA, cifrasPortada, seriesGraficas } = window.CalculosCAM;
+const {
+  DIRECCION_ASCENDENTE, DIRECCION_DESCENDENTE, ORDEN_POR_DEFECTO, compararContratos, TAMANO_PAGINA,
+  cifrasPortada, seriesGraficas,
+} = window.CalculosCAM;
+
+// Cada letra con los signos sueltos que la siguen: un texto descompuesto se
+// normaliza igual que entero (la ñ sigue siendo ñ)
+const PATRON_LETRA_COMPLETA = /\P{M}\p{M}*|\p{M}+/gu;
+
+// Enumeración de los años marcados en el idioma de la página
+const formatoListaAnios = new Intl.ListFormat(locale, { type: 'conjunction' });
 
 const CONFIG = Object.freeze({
   DEBOUNCE_MS: 300,
@@ -39,12 +50,12 @@ const CAMPOS_CSV = Object.freeze([
 // Comienzo del nombre del CSV exportado
 const PREFIJO_CSV = 'contratoscam';
 
-// Sección de index.html que contiene las gráficas
-const ID_SECCION_GRAFICAS = 'estadisticas';
-
 // Cabeceras de la tabla que ordenan, y valor de aria-sort de cada dirección
 const SELECTOR_CABECERAS_ORDEN = '.contratos-table th.sortable';
-const ARIA_SORT = Object.freeze({ asc: 'ascending', desc: 'descending' });
+const ARIA_SORT = Object.freeze({
+  [DIRECCION_ASCENDENTE]: 'ascending',
+  [DIRECCION_DESCENDENTE]: 'descending',
+});
 // Botón de cada fila que abre la ficha del contrato
 const SELECTOR_BOTON_FICHA = '.btn-ficha';
 
@@ -71,6 +82,7 @@ const {
   formatearNumero, formatearImporte, formatearFecha, esc, sanitizarUrl, debounce, badgeClass,
   textoFechaDatos, mostrarFechaActualizacion, descargarCsv, inicializarModalSobre, prepararDialogoDetalle,
   urlAvisarError, mostrarEstadoModal,
+  normalizarTexto, contieneTerminos, prepararPorTandas, alPulsarFila,
 } = window.Comun;
 
 // Cómo se calcula cada gráfica (se indica en su pie), por id de su canvas
@@ -119,6 +131,13 @@ const IDS_IMPORTE = Object.freeze(['filtro-importe-min', 'filtro-importe-max']);
 // Campos que solo buscan en los años marcados
 const CAMPOS_FUERA_DE_ANIOS = Object.freeze(['input-busqueda', 'filtro-fecha-desde', 'filtro-fecha-hasta']);
 
+// Valor sin elegir de la búsqueda y de los filtros (el de la primera opción de
+// cada selector), y los controles cuyo valor por defecto es otro
+const VALOR_SIN_ELEGIR = '';
+const VALORES_POR_DEFECTO = Object.freeze({
+  'filtro-ute': DatosCAM.FILTRO_UTE_POR_DEFECTO,
+});
+
 // Campos del panel de filtros (el buscador queda fuera: siempre está a la vista)
 const CAMPOS_FILTRO = Object.freeze([
   ...SELECTS_FILTRO,
@@ -132,12 +151,13 @@ const CAMPOS_FILTRO = Object.freeze([
 
 const estado = {
   datos: [],
-  filtrados: [],
+  coincidentes: [], // Los que pasan los filtros, en el orden de los datos
+  filtrados: [],    // Los mismos, en el orden de la tabla
   paginaActual: 1,
   ordenCol: ORDEN_POR_DEFECTO.col,
   ordenDir: ORDEN_POR_DEFECTO.dir,
-  charts: {},
-  terminosBusqueda: [],
+  terminosBusqueda: [],  // Como se han escrito, para mostrarlos
+  patronResaltado: null, // Los mismos normalizados, para resaltarlos en la tabla
   anios: [],     // Entradas del índice marcadas en el selector de años
   meta: null,    // Contenido de meta.json
 };
@@ -160,31 +180,92 @@ function badgeEstado(estadoVal) {
 }
 
 /**
- * Escapa HTML y resalta los términos de búsqueda con <mark>.
- * Primero escapa para prevenir XSS, luego aplica el resaltado.
+ * Escapa HTML y resalta con <mark> los términos de búsqueda, sin distinguir
+ * mayúsculas ni tildes.
  * @param {string} str - Texto a mostrar
  * @returns {string} HTML seguro con términos resaltados
  */
 function resaltar(str) {
   if (!str) return '';
-  let html = esc(str);
-  const terminos = estado.terminosBusqueda;
-  if (!terminos || terminos.length === 0) return html;
+  if (!estado.patronResaltado) return esc(str);
 
-  // Construir regex con todos los términos (escapando caracteres especiales de regex)
-  const escaped = terminos.map(t => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
-  const regex = new RegExp('(' + escaped.join('|') + ')', 'gi');
+  // Se busca en el texto normalizado, anotando de qué posición del original
+  // sale cada carácter, y se marca en el original
+  let normalizado = '';
+  const origen = [];
+  let posicion = 0;
+  for (const letra of str.match(PATRON_LETRA_COMPLETA)) {
+    for (const caracter of normalizarTexto(letra)) {
+      normalizado += caracter;
+      origen.push(posicion);
+    }
+    posicion += letra.length;
+  }
 
-  // Reemplazar solo fuera de entidades HTML (&...;) para no romper el escapado
-  // Estrategia: dividir por entidades, resaltar solo las partes de texto
-  return html.replace(/(&[a-zA-Z0-9#]+;)|([^&]+)/g, (match, entity, text) => {
-    if (entity) return entity; // No tocar entidades HTML
-    return text.replace(regex, '<mark class="search-highlight">$1</mark>');
-  });
+  let html = '';
+  let hecho = 0;
+  for (const coincidencia of normalizado.matchAll(estado.patronResaltado)) {
+    const inicio = origen[coincidencia.index];
+    const fin = origen[coincidencia.index + coincidencia[0].length] ?? str.length;
+    html += esc(str.slice(hecho, inicio)) + '<mark class="search-highlight">' + esc(str.slice(inicio, fin)) + '</mark>';
+    hecho = fin;
+  }
+  return html + esc(str.slice(hecho));
+}
+
+/**
+ * @param {string[]} terminos - Ya normalizados (ver Comun.normalizarTexto)
+ * @returns {RegExp|null} Patrón que encuentra cualquiera de ellos, o null si no hay
+ */
+function patronDeTerminos(terminos) {
+  if (terminos.length === 0) return null;
+  const escapados = terminos.map(termino => termino.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
+  return new RegExp(escapados.join('|'), 'g');
 }
 
 function otrosAdjudicatarios(c) {
   return c.reparto_lotes ? c.reparto_lotes.otros : [];
+}
+
+// Texto en el que se busca cada contrato: se prepara una vez
+const textosBusqueda = new WeakMap();
+
+/**
+ * Texto de un contrato en el que se busca, normalizado. Incluye NIF, nombre
+ * original de la fuente, miembros de UTE y adjudicatarios de los lotes.
+ * @param {object} c - Contrato del listado
+ * @returns {string}
+ */
+function textoBusqueda(c) {
+  let texto = textosBusqueda.get(c);
+  if (texto === undefined) {
+    texto = normalizarTexto([c.objeto, c.organismo, c.adjudicatario, c.adjudicatario_original, c.nif_adjudicatario,
+      c.expediente, ...(c.miembros_ute || []),
+      ...otrosAdjudicatarios(c).flatMap(e => [e.adjudicatario, e.nif_adjudicatario])].join(' '));
+    textosBusqueda.set(c, texto);
+  }
+  return texto;
+}
+
+// Cuántas veces se ha pedido preparar la búsqueda: solo sigue la última
+let generacionBusqueda = 0;
+
+/**
+ * Adelanta los textos de búsqueda, por tandas, para que la primera
+ * búsqueda no tenga que prepararlos todos. Abandona la preparación anterior.
+ * @param {object[]} contratos
+ */
+function prepararBusqueda(contratos) {
+  const generacion = ++generacionBusqueda;
+  prepararPorTandas(contratos, textoBusqueda, () => generacion === generacionBusqueda);
+}
+
+/**
+ * @param {string} id - De la búsqueda o de un filtro
+ * @returns {string} El valor que tiene sin elegir nada
+ */
+function valorPorDefecto(id) {
+  return VALORES_POR_DEFECTO[id] ?? VALOR_SIN_ELEGIR;
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -234,23 +315,12 @@ function aplicarFiltros() {
   }
 
   // Búsqueda multi-término: dividir por espacios, todos deben coincidir (AND)
-  const terminos = f.busqueda
-    ? f.busqueda.split(/\s+/).filter(t => t.length > 0)
-    : [];
+  estado.terminosBusqueda = f.busqueda.split(/\s+/).filter(Boolean);
+  const buscados = estado.terminosBusqueda.map(normalizarTexto).filter(Boolean);
+  estado.patronResaltado = patronDeTerminos(buscados);
 
-  // Guardar términos en el estado para resaltado posterior
-  estado.terminosBusqueda = terminos;
-
-  estado.filtrados = estado.datos.filter(c => {
-    if (terminos.length > 0) {
-      // Incluir NIF, nombre original de la fuente, miembros de UTE y adjudicatarios de los lotes en el texto de búsqueda
-      const texto = [c.objeto, c.organismo, c.adjudicatario, c.adjudicatario_original, c.nif_adjudicatario, c.expediente,
-        ...(c.miembros_ute || []),
-        ...otrosAdjudicatarios(c).flatMap(e => [e.adjudicatario, e.nif_adjudicatario])]
-        .join(' ').toLowerCase();
-      // Todos los términos deben aparecer (AND)
-      if (!terminos.every(t => texto.includes(t))) return false;
-    }
+  estado.coincidentes = estado.datos.filter(c => {
+    if (buscados.length > 0 && !contieneTerminos(textoBusqueda(c), buscados)) return false;
     if (f.tipo && c.tipo !== f.tipo) return false;
     if (f.categoria && c.categoria_organismo !== f.categoria) return false;
     if (f.organismo && c.organismo !== f.organismo) return false;
@@ -264,15 +334,32 @@ function aplicarFiltros() {
     return true;
   });
 
-  estado.filtrados.sort(compararContratos(estado.ordenCol, estado.ordenDir));
-
-  estado.paginaActual = 1;
+  ordenar();
   renderizarTerminosBusqueda();
   actualizarBotonFiltros();
   renderizarTabla();
   renderizarPaginacion();
   actualizarEstadisticas();
-  renderizarGraficas(seriesGraficas(estado.filtrados));
+  pintarGraficas(seriesGraficas(estado.filtrados));
+  escribirUrl();
+}
+
+/** Ordena los resultados como pide la tabla y vuelve a la primera página. */
+function ordenar() {
+  estado.filtrados = [...estado.coincidentes].sort(compararContratos(estado.ordenCol, estado.ordenDir));
+  estado.paginaActual = 1;
+}
+
+/** Al cambiar solo el orden, los filtros, las cifras y las gráficas no cambian. */
+function ordenarYPintar() {
+  ordenar();
+  renderizarTabla();
+  renderizarPaginacion();
+  escribirUrl();
+}
+
+/** Lleva a la URL los años, los filtros y el orden. */
+function escribirUrl() {
   EstadoUrl.escribir({ anios: estado.anios, extra: ordenParaUrl() });
 }
 
@@ -415,6 +502,17 @@ function htmlPublicaciones(c) {
     '</ul></div></div>';
 }
 
+// Lo que hay pintado en la tabla, para abrir la ficha de la fila que se pulse
+let filasPintadas = { pagina: [], inicio: 0, contratoDe: c => c };
+
+/** Atiende los clics en las filas de la tabla (ver Comun.alPulsarFila). */
+function inicializarFilas() {
+  alPulsarFila(document.getElementById('tabla-body'), (posicion, fila) => {
+    const { pagina, inicio, contratoDe } = filasPintadas;
+    abrirModal(contratoDe(pagina[posicion - inicio]), fila.querySelector(SELECTOR_BOTON_FICHA));
+  });
+}
+
 /**
  * Pinta las filas de una página de la tabla.
  * @param {object[]} pagina - Contratos de la página
@@ -424,6 +522,7 @@ function htmlPublicaciones(c) {
  */
 function pintarFilas(pagina, inicio, contratoDe = c => c) {
   const tbody = document.getElementById('tabla-body');
+  filasPintadas = { pagina, inicio, contratoDe };
   tbody.innerHTML = pagina.map((c, i) => {
     const est = badgeEstado(c.estado);
     return '<tr data-idx="' + (inicio + i) + '">' +
@@ -439,12 +538,6 @@ function pintarFilas(pagina, inicio, contratoDe = c => c) {
       htmlOtrosAdjudicatarios(c) + '</td>' +
     '</tr>';
   }).join('');
-
-  // Enter o Espacio en el botón generan un click que burbujea hasta la fila
-  tbody.querySelectorAll('tr[data-idx]').forEach(fila => {
-    fila.addEventListener('click', () => abrirModal(
-      contratoDe(pagina[fila.dataset.idx - inicio]), fila.querySelector(SELECTOR_BOTON_FICHA)));
-  });
 }
 
 function renderizarTabla() {
@@ -704,9 +797,7 @@ function etiquetaContratos(marcadas) {
   if (anios.length > MAX_ANIOS_ENUMERADOS) {
     return t('indice.statContratosRango', { desde: anios[0], hasta: anios[anios.length - 1] });
   }
-  return t('indice.statContratos', {
-    anios: new Intl.ListFormat(locale, { type: 'conjunction' }).format(anios),
-  });
+  return t('indice.statContratos', { anios: formatoListaAnios.format(anios) });
 }
 
 /**
@@ -772,17 +863,7 @@ function crearOActualizarChart(canvasId, tipo, data, opciones, tabla) {
     opciones
   );
 
-  // Destruir chart existente y recrear (necesario cuando cambian labels/datasets)
-  if (estado.charts[canvasId]) {
-    estado.charts[canvasId].destroy();
-  }
-
-  Presentacion.aplicarEstiloGraficas();
-  estado.charts[canvasId] = new Chart(canvas, {
-    type: tipo,
-    data,
-    options: opcionesCompletas,
-  });
+  Presentacion.crearOActualizarGrafica(canvas, { type: tipo, data, options: opcionesCompletas });
   Presentacion.describirGrafica(canvas, tabla.columnas, tabla.filas);
   Presentacion.mostrarPieGrafica(canvas, CALCULO_GRAFICAS[canvasId], textoFechaDatos(estado.meta));
 }
@@ -860,35 +941,15 @@ function pintarGraficas(series) {
   { columnas: [t('comun.procedimiento'), t('comun.contratos')], filas: filasRecuento(procedimientos) });
 }
 
-// Series que esperan a Chart.js para pintarse, o null si no hay ninguna
-let seriesPendientes = null;
-
-/**
- * Pinta las gráficas cuando Chart.js está disponible (ver
- * Presentacion.cargarGraficas). Si llegan varias series mientras tanto, solo se
- * pintan las últimas.
- * @param {ReturnType<typeof seriesGraficas>} series
- */
-function renderizarGraficas(series) {
-  const pintadoEnCurso = seriesPendientes !== null;
-  seriesPendientes = series;
-  if (pintadoEnCurso) return;
-  Presentacion.cargarGraficas(document.getElementById(ID_SECCION_GRAFICAS)).then(disponibles => {
-    const ultimas = seriesPendientes;
-    seriesPendientes = null;
-    if (disponibles) pintarGraficas(ultimas);
-  });
-}
-
 // ─────────────────────────────────────────────────────────────────────────────
 // Inicialización de selectores
 // ─────────────────────────────────────────────────────────────────────────────
 
+/** Puebla los selectores salvo el de organismos, que depende de la categoría elegida. */
 function inicializarFiltros() {
   Filtros.poblarSelect('filtro-tipo', Filtros.valoresUnicos(estado.datos, 'tipo'),
     v => Filtros.etiquetaValor('tipo', v));
   Filtros.poblarSelectCategoria(estado.datos);
-  Filtros.poblarSelectOrganismoConOptgroup(estado.datos);
   Filtros.poblarSelect('filtro-procedimiento', Filtros.valoresUnicos(estado.datos, 'procedimiento'),
     v => Filtros.etiquetaValor('procedimiento', v));
 
@@ -902,12 +963,7 @@ function inicializarFiltros() {
   const primeraOpcion = selectEstado.querySelector('option');
   selectEstado.innerHTML = '';
   selectEstado.appendChild(primeraOpcion);
-  estadosOrdenados.forEach(v => {
-    const opt = document.createElement('option');
-    opt.value = v;
-    opt.textContent = badgeEstado(v).label;
-    selectEstado.appendChild(opt);
-  });
+  Filtros.agregarOpciones(selectEstado, estadosOrdenados.map(v => ({ valor: v, texto: badgeEstado(v).label })));
 }
 
 /**
@@ -932,6 +988,7 @@ function mostrarAnios(datos, marcadas) {
   actualizarEntradilla();
   repoblarFiltros();
   aplicarFiltros();
+  prepararBusqueda(datos);
 }
 
 /** Marca con aria-sort la cabecera de la columna por la que se ordena. */
@@ -957,13 +1014,13 @@ function inicializarOrdenacion() {
     th.querySelector('button').addEventListener('click', () => {
       const col = th.dataset.col;
       if (estado.ordenCol === col) {
-        estado.ordenDir = estado.ordenDir === 'asc' ? 'desc' : 'asc';
+        estado.ordenDir = estado.ordenDir === DIRECCION_ASCENDENTE ? DIRECCION_DESCENDENTE : DIRECCION_ASCENDENTE;
       } else {
         estado.ordenCol = col;
-        estado.ordenDir = 'asc';
+        estado.ordenDir = DIRECCION_ASCENDENTE;
       }
       marcarOrden();
-      aplicarFiltros();
+      ordenarYPintar();
     });
   });
   marcarOrden();
@@ -1011,7 +1068,30 @@ function mostrarResumen(resumen, listados) {
     c => listados.then(contratos => contratos.find(otro => otro.id === c.id)));
   renderizarPaginacion(cifras.total);
   habilitarControles(false);
-  renderizarGraficas(graficas);
+  pintarGraficas(graficas);
+}
+
+/**
+ * @returns {boolean} Si no hay nada escrito ni elegido en la búsqueda y los
+ *   filtros (el navegador puede restaurarlos al recargar)
+ */
+function sinFiltrosElegidos() {
+  return ['input-busqueda', ...CAMPOS_FILTRO]
+    .every(id => document.getElementById(id).value === valorPorDefecto(id));
+}
+
+/**
+ * Con los listados delante de una portada que ya pinta lo mismo (la del
+ * resumen), no se recalcula ni se repinta: solo se preparan los resultados y lo
+ * que depende de ellos.
+ */
+function adoptarListados() {
+  estado.coincidentes = estado.datos;
+  ordenar();
+  Presentacion.mostrarRecuentoResultados(
+    document.getElementById('results-count'), 'indice.tituloResultados', estado.filtrados.length);
+  renderizarPaginacion();
+  escribirUrl();
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -1022,12 +1102,13 @@ async function init() {
   // 1. Cargar índice, metadatos, resumen y traducciones; pintar con el resumen
   // y cargar los años por defecto
   let datosRaw;
+  let resumen;
   let conResumen;
   // Antes de que cualquier cambio reescriba la URL
   const parametros = EstadoUrl.leer();
+  DatosCAM.adelantarListados(indice => EstadoUrl.entradasPedidas(parametros, indice));
   try {
     let encontrado;
-    let resumen;
     [encontrado, estado.meta, resumen] = await Promise.all([
       DatosCAM.cargarIndice(), DatosCAM.cargarMeta(), DatosCAM.cargarResumen(), window.I18n.listo,
     ]);
@@ -1038,6 +1119,7 @@ async function init() {
     estado.anios = EstadoUrl.restaurarAnios(parametros, encontrado.indice);
     // Los diálogos sirven ya con la portada del resumen
     abrirDialogoDetalle = prepararDialogoDetalle(anularFicha);
+    inicializarFilas();
     inicializarModalSobre();
     const listados = DatosCAM.cargarSeleccion(estado.anios);
     conResumen = Boolean(resumen) && !EstadoUrl.hayFiltros(parametros) && resumeSeleccion(resumen, estado.anios);
@@ -1052,7 +1134,6 @@ async function init() {
   }
   // Si ya se ha marcado otra selección, sus contratos llegan por mostrarAnios
   if (datosRaw) estado.datos = datosRaw;
-  estado.filtrados = [...estado.datos];
   mostrarFechaActualizacion(estado.meta);
 
   // 2. Inicializar UI
@@ -1062,8 +1143,13 @@ async function init() {
   EstadoUrl.restaurarFiltros(parametros, estado.datos);
   restaurarOrden(parametros);
   inicializarOrdenacion();
-  aplicarFiltros(); // También actualiza estadísticas y gráficas
-  actualizarEntradilla();
+  if (conResumen && datosRaw?.length === resumen.cifras.total && sinFiltrosElegidos()) {
+    adoptarListados();
+  } else {
+    aplicarFiltros(); // También actualiza estadísticas y gráficas
+    actualizarEntradilla();
+  }
+  prepararBusqueda(estado.datos);
 
   // 3. Eventos de búsqueda y filtros
   const debouncedFiltrar = debounce(aplicarFiltros, CONFIG.DEBOUNCE_MS);
@@ -1088,7 +1174,7 @@ async function init() {
   document.getElementById('btn-limpiar').addEventListener('click', () => {
     document.getElementById('aviso-filtros').hidden = true;
     ['input-busqueda', ...CAMPOS_FILTRO]
-      .forEach(id => { document.getElementById(id).value = ''; });
+      .forEach(id => { document.getElementById(id).value = valorPorDefecto(id); });
     Filtros.filtrarOrganismosPorCategoria(estado.datos, '');
     aplicarFiltros();
   });
