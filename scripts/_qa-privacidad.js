@@ -5,9 +5,10 @@
  * - el enmascarado de la AEPD (scripts/lib/enmascarar-nif.js);
  * - los ids de persona física, que no salen del DNI (seudonimizarPersonas y
  *   quitarNifsPersonaDelRegistro, scripts/lib/entity-resolver.js);
- * - que lo publicado no lleva ningún DNI ni NIE sin enmascarar: los datos de
- *   data/processed/ y, si se ha generado, el sitio de _site/
- *   (scripts/lib/privacidad.js). Debe dar 0.
+ * - que los datos de data/processed/ no llevan ningún DNI ni NIE sin
+ *   enmascarar (scripts/lib/privacidad.js). Debe dar 0;
+ * - que scripts/build-web.js comprueba lo mismo en el sitio que genera y falla
+ *   si encuentra alguno. Se ejecuta sobre una copia en una carpeta temporal.
  *
  * Uso: node scripts/_qa-privacidad.js
  */
@@ -37,6 +38,7 @@ import {
 import { buscarNifsEnCarpeta } from './lib/privacidad.js';
 import { RAIZ } from './lib/comprobaciones.js';
 import { assert, assertDeep, terminar } from './lib/qa.js';
+import { crearEntornoTemporal, ejecutarConSalida, publicarEnEntorno } from './lib/entorno-temporal.js';
 
 /** DNI de prueba (control correcto). Los tres primeros comparten el enmascarado ***4567** */
 const DNI = '12345678Z';
@@ -52,11 +54,8 @@ const DNI_TAPADOS = Object.freeze(['XXX4567XX', '1XXXXX78Z', 'XXXXX678Z']);
 /** NIE cuya letra de control es X: no es un DNI tapado */
 const NIE_LETRA_X = 'X1234567X';
 
-/** Carpetas que se publican y que no pueden llevar ningún NIF sin enmascarar */
-const CARPETAS_PUBLICADAS = Object.freeze([
-  { descripcion: 'data/processed/ (se sube a git)', dir: path.join(RAIZ, 'data/processed'), obligatoria: true },
-  { descripcion: '_site/ (se publica en Pages)', dir: path.join(RAIZ, '_site'), obligatoria: false },
-]);
+/** Datos que se suben a git: no pueden llevar ningún NIF sin enmascarar */
+const DATOS_PUBLICADOS = path.join(RAIZ, 'data/processed');
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Tests: enmascarado de un NIF
@@ -330,14 +329,28 @@ console.log('\n📋 Tests: resolución con ids de persona física');
 
 console.log('\n📋 Tests: lo publicado no lleva NIF de persona física sin enmascarar');
 
-for (const { descripcion, dir, obligatoria } of CARPETAS_PUBLICADAS) {
-  if (!fs.existsSync(dir)) {
-    assert(`${descripcion}: existe`, obligatoria, false);
-    continue;
-  }
-  const { ficheros, hallazgos } = buscarNifsEnCarpeta(dir);
+{
+  const { ficheros, hallazgos } = buscarNifsEnCarpeta(DATOS_PUBLICADOS);
   hallazgos.slice(0, 5).forEach(({ fichero, ruta, enmascarado }) => console.error(`     ${fichero}${ruta}: ${enmascarado}`));
-  assert(`${descripcion}: 0 NIF sin enmascarar en ${ficheros} ficheros`, hallazgos.length, 0);
+  assert(`data/processed/: 0 NIF sin enmascarar en ${ficheros} ficheros`, hallazgos.length, 0);
+}
+
+console.log('\n📋 Tests: build-web.js no genera un sitio con NIF sin enmascarar');
+
+{
+  const raiz = crearEntornoTemporal();
+  fs.cpSync(path.join(RAIZ, 'src/web'), path.join(raiz, 'src/web'), { recursive: true });
+  const construir = async (objeto) => {
+    await publicarEnEntorno(raiz, [{ id: 'qa-1', objeto, fecha_publicacion: '2026-09-01' }]);
+    return ejecutarConSalida(raiz, 'build-web.js');
+  };
+
+  const limpio = await construir('Suministro de papel');
+  assert('sin NIF genera el sitio', limpio.codigo, 0);
+  const conNif = await construir(`Servicio prestado por ${DNI}`);
+  assert('con un DNI en un contrato termina con error', conNif.codigo, 1);
+  assert('…que lo explica', conNif.salida.includes('NIF de persona física sin enmascarar'), true);
+  assert('…sin mostrar el DNI', conNif.salida.includes(DNI), false);
 }
 
 terminar();

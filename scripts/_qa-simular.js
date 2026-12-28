@@ -125,7 +125,7 @@ const huellaInicial = huella(procesado);
 const rutaInforme = path.join(raiz, 'informe.json');
 // El simulador parte de ficheros Atom: los anuncios de TED de esperado.json no entran
 const esperado = Object.values(leerJson(path.join(DIR_FIXTURES, 'esperado.json')).transform)
-  .filter(c => c.fuente !== FUENTE.TED);
+  .filter(contrato => contrato.fuente !== FUENTE.TED);
 
 /**
  * Ejecuta el simulador del proyecto de prueba, con sus carpetas temporales

@@ -29,7 +29,7 @@ import { PROCEDIMIENTO, PROCEDIMIENTOS_VALIDOS } from './lib/procedimientos.js';
 import { TRAMITACION } from './lib/tramitacion.js';
 import { ESTADO, ESTADOS_VALIDOS, CODIGO_ESTADO_XML, ESTADOS_XML } from './lib/estados.js';
 import { assert, assertDeep, terminar } from './lib/qa.js';
-import { crearEntornoTemporal, ejecutarEnEntorno } from './lib/entorno-temporal.js';
+import { crearEntornoTemporal, ejecutarEnEntorno, publicarEnEntorno } from './lib/entorno-temporal.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ESPERADO_FILE = path.join(__dirname, '../tests/fixtures/placsp/esperado.json');
@@ -266,25 +266,20 @@ console.log('\n📋 Tests: validate.js con el esquema');
 
 {
   const raiz = crearEntornoTemporal();
-  const publicado = path.join(raiz, 'data/processed/contratos');
-  fs.mkdirSync(publicado, { recursive: true });
-
   /**
    * Publica unos contratos en la carpeta temporal y ejecuta validate.js.
    * @param {object[]} contratos
    */
-  const validar = (contratos) => {
-    fs.writeFileSync(path.join(publicado, '2026.json'), JSON.stringify(contratos), 'utf-8');
-    fs.writeFileSync(path.join(publicado, 'indice.json'),
-      JSON.stringify({ total: contratos.length, archivos: [{ anio: '2026', archivo: '2026.json', total: contratos.length }], cargas: [] }), 'utf-8');
+  const validar = async (contratos) => {
+    await publicarEnEntorno(raiz, contratos);
     return ejecutarEnEntorno(raiz, 'validate.js');
   };
 
-  const limpio = validar([almacenado()]);
+  const limpio = await validar([almacenado()]);
   assert('sin códigos raros termina sin errores', limpio.status, 0);
   assert('…y lo dice', limpio.stdout.includes('Todos los códigos de origen están en la tabla de su fuente'), true);
 
-  const raros = validar([
+  const raros = await validar([
     almacenado({ tipo_codigo: CODIGO_DESCONOCIDO }),
     almacenado({ id: 'qa-2', expediente: 'EXP-2', tipo_codigo: CODIGO_DESCONOCIDO }),
   ]);
@@ -292,7 +287,7 @@ console.log('\n📋 Tests: validate.js con el esquema');
   assert('…y se avisa con su recuento', raros.stdout.includes(
     `2 contratos con tipo_codigo "${CODIGO_DESCONOCIDO}" de ${FUENTE.PLACSP} que no está en TIPOS_PLACSP (lib/tipos.js)`), true);
 
-  const sinId = validar([almacenado({ id: '' })]);
+  const sinId = await validar([almacenado({ id: '' })]);
   assert('un id vacío impide publicar', sinId.status, 1);
   assert('…como error de integridad', sinId.stdout.includes('1 errores de integridad'), true);
 }

@@ -184,7 +184,7 @@ function obtenerFiltros() {
 
 function aplicarFiltros() {
   const f = obtenerFiltros();
-  const hayFiltroContrato = !!(f.tipo || f.categoria || f.organismo);
+  const hayFiltroContrato = Boolean(f.tipo || f.categoria || f.organismo);
 
   const buscados = terminosDe(f.busqueda);
   const resultado = estado.ranking.filter(entrada => {
@@ -572,7 +572,7 @@ function abrirModal(entrada, disparador) {
     : '';
 
   // Sección de miembros UTE (si es UTE con miembros conocidos)
-  var uteHtml = '';
+  let uteHtml = '';
   if (entrada.esUte && entrada.miembrosUte.length > 0) {
     uteHtml =
       '<div class="modal-field"><div class="modal-field-label">' + esc(t('comun.miembrosUte')) + '</div>' +
@@ -582,7 +582,7 @@ function abrirModal(entrada, disparador) {
   }
 
   // Sección de participaciones en UTEs (si la empresa participa en UTEs)
-  var participacionesHtml = '';
+  let participacionesHtml = '';
   if (entrada.participacionesUte.length > 0) {
     participacionesHtml =
       '<div class="modal-field"><div class="modal-field-label">' + esc(t('ranking.detalle.participacionUtes', { count: entrada.participacionesUte.length })) + '</div>' +

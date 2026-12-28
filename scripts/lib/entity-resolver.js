@@ -957,7 +957,7 @@ const PATRON_NIF_UTE = /^U\d/i;
  * @returns {boolean}
  */
 export function esNifDeUte(nif) {
-  return !!nif && PATRON_NIF_UTE.test(nif.trim());
+  return Boolean(nif) && PATRON_NIF_UTE.test(nif.trim());
 }
 
 /**

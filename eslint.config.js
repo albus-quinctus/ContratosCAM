@@ -1,8 +1,9 @@
 /**
  * eslint.config.js
  *
- * Configuración de ESLint (npm run lint). Reglas recomendadas de ESLint, sin
- * reglas de estilo: el objetivo es detectar errores y código muerto.
+ * Configuración de ESLint (npm run lint). Reglas recomendadas de ESLint y unas
+ * pocas más contra errores habituales, sin reglas de estilo: el objetivo es
+ * detectar errores y código muerto.
  */
 
 import js from '@eslint/js';
@@ -14,8 +15,27 @@ export default [
   },
   js.configs.recommended,
   {
+    rules: {
+      // Se admite «== null», que cubre a la vez null y undefined
+      eqeqeq: ['error', 'always', { null: 'ignore' }],
+      'no-var': 'error',
+      'prefer-const': 'error',
+      'no-shadow': 'error',
+      'no-implicit-coercion': 'error',
+    },
+  },
+  {
     // Pipeline de datos y configuración: módulos ES ejecutados con Node
     files: ['scripts/**/*.js', '*.js'],
+    languageOptions: {
+      sourceType: 'module',
+      globals: globals.node,
+    },
+  },
+  {
+    // Pruebas de la web (Playwright). Las que ejecutan funciones en la página
+    // declaran los globales del navegador que usan
+    files: ['tests/**/*.js'],
     languageOptions: {
       sourceType: 'module',
       globals: globals.node,

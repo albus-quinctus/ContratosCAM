@@ -70,13 +70,13 @@ function extraer(zip, entrada) {
 /** Lectura de las listas publicadas: cada URL se descarga una sola vez */
 function origenEnLinea() {
   const descargas = new Map();
-  const pedir = (url) => {
+  const descargarUnaVez = (url) => {
     if (!descargas.has(url)) descargas.set(url, descargar(url));
     return descargas.get(url);
   };
   return {
-    lista: async lista => (lista.entradaZip ? extraer(await pedir(lista.url), lista.entradaZip) : pedir(lista.url)),
-    indice: async url => (await pedir(url)).toString('utf-8'),
+    lista: async lista => (lista.entradaZip ? extraer(await descargarUnaVez(lista.url), lista.entradaZip) : descargarUnaVez(lista.url)),
+    indice: async url => (await descargarUnaVez(url)).toString('utf-8'),
   };
 }
 

@@ -21,7 +21,7 @@ import path from 'path';
 import { ARCHIVO_SIN_FECHA } from './lib/almacen-contratos.js';
 import { LONGITUD_DIA, ANIO_MINIMO_FECHA, ANIO_MAXIMO_FECHA } from './lib/fechas.js';
 import { assert, assertDeep, terminar } from './lib/qa.js';
-import { crearEntornoTemporal, ejecutarEnEntorno } from './lib/entorno-temporal.js';
+import { crearEntornoTemporal, ejecutarConSalida } from './lib/entorno-temporal.js';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Entorno de prueba
@@ -40,16 +40,7 @@ const MENSAJE_CAIDA = '% respecto a lo publicado';
 /** Contratos nuevos que se publican para probar la caída del total */
 const NUEVOS_CAIDA = 100;
 
-/**
- * Ejecuta un script del pipeline en la copia temporal.
- * @param {string} script - Nombre del fichero en scripts/
- * @param {string[]} [args]
- * @returns {{ codigo: number, salida: string }}
- */
-function ejecutar(script, args = []) {
-  const r = ejecutarEnEntorno(RAIZ, script, args);
-  return { codigo: r.status, salida: r.stdout + r.stderr };
-}
+const ejecutar = (script, args) => ejecutarConSalida(RAIZ, script, args);
 
 /**
  * Contrato tal como lo deja parse.js a partir del feed de PLACSP.

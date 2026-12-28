@@ -87,7 +87,7 @@ function urlEnIdioma(idioma) {
 // Solo se redirige desde las páginas en el idioma por defecto: una URL /en/
 // abierta explícitamente se respeta siempre (y así no hay bucles).
 const idiomaPreferido = buscarIdioma(detector.detect());
-const redirigiendo = idiomaPagina === IDIOMA_DEFECTO && !!idiomaPreferido && idiomaPreferido !== idiomaPagina;
+const redirigiendo = idiomaPagina === IDIOMA_DEFECTO && Boolean(idiomaPreferido) && idiomaPreferido !== idiomaPagina;
 if (redirigiendo) location.replace(urlEnIdioma(idiomaPreferido));
 
 // ─────────────────────────────────────────────────────────────────────────────

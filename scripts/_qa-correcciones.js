@@ -20,7 +20,7 @@ import { CODIGO_ESTADO_XML, ESTADOS_XML } from './lib/estados.js';
 import { FUENTE } from './lib/fuentes.js';
 import { TIPO_CARGA } from './lib/almacen-contratos.js';
 import { assert, assertDeep, terminar } from './lib/qa.js';
-import { crearEntornoTemporal, ejecutarEnEntorno } from './lib/entorno-temporal.js';
+import { crearEntornoTemporal, ejecutarEnEntorno, publicarEnEntorno } from './lib/entorno-temporal.js';
 
 const ID_PLACSP = '001-procedimientos-placsp';
 const ID_TED = '002-procedimientos-ted';
@@ -339,14 +339,11 @@ console.log('\n📋 Tests: corrección de los NIF de persona física publicados 
  * @param {object[]} contratos
  * @param {object[]} [cargas]
  */
-function crearEntorno(contratos, cargas = []) {
+async function crearEntorno(contratos, cargas) {
   const raiz = crearEntornoTemporal();
   const publicado = path.join(raiz, 'data/processed/contratos');
   const trabajo = path.join(raiz, 'data/trabajo/contratos');
-  fs.mkdirSync(publicado, { recursive: true });
-  fs.writeFileSync(path.join(publicado, '2026.json'), JSON.stringify(contratos), 'utf-8');
-  fs.writeFileSync(path.join(publicado, 'indice.json'),
-    JSON.stringify({ total: contratos.length, archivos: [{ anio: '2026', archivo: '2026.json', total: contratos.length }], cargas }), 'utf-8');
+  await publicarEnEntorno(raiz, contratos, cargas);
   const leer = (dir, archivo) => JSON.parse(fs.readFileSync(path.join(dir, archivo), 'utf-8'));
   return {
     raiz,
@@ -376,7 +373,7 @@ console.log('\n📋 Tests: corrección de la limpieza de textos');
 console.log('\n📋 Tests: corregir-datos.js con --solo');
 
 {
-  const entorno = crearEntorno([
+  const entorno = await crearEntorno([
     almacenado('negociado_sin_publicidad', { id: 'qa-1' }),
     almacenado('negociado', { id: 'qa-2' }),
     deTed('negociado', { id: 'qa-3' }),
@@ -428,7 +425,7 @@ console.log('\n📋 Tests: corregir-datos.js con --solo');
 console.log('\n📋 Tests: corregir-datos.js con --solo y correcciones anteriores pendientes');
 
 {
-  const entorno = crearEntorno([deTed('negociado', { id: 'qa-1' })]);
+  const entorno = await crearEntorno([deTed('negociado', { id: 'qa-1' })]);
   const rechazada = entorno.ejecutar([`--solo=${ID_ESTADO_XML}`, '--confirmar=0']);
   assert('se rechaza', rechazada.status, 1);
   assert('…nombra las pendientes anteriores', rechazada.stderr.includes(`${ID_PLACSP}, ${ID_TED}`), true);
@@ -438,7 +435,7 @@ console.log('\n📋 Tests: corregir-datos.js con --solo y correcciones anteriore
 console.log('\n📋 Tests: corregir-datos.js con una corrección que pide resolver');
 
 {
-  const entorno = crearEntorno([almacenado(null, { id: 'qa-1' })]);
+  const entorno = await crearEntorno([almacenado(null, { id: 'qa-1' })]);
   const ID_QA = '999-qa-resolver';
   fs.writeFileSync(path.join(entorno.raiz, 'scripts/correcciones', `${ID_QA}.js`),
     `export default { motivo: 'qa', requiereResolver: true, corregir: c => (c.objeto === 'qa' ? null : { ...c, objeto: 'qa' }),
@@ -454,7 +451,7 @@ console.log('\n📋 Tests: corregir-datos.js con todas las pendientes');
 
 {
   // qa-1 lo cambian dos correcciones
-  const entorno = crearEntorno([
+  const entorno = await crearEntorno([
     almacenado('negociado_sin_publicidad', { id: 'qa-1', estado_xml: ESTADO_XML_PRE_ANTIGUO }),
     almacenado('negociado', { id: 'qa-2' }),
     deTed(PROCEDIMIENTO.ABIERTO, { id: 'qa-3' }),
@@ -487,7 +484,7 @@ console.log('\n📋 Tests: corregir-datos.js con todas las pendientes');
 console.log('\n📋 Tests: corregir-datos.js con una pendiente que no modifica nada');
 
 {
-  const entorno = crearEntorno([almacenado('negociado', { id: 'qa-1' })]);
+  const entorno = await crearEntorno([almacenado('negociado', { id: 'qa-1' })]);
 
   assert('se confirma con el número de las que sí modifican', entorno.ejecutar(['--confirmar=1']).status, 0);
   assertDeep('…y se anota también',
@@ -499,7 +496,7 @@ console.log('\n📋 Tests: corregir-datos.js cuando ninguna pendiente modifica c
 
 {
   const contratos = [almacenado(null, { id: 'qa-1' }), deTed(null, { id: 'qa-2' })];
-  const entorno = crearEntorno(contratos);
+  const entorno = await crearEntorno(contratos);
   const { ejecutar, trabajo } = entorno;
   const ids = CORRECCIONES.map(c => c.id);
 
@@ -531,7 +528,7 @@ console.log('\n📋 Tests: corregir-datos.js con la carga anterior de PLACSP');
 
 {
   const [motivoPlacsp] = Object.keys(ID_POR_MOTIVO_ANTERIOR);
-  const entorno = crearEntorno([
+  const entorno = await crearEntorno([
     almacenado('negociado', { id: 'qa-1', estado_xml: ESTADO_XML_PRE_ANTIGUO }),
     deTed(PROCEDIMIENTO.ABIERTO, { id: 'qa-2' }),
   ], [{ tipo: TIPO_CARGA.CORRECCION, fecha: '2026-10-01', motivo: motivoPlacsp, modificados: 1 }]);
@@ -547,7 +544,7 @@ console.log('\n📋 Tests: corregir-datos.js con la carga anterior de PLACSP');
 console.log('\n📋 Tests: corregir-datos.js con la carga anterior de la limpieza de textos');
 
 {
-  const entorno = crearEntorno([almacenado(null, { id: 'qa-1', objeto: 'Uno&#xD;dos' })],
+  const entorno = await crearEntorno([almacenado(null, { id: 'qa-1', objeto: 'Uno&#xD;dos' })],
     [{ tipo: TIPO_CARGA.CORRECCION, fecha: '2026-10-01', motivo: correccion(ID_LIMPIEZA).motivo, modificados: 1 }]);
 
   const simulacion = entorno.ejecutar([`--solo=${ID_LIMPIEZA}`]);

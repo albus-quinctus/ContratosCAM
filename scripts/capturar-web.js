@@ -30,8 +30,6 @@ const URL_BASE = process.env.CAPTURAS_URL || 'http://localhost:3000';
 const RUTA_CHROMIUM = process.env.CHROMIUM_PATH;
 // Idioma por defecto del sitio: sin esto el navegador redirigiría a /en/
 const LOCALE = 'es-ES';
-// Margen para que terminen las transiciones CSS antes de capturar
-const ESPERA_ANIMACION_MS = 500;
 const BYTES_POR_KB = 1024;
 
 const VENTANA_ESCRITORIO = Object.freeze({ width: 1280, height: 800 });
@@ -70,17 +68,15 @@ async function prepararPagina(page, { ruta, esperar, seleccionar, clic, visible 
   await page.goto(URL_BASE + ruta, { waitUntil: 'networkidle' });
   await page.locator(esperar).filter({ hasText: /\d/ }).waitFor();
   await page.evaluate('document.fonts.ready');
-  const pasosSeleccion = seleccionar ? [seleccionar] : [];
-  for (const { abrir, selector, valor } of pasosSeleccion) {
+  if (seleccionar) {
+    const { abrir, selector, valor } = seleccionar;
     if (abrir) await page.locator(abrir).click();
     await page.locator(selector).selectOption(valor);
   }
-  const pasosClic = clic ? [{ pulsar: clic, esperarVisible: visible }] : [];
-  for (const { pulsar, esperarVisible } of pasosClic) {
-    await page.locator(pulsar).first().click();
-    await page.locator(esperarVisible).waitFor({ state: 'visible' });
+  if (clic) {
+    await page.locator(clic).first().click();
+    await page.locator(visible).waitFor({ state: 'visible' });
   }
-  await page.waitForTimeout(ESPERA_ANIMACION_MS);
 }
 
 async function capturar(browser, captura) {
@@ -89,10 +85,15 @@ async function capturar(browser, captura) {
     viewport: ventana,
     deviceScaleFactor: escala,
     locale: LOCALE,
+    // Sin transiciones CSS (ver style.css): se captura en cuanto está la página
+    reducedMotion: 'reduce',
   });
   try {
     const page = await contexto.newPage();
+    const errores = [];
+    page.on('pageerror', error => errores.push(error.message));
     await prepararPagina(page, captura);
+    if (errores.length > 0) throw new Error(`${captura.ruta} tiene errores de JavaScript: ${errores.join('; ')}`);
     const destino = path.join(RAIZ, archivo);
     fs.mkdirSync(path.dirname(destino), { recursive: true });
     await page.screenshot({ path: destino });
