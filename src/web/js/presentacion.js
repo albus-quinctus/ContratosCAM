@@ -29,7 +29,7 @@ const OPCIONES_PORCENTAJE = Object.freeze({ style: 'percent', maximumFractionDig
 
 // Entradilla con cifras
 const CLAVE_ENTRADILLA = 'indice.entradillaCifras';
-const OPCIONES_FECHA_CORTE = Object.freeze({ day: 'numeric', month: 'long' });
+const formatoFechaCorte = new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'long' });
 
 // Pie de cada gráfica: sufijo de su id y textos con y sin fecha de los datos
 const SUFIJO_PIE_GRAFICA = '-pie';
@@ -287,7 +287,7 @@ function mostrarEntradillaPeriodo(el, periodo, clave = CLAVE_ENTRADILLA) {
   el.textContent = t(clave, {
     anio: periodo.anio,
     count: periodo.actual,
-    fecha: new Date(periodo.corte + 'T00:00:00').toLocaleDateString(locale, OPCIONES_FECHA_CORTE),
+    fecha: formatoFechaCorte.format(new Date(periodo.corte + 'T00:00:00')),
   });
 }
 
@@ -378,6 +378,49 @@ function cargarGraficas(seccion) {
       }));
   }
   return cargasPorSeccion.get(seccion);
+}
+
+// Última configuración pedida para cada canvas cuya gráfica aún no se ha creado
+const graficasPorCrear = new WeakMap();
+
+/**
+ * Crea la gráfica cuando su sección está en pantalla y Chart.js disponible
+ * (ver cargarGraficas), con la última configuración pedida hasta entonces.
+ * @param {HTMLCanvasElement} canvas
+ */
+function crearAlVerse(canvas) {
+  const seccion = canvas.closest('section');
+  cargarGraficas(seccion).then(disponibles => {
+    if (!disponibles) return;
+    esperarEnPantalla(seccion).then(() => {
+      aplicarEstiloGraficas();
+      new Chart(canvas, graficasPorCrear.get(canvas));
+      graficasPorCrear.delete(canvas);
+    });
+  });
+}
+
+/**
+ * Pide la gráfica de un canvas. La primera vez se crea cuando se ve; si ya
+ * existe, se le cambian los datos al momento y sin animación.
+ * @param {HTMLCanvasElement} canvas
+ * @param {object} configuracion - La de Chart.js. Las opciones solo se usan al
+ *   crearla: lo que cambie después deben leerlo sus funciones
+ */
+function crearOActualizarGrafica(canvas, configuracion) {
+  const grafica = chartCargado() ? Chart.getChart(canvas) : undefined;
+  if (!grafica) {
+    const enEspera = graficasPorCrear.has(canvas);
+    graficasPorCrear.set(canvas, configuracion);
+    if (!enEspera) crearAlVerse(canvas);
+    return;
+  }
+  // Lo ocultado en la leyenda va por posición: con otros datos sería otra cosa
+  grafica.data.labels.forEach((_, i) => {
+    if (!grafica.getDataVisibility(i)) grafica.toggleDataVisibility(i);
+  });
+  grafica.data = configuracion.data;
+  grafica.update('none');
 }
 
 /**
@@ -493,8 +536,7 @@ window.Presentacion = Object.freeze({
   mostrarEntradillaPeriodo,
   mostrarPieGrafica,
   tituloGrafica,
-  cargarGraficas,
-  aplicarEstiloGraficas,
+  crearOActualizarGrafica,
   animacionGraficas,
   subirAlInicio,
   describirGrafica,

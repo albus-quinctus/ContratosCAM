@@ -127,20 +127,31 @@ function anioDeEntrada(entrada) {
 }
 
 /**
- * Marca en el selector de años los que pide la URL (o los de por defecto), más
- * el del contrato que haya que abrir.
+ * Años que pide la URL (o los de por defecto), más el del contrato que haya que
+ * abrir.
+ * @param {URLSearchParams} parametros
+ * @param {{ archivos: object[], porDefecto: string[] }} indice
+ * @returns {object[]} Entradas del índice
+ */
+function entradasPedidas(parametros, indice) {
+  const porDefecto = new Set(indice.porDefecto);
+  const pedidos = parametros.get(PARAMETRO.ANIOS)?.split(SEPARADOR_LISTA) ?? [];
+  let elegidos = indice.archivos.filter(entrada => pedidos.includes(anioDeEntrada(entrada)));
+  if (elegidos.length === 0) elegidos = indice.archivos.filter(entrada => porDefecto.has(entrada.archivo));
+  const delContrato = parametros.get(PARAMETRO.ANIO_CONTRATO);
+  return indice.archivos.filter(
+    entrada => elegidos.includes(entrada) || anioDeEntrada(entrada) === delContrato);
+}
+
+/**
+ * Marca en el selector de años los que pide la URL (ver entradasPedidas).
  * @param {URLSearchParams} parametros
  * @param {{ archivos: object[], porDefecto: string[] }} indice
  * @returns {object[]} Entradas del índice marcadas
  */
 function restaurarAnios(parametros, indice) {
   aniosPorDefecto = new Set(indice.porDefecto);
-  const pedidos = parametros.get(PARAMETRO.ANIOS)?.split(SEPARADOR_LISTA) ?? [];
-  let elegidos = indice.archivos.filter(entrada => pedidos.includes(anioDeEntrada(entrada)));
-  if (elegidos.length === 0) elegidos = indice.archivos.filter(entrada => aniosPorDefecto.has(entrada.archivo));
-  const delContrato = parametros.get(PARAMETRO.ANIO_CONTRATO);
-  const marcadas = indice.archivos.filter(
-    entrada => elegidos.includes(entrada) || anioDeEntrada(entrada) === delContrato);
+  const marcadas = entradasPedidas(parametros, indice);
   document.querySelectorAll(SELECTOR_CASILLAS_ANIOS).forEach((casilla, i) => {
     casilla.checked = marcadas.includes(indice.archivos[i]);
   });
@@ -256,6 +267,7 @@ window.EstadoUrl = Object.freeze({
   hayFiltros,
   restaurarControles,
   restaurarFiltros,
+  entradasPedidas,
   restaurarAnios,
   anioDeEntrada,
   escribir,

@@ -107,7 +107,9 @@ async function verGraficas(page, pagina) {
 /** Muestra las gráficas y espera a que todas estén pintadas. */
 async function esperarGraficas(page, pagina) {
   await verGraficas(page, pagina);
-  await expect(page.locator(TABLA_GRAFICA)).toHaveCount(await page.locator(`${pagina.graficas} canvas`).count());
+  const canvas = page.locator(`${pagina.graficas} canvas`);
+  await expect(page.locator(TABLA_GRAFICA)).toHaveCount(await canvas.count());
+  await expect.poll(() => canvas.evaluateAll(lista => lista.every(c => Boolean(window.Chart?.getChart(c))))).toBe(true);
 }
 
 for (const pagina of PAGINAS) {
@@ -275,6 +277,76 @@ test('la portada encuentra un contrato por el NIF de otro adjudicatario y avisa 
   const otros = caso.reparto_lotes.otros;
   await expect(fila.locator('.adjudicatarios-mas')).toHaveText(
     leerTraducciones(PAGINAS_INDICE[0].idioma).indice.adjudicatariosMas.replace(MARCADOR_NUMERO, String(otros.length)));
+  expect(errores).toEqual([]);
+});
+
+/** @returns {string} El texto sin tildes, pero con su ñ */
+const sinTildes = texto => texto.normalize('NFD').replace(/[\u0300-\u0302\u0304-\u036f]/g, '').normalize('NFC');
+
+test('la portada encuentra y resalta un texto con tildes al escribirlo sin ellas', async ({ page, request }) => {
+  const [palabra] = (await listadosPorDefecto(request))
+    .flatMap(c => (c.objeto || '').split(/\s+/)).filter(p => /^\p{L}{6,}$/u.test(p) && sinTildes(p) !== p);
+  const errores = await abrirSinGraficas(page, PAGINAS_INDICE[0].ruta);
+  await comprobarDatosCargados(page, PAGINAS_INDICE[0]);
+  await page.locator('#input-busqueda').fill(sinTildes(palabra).toLowerCase());
+  await expect(page.locator('#tabla-body mark').first()).toHaveText(/\p{L}/u);
+  const marcado = await page.locator('#tabla-body mark').first().textContent();
+  expect(sinTildes(marcado).toLowerCase()).toBe(sinTildes(palabra).toLowerCase());
+  expect(errores).toEqual([]);
+});
+
+test('el ranking busca cada término por separado y sin tildes', async ({ page, request }) => {
+  const empresa = (await listadosPorDefecto(request)).find(c => c.adjudicatario && !c.duplicado_de && !c.acuerdo_marco
+    && c.adjudicatario.split(/\s+/).length > 1).adjudicatario;
+  const pagina = PAGINAS_RANKING[0];
+  const errores = await abrirSinGraficas(page, pagina.ruta);
+  await comprobarDatosCargados(page, pagina);
+  const invertida = sinTildes(empresa).split(/\s+/).reverse().join(' ').toLowerCase();
+  await page.locator('#input-busqueda').fill(invertida);
+  await expect(page.locator('#tabla-body .empresa-nombre', { hasText: empresa }).first()).toBeVisible();
+  expect(errores).toEqual([]);
+});
+
+/**
+ * Un tipo y un organismo que una misma empresa tiene por separado, pero no en
+ * un mismo contrato, habiendo otros contratos con los dos.
+ * @param {object[]} contratos - Con tipo, organismo y adjudicatario
+ * @returns {{ tipo: string, organismo: string, nif: string }}
+ */
+function casoSinContratoComun(contratos) {
+  const clave = c => JSON.stringify([c.tipo, c.organismo]);
+  const parejas = new Set(contratos.map(clave));
+  const porNif = new Map();
+  for (const c of contratos.filter(x => x.nif_adjudicatario)) {
+    porNif.set(c.nif_adjudicatario, [...(porNif.get(c.nif_adjudicatario) || []), c]);
+  }
+  for (const [nif, suyos] of porNif) {
+    const propias = new Set(suyos.map(clave));
+    for (const { tipo } of suyos) {
+      const otro = suyos.find(({ organismo }) => {
+        const pareja = clave({ tipo, organismo });
+        return parejas.has(pareja) && !propias.has(pareja);
+      });
+      if (otro) return { tipo, organismo: otro.organismo, nif };
+    }
+  }
+  throw new Error('Ninguna empresa sirve para el caso');
+}
+
+test('el ranking con tipo y organismo no lista empresas sin contratos', async ({ page, request }) => {
+  const contratos = (await listadosPorDefecto(request))
+    .filter(c => c.adjudicatario && !c.duplicado_de && !c.acuerdo_marco && c.tipo && c.organismo);
+  const caso = casoSinContratoComun(contratos);
+  const pagina = PAGINAS_RANKING[0];
+  const errores = await abrirSinGraficas(page, pagina.ruta);
+  await comprobarDatosCargados(page, pagina);
+  await page.locator('#filtro-tipo').selectOption(caso.tipo);
+  await page.locator('#filtro-organismo').selectOption(caso.organismo);
+  await expect(page.locator('#tabla-body .num-contratos').first()).toBeVisible();
+  const numeros = await page.locator('#tabla-body .num-contratos').allTextContents();
+  expect(numeros).not.toContain('0');
+  await page.locator('#input-busqueda').fill(caso.nif);
+  await expect(page.locator('#tabla-body tr[data-idx]')).toHaveCount(0);
   expect(errores).toEqual([]);
 });
 
@@ -1041,12 +1113,13 @@ for (const pagina of PAGINAS_INDICE) {
   });
 }
 
-test('Chart.js no se pide hasta que las gráficas se ven', async ({ page }) => {
+test('Chart.js no se pide hasta que las gráficas se ven, pero sus tablas ya están', async ({ page }) => {
   const pagina = PAGINAS_INDICE[0];
   const pedidos = [];
   page.on('request', peticion => { if (peticion.url().includes(CARPETA_CHART)) pedidos.push(peticion.url()); });
   await page.goto(pagina.ruta, { waitUntil: 'networkidle' });
   await comprobarDatosCargados(page, pagina);
+  await expect(page.locator(TABLA_GRAFICA)).toHaveCount(await page.locator(`${pagina.graficas} canvas`).count());
   expect(pedidos).toEqual([]);
   await esperarGraficas(page, pagina);
   expect(pedidos).toHaveLength(1);

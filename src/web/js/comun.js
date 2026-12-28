@@ -2,9 +2,10 @@
  * src/web/js/comun.js
  *
  * Utilidades compartidas por index.html (app.js) y ranking.html (ranking.js):
- * formato de importes y fechas, escapado de HTML y URLs, clase del badge de
- * tipo, fecha de actualización, descarga de CSV y diálogos (ficha de detalle y
- * "Sobre los datos").
+ * formato de importes y fechas, escapado de HTML y URLs, normalización de
+ * textos para buscar y agrupar, clase del badge de tipo, filas de tabla, fecha
+ * de actualización, descarga de CSV y diálogos (ficha de detalle y "Sobre los
+ * datos").
  */
 
 ;(function () {
@@ -29,7 +30,43 @@ const CLASES_TIPO = Object.freeze([
 const OPCIONES_IMPORTE = Object.freeze({ style: 'currency', currency: 'EUR', maximumFractionDigits: 0 });
 
 // Formato de la fecha de actualización de los datos
-const OPCIONES_FECHA_ACTUALIZACION = Object.freeze({ year: 'numeric', month: 'long', day: 'numeric' });
+const formatoFechaActualizacion = new Intl.DateTimeFormat(locale, { year: 'numeric', month: 'long', day: 'numeric' });
+
+/**
+ * Siglas societarias que se escriben separadas ("S. L.", "S L U") y que
+ * claveNombre junta. Las más largas van primero para que "s a u" no quede en
+ * "sa u". Las mismas que en scripts/lib/entity-resolver.js.
+ */
+const SIGLAS_SOCIETARIAS = Object.freeze(['slne', 'sau', 'slu', 'slp', 'sll', 'sal', 'scl', 'aie', 'ute', 'sa', 'sl', 'sc']);
+
+/** Cada sigla escrita letra a letra, como palabra suelta que no abre el nombre */
+const PATRONES_SIGLA_SEPARADA = Object.freeze(SIGLAS_SOCIETARIAS.map(sigla => Object.freeze({
+  patron: new RegExp(`(?<= )${[...sigla].join(' ')}(?![a-z0-9])`, 'g'),
+  sigla,
+})));
+
+/** Guiones que no unen dos partes de una palabra: con un espacio o un extremo a algún lado */
+const PATRON_GUION_SUELTO = /(?<=^|\s)[-–—]+|[-–—]+(?=\s|$)/g;
+
+// Letras latinas precompuestas (Latin-1, Extended-A y B y Extended Additional):
+// las que se descomponen en letra y signo se comparan sin él; las demás (ø, ł,
+// æ) se quedan igual. Y los signos sueltos de textos que ya llegan descompuestos
+const PATRON_LETRA_CON_SIGNO = /[\u00c0-\u024f\u1e00-\u1eff]/g;
+const PATRON_SIGNOS_SUELTOS = /[\u0300-\u036f]/g;
+// La ñ es una letra distinta de la n: al buscar no se pliega
+const ENIE = 'ñ';
+const PATRON_ENIE = /ñ/g;
+const PATRON_ENIE_DESCOMPUESTA = /n\u0303/g;
+
+// Milisegundos que se trabaja seguido antes de ceder el hilo (ver prepararPorTandas)
+const MS_POR_TANDA = 10;
+
+// Espera antes de liberar el CSV descargado: hacerlo justo tras el clic puede
+// cancelar la descarga en Firefox y Safari
+const MS_ANTES_DE_LIBERAR_CSV = 10000;
+
+// Filas de las tablas que abren una ficha
+const SELECTOR_FILA = 'tr[data-idx]';
 
 // CSV: separador de columnas, de filas y de los valores de una columna con varios
 const SEPARADOR_CSV = ';';
@@ -106,6 +143,96 @@ function debounce(fn, ms) {
   };
 }
 
+/** @returns {string} La letra sin tilde ni otros signos, salvo la ñ */
+function letraSinSigno(letra) {
+  return letra === ENIE ? letra : letra.normalize('NFD')[0];
+}
+
+/**
+ * Texto en minúsculas y sin tildes ni diéresis, pero con su ñ, para buscar y
+ * comparar. Se descompone letra a letra: normalizar el texto entero lo deja
+ * ocupando el doble de memoria y hace más lenta la búsqueda.
+ * @param {string} texto
+ * @returns {string}
+ */
+function normalizarTexto(texto) {
+  return texto.toLowerCase()
+    .replace(PATRON_ENIE_DESCOMPUESTA, ENIE)
+    .replace(PATRON_LETRA_CON_SIGNO, letraSinSigno)
+    .replace(PATRON_SIGNOS_SUELTOS, '');
+}
+
+/**
+ * Términos de una búsqueda, normalizados (ver normalizarTexto).
+ * @param {string} busqueda
+ * @returns {string[]}
+ */
+function terminosDe(busqueda) {
+  return normalizarTexto(busqueda).split(/\s+/).filter(Boolean);
+}
+
+/**
+ * Criterio de búsqueda de la web: deben aparecer todos los términos (AND).
+ * @param {string} texto - Ya normalizado (ver normalizarTexto)
+ * @param {string[]} terminos - Ver terminosDe
+ * @returns {boolean}
+ */
+function contieneTerminos(texto, terminos) {
+  return terminos.every(termino => texto.includes(termino));
+}
+
+/**
+ * Normaliza un nombre de empresa para compararlo (minúsculas, sin tildes ni ñ,
+ * puntuación societaria ni guiones sueltos, y con las siglas societarias
+ * juntas). Misma normalización que `claveEmpresa`
+ * (scripts/lib/entity-resolver.js), con la que el ETL crea el entity_id
+ * provisional de las empresas sin NIF.
+ * @param {string} nombre
+ * @returns {string}
+ */
+function claveNombre(nombre) {
+  const limpio = normalizarTexto(nombre)
+    .replace(PATRON_ENIE, 'n')
+    .replace(/[.,;]/g, '')
+    .replace(PATRON_GUION_SUELTO, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+  return PATRONES_SIGLA_SEPARADA.reduce((clave, { patron, sigla }) => clave.replace(patron, sigla), limpio);
+}
+
+/**
+ * Aplica `preparar` a cada elemento por tandas cortas, cediendo el hilo entre
+ * ellas, para adelantar trabajo sin bloquear la página. No usa
+ * requestIdleCallback: puede tardar en ejecutarse y Safari no lo tiene.
+ * @param {Array<*>} elementos
+ * @param {(elemento: *) => void} preparar
+ * @param {() => boolean} vigente - Cuando devuelve false se abandona el trabajo
+ */
+function prepararPorTandas(elementos, preparar, vigente) {
+  let siguiente = 0;
+  const tanda = () => {
+    if (!vigente()) return;
+    const limite = performance.now() + MS_POR_TANDA;
+    while (siguiente < elementos.length && performance.now() < limite) preparar(elementos[siguiente++]);
+    if (siguiente < elementos.length) setTimeout(tanda);
+  };
+  setTimeout(tanda);
+}
+
+/**
+ * Atiende los clics en las filas de una tabla con un solo listener, que sigue
+ * valiendo al repintarlas. Enter o Espacio en el botón de una fila generan un
+ * clic que llega igual.
+ * @param {HTMLTableSectionElement} tbody
+ * @param {(posicion: number, fila: HTMLTableRowElement) => void} alPulsar - Recibe el data-idx de la fila
+ */
+function alPulsarFila(tbody, alPulsar) {
+  tbody.addEventListener('click', e => {
+    const fila = e.target.closest(SELECTOR_FILA);
+    if (fila) alPulsar(Number(fila.dataset.idx), fila);
+  });
+}
+
 /**
  * Clase CSS del badge de tipo de contrato (ver CLASES_TIPO).
  * @param {string|null} tipo
@@ -125,7 +252,7 @@ function badgeClass(tipo) {
  */
 function textoFechaDatos(meta) {
   if (!meta || !meta.generado_en) return null;
-  return new Date(meta.generado_en).toLocaleDateString(locale, OPCIONES_FECHA_ACTUALIZACION);
+  return formatoFechaActualizacion.format(new Date(meta.generado_en));
 }
 
 /**
@@ -175,7 +302,7 @@ function descargarCsv(prefijo, cabecera, filas) {
   a.href = url;
   a.download = prefijo + '-' + new Date().toISOString().split('T')[0] + '.csv';
   a.click();
-  URL.revokeObjectURL(url);
+  setTimeout(() => URL.revokeObjectURL(url), MS_ANTES_DE_LIBERAR_CSV);
 }
 
 /**
@@ -279,6 +406,12 @@ window.Comun = Object.freeze({
   esc,
   sanitizarUrl,
   debounce,
+  normalizarTexto,
+  terminosDe,
+  contieneTerminos,
+  claveNombre,
+  prepararPorTandas,
+  alPulsarFila,
   badgeClass,
   textoFechaDatos,
   mostrarFechaActualizacion,

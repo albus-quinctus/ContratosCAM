@@ -244,6 +244,18 @@ async function cargarSeleccion(archivos) {
 }
 
 /**
+ * Pide los listados en cuanto llega el índice, sin esperar al resto de la
+ * página; cargarSeleccion reutiliza después esas peticiones.
+ * @param {(indice: object) => Array<{archivo: string}>} elegir - Entradas del índice que se van a cargar
+ */
+function adelantarListados(elegir) {
+  cargarIndice()
+    .then(({ indice }) => cargarContratos(elegir(indice)))
+    // El error lo muestra cargarSeleccion, que vuelve a pedir lo que haya fallado
+    .catch(() => {});
+}
+
+/**
  * Carga los metadatos de la última actualización.
  * @returns {Promise<object|null>} Metadatos o null si no están disponibles
  */
@@ -522,6 +534,7 @@ function restaurarValores(valores) {
 
 window.DatosCAM = Object.freeze({
   cargarIndice,
+  adelantarListados,
   cargarSeleccion,
   cargarDetalle,
   cargarDetalles,
