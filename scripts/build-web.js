@@ -7,9 +7,12 @@
  *   incluidos los contratos por año de data/processed/contratos/), salvo los
  *   de FICHEROS_NO_PUBLICADOS.
  * - Genera los datos que lee la web (_site/data/web/): el listado de cada año
- *   y su detalle en trozos, y el resumen con el que se pinta la portada antes de
- *   bajar los listados (ver scripts/lib/datos-web.js). Solo escribe en _site/;
- *   los datos de data/ no se modifican.
+ *   y sus objetos, su detalle en trozos, y los resúmenes con los que se pintan la
+ *   portada y el ranking antes de bajar los listados (ver
+ *   scripts/lib/datos-web.js). Solo escribe en _site/; los datos de data/ no se
+ *   modifican.
+ * - Pide por adelantado, desde la cabecera de la portada y del ranking, los
+ *   listados de los años por defecto.
  * - Genera los indicadores de competencia (indicadores.json, ver
  *   scripts/lib/indicadores.js) junto a los datos de la web.
  * - Genera la completitud de los datos (completitud.json), que muestra
@@ -34,10 +37,10 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 import { PUBLICADO_DIR, INDICE_ARCHIVO, leerIndice, leerArchivoContratos } from './lib/almacen-contratos.js';
 import {
-  RUTA_DATOS_WEB, ARCHIVO_RESUMEN, ARCHIVO_COMPLETITUD, datosWebDeArchivo, indiceWeb, resumenPortada,
-  completitudWeb,
+  RUTA_DATOS_WEB, ARCHIVO_RESUMEN, ARCHIVO_RESUMEN_RANKING, ARCHIVO_COMPLETITUD, datosWebDeArchivo, indiceWeb,
+  resumenPortada, resumenRankingWeb, completitudWeb,
 } from './lib/datos-web.js';
-import { CalculosCAM } from './lib/calculos-web.js';
+import { CalculosCAM, RankingCAM } from './lib/calculos-web.js';
 import { anotarDuplicados } from './lib/duplicados.js';
 import { ARCHIVO_INDICADORES, calcularIndicadores } from './lib/indicadores.js';
 import { buscarNifsEnCarpeta } from './lib/privacidad.js';
@@ -76,6 +79,12 @@ const IDIOMA_ORIGEN = IDIOMAS[0];
 const PAGINA_INDICE = 'index.html';
 // hreflang de la página para quien no tiene versión en su idioma
 const HREFLANG_DEFECTO = 'x-default';
+// Comentario de las páginas que se sustituye por el preload de los listados por
+// defecto. Con prioridad baja: no deben retrasar lo que pinta la página. El HTML
+// es estático: con ?anios= de otros años, los de por defecto se bajan igual
+const MARCA_PRELOAD_LISTADOS = '<!-- preload:listados -->';
+const etiquetaPreload = ruta =>
+  `<link rel="preload" as="fetch" crossorigin fetchpriority="low" href="${RUTA_DATOS_WEB}/${ruta}" />`;
 // Línea de la og:url de una página: captura la sangría y la URL
 const PATRON_OG_URL = /^([ \t]*)<meta property="og:url" content="([^"]+)"\s*\/?>$/m;
 
@@ -141,10 +150,10 @@ function leerGeneradoEn() {
 
 /**
  * Genera en _site/ los datos de la web (listados y trozos de detalle de cada
- * año, más su índice, el resumen de la portada, los indicadores y la
- * completitud) a partir de los contratos publicados. Las copias de un
+ * año, más su índice, los resúmenes de la portada y del ranking, los
+ * indicadores y la completitud) a partir de los contratos publicados. Las copias de un
  * contrato pueden estar en años distintos, así que se leen todos antes.
- * @returns {{ numListados: number, numTrozos: number, bytes: number, bytesResumen: number, bytesIndicadores: number, bytesCompletitud: number }}
+ * @returns {{ porDefecto: string[], numListados: number, numTrozos: number, bytes: number, bytesResumen: number, bytesResumenRanking: number, bytesIndicadores: number, bytesCompletitud: number }}
  */
 function generarDatosWeb() {
   let bytes = 0;
@@ -160,11 +169,11 @@ function generarDatosWeb() {
   for (const { entrada, contratos } of porAnio) {
     const anotados = contratos.map(c => ({ ...c, ...anotaciones.get(c.id) }));
     todos.push(...anotados);
-    const { entradaIndice, ficheros } = datosWebDeArchivo(entrada, anotados);
+    const { entradaIndice, ficheros, filas } = datosWebDeArchivo(entrada, anotados);
     for (const { ruta, contenido } of ficheros) {
       bytes += escribirJson(path.join(SALIDA_DATOS_WEB_DIR, ruta), contenido);
-      if (ruta === entradaIndice.archivo) listados.set(ruta, contenido);
     }
+    listados.set(entradaIndice.archivo, { archivo: entradaIndice.archivo, marca: entradaIndice.marca, contratos: filas });
     numTrozos += entradaIndice.detalle.length;
     entradasIndice.push(entradaIndice);
   }
@@ -172,18 +181,23 @@ function generarDatosWeb() {
   const indice = indiceWeb(entradasIndice);
   bytes += escribirJson(path.join(SALIDA_DATOS_WEB_DIR, INDICE_ARCHIVO), indice);
   const generadoEn = leerGeneradoEn();
-  const resumen = resumenPortada(
-    indice.porDefecto.map(archivo => ({ archivo, contratos: listados.get(archivo) })),
-    generadoEn, CalculosCAM);
-  const bytesResumen = escribirJson(path.join(SALIDA_DATOS_WEB_DIR, ARCHIVO_RESUMEN), resumen);
+  const porDefecto = indice.porDefecto.map(archivo => listados.get(archivo));
+  const bytesResumen = escribirJson(path.join(SALIDA_DATOS_WEB_DIR, ARCHIVO_RESUMEN),
+    resumenPortada(porDefecto, generadoEn, CalculosCAM));
   bytes += bytesResumen;
+  const bytesResumenRanking = escribirJson(path.join(SALIDA_DATOS_WEB_DIR, ARCHIVO_RESUMEN_RANKING),
+    resumenRankingWeb(porDefecto, generadoEn, RankingCAM));
+  bytes += bytesResumenRanking;
   const bytesIndicadores = escribirJson(path.join(SALIDA_DATOS_WEB_DIR, ARCHIVO_INDICADORES),
     calcularIndicadores(todos, generadoEn, CalculosCAM));
   bytes += bytesIndicadores;
   const bytesCompletitud = escribirJson(path.join(SALIDA_DATOS_WEB_DIR, ARCHIVO_COMPLETITUD),
     completitudWeb(porAnio.map(({ entrada, contratos }) => ({ anio: entrada.anio, contratos })), generadoEn));
   bytes += bytesCompletitud;
-  return { numListados: entradasIndice.length, numTrozos, bytes, bytesResumen, bytesIndicadores, bytesCompletitud };
+  return {
+    porDefecto: indice.porDefecto, numListados: entradasIndice.length, numTrozos, bytes,
+    bytesResumen, bytesResumenRanking, bytesIndicadores, bytesCompletitud,
+  };
 }
 
 /**
@@ -225,8 +239,9 @@ function etiquetasIdioma(urlSitio, idioma, pagina) {
   ];
 }
 
-function generarPagina(html, idioma, nombrePagina, urlSitio) {
-  let resultado = html;
+function generarPagina(html, idioma, nombrePagina, urlSitio, preloadListados) {
+  // Antes de las transformaciones, que adaptan su ruta a cada idioma
+  let resultado = html.replace(MARCA_PRELOAD_LISTADOS, preloadListados);
   for (const { buscar, reemplazar } of transformaciones(idioma)) {
     if (!resultado.includes(buscar)) {
       throw new Error(`${nombrePagina}: no se encontró "${buscar}" al generar /${idioma.ruta}`);
@@ -238,7 +253,9 @@ function generarPagina(html, idioma, nombrePagina, urlSitio) {
   return resultado.replace(lineaOgUrl, etiquetas.join('\n'));
 }
 
-function generarIdiomas() {
+/** @param {string[]} porDefecto - Listados que se cargan al abrir la página */
+function generarIdiomas(porDefecto) {
+  const preloadListados = porDefecto.map(etiquetaPreload).join('\n  ');
   const paginas = fs.readdirSync(WEB_DIR).filter(f => f.endsWith('.html'));
   const urlSitio = leerUrlSitio();
   for (const idioma of IDIOMAS) {
@@ -246,7 +263,7 @@ function generarIdiomas() {
     fs.mkdirSync(dirIdioma, { recursive: true });
     for (const pagina of paginas) {
       const html = fs.readFileSync(path.join(WEB_DIR, pagina), 'utf8');
-      fs.writeFileSync(path.join(dirIdioma, pagina), generarPagina(html, idioma, pagina, urlSitio));
+      fs.writeFileSync(path.join(dirIdioma, pagina), generarPagina(html, idioma, pagina, urlSitio, preloadListados));
     }
   }
   return paginas;
@@ -270,13 +287,14 @@ function comprobarPrivacidad() {
 function main() {
   const numJsons = copiarWebYDatos();
   const datosWeb = generarDatosWeb();
-  const paginas = generarIdiomas();
+  const paginas = generarIdiomas(datosWeb.porDefecto);
   const numRevisados = comprobarPrivacidad();
 
   console.log(`✅ Sitio generado en ${path.relative(RAIZ, SALIDA_DIR)}/`);
   console.log(`   Datos: ${numJsons} JSON copiados`);
   console.log(`   Datos web: ${datosWeb.numListados} listados, ${datosWeb.numTrozos} trozos de detalle (${(datosWeb.bytes / BYTES_POR_MB).toFixed(1)} MB)`);
   console.log(`   Resumen de la portada: ${(datosWeb.bytesResumen / BYTES_POR_KB).toFixed(1)} KB`);
+  console.log(`   Resumen del ranking: ${(datosWeb.bytesResumenRanking / BYTES_POR_KB).toFixed(1)} KB`);
   console.log(`   Indicadores: ${(datosWeb.bytesIndicadores / BYTES_POR_KB).toFixed(1)} KB`);
   console.log(`   Completitud: ${(datosWeb.bytesCompletitud / BYTES_POR_KB).toFixed(1)} KB`);
   for (const idioma of IDIOMAS) {

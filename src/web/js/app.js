@@ -10,6 +10,10 @@
  * listados solo se vuelve a pintar si hay filtros o si no hubo resumen. Las
  * funciones «pintar…» reciben los valores ya calculados (ver js/calculos.js) y
  * sirven para los dos casos.
+ *
+ * El objeto de los contratos llega después que el listado: mientras, la tabla
+ * lo indica en su celda, y la búsqueda y la ordenación por objeto esperan para
+ * no dar resultados incompletos.
  */
 
 ;(function () {
@@ -23,7 +27,7 @@
 const { t, locale } = window.I18n;
 
 const {
-  DIRECCION_ASCENDENTE, DIRECCION_DESCENDENTE, ORDEN_POR_DEFECTO, compararContratos, TAMANO_PAGINA,
+  DIRECCION_ASCENDENTE, DIRECCION_DESCENDENTE, ORDEN_POR_DEFECTO, ordenarContratos, TAMANO_PAGINA,
   cifrasPortada, seriesGraficas,
 } = window.CalculosCAM;
 
@@ -38,6 +42,12 @@ const CONFIG = Object.freeze({
   DEBOUNCE_MS: 300,
   ANIMACION_GRAFICAS_MS: 300,
 });
+
+// Columna que ordena por el objeto, y celdas de la tabla que aún no lo tienen
+const COLUMNA_OBJETO = 'objeto';
+const SELECTOR_SIN_OBJETO = '#tabla-body [data-sin-objeto]';
+// Botón que vuelve a pedir los objetos, junto al aviso de que han fallado
+const ID_BOTON_REINTENTAR = 'btn-reintentar-objetos';
 
 // Columnas del CSV exportado, en orden (también son las claves de cada contrato)
 const CAMPOS_CSV = Object.freeze([
@@ -82,7 +92,7 @@ const {
   formatearNumero, formatearImporte, formatearFecha, esc, sanitizarUrl, debounce, badgeClass,
   textoFechaDatos, mostrarFechaActualizacion, descargarCsv, inicializarModalSobre, prepararDialogoDetalle,
   urlAvisarError, mostrarEstadoModal,
-  normalizarTexto, contieneTerminos, prepararPorTandas, alPulsarFila,
+  normalizarTexto, contieneTerminos, prepararPorTandas, alPulsarFila, habilitarControles,
 } = window.Comun;
 
 // Cómo se calcula cada gráfica (se indica en su pie), por id de su canvas
@@ -160,6 +170,8 @@ const estado = {
   patronResaltado: null, // Los mismos normalizados, para resaltarlos en la tabla
   anios: [],     // Entradas del índice marcadas en el selector de años
   meta: null,    // Contenido de meta.json
+  pendiente: false, // Si los resultados esperan a que lleguen los objetos
+  aniosSinObjetos: null, // Los años marcados cuyos objetos no se han podido cargar
 };
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -253,11 +265,12 @@ let generacionBusqueda = 0;
 /**
  * Adelanta los textos de búsqueda, por tandas, para que la primera
  * búsqueda no tenga que prepararlos todos. Abandona la preparación anterior.
- * @param {object[]} contratos
+ * @param {object[]} contratos - Con su objeto
+ * @param {() => void} alTerminar - Se llama cuando están todos
  */
-function prepararBusqueda(contratos) {
+function prepararBusqueda(contratos, alTerminar) {
   const generacion = ++generacionBusqueda;
-  prepararPorTandas(contratos, textoBusqueda, () => generacion === generacionBusqueda);
+  prepararPorTandas(contratos, textoBusqueda, () => generacion === generacionBusqueda, alTerminar);
 }
 
 /**
@@ -307,6 +320,132 @@ function validarRangoImporte(f) {
   return !invalido;
 }
 
+/** @returns {boolean} Si lo que se pide necesita objetos que aún no han llegado */
+function faltanObjetos() {
+  const loNecesita = document.getElementById('input-busqueda').value.trim() !== ''
+    || estado.ordenCol === COLUMNA_OBJETO;
+  return loNecesita && !DatosCAM.hayObjetos(estado.anios);
+}
+
+/** @returns {boolean} Si no se han podido cargar los objetos de los años mostrados */
+function objetosFallidos() {
+  return estado.aniosSinObjetos === estado.anios;
+}
+
+/**
+ * Pone o quita, tras el recuento, el botón que vuelve a pedir los objetos.
+ * @param {boolean} visible
+ */
+function mostrarReintento(visible) {
+  const actual = document.getElementById(ID_BOTON_REINTENTAR);
+  if (!visible) {
+    actual?.remove();
+    return;
+  }
+  if (actual) return;
+  const recuento = document.getElementById('results-count');
+  const boton = document.createElement('button');
+  boton.type = 'button';
+  boton.id = ID_BOTON_REINTENTAR;
+  boton.className = 'btn btn--enlace';
+  boton.textContent = t('comun.reintentar');
+  boton.addEventListener('click', () => {
+    reintentarObjetos();
+    // El botón desaparece: el foco pasa al aviso
+    recuento.tabIndex = -1;
+    recuento.focus();
+  });
+  recuento.after(boton);
+}
+
+/** @param {boolean} pendiente - Si los resultados esperan a los objetos */
+function marcarPendiente(pendiente) {
+  if (!pendiente && !estado.pendiente) return;
+  estado.pendiente = pendiente;
+  const fallidos = pendiente && objetosFallidos();
+  document.getElementById('tabla-contratos').setAttribute('aria-busy', String(pendiente && !fallidos));
+  document.getElementById('btn-exportar').disabled = pendiente;
+  if (pendiente) {
+    document.getElementById('results-count').textContent =
+      t(fallidos ? 'indice.errorObjetos' : 'indice.esperandoObjetos');
+  }
+  mostrarReintento(fallidos);
+}
+
+// Años cuyos objetos se han pedido ya (su lista de entradas del índice)
+let aniosConObjetosPedidos = null;
+
+/**
+ * Pide los objetos de los años mostrados, si no se han pedido ya. Tras un fallo
+ * no se repite solo: hace falta reintentarlo o cambiar los años.
+ */
+function pedirObjetos() {
+  const anios = estado.anios;
+  if (aniosConObjetosPedidos === anios) return;
+  aniosConObjetosPedidos = anios;
+  DatosCAM.cargarObjetos(anios).then(
+    () => { if (anios === estado.anios) alLlegarObjetos(); },
+    err => {
+      console.error(err);
+      if (anios !== estado.anios) return;
+      estado.aniosSinObjetos = anios;
+      avisarSinObjetos();
+    });
+}
+
+/** Vuelve a pedir los objetos que han fallado. */
+function reintentarObjetos() {
+  estado.aniosSinObjetos = null;
+  aniosConObjetosPedidos = null;
+  pintarCeldasSinObjeto();
+  marcarPendiente(estado.pendiente);
+  pedirObjetos();
+}
+
+/**
+ * @param {HTMLElement} celda - Celda de la tabla
+ * @returns {object} El contrato de su fila
+ */
+function contratoDeCelda(celda) {
+  return filasPintadas.pagina[Number(celda.closest('tr').dataset.idx) - filasPintadas.inicio];
+}
+
+/**
+ * @param {object} c - Contrato sin objeto
+ * @returns {string} Lo que dice su celda: que está llegando o que no ha podido cargarse
+ */
+function textoSinObjeto(c) {
+  return objetosFallidos()
+    ? t('indice.objetoNoDisponible')
+    : t('indice.cargandoObjeto', { expediente: c.expediente || SIN_DATO });
+}
+
+function pintarCeldasSinObjeto() {
+  document.querySelectorAll(SELECTOR_SIN_OBJETO).forEach(celda => {
+    celda.textContent = textoSinObjeto(contratoDeCelda(celda));
+  });
+}
+
+/**
+ * Completa la tabla y prepara la búsqueda; lo que esperaba se aplica después,
+ * para no preparar todos los textos de golpe.
+ */
+function alLlegarObjetos() {
+  document.querySelectorAll(SELECTOR_SIN_OBJETO).forEach(celda => {
+    const c = contratoDeCelda(celda);
+    celda.innerHTML = resaltar(c.objeto) || '—';
+    celda.removeAttribute('data-sin-objeto');
+  });
+  prepararBusqueda(estado.datos, () => {
+    if (estado.pendiente) aplicarFiltros();
+  });
+}
+
+function avisarSinObjetos() {
+  pintarCeldasSinObjeto();
+  marcarPendiente(estado.pendiente);
+}
+
 function aplicarFiltros() {
   const f = obtenerFiltros();
   if (!validarRangoImporte(f)) {
@@ -318,6 +457,14 @@ function aplicarFiltros() {
   estado.terminosBusqueda = f.busqueda.split(/\s+/).filter(Boolean);
   const buscados = estado.terminosBusqueda.map(normalizarTexto).filter(Boolean);
   estado.patronResaltado = patronDeTerminos(buscados);
+
+  // Sin los objetos, los resultados estarían incompletos
+  marcarPendiente(faltanObjetos());
+  if (estado.pendiente) {
+    escribirUrl();
+    pedirObjetos();
+    return;
+  }
 
   estado.coincidentes = estado.datos.filter(c => {
     if (buscados.length > 0 && !contieneTerminos(textoBusqueda(c), buscados)) return false;
@@ -346,12 +493,16 @@ function aplicarFiltros() {
 
 /** Ordena los resultados como pide la tabla y vuelve a la primera página. */
 function ordenar() {
-  estado.filtrados = [...estado.coincidentes].sort(compararContratos(estado.ordenCol, estado.ordenDir));
+  estado.filtrados = ordenarContratos(estado.coincidentes, estado.ordenCol, estado.ordenDir);
   estado.paginaActual = 1;
 }
 
 /** Al cambiar solo el orden, los filtros, las cifras y las gráficas no cambian. */
 function ordenarYPintar() {
+  if (estado.pendiente || faltanObjetos()) {
+    aplicarFiltros();
+    return;
+  }
   ordenar();
   renderizarTabla();
   renderizarPaginacion();
@@ -502,6 +653,18 @@ function htmlPublicaciones(c) {
     '</ul></div></div>';
 }
 
+/**
+ * Objeto de una fila, o el aviso de que aún no ha llegado o no ha podido cargarse.
+ * @param {object} c
+ * @returns {string}
+ */
+function htmlObjetoFila(c) {
+  if (c.objeto === undefined && !DatosCAM.hayObjetos(estado.anios)) {
+    return '<span class="cell-objeto" data-sin-objeto>' + esc(textoSinObjeto(c)) + '</span>';
+  }
+  return '<span class="cell-objeto">' + (resaltar(c.objeto) || '—') + '</span>';
+}
+
 // Lo que hay pintado en la tabla, para abrir la ficha de la fila que se pulse
 let filasPintadas = { pagina: [], inicio: 0, contratoDe: c => c };
 
@@ -527,7 +690,7 @@ function pintarFilas(pagina, inicio, contratoDe = c => c) {
     const est = badgeEstado(c.estado);
     return '<tr data-idx="' + (inicio + i) + '">' +
     '<td class="col-objeto"><button type="button" class="btn-ficha" aria-haspopup="dialog">' +
-      '<span class="cell-objeto">' + (resaltar(c.objeto) || '—') + '</span></button>' +
+      htmlObjetoFila(c) + '</button>' +
       htmlTipoFila(c) + '</td>' +
     '<td class="col-organismo"><div class="cell-organismo">' + (resaltar(c.organismo) || '—') + '</div></td>' +
     '<td class="col-estado"><span class="badge ' + est.cls + '">' + esc(est.label) + '</span></td>' +
@@ -546,8 +709,11 @@ function renderizarTabla() {
   const pagina = estado.filtrados.slice(inicio, inicio + TAMANO_PAGINA);
   const total = estado.filtrados.length;
 
-  Presentacion.mostrarRecuentoResultados(
-    document.getElementById('results-count'), 'indice.tituloResultados', total);
+  // Mientras se esperan los objetos, la cabecera lo dice
+  if (!estado.pendiente) {
+    Presentacion.mostrarRecuentoResultados(
+      document.getElementById('results-count'), 'indice.tituloResultados', total);
+  }
 
   if (pagina.length === 0) {
     tbody.innerHTML =
@@ -615,7 +781,8 @@ function htmlFicha(c, urlFicha) {
   return (
     '<div class="modal-field">' +
     '<div class="modal-field-label">' + esc(t('indice.colObjeto')) + '</div>' +
-    '<div class="modal-field-value modal-field-value--large">' + (esc(c.objeto) || '—') + '</div>' +
+    '<div class="modal-field-value modal-field-value--large">' +
+    (DatosCAM.faltaObjeto(c) ? esc(t('indice.objetoNoDisponible')) : esc(c.objeto) || '—') + '</div>' +
     '</div>' +
     '<hr class="modal-divider" />' +
     '<div class="modal-grid">' +
@@ -772,6 +939,8 @@ async function exportarCsv() {
   boton.textContent = t('comun.preparandoCsv');
   try {
     const completos = await DatosCAM.cargarDetalles(contratos);
+    // Un CSV sin los objetos estaría incompleto
+    if (completos.some(DatosCAM.faltaObjeto)) throw new Error('Faltan objetos de los contratos a exportar');
     boton.textContent = t('comun.exportarCsv');
     descargarCsv(PREFIJO_CSV, CAMPOS_CSV, completos.map(c => CAMPOS_CSV.map(k => c[k])));
   } catch (err) {
@@ -988,7 +1157,7 @@ function mostrarAnios(datos, marcadas) {
   actualizarEntradilla();
   repoblarFiltros();
   aplicarFiltros();
-  prepararBusqueda(datos);
+  pedirObjetos();
 }
 
 /** Marca con aria-sort la cabecera de la columna por la que se ordena. */
@@ -1031,25 +1200,6 @@ function inicializarOrdenacion() {
 // ─────────────────────────────────────────────────────────────────────────────
 
 /**
- * @param {boolean} activos - Si se pueden usar los controles que necesitan los listados
- */
-function habilitarControles(activos) {
-  document.querySelectorAll(CONTROLES_CON_LISTADOS.join(', ')).forEach(control => {
-    control.disabled = !activos;
-  });
-}
-
-/**
- * @param {object} resumen - Ver DatosCAM.cargarResumen
- * @param {Array<{archivo: string}>} marcadas - Entradas del índice marcadas
- * @returns {boolean} true si resume justo esos listados
- */
-function resumeSeleccion(resumen, marcadas) {
-  return resumen.archivos.length === marcadas.length
-    && marcadas.every((entrada, i) => entrada.archivo === resumen.archivos[i]);
-}
-
-/**
  * Pinta la portada con el resumen y desactiva lo que necesita los listados.
  * @param {object} resumen - De los años marcados
  * @param {Promise<object[]>} listados - Contratos de esos años, ya pedidos
@@ -1067,7 +1217,7 @@ function mostrarResumen(resumen, listados) {
   pintarFilas(primeraPagina, 0,
     c => listados.then(contratos => contratos.find(otro => otro.id === c.id)));
   renderizarPaginacion(cifras.total);
-  habilitarControles(false);
+  habilitarControles(CONTROLES_CON_LISTADOS, false);
   pintarGraficas(graficas);
 }
 
@@ -1122,7 +1272,8 @@ async function init() {
     inicializarFilas();
     inicializarModalSobre();
     const listados = DatosCAM.cargarSeleccion(estado.anios);
-    conResumen = Boolean(resumen) && !EstadoUrl.hayFiltros(parametros) && resumeSeleccion(resumen, estado.anios);
+    conResumen = Boolean(resumen) && !EstadoUrl.hayFiltros(parametros)
+      && DatosCAM.resumeListados(resumen, estado.anios, estado.meta?.generado_en);
     if (conResumen) mostrarResumen(resumen, listados);
     datosRaw = await listados;
   } catch (err) {
@@ -1138,18 +1289,20 @@ async function init() {
 
   // 2. Inicializar UI
   // Antes de pintar: la paginación decide después qué botones quedan activos
-  if (conResumen) habilitarControles(true);
+  if (conResumen) habilitarControles(CONTROLES_CON_LISTADOS, true);
   inicializarFiltros();
   EstadoUrl.restaurarFiltros(parametros, estado.datos);
   restaurarOrden(parametros);
   inicializarOrdenacion();
-  if (conResumen && datosRaw?.length === resumen.cifras.total && sinFiltrosElegidos()) {
+  // Ya cargados, se vuelve a comparar: pueden ser de otra publicación que el índice
+  if (conResumen && datosRaw && sinFiltrosElegidos()
+    && DatosCAM.resumeListados(resumen, estado.anios, estado.meta?.generado_en)) {
     adoptarListados();
   } else {
     aplicarFiltros(); // También actualiza estadísticas y gráficas
     actualizarEntradilla();
   }
-  prepararBusqueda(estado.datos);
+  pedirObjetos();
 
   // 3. Eventos de búsqueda y filtros
   const debouncedFiltrar = debounce(aplicarFiltros, CONFIG.DEBOUNCE_MS);

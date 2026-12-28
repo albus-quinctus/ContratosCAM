@@ -2,7 +2,8 @@
  * src/web/js/calculos.js
  *
  * Cálculos sobre los contratos del listado: importes, periodo, concentración,
- * cifras, series de las gráficas, orden y primera página de la tabla.
+ * cifras, series de las gráficas, orden y primera página de la tabla. Y la
+ * lectura de los ficheros por columnas en que se publica el listado.
  *
  * Fuente única para el navegador y para Node: el build lo ejecuta (ver
  * scripts/lib/calculos-web.js) para generar el resumen de la portada, así que
@@ -32,6 +33,45 @@ const TOP_ORGANISMOS = 10;
 
 // Caracteres del mes (AAAA-MM) dentro de una fecha ISO
 const LARGO_MES = 7;
+
+/**
+ * Importes que puede sumar el ranking: lo adjudicado o el techo de gasto de
+ * los acuerdos marco, que no es gasto y no se mezcla con lo adjudicado. La
+ * primera es la de por defecto. Sus textos están en js/datos.js.
+ * @type {ReadonlyArray<{ valor: string, admite: (c: object) => boolean }>}
+ */
+const VISTAS_IMPORTE = Object.freeze([
+  Object.freeze({ valor: 'adjudicado', admite: c => !c.acuerdo_marco }),
+  Object.freeze({ valor: 'techo', admite: c => Boolean(c.acuerdo_marco) }),
+]);
+
+/**
+ * Pone en unas filas las columnas de un fichero del listado (formato en
+ * scripts/lib/datos-web.js). Un valor null no se pone: el contrato no lo tiene.
+ * En una columna con diccionario, el valor es la posición en él, y todas las
+ * filas comparten la misma cadena.
+ * @param {object[]} filas - En el orden de las columnas
+ * @param {{ columnas: Object<string, Array>, diccionarios?: Object<string, Array> }} datos
+ * @returns {object[]} Las mismas filas
+ */
+function completarFilas(filas, { columnas, diccionarios = {} }) {
+  for (const [campo, columna] of Object.entries(columnas)) {
+    const diccionario = diccionarios[campo];
+    for (let i = 0; i < columna.length; i++) {
+      const valor = columna[i];
+      if (valor !== null) filas[i][campo] = diccionario ? diccionario[valor] : valor;
+    }
+  }
+  return filas;
+}
+
+/**
+ * @param {{ total: number, columnas: object, diccionarios?: object }} datos - Listado de un año
+ * @returns {object[]} Un objeto por contrato
+ */
+function filasDeColumnas(datos) {
+  return completarFilas(Array.from({ length: datos.total }, () => ({})), datos);
+}
 
 /**
  * Importe de un contrato (o de su parte) que entra en las sumas: el
@@ -165,10 +205,7 @@ function compararDirecto(a, b) {
 }
 
 // Columnas que no se comparan como texto
-const COMPARADOR_POR_COLUMNA = Object.freeze({
-  fecha_publicacion: compararDirecto,
-  importe: compararDirecto,
-});
+const COLUMNAS_DIRECTAS = Object.freeze(new Set(['fecha_publicacion', 'importe']));
 
 /** @returns {boolean} Si el contrato no trae ese valor */
 function sinValor(valor) {
@@ -176,21 +213,47 @@ function sinValor(valor) {
 }
 
 /**
- * Comparador de contratos por una columna, como ordena la tabla. Los contratos
- * sin ese valor van siempre al final, en las dos direcciones.
+ * Valor de cada contrato por el que se ordena una columna. En las de texto es
+ * el puesto de su texto entre los distintos: se ordenan una sola vez (muchos
+ * contratos comparten organismo o adjudicatario) y después se comparan números.
+ * @param {object[]} contratos
+ * @param {string} col
+ * @returns {Array<*>}
+ */
+function clavesDeOrden(contratos, col) {
+  const valores = contratos.map(c => c[col]);
+  if (COLUMNAS_DIRECTAS.has(col)) return valores;
+  const distintos = [...new Set(valores.filter(valor => !sinValor(valor)))].sort(compararTextos);
+  const puestos = new Map();
+  let puesto = 0;
+  distintos.forEach((texto, i) => {
+    // Los que se comparan como iguales comparten puesto
+    if (i > 0 && compararTextos(distintos[i - 1], texto) !== 0) puesto++;
+    puestos.set(texto, puesto);
+  });
+  return valores.map(valor => (sinValor(valor) ? valor : puestos.get(valor)));
+}
+
+/**
+ * Ordena contratos por una columna, como la tabla. Los contratos sin ese valor
+ * van siempre al final, en las dos direcciones, y los empatados conservan su
+ * orden.
+ * @param {object[]} contratos - No se modifica
  * @param {string} col - Campo del contrato
  * @param {string} dir - DIRECCION_ASCENDENTE o DIRECCION_DESCENDENTE
- * @returns {(a: object, b: object) => number}
+ * @returns {object[]}
  */
-function compararContratos(col, dir) {
-  const comparar = COMPARADOR_POR_COLUMNA[col] ?? compararTextos;
+function ordenarContratos(contratos, col, dir) {
+  const claves = clavesDeOrden(contratos, col);
   const signo = dir === DIRECCION_ASCENDENTE ? 1 : -1;
-  return (a, b) => {
-    const va = a[col];
-    const vb = b[col];
-    if (sinValor(va) || sinValor(vb)) return sinValor(va) - sinValor(vb);
-    return signo * comparar(va, vb);
-  };
+  return contratos.map((_, i) => i)
+    .sort((i, j) => {
+      const a = claves[i];
+      const b = claves[j];
+      if (sinValor(a) || sinValor(b)) return sinValor(a) - sinValor(b);
+      return signo * compararDirecto(a, b);
+    })
+    .map(i => contratos[i]);
 }
 
 /**
@@ -199,8 +262,7 @@ function compararContratos(col, dir) {
  * @returns {object[]}
  */
 function primeraPagina(contratos) {
-  return [...contratos]
-    .sort(compararContratos(ORDEN_POR_DEFECTO.col, ORDEN_POR_DEFECTO.dir))
+  return ordenarContratos(contratos, ORDEN_POR_DEFECTO.col, ORDEN_POR_DEFECTO.dir)
     .slice(0, TAMANO_PAGINA);
 }
 
@@ -263,6 +325,9 @@ function seriesGraficas(contratos) {
 }
 
 globalThis.CalculosCAM = Object.freeze({
+  VISTAS_IMPORTE,
+  completarFilas,
+  filasDeColumnas,
   importeSumable,
   resumenImportes,
   claveEntidad,
@@ -273,7 +338,7 @@ globalThis.CalculosCAM = Object.freeze({
   DIRECCION_DESCENDENTE,
   ORDEN_POR_DEFECTO,
   compararTextos,
-  compararContratos,
+  ordenarContratos,
   TAMANO_PAGINA,
   primeraPagina,
   cifrasPortada,

@@ -8,12 +8,26 @@
  *
  *   data/web/indice.json                  ← años, ficheros de cada año, los de por defecto y tamaño de trozo
  *   data/web/resumen.json                 ← lo que pinta la portada para los años por defecto, sin filtros
+ *   data/web/resumen-ranking.json         ← lo mismo para la página del ranking
  *   data/web/completitud.json             ← cuántos contratos traen cada dato, en total y por año
  *   data/web/listado/<año>.json           ← lo que necesitan la tabla, los filtros y el ranking
+ *   data/web/objeto/<año>.json            ← los campos de CAMPOS_APARTE de esos mismos contratos
  *   data/web/detalle/<año>-<kkk>.json     ← el resto de campos, en trozos de TAMANO_TROZO contratos
  *
- * El listado de un año tiene los contratos en el mismo orden que su fichero
- * completo. El trozo k del detalle tiene los de las posiciones
+ * El listado y los objetos de un año van por columnas y tienen los contratos en
+ * el mismo orden que su fichero completo:
+ *
+ *   { version, marca, total, columnas: { campo: [...] }, diccionarios: { campo: [...] } }
+ *
+ * Una columna de COLUMNAS_CON_DICCIONARIO lleva la posición de cada valor en su
+ * diccionario; null es que el contrato no lo tiene. `marca` identifica la
+ * publicación: la web solo junta ficheros y resúmenes con la misma. La web los
+ * lee con CalculosCAM.filasDeColumnas y completarFilas (src/web/js/calculos.js).
+ *
+ * El objeto va aparte porque es la parte que más pesa y no hace falta para las
+ * cifras, los filtros ni el ranking: la web lo pide después.
+ *
+ * El trozo k del detalle tiene los de las posiciones
  * [k·TAMANO_TROZO, (k+1)·TAMANO_TROZO), indexados por id. Para ver un contrato
  * completo la web fusiona `{ ...listado, ...detalle }`.
  *
@@ -34,6 +48,7 @@
  * publicaciones (`otras_publicaciones`).
  */
 
+import crypto from 'crypto';
 import path from 'path';
 import { FUENTE } from './fuentes.js';
 import { claveAdjudicatario, claveEmpresa, detectarUTE } from './entity-resolver.js';
@@ -49,6 +64,13 @@ export const RUTA_DATOS_WEB = 'data/web';
 /** Subcarpetas de los datos de la web */
 export const CARPETA_LISTADO = 'listado';
 export const CARPETA_DETALLE = 'detalle';
+export const CARPETA_OBJETO = 'objeto';
+
+/** Versión del formato de los listados y los objetos (también la usa src/web/js/datos.js) */
+export const VERSION_LISTADO = 1;
+
+/** Caracteres de la marca de una publicación */
+const LARGO_MARCA = 12;
 
 /**
  * Años que se cargan al abrir la página: los más recientes con año (sin contar
@@ -58,7 +80,11 @@ export const ANIOS_POR_DEFECTO = 2;
 
 /** Resumen de la portada y versión de su formato (también los usa src/web/js/datos.js) */
 export const ARCHIVO_RESUMEN = 'resumen.json';
-export const VERSION_RESUMEN = 1;
+export const VERSION_RESUMEN = 2;
+
+/** Resumen del ranking y versión de su formato (también los usa src/web/js/datos.js) */
+export const ARCHIVO_RESUMEN_RANKING = 'resumen-ranking.json';
+export const VERSION_RESUMEN_RANKING = 1;
 
 /** Completitud de los datos y versión de su formato (también los usa src/web/js/datos.js) */
 export const ARCHIVO_COMPLETITUD = 'completitud.json';
@@ -79,6 +105,15 @@ export const CAMPOS_LISTADO = Object.freeze([
   'organismo', 'categoria_organismo', 'importe',
   'adjudicatario', 'nif_adjudicatario', 'fecha_publicacion',
   'es_ute', 'miembros_ute', 'entity_id',
+]);
+
+/** Campos del listado que van en un fichero aparte */
+export const CAMPOS_APARTE = Object.freeze(['objeto']);
+
+/** Campos con pocos valores distintos, que van con diccionario */
+export const COLUMNAS_CON_DICCIONARIO = Object.freeze([
+  'tipo', 'procedimiento', 'estado', 'organismo', 'categoria_organismo',
+  'adjudicatario', 'nif_adjudicatario', 'entity_id',
 ]);
 
 /** Campos de cada empresa de `reparto_lotes.otros`, con los nombres que tienen en el contrato */
@@ -303,6 +338,15 @@ export function rutaListado(archivo) {
 }
 
 /**
+ * Ruta (relativa a RUTA_DATOS_WEB) de los objetos de un fichero de contratos.
+ * @param {string} archivo - Fichero del año (p. ej. "2026.json")
+ * @returns {string}
+ */
+export function rutaObjeto(archivo) {
+  return `${CARPETA_OBJETO}/${archivo}`;
+}
+
+/**
  * Ruta (relativa a RUTA_DATOS_WEB) de un trozo del detalle.
  * @param {string} archivo - Fichero del año (p. ej. "2026.json")
  * @param {number} k - Número de trozo, desde 0
@@ -313,12 +357,39 @@ export function nombreTrozo(archivo, k) {
 }
 
 /**
+ * Pasa unas filas a columnas (ver la cabecera del archivo).
+ * @param {object[]} filas - Ya compactadas
+ * @param {ReadonlyArray<string>} campos
+ * @returns {{ columnas: Object<string, Array>, diccionarios: Object<string, Array> }}
+ */
+export function columnar(filas, campos) {
+  const columnas = {};
+  const diccionarios = {};
+  for (const campo of campos) {
+    const valores = filas.map(fila => fila[campo] ?? null);
+    if (!COLUMNAS_CON_DICCIONARIO.includes(campo)) {
+      columnas[campo] = valores;
+      continue;
+    }
+    const posiciones = new Map();
+    columnas[campo] = valores.map(valor => {
+      if (valor === null) return null;
+      if (!posiciones.has(valor)) posiciones.set(valor, posiciones.size);
+      return posiciones.get(valor);
+    });
+    diccionarios[campo] = [...posiciones.keys()];
+  }
+  return { columnas, diccionarios };
+}
+
+/**
  * Genera los datos de la web de un fichero del índice de contratos.
  * Función pura: no escribe nada, devuelve qué escribir.
  * @param {{ anio: string|null, archivo: string }} entrada - Entrada del índice de contratos
  * @param {object[]} contratos - Contratos del fichero, en su orden
  * @param {number} [tamanoTrozo]
- * @returns {{ entradaIndice: { anio: string|null, archivo: string, total: number, detalle: string[] }, ficheros: Array<{ ruta: string, contenido: * }> }}
+ * @returns {{ entradaIndice: { anio: string|null, archivo: string, objeto: string, total: number, marca: string, detalle: string[] }, ficheros: Array<{ ruta: string, contenido: * }>, filas: object[] }}
+ *   `filas`: los contratos del listado, con su objeto
  * @throws {Error} Si algún contrato no tiene id o hay ids repetidos
  */
 export function datosWebDeArchivo(entrada, contratos, tamanoTrozo = TAMANO_TROZO) {
@@ -329,11 +400,20 @@ export function datosWebDeArchivo(entrada, contratos, tamanoTrozo = TAMANO_TROZO
     ids.add(contrato.id);
   }
 
+  const filas = contratos.map(c => compactar(c, CAMPOS_LISTADO, DERIVADOS_LISTADO));
+  const listado = columnar(filas, [...CAMPOS_LISTADO, ...Object.keys(DERIVADOS_LISTADO)]
+    .filter(campo => !CAMPOS_APARTE.includes(campo)));
+  const aparte = columnar(filas, CAMPOS_APARTE);
+  const marca = crypto.createHash('sha256').update(JSON.stringify([listado, aparte]))
+    .digest('hex').slice(0, LARGO_MARCA);
+  const cabecera = { version: VERSION_LISTADO, marca, total: filas.length };
+
   const archivoListado = rutaListado(entrada.archivo);
-  const ficheros = [{
-    ruta: archivoListado,
-    contenido: contratos.map(c => compactar(c, CAMPOS_LISTADO, DERIVADOS_LISTADO)),
-  }];
+  const archivoObjeto = rutaObjeto(entrada.archivo);
+  const ficheros = [
+    { ruta: archivoListado, contenido: { ...cabecera, ...listado } },
+    { ruta: archivoObjeto, contenido: { ...cabecera, ...aparte } },
+  ];
 
   const detalle = [];
   for (let inicio = 0; inicio < contratos.length; inicio += tamanoTrozo) {
@@ -347,14 +427,17 @@ export function datosWebDeArchivo(entrada, contratos, tamanoTrozo = TAMANO_TROZO
   }
 
   return {
-    entradaIndice: { anio: entrada.anio, archivo: archivoListado, total: contratos.length, detalle },
+    entradaIndice: {
+      anio: entrada.anio, archivo: archivoListado, objeto: archivoObjeto, total: contratos.length, marca, detalle,
+    },
     ficheros,
+    filas,
   };
 }
 
 /**
  * Índice de los datos de la web, que la web lee para saber qué pedir.
- * @param {Array<{ anio: string|null, archivo: string, total: number, detalle: string[] }>} entradasIndice - Entradas de datosWebDeArchivo, en el orden del índice de contratos
+ * @param {Array<{ anio: string|null, archivo: string, objeto: string, total: number, marca: string, detalle: string[] }>} entradasIndice - Entradas de datosWebDeArchivo, en el orden del índice de contratos
  * @param {number} [tamanoTrozo]
  * @returns {{ total: number, tamanoTrozo: number, porDefecto: string[], archivos: object[] }}
  *   `porDefecto`: rutas de los listados que se cargan al abrir la página
@@ -371,26 +454,56 @@ export function indiceWeb(entradasIndice, tamanoTrozo = TAMANO_TROZO) {
 }
 
 /**
+ * @returns {{ generadoEn: string|null, archivos: string[], marcas: string[] }}
+ *   Qué listados resume un resumen y de qué fecha son los datos (su periodo
+ *   depende de ella, aunque los listados no cambien)
+ */
+function listadosResumidos(listados, generadoEn) {
+  return {
+    generadoEn,
+    archivos: listados.map(listado => listado.archivo),
+    marcas: listados.map(listado => listado.marca),
+  };
+}
+
+/**
  * Resumen de la portada: lo que pinta la web para los años por defecto sin
  * filtros, calculado con las mismas funciones que usa el navegador.
  * Función pura: no escribe nada.
- * @param {Array<{ archivo: string, contratos: object[] }>} listados - Listados
+ * @param {Array<{ archivo: string, marca: string, contratos: object[] }>} listados - Listados
  *   por defecto, en el orden del índice
  * @param {string|null} generadoEn - meta.generado_en
  * @param {object} calculos - CalculosCAM (ver lib/calculos-web.js)
- * @returns {{ version: number, archivos: string[], cifras: object, periodo: object|null,
+ * @returns {{ version: number, generadoEn: string|null, archivos: string[], marcas: string[], cifras: object, periodo: object|null,
  *   concentracion: object, graficas: object, primeraPagina: object[] }}
  */
 export function resumenPortada(listados, generadoEn, calculos) {
   const contratos = listados.flatMap(listado => listado.contratos);
   return {
     version: VERSION_RESUMEN,
-    archivos: listados.map(listado => listado.archivo),
+    ...listadosResumidos(listados, generadoEn),
     cifras: calculos.cifrasPortada(contratos),
     periodo: calculos.periodoReciente(contratos, generadoEn),
     concentracion: calculos.concentracionAdjudicado(contratos),
     graficas: calculos.seriesGraficas(contratos),
     primeraPagina: calculos.primeraPagina(contratos),
+  };
+}
+
+/**
+ * Resumen de la página del ranking para los años por defecto, sin filtros.
+ * Función pura: no escribe nada.
+ * @param {Array<{ archivo: string, marca: string, contratos: object[] }>} listados - Listados
+ *   por defecto, en el orden del índice
+ * @param {string|null} generadoEn - meta.generado_en
+ * @param {object} ranking - RankingCAM (ver lib/calculos-web.js)
+ * @returns {{ version: number, generadoEn: string|null, archivos: string[], marcas: string[] } & ReturnType<typeof ranking.resumenRanking>}
+ */
+export function resumenRankingWeb(listados, generadoEn, ranking) {
+  return {
+    version: VERSION_RESUMEN_RANKING,
+    ...listadosResumidos(listados, generadoEn),
+    ...ranking.resumenRanking(listados.flatMap(listado => listado.contratos), generadoEn),
   };
 }
 

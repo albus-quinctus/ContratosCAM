@@ -5,9 +5,10 @@
  * (app.js) y ranking.html (ranking.js). Los contratos se cargan por años:
  * al abrir la página, los más recientes, y el resto al marcarlos en el
  * selector de años. De cada año se carga el listado (lo que necesitan la
- * tabla, los filtros y el ranking); el resto de campos de un contrato
- * (detalle) se pide en trozos solo cuando hace falta: al abrir su ficha o
- * exportar el CSV.
+ * tabla, los filtros y el ranking), que viene por columnas y sin el objeto de
+ * los contratos; los objetos son un fichero aparte, que se pide cuando hacen
+ * falta (ver cargarObjetos). El resto de campos de un contrato (detalle) se
+ * pide en trozos solo al abrir su ficha o exportar el CSV.
  *
  * Los cálculos sobre los contratos (importes, periodo, concentración) están en
  * js/calculos.js, que la página carga antes que este archivo.
@@ -22,6 +23,7 @@
 // Cálculos que se exponen también en DatosCAM
 const {
   importeSumable, resumenImportes, claveEntidad, participaciones, concentracionAdjudicado, periodoReciente,
+  filasDeColumnas, completarFilas, VISTAS_IMPORTE,
 } = window.CalculosCAM;
 
 // Rutas posibles a cada JSON (se prueban en orden)
@@ -38,11 +40,14 @@ const DATOS_WEB_DIRS = Object.freeze([
   '/' + RUTA_DATOS_WEB,
 ]);
 const INDICE_ARCHIVO = 'indice.json';
-// Resumen de la portada, junto al índice. Nombre y versión deben coincidir con
-// ARCHIVO_RESUMEN y VERSION_RESUMEN de scripts/lib/datos-web.js (lo comprueba
-// scripts/_qa-datos-web.js).
+// Versión del formato de los listados y sus objetos, y resúmenes de la portada
+// y del ranking, junto al índice. Nombres y versiones deben coincidir con los de
+// scripts/lib/datos-web.js (lo comprueba scripts/_qa-datos-web.js).
+const VERSION_LISTADO = 1;
 const ARCHIVO_RESUMEN = 'resumen.json';
-const VERSION_RESUMEN = 1;
+const VERSION_RESUMEN = 2;
+const ARCHIVO_RESUMEN_RANKING = 'resumen-ranking.json';
+const VERSION_RESUMEN_RANKING = 1;
 // Completitud de los datos, junto al índice. Nombre y versión deben coincidir
 // con ARCHIVO_COMPLETITUD y VERSION_COMPLETITUD de scripts/lib/datos-web.js (lo
 // comprueba scripts/_qa-datos-web.js).
@@ -83,6 +88,14 @@ const peticionesPorArchivo = new Map();
 // posición en el listado de ese año (ver cargarDetalle)
 const ubicaciones = new WeakMap();
 
+// Marca de cada listado cargado y listados cuyos contratos ya tienen objeto,
+// por la ruta del listado
+const marcas = new Map();
+const conObjetos = new Set();
+
+// Contratos completos a los que les falta el objeto porque no se ha podido cargar
+const completosSinObjeto = new WeakSet();
+
 /**
  * Busca el índice de los datos de la web en las rutas posibles.
  * @returns {Promise<{dir: string, indice: object}>} Carpeta donde está y su contenido
@@ -114,11 +127,14 @@ function archivosPorDefecto(indice) {
 }
 
 /**
- * Carga el resumen de la portada: lo que se pinta para los años por defecto
+ * Carga un resumen precalculado: lo que se pinta para los años por defecto
  * sin filtros, antes de bajar sus listados.
+ * @param {string} archivo
+ * @param {number} version
+ * @param {(json: object) => boolean} completo - Si trae lo que se va a pintar
  * @returns {Promise<object|null>} null si no está disponible o no tiene el formato esperado
  */
-async function cargarResumen() {
+async function cargarResumenDe(archivo, version, completo) {
   let dir;
   try {
     ({ dir } = await cargarIndice());
@@ -126,10 +142,35 @@ async function cargarResumen() {
     // Sin índice no hay resumen; el error lo muestra la carga de los contratos
     return null;
   }
-  const encontrado = await cargarPrimeraUrl([dir + ARCHIVO_RESUMEN],
-    json => Boolean(json) && json.version === VERSION_RESUMEN
-      && Boolean(json.cifras && json.graficas) && Array.isArray(json.primeraPagina));
+  const encontrado = await cargarPrimeraUrl([dir + archivo],
+    json => Boolean(json) && json.version === version && Array.isArray(json.marcas) && completo(json));
   return encontrado && encontrado.json;
+}
+
+/** @returns {Promise<object|null>} Resumen de la portada */
+function cargarResumen() {
+  return cargarResumenDe(ARCHIVO_RESUMEN, VERSION_RESUMEN,
+    json => Boolean(json.cifras && json.graficas) && Array.isArray(json.primeraPagina));
+}
+
+/** @returns {Promise<object|null>} Resumen del ranking */
+function cargarResumenRanking() {
+  return cargarResumenDe(ARCHIVO_RESUMEN_RANKING, VERSION_RESUMEN_RANKING,
+    json => Boolean(json.totales && json.nota) && Array.isArray(json.filas));
+}
+
+/**
+ * @param {{archivos: string[], marcas: string[], generadoEn: string|null}} resumen
+ * @param {Array<{archivo: string, marca: string}>} marcadas - Entradas del índice marcadas
+ * @param {string} [generadoEn] - meta.generado_en; sin él no se compara la fecha
+ * @returns {boolean} true si resume justo esos listados (los cargados o, si aún
+ *   no han llegado, los del índice) con la misma fecha de datos
+ */
+function resumeListados(resumen, marcadas, generadoEn) {
+  return (!generadoEn || resumen.generadoEn === generadoEn)
+    && resumen.archivos.length === marcadas.length
+    && marcadas.every((entrada, i) => entrada.archivo === resumen.archivos[i]
+      && (marcaDe(entrada) ?? entrada.marca) === resumen.marcas[i]);
 }
 
 /**
@@ -151,6 +192,18 @@ async function cargarCompletitud() {
 }
 
 /**
+ * @param {string} url
+ * @param {RequestInit} [opciones]
+ * @returns {Promise<*>} El JSON
+ * @throws {Error} Si falla la descarga
+ */
+async function descargarJson(url, opciones) {
+  const res = await fetch(url, opciones);
+  if (!res.ok) throw new Error(`No se pudo cargar ${url}: HTTP ${res.status}`);
+  return res.json();
+}
+
+/**
  * Pide un fichero de datos. Cada fichero se pide una sola vez: se guarda su
  * promesa, así que pedirlo de nuevo (o a la vez) no lo descarga otra vez.
  * @param {string} dir - Carpeta de los datos (la del índice)
@@ -161,10 +214,7 @@ async function cargarCompletitud() {
  */
 function pedirArchivo(dir, archivo, alLlegar = json => json) {
   if (!peticionesPorArchivo.has(archivo)) {
-    const pedido = fetch(dir + archivo).then(res => {
-      if (!res.ok) throw new Error(`No se pudo cargar ${archivo}: HTTP ${res.status}`);
-      return res.json();
-    }).then(alLlegar);
+    const pedido = descargarJson(dir + archivo).then(alLlegar);
     // Si falla, se podrá volver a pedir
     pedido.catch(() => peticionesPorArchivo.delete(archivo));
     peticionesPorArchivo.set(archivo, pedido);
@@ -173,26 +223,108 @@ function pedirArchivo(dir, archivo, alLlegar = json => json) {
 }
 
 /**
- * Carga los listados de contratos de los ficheros del índice indicados, y
- * anota de dónde sale cada contrato para poder pedir luego su detalle.
+ * @param {object} datos - Fichero del listado o de sus objetos
+ * @param {string} archivo
+ * @throws {Error} Si no tiene el formato esperado
+ */
+function comprobarFormato(datos, archivo) {
+  if (datos.version !== VERSION_LISTADO) throw new Error(`${archivo}: formato no esperado`);
+}
+
+/**
+ * Un fichero de otra publicación que la esperada puede ser una copia anterior
+ * que guarda el navegador: se vuelve a pedir una vez sin usarla.
+ * @param {string} url
+ * @param {{marca: string}} recibidos
+ * @param {string} marca - La esperada
+ * @returns {Promise<object>} Lo recibido o lo que responda la nueva petición
+ */
+async function deLaPublicacion(url, recibidos, marca) {
+  return recibidos.marca === marca ? recibidos : descargarJson(url, { cache: 'reload' });
+}
+
+/**
+ * Carga el listado de un año y anota de dónde sale cada contrato para poder
+ * pedir luego su objeto y su detalle. Si no es de la publicación del índice, se
+ * vuelve a pedir: con una copia anterior no casaría con sus objetos. Vale lo que
+ * responda, porque el anticuado puede ser el índice.
+ * @param {{archivo: string, marca: string}} entrada - Entrada del índice
+ * @returns {Promise<object[]>}
+ */
+async function cargarListado(entrada) {
+  const { dir } = await cargarIndice();
+  return pedirArchivo(dir, entrada.archivo, async recibidos => {
+    const datos = await deLaPublicacion(dir + entrada.archivo, recibidos, entrada.marca);
+    comprobarFormato(datos, entrada.archivo);
+    const filas = filasDeColumnas(datos);
+    filas.forEach((contrato, posicion) => ubicaciones.set(contrato, { entrada, posicion }));
+    marcas.set(entrada.archivo, datos.marca);
+    return filas;
+  });
+}
+
+/**
+ * Carga los listados de contratos de los ficheros del índice indicados.
  * @param {Array<{archivo: string}>} archivos - Entradas del índice
  * @returns {Promise<Array>}
  * @throws {Error} Si falla algún fichero
  */
 async function cargarContratos(archivos) {
-  const { dir } = await cargarIndice();
-  const porArchivo = await Promise.all(archivos.map(entrada =>
-    pedirArchivo(dir, entrada.archivo, listado => {
-      listado.forEach((contrato, posicion) => ubicaciones.set(contrato, { entrada, posicion }));
-      return listado;
-    })));
+  const porArchivo = await Promise.all(archivos.map(cargarListado));
   return porArchivo.flat();
 }
 
 /**
- * Carga el contrato completo: su listado más los campos del detalle, que se
- * piden en el trozo donde está (un trozo se pide una sola vez aunque lo
- * necesiten varios contratos).
+ * @param {{archivo: string}} entrada - Entrada del índice
+ * @returns {string|undefined} Marca del listado cargado
+ */
+function marcaDe(entrada) {
+  return marcas.get(entrada.archivo);
+}
+
+/**
+ * Pone el objeto a los contratos del listado de un año. Las posiciones de los
+ * dos ficheros solo se corresponden si son de la misma publicación (la misma
+ * marca); si el navegador tiene guardado uno anterior, se vuelve a pedir.
+ * @param {{archivo: string, objeto: string}} entrada - Entrada del índice
+ * @returns {Promise<void>}
+ */
+async function cargarObjetosDe(entrada) {
+  const filas = await cargarListado(entrada);
+  const { dir } = await cargarIndice();
+  await pedirArchivo(dir, entrada.objeto, async recibidos => {
+    const datos = await deLaPublicacion(dir + entrada.objeto, recibidos, marcaDe(entrada));
+    comprobarFormato(datos, entrada.objeto);
+    if (datos.marca !== marcaDe(entrada)) throw new Error(`${entrada.objeto} no es de la misma publicación que su listado`);
+    completarFilas(filas, datos);
+    conObjetos.add(entrada.archivo);
+  });
+}
+
+/**
+ * Pone el objeto (contrato.objeto) a los contratos de unos años. Se pide una
+ * sola vez por año.
+ * @param {Array<{archivo: string, objeto: string}>} archivos - Entradas del índice
+ * @returns {Promise<void>}
+ * @throws {Error} Si falla algún fichero
+ */
+async function cargarObjetos(archivos) {
+  await Promise.all(archivos.map(cargarObjetosDe));
+}
+
+/**
+ * @param {Array<{archivo: string}>} archivos - Entradas del índice
+ * @returns {boolean} Si los contratos de esos años ya tienen su objeto
+ */
+function hayObjetos(archivos) {
+  return archivos.every(entrada => conObjetos.has(entrada.archivo));
+}
+
+/**
+ * Carga el contrato completo: su listado, su objeto y los campos del detalle,
+ * que se piden en el trozo donde está (un trozo se pide una sola vez aunque lo
+ * necesiten varios contratos). Si solo falla el objeto, el contrato llega sin
+ * él (ver faltaObjeto).
  * @param {object} contrato - Contrato del listado devuelto por cargarSeleccion
  * @returns {Promise<object>}
  * @throws {Error} Si el contrato no viene del listado, o no se puede cargar su trozo o no está en él
@@ -203,9 +335,24 @@ async function cargarDetalle(contrato) {
   const { dir, indice } = await cargarIndice();
   const trozo = ubicacion.entrada.detalle[Math.floor(ubicacion.posicion / indice.tamanoTrozo)];
   if (!trozo) throw new Error(`No hay trozo de detalle para ${contrato.id} en ${ubicacion.entrada.archivo}`);
-  const detalles = await pedirArchivo(dir, trozo);
+  const [detalle, objetos] = await Promise.allSettled(
+    [pedirArchivo(dir, trozo), cargarObjetos([ubicacion.entrada])]);
+  if (detalle.status === 'rejected') throw detalle.reason;
+  const detalles = detalle.value;
   if (!Object.hasOwn(detalles, contrato.id)) throw new Error(`${trozo} no tiene el contrato ${contrato.id}`);
-  return { ...contrato, ...detalles[contrato.id] };
+  const completo = { ...contrato, ...detalles[contrato.id] };
+  if (objetos.status === 'fulfilled') return completo;
+  console.error(objetos.reason);
+  completosSinObjeto.add(completo);
+  return completo;
+}
+
+/**
+ * @param {object} completo - Contrato devuelto por cargarDetalle
+ * @returns {boolean} Si su objeto no se ha podido cargar
+ */
+function faltaObjeto(completo) {
+  return completosSinObjeto.has(completo);
 }
 
 /**
@@ -435,16 +582,19 @@ const PREFIJO_CLAVE_AVISO = 'avisosImporte.';
 const ANCLA_FECHA_PUBLICACION = 'fecha-publicacion';
 const PREFIJO_CLAVE_AVISO_FECHA = 'avisosFecha.';
 
+// Textos de cada vista de importes del ranking (ver CalculosCAM.VISTAS_IMPORTE).
+// `etiqueta`: cómo se llama su suma
+const TEXTOS_VISTA_IMPORTE = Object.freeze({
+  adjudicado: { clave: 'filtros.vistaAdjudicado', etiqueta: 'comun.importeAdjudicado' },
+  techo: { clave: 'filtros.vistaTecho', etiqueta: 'comun.techoAcuerdosMarco' },
+});
+
 /**
- * Importes que puede sumar el ranking: lo adjudicado o el techo de gasto de
- * los acuerdos marco, que no es gasto y no se mezcla con lo adjudicado. La
- * primera es la de por defecto. `etiqueta`: cómo se llama su suma.
+ * Importes que puede sumar el ranking, con sus textos.
  * @type {ReadonlyArray<{ valor: string, clave: string, etiqueta: string, admite: (c: object) => boolean }>}
  */
-const OPCIONES_VISTA_IMPORTE = Object.freeze([
-  { valor: 'adjudicado', clave: 'filtros.vistaAdjudicado', etiqueta: 'comun.importeAdjudicado', admite: c => !c.acuerdo_marco },
-  { valor: 'techo', clave: 'filtros.vistaTecho', etiqueta: 'comun.techoAcuerdosMarco', admite: c => Boolean(c.acuerdo_marco) },
-]);
+const OPCIONES_VISTA_IMPORTE = Object.freeze(
+  VISTAS_IMPORTE.map(vista => Object.freeze({ ...vista, ...TEXTOS_VISTA_IMPORTE[vista.valor] })));
 
 // Vista de importes cuando no se ha elegido nada
 const VISTA_IMPORTE_POR_DEFECTO = OPCIONES_VISTA_IMPORTE[0].valor;
@@ -538,9 +688,14 @@ window.DatosCAM = Object.freeze({
   cargarSeleccion,
   cargarDetalle,
   cargarDetalles,
+  faltaObjeto,
+  cargarObjetos,
+  hayObjetos,
   entradaDe,
   cargarMeta,
   cargarResumen,
+  cargarResumenRanking,
+  resumeListados,
   cargarCompletitud,
   montarSelectorAnios,
   mostrarPeriodo,
