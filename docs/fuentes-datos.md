@@ -420,7 +420,7 @@ Estos son los problemas más frecuentes que el script `scripts/transform.js` deb
 | Campos con saltos de línea dentro de comillas | Baja | Usar `relax_column_count: true` en csv-parse |
 | Importes negativos (correcciones) | Baja | Registrar como `null` con nota en logs |
 | Estado obsoleto (feed captura estado al descargar) | Alta | `derivarEstado()` infiere estado con lógica combinada; `update-estados.js` verifica contra web PLACSP |
-| NIF del adjudicatario ausente (~6 % de los adjudicados, dic-2026) | Baja | El NIF viene del feed; `scripts/enrich-nif.js` (manual, fuera de `etl:full`) no encontró ninguno en 142 consultas |
+| NIF del adjudicatario ausente (~6 % de los adjudicados, dic-2026) | Baja | El NIF viene del feed; `scripts/enrich-nif.js` (manual, fuera de `etl`) no encontró ninguno en 142 consultas |
 | `cpv` y `duracion_meses` ausentes en contratos antiguos | Media | Extraídos del XML CODICE cuando disponibles; null si no |
 | Duración guardada antes de leer la unidad (dic-2026) | Media | Los contratos ya guardados no tienen `duracion_valor` ni `duracion_unidad`, y sus `duracion_meses` pueden ser años leídos como meses hasta la recarga del histórico. La corrección `005` (`npm run corregir`) deja en `null` los 0 meses guardados, que eran plazos de menos de 15 días |
 

@@ -188,7 +188,6 @@ jobs:
           path: |
             data/trabajo/
             data/processed/entities.json
-            data/processed/meta.json
             ${{ env.COMMIT_BASE }}
           if-no-files-found: error
           retention-days: 14

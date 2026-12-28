@@ -23,6 +23,7 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 import { EXTENSION_ATOM, feedsElegidos, urlAtomSemanal } from './lib/feeds-placsp.js';
 import { opcion } from './lib/argumentos.js';
+import { pedir, esperar, escribirAtomico } from './lib/red.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const RAW_DIR = path.join(__dirname, '../data/raw');
@@ -45,15 +46,36 @@ const DELAY_ENTRE_PAGINAS_MS = 3_000;
 const MODO_FULL = process.argv.includes('--full');
 const PAGINAS_FULL = 500;
 
-/** User-Agent identificativo del proyecto */
-const USER_AGENT = 'ContratosCAM/0.1 (https://github.com/albus-quinctus/ContratosCAM)';
+/** Una respuesta más corta que esto y con MARCA_HTML es una página de error */
+const LONGITUD_MAXIMA_PAGINA_ERROR = 200;
+
+/** Marca de una página HTML */
+const MARCA_HTML = '<html';
+
+/** Comienzos con los que puede empezar un feed Atom */
+const INICIOS_ATOM = Object.freeze(['<?xml', '<feed']);
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Funciones
 // ─────────────────────────────────────────────────────────────────────────────
 
 /**
- * Descarga un archivo desde una URL con timeout y validación.
+ * Comprueba que una respuesta es un feed Atom y no una página de error.
+ * @param {string} contenido
+ * @throws {Error} Si no lo es
+ */
+function comprobarAtom(contenido) {
+  if (contenido.length < LONGITUD_MAXIMA_PAGINA_ERROR && contenido.includes(MARCA_HTML)) {
+    throw new Error('La respuesta parece una página de error HTML, no un archivo de datos');
+  }
+  const inicio = contenido.trimStart();
+  if (!INICIOS_ATOM.some(marca => inicio.startsWith(marca))) {
+    throw new Error('La respuesta no parece ser un feed Atom válido');
+  }
+}
+
+/**
+ * Descarga una página de un feed, con reintentos, y la guarda solo completa.
  * @param {string} url - URL del archivo a descargar
  * @param {string} destino - Ruta local donde guardar el archivo
  * @returns {Promise<{bytes: number, contenido: string}>} Bytes descargados y contenido
@@ -61,41 +83,20 @@ const USER_AGENT = 'ContratosCAM/0.1 (https://github.com/albus-quinctus/Contrato
 async function descargarArchivo(url, destino) {
   console.log(`  ↓ Descargando: ${url.substring(0, 100)}...`);
 
-  const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), TIMEOUT_MS);
+  const contenido = await pedir(url, {
+    timeoutMs: TIMEOUT_MS,
+    leer: async response => {
+      const texto = await response.text();
+      comprobarAtom(texto);
+      return texto;
+    },
+  });
+  escribirAtomico(destino, contenido);
 
-  try {
-    const response = await fetch(url, {
-      headers: { 'User-Agent': USER_AGENT },
-      signal: controller.signal,
-    });
+  const kb = (contenido.length / 1024).toFixed(1);
+  console.log(`  ✅ Guardado: ${path.basename(destino)} (${kb} KB)`);
 
-    if (!response.ok) {
-      throw new Error(`HTTP ${response.status}: ${response.statusText}`);
-    }
-
-    const contenido = await response.text();
-
-    // Validación básica: verificar que no es una página de error HTML
-    if (contenido.length < 200 && contenido.includes('<html')) {
-      throw new Error('La respuesta parece una página de error HTML, no un archivo de datos');
-    }
-
-    // Verificar que es XML/Atom válido (debe empezar con <?xml o <feed)
-    const trimmed = contenido.trimStart();
-    if (!trimmed.startsWith('<?xml') && !trimmed.startsWith('<feed')) {
-      throw new Error('La respuesta no parece ser un feed Atom válido');
-    }
-
-    fs.writeFileSync(destino, contenido, 'utf-8');
-
-    const kb = (contenido.length / 1024).toFixed(1);
-    console.log(`  ✅ Guardado: ${path.basename(destino)} (${kb} KB)`);
-
-    return { bytes: contenido.length, contenido };
-  } finally {
-    clearTimeout(timeout);
-  }
+  return { bytes: contenido.length, contenido };
 }
 
 /**
@@ -123,14 +124,6 @@ function extraerUrlSiguientePagina(xml) {
 function contarEntradas(xml) {
   const matches = xml.match(/<entry>/gi);
   return matches ? matches.length : 0;
-}
-
-/**
- * Pausa la ejecución durante un tiempo determinado.
- * @param {number} ms - Milisegundos de espera
- */
-function esperar(ms) {
-  return new Promise(resolve => setTimeout(resolve, ms));
 }
 
 /**
@@ -177,7 +170,8 @@ function mostrarPlan(feed, fecha) {
  *
  * @param {object} feed - Elemento de FEEDS_HISTORICO
  * @param {string} fecha - Fecha de la descarga (AAAA-MM-DD), para el nombre de los ficheros
- * @returns {Promise<{archivos: string[], entradas: number, bytes: number}>}
+ * @returns {Promise<{archivos: string[], entradas: number, bytes: number, completo: boolean}>}
+ *   `completo` es false si falló alguna página tras los reintentos
  */
 async function descargarFeed(feed, fecha) {
   const maxPaginas = paginasMaximas(feed);
@@ -190,6 +184,7 @@ async function descargarFeed(feed, fecha) {
   let paginaActual = 1;
   let urlActual = urlAtomSemanal(feed);
   const archivosDescargados = [];
+  let completo = true;
 
   while (urlActual && paginaActual <= maxPaginas) {
     console.log(`\n📥 ${feed.clave}: página ${paginaActual}/${maxPaginas}`);
@@ -232,17 +227,9 @@ async function descargarFeed(feed, fecha) {
         console.log(`  🏁 No hay más páginas`);
       }
     } catch (error) {
-      const mensaje = error.name === 'AbortError'
-        ? `Timeout (>${TIMEOUT_MS / 1000}s)`
-        : error.message;
-      console.error(`  ❌ Error: ${mensaje}`);
-
-      // Si falla una página intermedia, no abortar todo
-      if (paginaActual === 1) {
-        console.error(`\n❌ Error en la primera página del feed ${feed.clave}. Abortando.`);
-        process.exit(1);
-      }
-      console.error('  ⚠️  Continuando con las páginas ya descargadas.');
+      // Sin esta página no hay enlace a las siguientes: el feed queda incompleto
+      console.error(`  ❌ Error: ${error.message}`);
+      completo = false;
       break;
     }
 
@@ -255,7 +242,7 @@ async function descargarFeed(feed, fecha) {
     }
   }
 
-  return { archivos: archivosDescargados, entradas: totalEntradas, bytes: totalBytes };
+  return { archivos: archivosDescargados, entradas: totalEntradas, bytes: totalBytes, completo };
 }
 
 /**
@@ -307,6 +294,13 @@ async function main() {
   console.log('─'.repeat(60));
   console.log(`  📁 Directorio: ${RAW_DIR}`);
   console.log('═'.repeat(60));
+
+  // Con huecos no se sigue: se publicarían datos incompletos sin que se note
+  const incompletos = resultados.filter(r => !r.completo).map(r => r.feed.clave);
+  if (incompletos.length > 0) {
+    console.error(`\n❌ Descarga incompleta en los feeds: ${incompletos.join(', ')}. Repite la orden.`);
+    process.exit(1);
+  }
 
   console.log('\n✅ Descarga completada.');
   console.log('💡 Siguiente paso: npm run parse');

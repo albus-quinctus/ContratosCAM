@@ -16,6 +16,8 @@ data/raw/historico/
 
 # ── Copia de trabajo de los contratos (se publica con npm run publicar) ──────
 data/trabajo/
+# Carpetas intermedias que deja una publicación cortada
+data/processed/contratos.*/
 
 # ── Exportación OCDS (se genera con npm run ocds) ────────────────────────────
 data/ocds/

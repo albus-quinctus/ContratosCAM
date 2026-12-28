@@ -11,6 +11,9 @@
  * publicado. Para publicar o descartar hay que repetir la orden con
  * --confirmar=N, donde N es el número exacto de contratos de la copia de trabajo.
  *
+ * La excepción es data/processed/meta.json, que se deduce de lo publicado: si no
+ * hay copia pendiente y no corresponde (una publicación cortada), se regenera.
+ *
  * Uso:
  *   node scripts/publicar-datos.js                           → muestra qué se publicaría
  *   node scripts/publicar-datos.js --confirmar=N             → publica la copia validada
@@ -20,14 +23,28 @@
  * Opciones:
  *   --descartar     Descarta la copia de trabajo en lugar de publicarla
  *   --confirmar=N   Ejecuta la orden; N debe coincidir con los contratos de la copia de trabajo
- *   --dry-run       Solo muestra los cambios (es lo que se hace sin --confirmar)
+ *   --dry-run       Solo muestra los cambios (es lo que se hace sin --confirmar) y no regenera meta.json
  */
 
 import {
   hayContratosEn, leerIndice, leerContratosDe, compararConPublicado, mostrarCambios,
-  trabajoValidado, publicarTrabajo, descartarTrabajo, TRABAJO_DIR, PUBLICADO_DIR,
+  trabajoValidado, publicarTrabajo, descartarTrabajo, metaDesactualizado, escribirMeta, TRABAJO_DIR, PUBLICADO_DIR,
 } from './lib/almacen-contratos.js';
 import { opcion, leerConfirmacion, CONFIRMACION } from './lib/argumentos.js';
+
+/**
+ * Regenera meta.json si no corresponde a lo publicado.
+ * @param {boolean} simular - Solo lo avisa
+ */
+function repararMeta(simular) {
+  if (!metaDesactualizado()) return;
+  if (simular) {
+    console.log('⚠️  meta.json no corresponde a lo publicado: se regenerará al ejecutar sin --dry-run');
+    return;
+  }
+  escribirMeta();
+  console.log('✅ meta.json no correspondía a lo publicado: regenerado');
+}
 
 function main() {
   const args = process.argv.slice(2);
@@ -39,6 +56,7 @@ function main() {
 
   if (!hayContratosEn(TRABAJO_DIR)) {
     console.log('ℹ️  No hay cambios pendientes de publicar.');
+    repararMeta(args.includes('--dry-run'));
     return;
   }
 

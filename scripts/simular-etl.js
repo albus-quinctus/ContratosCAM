@@ -4,7 +4,8 @@
  * Simula en local una carga del ETL sobre una muestra de ficheros Atom y
  * muestra qué cambiaría en los contratos publicados. Copia los scripts y
  * data/processed a una carpeta temporal, ejecuta allí parse, transform,
- * resolve-entities, corregir-datos y validate, y compara el resultado con lo
+ * resolve-entities, corregir-datos, resolve-entities otra vez (las correcciones
+ * pueden cambiar nombres y NIF) y validate, y compara el resultado con lo
  * publicado. No usa la red ni escribe nada en data/ (ver
  * docs/simulacion-local.md).
  *
@@ -29,6 +30,7 @@ import { FEEDS_HISTORICO, EXTENSION_ATOM, feedDeFicheroSemanal } from './lib/fee
 import { PUBLICADO_DIR, TRABAJO_RAIZ, TRABAJO_DIR, hayContratosEn, leerContratosDe } from './lib/almacen-contratos.js';
 import { idDeContrato } from './lib/integrar-lote.js';
 import { opcion } from './lib/argumentos.js';
+import { confirmacionPedida } from './corregir-datos.js';
 import { RAIZ } from './lib/comprobaciones.js';
 import { crearEntornoTemporal, ejecutarEnEntorno, rutaEnEntorno } from './lib/entorno-temporal.js';
 
@@ -56,9 +58,6 @@ const MAX_IDS_LISTADOS = 10;
 const SIN_CAMPO = '(sin campo)';
 const PREFIJO_CARPETA = 'contratoscam-simulacion-';
 
-/** Forma en que corregir-datos.js pide que se confirmen las correcciones pendientes */
-const PATRON_CONFIRMAR = /--confirmar=(\d+)/;
-
 /**
  * Nombres de fichero Atom que se admiten: con qué nombre se copia a data/raw/
  * para que parse.js lo lea, o undefined si no casa.
@@ -83,12 +82,15 @@ const MARCAS_VALIDACION = Object.freeze([
 /** Barras de la tabla de completitud: sus filas llevan una marca, pero no son errores ni avisos */
 const PATRON_BARRA = /[█░]/;
 
+const SCRIPT_RESOLVER = 'resolve-entities.js';
+
 /** Pasos del ETL, en orden. Si falla uno `bloqueante`, la simulación se detiene. */
 const PASOS = Object.freeze([
   { script: 'parse.js', ejecutar: ejecutarScript, bloqueante: true },
   { script: 'transform.js', ejecutar: ejecutarScript, bloqueante: true },
-  { script: 'resolve-entities.js', ejecutar: ejecutarScript, bloqueante: true },
+  { script: SCRIPT_RESOLVER, ejecutar: ejecutarScript, bloqueante: true },
   { script: 'corregir-datos.js', ejecutar: aplicarCorrecciones, bloqueante: true },
+  { script: SCRIPT_RESOLVER, ejecutar: ejecutarScript, bloqueante: true },
   { script: 'validate.js', ejecutar: ejecutarScript, bloqueante: false },
 ]);
 const PASO_VALIDACION = 'validate.js';
@@ -148,9 +150,9 @@ export function ejecutarScript(raiz, script, args = []) {
 function aplicarCorrecciones(raiz, script) {
   const simulacion = ejecutarScript(raiz, script);
   if (simulacion.estado === ESTADO_PASO.FALLO) return simulacion;
-  const confirmar = simulacion.salida.match(PATRON_CONFIRMAR);
+  const confirmar = confirmacionPedida(simulacion.salida);
   if (!confirmar) return { ...simulacion, estado: ESTADO_PASO.OMITIDO };
-  const aplicada = ejecutarScript(raiz, script, [confirmar[0]]);
+  const aplicada = ejecutarScript(raiz, script, [confirmar]);
   return { ...aplicada, salida: `${simulacion.salida}${aplicada.salida}` };
 }
 

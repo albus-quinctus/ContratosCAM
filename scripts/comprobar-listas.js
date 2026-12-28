@@ -21,18 +21,13 @@ import {
   LISTAS_OFICIALES, INDICE_POR_FORMATO, leerLista, leerCopia, compararListas, hayDiferencias, versionesEnIndice,
 } from './lib/listas-oficiales.js';
 import { leerDeZip } from './lib/zip.js';
+import { pedir } from './lib/red.js';
 
 /** Timeout máximo por petición (ms) */
 const TIMEOUT_MS = 60_000;
 
-/** Intentos por petición: PLACSP corta conexiones de vez en cuando */
+/** Intentos por petición: es una comprobación mensual, sin prisa */
 const INTENTOS = 5;
-
-/** Espera tras el primer intento fallido (ms); crece con cada intento */
-const PAUSA_REINTENTO_MS = 3_000;
-
-/** User-Agent identificativo del proyecto */
-const USER_AGENT = 'ContratosCAM/0.1 (https://github.com/albus-quinctus/ContratosCAM)';
 
 /** Nombre del índice de CODICE en la carpeta de --directorio */
 const FICHERO_INDICE = 'codice-latest.html';
@@ -44,20 +39,14 @@ const FICHERO_INDICE = 'codice-latest.html';
  * @throws {Error} Si fallan todos los intentos
  */
 async function descargar(url) {
-  for (let intento = 1; ; intento++) {
-    try {
-      const response = await fetch(url, {
-        headers: { 'User-Agent': USER_AGENT },
-        signal: AbortSignal.timeout(TIMEOUT_MS),
-      });
-      if (!response.ok) throw new Error(`HTTP ${response.status}`);
-      return Buffer.from(await response.arrayBuffer());
-    } catch (error) {
-      if (intento === INTENTOS) {
-        throw new Error(`No se pudo descargar ${url}: ${error.cause?.message ?? error.message}`, { cause: error });
-      }
-      await new Promise(resolve => setTimeout(resolve, PAUSA_REINTENTO_MS * intento));
-    }
+  try {
+    return await pedir(url, {
+      timeoutMs: TIMEOUT_MS,
+      intentos: INTENTOS,
+      leer: async response => Buffer.from(await response.arrayBuffer()),
+    });
+  } catch (error) {
+    throw new Error(`No se pudo descargar ${url}: ${error.message}`, { cause: error });
   }
 }
 
