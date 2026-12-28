@@ -13,9 +13,9 @@
 
 import fs from 'fs';
 import { test, expect } from '@playwright/test';
+import { listadosPorDefecto, pedirListado } from './listados.js';
 
 const RUTA_INDICE = '/data/web/indice.json';
-const RUTA_DATOS = '/data/web/';
 const ARCHIVOS_CHART = '**/js/vendor/chart.js-4.4.0/**';
 // El servidor local quita «.html» con una redirección que pierde la consulta
 const RUTA_RANKING = '/ranking';
@@ -44,18 +44,11 @@ async function pedirJson(request, ruta) {
   return (await request.get(ruta)).json();
 }
 
-/** Contratos de los años que carga la web por defecto. */
-async function listadosPorDefecto(request) {
-  const indice = await pedirJson(request, RUTA_INDICE);
-  const listados = await Promise.all(indice.porDefecto.map(archivo => pedirJson(request, RUTA_DATOS + archivo)));
-  return listados.flat();
-}
-
 /** Primer contrato de un año que no se carga por defecto. */
 async function contratoDeOtroAnio(request) {
   const indice = await pedirJson(request, RUTA_INDICE);
   const entrada = indice.archivos.find(a => a.anio && !indice.porDefecto.includes(a.archivo));
-  const [contrato] = await pedirJson(request, RUTA_DATOS + entrada.archivo);
+  const [contrato] = await pedirListado(request, entrada);
   return { contrato, anio: entrada.anio };
 }
 

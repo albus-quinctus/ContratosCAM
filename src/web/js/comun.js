@@ -207,16 +207,29 @@ function claveNombre(nombre) {
  * @param {Array<*>} elementos
  * @param {(elemento: *) => void} preparar
  * @param {() => boolean} vigente - Cuando devuelve false se abandona el trabajo
+ * @param {() => void} [alTerminar] - Se llama al acabar con todos
  */
-function prepararPorTandas(elementos, preparar, vigente) {
+function prepararPorTandas(elementos, preparar, vigente, alTerminar = () => {}) {
   let siguiente = 0;
   const tanda = () => {
     if (!vigente()) return;
     const limite = performance.now() + MS_POR_TANDA;
     while (siguiente < elementos.length && performance.now() < limite) preparar(elementos[siguiente++]);
     if (siguiente < elementos.length) setTimeout(tanda);
+    else alTerminar();
   };
   setTimeout(tanda);
+}
+
+/**
+ * Activa o desactiva unos controles.
+ * @param {ReadonlyArray<string>} selectores
+ * @param {boolean} activos
+ */
+function habilitarControles(selectores, activos) {
+  document.querySelectorAll(selectores.join(', ')).forEach(control => {
+    control.disabled = !activos;
+  });
 }
 
 /**
@@ -411,6 +424,7 @@ window.Comun = Object.freeze({
   contieneTerminos,
   claveNombre,
   prepararPorTandas,
+  habilitarControles,
   alPulsarFila,
   badgeClass,
   textoFechaDatos,

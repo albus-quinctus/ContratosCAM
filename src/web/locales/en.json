@@ -34,6 +34,7 @@
     "frecuencia": "Updated every week"
   },
   "comun": {
+    "reintentar": "Retry",
     "verComoTabla": "View as table",
     "etiquetaGrafica": "{{titulo}}. {{datos}}",
     "datoGrafica": "{{etiqueta}}: {{valor}}",
@@ -205,6 +206,10 @@
     "resultadosAria": "Search results",
     "sinContratos": "No contracts match the selected filters.",
     "cargandoContratos": "Loading contracts...",
+    "cargandoObjeto": "Loading the description of file {{expediente}}…",
+    "objetoNoDisponible": "Description not available",
+    "esperandoObjetos": "Loading the contract descriptions; results will appear when done…",
+    "errorObjetos": "The contract descriptions could not be loaded, so they cannot be searched.",
     "cargandoResto": "Loading the rest of the contracts…",
     "paginacionAria": "Results pagination",
     "colObjeto": "Contract subject",

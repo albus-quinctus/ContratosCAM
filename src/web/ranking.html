@@ -32,6 +32,8 @@
   <!-- Los datos se piden ya, sin esperar a los scripts (ver js/datos.js). El
        build adapta la ruta a cada idioma (ver scripts/build-web.js) -->
   <link rel="preload" as="fetch" crossorigin href="data/web/indice.json" />
+  <link rel="preload" as="fetch" crossorigin href="data/web/resumen-ranking.json" />
+  <!-- preload:listados -->
 
   <!-- i18next + detector de idioma, servidos desde el propio sitio: sin ellos
        la página no arranca, así que no deben depender de un CDN externo -->
@@ -349,6 +351,7 @@
   <script src="js/presentacion.js" defer></script>
   <script src="js/comun.js" defer></script>
   <script src="js/estado-url.js" defer></script>
+  <script src="js/ranking-calculos.js" defer></script>
   <script src="js/ranking.js" defer></script>
 </body>
 </html>

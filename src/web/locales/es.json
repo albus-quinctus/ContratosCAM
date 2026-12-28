@@ -34,6 +34,7 @@
     "frecuencia": "Se actualiza cada semana"
   },
   "comun": {
+    "reintentar": "Reintentar",
     "verComoTabla": "Ver como tabla",
     "etiquetaGrafica": "{{titulo}}. {{datos}}",
     "datoGrafica": "{{etiqueta}}: {{valor}}",
@@ -205,6 +206,10 @@
     "resultadosAria": "Resultados de búsqueda",
     "sinContratos": "No se encontraron contratos con los filtros aplicados.",
     "cargandoContratos": "Cargando contratos...",
+    "cargandoObjeto": "Cargando el objeto del expediente {{expediente}}…",
+    "objetoNoDisponible": "Objeto no disponible",
+    "esperandoObjetos": "Cargando los textos de los contratos; los resultados aparecerán al terminar…",
+    "errorObjetos": "No se han podido cargar los textos de los contratos, así que no se puede buscar en ellos.",
     "cargandoResto": "Cargando el resto de contratos…",
     "paginacionAria": "Paginación de resultados",
     "colObjeto": "Objeto del contrato",
