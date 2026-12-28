@@ -11,6 +11,10 @@
     "sobre": {
       "titulo": "About this project — ContratosCAM",
       "descripcion": "Goals, methodology, how to contribute and legal framework of ContratosCAM, an open-source project to audit public procurement in the Community of Madrid."
+    },
+    "organismo": {
+      "titulo": "Contracting body — ContratosCAM",
+      "descripcion": "How much a public body of the Community of Madrid awards, to whom and through which procedures."
     }
   },
   "cabecera": {
@@ -322,7 +326,11 @@
       "colObjeto": "Subject",
       "colEnlace": "Link",
       "verAnuncioOficial": "View official notice",
-      "masContratos": "Showing the 20 highest-value contracts out of {{total, number}}."
+      "masContratos": "Showing the 20 highest-value contracts out of {{total, number}}.",
+      "sociosUte": "Frequent joint venture (UTE) partners",
+      "colSocio": "Company",
+      "colUtes": "Shared UTEs",
+      "colImporteCompartido": "Estimated shared amount"
     },
     "graficaTituloContratos": "Top 10 contractors by number of contracts",
     "calculoImporte": "Sum of the amounts excluding VAT of each contractor's contracts; the first ten in the table are shown.",
@@ -451,5 +459,26 @@
   "avisosFecha": {
     "fecha_respaldo": "No notice date: this is the update date",
     "otro_anio_adjudicacion": "Published and awarded in different years"
+  },
+  "organismo": {
+    "antetitulo": "Contracting body",
+    "cargando": "Loading contracting body…",
+    "tituloDocumento": "{{nombre}} — ContratosCAM",
+    "sinNombre": "No contracting body specified",
+    "noEncontrado": "Contracting body not found",
+    "sinNombreTexto": "Open this page from a contract or from the ranking.",
+    "noEncontradoTexto": "There is no contracting body with that name: the data may have been updated.",
+    "irContratos": "Go to the contracts",
+    "cifrasAria": "Contracting body figures",
+    "verContratos": "See all its contracts",
+    "concentracion": "Who it awards to",
+    "cuotaPrimero": "Top contractor",
+    "cuotaPrimeros_one": "The top one",
+    "cuotaPrimeros_other": "Top {{count, number}}",
+    "sobreAdjudicado": "Share of the awarded amount, excluding framework agreements.",
+    "sinAdjudicatarios": "No awarded amount is recorded for any contractor.",
+    "procedimientos": "By procedure",
+    "recientes": "Recent contracts",
+    "sinRecientes": "It has no contracts in the most recent years. Use «See all its contracts»."
   }
 }

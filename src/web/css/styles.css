@@ -1312,10 +1312,17 @@ body:has(dialog.modal[open]) { overflow: hidden; }
   display: inline-block;
   color: var(--color-text-soft);
   font-size: .82rem;
+  text-decoration: underline dotted;
+  text-underline-offset: .2em;
 }
 
+.modal-socio-utes { text-align: right; }
+.modal-socios-ute .modal-contratos-table th { white-space: normal; }
+.modal-socios-ute th:nth-child(n+2) { text-align: right; }
+
 /* Tabla de contratos dentro del modal */
-.modal-tabla-wrapper {
+.modal-tabla-wrapper,
+.modal-socios-wrapper {
   overflow-x: auto;
   margin-top: .5rem;
 }
@@ -1496,6 +1503,82 @@ body:has(dialog.modal[open]) { overflow: hidden; }
 
 .pagina-sobre section { margin-top: 2rem; }
 .pagina-sobre .modal-sobre-content p + p { margin-top: .6rem; }
+
+/* ── Ficha de organismo ──────────────────────────────────────────────────── */
+.pagina-organismo {
+  padding-top: 1.75rem;
+  padding-bottom: 3rem;
+}
+
+/* Las cifras van a lo ancho, sin la columna de la apertura */
+.stats-bar--organismo {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin-top: 1.25rem;
+  padding: 1rem 0 0;
+  border-left: 0;
+  border-top: 1px solid var(--color-rule);
+}
+
+/* Tres cifras en millones no caben en una fila estrecha */
+@media (max-width: 400px) {
+  .stats-bar--organismo { grid-template-columns: minmax(0, 1fr); }
+}
+
+.organismo-mensaje { margin-top: .5rem; }
+.organismo-acciones { margin-top: .75rem; font-weight: 700; }
+
+.organismo-seccion {
+  margin-top: 2rem;
+  border-top: 3px solid var(--color-rule);
+  padding-top: .55rem;
+}
+
+.organismo-seccion .tabla-grafica { font-size: .85rem; }
+.organismo-seccion .tabla-grafica thead th:nth-child(2),
+.organismo-seccion .tabla-grafica td { padding-left: .75rem; text-align: right; }
+
+/* Barras de cuota: una etiqueta con su porcentaje sobre el filete */
+.cuota { margin-bottom: .75rem; }
+
+.cuota-texto {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  font-size: .9rem;
+}
+
+.cuota-texto strong { font-family: var(--font-serif); font-size: 1.15rem; }
+
+.cuota-pista {
+  height: 8px;
+  background: var(--color-border);
+}
+
+.cuota-barra {
+  height: 100%;
+  background: var(--color-primary);
+}
+
+.cuota-nota { font-size: .8rem; color: var(--color-text-muted); }
+
+.organismo-adjudicatarios { margin: 1rem 0 0 1.5rem; }
+
+.organismo-adjudicatarios li {
+  padding: .4rem 0;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.organismo-adjudicatario {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0 1rem;
+}
+
+.organismo-adjudicatario span:last-child {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums lining-nums;
+}
 
 /* ── UTE: Ranking & Modal ────────────────────────────────────────────────── */
 

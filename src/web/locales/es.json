@@ -11,6 +11,10 @@
     "sobre": {
       "titulo": "Sobre este proyecto — ContratosCAM",
       "descripcion": "Objetivo, metodología, cómo contribuir y marco legal de ContratosCAM, un proyecto de código abierto para auditar la contratación pública de la Comunidad de Madrid."
+    },
+    "organismo": {
+      "titulo": "Ficha de organismo — ContratosCAM",
+      "descripcion": "Cuánto adjudica un organismo de la Comunidad de Madrid, a quién y con qué procedimientos."
     }
   },
   "cabecera": {
@@ -322,7 +326,11 @@
       "colObjeto": "Objeto",
       "colEnlace": "Enlace",
       "verAnuncioOficial": "Ver anuncio oficial",
-      "masContratos": "Mostrando los 20 contratos de mayor importe de un total de {{total, number}}."
+      "masContratos": "Mostrando los 20 contratos de mayor importe de un total de {{total, number}}.",
+      "sociosUte": "Socios habituales en UTE",
+      "colSocio": "Empresa",
+      "colUtes": "UTE compartidas",
+      "colImporteCompartido": "Importe estimado compartido"
     },
     "graficaTituloContratos": "Top 10 adjudicatarios por número de contratos",
     "calculoImporte": "Suma de los importes sin IVA de los contratos de cada adjudicatario; se muestran los diez primeros de la tabla.",
@@ -451,5 +459,26 @@
   "avisosFecha": {
     "fecha_respaldo": "Sin fecha de anuncio: es la de actualización",
     "otro_anio_adjudicacion": "Publicado y adjudicado en años distintos"
+  },
+  "organismo": {
+    "antetitulo": "Ficha de organismo",
+    "cargando": "Cargando organismo…",
+    "tituloDocumento": "{{nombre}} — ContratosCAM",
+    "sinNombre": "No se ha indicado ningún organismo",
+    "noEncontrado": "Organismo no encontrado",
+    "sinNombreTexto": "Abre la ficha desde un contrato o desde el ranking.",
+    "noEncontradoTexto": "No hay ningún organismo con ese nombre: puede que los datos se hayan actualizado.",
+    "irContratos": "Ir a los contratos",
+    "cifrasAria": "Cifras del organismo",
+    "verContratos": "Ver todos sus contratos",
+    "concentracion": "A quién adjudica",
+    "cuotaPrimero": "Primer adjudicatario",
+    "cuotaPrimeros_one": "El primero",
+    "cuotaPrimeros_other": "Los {{count, number}} primeros",
+    "sobreAdjudicado": "Parte de lo adjudicado, sin acuerdos marco.",
+    "sinAdjudicatarios": "No consta importe adjudicado a ningún adjudicatario.",
+    "procedimientos": "Por procedimiento",
+    "recientes": "Contratos recientes",
+    "sinRecientes": "No tiene contratos en los años más recientes. Usa «Ver todos sus contratos»."
   }
 }

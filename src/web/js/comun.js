@@ -32,6 +32,14 @@ const OPCIONES_IMPORTE = Object.freeze({ style: 'currency', currency: 'EUR', max
 // Formato de la fecha de actualización de los datos
 const formatoFechaActualizacion = new Intl.DateTimeFormat(locale, { year: 'numeric', month: 'long', day: 'numeric' });
 
+// Prefijo del entity_id de las personas físicas. El mismo que PREFIJO_ID_PERSONA
+// de scripts/lib/entity-resolver.js (lo comprueba scripts/_qa-organismos-web.js)
+const PREFIJO_ID_PERSONA = 'pf-';
+// Un NIF enmascarado (solo se enmascaran los de personas físicas) empieza por
+// este carácter. El mismo que CARACTER_OCULTO de scripts/lib/enmascarar-nif.js
+// (lo comprueba scripts/_qa-organismos-web.js)
+const CARACTER_OCULTO = '*';
+
 /**
  * Siglas societarias que se escriben separadas ("S. L.", "S L U") y que
  * claveNombre junta. Las más largas van primero para que "s a u" no quede en
@@ -198,6 +206,15 @@ function claveNombre(nombre) {
     .replace(/\s+/g, ' ')
     .trim();
   return PATRONES_SIGLA_SEPARADA.reduce((clave, { patron, sigla }) => clave.replace(patron, sigla), limpio);
+}
+
+/**
+ * @param {string} clave - Clave de agrupación de un adjudicatario (ver CalculosCAM.claveEntidad)
+ * @returns {boolean} Si es la de una persona física, que no tiene ficha propia
+ */
+function esPersonaFisica(clave) {
+  // Al principio: un nombre usado como clave puede llevar el carácter en medio
+  return clave.startsWith(PREFIJO_ID_PERSONA) || clave.startsWith(CARACTER_OCULTO);
 }
 
 /**
@@ -423,6 +440,9 @@ window.Comun = Object.freeze({
   terminosDe,
   contieneTerminos,
   claveNombre,
+  PREFIJO_ID_PERSONA,
+  CARACTER_OCULTO,
+  esPersonaFisica,
   prepararPorTandas,
   habilitarControles,
   alPulsarFila,

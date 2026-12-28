@@ -17,6 +17,8 @@
  *   scripts/lib/indicadores.js) junto a los datos de la web.
  * - Genera la completitud de los datos (completitud.json), que muestra
  *   sobre.html.
+ * - Genera las cifras de cada organismo (organismos/, un fichero por organismo
+ *   más su índice), que muestra organismo.html.
  * - Genera las páginas de cada idioma (la raíz y p. ej. _site/en/) a partir de
  *   las páginas en español: mismo HTML con su `lang`, las rutas a los recursos
  *   compartidos relativas a su directorio y, para buscadores y redes sociales,
@@ -39,8 +41,9 @@ import { PUBLICADO_DIR, INDICE_ARCHIVO, leerIndice, leerArchivoContratos } from 
 import {
   RUTA_DATOS_WEB, ARCHIVO_RESUMEN, ARCHIVO_RESUMEN_RANKING, ARCHIVO_COMPLETITUD, datosWebDeArchivo, indiceWeb,
   resumenPortada, resumenRankingWeb, completitudWeb,
+  DIR_ORGANISMOS, ARCHIVO_INDICE_ORGANISMOS, resumenOrganismosWeb,
 } from './lib/datos-web.js';
-import { CalculosCAM, RankingCAM } from './lib/calculos-web.js';
+import { CalculosCAM, RankingCAM, Comun } from './lib/calculos-web.js';
 import { anotarDuplicados } from './lib/duplicados.js';
 import { ARCHIVO_INDICADORES, calcularIndicadores } from './lib/indicadores.js';
 import { buscarNifsEnCarpeta } from './lib/privacidad.js';
@@ -153,7 +156,7 @@ function leerGeneradoEn() {
  * año, más su índice, los resúmenes de la portada y del ranking, los
  * indicadores y la completitud) a partir de los contratos publicados. Las copias de un
  * contrato pueden estar en años distintos, así que se leen todos antes.
- * @returns {{ porDefecto: string[], numListados: number, numTrozos: number, bytes: number, bytesResumen: number, bytesResumenRanking: number, bytesIndicadores: number, bytesCompletitud: number }}
+ * @returns {{ porDefecto: string[], numListados: number, numTrozos: number, bytes: number, bytesResumen: number, bytesResumenRanking: number, bytesIndicadores: number, bytesCompletitud: number, numOrganismos: number, bytesIndiceOrganismos: number, bytesMayorOrganismo: number }}
  */
 function generarDatosWeb() {
   let bytes = 0;
@@ -161,6 +164,7 @@ function generarDatosWeb() {
   const entradasIndice = [];
   const listados = new Map();
   const todos = [];
+  const filasTodas = [];
 
   const porAnio = leerIndice(PUBLICADO_DIR).archivos
     .map(entrada => ({ entrada, contratos: leerArchivoContratos(PUBLICADO_DIR, entrada.archivo) }));
@@ -173,6 +177,7 @@ function generarDatosWeb() {
     for (const { ruta, contenido } of ficheros) {
       bytes += escribirJson(path.join(SALIDA_DATOS_WEB_DIR, ruta), contenido);
     }
+    filasTodas.push(...filas);
     listados.set(entradaIndice.archivo, { archivo: entradaIndice.archivo, marca: entradaIndice.marca, contratos: filas });
     numTrozos += entradaIndice.detalle.length;
     entradasIndice.push(entradaIndice);
@@ -194,9 +199,20 @@ function generarDatosWeb() {
   const bytesCompletitud = escribirJson(path.join(SALIDA_DATOS_WEB_DIR, ARCHIVO_COMPLETITUD),
     completitudWeb(porAnio.map(({ entrada, contratos }) => ({ anio: entrada.anio, contratos })), generadoEn));
   bytes += bytesCompletitud;
+  const organismos = resumenOrganismosWeb(filasTodas, generadoEn, { CalculosCAM, RankingCAM, Comun });
+  const bytesIndiceOrganismos = escribirJson(
+    path.join(SALIDA_DATOS_WEB_DIR, DIR_ORGANISMOS, ARCHIVO_INDICE_ORGANISMOS), organismos.indice);
+  bytes += bytesIndiceOrganismos;
+  let bytesMayorOrganismo = 0;
+  for (const { ruta, contenido } of organismos.fichas) {
+    const bytesFicha = escribirJson(path.join(SALIDA_DATOS_WEB_DIR, ruta), contenido);
+    bytesMayorOrganismo = Math.max(bytesMayorOrganismo, bytesFicha);
+    bytes += bytesFicha;
+  }
   return {
     porDefecto: indice.porDefecto, numListados: entradasIndice.length, numTrozos, bytes,
     bytesResumen, bytesResumenRanking, bytesIndicadores, bytesCompletitud,
+    numOrganismos: organismos.fichas.length, bytesIndiceOrganismos, bytesMayorOrganismo,
   };
 }
 
@@ -297,6 +313,8 @@ function main() {
   console.log(`   Resumen del ranking: ${(datosWeb.bytesResumenRanking / BYTES_POR_KB).toFixed(1)} KB`);
   console.log(`   Indicadores: ${(datosWeb.bytesIndicadores / BYTES_POR_KB).toFixed(1)} KB`);
   console.log(`   Completitud: ${(datosWeb.bytesCompletitud / BYTES_POR_KB).toFixed(1)} KB`);
+  console.log(`   Organismos: ${datosWeb.numOrganismos} fichas; índice ${(datosWeb.bytesIndiceOrganismos / BYTES_POR_KB).toFixed(1)} KB, ` +
+    `la mayor ${(datosWeb.bytesMayorOrganismo / BYTES_POR_KB).toFixed(1)} KB`);
   for (const idioma of IDIOMAS) {
     console.log(`   /${idioma.ruta}: ${paginas.join(', ')}`);
   }

@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title data-i18n="meta.organismo.titulo">Ficha de organismo — ContratosCAM</title>
+  <meta name="description" data-i18n-content="meta.organismo.descripcion" content="Cuánto adjudica un organismo de la Comunidad de Madrid, a quién y con qué procedimientos." />
+
+  <!-- Open Graph -->
+  <meta property="og:title" content="Ficha de organismo — ContratosCAM" />
+  <meta property="og:description" content="Cuánto adjudica un organismo de la Comunidad de Madrid y a quién." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://albus-quinctus.github.io/ContratosCAM/organismo.html" />
+  <meta property="og:site_name" content="ContratosCAM" />
+  <meta property="og:image" content="https://albus-quinctus.github.io/ContratosCAM/img/compartir.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Portada de ContratosCAM: buscador y cifras de la contratación pública de la Comunidad de Madrid" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Ficha de organismo — ContratosCAM" />
+  <meta name="twitter:description" content="Cuánto adjudica un organismo de la Comunidad de Madrid y a quién." />
+  <meta name="twitter:image" content="https://albus-quinctus.github.io/ContratosCAM/img/compartir.png" />
+  <meta name="twitter:image:alt" content="Portada de ContratosCAM: buscador y cifras de la contratación pública de la Comunidad de Madrid" />
+
+  <!-- Seguridad -->
+  <meta http-equiv="X-Content-Type-Options" content="nosniff" />
+  <meta name="referrer" content="no-referrer" />
+
+  <!-- Favicon -->
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' fill='%23faf8f3'/><text x='16' y='25' font-family='Georgia,serif' font-size='26' font-weight='700' text-anchor='middle' fill='%23c8102e'>C</text></svg>" />
+
+  <!-- Los datos se piden ya, sin esperar a los scripts (ver js/datos.js). El
+       build adapta la ruta a cada idioma (ver scripts/build-web.js) -->
+  <link rel="preload" as="fetch" crossorigin href="data/web/indice.json" />
+  <link rel="preload" as="fetch" crossorigin href="data/web/organismos/indice.json" />
+
+  <!-- i18next + detector de idioma, servidos desde el propio sitio: sin ellos
+       la página no arranca, así que no deben depender de un CDN externo -->
+  <script src="js/vendor/i18next-26.4.2/i18next.min.js" defer></script>
+  <script src="js/vendor/i18next-browser-languagedetector-8.2.1/i18nextBrowserLanguageDetector.min.js"></script>
+  <!-- Síncrono: redirige a /en/ antes de pintar si el idioma preferido es inglés -->
+  <script src="js/i18n.js"></script>
+
+  <!-- Estilos propios -->
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+
+  <a class="saltar-contenido" href="#contenido" data-i18n="nav.saltarContenido">Saltar al contenido</a>
+
+  <!-- ═══════════════════════════════════════════════ CABECERA (MANCHETA) -->
+  <header class="site-header">
+    <div class="container">
+      <div class="header-top">
+        <p class="header-lema" data-i18n="cabecera.lema">Datos abiertos · Proyecto de código abierto</p>
+        <span class="nav-idioma" role="group" aria-label="Idioma" data-i18n-aria-label="nav.idiomaAria">
+          <a class="nav-link--idioma" data-idioma="es" hreflang="es" lang="es">ES</a>
+          <a class="nav-link--idioma" data-idioma="en" hreflang="en" lang="en">EN</a>
+        </span>
+      </div>
+      <div class="header-brand">
+        <h1 class="header-title">Contratos<span class="header-title-acento">CAM</span></h1>
+        <p class="header-subtitle" data-i18n="cabecera.subtitulo">Contratación pública de la Comunidad de Madrid</p>
+      </div>
+      <nav class="header-nav" aria-label="Navegación principal" data-i18n-aria-label="nav.aria">
+        <a href="index.html" class="nav-link" data-i18n="nav.contratos">Contratos</a>
+        <a href="ranking.html" class="nav-link" data-i18n="nav.ranking">Ranking</a>
+        <button id="btn-sobre-datos" class="nav-link nav-link--btn" type="button" data-i18n="nav.sobreDatos">Sobre los datos</button>
+        <a href="sobre.html" class="nav-link" data-i18n="nav.sobreProyecto">Sobre el proyecto</a>
+        <a href="https://github.com/albus-quinctus/ContratosCAM" class="nav-link nav-link--github" target="_blank" rel="noopener noreferrer">
+          <span data-i18n="nav.github">Código en GitHub</span> ↗
+        </a>
+      </nav>
+      <!-- Línea de fecha: última actualización de los datos -->
+      <div class="update-banner" id="update-banner" aria-live="polite">
+        <span id="data-update-date" data-i18n="actualizacion.cargando">Cargando fecha de actualización…</span>
+        <span class="update-banner-frecuencia" data-i18n="actualizacion.frecuencia">Se actualiza cada semana</span>
+      </div>
+    </div>
+  </header>
+
+  <main id="contenido" class="container pagina-organismo" tabindex="-1">
+
+    <p class="antetitulo" data-i18n="organismo.antetitulo">Ficha de organismo</p>
+    <h2 class="apertura-titular" id="organismo-nombre" data-i18n="organismo.cargando">Cargando organismo…</h2>
+    <p class="entradilla" id="organismo-categoria" hidden></p>
+    <p class="organismo-mensaje" id="organismo-mensaje" role="status" hidden></p>
+
+    <div id="organismo-ficha" hidden>
+      <div class="stats-bar stats-bar--organismo" role="group" aria-label="Cifras del organismo" data-i18n-aria-label="organismo.cifrasAria">
+        <div class="stat-card">
+          <span class="stat-number" id="stat-contratos">—</span>
+          <span class="stat-label" data-i18n="comun.contratos">Contratos</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-number" id="stat-adjudicado">—</span>
+          <span class="stat-label" data-i18n="comun.importeAdjudicado">Importe adjudicado</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-number" id="stat-techo">—</span>
+          <span class="stat-label" data-i18n="comun.techoAcuerdosMarco">Techo en acuerdos marco</span>
+        </div>
+      </div>
+      <div class="notas"><p id="nota-cifras" hidden></p></div>
+      <p class="organismo-acciones"><a id="enlace-contratos" data-i18n="organismo.verContratos">Ver todos sus contratos</a></p>
+
+      <section class="organismo-seccion" id="seccion-concentracion" aria-labelledby="titulo-concentracion">
+        <h2 class="section-title" id="titulo-concentracion" data-i18n="organismo.concentracion">A quién adjudica</h2>
+        <div id="barras-cuota"></div>
+        <ol class="organismo-adjudicatarios" id="lista-adjudicatarios"></ol>
+      </section>
+
+      <section class="organismo-seccion" aria-labelledby="titulo-procedimientos">
+        <h2 class="section-title" id="titulo-procedimientos" data-i18n="organismo.procedimientos">Por procedimiento</h2>
+        <div class="tabla-grafica">
+          <table id="tabla-procedimientos">
+            <caption class="sr-only" data-i18n="organismo.procedimientos">Por procedimiento</caption>
+            <thead>
+              <tr>
+                <th scope="col" data-i18n="comun.procedimiento">Procedimiento</th>
+                <th scope="col" data-i18n="comun.contratos">Contratos</th>
+                <th scope="col" data-i18n="comun.importeAdjudicado">Importe adjudicado</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="organismo-seccion" aria-labelledby="titulo-recientes">
+        <h2 class="section-title" id="titulo-recientes" data-i18n="organismo.recientes">Contratos recientes</h2>
+        <p id="estado-recientes" role="status" data-i18n="comun.cargandoDatos">Cargando datos...</p>
+        <div class="table-wrapper" id="recientes" hidden>
+          <table class="contratos-table">
+            <caption class="sr-only" data-i18n="organismo.recientes">Contratos recientes</caption>
+            <thead>
+              <tr>
+                <th class="col-objeto" scope="col" data-i18n="ranking.detalle.colObjeto">Objeto</th>
+                <th class="col-importe" scope="col" data-i18n="comun.importe">Importe</th>
+                <th class="col-fecha" scope="col" data-i18n="comun.fecha">Fecha</th>
+                <th class="col-adjudicatario" scope="col" data-i18n="comun.adjudicatario">Adjudicatario</th>
+              </tr>
+            </thead>
+            <tbody id="tabla-recientes"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+
+  </main>
+
+  <!-- ═══════════════════════════════════════════════════════════════ FOOTER -->
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-content">
+        <p class="footer-text" data-i18n-html="footer.fuentes">
+          Datos procedentes del
+          <a href="https://contrataciondelestado.es" target="_blank" rel="noopener noreferrer">Portal de Contratación del Estado</a>
+          y del
+          <a href="https://www.comunidad.madrid/transparencia" target="_blank" rel="noopener noreferrer">Portal de Transparencia de la CAM</a>.
+          Reutilización amparada por la
+          <a href="https://www.boe.es/buscar/act.php?id=BOE-A-2007-19814" target="_blank" rel="noopener noreferrer">Ley 37/2007</a>.
+        </p>
+        <p class="footer-text" data-i18n-html="footer.autoria">
+          Proyecto de código abierto por
+          <a href="https://github.com/albus-quinctus" target="_blank" rel="noopener noreferrer">Albus Quinctus</a>.
+          Inspirado en <a href="https://contratosdecantabria.es" target="_blank" rel="noopener noreferrer">contratosdecantabria.es</a>
+          de <a href="https://github.com/JaimeObregon" target="_blank" rel="noopener noreferrer">Jaime Gómez-Obregón</a>.
+        </p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Modal "Sobre los datos" -->
+  <dialog class="modal modal--sobre" id="modal-sobre" aria-labelledby="modal-sobre-heading">
+    <button class="modal-close" id="modal-sobre-close" type="button" aria-label="Cerrar" data-i18n-aria-label="comun.cerrar">✕</button>
+    <h2 id="modal-sobre-heading" class="modal-sobre-title" data-i18n="sobre.titulo">Sobre los datos</h2>
+    <div class="modal-sobre-content">
+      <h3 data-i18n="sobre.origenTitulo">¿De dónde vienen los datos?</h3>
+      <p data-i18n-html="sobre.origenTexto">
+        Los contratos provienen de la
+        <a href="https://contrataciondelestado.es" target="_blank" rel="noopener noreferrer">Plataforma de Contratación del Sector Público (PLACSP)</a>,
+        el portal oficial del Ministerio de Hacienda donde todos los organismos públicos están obligados a publicar sus licitaciones
+        desde la entrada en vigor de la <strong>Ley 9/2017 de Contratos del Sector Público</strong>.
+      </p>
+      <h3 data-i18n="sobre.procesoTitulo">¿Cómo se procesan?</h3>
+      <p data-i18n-html="sobre.procesoTexto">
+        Un pipeline automatizado descarga semanalmente el feed Atom de PLACSP, filtra los contratos de la
+        <strong>Comunidad de Madrid</strong>, normaliza los campos (fechas, importes, nombres de organismos),
+        marca las copias y genera el archivo JSON que carga esta web. Todo el código es público y auditable en
+        <a href="https://github.com/albus-quinctus/ContratosCAM" target="_blank" rel="noopener noreferrer">GitHub</a>.
+      </p>
+      <h3 data-i18n="sobre.alcanceTitulo">¿Qué contratos incluye?</h3>
+      <ul data-i18n-html="sobre.alcanceLista">
+        <li>Contratos publicados en PLACSP por organismos de la Comunidad de Madrid.</li>
+        <li>Todos los procedimientos que se publican en PLACSP: abierto, abierto simplificado, negociado, restringido, basado en acuerdo marco, etc.</li>
+        <li>Incluye licitaciones en curso (sin adjudicatario aún) y contratos adjudicados.</li>
+        <li><strong>Desde la actualización del 28 de diciembre de 2026 incluye los contratos menores</strong>, pero solo los de los organismos que tienen su perfil en PLACSP, como muchos ayuntamientos. Los de la administración autonómica no están porque PLACSP no los publica. Los menores anteriores a esa fecha llegarán con la recarga del histórico.</li>
+      </ul>
+      <p id="sobre-periodo"></p>
+      <h3 data-i18n="sobre.frecuenciaTitulo">¿Con qué frecuencia se actualiza?</h3>
+      <p data-i18n-html="sobre.frecuenciaTexto">
+        Los datos se actualizan automáticamente cada <strong>lunes</strong> mediante GitHub Actions.
+        La fecha de la última actualización aparece en la cabecera de la página.
+      </p>
+      <h3 data-i18n="sobre.legalTitulo">Marco legal</h3>
+      <p data-i18n-html="sobre.legalTexto">
+        Los datos son de dominio público. Su reutilización está amparada por la
+        <a href="https://www.boe.es/buscar/act.php?id=BOE-A-2007-19814" target="_blank" rel="noopener noreferrer">Ley 37/2007</a>
+        sobre reutilización de la información del sector público y la
+        <a href="https://www.boe.es/buscar/act.php?id=BOE-A-2013-12887" target="_blank" rel="noopener noreferrer">Ley 19/2013</a>
+        de transparencia, acceso a la información pública y buen gobierno.
+      </p>
+      <h3 data-i18n="sobre.erroresTitulo">¿Encontraste un error?</h3>
+      <p data-i18n-html="sobre.erroresTexto">
+        Abre un <a href="https://github.com/albus-quinctus/ContratosCAM/issues" target="_blank" rel="noopener noreferrer">issue en GitHub</a>
+        o contacta con el autor. Los datos se muestran tal como los publica la fuente oficial; los errores en los datos originales
+        no pueden corregirse desde este proyecto.
+      </p>
+    </div>
+  </dialog>
+
+  <script src="js/calculos.js" defer></script>
+  <script src="js/datos.js" defer></script>
+  <script src="js/filtros.js" defer></script>
+  <script src="js/presentacion.js" defer></script>
+  <script src="js/comun.js" defer></script>
+  <script src="js/estado-url.js" defer></script>
+  <script src="js/organismo.js" defer></script>
+</body>
+</html>

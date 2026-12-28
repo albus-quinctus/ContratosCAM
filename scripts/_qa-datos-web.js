@@ -21,6 +21,7 @@ import {
   CAMPOS_TABLA_COMPLETITUD, CAMPOS_PENDIENTES_RECARGA,
   CAMPOS_APARTE, COLUMNAS_CON_DICCIONARIO, VERSION_LISTADO, columnar, rutaObjeto,
   ARCHIVO_RESUMEN_RANKING, VERSION_RESUMEN_RANKING, resumenRankingWeb,
+  DIR_ORGANISMOS, ARCHIVO_INDICE_ORGANISMOS, VERSION_ORGANISMOS,
 } from './lib/datos-web.js';
 import { CalculosCAM, RankingCAM } from './lib/calculos-web.js';
 import { nifsSinEnmascarar } from './lib/enmascarar-nif.js';
@@ -707,6 +708,12 @@ assert('ARCHIVO_COMPLETITUD de datos.js coincide con el de scripts/lib/datos-web
   valorConstante(leerJsWeb('datos.js'), 'ARCHIVO_COMPLETITUD'), ARCHIVO_COMPLETITUD);
 assert('VERSION_COMPLETITUD de datos.js coincide con la de scripts/lib/datos-web.js',
   numeroConstante(leerJsWeb('datos.js'), 'VERSION_COMPLETITUD'), VERSION_COMPLETITUD);
+assert('DIR_ORGANISMOS de datos.js coincide con el de scripts/lib/datos-web.js',
+  valorConstante(leerJsWeb('datos.js'), 'DIR_ORGANISMOS'), DIR_ORGANISMOS);
+assert('ARCHIVO_INDICE_ORGANISMOS de datos.js coincide con el de scripts/lib/datos-web.js',
+  valorConstante(leerJsWeb('datos.js'), 'ARCHIVO_INDICE_ORGANISMOS'), ARCHIVO_INDICE_ORGANISMOS);
+assert('VERSION_ORGANISMOS de datos.js coincide con la de scripts/lib/datos-web.js',
+  numeroConstante(leerJsWeb('datos.js'), 'VERSION_ORGANISMOS'), VERSION_ORGANISMOS);
 
 console.log('\n📋 Tests: etiquetas de tipo y procedimiento (src/web/locales)');
 
