@@ -560,7 +560,7 @@ function poblarFiltroUte(id) {
  * @returns {boolean}
  */
 function admiteFiltroUte(valor, esUte) {
-  return OPCIONES_FILTRO_UTE.find(opcion => opcion.valor === valor).admite(!!esUte);
+  return OPCIONES_FILTRO_UTE.find(opcion => opcion.valor === valor).admite(Boolean(esUte));
 }
 
 // ─────────────────────────────────────────────────────────────────────────────

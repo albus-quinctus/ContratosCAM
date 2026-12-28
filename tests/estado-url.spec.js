@@ -9,14 +9,12 @@
  * Uso: npm run test:web
  */
 
-/* global document, URL */
+/* global document */
 
-import fs from 'fs';
 import { test, expect } from '@playwright/test';
 import { listadosPorDefecto, pedirListado } from './listados.js';
+import { ARCHIVOS_CHART, RUTA_INDICE, leerTraducciones } from './utilidades.js';
 
-const RUTA_INDICE = '/data/web/indice.json';
-const ARCHIVOS_CHART = '**/js/vendor/chart.js-4.4.0/**';
 // El servidor local quita «.html» con una redirección que pierde la consulta
 const RUTA_RANKING = '/ranking';
 const RECUENTO = '#results-count .results-count-num';
@@ -33,10 +31,6 @@ const PAGINAS_SOBRE = [
   { ruta: '/sobre.html', idioma: 'es' },
   { ruta: '/en/sobre.html', idioma: 'en' },
 ];
-
-function leerTraducciones(idioma) {
-  return JSON.parse(fs.readFileSync(`src/web/locales/${idioma}.json`, 'utf8'));
-}
 
 const textos = leerTraducciones('es');
 

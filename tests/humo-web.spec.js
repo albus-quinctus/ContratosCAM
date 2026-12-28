@@ -9,12 +9,14 @@
  */
 
 // Globales de las funciones que se ejecutan dentro de la página (page.evaluate)
-/* global window, document, getComputedStyle, URL */
+/* global window, document, getComputedStyle */
 
 import fs from 'fs';
 import { test, expect } from '@playwright/test';
-import { CAMPOS_APARTE, CAMPOS_LISTADO, VERSION_LISTADO, columnar } from '../scripts/lib/datos-web.js';
+import { ANIOS_POR_DEFECTO, CAMPOS_APARTE, CAMPOS_LISTADO, VERSION_LISTADO, columnar } from '../scripts/lib/datos-web.js';
+import { CalculosCAM } from '../scripts/lib/calculos-web.js';
 import { listadosPorDefecto, pedirListado, RUTA_DATOS } from './listados.js';
+import { ARCHIVOS_CHART, CARPETA_CHART, RUTA_INDICE, leerTraducciones } from './utilidades.js';
 
 // Páginas del sitio, el dato que solo aparece cuando han cargado los contratos,
 // la sección que contiene sus gráficas y el botón de cada fila que abre el detalle
@@ -37,8 +39,6 @@ const TITULO_SOBRE = '[data-i18n="proyecto.titulo"]';
 const SIN_DATOS = '—';
 const IDIOMA_INGLES = PAGINAS.find(p => p.idioma === 'en');
 // Chart.js, servido desde el sitio: la web debe seguir mostrando los datos si no carga
-const CARPETA_CHART = 'js/vendor/chart.js-4.4.0/';
-const ARCHIVOS_CHART = `**/${CARPETA_CHART}**`;
 // Listados y resumen de la portada (ver src/web/js/datos.js)
 const ARCHIVOS_LISTADO = '**/data/web/listado/**';
 const ARCHIVO_RESUMEN = 'data/web/resumen.json';
@@ -60,8 +60,6 @@ const BOM = '\uFEFF';
 const BUSQUEDA_SIN_RESULTADOS = 'zzqxjwv';
 const CERO_RESULTADOS = '0';
 const PAGINAS_ESPANOL = PAGINAS.filter(p => p.idioma === 'es');
-// Índice de los datos de la web y su carpeta (ver scripts/lib/datos-web.js)
-const RUTA_INDICE = '/data/web/indice.json';
 // Marcador del número en los textos de las traducciones
 const MARCADOR_NUMERO = '{{count, number}}';
 // Texto con el que la web da formato a los importes (ver formatearImporte)
@@ -120,11 +118,6 @@ for (const pagina of PAGINAS) {
     await comprobarDatosCargados(page, pagina);
     expect(errores).toEqual([]);
   });
-}
-
-/** Textos de src/web/locales/<idioma>.json, la fuente de las traducciones. */
-function leerTraducciones(idioma) {
-  return JSON.parse(fs.readFileSync(`src/web/locales/${idioma}.json`, 'utf8'));
 }
 
 for (const pagina of PAGINAS_SIN_DATOS) {
@@ -363,9 +356,6 @@ test('el modal del ranking muestra a cada empresa solo el importe de sus lotes',
   expect(errores).toEqual([]);
 });
 
-// Años que carga la web por defecto: los más recientes del índice (igual que
-// ANIOS_POR_DEFECTO de scripts/lib/datos-web.js)
-const ANIOS_POR_DEFECTO_TEST = 2;
 // Categoría de los contratos sin organismo clasificado (ver src/web/js/filtros.js)
 const CATEGORIA_SIN_CLASIFICAR = 'otros';
 // Tipo con etiqueta traducida (ver locales/*.json → tipos)
@@ -423,7 +413,7 @@ for (const pagina of PAGINAS) {
     const etiquetas = page.locator(`${SELECTOR_ANIOS} label`);
     await expect(etiquetas).toHaveText(indice.archivos.map(a => a.anio || leerTraducciones(pagina.idioma).anios.sinFecha));
     const marcadas = page.locator(`${SELECTOR_ANIOS} input:checked`);
-    await expect(marcadas).toHaveCount(ANIOS_POR_DEFECTO_TEST);
+    await expect(marcadas).toHaveCount(ANIOS_POR_DEFECTO);
     for (let i = 0; i < indice.archivos.length; i++) {
       await etiquetas.nth(i).locator('input').evaluate(casilla => { if (casilla.checked) casilla.click(); });
       expect(await marcadas.count()).toBeGreaterThan(0);
@@ -450,11 +440,8 @@ for (const pagina of PAGINAS_INDICE) {
   });
 }
 
-// Expediente que solo está en el listado de 2023 (Ayuntamiento de Valdemorillo)
-const EXPEDIENTE_ANTIGUO = '3770/2023';
-// Fechas sin contratos en los años por defecto
-const FECHA_DESDE_ANTIGUA = '2019-01-01';
-const FECHA_HASTA_ANTIGUA = '2019-12-31';
+// Expediente con número y año, que la búsqueda no confunde con un nombre
+const EXPEDIENTE_NUMERICO = /^\d+\/\d{4}$/;
 
 /** Despliega el panel de filtros si la página lo pliega (la portada). */
 async function abrirFiltros(page) {
@@ -487,7 +474,7 @@ for (const pagina of PAGINAS) {
     // El año del organismo se desmarca el último: el aviso es del cambio que
     // quita el filtro, y el siguiente cambio lo oculta (p. ej. el de «Sin fecha»)
     const posicionAntiguo = indice.archivos.indexOf(antiguo);
-    const otras = indice.archivos.map((_, i) => i).filter(i => i >= ANIOS_POR_DEFECTO_TEST && i !== posicionAntiguo);
+    const otras = indice.archivos.map((_, i) => i).filter(i => i >= ANIOS_POR_DEFECTO && i !== posicionAntiguo);
     for (const i of [...otras, posicionAntiguo]) {
       await casillas.nth(i).evaluate(casilla => casilla.click());
     }
@@ -503,15 +490,21 @@ for (const pagina of PAGINAS) {
     const indice = await (await request.get(RUTA_INDICE)).json();
     const errores = await abrirSinGraficas(page, pagina.ruta);
     await comprobarDatosCargados(page, pagina);
-    let busqueda = EXPEDIENTE_ANTIGUO;
+    // Un NIF (ranking) o un expediente (portada) de los años no cargados por
+    // defecto que no aparece en los que sí lo están
+    const recientes = await listadosPorDefecto(request);
+    const antiguos = (await Promise.all(indice.archivos.filter(a => a.anio).slice(ANIOS_POR_DEFECTO)
+      .map(a => pedirListado(request, a)))).flat();
+    let busqueda;
     if (PAGINAS_RANKING.includes(pagina)) {
-      // Un NIF de los años no cargados por defecto que no aparece en los que sí lo están
-      const recientes = await listadosPorDefecto(request);
       const nifsRecientes = new Set(recientes.map(c => c.nif_adjudicatario));
-      const antiguos = await Promise.all(indice.archivos.filter(a => a.anio).slice(ANIOS_POR_DEFECTO_TEST)
-        .map(a => pedirListado(request, a)));
-      busqueda = antiguos.flat().find(c => c.adjudicatario && !c.duplicado_de && c.nif_adjudicatario && !nifsRecientes.has(c.nif_adjudicatario)).nif_adjudicatario;
+      busqueda = antiguos.find(c => c.adjudicatario && !c.duplicado_de && c.nif_adjudicatario && !nifsRecientes.has(c.nif_adjudicatario))?.nif_adjudicatario;
+    } else {
+      const textoRecientes = recientes.map(c => JSON.stringify(c)).join('\n');
+      busqueda = antiguos.find(c => EXPEDIENTE_NUMERICO.test(c.expediente)
+        && !textoRecientes.includes(c.expediente))?.expediente;
     }
+    expect(busqueda, 'Ningún contrato de otros años sirve para el caso').toBeDefined();
     const traducciones = leerTraducciones(pagina.idioma).comun;
     await page.locator('#input-busqueda').fill(busqueda);
     const boton = page.locator('.empty-state button', { hasText: traducciones.buscarTodosAnios });
@@ -525,12 +518,15 @@ for (const pagina of PAGINAS) {
 }
 
 for (const pagina of PAGINAS_INDICE) {
-  test(`${pagina.ruta}: con fechas sin resultados, ofrece buscar en todos los años`, async ({ page }) => {
+  test(`${pagina.ruta}: con fechas sin resultados, ofrece buscar en todos los años`, async ({ page, request }) => {
+    // El año más antiguo del índice: no tiene contratos en los cargados por defecto
+    const indice = await (await request.get(RUTA_INDICE)).json();
+    const { anio } = indice.archivos.filter(a => a.anio).at(-1);
     const errores = await abrirSinGraficas(page, pagina.ruta);
     await comprobarDatosCargados(page, pagina);
     await abrirFiltros(page);
-    await page.locator('#filtro-fecha-desde').fill(FECHA_DESDE_ANTIGUA);
-    await page.locator('#filtro-fecha-hasta').fill(FECHA_HASTA_ANTIGUA);
+    await page.locator('#filtro-fecha-desde').fill(`${anio}-01-01`);
+    await page.locator('#filtro-fecha-hasta').fill(`${anio}-12-31`);
     await expect(page.locator('.empty-state button', { hasText: leerTraducciones(pagina.idioma).comun.buscarTodosAnios })).toBeVisible();
     expect(errores).toEqual([]);
   });
@@ -1038,8 +1034,6 @@ const CONTROLES_CON_LISTADOS = Object.freeze([
   '#btn-siguiente', '#btn-exportar',
 ]);
 const BOTON_ANTERIOR = '#btn-anterior';
-// Contratos por página de la tabla (ver src/web/js/calculos.js)
-const FILAS_POR_PAGINA = 25;
 
 /**
  * Deja sin responder unas peticiones hasta que se sueltan.
@@ -1073,12 +1067,12 @@ for (const pagina of PAGINAS_INDICE) {
 
     await expect(page.locator('#results-count')).toHaveText(leerTraducciones(pagina.idioma).indice.cargandoResto);
     await expect(page.locator(pagina.estadistica)).toHaveText(/\d/);
-    for (const { anio } of indice.archivos.filter(a => a.anio).slice(0, ANIOS_POR_DEFECTO_TEST)) {
+    for (const { anio } of indice.archivos.filter(a => a.anio).slice(0, ANIOS_POR_DEFECTO)) {
       await expect(page.locator('#stat-total-etiqueta')).toContainText(anio);
     }
-    await expect(page.locator('#tabla-body tr')).toHaveCount(FILAS_POR_PAGINA);
+    await expect(page.locator('#tabla-body tr')).toHaveCount(CalculosCAM.TAMANO_PAGINA);
     await expect(page.locator('#pagination-info'))
-      .toContainText(String(Math.ceil(contratos.length / FILAS_POR_PAGINA)));
+      .toContainText(String(Math.ceil(contratos.length / CalculosCAM.TAMANO_PAGINA)));
     for (const selector of [...CONTROLES_CON_LISTADOS, BOTON_ANTERIOR]) {
       for (const control of await page.locator(selector).all()) await expect(control).toBeDisabled();
     }
@@ -1098,7 +1092,7 @@ for (const pagina of PAGINAS_INDICE) {
     const errores = vigilarErrores(page);
     const soltar = await retener(page, ARCHIVOS_LISTADO);
     await page.goto(pagina.ruta);
-    await expect(page.locator('#tabla-body tr')).toHaveCount(FILAS_POR_PAGINA);
+    await expect(page.locator('#tabla-body tr')).toHaveCount(CalculosCAM.TAMANO_PAGINA);
     const boton = page.locator(pagina.botonDetalle).first();
     await boton.click();
     await expect(page.locator(DIALOGO_DETALLE)).toBeVisible();
@@ -1132,7 +1126,7 @@ test('sin el resumen, la portada carga con los listados', async ({ page, request
   await comprobarDatosCargados(page, pagina);
   await expect(page.locator(pagina.estadistica)).toHaveText(contratos.length.toLocaleString(
     LOCALE_INTL[pagina.idioma], { useGrouping: 'always' }));
-  await expect(page.locator('#tabla-body tr')).toHaveCount(FILAS_POR_PAGINA);
+  await expect(page.locator('#tabla-body tr')).toHaveCount(CalculosCAM.TAMANO_PAGINA);
   await expect(page.locator(ENTRADILLA_CIFRAS)).toBeVisible();
   await expect(page.locator('#input-busqueda')).toBeEnabled();
   expect(errores).toEqual([]);
@@ -1159,7 +1153,7 @@ for (const pagina of PAGINAS_INDICE) {
 
     // Sin objetos se puede paginar y ordenar; las filas dicen que aún no los tienen
     await page.locator('#btn-siguiente').click();
-    await expect(page.locator(CELDAS_SIN_OBJETO)).toHaveCount(FILAS_POR_PAGINA);
+    await expect(page.locator(CELDAS_SIN_OBJETO)).toHaveCount(CalculosCAM.TAMANO_PAGINA);
     await expect(page.locator(CELDAS_SIN_OBJETO).first()).toContainText('…');
 
     await page.locator('#input-busqueda').fill(PALABRA_FRECUENTE);

@@ -24,5 +24,5 @@ const suites = fs.readdirSync(SCRIPTS_DIR)
   .map(f => path.join(SCRIPTS_DIR, f));
 
 console.log(`🧪 ContratosCAM — Tests (${suites.length} suites)`);
-const fallidas = ejecutarCadaUno(suites);
+const fallidas = await ejecutarCadaUno(suites, { mostrarProgreso: true });
 terminarComprobacion('Suites de tests', suites.length, fallidas);

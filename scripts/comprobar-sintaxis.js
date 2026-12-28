@@ -28,5 +28,5 @@ function ficherosJs(dir) {
 const ficheros = DIRECTORIOS.flatMap(dir => ficherosJs(path.join(RAIZ, dir))).sort();
 
 console.log(`🔎 ContratosCAM — Sintaxis (${ficheros.length} ficheros)`);
-const fallidos = ejecutarCadaUno(ficheros, ['--check']);
+const fallidos = await ejecutarCadaUno(ficheros, { argsNode: ['--check'] });
 terminarComprobacion('Ficheros', ficheros.length, fallidos);

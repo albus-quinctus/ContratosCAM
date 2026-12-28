@@ -42,7 +42,7 @@ import { erroresDelEsquema } from './lib/esquema-contrato.js';
 import { MAX_ERRORES_MOSTRADOS } from './lib/xml.js';
 import { CORRECCIONES } from './correcciones/index.js';
 import { assert, assertDeep, terminar } from './lib/qa.js';
-import { crearEntornoTemporal, ejecutarEnEntorno } from './lib/entorno-temporal.js';
+import { crearEntornoTemporal, ejecutarConSalida } from './lib/entorno-temporal.js';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Entorno de prueba
@@ -60,16 +60,7 @@ const SALIDA_PARSE = path.join(RAIZ, 'data/raw/parsed-licitaciones.json');
 const DIR_TED = path.join(RAIZ, 'data/raw/ted');
 const SALIDA_PARSE_TED = path.join(RAIZ, 'data/raw/parsed-ted.json');
 
-/**
- * Ejecuta un script del pipeline en la copia temporal.
- * @param {string} script - Nombre del fichero en scripts/
- * @param {string[]} [args]
- * @returns {{ codigo: number, salida: string }}
- */
-function ejecutar(script, args = []) {
-  const r = ejecutarEnEntorno(RAIZ, script, args);
-  return { codigo: r.status, salida: r.stdout + r.stderr };
-}
+const ejecutar = (script, args) => ejecutarConSalida(RAIZ, script, args);
 
 /** Contratos que ha dejado parse.js, por expediente */
 function parseados() {

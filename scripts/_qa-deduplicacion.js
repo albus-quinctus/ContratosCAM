@@ -153,57 +153,57 @@ const registroTest = {
   },
 };
 
-const resolver = new EntityResolver(registroTest);
+const resolverBase = new EntityResolver(registroTest);
 
 // Resolución por NIF exacto
 {
-  const r = resolver.resolverEmpresa('ACSA S.A.U.', 'A12345674');
+  const r = resolverBase.resolverEmpresa('ACSA S.A.U.', 'A12345674');
   assert('Resolver por NIF → entityId correcto', r.entityId, 'A12345674');
   assert('Resolver por NIF → nombre canónico', r.nombreCanónico, 'ACSA Obras e Infraestructuras S.A.U.');
 }
 
 // Resolución por clave normalizada (alias)
 {
-  const r = resolver.resolverEmpresa('ACSA, Obras e Infraestructuras, S.A.U.', null);
+  const r = resolverBase.resolverEmpresa('ACSA, Obras e Infraestructuras, S.A.U.', null);
   assert('Resolver por alias → entityId correcto', r.entityId, 'A12345674');
   assert('Resolver por alias → nombre canónico', r.nombreCanónico, 'ACSA Obras e Infraestructuras S.A.U.');
 }
 
 // Resolución por alias_sin_nif
 {
-  const r = resolver.resolverEmpresa('RECIO SL', null);
+  const r = resolverBase.resolverEmpresa('RECIO SL', null);
   assert('Resolver por alias_sin_nif → entityId', r.entityId, 'B87654323');
   assert('Resolver por alias_sin_nif → nombre canónico', r.nombreCanónico, 'Recio S.L.');
 }
 
 // NIF no fiable y sin candidato → id compuesto
 {
-  const r = resolver.resolverEmpresa('Empresa Desconocida', 'X99999999');
+  const r = resolverBase.resolverEmpresa('Empresa Desconocida', 'X99999999');
   assert('NIF no fiable y sin candidato → id con su NIF y su nombre', r.entityId, 'X99999999|empresa desconocida');
   assert('NIF no registrado → nombre = original', r.nombreCanónico, 'Empresa Desconocida');
 }
 
 // Sin NIF ni match → null
 {
-  const r = resolver.resolverEmpresa('Empresa Totalmente Nueva', null);
+  const r = resolverBase.resolverEmpresa('Empresa Totalmente Nueva', null);
   assert('Sin match → entityId null', r.entityId, null);
   assert('Sin match → nombreCanónico null', r.nombreCanónico, null);
 }
 
 // Resolver organismo
 {
-  const r = resolver.resolverOrganismo('Consejeria de Educacion');
+  const r = resolverBase.resolverOrganismo('Consejeria de Educacion');
   assert('Organismo alias → nombre canónico',
     r, 'Consejería de Educación, Ciencia y Universidades');
 }
 
 {
-  const r = resolver.resolverOrganismo('Organismo Desconocido');
+  const r = resolverBase.resolverOrganismo('Organismo Desconocido');
   assert('Organismo sin match → devuelve original', r, 'Organismo Desconocido');
 }
 
 {
-  const r = resolver.resolverOrganismo(null);
+  const r = resolverBase.resolverOrganismo(null);
   assert('Organismo null → null', r, null);
 }
 
@@ -225,22 +225,22 @@ const contratosTest = [
   { adjudicatario: 'Empresa Sin NIF', nif_adjudicatario: null, organismo: 'Test' },
 ];
 
-const registro = construirRegistro(contratosTest);
+const registroBase = construirRegistro(contratosTest);
 
 assert('Registro tiene empresa A12345674',
-  registro.empresas['A12345674'] !== undefined, true);
+  registroBase.empresas['A12345674'] !== undefined, true);
 
 assert('Nombre canónico ACSA = más frecuente',
-  registro.empresas['A12345674'].nombre_canonico, 'ACSA S.A.U.');
+  registroBase.empresas['A12345674'].nombre_canonico, 'ACSA S.A.U.');
 
 assert('Aliases ACSA incluye variantes',
-  registro.empresas['A12345674'].aliases.length >= 2, true);
+  registroBase.empresas['A12345674'].aliases.length >= 2, true);
 
 assert('Registro tiene empresa B11111119',
-  registro.empresas['B11111119'] !== undefined, true);
+  registroBase.empresas['B11111119'] !== undefined, true);
 
 assert('Nombre canónico Recio (empate → más largo)',
-  registro.empresas['B11111119'].nombre_canonico, 'RECIO, S.L.');
+  registroBase.empresas['B11111119'].nombre_canonico, 'RECIO, S.L.');
 
 // Tests: detección automática de organismos
 const contratosOrg = [
@@ -286,25 +286,25 @@ console.log('\n📋 Tests: aplicarResolucion()');
 const registroParaResolver = construirRegistro(contratosTest);
 const resolverTest = new EntityResolver(registroParaResolver);
 
-const { contratos: resueltos, stats } = aplicarResolucion(contratosTest, resolverTest);
+const { contratos: resueltosBase, stats } = aplicarResolucion(contratosTest, resolverTest);
 
 assert('Todos los contratos se procesan',
-  resueltos.length, contratosTest.length);
+  resueltosBase.length, contratosTest.length);
 
 assert('Contratos con NIF tienen entity_id',
-  resueltos[0].entity_id, 'A12345674');
+  resueltosBase[0].entity_id, 'A12345674');
 
 assert('Nombre unificado para ACSA variante',
-  resueltos[3].adjudicatario, 'ACSA S.A.U.');
+  resueltosBase[3].adjudicatario, 'ACSA S.A.U.');
 
 assert('Stats: resueltos > 0',
   stats.resueltos > 0, true);
 
 assert('Contratos sin NIF tienen entity_id provisional (clave)',
-  resueltos[7].entity_id, claveEmpresa('Empresa Sin NIF'));
+  resueltosBase[7].entity_id, claveEmpresa('Empresa Sin NIF'));
 
 assert('entity_id provisional es consistente entre variantes iguales',
-  resueltos[7].entity_id, resueltos[8].entity_id);
+  resueltosBase[7].entity_id, resueltosBase[8].entity_id);
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Tests: integración con ranking (simulación)
@@ -333,7 +333,7 @@ function construirRankingSimple(contratos) {
   return [...mapa.values()];
 }
 
-const contratosResueltos = resueltos;
+const contratosResueltos = resueltosBase;
 const ranking = construirRankingSimple(contratosResueltos);
 
 // ACSA (5 contratos con NIF A12345674) debe ser 1 entrada

@@ -5,6 +5,8 @@
  * Cada suite llama a las aserciones y, al final, a terminar().
  */
 
+import { inspect, isDeepStrictEqual } from 'util';
+
 let totalTests = 0;
 let pasados = 0;
 let fallidos = 0;
@@ -27,9 +29,10 @@ export function assert(descripcion, obtenido, esperado) {
 }
 
 export function assertDeep(descripcion, obtenido, esperado) {
-  const a = JSON.stringify(obtenido);
-  const b = JSON.stringify(esperado);
-  registrar(descripcion, a === b, b, a);
+  // Las copias dejan de lado el contexto de origen: lo que sale de node:vm
+  // (lib/calculos-web.js) tiene sus propios prototipos
+  const iguales = isDeepStrictEqual(structuredClone(obtenido), structuredClone(esperado));
+  registrar(descripcion, iguales, inspect(esperado, { depth: null }), inspect(obtenido, { depth: null }));
 }
 
 export function assertApprox(descripcion, obtenido, esperado, tolerancia = 0.01) {
@@ -37,12 +40,16 @@ export function assertApprox(descripcion, obtenido, esperado, tolerancia = 0.01)
 }
 
 /**
- * Muestra el resumen y termina con código 1 si algún test ha fallado.
+ * Muestra el resumen y termina con código 1 si algún test ha fallado o si no
+ * se ha comprobado nada.
  */
 export function terminar() {
   console.log('\n' + '═'.repeat(60));
   console.log(`📊 Resultado: ${pasados}/${totalTests} tests pasados`);
-  if (fallidos > 0) {
+  if (totalTests === 0) {
+    console.log('❌ No se ha ejecutado ninguna comprobación');
+    process.exit(1);
+  } else if (fallidos > 0) {
     console.log(`❌ ${fallidos} tests fallidos`);
     process.exit(1);
   } else {

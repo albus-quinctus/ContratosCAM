@@ -17,7 +17,7 @@ import { PROCEDIMIENTO } from './lib/procedimientos.js';
 import { CAMPO_CODIGO } from './lib/origen-campos.js';
 import { TIPO } from './lib/tipos.js';
 import { assert, assertDeep, terminar } from './lib/qa.js';
-import { crearEntornoTemporal, ejecutarEnEntorno } from './lib/entorno-temporal.js';
+import { crearEntornoTemporal, ejecutarEnEntorno, publicarEnEntorno } from './lib/entorno-temporal.js';
 
 /**
  * Contrato de TED de prueba, al que le falta el procedimiento.
@@ -81,11 +81,7 @@ console.log('\n📋 Tests: descargar-paquetes-ted.js');
   const raiz = crearEntornoTemporal();
 
   const contratos = [deTed('251100-2016'), deTed('999999-2016')];
-  const publicado = path.join(raiz, 'data/processed/contratos');
-  fs.mkdirSync(publicado, { recursive: true });
-  fs.writeFileSync(path.join(publicado, '2016.json'), JSON.stringify(contratos), 'utf-8');
-  fs.writeFileSync(path.join(publicado, 'indice.json'),
-    JSON.stringify({ total: contratos.length, archivos: [{ anio: '2016', archivo: '2016.json', total: contratos.length }] }), 'utf-8');
+  await publicarEnEntorno(raiz, contratos);
 
   const dia = '20160713_133';
   const contenido = path.join(raiz, 'contenido');
@@ -115,8 +111,7 @@ console.log('\n📋 Tests: descargar-paquetes-ted.js');
   assertDeep('solo extrae el buscado, con el nombre de parse-ted', fs.readdirSync(salida), ['ted-251100-2016.xml']);
   assert('…con su contenido', fs.readFileSync(path.join(salida, 'ted-251100-2016.xml'), 'utf-8'), '<buscado/>');
 
-  fs.writeFileSync(path.join(publicado, '2016.json'),
-    JSON.stringify([deTed('1-2016', { fecha_publicacion: '2016-06-01' }), deTed('251100-2016')]), 'utf-8');
+  await publicarEnEntorno(raiz, [deTed('1-2016', { fecha_publicacion: '2016-06-01' }), deTed('251100-2016')]);
   fs.rmSync(salida, { recursive: true });
   const conFallo = ejecutar([`--paquetes=${paquetes}`]);
   assertDeep('un paquete que falla no impide los demás',
