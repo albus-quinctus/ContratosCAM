@@ -81,7 +81,7 @@ contratoscam/
 │   ├── download-ted.js    # Descarga los anuncios de TED (UE), solo a mano
 │   ├── parse.js           # Convierte CSV/XML a JSON
 │   ├── transform.js       # Limpia, normaliza e integra el lote en lo almacenado
-│   ├── import-db.js       # Importa a SQLite y genera meta.json
+│   ├── import-db.js       # Importa a SQLite
 │   ├── validate.js        # Valida la copia de trabajo y la compara con lo publicado
 │   ├── publicar-datos.js  # Publica la copia validada (exige confirmación)
 │   ├── capturar-web.js    # Genera las capturas de la web con Playwright
@@ -139,18 +139,17 @@ npm run preview:web
 | `npm run download:historico -- --desde=2017 --dry-run` | Lista los ZIP del histórico de PLACSP (perfiles de contratante, plataformas agregadas y, desde 2018, contratos menores) que se descargarían; sin `--dry-run` los descarga, sin descomprimir, en `data/raw/historico/` |
 | `npm run parse` | Convierte CSV/XML descargados a JSON; con `-- --historico` incluye el histórico descargado |
 | `npm run transform` | Limpia y normaliza los datos |
-| `npm run import-db` | Importa a SQLite y genera el JSON para el frontend |
+| `npm run import-db` | Importa a SQLite |
 | `npm run validate` | Valida la copia de trabajo y la compara con lo publicado |
 | `npm run completitud` | Informe de solo lectura, en Markdown, de la completitud de cada campo y de los adjudicados sin NIF por año; con `-- --dir=RUTA` mide otra carpeta de contratos; su salida se publica en [`docs/estado-datos.md`](docs/estado-datos.md) |
-| `npm run publicar` | Muestra los cambios de la copia de trabajo validada; con `-- --confirmar=N` la publica en `data/processed/contratos/` |
+| `npm run publicar` | Muestra los cambios de la copia de trabajo validada; con `-- --confirmar=N` la publica en `data/processed/contratos/` y genera `meta.json` |
 | `npm run descartar` | Muestra qué se descartaría; con `-- --confirmar=N` descarta la copia de trabajo sin publicarla |
 | `npm run eliminar` | Elimina contratos de forma explícita (pide `--motivo` y `--confirmar=N`) |
 | `npm test` | Ejecuta todas las suites de pruebas (`scripts/_qa-*.js`): deduplicación, almacén de contratos, completitud, flujo de publicación y parseo de los feeds |
 | `npm run test:web` | Prueba de humo de la web con Playwright: construye el sitio, lo sirve en local y comprueba que cada página (también `/en/`) carga los datos sin errores |
 | `npm run lint` | Revisa el JavaScript con ESLint (reglas recomendadas: variables sin usar, globales sin definir, etc.) |
 | `npm run check` | Comprueba la sintaxis de todo el JavaScript (`node --check`), pasa `npm run lint` y ejecuta `npm test` |
-| `npm run etl` | Ejecuta todo el pipeline (download → parse → transform → import-db → validate) y muestra qué se publicaría |
-| `npm run etl:validate` | Pipeline completo + validación |
+| `npm run etl` | Ejecuta todo el pipeline (download → parse → transform → resolve → import-db → validate) y muestra qué se publicaría |
 | `node scripts/medir-pasos.js <script>` | Ejecuta `npm run <script>` y apunta su duración; con `--resumen` muestra la tabla de tiempos (los workflows la publican en su resumen) |
 | `npm run capturas` | Regenera con Playwright las capturas de `docs/capturas/` y la imagen para compartir en redes (`src/web/img/compartir.png`); necesita el sitio servido en local (`npm run preview:web`) |
 | `npm run serve` | Sirve la raíz del proyecto en `localhost:3000`; la web no tiene datos (los genera `npm run build:web`), usa `npm run preview:web` |
@@ -176,7 +175,7 @@ Portal Transparencia CAM / PLACSP
     scripts/transform.js    ← Limpia, normaliza e integra el lote en lo ya almacenado
               │
               ▼
-    scripts/import-db.js    ← Genera la base SQLite y meta.json
+    scripts/import-db.js    ← Genera la base SQLite
               │
               ▼
     data/trabajo/           ← Copia de trabajo, repartida por año

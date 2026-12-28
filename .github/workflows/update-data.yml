@@ -13,25 +13,30 @@ concurrency:
   group: datos-contratos
   cancel-in-progress: false
 
-# Permisos mínimos a nivel de workflow (principio de mínimo privilegio)
+# Permisos mínimos a nivel de workflow (principio de mínimo privilegio);
+# cada job pide los suyos
 permissions:
-  contents: write
-  pages: write
-  id-token: write
-  issues: write
+  contents: read
 
 jobs:
   update-data:
     name: Descargar y procesar contratos
     runs-on: ubuntu-latest
+    timeout-minutes: 90
     permissions:
       contents: write
-      issues: write
     outputs:
       total_contratos: ${{ steps.verificar.outputs.total_contratos }}
       datos_actualizados: ${{ steps.commit.outputs.changes_detected }}
 
     steps:
+      - name: Comprobar la rama
+        run: |
+          if [ "$GITHUB_REF" != "refs/heads/main" ]; then
+            echo "❌ Los datos solo se actualizan desde main (lanzada desde $GITHUB_REF)"
+            exit 1
+          fi
+
       - name: Checkout del repositorio
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
@@ -119,6 +124,11 @@ jobs:
     name: Desplegar en GitHub Pages
     needs: update-data
     runs-on: ubuntu-latest
+    timeout-minutes: 15
+    # Mismo grupo que deploy-web.yml: un despliegue cada vez
+    concurrency:
+      group: pages
+      cancel-in-progress: false
     permissions:
       pages: write
       id-token: write
@@ -180,7 +190,8 @@ jobs:
   notify-failure:
     name: Notificar error
     needs: [update-data, deploy]
-    if: failure()
+    # Lanzado desde otra rama solo se rechaza: no es un fallo del pipeline
+    if: failure() && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     permissions:
       issues: write
@@ -206,7 +217,7 @@ jobs:
 
             ### Acción requerida
             1. Revisar los logs del workflow
-            2. Ejecutar el pipeline manualmente en local: \`npm run etl:full\`
+            2. Ejecutar el pipeline manualmente en local: \`npm run etl\`
             3. Si la fuente cambió, actualizar los scripts de descarga/parseo
 
             ---

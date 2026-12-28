@@ -349,6 +349,7 @@ function crearEntorno(contratos, cargas = []) {
     JSON.stringify({ total: contratos.length, archivos: [{ anio: '2026', archivo: '2026.json', total: contratos.length }], cargas }), 'utf-8');
   const leer = (dir, archivo) => JSON.parse(fs.readFileSync(path.join(dir, archivo), 'utf-8'));
   return {
+    raiz,
     trabajo,
     ejecutar: (args = []) => ejecutarEnEntorno(raiz, 'corregir-datos.js', args),
     publicados: () => leer(publicado, '2026.json'),
@@ -422,6 +423,31 @@ console.log('\n📋 Tests: corregir-datos.js con --solo');
     [repeticionTed.status, repeticionTed.stdout.includes('ya se aplicó')], [0, true]);
   assert('…tampoco al aplicar todas las pendientes', ejecutar(['--confirmar=0']).status, 0);
   assert('…y no toca lo integrado después', entorno.corregidos()[2].procedimiento, PROCEDIMIENTO.ABIERTO);
+}
+
+console.log('\n📋 Tests: corregir-datos.js con --solo y correcciones anteriores pendientes');
+
+{
+  const entorno = crearEntorno([deTed('negociado', { id: 'qa-1' })]);
+  const rechazada = entorno.ejecutar([`--solo=${ID_ESTADO_XML}`, '--confirmar=0']);
+  assert('se rechaza', rechazada.status, 1);
+  assert('…nombra las pendientes anteriores', rechazada.stderr.includes(`${ID_PLACSP}, ${ID_TED}`), true);
+  assert('…y no escribe nada', fs.existsSync(entorno.trabajo), false);
+}
+
+console.log('\n📋 Tests: corregir-datos.js con una corrección que pide resolver');
+
+{
+  const entorno = crearEntorno([almacenado(null, { id: 'qa-1' })]);
+  const ID_QA = '999-qa-resolver';
+  fs.writeFileSync(path.join(entorno.raiz, 'scripts/correcciones', `${ID_QA}.js`),
+    `export default { motivo: 'qa', requiereResolver: true, corregir: c => (c.objeto === 'qa' ? null : { ...c, objeto: 'qa' }),
+      cambio: () => ({}), describir: () => 'qa' };`, 'utf-8');
+
+  const aplicada = entorno.ejecutar(['--confirmar=1']);
+  assert('termina sin errores', aplicada.status, 0);
+  assert('…y avisa de que hay que ejecutar resolve antes de validar',
+    aplicada.stdout.includes('npm run resolve && npm run validate') && aplicada.stdout.includes(ID_QA), true);
 }
 
 console.log('\n📋 Tests: corregir-datos.js con todas las pendientes');

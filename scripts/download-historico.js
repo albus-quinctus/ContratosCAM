@@ -29,6 +29,7 @@ import { pipeline } from 'stream/promises';
 import { HISTORICO_DIR, feedsElegidos, periodosDeFeed, rutaZip, urlZip } from './lib/feeds-placsp.js';
 import { opcion } from './lib/argumentos.js';
 import { atomsDeZip } from './lib/zip.js';
+import { pedir, esperar, crearAtomico } from './lib/red.js';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Configuración
@@ -43,6 +44,13 @@ import { atomsDeZip } from './lib/zip.js';
 const TIMEOUT_MS = 5 * 60 * 60_000;
 
 /**
+ * Tiempo total por fichero, con sus reintentos (ms): solo se repite una
+ * descarga que ha fallado en los primeros minutos, porque después otro intento
+ * completo ya no cabe en el job.
+ */
+const PLAZO_FICHERO_MS = TIMEOUT_MS + 20 * 60_000;
+
+/**
  * Timeout de la comprobación de --dry-run (ms): solo espera las cabeceras, y
  * PLACSP puede no llegar a responder por el mes en curso.
  */
@@ -50,9 +58,6 @@ const TIMEOUT_COMPROBACION_MS = 60_000;
 
 /** Pausa entre descargas para no sobrecargar servidores (ms) */
 const DELAY_ENTRE_DESCARGAS_MS = 3_000;
-
-/** User-Agent identificativo del proyecto */
-const USER_AGENT = 'ContratosCAM/0.1 (https://github.com/albus-quinctus/ContratosCAM)';
 
 /** Primer año con histórico en PLACSP que tiene sentido pedir */
 const ANIO_MINIMO = 2012;
@@ -104,12 +109,14 @@ function esMesEnCurso(periodo, hoy) {
 /**
  * Comprueba que la respuesta trae un ZIP.
  * @param {Response} response
- * @throws {Error} Si el servidor no responde con éxito o no envía un ZIP
+ * @throws {Error} Si el servidor no envía un ZIP
  */
-function comprobarRespuesta(response) {
-  if (!response.ok) throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+async function comprobarZip(response) {
   const tipo = response.headers.get('content-type') ?? '';
-  if (!tipo.startsWith(TIPO_ZIP)) throw new Error(`No es un ZIP (${tipo || 'sin tipo'}): el periodo no está publicado`);
+  if (!tipo.startsWith(TIPO_ZIP)) {
+    await response.body?.cancel();
+    throw new Error(`No es un ZIP (${tipo || 'sin tipo'}): el periodo no está publicado`);
+  }
 }
 
 /**
@@ -120,61 +127,39 @@ function comprobarRespuesta(response) {
  * @throws {Error} Si el servidor no responde a tiempo o con éxito, o no envía un ZIP
  */
 async function comprobarDisponible(url) {
-  const controller = new AbortController();
-  const timeout = setTimeout(
-    () => controller.abort(new Error(`Sin respuesta en ${TIMEOUT_COMPROBACION_MS / 1000}s`)),
-    TIMEOUT_COMPROBACION_MS,
-  );
-  try {
-    const response = await fetch(url, {
-      headers: { 'User-Agent': USER_AGENT },
-      signal: controller.signal,
-    });
-    comprobarRespuesta(response);
-  } finally {
-    clearTimeout(timeout);
-    controller.abort();
-  }
+  await pedir(url, {
+    timeoutMs: TIMEOUT_COMPROBACION_MS,
+    intentos: 1,
+    leer: async response => {
+      await comprobarZip(response);
+      await response.body?.cancel();
+    },
+  });
 }
 
 /**
- * Descarga un ZIP en streaming, sin cargarlo en memoria. Escribe primero
- * en un fichero provisional y solo le da el nombre definitivo cuando está
- * completo y contiene ficheros Atom, así que un ZIP con el nombre definitivo
- * siempre está completo.
+ * Descarga un ZIP en streaming, sin cargarlo en memoria. Solo le da el nombre
+ * definitivo cuando está completo y contiene ficheros Atom, así que un ZIP
+ * con el nombre definitivo siempre está completo.
  * @param {string} url
  * @param {string} destino
  * @returns {Promise<{bytes: number, atoms: number}>} Bytes descargados y ficheros Atom que contiene
  */
 async function descargarFichero(url, destino) {
-  const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), TIMEOUT_MS);
-  const provisional = `${destino}.part`;
-
-  try {
-    const response = await fetch(url, {
-      headers: { 'User-Agent': USER_AGENT },
-      signal: controller.signal,
-    });
-    comprobarRespuesta(response);
-
-    await pipeline(Readable.fromWeb(response.body), fs.createWriteStream(provisional));
-    const atoms = atomsDeZip(provisional).length;
-    if (atoms === 0) throw new Error(`El ZIP ${path.basename(destino)} no contiene ficheros .atom`);
-    fs.renameSync(provisional, destino);
-    return { bytes: fs.statSync(destino).size, atoms };
-  } finally {
-    clearTimeout(timeout);
-    fs.rmSync(provisional, { force: true });
-  }
-}
-
-/**
- * Pausa la ejecución durante un tiempo determinado.
- * @param {number} ms - Milisegundos de espera
- */
-function esperar(ms) {
-  return new Promise(resolve => setTimeout(resolve, ms));
+  return pedir(url, {
+    timeoutMs: TIMEOUT_MS,
+    plazoMs: PLAZO_FICHERO_MS,
+    leer: async response => {
+      await comprobarZip(response);
+      let atoms = 0;
+      await crearAtomico(destino, async provisional => {
+        await pipeline(Readable.fromWeb(response.body), fs.createWriteStream(provisional));
+        atoms = atomsDeZip(provisional).length;
+        if (atoms === 0) throw new Error(`El ZIP ${path.basename(destino)} no contiene ficheros .atom`);
+      });
+      return { bytes: fs.statSync(destino).size, atoms };
+    },
+  });
 }
 
 /**
@@ -231,8 +216,7 @@ async function main() {
 
         await esperar(DELAY_ENTRE_DESCARGAS_MS);
       } catch (error) {
-        const mensaje = error.name === 'AbortError' ? `Timeout (>${TIMEOUT_MS / 1000}s)` : error.message;
-        console.error(`  ❌ ${feed.clave}/${periodo}: ${mensaje}`);
+        console.error(`  ❌ ${feed.clave}/${periodo}: ${error.message}`);
         errores.push(`${feed.clave}/${periodo}`);
       }
     }

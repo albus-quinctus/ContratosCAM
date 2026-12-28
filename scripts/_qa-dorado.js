@@ -84,7 +84,7 @@ const CASOS_CUBIERTOS_TED = Object.freeze([
 /** Versión del esquema de TED anterior a la de los formularios de 2014 */
 const PATRON_FORMATO_ANTIGUO_TED = /VERSION="R2\.0\.8/;
 
-/** Scripts que se ejecutan, en el orden del ETL (etl:all de package.json) */
+/** Scripts que se ejecutan, en el orden del ETL (etl de package.json) */
 const PASOS = Object.freeze(['parse.js', 'parse-ted.js', 'transform.js']);
 
 /**

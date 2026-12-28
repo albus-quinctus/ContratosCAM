@@ -3,7 +3,8 @@
  *
  * Importa los contratos vigentes (data/trabajo/contratos/ si hay cambios sin
  * publicar, si no data/processed/contratos/)
- * a la base de datos SQLite en data/db/contratos.db.
+ * a la base de datos SQLite en data/db/contratos.db, que se crea de cero en
+ * cada ejecución.
  *
  * Usa sql.js (SQLite compilado a WebAssembly) — no requiere Visual Studio
  * ni compilación nativa. Funciona en cualquier plataforma sin configuración.
@@ -17,14 +18,12 @@ import { fileURLToPath } from 'url';
 import initSqlJs from 'sql.js';
 import { dirVigente, leerContratos } from './lib/almacen-contratos.js';
 import { FUENTE } from './lib/fuentes.js';
-import { fuentesDe } from './lib/integrar-lote.js';
+import { escribirAtomico } from './lib/red.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
-const PROCESSED_DIR = path.join(__dirname, '../data/processed');
 const DB_DIR = path.join(__dirname, '../data/db');
 const DB_PATH = path.join(DB_DIR, 'contratos.db');
-const META_PATH = path.join(PROCESSED_DIR, 'meta.json');
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Esquema de la base de datos
@@ -37,10 +36,24 @@ const TABLA = Object.freeze({
   BUSQUEDA: 'contratos_busqueda',
 });
 
+/** Columnas de la tabla de contratos que se toman de cada contrato */
+const CAMPOS_INSERT = Object.freeze([
+  'id', 'expediente', 'objeto', 'tipo', 'procedimiento', 'organismo',
+  'importe', 'importe_iva', 'adjudicatario', 'nif_adjudicatario',
+  'fecha_publicacion', 'fecha_adjudicacion', 'fecha_formalizacion',
+  'url_origen', 'fuente', 'num_ofertas', 'ted_publication_number',
+]);
+
+/** Columnas con índice propio */
+const CAMPOS_INDEXADOS = Object.freeze([
+  'expediente', 'organismo', 'tipo', 'fecha_publicacion', 'importe', 'adjudicatario', 'fuente',
+]);
+
+// La clave es el id del almacén: varios contratos comparten expediente
 const SQL_CREAR_TABLAS = `
-  CREATE TABLE IF NOT EXISTS ${TABLA.CONTRATOS} (
-    id                      INTEGER PRIMARY KEY AUTOINCREMENT,
-    expediente              TEXT UNIQUE,
+  CREATE TABLE ${TABLA.CONTRATOS} (
+    id                      TEXT PRIMARY KEY NOT NULL,
+    expediente              TEXT,
     objeto                  TEXT NOT NULL,
     tipo                    TEXT,
     procedimiento           TEXT,
@@ -60,25 +73,9 @@ const SQL_CREAR_TABLAS = `
     updated_at              TEXT DEFAULT (datetime('now'))
   );
 
-  CREATE INDEX IF NOT EXISTS idx_${TABLA.CONTRATOS}_organismo
-    ON ${TABLA.CONTRATOS}(organismo);
+  ${CAMPOS_INDEXADOS.map(campo => `CREATE INDEX idx_${TABLA.CONTRATOS}_${campo} ON ${TABLA.CONTRATOS}(${campo});`).join('\n')}
 
-  CREATE INDEX IF NOT EXISTS idx_${TABLA.CONTRATOS}_tipo
-    ON ${TABLA.CONTRATOS}(tipo);
-
-  CREATE INDEX IF NOT EXISTS idx_${TABLA.CONTRATOS}_fecha_publicacion
-    ON ${TABLA.CONTRATOS}(fecha_publicacion);
-
-  CREATE INDEX IF NOT EXISTS idx_${TABLA.CONTRATOS}_importe
-    ON ${TABLA.CONTRATOS}(importe);
-
-  CREATE INDEX IF NOT EXISTS idx_${TABLA.CONTRATOS}_adjudicatario
-    ON ${TABLA.CONTRATOS}(adjudicatario);
-
-  CREATE INDEX IF NOT EXISTS idx_${TABLA.CONTRATOS}_fuente
-    ON ${TABLA.CONTRATOS}(fuente);
-
-  CREATE TABLE IF NOT EXISTS ${TABLA.IMPORTACIONES} (
+  CREATE TABLE ${TABLA.IMPORTACIONES} (
     id           INTEGER PRIMARY KEY AUTOINCREMENT,
     fecha        TEXT DEFAULT (datetime('now')),
     registros    INTEGER,
@@ -87,15 +84,18 @@ const SQL_CREAR_TABLAS = `
   );
 `;
 
+const SQL_INSERTAR = `
+  INSERT INTO ${TABLA.CONTRATOS} (${CAMPOS_INSERT.join(', ')})
+  VALUES (${CAMPOS_INSERT.map(() => '?').join(', ')})
+`;
+
 // SQL para crear tabla de búsqueda de texto (alternativa a FTS5)
 // Nota: sql.js (WebAssembly) no incluye el módulo FTS5.
 // Cuando se migre a Turso/better-sqlite3 (Fase 6), se activará FTS5 real.
 // Por ahora, usamos una tabla auxiliar con texto concatenado para búsqueda LIKE.
 const SQL_CREAR_BUSQUEDA = `
-  DROP TABLE IF EXISTS ${TABLA.BUSQUEDA};
-
   CREATE TABLE ${TABLA.BUSQUEDA} (
-    contrato_id  INTEGER PRIMARY KEY,
+    contrato_id  TEXT PRIMARY KEY,
     texto        TEXT NOT NULL
   );
 
@@ -109,7 +109,7 @@ const SQL_CREAR_BUSQUEDA = `
       )
     FROM ${TABLA.CONTRATOS};
 
-  CREATE INDEX IF NOT EXISTS idx_busqueda_texto
+  CREATE INDEX idx_busqueda_texto
     ON ${TABLA.BUSQUEDA}(texto);
 `;
 
@@ -142,16 +142,8 @@ async function main() {
   console.log('\n⚙️  Inicializando SQLite (sql.js)...');
   const SQL = await initSqlJs();
 
-  // Cargar BD existente o crear nueva
-  let db;
-  if (fs.existsSync(DB_PATH)) {
-    console.log('   Cargando base de datos existente...');
-    const fileBuffer = fs.readFileSync(DB_PATH);
-    db = new SQL.Database(fileBuffer);
-  } else {
-    console.log('   Creando nueva base de datos...');
-    db = new SQL.Database();
-  }
+  // Siempre vacía: lo que hubiera de una importación anterior no debe quedar
+  const db = new SQL.Database();
 
   // Crear tablas e índices
   console.log('\n🏗️  Creando tablas e índices...');
@@ -166,13 +158,6 @@ async function main() {
   // Usar transacción para mayor velocidad
   db.run('BEGIN TRANSACTION');
 
-  const camposInsert = [
-    'expediente', 'objeto', 'tipo', 'procedimiento', 'organismo',
-    'importe', 'importe_iva', 'adjudicatario', 'nif_adjudicatario',
-    'fecha_publicacion', 'fecha_adjudicacion', 'fecha_formalizacion',
-    'url_origen', 'fuente', 'num_ofertas', 'ted_publication_number',
-  ];
-
   for (const contrato of contratos) {
     try {
       // Asegurarse de que objeto no sea null (campo NOT NULL)
@@ -180,46 +165,7 @@ async function main() {
         contrato.objeto = contrato.expediente || 'Sin descripción';
       }
 
-      const params = camposInsert.map(campo => contrato[campo] ?? null);
-
-      if (contrato.expediente) {
-        // UPSERT: INSERT con ON CONFLICT maneja inserción y actualización atómicamente
-        db.run(`
-          INSERT INTO ${TABLA.CONTRATOS} (
-            expediente, objeto, tipo, procedimiento, organismo,
-            importe, importe_iva, adjudicatario, nif_adjudicatario,
-            fecha_publicacion, fecha_adjudicacion, fecha_formalizacion,
-            url_origen, fuente, num_ofertas, ted_publication_number, updated_at
-          ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, datetime('now'))
-          ON CONFLICT(expediente) DO UPDATE SET
-            objeto                = excluded.objeto,
-            tipo                  = excluded.tipo,
-            procedimiento         = excluded.procedimiento,
-            organismo             = excluded.organismo,
-            importe               = excluded.importe,
-            importe_iva           = excluded.importe_iva,
-            adjudicatario         = excluded.adjudicatario,
-            nif_adjudicatario     = excluded.nif_adjudicatario,
-            fecha_publicacion     = excluded.fecha_publicacion,
-            fecha_adjudicacion    = excluded.fecha_adjudicacion,
-            fecha_formalizacion   = excluded.fecha_formalizacion,
-            url_origen            = excluded.url_origen,
-            fuente                = excluded.fuente,
-            num_ofertas           = excluded.num_ofertas,
-            ted_publication_number = excluded.ted_publication_number,
-            updated_at            = datetime('now')
-        `, params);
-      } else {
-        // Sin expediente: insertar sin clave única (no se puede deduplicar)
-        db.run(`
-          INSERT INTO ${TABLA.CONTRATOS} (
-            expediente, objeto, tipo, procedimiento, organismo,
-            importe, importe_iva, adjudicatario, nif_adjudicatario,
-            fecha_publicacion, fecha_adjudicacion, fecha_formalizacion,
-            url_origen, fuente, num_ofertas, ted_publication_number
-          ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-        `, params);
-      }
+      db.run(SQL_INSERTAR, CAMPOS_INSERT.map(campo => contrato[campo] ?? null));
 
       procesados++;
     } catch (err) {
@@ -252,18 +198,8 @@ async function main() {
   // Guardar la BD en disco
   console.log('\n💾 Guardando base de datos en disco...');
   const data = db.export();
-  fs.writeFileSync(DB_PATH, Buffer.from(data));
+  escribirAtomico(DB_PATH, Buffer.from(data));
   db.close();
-
-  // Escribir meta.json con metadatos de la última actualización
-  const meta = {
-    generado_en: new Date().toISOString(),
-    total_contratos: procesados,
-    // Fuentes que han aportado algún contrato de los datos importados
-    fuentes: [...new Set(contratos.flatMap(fuentesDe))].sort(),
-  };
-  fs.writeFileSync(META_PATH, JSON.stringify(meta, null, 2), 'utf-8');
-  console.log(`\n📋 Metadatos escritos en: ${path.basename(META_PATH)}`);
 
   console.log('\n' + '═'.repeat(50));
   console.log('✅ Importación completada.');
