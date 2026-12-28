@@ -1,0 +1,219 @@
+/**
+ * src/web/js/organismo.js
+ *
+ * Ficha de un organismo (organismo.html?organismo=<nombre>): sus cifras, a
+ * quién adjudica, el reparto por procedimiento y sus contratos recientes. Las
+ * cifras las genera scripts/build-web.js (un fichero por organismo, en
+ * organismos/); los contratos recientes salen de los listados de los años
+ * que la web carga por defecto.
+ */
+
+;(function () {
+'use strict';
+
+const { t } = window.I18n;
+const { ordenarContratos, ORDEN_POR_DEFECTO } = window.CalculosCAM;
+const { Filtros, EstadoUrl, Presentacion, DatosCAM } = window;
+const {
+  SIN_DATO, formatearNumero, formatearImporte, formatearFecha, esc, mostrarFechaActualizacion,
+  inicializarModalSobre,
+} = window.Comun;
+
+// Contratos que se listan, los publicados más recientemente
+const MAX_RECIENTES = 20;
+// Barras de cuota: la del primero y la de todos los que se listan
+const BARRAS_CUOTA = Object.freeze([
+  Object.freeze({ campo: 'cuotaPrimero', etiqueta: () => t('organismo.cuotaPrimero') }),
+  Object.freeze({
+    campo: 'cuotaPrimeros',
+    etiqueta: organismo => t('organismo.cuotaPrimeros', { count: organismo.primeros.length }),
+  }),
+]);
+
+/** Sustituye el título y la ficha por un mensaje. */
+function mostrarMensaje(titulo, texto) {
+  const encabezado = document.getElementById('organismo-nombre');
+  encabezado.textContent = titulo;
+  const mensaje = document.getElementById('organismo-mensaje');
+  const enlace = document.createElement('a');
+  enlace.href = EstadoUrl.PAGINA.CONTRATOS;
+  enlace.textContent = t('organismo.irContratos');
+  mensaje.replaceChildren(texto + ' ', enlace);
+  mensaje.hidden = false;
+}
+
+function pintarCabecera(organismo) {
+  document.title = t('organismo.tituloDocumento', { nombre: organismo.nombre });
+  document.getElementById('organismo-nombre').textContent = organismo.nombre;
+  const categoria = document.getElementById('organismo-categoria');
+  categoria.textContent = Filtros.etiquetaCategoria(organismo.categoria || Filtros.CATEGORIA_SIN_CLASIFICAR);
+  categoria.hidden = false;
+}
+
+/**
+ * @param {object} organismo
+ * @param {Array<{anio: string|null}>} entradas - Del índice
+ */
+function pintarCifras(organismo, entradas) {
+  const { importes } = organismo;
+  document.getElementById('stat-contratos').textContent = formatearNumero(organismo.contratos);
+  [['stat-adjudicado', importes.adjudicado], ['stat-techo', importes.techo]].forEach(([id, valor]) => {
+    Presentacion.mostrarImporteDestacado(document.getElementById(id), valor, formatearImporte(valor));
+  });
+  Presentacion.mostrarNotaCifras(document.getElementById('nota-cifras'), importes, formatearImporte);
+
+  // Todos sus contratos: con los años en los que tiene alguno
+  const suyos = new Set(organismo.aniosConContratos.map(anio => EstadoUrl.anioDeEntrada({ anio })));
+  document.getElementById('enlace-contratos').href = EstadoUrl.urlPagina(EstadoUrl.PAGINA.CONTRATOS, {
+    [EstadoUrl.PARAMETRO.ORGANISMO]: organismo.nombre,
+    [EstadoUrl.PARAMETRO.ANIOS]: EstadoUrl.listaAnios(
+      entradas.filter(entrada => suyos.has(EstadoUrl.anioDeEntrada(entrada)))),
+  });
+}
+
+/**
+ * Nombre de un adjudicatario de la lista: enlaza a su ficha del ranking, salvo
+ * si es una persona física, que no tiene. El ranking se abre con los años por
+ * defecto; si ninguno de sus contratos es de ellos, con el más reciente.
+ * @param {object} primero - Ver resumenOrganismosWeb
+ * @param {Set<string>} aniosPorDefecto
+ * @returns {string} HTML
+ */
+function htmlAdjudicatario(primero, aniosPorDefecto) {
+  if (primero.esPersonaFisica) return '<span>' + esc(primero.nombre) + '</span>';
+  const anio = EstadoUrl.anioDeEntrada(primero);
+  const url = EstadoUrl.urlPagina(EstadoUrl.PAGINA.RANKING, {
+    [EstadoUrl.PARAMETRO.EMPRESA]: primero.clave,
+    ...(aniosPorDefecto.has(anio) ? {} : { [EstadoUrl.PARAMETRO.ANIOS]: anio }),
+  });
+  return '<a href="' + esc(url) + '">' + esc(primero.nombre) + '</a>';
+}
+
+/**
+ * @param {object} organismo
+ * @param {Set<string>} aniosPorDefecto
+ */
+function pintarConcentracion(organismo, aniosPorDefecto) {
+  const barras = document.getElementById('barras-cuota');
+  if (organismo.primeros.length === 0) {
+    barras.textContent = t('organismo.sinAdjudicatarios');
+    return;
+  }
+  barras.innerHTML = BARRAS_CUOTA.map(({ campo, etiqueta }) => {
+    const parte = organismo[campo];
+    const porcentaje = Presentacion.formatearPorcentaje(parte);
+    return '<div class="cuota">' +
+      '<div class="cuota-texto"><span>' + esc(etiqueta(organismo)) + '</span><strong>' + esc(porcentaje) + '</strong></div>' +
+      '<div class="cuota-pista" aria-hidden="true"><div class="cuota-barra" style="width:' +
+        (parte * 100).toFixed(1) + '%"></div></div>' +
+      '</div>';
+  }).join('') + '<p class="cuota-nota">' + esc(t('organismo.sobreAdjudicado')) + '</p>';
+
+  document.getElementById('lista-adjudicatarios').innerHTML = organismo.primeros.map(primero =>
+    '<li><div class="organismo-adjudicatario">' + htmlAdjudicatario(primero, aniosPorDefecto) +
+    '<span>' + formatearImporte(primero.importe) + '</span></div></li>').join('');
+}
+
+function pintarProcedimientos(organismo) {
+  document.querySelector('#tabla-procedimientos tbody').innerHTML = organismo.procedimientos.map(p =>
+    '<tr><th scope="row">' +
+    esc(p.procedimiento ? Filtros.etiquetaValor('procedimiento', p.procedimiento) : t('comun.sinEspecificar')) +
+    '</th><td>' + formatearNumero(p.contratos) + '</td><td>' + formatearImporte(p.adjudicado) + '</td></tr>').join('');
+}
+
+/**
+ * @param {object} c - Contrato del listado
+ * @returns {string} Fila de la tabla de contratos recientes
+ */
+function htmlReciente(c) {
+  const url = EstadoUrl.urlPagina(EstadoUrl.PAGINA.CONTRATOS, {
+    [EstadoUrl.PARAMETRO.CONTRATO]: c.id,
+    [EstadoUrl.PARAMETRO.ANIO_CONTRATO]: EstadoUrl.anioDeEntrada(DatosCAM.entradaDe(c)),
+  });
+  const marcas = Presentacion.htmlMarcasImporte(c, esc, { conEnlace: true });
+  return '<tr>' +
+    '<td class="col-objeto"><a href="' + esc(url) + '">' + esc(c.objeto || t('indice.objetoNoDisponible')) + '</a></td>' +
+    '<td class="col-importe"><span class="cell-importe">' + formatearImporte(c.importe) + '</span>' +
+      (marcas ? '<div class="marcas-importe">' + marcas + '</div>' : '') + '</td>' +
+    '<td class="col-fecha"><span class="cell-fecha">' + formatearFecha(c.fecha_publicacion) + '</span></td>' +
+    '<td class="col-adjudicatario"><div class="cell-adjudicatario">' + (esc(c.adjudicatario) || SIN_DATO) + '</div></td>' +
+    '</tr>';
+}
+
+/**
+ * Carga los listados de los años por defecto y pinta los contratos más
+ * recientes del organismo.
+ * @param {string} nombre
+ * @param {object} indice
+ */
+async function pintarRecientes(nombre, indice) {
+  const estado = document.getElementById('estado-recientes');
+  let recientes;
+  try {
+    const contratos = await DatosCAM.cargarSeleccion(
+      EstadoUrl.entradasPedidas(new URLSearchParams(), indice));
+    recientes = ordenarContratos(contratos.filter(c => c.organismo === nombre),
+      ORDEN_POR_DEFECTO.col, ORDEN_POR_DEFECTO.dir).slice(0, MAX_RECIENTES);
+  } catch (err) {
+    console.error(err);
+    estado.textContent = t('comun.errorCargaDatos');
+    return;
+  }
+  if (recientes.length === 0) {
+    estado.textContent = t('organismo.sinRecientes');
+    return;
+  }
+  // Sin los objetos la tabla se muestra igual, avisándolo en cada fila
+  try {
+    await DatosCAM.cargarObjetos([...new Set(recientes.map(DatosCAM.entradaDe))]);
+  } catch (err) {
+    console.error(err);
+  }
+  document.getElementById('tabla-recientes').innerHTML = recientes.map(htmlReciente).join('');
+  document.getElementById('recientes').hidden = false;
+  estado.hidden = true;
+}
+
+async function init() {
+  inicializarModalSobre();
+  const nombre = EstadoUrl.leer().get(EstadoUrl.PARAMETRO.ORGANISMO);
+  let indice;
+  let organismo;
+  let meta;
+  try {
+    let encontrado;
+    [encontrado, meta] = await Promise.all([DatosCAM.cargarIndice(), DatosCAM.cargarMeta(), window.I18n.listo]);
+    indice = encontrado.indice;
+    organismo = nombre ? await DatosCAM.cargarOrganismo(nombre) : null;
+  } catch (err) {
+    console.error(err);
+    await window.I18n.listo;
+    mostrarFechaActualizacion(null);
+    mostrarMensaje(t('comun.datosNoDisponibles'), t('comun.errorCargaDatos'));
+    return;
+  }
+  mostrarFechaActualizacion(meta);
+  DatosCAM.mostrarPeriodo(indice);
+
+  if (!nombre) {
+    mostrarMensaje(t('organismo.sinNombre'), t('organismo.sinNombreTexto'));
+    return;
+  }
+  if (!organismo) {
+    mostrarMensaje(t('organismo.noEncontrado'), t('organismo.noEncontradoTexto'));
+    return;
+  }
+
+  const aniosPorDefecto = new Set(EstadoUrl.entradasPedidas(new URLSearchParams(), indice)
+    .map(EstadoUrl.anioDeEntrada));
+  pintarCabecera(organismo);
+  document.getElementById('organismo-ficha').hidden = false;
+  pintarCifras(organismo, indice.archivos);
+  pintarConcentracion(organismo, aniosPorDefecto);
+  pintarProcedimientos(organismo);
+  await pintarRecientes(nombre, indice);
+}
+
+document.addEventListener('DOMContentLoaded', init);
+
+})();

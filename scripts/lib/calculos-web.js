@@ -3,8 +3,8 @@
  *
  * Los cálculos de la web (src/web/js/calculos.js y ranking-calculos.js) para
  * Node. Así el build y el navegador comparten una sola fuente: lo que se
- * precalcula en los resúmenes de la portada y del ranking es lo mismo que la
- * página calcularía con los listados.
+ * precalcula en los resúmenes de la portada y del ranking (y en las fichas de
+ * los organismos) es lo mismo que la página calcularía con los listados.
  *
  * Son scripts clásicos (los carga un <script>), no módulos, así que no se
  * pueden importar: se ejecutan con node:vm en un contexto aparte, donde dejan
@@ -15,8 +15,8 @@ import fs from 'fs';
 import vm from 'vm';
 import { fileURLToPath } from 'url';
 
-// En el orden en que los carga ranking.html. comun.js solo aporta la
-// normalización de textos; al cargarse lee el locale de window.I18n
+// En el orden en que los carga ranking.html. comun.js aporta la normalización
+// de textos y cómo se reconoce a una persona física; al cargarse lee el locale de window.I18n
 const SCRIPTS = ['calculos.js', 'comun.js', 'ranking-calculos.js'];
 const LOCALE = 'es-ES';
 
@@ -28,4 +28,4 @@ for (const script of SCRIPTS) {
   vm.runInContext(fs.readFileSync(ruta, 'utf8'), contexto, { filename: ruta });
 }
 
-export const { CalculosCAM, RankingCAM } = contexto;
+export const { CalculosCAM, RankingCAM, Comun } = contexto;

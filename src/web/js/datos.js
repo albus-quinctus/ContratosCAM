@@ -53,6 +53,13 @@ const VERSION_RESUMEN_RANKING = 1;
 // comprueba scripts/_qa-datos-web.js).
 const ARCHIVO_COMPLETITUD = 'completitud.json';
 const VERSION_COMPLETITUD = 1;
+// Fichas de los organismos, en su carpeta junto al índice. Carpeta, índice y
+// versión deben coincidir con DIR_ORGANISMOS, ARCHIVO_INDICE_ORGANISMOS y
+// VERSION_ORGANISMOS de scripts/lib/datos-web.js (lo comprueba
+// scripts/_qa-datos-web.js).
+const DIR_ORGANISMOS = 'organismos/';
+const ARCHIVO_INDICE_ORGANISMOS = 'indice.json';
+const VERSION_ORGANISMOS = 1;
 const META_URLS = Object.freeze([
   window.I18n.urlRaiz + 'data/processed/meta.json',
   '/data/processed/meta.json',
@@ -157,6 +164,26 @@ function cargarResumen() {
 function cargarResumenRanking() {
   return cargarResumenDe(ARCHIVO_RESUMEN_RANKING, VERSION_RESUMEN_RANKING,
     json => Boolean(json.totales && json.nota) && Array.isArray(json.filas));
+}
+
+/**
+ * Carga las cifras de un organismo (ver resumenOrganismosWeb en
+ * scripts/lib/datos-web.js): busca su fichero en el índice de organismos.
+ * @param {string} nombre
+ * @returns {Promise<object|null>} null si no hay ningún organismo con ese nombre
+ * @throws {Error} Si no se puede cargar o no tiene el formato esperado
+ */
+async function cargarOrganismo(nombre) {
+  const { dir } = await cargarIndice();
+  const pedir = async (archivo, completo) => {
+    const encontrado = await cargarPrimeraUrl([dir + DIR_ORGANISMOS + archivo],
+      json => Boolean(json) && json.version === VERSION_ORGANISMOS && completo(json));
+    if (!encontrado) throw new Error('No se pudieron cargar las cifras de los organismos');
+    return encontrado.json;
+  };
+  const { organismos } = await pedir(ARCHIVO_INDICE_ORGANISMOS, json => Array.isArray(json.organismos));
+  const entrada = organismos.find(o => o.nombre === nombre);
+  return entrada ? pedir(entrada.archivo, json => Boolean(json.importes)) : null;
 }
 
 /**
@@ -697,6 +724,7 @@ window.DatosCAM = Object.freeze({
   cargarResumenRanking,
   resumeListados,
   cargarCompletitud,
+  cargarOrganismo,
   montarSelectorAnios,
   mostrarPeriodo,
   periodoReciente,

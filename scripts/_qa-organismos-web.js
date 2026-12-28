@@ -1,0 +1,173 @@
+/**
+ * scripts/_qa-organismos-web.js
+ *
+ * Suite de tests de las fichas de organismo (resumenOrganismosWeb de
+ * scripts/lib/datos-web.js) y de lo que comparten con la web: las personas
+ * físicas, sin ficha propia, y los socios en UTE de una empresa.
+ *
+ * Uso: node scripts/_qa-organismos-web.js
+ */
+
+import {
+  CAMPOS_LISTADO, DERIVADOS_LISTADO, TOP_FICHA_ORGANISMO, VERSION_ORGANISMOS, DIR_ORGANISMOS,
+  compactar, resumenOrganismosWeb, archivosOrganismos,
+} from './lib/datos-web.js';
+import { CalculosCAM, RankingCAM, Comun } from './lib/calculos-web.js';
+import { PREFIJO_ID_PERSONA } from './lib/entity-resolver.js';
+import { CARACTER_OCULTO, enmascararNif } from './lib/enmascarar-nif.js';
+import { assert, assertDeep, assertApprox, terminar } from './lib/qa.js';
+
+const WEB = { CalculosCAM, RankingCAM, Comun };
+const GENERADO_EN = '2026-12-21T16:00:00.000Z';
+const ORGANISMO = 'Organismo A';
+const PERSONA = `${PREFIJO_ID_PERSONA}00001`;
+const NIF_ENMASCARADO = enmascararNif('00000000T');
+
+/** Las cifras de cada organismo, en el orden del índice. */
+const fichas = lote => resumenOrganismosWeb(lote, GENERADO_EN, WEB).fichas.map(ficha => ficha.contenido);
+
+/** Contrato de prueba, tal como va en el listado. */
+function contrato(n, cambios = {}) {
+  return compactar({
+    id: `id-${n}`,
+    organismo: ORGANISMO,
+    categoria_organismo: 'consejerias',
+    objeto: `Objeto ${n}`,
+    procedimiento: 'abierto',
+    importe: 100,
+    adjudicatario: `Empresa ${n}`,
+    entity_id: `ent-${n}`,
+    fecha_publicacion: '2025-03-01',
+    ...cambios,
+  }, CAMPOS_LISTADO, DERIVADOS_LISTADO);
+}
+
+console.log('\n📋 Tests: cifras de un organismo');
+
+{
+  const lote = [
+    contrato(1, { importe: 500, entity_id: 'alfa', adjudicatario: 'Alfa' }),
+    contrato(2, { importe: 300, entity_id: 'alfa', adjudicatario: 'Alfa', fecha_publicacion: '2026-02-01' }),
+    contrato(3, { importe: 200, entity_id: PERSONA, adjudicatario: 'Ana Pérez', procedimiento: 'restringido' }),
+    contrato(4, { importe: 90000, objeto: 'Acuerdo marco de papel', adjudicatario: 'Beta' }),
+    // Copia de otra publicación: se cuenta, pero no suma
+    contrato(5, { importe: 500, duplicado_de: 'id-1', adjudicatario: 'Alfa', entity_id: 'alfa' }),
+    contrato(6, { importe: null, adjudicatario: null, entity_id: null, fecha_publicacion: null, procedimiento: null }),
+    contrato(7, { organismo: 'Organismo B', importe: 7 }),
+    contrato(8, { organismo: null }),
+  ];
+  const resumen = resumenOrganismosWeb(lote, GENERADO_EN, WEB);
+  const [a, b] = fichas(lote);
+  const suyos = lote.filter(c => c.organismo === ORGANISMO);
+
+  assertDeep('Índice y fichas llevan la versión del formato',
+    [resumen.indice.version, a.version], [VERSION_ORGANISMOS, VERSION_ORGANISMOS]);
+  assert('El índice lleva la fecha de los datos', resumen.indice.generadoEn, GENERADO_EN);
+  assertDeep('Un organismo por nombre, de más a menos adjudicado',
+    resumen.indice.organismos.map(o => o.nombre), [ORGANISMO, 'Organismo B']);
+  assertDeep('El índice solo lleva el nombre y el fichero', Object.keys(resumen.indice.organismos[0]), ['nombre', 'archivo']);
+  assertDeep('Cada fichero del índice es el de su ficha',
+    resumen.indice.organismos.map(o => DIR_ORGANISMOS + o.archivo), resumen.fichas.map(f => f.ruta));
+  assert('Cuenta todas sus publicaciones, como la portada', a.contratos, suyos.length);
+  assertDeep('Los importes son los de resumenImportes', a.importes, CalculosCAM.resumenImportes(suyos));
+  assertDeep('Sin copias ni acuerdos marco en lo adjudicado, y su techo aparte',
+    [a.importes.adjudicado, a.importes.techo, a.importes.duplicados], [1000, 90000, 1]);
+  assert('Categoría', a.categoria, 'consejerias');
+  assertDeep('Adjudicatarios sin acuerdos marco ni copias, con la clave del ranking', a.primeros, [
+    { nombre: 'Alfa', clave: 'alfa', importe: 800, esPersonaFisica: false, anio: '2026' },
+    { nombre: 'Ana Pérez', clave: PERSONA, importe: 200, esPersonaFisica: true, anio: '2025' },
+  ]);
+  assertApprox('Cuota del primero', a.cuotaPrimero, 0.8);
+  assertApprox('Cuota de los primeros', a.cuotaPrimeros, 1);
+  assertDeep('Años en los que tiene contratos, sin cifras por año', a.aniosConContratos, ['2025', '2026', null]);
+  assertDeep('Por procedimiento, de más a menos contratos', a.procedimientos, [
+    { procedimiento: 'abierto', contratos: 4, adjudicado: 800 },
+    { procedimiento: 'restringido', contratos: 1, adjudicado: 200 },
+    { procedimiento: null, contratos: 1, adjudicado: 0 },
+  ]);
+  assert('El otro organismo tiene solo lo suyo', b.importes.adjudicado, 7);
+}
+
+console.log('\n📋 Tests: cuotas con muchos adjudicatarios y con lotes que suman de más');
+
+{
+  const muchos = Array.from({ length: TOP_FICHA_ORGANISMO + 1 }, (_, i) => contrato(i + 1));
+  const [organismo] = fichas(muchos);
+  assert('Lista como máximo TOP_FICHA_ORGANISMO', organismo.primeros.length, TOP_FICHA_ORGANISMO);
+  assertApprox('La cuota es sobre todo lo adjudicado',
+    organismo.cuotaPrimeros, TOP_FICHA_ORGANISMO / (TOP_FICHA_ORGANISMO + 1), 0.0001);
+
+  const conLotes = contrato(1, {
+    nif_adjudicatario: 'A00000001',
+    lotes: [
+      { lote: '1', adjudicatario: 'Empresa 1', nif_adjudicatario: 'A00000001', importe: 100 },
+      { lote: '2', adjudicatario: 'Empresa 2', nif_adjudicatario: 'A00000002', importe: 100 },
+    ],
+  });
+  const [deLotes] = fichas([conLotes]);
+  assert('La cuota no pasa del total', deLotes.cuotaPrimeros, 1);
+}
+
+console.log('\n📋 Tests: fichero de cada organismo');
+
+{
+  const [alfa, beta] = ['Organismo A', 'Organismo B'];
+  assert('No depende del orden ni de los demás',
+    archivosOrganismos([beta, alfa]).get(alfa), archivosOrganismos([alfa]).get(alfa));
+  assert('Nombres distintos, ficheros distintos', new Set(archivosOrganismos([alfa, beta]).values()).size, 2);
+  let colision = false;
+  try {
+    // Con un solo carácter hexadecimal, 17 nombres repiten alguno
+    archivosOrganismos(Array.from({ length: 17 }, (_, i) => `Organismo ${i}`), 1);
+  } catch {
+    colision = true;
+  }
+  assert('Una colisión hace fallar el build', colision, true);
+}
+
+console.log('\n📋 Tests: personas físicas');
+
+assert('El prefijo de la web es el del ETL', Comun.PREFIJO_ID_PERSONA, PREFIJO_ID_PERSONA);
+assert('Reconoce a una persona física', Comun.esPersonaFisica(PERSONA), true);
+assert('Una empresa no lo es', Comun.esPersonaFisica('A28541639'), false);
+assert('El carácter oculto de la web es el del enmascarado', Comun.CARACTER_OCULTO, CARACTER_OCULTO);
+assert('Un NIF enmascarado es de una persona física', Comun.esPersonaFisica(NIF_ENMASCARADO), true);
+assert('Un nombre con el carácter en medio no lo es', Comun.esPersonaFisica('q*bird bv'), false);
+{
+  const [organismo] = fichas([contrato(1, { entity_id: null, nif_adjudicatario: NIF_ENMASCARADO })]);
+  assert('En la ficha del organismo va marcada como persona física', organismo.primeros[0].esPersonaFisica, true);
+}
+
+console.log('\n📋 Tests: socios habituales en UTE');
+
+{
+  const ute = (n, miembros, importe) => contrato(n, {
+    adjudicatario: `UTE ${n}`, es_ute: true, miembros_ute: miembros, importe,
+  });
+  const empresas = ['Propia, S.A.', 'Socio Uno', 'Socio Dos', 'Socio Tres']
+    .map((adjudicatario, i) => contrato(10 + i, { adjudicatario }));
+  const [vista] = CalculosCAM.VISTAS_IMPORTE;
+  const { ranking } = RankingCAM.rankingDeVista([
+    ...empresas,
+    ute(1, ['PROPIA SA', 'SOCIO UNO;'], 200),
+    ute(2, ['Propia, S.A.', 'Socio Uno', 'Socio Dos'], 300),
+    ute(3, ['Propia, S.A.', 'Socio Tres'], 1000),
+    ute(4, ['Propia, S.A.', 'Fuera del ranking;'], 100),
+  ], vista);
+  const propia = ranking.find(e => e.nombre === 'Propia, S.A.');
+
+  assertDeep('Por UTE compartidas y, a igualdad, por importe estimado', RankingCAM.sociosUte(propia), [
+    { nombre: 'Socio Uno', numUtes: 2, importeEstimado: 200 },
+    { nombre: 'Socio Tres', numUtes: 1, importeEstimado: 500 },
+    { nombre: 'Socio Dos', numUtes: 1, importeEstimado: 100 },
+    { nombre: 'Fuera del ranking', numUtes: 1, importeEstimado: 50 },
+  ]);
+  assertDeep('Sin UTE no hay socios', RankingCAM.sociosUte(ranking.find(e => e.nombre === 'UTE 1')), []);
+
+  const socios = Array.from({ length: RankingCAM.MAX_SOCIOS_UTE + 1 }, (_, i) => `Otra ${i}`);
+  const grande = RankingCAM.rankingDeVista([empresas[0], ute(1, ['Propia, S.A.', ...socios], 100)], vista);
+  assert('Muestra como máximo MAX_SOCIOS_UTE',
+    RankingCAM.sociosUte(grande.ranking.find(e => e.nombre === 'Propia, S.A.')).length, RankingCAM.MAX_SOCIOS_UTE);
+}
+
+terminar();

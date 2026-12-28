@@ -23,6 +23,12 @@ const { normalizarTexto, claveNombre } = window.Comun;
 const TAMANO_PAGINA = 50;
 const TOP_GRAFICA = 10;
 
+// Socios de UTE que se muestran como máximo en la ficha de una empresa
+const MAX_SOCIOS_UTE = 10;
+
+// Separador que sobra al final del nombre de un miembro de UTE
+const PATRON_SEPARADOR_FINAL = /\s*;\s*$/;
+
 // Vista de importes por defecto: la primera
 const VISTA_POR_DEFECTO = VISTAS_IMPORTE[0];
 
@@ -157,6 +163,10 @@ function construirRanking(contratos) {
     if (!r.esUte || r.miembrosUte.length === 0) continue;
     const numMiembros = r.miembrosUte.length;
     const importePorMiembro = r.importeTotal / numMiembros;
+    // Cada miembro con su nombre en el ranking; la lista de la fuente puede traer
+    // puntuación sobrante
+    const miembros = r.miembrosUte.map(miembro =>
+      rankingPorNombre.get(claveNombre(miembro))?.nombre ?? miembro.replace(PATRON_SEPARADOR_FINAL, ''));
 
     for (const miembro of r.miembrosUte) {
       const entradaMiembro = rankingPorNombre.get(claveNombre(miembro));
@@ -167,6 +177,7 @@ function construirRanking(contratos) {
           importeTotal: r.importeTotal,
           importeEstimado: importePorMiembro,
           numMiembros: numMiembros,
+          miembros,
         });
         entradaMiembro.numContratosUte += r.numContratos;
         entradaMiembro.importeUteEstimado += importePorMiembro;
@@ -176,6 +187,31 @@ function construirRanking(contratos) {
 
   ranking.sort(ORDENADORES.importe);
   return ranking;
+}
+
+/**
+ * Con quién comparte UTE una empresa: los demás miembros de las UTE en las que
+ * participa. El importe compartido es el estimado por miembro de cada una.
+ * @param {object} entrada - Empresa del ranking
+ * @returns {Array<{ nombre: string, numUtes: number, importeEstimado: number }>}
+ *   Los MAX_SOCIOS_UTE con más UTE compartidas y, a igualdad, más importe
+ */
+function sociosUte(entrada) {
+  const propia = claveNombre(entrada.nombre);
+  const socios = new Map();
+  for (const { miembros, importeEstimado } of entrada.participacionesUte) {
+    const deLaUte = new Map(miembros.map(miembro => [claveNombre(miembro), miembro]));
+    deLaUte.delete(propia);
+    for (const [clave, nombre] of deLaUte) {
+      const socio = socios.get(clave) || { nombre, numUtes: 0, importeEstimado: 0 };
+      socio.numUtes++;
+      socio.importeEstimado += importeEstimado;
+      socios.set(clave, socio);
+    }
+  }
+  return [...socios.values()]
+    .sort((a, b) => b.numUtes - a.numUtes || b.importeEstimado - a.importeEstimado)
+    .slice(0, MAX_SOCIOS_UTE);
 }
 
 /**
@@ -274,6 +310,8 @@ function resumenRanking(contratos, generadoEn) {
 }
 
 window.RankingCAM = Object.freeze({
+  MAX_SOCIOS_UTE,
+  sociosUte,
   TAMANO_PAGINA,
   TOP_GRAFICA,
   ORDENADORES,

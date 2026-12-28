@@ -10,6 +10,8 @@
  *   data/web/resumen.json                 ← lo que pinta la portada para los años por defecto, sin filtros
  *   data/web/resumen-ranking.json         ← lo mismo para la página del ranking
  *   data/web/completitud.json             ← cuántos contratos traen cada dato, en total y por año
+ *   data/web/organismos/indice.json       ← nombre de cada organismo y de su fichero
+ *   data/web/organismos/<id>.json         ← cifras de un organismo (su ficha, organismo.html)
  *   data/web/listado/<año>.json           ← lo que necesitan la tabla, los filtros y el ranking
  *   data/web/objeto/<año>.json            ← los campos de CAMPOS_APARTE de esos mismos contratos
  *   data/web/detalle/<año>-<kkk>.json     ← el resto de campos, en trozos de TAMANO_TROZO contratos
@@ -89,6 +91,20 @@ export const VERSION_RESUMEN_RANKING = 1;
 /** Completitud de los datos y versión de su formato (también los usa src/web/js/datos.js) */
 export const ARCHIVO_COMPLETITUD = 'completitud.json';
 export const VERSION_COMPLETITUD = 1;
+
+/**
+ * Carpeta de las fichas de los organismos (un fichero por organismo más su
+ * índice) y versión de su formato (también los usa src/web/js/datos.js)
+ */
+export const DIR_ORGANISMOS = 'organismos/';
+export const ARCHIVO_INDICE_ORGANISMOS = 'indice.json';
+export const VERSION_ORGANISMOS = 1;
+
+// Caracteres del sha256 del nombre que identifican el fichero de un organismo
+const LARGO_ID_ORGANISMO = 12;
+
+/** Adjudicatarios que se listan en la ficha de un organismo */
+export const TOP_FICHA_ORGANISMO = 5;
 
 /** Contratos que agrupa cada trozo del detalle */
 export const TAMANO_TROZO = 500;
@@ -530,5 +546,149 @@ export function completitudWeb(porAnio, generadoEn) {
     pendientes: CAMPOS_PENDIENTES_RECARGA,
     total: medir(porAnio.flatMap(({ contratos }) => contratos)),
     porAnio: porAnio.map(({ anio, contratos }) => ({ anio, ...medir(contratos) })),
+  };
+}
+
+/**
+ * @param {Array<object>} elementos
+ * @param {(elemento: object) => *} clave
+ * @returns {Map<*, object[]>} Los elementos de cada clave, en orden de primera aparición
+ */
+function agrupar(elementos, clave) {
+  const grupos = new Map();
+  for (const elemento of elementos) {
+    const valor = clave(elemento);
+    if (!grupos.has(valor)) grupos.set(valor, []);
+    grupos.get(valor).push(elemento);
+  }
+  return grupos;
+}
+
+/**
+ * @param {object[]} contratos - Contratos del listado
+ * @returns {string|null} La categoría de organismo que más se repite
+ */
+function categoriaMayoritaria(contratos) {
+  const [mayor] = [...agrupar(contratos.filter(c => c.categoria_organismo), c => c.categoria_organismo)]
+    .sort((a, b) => b[1].length - a[1].length);
+  return mayor ? mayor[0] : null;
+}
+
+/**
+ * Año más reciente en el que una empresa tiene contratos, para enlazar al
+ * ranking con un año en el que aparece.
+ * @param {object[]} contratos
+ * @returns {string|null} null si ninguno tiene fecha
+ */
+function anioMasReciente(contratos) {
+  return contratos.map(anioDe).filter(Boolean).sort().at(-1) ?? null;
+}
+
+/**
+ * Los que más suman de un organismo, agrupados, con nombre e importe como en
+ * la vista por defecto del ranking (sin acuerdos marco ni copias).
+ * @param {object[]} contratos - Contratos del organismo
+ * @param {{ CalculosCAM: object, RankingCAM: object, Comun: object }} web - Ver lib/calculos-web.js
+ * @returns {Array<{ nombre: string, clave: string, importe: number, esPersonaFisica: boolean, anio: string|null }>}
+ */
+function primerosAdjudicatarios(contratos, { CalculosCAM, RankingCAM, Comun }) {
+  const [vistaAdjudicado] = CalculosCAM.VISTAS_IMPORTE;
+  return RankingCAM.rankingDeVista(contratos, vistaAdjudicado).ranking
+    .filter(entrada => entrada.importeTotal > 0)
+    .slice(0, TOP_FICHA_ORGANISMO)
+    .map(entrada => ({
+      nombre: entrada.nombre,
+      clave: entrada.clave,
+      importe: entrada.importeTotal,
+      esPersonaFisica: Comun.esPersonaFisica(entrada.clave),
+      anio: anioMasReciente(entrada.contratos),
+    }));
+}
+
+/**
+ * @param {object[]} contratos
+ * @param {object} calculos - CalculosCAM
+ * @returns {Array<{ procedimiento: string|null, contratos: number, adjudicado: number }>}
+ *   De más a menos contratos
+ */
+function repartoProcedimientos(contratos, calculos) {
+  return [...agrupar(contratos, c => c.procedimiento ?? null)]
+    .map(([procedimiento, suyos]) => ({
+      procedimiento,
+      contratos: suyos.length,
+      adjudicado: calculos.resumenImportes(suyos).adjudicado,
+    }))
+    .sort((a, b) => b.contratos - a.contratos);
+}
+
+/**
+ * Fichero de cada organismo: sale solo de su nombre, así que no cambia de un
+ * build a otro aunque cambie el orden.
+ * @param {string[]} nombres - Sin repetidos
+ * @param {number} [largo] - Caracteres del hash
+ * @returns {Map<string, string>} El fichero de cada nombre
+ * @throws {Error} Si dos nombres dan el mismo
+ */
+export function archivosOrganismos(nombres, largo = LARGO_ID_ORGANISMO) {
+  const archivos = new Map();
+  const usados = new Map();
+  for (const nombre of nombres) {
+    const id = crypto.createHash('sha256').update(nombre).digest('hex').slice(0, largo);
+    if (usados.has(id)) {
+      throw new Error(`Los organismos «${usados.get(id)}» y «${nombre}» comparten fichero (${id})`);
+    }
+    usados.set(id, nombre);
+    archivos.set(nombre, `${id}.json`);
+  }
+  return archivos;
+}
+
+/**
+ * Cifras de cada organismo para su ficha (organismo.html), con los mismos
+ * cálculos que la portada y el ranking. Como en la portada, el número de
+ * contratos cuenta todas las publicaciones y los importes no suman las copias.
+ * Función pura: no escribe nada.
+ * @param {object[]} contratos - Contratos del listado de todos los años
+ * @param {string|null} generadoEn - meta.generado_en
+ * @param {{ CalculosCAM: object, RankingCAM: object, Comun: object }} web - Ver lib/calculos-web.js
+ * @returns {{ indice: object, fichas: Array<{ ruta: string, contenido: object }> }}
+ *   `indice.organismos` y `fichas` van de más a menos importe adjudicado.
+ *   `cuotaPrimero` y `cuotaPrimeros` van de 0 a 1 sobre lo adjudicado, y
+ *   `aniosConContratos` (null, sin fecha) sirve para enlazar a todos sus contratos
+ */
+export function resumenOrganismosWeb(contratos, generadoEn, web) {
+  const { CalculosCAM } = web;
+  const organismos = [...agrupar(contratos.filter(c => c.organismo), c => c.organismo)]
+    .map(([nombre, suyos]) => {
+      const importes = CalculosCAM.resumenImportes(suyos);
+      const primeros = primerosAdjudicatarios(suyos, web);
+      // Con lotes que suman más que su contrato, las partes pueden pasar del total
+      const cuota = lista => (importes.adjudicado > 0
+        ? Math.min(1, lista.reduce((suma, p) => suma + p.importe, 0) / importes.adjudicado)
+        : 0);
+      return {
+        nombre,
+        categoria: categoriaMayoritaria(suyos),
+        contratos: suyos.length,
+        importes,
+        cuotaPrimero: cuota(primeros.slice(0, 1)),
+        cuotaPrimeros: cuota(primeros),
+        primeros,
+        aniosConContratos: [...new Set(suyos.map(anioDe))],
+        procedimientos: repartoProcedimientos(suyos, CalculosCAM),
+      };
+    })
+    .sort((a, b) => b.importes.adjudicado - a.importes.adjudicado);
+  const archivos = archivosOrganismos(organismos.map(o => o.nombre));
+  return {
+    indice: {
+      version: VERSION_ORGANISMOS,
+      generadoEn,
+      organismos: organismos.map(({ nombre }) => ({ nombre, archivo: archivos.get(nombre) })),
+    },
+    fichas: organismos.map(organismo => ({
+      ruta: DIR_ORGANISMOS + archivos.get(organismo.nombre),
+      contenido: { version: VERSION_ORGANISMOS, ...organismo },
+    })),
   };
 }

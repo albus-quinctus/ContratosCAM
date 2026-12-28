@@ -524,6 +524,7 @@ window.Presentacion = Object.freeze({
   COLOR_PRINCIPAL,
   COLOR_RELLENO,
   COLOR_FONDO,
+  formatearPorcentaje,
   mostrarImporteDestacado,
   mostrarTecho,
   htmlMarcasImporte,

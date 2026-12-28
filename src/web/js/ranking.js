@@ -28,7 +28,7 @@ const CONFIG = Object.freeze({
 });
 
 const {
-  TAMANO_PAGINA, TOP_GRAFICA, ORDENADORES, cifrasDeContratos, rankingDeVista, totalesRanking, notaRanking,
+  TAMANO_PAGINA, TOP_GRAFICA, ORDENADORES, cifrasDeContratos, rankingDeVista, totalesRanking, notaRanking, sociosUte,
 } = window.RankingCAM;
 
 // Contratos que lista el modal de una empresa (los de mayor importe)
@@ -64,7 +64,7 @@ const {
   formatearNumero, formatearImporte, formatearFecha, esc, sanitizarUrl, debounce, badgeClass,
   textoFechaDatos, mostrarFechaActualizacion, descargarCsv, inicializarModalSobre, prepararDialogoDetalle,
   mostrarEstadoModal,
-  terminosDe, contieneTerminos, alPulsarFila, habilitarControles,
+  terminosDe, contieneTerminos, alPulsarFila, habilitarControles, esPersonaFisica,
 } = window.Comun;
 
 // Titulares de la página, en orden de prioridad (ver Presentacion.elegirTitular)
@@ -516,12 +516,43 @@ async function rellenarDetalle(contratos, peticion) {
   }
 }
 
+// Id del título de la tabla de socios, que le da nombre
+const ID_TITULO_SOCIOS = 'modal-socios-titulo';
+
+/**
+ * HTML de la tabla de socios habituales en UTE de una empresa.
+ * @param {object} entrada - Empresa del ranking
+ * @returns {string} Vacío si no tiene socios
+ */
+function htmlSociosUte(entrada) {
+  const socios = sociosUte(entrada);
+  if (socios.length === 0) return '';
+  const filas = socios.map(socio =>
+    '<tr>' +
+    '<td>' + esc(socio.nombre) + '</td>' +
+    '<td class="modal-socio-utes">' + formatearNumero(socio.numUtes) + '</td>' +
+    '<td class="modal-contrato-importe">' + formatearImporte(socio.importeEstimado) + '</td>' +
+    '</tr>').join('');
+  return '<div class="modal-field modal-socios-ute">' +
+    '<div class="modal-field-label" id="' + ID_TITULO_SOCIOS + '">' + esc(t('ranking.detalle.sociosUte')) + '</div>' +
+    '<div class="modal-socios-wrapper"><table class="modal-contratos-table" aria-labelledby="' + ID_TITULO_SOCIOS + '">' +
+      '<thead><tr>' +
+        ['ranking.detalle.colSocio', 'ranking.detalle.colUtes', 'ranking.detalle.colImporteCompartido']
+          .map(clave => '<th scope="col">' + esc(t(clave)) + '</th>').join('') +
+      '</tr></thead>' +
+      '<tbody>' + filas + '</tbody>' +
+    '</table></div></div>';
+}
+
 /**
  * @param {object} entrada - Empresa del ranking
  * @param {HTMLElement} disparador - Recibe el foco al cerrar
  */
 function abrirModal(entrada, disparador) {
-  EstadoUrl.abrirEnUrl(EstadoUrl.PARAMETRO.EMPRESA, entrada.clave);
+  // Las personas físicas no tienen ficha propia: no se enlaza
+  if (!esPersonaFisica(entrada.clave)) {
+    EstadoUrl.abrirEnUrl(EstadoUrl.PARAMETRO.EMPRESA, entrada.clave);
+  }
   const peticion = ++ultimoModal;
   const contenido = document.getElementById('modal-content');
 
@@ -632,10 +663,11 @@ function abrirModal(entrada, disparador) {
     '<div class="modal-field">' +
       '<div class="modal-field-label">' + esc(t('ranking.detalle.organismosContratantes', { count: entrada.organismos.length })) + '</div>' +
       '<div class="modal-organismos-lista">' +
-        entrada.organismos.map(o => '<span class="modal-organismo-tag">' + esc(o) + '</span>').join('') +
+        entrada.organismos.map(o => '<a class="modal-organismo-tag" href="' + esc(EstadoUrl.urlOrganismo(o)) + '">' + esc(o) + '</a>').join('') +
       '</div>' +
     '</div>' +
     participacionesHtml +
+    htmlSociosUte(entrada) +
     '<hr class="modal-divider" />' +
 
     '<div class="modal-field">' +
@@ -661,6 +693,16 @@ function abrirModal(entrada, disparador) {
 function anularModal() {
   ultimoModal++;
   EstadoUrl.cerrarEnUrl(EstadoUrl.PARAMETRO.EMPRESA);
+}
+
+/**
+ * @param {URLSearchParams} parametros
+ * @returns {string|null} Clave de la empresa que pide la URL. La de una persona
+ *   física se ignora: no tiene ficha propia
+ */
+function empresaPedida(parametros) {
+  const clave = parametros.get(EstadoUrl.PARAMETRO.EMPRESA);
+  return clave && !esPersonaFisica(clave) ? clave : null;
 }
 
 /**
@@ -943,11 +985,11 @@ async function init() {
 
   // 11. Empresa de la URL, ahora y al ir atrás o adelante
   EstadoUrl.alVolver(actuales => {
-    const clave = actuales.get(EstadoUrl.PARAMETRO.EMPRESA);
+    const clave = empresaPedida(actuales);
     if (clave) abrirDesdeUrl(clave);
     else document.getElementById('modal-detalle').close();
   });
-  const clave = parametros.get(EstadoUrl.PARAMETRO.EMPRESA);
+  const clave = empresaPedida(parametros);
   if (clave) abrirDesdeUrl(clave);
 }
 

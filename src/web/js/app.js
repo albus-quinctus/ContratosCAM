@@ -800,7 +800,11 @@ function htmlFicha(c, urlFicha) {
     htmlMarcasFicha(c) +
     '<div class="modal-grid">' +
     '<div class="modal-field"><div class="modal-field-label">' + esc(t('comun.organismo')) + '</div>' +
-    '<div class="modal-field-value">' + (esc(c.organismo) || '—') + '</div></div>' +
+    '<div class="modal-field-value">' +
+    (c.organismo
+      ? '<a class="enlace-organismo" href="' + esc(EstadoUrl.urlOrganismo(c.organismo)) + '">' + esc(c.organismo) + '</a>'
+      : '—') +
+    '</div></div>' +
     '<div class="modal-field"><div class="modal-field-label">' + esc(t('comun.tipo')) + '</div>' +
     '<div class="modal-field-value"><span class="badge ' + badgeClass(c.tipo) + '">' + (esc(c.tipo && Filtros.etiquetaValor('tipo', c.tipo)) || '—') + '</span></div></div>' +
     '<div class="modal-field"><div class="modal-field-label">' + esc(t('comun.estado')) + '</div>' +

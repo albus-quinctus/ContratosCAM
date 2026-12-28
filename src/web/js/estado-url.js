@@ -3,7 +3,7 @@
  *
  * Estado de index.html (app.js) y ranking.html (ranking.js) en la URL: años,
  * búsqueda, filtros, orden y ficha abierta, para poder compartir un enlace a lo
- * que se está viendo. Los filtros reemplazan la entrada del historial; abrir
+ * que se está viendo. También construye los enlaces entre páginas. Los filtros reemplazan la entrada del historial; abrir
  * una ficha añade una, así que «Atrás» la cierra.
  *
  * Solo se escribe lo que difiere del valor por defecto.
@@ -12,12 +12,22 @@
 ;(function () {
 'use strict';
 
+// Páginas a las que se enlaza con parámetros
+const PAGINA = Object.freeze({
+  CONTRATOS: 'index.html',
+  RANKING: 'ranking.html',
+  ORGANISMO: 'organismo.html',
+});
+
+// Parámetro del organismo: su filtro en la portada y el ranking, y su ficha
+const PARAMETRO_ORGANISMO = 'organismo';
+
 // Controles de las páginas cuyo valor va en la URL (cada página tiene algunos)
 const PARAMETROS_URL = Object.freeze([
   { nombre: 'q',             id: 'input-busqueda' },
   { nombre: 'tipo',          id: 'filtro-tipo' },
   { nombre: 'categoria',     id: 'filtro-categoria' },
-  { nombre: 'organismo',     id: 'filtro-organismo' },
+  { nombre: PARAMETRO_ORGANISMO, id: 'filtro-organismo' },
   { nombre: 'procedimiento', id: 'filtro-procedimiento' },
   { nombre: 'estado',        id: 'filtro-estado' },
   { nombre: 'ute',           id: 'filtro-ute' },
@@ -40,6 +50,7 @@ const PARAMETRO = Object.freeze({
   CONTRATO: 'contrato',
   ANIO_CONTRATO: 'anio',
   EMPRESA: 'empresa',
+  ORGANISMO: PARAMETRO_ORGANISMO,
 });
 
 // Parámetros de cada tipo de ficha abierta, por el que la identifica
@@ -127,6 +138,14 @@ function anioDeEntrada(entrada) {
 }
 
 /**
+ * @param {Array<{anio: string|null}>} entradas
+ * @returns {string} Sus años, como van en el parámetro de la URL
+ */
+function listaAnios(entradas) {
+  return entradas.map(anioDeEntrada).join(SEPARADOR_LISTA);
+}
+
+/**
  * Años que pide la URL (o los de por defecto), más el del contrato que haya que
  * abrir.
  * @param {URLSearchParams} parametros
@@ -192,7 +211,7 @@ function escribir({ anios, extra = {} }) {
   }
   const sonLosPorDefecto = anios.length === aniosPorDefecto.size
     && anios.every(entrada => aniosPorDefecto.has(entrada.archivo));
-  if (!sonLosPorDefecto) parametros.set(PARAMETRO.ANIOS, anios.map(anioDeEntrada).join(SEPARADOR_LISTA));
+  if (!sonLosPorDefecto) parametros.set(PARAMETRO.ANIOS, listaAnios(anios));
   for (const [nombre, valor] of Object.entries(extra)) parametros.set(nombre, valor);
   for (const nombre of Object.values(PARAMETROS_DE_FICHA).flat()) {
     if (actuales.has(nombre)) parametros.set(nombre, actuales.get(nombre));
@@ -210,6 +229,24 @@ function escribir({ anios, extra = {} }) {
 function conParametros(url, parametros) {
   for (const [nombre, valor] of Object.entries(parametros)) url.searchParams.set(nombre, valor);
   return url;
+}
+
+/**
+ * Enlace a otra página del mismo idioma.
+ * @param {string} pagina - Ver PAGINA
+ * @param {Object<string, string>} parametros
+ * @returns {string}
+ */
+function urlPagina(pagina, parametros) {
+  return conParametros(new URL(pagina, location.href), parametros).href;
+}
+
+/**
+ * @param {string} nombre - El del organismo, tal cual
+ * @returns {string} Enlace a su ficha
+ */
+function urlOrganismo(nombre) {
+  return urlPagina(PAGINA.ORGANISMO, { [PARAMETRO.ORGANISMO]: nombre });
 }
 
 /**
@@ -261,6 +298,7 @@ function alVolver(alCambiar) {
 }
 
 window.EstadoUrl = Object.freeze({
+  PAGINA,
   PARAMETRO,
   preparar,
   leer,
@@ -270,6 +308,9 @@ window.EstadoUrl = Object.freeze({
   entradasPedidas,
   restaurarAnios,
   anioDeEntrada,
+  listaAnios,
+  urlPagina,
+  urlOrganismo,
   escribir,
   urlFicha,
   abrirEnUrl,

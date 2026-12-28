@@ -23,6 +23,7 @@ const PAGINAS = [
   { nombre: 'portada', ruta: '' },
   { nombre: 'ranking', ruta: 'ranking.html' },
   { nombre: 'sobre el proyecto', ruta: 'sobre.html' },
+  { nombre: 'ficha de organismo', ruta: 'organismo.html' },
 ];
 const HREFLANG_DEFECTO = 'x-default';
 const ENLACES_HREFLANG = 'link[rel="alternate"][hreflang]';
