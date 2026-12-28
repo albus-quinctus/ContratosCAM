@@ -19,6 +19,8 @@
  *   sobre.html.
  * - Genera las cifras de cada organismo (organismos/, un fichero por organismo
  *   más su índice), que muestra organismo.html.
+ * - Genera las descargas de datos.html (_site/data/descargas/): un CSV por año
+ *   y su índice. Los JSON de cada año son los ya copiados.
  * - Genera las páginas de cada idioma (la raíz y p. ej. _site/en/) a partir de
  *   las páginas en español: mismo HTML con su `lang`, las rutas a los recursos
  *   compartidos relativas a su directorio y, para buscadores y redes sociales,
@@ -42,6 +44,7 @@ import {
   RUTA_DATOS_WEB, ARCHIVO_RESUMEN, ARCHIVO_RESUMEN_RANKING, ARCHIVO_COMPLETITUD, datosWebDeArchivo, indiceWeb,
   resumenPortada, resumenRankingWeb, completitudWeb,
   DIR_ORGANISMOS, ARCHIVO_INDICE_ORGANISMOS, resumenOrganismosWeb,
+  RUTA_DESCARGAS, ARCHIVO_INDICE_DESCARGAS, csvDeArchivo, indiceDescargas,
 } from './lib/datos-web.js';
 import { CalculosCAM, RankingCAM, Comun } from './lib/calculos-web.js';
 import { anotarDuplicados } from './lib/duplicados.js';
@@ -55,9 +58,14 @@ const DATA_DIR = path.join(RAIZ, 'data/processed');
 const SALIDA_DIR = path.join(RAIZ, '_site');
 const SALIDA_DATA_DIR = path.join(SALIDA_DIR, 'data/processed');
 const SALIDA_DATOS_WEB_DIR = path.join(SALIDA_DIR, RUTA_DATOS_WEB);
+const SALIDA_DESCARGAS_DIR = path.join(SALIDA_DIR, RUTA_DESCARGAS);
+const SALIDA_CONTRATOS_DIR = path.join(SALIDA_DATA_DIR, path.relative(DATA_DIR, PUBLICADO_DIR));
 
 const BYTES_POR_KB = 1024;
 const BYTES_POR_MB = BYTES_POR_KB * BYTES_POR_KB;
+
+/** Ruta de un fichero de _site/ tal como se pide desde la raíz del sitio */
+const rutaEnSitio = fichero => path.relative(SALIDA_DIR, fichero).split(path.sep).join('/');
 
 // Metadatos de la última actualización, dentro de data/processed/
 const ARCHIVO_META = 'meta.json';
@@ -156,7 +164,7 @@ function leerGeneradoEn() {
  * año, más su índice, los resúmenes de la portada y del ranking, los
  * indicadores y la completitud) a partir de los contratos publicados. Las copias de un
  * contrato pueden estar en años distintos, así que se leen todos antes.
- * @returns {{ porDefecto: string[], numListados: number, numTrozos: number, bytes: number, bytesResumen: number, bytesResumenRanking: number, bytesIndicadores: number, bytesCompletitud: number, numOrganismos: number, bytesIndiceOrganismos: number, bytesMayorOrganismo: number }}
+ * @returns {{ generadoEn: string|null, porAnio: Array<{ entrada: object, contratos: object[] }>, porDefecto: string[], numListados: number, numTrozos: number, bytes: number, bytesResumen: number, bytesResumenRanking: number, bytesIndicadores: number, bytesCompletitud: number, numOrganismos: number, bytesIndiceOrganismos: number, bytesMayorOrganismo: number }}
  */
 function generarDatosWeb() {
   let bytes = 0;
@@ -165,6 +173,7 @@ function generarDatosWeb() {
   const listados = new Map();
   const todos = [];
   const filasTodas = [];
+  const porAnioAnotado = [];
 
   const porAnio = leerIndice(PUBLICADO_DIR).archivos
     .map(entrada => ({ entrada, contratos: leerArchivoContratos(PUBLICADO_DIR, entrada.archivo) }));
@@ -173,6 +182,7 @@ function generarDatosWeb() {
   for (const { entrada, contratos } of porAnio) {
     const anotados = contratos.map(c => ({ ...c, ...anotaciones.get(c.id) }));
     todos.push(...anotados);
+    porAnioAnotado.push({ entrada, contratos: anotados });
     const { entradaIndice, ficheros, filas } = datosWebDeArchivo(entrada, anotados);
     for (const { ruta, contenido } of ficheros) {
       bytes += escribirJson(path.join(SALIDA_DATOS_WEB_DIR, ruta), contenido);
@@ -210,10 +220,40 @@ function generarDatosWeb() {
     bytes += bytesFicha;
   }
   return {
+    generadoEn, porAnio: porAnioAnotado,
     porDefecto: indice.porDefecto, numListados: entradasIndice.length, numTrozos, bytes,
     bytesResumen, bytesResumenRanking, bytesIndicadores, bytesCompletitud,
     numOrganismos: organismos.fichas.length, bytesIndiceOrganismos, bytesMayorOrganismo,
   };
+}
+
+/**
+ * Escribe en _site/ el CSV de cada año y el índice de las descargas. El JSON de
+ * cada año es el que ya se ha copiado.
+ * @param {Array<{ entrada: { anio: string|null, archivo: string }, contratos: object[] }>} porAnio -
+ *   Contratos anotados, en el orden del índice
+ * @param {string|null} generadoEn - meta.generado_en
+ * @returns {{ numCsv: number, bytes: number }}
+ */
+function generarDescargas(porAnio, generadoEn) {
+  fs.mkdirSync(SALIDA_DESCARGAS_DIR, { recursive: true });
+  let bytes = 0;
+  const archivos = porAnio.map(({ entrada, contratos }) => {
+    const { nombre, contenido } = csvDeArchivo(entrada.archivo, contratos, Comun);
+    const rutaCsv = path.join(SALIDA_DESCARGAS_DIR, nombre);
+    fs.writeFileSync(rutaCsv, contenido);
+    const bytesCsv = Buffer.byteLength(contenido);
+    bytes += bytesCsv;
+    const rutaJson = path.join(SALIDA_CONTRATOS_DIR, entrada.archivo);
+    return {
+      anio: entrada.anio,
+      filas: contratos.length,
+      csv: { ruta: rutaEnSitio(rutaCsv), bytes: bytesCsv },
+      json: { ruta: rutaEnSitio(rutaJson), bytes: fs.statSync(rutaJson).size },
+    };
+  });
+  bytes += escribirJson(path.join(SALIDA_DESCARGAS_DIR, ARCHIVO_INDICE_DESCARGAS), indiceDescargas(archivos, generadoEn));
+  return { numCsv: archivos.length, bytes };
 }
 
 /**
@@ -303,6 +343,7 @@ function comprobarPrivacidad() {
 function main() {
   const numJsons = copiarWebYDatos();
   const datosWeb = generarDatosWeb();
+  const descargas = generarDescargas(datosWeb.porAnio, datosWeb.generadoEn);
   const paginas = generarIdiomas(datosWeb.porDefecto);
   const numRevisados = comprobarPrivacidad();
 
@@ -315,6 +356,7 @@ function main() {
   console.log(`   Completitud: ${(datosWeb.bytesCompletitud / BYTES_POR_KB).toFixed(1)} KB`);
   console.log(`   Organismos: ${datosWeb.numOrganismos} fichas; índice ${(datosWeb.bytesIndiceOrganismos / BYTES_POR_KB).toFixed(1)} KB, ` +
     `la mayor ${(datosWeb.bytesMayorOrganismo / BYTES_POR_KB).toFixed(1)} KB`);
+  console.log(`   Descargas: ${descargas.numCsv} CSV y su índice, ${(descargas.bytes / BYTES_POR_MB).toFixed(1)} MB añadidos`);
   for (const idioma of IDIOMAS) {
     console.log(`   /${idioma.ruta}: ${paginas.join(', ')}`);
   }

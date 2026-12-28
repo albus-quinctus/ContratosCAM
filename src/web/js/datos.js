@@ -60,6 +60,17 @@ const VERSION_COMPLETITUD = 1;
 const DIR_ORGANISMOS = 'organismos/';
 const ARCHIVO_INDICE_ORGANISMOS = 'indice.json';
 const VERSION_ORGANISMOS = 1;
+// Descargas de la página de datos, fuera de la carpeta de los datos de la web.
+// Carpeta, índice y versión deben coincidir con RUTA_DESCARGAS,
+// ARCHIVO_INDICE_DESCARGAS y VERSION_DESCARGAS de scripts/lib/datos-web.js (lo
+// comprueba scripts/_qa-datos-web.js).
+const RUTA_DESCARGAS = 'data/descargas/';
+const ARCHIVO_INDICE_DESCARGAS = 'indice.json';
+const VERSION_DESCARGAS = 1;
+const INDICE_DESCARGAS_URLS = Object.freeze([
+  window.I18n.urlRaiz + RUTA_DESCARGAS + ARCHIVO_INDICE_DESCARGAS,
+  '/' + RUTA_DESCARGAS + ARCHIVO_INDICE_DESCARGAS,
+]);
 const META_URLS = Object.freeze([
   window.I18n.urlRaiz + 'data/processed/meta.json',
   '/data/processed/meta.json',
@@ -215,6 +226,17 @@ async function cargarCompletitud() {
   const encontrado = await cargarPrimeraUrl([dir + ARCHIVO_COMPLETITUD],
     json => Boolean(json) && json.version === VERSION_COMPLETITUD
       && Boolean(json.total) && Array.isArray(json.tabla) && Array.isArray(json.porAnio));
+  return encontrado && encontrado.json;
+}
+
+/**
+ * Carga el índice de las descargas (ver indiceDescargas en
+ * scripts/lib/datos-web.js).
+ * @returns {Promise<object|null>} null si no está disponible o no tiene el formato esperado
+ */
+async function cargarDescargas() {
+  const encontrado = await cargarPrimeraUrl(INDICE_DESCARGAS_URLS,
+    json => Boolean(json) && json.version === VERSION_DESCARGAS && Array.isArray(json.archivos));
   return encontrado && encontrado.json;
 }
 
@@ -725,6 +747,7 @@ window.DatosCAM = Object.freeze({
   resumeListados,
   cargarCompletitud,
   cargarOrganismo,
+  cargarDescargas,
   montarSelectorAnios,
   mostrarPeriodo,
   periodoReciente,

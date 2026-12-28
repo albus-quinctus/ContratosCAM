@@ -15,6 +15,10 @@
     "organismo": {
       "titulo": "Ficha de organismo — ContratosCAM",
       "descripcion": "Cuánto adjudica un organismo de la Comunidad de Madrid, a quién y con qué procedimientos."
+    },
+    "datos": {
+      "titulo": "Descargar los datos — ContratosCAM",
+      "descripcion": "Descarga los contratos públicos de la Comunidad de Madrid por año, en CSV y JSON, con su licencia, cómo citarlos y el diccionario de columnas."
     }
   },
   "cabecera": {
@@ -29,7 +33,8 @@
     "sobreDatos": "Sobre los datos",
     "github": "Código en GitHub",
     "idiomaAria": "Idioma",
-    "sobreProyecto": "Sobre el proyecto"
+    "sobreProyecto": "Sobre el proyecto",
+    "datos": "Datos"
   },
   "actualizacion": {
     "cargando": "Cargando fecha de actualización…",
@@ -480,5 +485,54 @@
     "procedimientos": "Por procedimiento",
     "recientes": "Contratos recientes",
     "sinRecientes": "No tiene contratos en los años más recientes. Usa «Ver todos sus contratos»."
+  },
+  "datos": {
+    "antetitulo": "Datos abiertos",
+    "titulo": "Descargar los datos",
+    "entradilla": "Todos los contratos de la web, un fichero por año de publicación, para analizarlos por tu cuenta.",
+    "descargasTitulo": "Descargas por año",
+    "descargasCaption": "Ficheros de contratos por año",
+    "colAnio": "Año",
+    "colContratos": "Contratos",
+    "colCsv": "CSV",
+    "colJson": "JSON",
+    "descargar": "{{formato}} ({{tamano}})",
+    "cargando": "Cargando descargas…",
+    "errorCarga": "No se han podido cargar las descargas. Inténtalo de nuevo más tarde.",
+    "fechaCorte": "Fecha de corte de los datos: {{fecha}}.",
+    "fechaDesconocida": "Fecha de corte de los datos desconocida.",
+    "notaCopias": "Los ficheros incluyen todas las publicaciones, también las copias de un mismo contrato, y los acuerdos marco, cuyo importe es un techo de gasto. Para sumar importes como la web, quita las filas con «fuera_de_totales» y los acuerdos marco, y lee antes <a href=\"sobre.html#como-leer-cifras\">cómo leer las cifras</a>.",
+    "notaFormatos": "El CSV está en UTF-8, separado por punto y coma, y trae las columnas del diccionario. El JSON es el fichero tal como lo guarda el proyecto, con más campos.",
+    "licenciaTitulo": "Licencia y reutilización",
+    "licenciaCita": "Al reutilizar los datos, cita la fuente e indica la fecha de corte.",
+    "citaTitulo": "Cómo citar",
+    "cita": "ContratosCAM. Contratación pública de la Comunidad de Madrid, datos a {{fecha}}. Fuentes: Plataforma de Contratación del Sector Público y TED (Unión Europea). {{url}}",
+    "citaSinFecha": "ContratosCAM. Contratación pública de la Comunidad de Madrid. Fuentes: Plataforma de Contratación del Sector Público y TED (Unión Europea). {{url}}",
+    "diccionarioTitulo": "Diccionario de columnas",
+    "diccionarioCaption": "Columnas del CSV y su significado",
+    "colColumna": "Columna",
+    "colDescripcion": "Qué contiene",
+    "ocdsTitulo": "Formato OCDS",
+    "ocdsTexto": "La descarga en el estándar de datos de contratación abierta (OCDS) llegará más adelante.",
+    "columnas": {
+      "id": "Identificador del contrato en ContratosCAM.",
+      "expediente": "Número de expediente que asigna el organismo.",
+      "objeto": "Descripción de lo que se contrata.",
+      "tipo": "Clave del tipo de contrato (por ejemplo, servicios, suministros u obras).",
+      "procedimiento": "Clave del procedimiento de adjudicación (por ejemplo, abierto o menor).",
+      "organismo": "Organismo que contrata.",
+      "importe": "Importe adjudicado en euros, sin IVA, tal como lo publica la fuente.",
+      "importe_iva": "Importe adjudicado en euros, con IVA.",
+      "valor_estimado": "Valor estimado del contrato en euros.",
+      "acuerdo_marco": "«true» si es un acuerdo marco, cuyo importe es un techo de gasto; vacío si no.",
+      "avisos_importe": "Avisos sobre el importe, separados por « | » (ver «Cómo leer las cifras»).",
+      "duplicado_de": "Si la publicación es una copia de otro contrato, el «id» de ese contrato; vacío si no.",
+      "fuera_de_totales": "«true» si su importe no se suma en los totales de la web (copias y errores evidentes de la fuente); vacío si no.",
+      "adjudicatario": "Empresa o persona que recibe el contrato; vacío si no está adjudicado.",
+      "nif_adjudicatario": "NIF del adjudicatario; el de las personas físicas va enmascarado.",
+      "fecha_publicacion": "Fecha del anuncio en la fuente (AAAA-MM-DD).",
+      "fecha_adjudicacion": "Fecha de adjudicación (AAAA-MM-DD).",
+      "url_origen": "Enlace al anuncio oficial."
+    }
   }
 }

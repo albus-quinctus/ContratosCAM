@@ -15,6 +15,10 @@
     "organismo": {
       "titulo": "Contracting body — ContratosCAM",
       "descripcion": "How much a public body of the Community of Madrid awards, to whom and through which procedures."
+    },
+    "datos": {
+      "titulo": "Download the data — ContratosCAM",
+      "descripcion": "Download the public contracts of the Community of Madrid by year, as CSV and JSON, with their licence, how to cite them and the column dictionary."
     }
   },
   "cabecera": {
@@ -29,7 +33,8 @@
     "sobreDatos": "About the data",
     "github": "Code on GitHub",
     "idiomaAria": "Language",
-    "sobreProyecto": "About the project"
+    "sobreProyecto": "About the project",
+    "datos": "Data"
   },
   "actualizacion": {
     "cargando": "Loading update date…",
@@ -480,5 +485,54 @@
     "procedimientos": "By procedure",
     "recientes": "Recent contracts",
     "sinRecientes": "It has no contracts in the most recent years. Use «See all its contracts»."
+  },
+  "datos": {
+    "antetitulo": "Open data",
+    "titulo": "Download the data",
+    "entradilla": "Every contract on this site, one file per publication year, for your own analysis.",
+    "descargasTitulo": "Downloads by year",
+    "descargasCaption": "Contract files by year",
+    "colAnio": "Year",
+    "colContratos": "Contracts",
+    "colCsv": "CSV",
+    "colJson": "JSON",
+    "descargar": "{{formato}} ({{tamano}})",
+    "cargando": "Loading downloads…",
+    "errorCarga": "The downloads could not be loaded. Please try again later.",
+    "fechaCorte": "Data cut-off date: {{fecha}}.",
+    "fechaDesconocida": "Data cut-off date unknown.",
+    "notaCopias": "The files include every publication, including copies of the same contract, and framework agreements, whose amount is a spending ceiling. To add up amounts as the website does, drop the rows with “fuera_de_totales” and the framework agreements, and first read <a href=\"sobre.html#como-leer-cifras\">how to read the figures</a>.",
+    "notaFormatos": "The CSV is UTF-8, semicolon-separated, with the columns listed in the dictionary. The JSON is the file as the project stores it, with more fields.",
+    "licenciaTitulo": "Licence and reuse",
+    "licenciaCita": "When reusing the data, cite the source and state the cut-off date.",
+    "citaTitulo": "How to cite",
+    "cita": "ContratosCAM. Public procurement of the Community of Madrid, data as of {{fecha}}. Sources: Spanish Public Sector Procurement Platform and TED (European Union). {{url}}",
+    "citaSinFecha": "ContratosCAM. Public procurement of the Community of Madrid. Sources: Spanish Public Sector Procurement Platform and TED (European Union). {{url}}",
+    "diccionarioTitulo": "Column dictionary",
+    "diccionarioCaption": "CSV columns and their meaning",
+    "colColumna": "Column",
+    "colDescripcion": "What it contains",
+    "ocdsTitulo": "OCDS format",
+    "ocdsTexto": "A download in the Open Contracting Data Standard (OCDS) will come later.",
+    "columnas": {
+      "id": "Contract identifier in ContratosCAM.",
+      "expediente": "File number assigned by the contracting body.",
+      "objeto": "Description of what is being procured (in Spanish).",
+      "tipo": "Contract type key (e.g. servicios, suministros or obras).",
+      "procedimiento": "Award procedure key (e.g. abierto or menor).",
+      "organismo": "Contracting body.",
+      "importe": "Awarded amount in euros, excluding VAT, as published by the source.",
+      "importe_iva": "Awarded amount in euros, including VAT.",
+      "valor_estimado": "Estimated contract value in euros.",
+      "acuerdo_marco": "“true” for a framework agreement, whose amount is a spending ceiling; empty otherwise.",
+      "avisos_importe": "Warnings about the amount, separated by “ | ” (see “How to read the figures”).",
+      "duplicado_de": "If the publication is a copy of another contract, that contract's “id”; empty otherwise.",
+      "fuera_de_totales": "“true” if its amount is not added to the website totals (copies and obvious errors in the source); empty otherwise.",
+      "adjudicatario": "Company or person awarded the contract; empty if not awarded.",
+      "nif_adjudicatario": "Tax ID of the awardee; those of natural persons are masked.",
+      "fecha_publicacion": "Date of the notice at the source (YYYY-MM-DD).",
+      "fecha_adjudicacion": "Award date (YYYY-MM-DD).",
+      "url_origen": "Link to the official notice."
+    }
   }
 }
