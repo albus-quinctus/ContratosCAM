@@ -5,6 +5,10 @@
  * que llevan más de 30 días sin actualización, consultando la ficha
  * web de PLACSP para obtener el estado actual.
  *
+ * Solo anota estado_verificado_en cuando la ficha responde y se lee en ella un
+ * único estado: un fallo de red o una ficha en la que no se reconoce se
+ * vuelven a intentar en la siguiente ejecución.
+ *
  * El script es idempotente: puede interrumpirse y reanudarse.
  * Respeta rate limits con delays entre peticiones.
  *
@@ -19,8 +23,11 @@
  *   --dry-run  Mostrar qué se actualizaría sin guardar cambios
  */
 
+import { fileURLToPath } from 'url';
 import { dirVigente, leerContratos, guardarContratos, tamanoContratosKb } from './lib/almacen-contratos.js';
 import { ESTADOS_HTML, ESTADOS_ACTIVOS } from './lib/estados.js';
+import { enteroDeOpcion } from './lib/argumentos.js';
+import { esFichaPlacsp, textosDeHTML } from './lib/ficha-placsp.js';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Configuración
@@ -31,6 +38,19 @@ const DELAY_MS = 2_000;
 
 /** Timeout por petición HTTP (ms) */
 const TIMEOUT_MS = 15_000;
+
+/** Antigüedad mínima de un contrato para comprobar su estado, si no se indica --dias */
+const DIAS_ANTIGUEDAD_POR_DEFECTO = 30;
+
+/** Días durante los que no se vuelve a comprobar un estado ya verificado */
+const DIAS_REVERIFICACION = 7;
+
+const MS_POR_DIA = 24 * 60 * 60 * 1000;
+
+const FLAG_DRY_RUN = '--dry-run';
+
+/** Rótulos del campo del estado en la ficha; el valor va detrás o en el elemento siguiente */
+const PATRON_ROTULO_ESTADO = /^estado(?: del expediente| de la licitaci[oó]n)?\s*(?::\s*(.*))?$/;
 
 /** User-Agent identificativo del proyecto */
 const USER_AGENT = 'ContratosCAM/0.1 (https://github.com/albus-quinctus/ContratosCAM; transparencia ciudadana)';
@@ -66,77 +86,107 @@ async function fetchConTimeout(url) {
 }
 
 /**
- * Extrae el estado actual de la ficha HTML de PLACSP.
- * Busca patrones conocidos en el HTML de la página del contrato.
+ * Extrae el estado actual de la ficha HTML de PLACSP. Solo mira el campo del
+ * estado (su rótulo y su valor) y exige que el valor sea exactamente uno de
+ * ESTADOS_HTML: el resto de la página menciona otros estados.
  *
  * @param {string} html - Contenido HTML de la ficha
- * @returns {string|null} Estado normalizado o null si no se detecta
+ * @returns {string|null} Estado normalizado, o null si no se reconoce o hay varios distintos
  */
-function extraerEstadoDeHTML(html) {
-  const htmlLower = html.toLowerCase();
-
-  // Buscar en elementos con clases típicas de estado en PLACSP
-  // Patrones: "Estado: Adjudicada", "Estado del expediente: Resuelta", etc.
-  const patronesEstado = [
-    /estado[^:]*:\s*<[^>]*>([^<]+)</i,
-    /estado[^:]*:\s*([a-záéíóúñ\s-]+?)(?:<|\n|$)/i,
-    /class="[^"]*estado[^"]*"[^>]*>([^<]+)</i,
-    /class="[^"]*status[^"]*"[^>]*>([^<]+)</i,
-  ];
-
-  for (const patron of patronesEstado) {
-    const match = html.match(patron);
-    if (match) {
-      const textoEstado = match[1].trim().toLowerCase();
-      for (const [clave, valor] of Object.entries(ESTADOS_HTML)) {
-        if (textoEstado.includes(clave)) {
-          return valor;
-        }
-      }
-    }
-  }
-
-  // Búsqueda directa de palabras clave de estado en el HTML
-  for (const [clave, valor] of Object.entries(ESTADOS_HTML)) {
-    // Buscar la clave rodeada de contexto de "estado" (dentro de 200 chars)
-    const posEstado = htmlLower.indexOf('estado');
-    if (posEstado !== -1) {
-      const contexto = htmlLower.substring(posEstado, posEstado + 300);
-      if (contexto.includes(clave)) {
-        return valor;
-      }
-    }
-  }
-
-  return null;
+export function extraerEstadoDeHTML(html) {
+  const textos = textosDeHTML(html).map(texto => texto.toLowerCase());
+  const estados = new Set();
+  textos.forEach((texto, i) => {
+    const rotulo = texto.match(PATRON_ROTULO_ESTADO);
+    if (!rotulo) return;
+    const valor = rotulo[1] || textos[i + 1];
+    if (valor && Object.hasOwn(ESTADOS_HTML, valor)) estados.add(ESTADOS_HTML[valor]);
+  });
+  return estados.size === 1 ? [...estados][0] : null;
 }
 
 /**
  * Consulta la ficha web de PLACSP y extrae el estado actual del contrato.
  *
  * @param {string} url - URL de la ficha del contrato en PLACSP
- * @returns {Promise<string|null>} Estado normalizado o null si no se puede determinar
+ * @returns {Promise<{ respondio: boolean, estado: string|null }>} `respondio` es
+ *   false si la consulta ha fallado (red, tiempo agotado o respuesta de error)
  */
-async function obtenerEstadoActual(url) {
-  if (!url || !url.startsWith('https://contrataciondelestado.es')) {
-    return null;
-  }
+async function consultarEstado(url) {
+  if (!esFichaPlacsp(url)) return { respondio: true, estado: null };
 
   try {
     const response = await fetchConTimeout(url);
-    if (!response.ok) return null;
-
-    const html = await response.text();
-    return extraerEstadoDeHTML(html);
+    if (!response.ok) return { respondio: false, estado: null };
+    return { respondio: true, estado: extraerEstadoDeHTML(await response.text()) };
   } catch {
-    // Timeout, error de red, etc. — no es crítico
-    return null;
+    return { respondio: false, estado: null };
   }
+}
+
+/**
+ * Consulta el estado de cada candidato y lo anota en el propio contrato.
+ *
+ * @param {object[]} candidatos - Contratos a comprobar (se modifican salvo con dryRun)
+ * @param {object} opciones
+ * @param {boolean} opciones.dryRun - No modifica los contratos
+ * @param {string} opciones.hoy - Fecha que se anota en estado_verificado_en
+ * @param {number} [opciones.pausaMs] - Espera antes de cada consulta
+ * @returns {Promise<{ actualizados: number, sinCambio: number, noDetectado: number, errores: number }>}
+ */
+export async function actualizarEstados(candidatos, { dryRun, hoy, pausaMs = DELAY_MS }) {
+  const stats = { actualizados: 0, sinCambio: 0, noDetectado: 0, errores: 0 };
+
+  for (let i = 0; i < candidatos.length; i++) {
+    const contrato = candidatos[i];
+
+    // Progreso cada 20 contratos
+    if (i > 0 && i % 20 === 0) {
+      console.log(`  📊 Progreso: ${i}/${candidatos.length} | Actualizados: ${stats.actualizados} | Sin cambio: ${stats.sinCambio} | No detectado: ${stats.noDetectado} | Errores: ${stats.errores}`);
+    }
+
+    await esperar(pausaMs);
+    const { respondio, estado } = await consultarEstado(contrato.url_origen);
+
+    if (!respondio) {
+      stats.errores++;
+      continue;
+    }
+    if (estado === null) {
+      stats.noDetectado++;
+      continue;
+    }
+
+    if (estado === contrato.estado) {
+      stats.sinCambio++;
+    } else {
+      stats.actualizados++;
+      console.log(`  ✅ #${contrato.id} "${(contrato.objeto || '').substring(0, 50)}..."`);
+      console.log(`     ${contrato.estado} → ${estado}`);
+    }
+
+    if (!dryRun) {
+      contrato.estado = estado;
+      contrato.estado_verificado_en = hoy;
+    }
+  }
+
+  return stats;
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Main
 // ─────────────────────────────────────────────────────────────────────────────
+
+/**
+ * Fecha ISO de hace un número de días.
+ * @param {Date} ahora
+ * @param {number} dias
+ * @returns {string}
+ */
+function fechaHace(ahora, dias) {
+  return new Date(ahora.getTime() - dias * MS_POR_DIA).toISOString().split('T')[0];
+}
 
 async function main() {
   console.log('🔄 ContratosCAM — Actualización de estados');
@@ -144,12 +194,9 @@ async function main() {
 
   // Parsear argumentos
   const args = process.argv.slice(2);
-  const maxArg = args.find(a => a.startsWith('--max='));
-  const diasArg = args.find(a => a.startsWith('--dias='));
-  const dryRun = args.includes('--dry-run');
-
-  const maxContratos = maxArg ? parseInt(maxArg.split('=')[1]) : Infinity;
-  const diasMinimos = diasArg ? parseInt(diasArg.split('=')[1]) : 30;
+  const dryRun = args.includes(FLAG_DRY_RUN);
+  const maxContratos = enteroDeOpcion(args, 'max', Infinity);
+  const diasMinimos = enteroDeOpcion(args, 'dias', DIAS_ANTIGUEDAD_POR_DEFECTO);
 
   console.log(`📋 Configuración:`);
   console.log(`   Máximo contratos: ${maxContratos === Infinity ? 'sin límite' : maxContratos}`);
@@ -168,14 +215,9 @@ async function main() {
   const contratos = leerContratos();
   console.log(`📥 Contratos cargados: ${contratos.length}`);
 
-  // Fecha límite: contratos publicados hace más de N días
   const ahora = new Date();
-  const fechaLimite = new Date(ahora.getTime() - diasMinimos * 24 * 60 * 60 * 1000);
-  const fechaLimiteStr = fechaLimite.toISOString().split('T')[0];
-
-  // Fecha límite para re-verificación: no volver a verificar si se verificó hace menos de 7 días
-  const fechaReVerificacion = new Date(ahora.getTime() - 7 * 24 * 60 * 60 * 1000);
-  const fechaReVerificacionStr = fechaReVerificacion.toISOString().split('T')[0];
+  const fechaLimiteStr = fechaHace(ahora, diasMinimos);
+  const fechaReVerificacionStr = fechaHace(ahora, DIAS_REVERIFICACION);
 
   // Seleccionar contratos candidatos a actualización
   const candidatos = contratos.filter(c => {
@@ -207,70 +249,13 @@ async function main() {
   console.log(`\n🚀 Procesando ${aActualizar.length} contratos...`);
   console.log('─'.repeat(60));
 
-  // Estadísticas
-  let actualizados = 0;
-  let sinCambio = 0;
-  let noDetectado = 0;
-  let errores = 0;
-  const hoy = ahora.toISOString().split('T')[0];
-
-  // Crear mapa de contratos por ID para actualización eficiente
-  const mapaContratos = new Map(contratos.map(c => [c.id, c]));
-
-  for (let i = 0; i < aActualizar.length; i++) {
-    const contrato = aActualizar[i];
-
-    // Progreso cada 20 contratos
-    if (i > 0 && i % 20 === 0) {
-      console.log(`  📊 Progreso: ${i}/${aActualizar.length} | Actualizados: ${actualizados} | Sin cambio: ${sinCambio} | No detectado: ${noDetectado}`);
-    }
-
-    const estadoAnterior = contrato.estado;
-
-    try {
-      await esperar(DELAY_MS);
-      const estadoNuevo = await obtenerEstadoActual(contrato.url_origen);
-
-      if (estadoNuevo === null) {
-        // No se pudo detectar el estado — marcar como verificado igualmente
-        noDetectado++;
-        if (!dryRun) {
-          const c = mapaContratos.get(contrato.id);
-          if (c) c.estado_verificado_en = hoy;
-        }
-        continue;
-      }
-
-      if (estadoNuevo === estadoAnterior) {
-        // Estado sin cambio — actualizar fecha de verificación
-        sinCambio++;
-        if (!dryRun) {
-          const c = mapaContratos.get(contrato.id);
-          if (c) c.estado_verificado_en = hoy;
-        }
-        continue;
-      }
-
-      // Estado cambió
-      actualizados++;
-      console.log(`  ✅ #${contrato.id} "${(contrato.objeto || '').substring(0, 50)}..."`);
-      console.log(`     ${estadoAnterior} → ${estadoNuevo}`);
-
-      if (!dryRun) {
-        const c = mapaContratos.get(contrato.id);
-        if (c) {
-          c.estado = estadoNuevo;
-          c.estado_verificado_en = hoy;
-        }
-      }
-    } catch (error) {
-      errores++;
-      console.error(`  ❌ Error procesando #${contrato.id}: ${error.message}`);
-    }
-  }
+  const { actualizados, sinCambio, noDetectado, errores } = await actualizarEstados(aActualizar, {
+    dryRun,
+    hoy: fechaHace(ahora, 0),
+  });
 
   // ─── Guardar resultados ─────────────────────────────────────────────────
-  if (!dryRun && (actualizados > 0 || sinCambio > 0 || noDetectado > 0)) {
+  if (!dryRun && (actualizados > 0 || sinCambio > 0)) {
     console.log('\n💾 Guardando contratos actualizados...');
     guardarContratos(contratos);
     console.log(`   ✅ Guardado: data/trabajo/contratos/ (${tamanoContratosKb()} KB)`);
@@ -285,20 +270,22 @@ async function main() {
   console.log(`  ✅ Estados actualizados: ${actualizados}`);
   console.log(`  ➡️  Sin cambio de estado: ${sinCambio}`);
   console.log(`  ❓ Estado no detectado: ${noDetectado}`);
-  console.log(`  ❌ Errores: ${errores}`);
+  console.log(`  ❌ Errores de consulta: ${errores}`);
   if (dryRun) {
     console.log('\n  ⚠️  Modo DRY-RUN: no se guardaron cambios');
   }
   console.log('═'.repeat(60));
 
   if (actualizados > 0) {
-    console.log(`\n✅ ${actualizados} contratos actualizados correctamente.`);
+    console.log(`\n✅ ${actualizados} contratos ${dryRun ? 'cambiarían' : 'actualizados correctamente'}.`);
   } else {
     console.log('\n✅ Verificación completada. No hubo cambios de estado.');
   }
 }
 
-main().catch(err => {
-  console.error('❌ Error fatal:', err.message);
-  process.exit(1);
-});
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  main().catch(err => {
+    console.error('❌ Error fatal:', err.message);
+    process.exit(1);
+  });
+}

@@ -12,8 +12,12 @@
  *   un cero de más delante o la fuente ya haya tapado algunas cifras con X
  *   (esas formas, combinadas, casi reconstruyen el DNI).
  * - En el texto libre solo se enmascaran los DNI y NIE con el control
- *   correcto, para no estropear códigos con la misma forma (p. ej. los de las
- *   rutas escolares, 28045049X).
+ *   correcto, escritos seguidos o con puntos, espacios o guiones, para no
+ *   estropear códigos con la misma forma (p. ej. los de las rutas escolares,
+ *   28045049X, que además se reconocen por la palabra "ruta"). Antes de la
+ *   letra solo se admite un espacio si va en mayúscula.
+ * - En los identificadores compuestos (NIF y nombre, separados por
+ *   SEPARADOR_NIF_NOMBRE) se enmascara el trozo del NIF.
  *
  * Enmascarar es idempotente: un NIF ya enmascarado no cambia.
  *
@@ -79,14 +83,34 @@ export const FORMATOS_PERSONA_FISICA = Object.freeze([
  */
 const PATRON_ENMASCARADO = /^\*{3,4}[\d*]{4}\**$/;
 
-/** DNI (con o sin un cero de más) o NIE completo dentro de un texto, sin letras ni cifras pegadas */
-const PATRON_NIF_EN_TEXTO = /(?<![A-Za-z0-9])(?:0?\d{8}|[XYZKLMxyzklm]\d{7})[A-Za-z](?![A-Za-z0-9])/g;
+/**
+ * DNI (con o sin un cero de más) o NIE completo dentro de un texto, sin letras
+ * ni cifras pegadas. Admite un punto, un espacio o un guion entre los grupos
+ * ("12.345.678-Z", "X-1234567-L"). Antes de la letra, un punto o un guion; con
+ * espacios, solo si la letra va en mayúscula: en minúscula suele ser una
+ * conjunción ("10.000.008 e 20.000.000").
+ */
+const PATRON_NIF_EN_TEXTO = /(?<![A-Za-z0-9]|\d\.)(?:0?\d{2}[. -]?\d{3}[. -]?\d{3}|[XYZKLMxyzklm][. -]?\d{7})(?:[.-]| ?- ?(?=[A-Z])| (?=[A-Z]))?[A-Za-z](?![A-Za-z0-9])/g;
+
+/** Lo que separa las partes de un NIF escrito en un texto */
+const PATRON_SEPARADORES_NIF = /[^A-Za-z0-9]/g;
+
+/**
+ * Código de una ruta escolar ("RUTA 28######-F", "Rutas: 28######F"): la
+ * palabra "ruta" y el código del centro, que en Madrid empieza por 28, más la
+ * letra de la ruta. No es un DNI, y enmascararlo estropearía el objeto.
+ */
+const PATRON_ANTES_CODIGO_RUTA = /\brutas?\W*$/i;
+const PATRON_CODIGO_RUTA = /^28\d{6}(?: ?- ?| )?[A-Za-z]$/;
+
+/** Separa el NIF y la clave del nombre en los identificadores compuestos */
+export const SEPARADOR_NIF_NOMBRE = '|';
 
 /**
  * Campos que guardan un NIF o un identificador que puede serlo, en el
  * contrato y en cada lote. El resto de textos se enmascaran como texto libre.
  */
-export const CAMPOS_NIF = Object.freeze(['nif_adjudicatario', 'entity_id']);
+export const CAMPOS_NIF = Object.freeze(['nif_adjudicatario', 'entity_id', 'entity_id_antes', 'entity_id_despues']);
 
 /** Campos de texto que no se tocan: enlaces a la fuente, que dejarían de funcionar */
 export const CAMPOS_SIN_ENMASCARAR = Object.freeze(['url_origen']);
@@ -144,22 +168,36 @@ export function enmascararNif(nif) {
 }
 
 /**
+ * NIF de un trozo de texto, sin separadores y en mayúsculas.
+ * @param {string} candidato
+ * @returns {string}
+ */
+function sinSeparadores(candidato) {
+  return candidato.replace(PATRON_SEPARADORES_NIF, '').toUpperCase();
+}
+
+/**
  * Indica si un trozo de texto es un DNI o NIE completo con el control correcto.
  * @param {string} candidato
+ * @param {number} posicion - Dónde empieza en el texto
+ * @param {string} texto - Texto en el que está
  * @returns {boolean}
  */
-function esNifEnTexto(candidato) {
-  const nif = sinCeroSobrante(candidato.toUpperCase());
+function esNifEnTexto(candidato, posicion, texto) {
+  if (PATRON_CODIGO_RUTA.test(candidato) && PATRON_ANTES_CODIGO_RUTA.test(texto.slice(0, posicion))) return false;
+  const nif = sinCeroSobrante(sinSeparadores(candidato));
   return Boolean(tipoDeNif(nif)?.personaFisica) && controlValido(nif);
 }
 
 /**
  * DNI y NIE completos (con el control correcto) que aparecen en un texto.
  * @param {string} texto
- * @returns {string[]}
+ * @returns {string[]} Tal como están escritos
  */
 export function nifsEnTexto(texto) {
-  return [...texto.matchAll(PATRON_NIF_EN_TEXTO)].map(([candidato]) => candidato).filter(esNifEnTexto);
+  return [...texto.matchAll(PATRON_NIF_EN_TEXTO)]
+    .filter(hallazgo => esNifEnTexto(hallazgo[0], hallazgo.index, texto))
+    .map(([candidato]) => candidato);
 }
 
 /**
@@ -169,21 +207,34 @@ export function nifsEnTexto(texto) {
  */
 export function enmascararTexto(texto) {
   if (typeof texto !== 'string') return texto;
-  return texto.replace(PATRON_NIF_EN_TEXTO, candidato => (esNifEnTexto(candidato) ? enmascararNif(candidato.toUpperCase()) : candidato));
+  return texto.replace(PATRON_NIF_EN_TEXTO, (candidato, posicion) => (
+    esNifEnTexto(candidato, posicion, texto) ? enmascararNif(sinSeparadores(candidato)) : candidato
+  ));
 }
 
 /** Marca que se pasa como campo al recorrer las claves de un objeto */
 const CLAVE_DE_OBJETO = Symbol('clave de objeto');
 
 /**
- * Enmascara una cadena: entera si es un campo de CAMPOS_NIF o una clave con
- * forma de NIF (las del registro de entidades) y, si no, como texto libre.
+ * Enmascara un NIF o un identificador que puede llevarlo: el NIF solo o, si es
+ * compuesto, el trozo anterior a SEPARADOR_NIF_NOMBRE.
+ * @param {string} id
+ * @returns {string}
+ */
+function enmascararIdentificador(id) {
+  const [nif, ...resto] = id.split(SEPARADOR_NIF_NOMBRE);
+  return [enmascararNif(nif), ...resto].join(SEPARADOR_NIF_NOMBRE);
+}
+
+/**
+ * Enmascara una cadena: como identificador si es un campo de CAMPOS_NIF o una
+ * clave (las del registro de entidades) y, en todo caso, como texto libre.
  * @param {string|symbol|null} campo - Campo que la guarda (CLAVE_DE_OBJETO en una clave)
  * @param {string} texto
  * @returns {string}
  */
 function enmascararCadena(campo, texto) {
-  if (CAMPOS_NIF.includes(campo) || campo === CLAVE_DE_OBJETO) return enmascararTexto(enmascararNif(texto));
+  if (CAMPOS_NIF.includes(campo) || campo === CLAVE_DE_OBJETO) return enmascararTexto(enmascararIdentificador(texto));
   return enmascararTexto(texto);
 }
 

@@ -23,6 +23,8 @@ import {
   enmascararDatos,
   nifsEnTexto,
   nifsSinEnmascarar,
+  CAMPOS_NIF,
+  SEPARADOR_NIF_NOMBRE,
 } from './lib/enmascarar-nif.js';
 import {
   EntityResolver,
@@ -117,12 +119,49 @@ const CASOS_TEXTO = Object.freeze([
   ['Un número: sin cambios', 5, 5],
   ['DNI con un cero delante', `dni ${DNI_CON_CERO}.`, 'dni ***4567**.'],
   ['Cero de más con control erróneo (p. ej. el código de una sociedad): sin cambios', `S.L.N.E. 0${DNI_CONTROL_ERRONEO}`, `S.L.N.E. 0${DNI_CONTROL_ERRONEO}`],
+  ['DNI con puntos y guion', 'dni 12.345.678-Z.', 'dni ***4567**.'],
+  ['DNI con guion', 'dni 12345678-z', 'dni ***4567**'],
+  ['DNI con espacios', 'dni 12 345 678 Z', 'dni ***4567**'],
+  ['DNI con guion entre espacios', 'dni 12345678 - Z', 'dni ***4567**'],
+  ['NIE con guiones', 'NIE X-1234567-L', 'NIE ****4567*'],
+  ['Con separadores y control erróneo: sin cambios', 'ref 12.345.678-A', 'ref 12.345.678-A'],
+  ['Parte de un número mayor: sin cambios', '1.12.345.678 Z', '1.12.345.678 Z'],
+  ['Ruta escolar con guion y letra válida: sin cambios', '(RUTA 28000000-F).', '(RUTA 28000000-F).'],
+  ['El mismo número sin la palabra «ruta»: se enmascara', 'ref 28000000-F', 'ref ***0000**'],
+  ['Ruta escolar seguida: sin cambios', 'RUTA 28000000F', 'RUTA 28000000F'],
+  ['Rutas, con signos tras la palabra: sin cambios', 'Rutas: (28000000 F)', 'Rutas: (28000000 F)'],
+  ['Espacio y letra minúscula (conjunción): sin cambios', 'entre 10.000.008 e 20.000.000', 'entre 10.000.008 e 20.000.000'],
+  ['Espacio y letra minúscula con control correcto: sin cambios', 'dni 12345678 z', 'dni 12345678 z'],
 ]);
 
 for (const [descripcion, texto, esperado] of CASOS_TEXTO) {
   assert(descripcion, enmascararTexto(texto), esperado);
 }
 assertDeep('nifsEnTexto() solo da los de control correcto', nifsEnTexto(`${DNI} y 28045049X`), [DNI]);
+assertDeep('nifsEnTexto() los da tal como están escritos', nifsEnTexto('dni 12.345.678-Z'), ['12.345.678-Z']);
+
+console.log('\n📋 Tests: identificadores compuestos (NIF y nombre)');
+
+/** NIF que identifican a una persona y no son fiables, y su máscara */
+const NIF_PERSONA_NO_FIABLES = Object.freeze([
+  ['DNI con control erróneo', DNI_CONTROL_ERRONEO, '***4567**'],
+  ['DNI sin letra', '12345678', '***4567*'],
+  ['DNI tapado por la fuente', '12XX5678Z', '****567**'],
+  ['NIE con control erróneo', 'X1234567A', '****4567*'],
+]);
+const NOMBRE_PERSONA = 'juan perez garcia';
+const compuesto = nif => `${nif}${SEPARADOR_NIF_NOMBRE}${NOMBRE_PERSONA}`;
+
+for (const [descripcion, nif, mascara] of NIF_PERSONA_NO_FIABLES) {
+  for (const campo of CAMPOS_NIF) {
+    assertDeep(`${descripcion}: se enmascara en ${campo}`,
+      enmascararDatos({ [campo]: compuesto(nif) }), { [campo]: compuesto(mascara) });
+  }
+  assertDeep(`${descripcion}: se enmascara en una clave`,
+    enmascararDatos({ [compuesto(nif)]: 1 }), { [compuesto(mascara)]: 1 });
+  assert(`${descripcion}: nifsSinEnmascarar() lo ve`, nifsSinEnmascarar({ entity_id: compuesto(nif) }).length, 1);
+  assert(`${descripcion}: ya enmascarado no se señala`, nifsSinEnmascarar({ entity_id: compuesto(mascara) }).length, 0);
+}
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Tests: contrato y registro enteros
