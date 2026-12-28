@@ -77,6 +77,26 @@ Algunos anuncios publican el DNI de una persona física con un cero delante o ta
 
 Aplicada el 25-12-2026 sobre los datos de `develop`, iguales a los de `main`: 6 contratos (1 de 2024, 3 de 2025 y 2 de 2026), ninguno en los lotes. Después, `npm run resolve` quitó 6 claves de `data/processed/entities.json`.
 
+## Pendientes de aplicar
+
+Las cifras son las de la simulación sobre los datos publicados en `develop`.
+
+### 011-cpv-cero-inicial
+
+El parser XML convertía los códigos en números, así que los CPV de las divisiones 03 y 09 se guardaron con 7 cifras y con la descripción de otra división (o sin ella). Se completan a 8 cifras y la descripción pasa a ser la de su división: 1.037 contratos. Por la misma causa perdieron los ceros a la izquierda los expedientes numéricos y los identificadores de lote (ninguno de los 33.012 guardados los conserva: «01» quedó como «1»). La corrección no los repone, porque de los datos guardados no se sabe cuántos tenían; cada versión nueva de un contrato que se integre los traerá bien.
+
+### 012-expediente-ted
+
+Los contratos de TED cuyo anuncio no trae expediente se guardaban con la referencia en el DOUE de un anuncio anterior («2016/S 094-169487») como expediente. La referencia pasa a `ted_referencia_anuncio_anterior` y el expediente, a ser el número de publicación: 219 contratos.
+
+### Contratos de compradores del Estado cargados desde TED
+
+El filtro de `scripts/lib/filtro-cam.js` solo evita que se carguen en adelante: los 178 contratos de la Administración del Estado y sus entidades que ya están publicados siguen en los datos. No es una corrección numerada; se retiran con `eliminar-contratos.js` cuando Paulo lo confirme. **Pendiente.** Con un fichero con sus ids, uno por línea:
+
+```bash
+node scripts/eliminar-contratos.js --archivo=ids.txt --motivo="Comprador del Estado, no de la Comunidad de Madrid" --confirmar=178
+```
+
 ## Otras correcciones
 
 Anteriores al sistema numerado o aplicadas de otra forma:

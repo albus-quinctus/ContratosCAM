@@ -217,6 +217,8 @@ export const ESQUEMA_CONTRATO = Object.freeze({
     obligatorio: SOLO_TED, formato: FORMATO.TED_PUB,
     mensajes: { [REGLA.REQUERIDO]: () => `Fuente '${FUENTE.TED}' pero falta 'ted_publication_number'` },
   }),
+  // Referencia en el DOUE del anuncio anterior al que remite el aviso de TED
+  ted_referencia_anuncio_anterior: texto(),
   criterios_adjudicacion: texto(),
   [CAMPO_ORIGEN]: campo(TIPO_CAMPO.OBJETO, { paso: PASO.INTEGRACION }),
   entity_id: texto({ paso: PASO.ENTIDADES }),

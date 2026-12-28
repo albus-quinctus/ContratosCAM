@@ -346,6 +346,9 @@ Los scripts `download:ted`, `parse:ted`, `etl:ted` y `descargar-paquetes-ted` se
 - `num_ofertas` — número de ofertas recibidas
 - `ted_publication_number` — referencia al anuncio en TED (con enlace directo)
 - `criterios_adjudicacion` — array con criterios y ponderaciones (precio vs. calidad)
+- `ted_referencia_anuncio_anterior` — referencia en el DOUE del anuncio anterior al que remite el aviso (`REF_NOTICE/NO_DOC_OJS`). No es el expediente: sin expediente en el formulario, se usa el número de publicación
+
+`parse-ted.js` descarta los anuncios de compradores del Estado, aunque se ejecuten en Madrid (lista en `scripts/lib/filtro-cam.js`).
 
 ---
 

@@ -11,6 +11,10 @@
  *          .atom se leen de dentro del ZIP sin descomprimirlo a disco)
  * Salida:  data/raw/parsed-licitaciones.json
  *
+ * Los errores de lectura se muestran con su fichero y el id de la entrada
+ * (hasta MAX_ERRORES_MOSTRADOS, en lib/xml.js). Con algún error se guarda lo leído, pero termina con código 1 para que el
+ * pipeline no siga con contratos de menos.
+ *
  * Uso: node scripts/parse.js [--historico]
  */
 
@@ -21,7 +25,7 @@ import { XMLParser } from 'fast-xml-parser';
 import { esDeCAM } from './lib/filtro-cam.js';
 import { EXTENSION_ZIP, FEEDS_HISTORICO, HISTORICO_DIR, feedDeFicheroSemanal } from './lib/feeds-placsp.js';
 import { atomsDeZip, leerDeZip } from './lib/zip.js';
-import { entero, texto } from './lib/xml.js';
+import { avisarErrorLectura, avisarErroresNoMostrados, entero, get, texto } from './lib/xml.js';
 import { esFechaImposible } from './lib/fechas.js';
 import { sumarImportes } from './lib/importes.js';
 import { avisarUnidadesDesconocidas, duracionDe } from './lib/duracion.js';
@@ -35,32 +39,31 @@ const OUTPUT_FILE = path.join(RAW_DIR, 'parsed-licitaciones.json');
 // Configuración del parser XML
 // ─────────────────────────────────────────────────────────────────────────────
 
+/** Elementos que pueden repetirse: se leen siempre como array */
+const ELEMENTOS_REPETIBLES = new Set([
+  'entry',
+  'cac:PartyIdentification',
+  'cac:TechnicalEvaluationCriteria',
+  'cac:FinancialEvaluationCriteria',
+  'cac:SpecificTendererRequirement',
+  'cac:RequiredFinancialGuarantee',
+  'cac:RequiredCommodityClassification',
+  'cbc:ActivityCode',
+  'cac:TenderResult',
+  'cac:AwardedTenderedProject',
+  'cac:ProcurementProjectLot',
+  'cac-place-ext:ValidNoticeInfo',
+  'cac-place-ext:AdditionalPublicationStatus',
+  'cac-place-ext:AdditionalPublicationDocumentReference',
+]);
+
 const parser = new XMLParser({
   ignoreAttributes: false,
   attributeNamePrefix: '@_',
   removeNSPrefix: false,
-  isArray: (name) => {
-    // Forzar arrays para elementos que pueden repetirse
-    const arrayElements = [
-      'entry',
-      'cac:PartyIdentification',
-      'cac:TechnicalEvaluationCriteria',
-      'cac:FinancialEvaluationCriteria',
-      'cac:SpecificTendererRequirement',
-      'cac:RequiredFinancialGuarantee',
-      'cac:RequiredCommodityClassification',
-      'cbc:ActivityCode',
-      'cac:TenderResult',
-      'cac:AwardedTenderedProject',
-      'cac:ProcurementProjectLot',
-      'cac-place-ext:ValidNoticeInfo',
-      'cac-place-ext:AdditionalPublicationStatus',
-      'cac-place-ext:AdditionalPublicationDocumentReference',
-    ];
-    return arrayElements.includes(name);
-  },
+  isArray: name => ELEMENTOS_REPETIBLES.has(name),
   textNodeName: '#text',
-  parseTagValue: true,
+  parseTagValue: false,
   trimValues: true,
 });
 
@@ -105,21 +108,6 @@ const AGREGADOS_ADJUDICACION = Object.freeze([
 // ─────────────────────────────────────────────────────────────────────────────
 
 /**
- * Extrae de forma segura un valor anidado de un objeto.
- * @param {object} obj - Objeto fuente
- * @param {string[]} keys - Ruta de claves
- * @returns {*} Valor encontrado o undefined
- */
-function get(obj, ...keys) {
-  let current = obj;
-  for (const key of keys) {
-    if (current == null || typeof current !== 'object') return undefined;
-    current = current[key];
-  }
-  return current;
-}
-
-/**
  * Extrae un importe numérico de un nodo XML.
  * @param {*} node
  * @returns {number|null}
@@ -132,12 +120,11 @@ function importe(node) {
 }
 
 /**
- * Lee un indicador booleano. El parser entrega «true» y «false» como booleanos.
+ * Lee un indicador booleano («true» o «false»).
  * @param {*} node
  * @returns {boolean|null}
  */
 function indicador(node) {
-  if (typeof node === 'boolean') return node;
   const val = texto(node);
   return INDICADORES.has(val) ? INDICADORES.get(val) : null;
 }
@@ -473,6 +460,7 @@ async function main() {
   let totalEntradas = 0;
   let entradasParseadas = 0;
   let descartadosOtrasCCAA = 0;
+  let descartadasSinObjeto = 0;
   let errores = 0;
 
   for (const archivo of archivos) {
@@ -482,8 +470,8 @@ async function main() {
     try {
       parsed = parser.parse(contenido);
     } catch (err) {
-      console.error(`  ❌ ${archivo.nombre}: error parseando XML: ${err.message}`);
       errores++;
+      avisarErrorLectura(errores, archivo.nombre, null, err);
       continue;
     }
 
@@ -497,7 +485,10 @@ async function main() {
     for (const entry of entries) {
       try {
         const contrato = extraerContrato(entry, archivo.fuente);
-        if (!contrato || !contrato.objeto) continue;
+        if (!contrato?.objeto) {
+          descartadasSinObjeto++;
+          continue;
+        }
         entradasParseadas++;
         if (!esDeCAM(contrato)) {
           descartadosOtrasCCAA++;
@@ -507,12 +498,15 @@ async function main() {
         // el XML completo y no se acumula en memoria (con el histórico no cabría)
         todosLosContratos.push(structuredClone(contrato));
         deCAM++;
-      } catch {
+      } catch (err) {
         errores++;
+        avisarErrorLectura(errores, archivo.nombre, texto(get(entry, 'id')), err);
       }
     }
     console.log(`  🔍 ${archivo.nombre}: ${entries.length} entradas, ${deCAM} de la CAM`);
   }
+
+  avisarErroresNoMostrados(errores);
 
   // Guardar resultado
   console.log('\n' + '═'.repeat(60));
@@ -521,6 +515,7 @@ async function main() {
   console.log(`  📄 Archivos procesados: ${archivos.length}`);
   console.log(`  📝 Total entradas en feeds: ${totalEntradas}`);
   console.log(`  ✅ Contratos parseados: ${entradasParseadas}`);
+  console.log(`  🚫 Descartadas (sin objeto): ${descartadasSinObjeto}`);
   console.log(`  🏛️  De la Comunidad de Madrid: ${todosLosContratos.length}`);
   console.log(`  🚫 Descartados (otras administraciones): ${descartadosOtrasCCAA}`);
   console.log(`  ❌ Errores: ${errores}`);
@@ -532,6 +527,11 @@ async function main() {
   const tamano = (fs.statSync(OUTPUT_FILE).size / 1024).toFixed(1);
   console.log(`\n💾 Guardado: ${path.basename(OUTPUT_FILE)} (${tamano} KB)`);
   console.log(`   ${todosLosContratos.length} contratos en formato JSON intermedio`);
+  if (errores > 0) {
+    console.error(`\n❌ Parseo con ${errores} errores de lectura: revisa los avisos antes de seguir.`);
+    process.exitCode = 1;
+    return;
+  }
   console.log('\n✅ Parseo completado.');
   console.log('💡 Siguiente paso: npm run transform');
 }
