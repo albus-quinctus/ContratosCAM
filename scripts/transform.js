@@ -433,6 +433,7 @@ function transformarContratoTED(crudo) {
     oferta_minima: null,
     oferta_maxima: null,
     ted_publication_number: crudo.ted_publication_number || null,
+    ted_referencia_anuncio_anterior: limpiarCampoTexto(crudo.ted_referencia_anuncio_anterior ?? null),
     criterios_adjudicacion: limpiarVacio(crudo.criterios_adjudicacion) || null,
   };
 }

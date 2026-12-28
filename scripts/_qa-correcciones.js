@@ -38,6 +38,10 @@ const ID_IVA = '008-importe-iva-incoherente';
 const ID_RELECTURA = '009-relectura-ted';
 /** Los contratos de corregir-datos.js no llevan NIF: la 010 no modifica ninguno */
 const ID_NIF_PERSONA = '010-nif-persona-fuente';
+/** Los contratos de corregir-datos.js no llevan CPV: la 011 no modifica ninguno */
+const ID_CPV = '011-cpv-cero-inicial';
+/** Los contratos de corregir-datos.js de TED no llevan expediente del DOUE: la 012 no modifica ninguno */
+const ID_EXPEDIENTE_TED = '012-expediente-ted';
 
 /** Valor de estado_xml que corrige la 003 */
 const ESTADO_XML_PRE_ANTIGUO = 'pre_adjudicacion';
@@ -266,6 +270,43 @@ console.log('\n📋 Tests: corrección de los anuncios de TED releídos');
     [vaciado.adjudicatario, vaciado.adjudicatario_original], [null, null]);
 }
 
+console.log('\n📋 Tests: corrección de los CPV sin el cero inicial');
+
+{
+  const cpv = correccion(ID_CPV);
+  const origenObjeto = { fuente: FUENTE.PLACSP, fecha_actualizacion: '2026-01-01' };
+  const sinCero = almacenado(null, {
+    cpv: '9134000',
+    cpv_descripcion: 'Productos químicos',
+    origen_campos: { cpv_descripcion: origenObjeto, objeto: origenObjeto },
+  });
+  const corregido = cpv.corregir(sinCero);
+  assertDeep('completa el código a 8 cifras y pone la descripción de su división',
+    [corregido.cpv, corregido.cpv_descripcion], ['09134000', 'Productos petrolíferos y combustibles']);
+  assertDeep('…que deja de venir de otra versión', corregido.origen_campos, { objeto: origenObjeto });
+  assert('sin más campos de otra versión, se quita origen_campos',
+    'origen_campos' in cpv.corregir({ ...sinCero, origen_campos: { cpv_descripcion: origenObjeto } }), false);
+  assert('no modifica el contrato que recibe', sinCero.cpv, '9134000');
+  assert('una segunda pasada no lo cambia', cpv.corregir(corregido), null);
+  assert('no toca un contrato sin CPV', cpv.corregir(almacenado(null)), null);
+}
+
+console.log('\n📋 Tests: corrección de los expedientes de TED que eran la referencia del DOUE');
+
+{
+  const expediente = correccion(ID_EXPEDIENTE_TED);
+  const conReferencia = almacenado(null, {
+    fuente: FUENTE.TED, expediente: '2016/S 094-169487', ted_publication_number: '239313-2016',
+  });
+  const corregido = expediente.corregir(conReferencia);
+  assertDeep('la referencia pasa a su campo y el expediente es el número de publicación',
+    [corregido.expediente, corregido.ted_referencia_anuncio_anterior], ['239313-2016', '2016/S 094-169487']);
+  assert('no modifica el contrato que recibe', conReferencia.expediente, '2016/S 094-169487');
+  assert('una segunda pasada no lo cambia', expediente.corregir(corregido), null);
+  assert('no toca un expediente del comprador', expediente.corregir({ ...conReferencia, expediente: '300/2018/01370' }), null);
+  assert('no toca un contrato de PLACSP', expediente.corregir({ ...conReferencia, fuente: FUENTE.PLACSP }), null);
+}
+
 console.log('\n📋 Tests: corrección de los NIF de persona física publicados por la fuente');
 
 {
@@ -403,7 +444,7 @@ console.log('\n📋 Tests: corregir-datos.js con todas las pendientes');
 
   assert('con el número de contratos distintos termina sin errores', ejecutar(['--confirmar=4']).status, 0);
   assertDeep('anota una carga por corrección, en orden',
-    entorno.cargas().map(c => [c[CAMPO_ID], c.modificados]), [[ID_PLACSP, 2], [ID_TED, 1], [ID_ESTADO_XML, 2], [ID_TIPOS, 0], [ID_DURACION, 0], [ID_LIMPIEZA, 0], [ID_SUMA_LOTES, 0], [ID_IVA, 0], [ID_RELECTURA, 0], [ID_NIF_PERSONA, 0]]);
+    entorno.cargas().map(c => [c[CAMPO_ID], c.modificados]), [[ID_PLACSP, 2], [ID_TED, 1], [ID_ESTADO_XML, 2], [ID_TIPOS, 0], [ID_DURACION, 0], [ID_LIMPIEZA, 0], [ID_SUMA_LOTES, 0], [ID_IVA, 0], [ID_RELECTURA, 0], [ID_NIF_PERSONA, 0], [ID_CPV, 0], [ID_EXPEDIENTE_TED, 0]]);
   assertDeep('aplica todas a los contratos',
     entorno.corregidos().map(c => [c.procedimiento, c.estado_xml ?? null]), [
       [PROCEDIMIENTO.ABIERTO_SIMPLIFICADO, ESTADO_XML_PRE],
@@ -425,7 +466,7 @@ console.log('\n📋 Tests: corregir-datos.js con una pendiente que no modifica n
   assert('se confirma con el número de las que sí modifican', entorno.ejecutar(['--confirmar=1']).status, 0);
   assertDeep('…y se anota también',
     entorno.cargas().map(c => [c[CAMPO_ID], c.modificados, c.cambios.length]),
-    [[ID_PLACSP, 1, 1], [ID_TED, 0, 0], [ID_ESTADO_XML, 0, 0], [ID_TIPOS, 0, 0], [ID_DURACION, 0, 0], [ID_LIMPIEZA, 0, 0], [ID_SUMA_LOTES, 0, 0], [ID_IVA, 0, 0], [ID_RELECTURA, 0, 0], [ID_NIF_PERSONA, 0, 0]]);
+    [[ID_PLACSP, 1, 1], [ID_TED, 0, 0], [ID_ESTADO_XML, 0, 0], [ID_TIPOS, 0, 0], [ID_DURACION, 0, 0], [ID_LIMPIEZA, 0, 0], [ID_SUMA_LOTES, 0, 0], [ID_IVA, 0, 0], [ID_RELECTURA, 0, 0], [ID_NIF_PERSONA, 0, 0], [ID_CPV, 0, 0], [ID_EXPEDIENTE_TED, 0, 0]]);
 }
 
 console.log('\n📋 Tests: corregir-datos.js cuando ninguna pendiente modifica contratos');
@@ -474,7 +515,7 @@ console.log('\n📋 Tests: corregir-datos.js con la carga anterior de PLACSP');
   assert('aplica las demás', entorno.ejecutar(['--confirmar=2']).status, 0);
   assertDeep('…sin tocar las etiquetas de PLACSP',
     entorno.corregidos().map(c => [c.procedimiento, c.estado_xml ?? null]), [['negociado', ESTADO_XML_PRE], [null, null]]);
-  assertDeep('…y anota solo las que aplica', entorno.cargas().slice(1).map(c => c[CAMPO_ID]), [ID_TED, ID_ESTADO_XML, ID_TIPOS, ID_DURACION, ID_LIMPIEZA, ID_SUMA_LOTES, ID_IVA, ID_RELECTURA, ID_NIF_PERSONA]);
+  assertDeep('…y anota solo las que aplica', entorno.cargas().slice(1).map(c => c[CAMPO_ID]), [ID_TED, ID_ESTADO_XML, ID_TIPOS, ID_DURACION, ID_LIMPIEZA, ID_SUMA_LOTES, ID_IVA, ID_RELECTURA, ID_NIF_PERSONA, ID_CPV, ID_EXPEDIENTE_TED]);
 }
 
 console.log('\n📋 Tests: corregir-datos.js con la carga anterior de la limpieza de textos');

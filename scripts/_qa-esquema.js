@@ -60,6 +60,7 @@ const CRUDO_TED = Object.freeze({
   num_ofertas: 3,
   criterios_adjudicacion: 'Precio (100%)',
   tipo_documento_ted: '7',
+  ted_referencia_anuncio_anterior: '2016/S 094-169487',
 });
 
 /**
