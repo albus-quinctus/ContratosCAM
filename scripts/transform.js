@@ -598,8 +598,9 @@ async function main() {
     const importes = contratos.filter(c => c.importe).map(c => c.importe);
     if (importes.length > 0) {
       console.log(`\n  💰 Importes:`);
-      console.log(`     • Mínimo: ${Math.min(...importes).toLocaleString('es-ES')} €`);
-      console.log(`     • Máximo: ${Math.max(...importes).toLocaleString('es-ES')} €`);
+      // Con reduce: Math.min(...importes) desborda la pila con cientos de miles de elementos
+      console.log(`     • Mínimo: ${importes.reduce((a, b) => Math.min(a, b)).toLocaleString('es-ES')} €`);
+      console.log(`     • Máximo: ${importes.reduce((a, b) => Math.max(a, b)).toLocaleString('es-ES')} €`);
       console.log(`     • Media: ${(importes.reduce((a, b) => a + b, 0) / importes.length).toLocaleString('es-ES', { maximumFractionDigits: 0 })} €`);
     }
 
@@ -611,7 +612,7 @@ async function main() {
     }
   }
 
-  console.log('\n═'.repeat(60));
+  console.log('\n' + '═'.repeat(60));
   console.log('\n✅ Transformación completada.');
   console.log('💡 Siguiente paso: npm run resolve && npm run import-db && npm run validate && npm run publicar');
 }

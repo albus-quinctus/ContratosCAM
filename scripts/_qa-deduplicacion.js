@@ -21,6 +21,7 @@ import {
   esNifDeUte,
   VIA_RESOLUCION,
   MOTIVO_REVISION,
+  FUENTE_EMPRESA,
 } from './lib/entity-resolver.js';
 import { NOMBRES_SIN_ASIGNAR } from './lib/empresas-conocidas.js';
 import { assert, assertApprox, assertDeep, terminar } from './lib/qa.js';
@@ -52,6 +53,14 @@ assert('Punto y coma se elimina',
 
 assert('String vacío con espacios',
   claveEmpresa('   '), '');
+
+for (const variante of ['RECIO, S. L.', 'RECIO - S.L.', 'RECIO- SL', 'RECIO -S L', 'RECIO – S . L .']) {
+  assert(`«${variante}» es «recio sl»`, claveEmpresa(variante), 'recio sl');
+}
+assert('Junta la sigla más larga', claveEmpresa('ACME S. A. U.'), 'acme sau');
+assert('El guion dentro de una palabra se conserva', claveEmpresa('Coca-Cola, S.A.'), 'coca-cola sa');
+assert('Las letras que no son una sigla societaria no se juntan', claveEmpresa('M Y J GARCIA'), 'm y j garcia');
+assert('Una letra que abre el nombre no se junta', claveEmpresa('S A GARCIA'), 's a garcia');
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Tests: claveOrganismo
@@ -167,10 +176,10 @@ const resolver = new EntityResolver(registroTest);
   assert('Resolver por alias_sin_nif → nombre canónico', r.nombreCanónico, 'Recio S.L.');
 }
 
-// NIF no registrado → usa NIF como entityId
+// NIF no fiable y sin candidato → id compuesto
 {
   const r = resolver.resolverEmpresa('Empresa Desconocida', 'X99999999');
-  assert('NIF no registrado → entityId = NIF', r.entityId, 'X99999999');
+  assert('NIF no fiable y sin candidato → id con su NIF y su nombre', r.entityId, 'X99999999|empresa desconocida');
   assert('NIF no registrado → nombre = original', r.nombreCanónico, 'Empresa Desconocida');
 }
 
@@ -386,7 +395,7 @@ const revisionDe = (revision, id) => revision.find(fila => fila.id === id);
   assert('F1: el NIF del contrato no se modifica', porId(resueltos, 'f1-4').nif_adjudicatario, 'A123456774');
   assert('F1: la vía es NIF_AGRUPADO',
     resolver.resolverEmpresa('ELECTRO MEDICA, S.A.', 'A12345678').via, VIA_RESOLUCION.NIF_AGRUPADO);
-  assert('F1: el NIF de formato desconocido no acumula alias', registro.empresas['A123456774'].aliases.length, 0);
+  assert('F1: el NIF de formato desconocido no entra en el registro', 'A123456774' in registro.empresas, false);
   assert('F1: el NIF de formato desconocido queda fuera del índice',
     [...indiceNifsPorNombre(registro).values()].some(nifs => nifs.has('A123456774')), false);
   assert('F1: el NIF válido no cambia', porId(resueltos, 'f1-1').adjudicatario_original, undefined);
@@ -456,7 +465,8 @@ const revisionDe = (revision, id) => revision.find(fila => fila.id === id);
     assert(`F3 (${descripcion}): sin NIF va a revisión`, revisionDe(revision, 'f3-3').motivo, MOTIVO_REVISION.SIN_NIF_NOMBRE_AMBIGUO);
     assert(`F3 (${descripcion}): aliases_sin_nif no tiene la clave`,
       claveEmpresa('SERVICIOS GENERALES SL') in registro.aliases_sin_nif, false);
-    assert(`F3 (${descripcion}): con NIF no válido se queda con su NIF`, porId(resueltos, 'f3-4').entity_id, 'B11111111');
+    assert(`F3 (${descripcion}): con NIF no válido, id con su NIF y su nombre`,
+      porId(resueltos, 'f3-4').entity_id, 'B11111111|servicios generales sl');
     assert(`F3 (${descripcion}): …y va a revisión por nombre ambiguo`,
       revisionDe(revision, 'f3-4').motivo, MOTIVO_REVISION.NIF_NO_VALIDO_NOMBRE_AMBIGUO);
   }
@@ -502,8 +512,60 @@ const revisionDe = (revision, id) => revision.find(fila => fila.id === id);
   assert('F6: no hay revisión', revision.length, 0);
 
   const sinCandidato = resolverTodo([contratoPrueba('f6-3', 'EMPRESA SOLA SL', 'A00000000')]);
-  assert('F6: de relleno y sin candidato, se queda con su NIF', sinCandidato.contratos[0].entity_id, 'A00000000');
+  assert('F6: de relleno y sin candidato, id con su NIF y su nombre',
+    sinCandidato.contratos[0].entity_id, 'A00000000|empresa sola sl');
   assert('F6: …y va a revisión', sinCandidato.revision[0].motivo, MOTIVO_REVISION.NIF_NO_VALIDO_SIN_CANDIDATO);
+}
+
+// F8: dos adjudicatarios distintos con el mismo NIF de relleno o enmascarado
+for (const nif of ['A00000000', '***4567**']) {
+  const { registro, contratos: resueltos } = resolverTodo([
+    contratoPrueba('f8-1', 'ALFA SL', nif),
+    contratoPrueba('f8-2', 'ALFA SL', nif),
+    contratoPrueba('f8-3', 'BETA SA', nif),
+  ]);
+  assert(`F8 ${nif}: cada uno conserva su nombre`, porId(resueltos, 'f8-3').adjudicatario, 'BETA SA');
+  assert(`F8 ${nif}: …sin nombre original`, 'adjudicatario_original' in porId(resueltos, 'f8-3'), false);
+  assertDeep(`F8 ${nif}: son entidades distintas`,
+    resueltos.map(c => c.entity_id), [`${nif}|alfa sl`, `${nif}|alfa sl`, `${nif}|beta sa`]);
+  assert(`F8 ${nif}: el NIF no entra en el registro`, nif in registro.empresas, false);
+
+  // Con una entrada heredada de una ejecución anterior tampoco se toma su nombre
+  const heredado = new EntityResolver({ empresas: { [nif]: { nombre_canonico: 'ALFA SL', aliases: [] } } });
+  assert(`F8 ${nif}: el nombre del registro no se aplica`,
+    heredado.resolverEmpresa('BETA SA', nif).nombreCanónico, 'BETA SA');
+}
+
+// F9: el id de una persona con NIF no fiable no lleva su NIF completo y no cambia al publicarlo
+for (const [nif, mascara] of [
+  ['12345678A', '***4567**'],
+  ['12345678', '***4567*'],
+  ['12XX5678Z', '****567**'],
+  ['X1234567A', '****4567*'],
+]) {
+  const id = `${mascara}|juan perez garcia`;
+  const { resolver, contratos: resueltos } = resolverTodo([contratoPrueba('f9-1', 'JUAN PEREZ GARCIA', nif)]);
+  assert(`F9 ${mascara}: el id lleva el NIF enmascarado`, resueltos[0].entity_id, id);
+  assert(`F9 ${mascara}: con el NIF ya enmascarado da el mismo id`,
+    resolver.resolverEmpresa('JUAN PEREZ GARCIA', mascara).entityId, id);
+}
+
+// F10: entradas heredadas con un identificador no fiable
+{
+  const entrada = fuente => ({ nombre_canonico: 'ALFA SL', aliases: [], fuente });
+  const registro = construirRegistro([], {
+    empresas: {
+      A00000000: entrada(FUENTE_EMPRESA.AUTO),
+      '***4567**': entrada(FUENTE_EMPRESA.AUTO),
+      A12345678: entrada(FUENTE_EMPRESA.MANUAL),
+      A12345674: entrada(FUENTE_EMPRESA.AUTO),
+      'pf-00001': entrada(FUENTE_EMPRESA.AUTO),
+    },
+    aliases_sin_nif: {},
+    organismos: {},
+  });
+  assertDeep('F10: se quitan las automáticas no fiables; quedan las manuales y las fiables',
+    Object.keys(registro.empresas).sort(), ['A12345674', 'A12345678', 'pf-00001']);
 }
 
 // F7: nombre original, idempotencia y reconstrucción

@@ -1,8 +1,7 @@
 /**
  * scripts/lib/argumentos.js
  *
- * Lectura de opciones de línea de comandos compartida por los scripts que
- * modifican datos y exigen confirmación (eliminar-contratos.js, publicar-datos.js).
+ * Lectura de opciones de línea de comandos compartida por los scripts.
  */
 
 /** Resultado de leer la confirmación de una orden */
@@ -21,6 +20,21 @@ export const CONFIRMACION = Object.freeze({
 export function opcion(args, nombre) {
   const arg = args.find(a => a.startsWith(`--${nombre}=`));
   return arg ? arg.substring(nombre.length + 3) : null;
+}
+
+/**
+ * Número entero no negativo de una opción --nombre=N.
+ * @param {string[]} args
+ * @param {string} nombre
+ * @param {number} porDefecto - Valor si no se ha pasado la opción
+ * @returns {number}
+ * @throws {Error} Si el valor no es un número entero
+ */
+export function enteroDeOpcion(args, nombre, porDefecto) {
+  const valor = opcion(args, nombre);
+  if (valor === null) return porDefecto;
+  if (!/^\d+$/.test(valor)) throw new Error(`--${nombre} debe ser un número entero: «${valor}»`);
+  return Number.parseInt(valor, 10);
 }
 
 /**
