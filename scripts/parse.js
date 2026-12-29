@@ -323,7 +323,8 @@ function extraerContrato(entry, fuente) {
   // Resultados de adjudicación (uno por lote adjudicado, si existen)
   const tenderResults = get(contractFolder, 'cac:TenderResult') || [];
   // PLACSP repite a veces el mismo resultado: contaría dos veces en el importe
-  const adjudicaciones = sinAdjudicacionesRepetidas(tenderResults.map(extraerAdjudicacion), 'importe_adjudicacion');
+  const adjudicaciones = sinAdjudicacionesRepetidas(tenderResults.map(extraerAdjudicacion), 'importe_adjudicacion',
+    { valorEstimado: importeEstimado, numLotes });
 
   // Datos generales del contrato: el adjudicatario y la fecha del primer
   // resultado, y como importe la suma de todos los lotes adjudicados

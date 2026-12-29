@@ -93,7 +93,20 @@ Los contratos de TED cuyo anuncio no trae expediente se guardaban con la referen
 
 PLACSP publica a veces varias veces la misma adjudicación de un lote (mismo número de lote, empresa e importe; el NIF puede cambiar), y se sumaba cada vez en el importe del contrato. Las repeticiones se quitan de los lotes y del importe: 38 contratos, que pasan de 4.118,2 a 2.908,0 millones de euros (1.210,2 menos). El mayor, el 171/2019/00394 del Ayuntamiento de Madrid, pasa de 1.373,8 a 632,2 millones, que es el total de su [anuncio de adjudicación en TED](https://ted.europa.eu/es/notice/-/detail/314397-2020). `parse.js` ya no las suma.
 
-No se tocan las adjudicaciones repetidas sin número de lote, porque de ellas no se compara el lote.
+No se tocan las adjudicaciones repetidas sin número de lote, porque de ellas no se compara el lote: son de la 014.
+
+El 131/2021/06296 del Ayuntamiento de Madrid seguirá con el lote 2 dos veces (440,2 millones de más): es la misma UTE escrita como «UTE Recogida Madrid VAO» y con los nombres de sus socios, sin NIF en ninguna de las dos, así que ni el nombre ni el NIF permiten saber que es la misma.
+
+### 014-lotes-sin-numero
+
+Contratos sin lotes declarados en los que la misma adjudicación (empresa, importe y fecha) está repetida sin número de lote. Sin número pueden ser lotes o pedidos distintos, así que solo se quitan las repeticiones en dos casos:
+
+- No caben juntas en el valor estimado del contrato y una sola sí. `parse.js` aplica ya esta regla.
+- Caben, pero el anuncio de TED del contrato publica una sola: 10 contratos, anotados con su anuncio en `scripts/correcciones/014-lotes-sin-numero.json`. Al no estar en `parse.js`, una versión posterior de PLACSP podría volver a traer la repetición.
+
+Cambian 49 contratos, que pasan de 513,8 a 285,8 millones de euros (228,0 menos); en 9 de ellos el importe ya era el de una sola adjudicación y solo se quita el detalle repetido.
+
+Se dejan como están los pedidos de acuerdos marco, con importes distintos o que suman justo el valor estimado, y los repetidos que caben en él sin un anuncio que aclare cuántos son.
 
 ### Contratos de compradores del Estado cargados desde TED
 

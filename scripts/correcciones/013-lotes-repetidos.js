@@ -3,56 +3,11 @@
  *
  * Contratos con la misma adjudicación de un lote repetida (ver lib/lotes.js):
  * se guardaron antes de que parse.js quitara las repeticiones. Se quitan de
- * `lotes` y, si el importe era la suma con repeticiones (o solo el del primer
- * lote, que la 007 no corrigió por tener números repetidos), pasa a ser la
- * suma sin ellas. El importe con IVA se trata igual, por separado. Un importe
- * que no sale de los lotes no se toca.
+ * `lotes` y del importe (ver lib/correccion-lotes.js).
  */
 
-import { sumarImportes } from '../lib/importes.js';
 import { sinAdjudicacionesRepetidas } from '../lib/lotes.js';
-import { UMBRAL_IMPORTE } from '../lib/marcas-importe.js';
-
-/** Importes del contrato que se suman a partir de los lotes */
-const CAMPOS_IMPORTE = Object.freeze(['importe', 'importe_iva']);
-
-/** Qué pasa con el importe al corregir */
-const CAMBIO_IMPORTE = Object.freeze({
-  SIN_REPETICIONES: 'sin_repeticiones',
-  SIN_CAMBIOS: 'sin_cambios',
-});
-
-const TEXTO_CAMBIO = Object.freeze({
-  [CAMBIO_IMPORTE.SIN_REPETICIONES]: 'el importe pasa a la suma sin repeticiones',
-  [CAMBIO_IMPORTE.SIN_CAMBIOS]: 'el importe no cambia',
-});
-
-/**
- * @param {number} a
- * @param {number|null} b
- * @returns {boolean} Si coinciden salvo redondeos
- */
-function coinciden(a, b) {
-  return b != null && Math.abs(a - b) <= b * UMBRAL_IMPORTE.TOLERANCIA_LOTES;
-}
-
-/**
- * Valor corregido de un importe del contrato.
- * @param {object} contrato
- * @param {object[]} unicos - Lotes sin repeticiones
- * @param {string} campo - Uno de CAMPOS_IMPORTE
- * @returns {number|null}
- */
-function importeCorregido(contrato, unicos, campo) {
-  const actual = contrato[campo];
-  if (actual == null) return actual;
-  const sinRepetir = sumarImportes(unicos.map(lote => lote[campo]));
-  // La suma que hacía parse.js: se repite sin las repeticiones
-  if (coinciden(actual, sumarImportes(contrato.lotes.map(lote => lote[campo])))) return sinRepetir;
-  if (actual !== contrato.lotes[0][campo]) return actual;
-  // Solo el del primer lote: como en la 007, la suma necesita todos los lotes
-  return unicos.every(lote => lote[campo] != null) ? sinRepetir : null;
-}
+import { conLotesSinRepetir, cambioDeLotes, describirCambioDeLotes } from '../lib/correccion-lotes.js';
 
 /**
  * @param {object} contrato
@@ -60,21 +15,12 @@ function importeCorregido(contrato, unicos, campo) {
  */
 function corregir(contrato) {
   if (!contrato.lotes) return null;
-  const unicos = sinAdjudicacionesRepetidas(contrato.lotes, 'importe');
-  if (unicos.length === contrato.lotes.length) return null;
-  const importes = Object.fromEntries(CAMPOS_IMPORTE
-    .filter(campo => campo in contrato)
-    .map(campo => [campo, importeCorregido(contrato, unicos, campo)]));
-  // Como en transform.js: con una sola adjudicación no hay detalle por lotes
-  return { ...contrato, ...importes, lotes: unicos.length > 1 ? unicos : null };
+  return conLotesSinRepetir(contrato, sinAdjudicacionesRepetidas(contrato.lotes, 'importe'));
 }
 
 export default Object.freeze({
   motivo: 'Lotes repetidos: la misma adjudicación publicada varias veces se sumaba cada vez en el importe',
   corregir,
-  cambio: original => ({
-    fuente: original.fuente,
-    importe: corregir(original).importe === original.importe ? CAMBIO_IMPORTE.SIN_CAMBIOS : CAMBIO_IMPORTE.SIN_REPETICIONES,
-  }),
-  describir: ({ fuente, importe }) => `${fuente}: se quitan las adjudicaciones repetidas; ${TEXTO_CAMBIO[importe]}`,
+  cambio: original => cambioDeLotes(original, corregir(original)),
+  describir: describirCambioDeLotes,
 });
