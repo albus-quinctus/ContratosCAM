@@ -19,6 +19,8 @@
  *   sobre.html.
  * - Genera las cifras de cada organismo (organismos/, un fichero por organismo
  *   más su índice), que muestra organismo.html.
+ * - Genera las cifras de cada ayuntamiento (ayuntamientos/, igual), sumando sus
+ *   órganos (ver scripts/lib/municipios.js). También las muestra organismo.html.
  * - Genera los feeds Atom de los contratos nuevos (_site/data/feeds/, ver
  *   scripts/lib/feeds-web.js).
  * - Genera las descargas de datos.html (_site/data/descargas/): un CSV por año
@@ -48,13 +50,14 @@ import {
   RUTA_DATOS_WEB, ARCHIVO_RESUMEN, ARCHIVO_RESUMEN_RANKING, ARCHIVO_COMPLETITUD, datosWebDeArchivo, indiceWeb,
   resumenPortada, resumenRankingWeb, completitudWeb, primeraFechaMenor,
   DIR_ORGANISMOS, ARCHIVO_INDICE_ORGANISMOS, resumenOrganismosWeb,
+  ARCHIVO_INDICE_AYUNTAMIENTOS, DIR_AYUNTAMIENTOS, resumenAyuntamientosWeb,
   RUTA_DESCARGAS, ARCHIVO_INDICE_DESCARGAS, csvDeArchivo, indiceDescargas,
 } from './lib/datos-web.js';
 import { CalculosCAM, RankingCAM, Comun, EstadoUrl } from './lib/calculos-web.js';
 import { anotarDuplicados } from './lib/duplicados.js';
 import { RUTA_FEEDS, ARCHIVO_INDICE_FEEDS, feedsWeb } from './lib/feeds-web.js';
 import { CAMPO_FECHA_ALTA } from './lib/origen-campos.js';
-import { ARCHIVO_INDICADORES, calcularIndicadores } from './lib/indicadores.js';
+import { ARCHIVO_INDICADORES, calcularIndicadores, indicadoresPorGrupo } from './lib/indicadores.js';
 import { buscarNifsEnCarpeta } from './lib/privacidad.js';
 import {
   ARCHIVO_SITEMAP, ARCHIVO_ROBOTS, PAGINA_ERROR, PAGINA_INDICE,
@@ -160,6 +163,23 @@ function escribirJson(ruta, datos) {
 }
 
 /**
+ * Escribe las fichas de los organismos o de los ayuntamientos y su índice.
+ * @param {{ indice: object, fichas: Array<{ ruta: string, contenido: object }> }} resumen
+ * @param {string} carpeta - Dentro de los datos de la web
+ * @param {string} archivoIndice
+ * @returns {{ bytes: number, bytesIndice: number, bytesMayor: number }}
+ */
+function escribirFichas({ indice, fichas }, carpeta, archivoIndice) {
+  const bytesIndice = escribirJson(path.join(SALIDA_DATOS_WEB_DIR, carpeta, archivoIndice), indice);
+  const tamanos = fichas.map(({ ruta, contenido }) => escribirJson(path.join(SALIDA_DATOS_WEB_DIR, ruta), contenido));
+  return {
+    bytes: tamanos.reduce((suma, tamano) => suma + tamano, bytesIndice),
+    bytesIndice,
+    bytesMayor: Math.max(0, ...tamanos),
+  };
+}
+
+/**
  * @returns {string|null} Fecha de los datos (generado_en de meta.json), o null
  *   si no hay metadatos
  */
@@ -174,7 +194,7 @@ function leerGeneradoEn() {
  * año, más su índice, los resúmenes de la portada y del ranking, los
  * indicadores y la completitud) a partir de los contratos publicados. Las copias de un
  * contrato pueden estar en años distintos, así que se leen todos antes.
- * @returns {{ generadoEn: string|null, porAnio: Array<{ entrada: object, contratos: object[] }>, filas: object[], porDefecto: string[], organismos: string[], numListados: number, numTrozos: number, bytes: number, bytesResumen: number, bytesResumenRanking: number, bytesIndicadores: number, bytesCompletitud: number, numOrganismos: number, bytesIndiceOrganismos: number, bytesMayorOrganismo: number }}
+ * @returns {{ generadoEn: string|null, porAnio: Array<{ entrada: object, contratos: object[] }>, filas: object[], porDefecto: string[], organismos: string[], numListados: number, numTrozos: number, bytes: number, bytesResumen: number, bytesResumenRanking: number, bytesIndicadores: number, bytesCompletitud: number, numOrganismos: number, bytesIndiceOrganismos: number, bytesMayorOrganismo: number, ayuntamientos: string[], bytesAyuntamientos: number, bytesMayorAyuntamiento: number }}
  */
 function generarDatosWeb() {
   let bytes = 0;
@@ -221,21 +241,21 @@ function generarDatosWeb() {
   bytes += bytesCompletitud;
   const organismos = resumenOrganismosWeb(filasTodas, generadoEn, { CalculosCAM, RankingCAM, Comun },
     indicadores.porOrganismo);
-  const bytesIndiceOrganismos = escribirJson(
-    path.join(SALIDA_DATOS_WEB_DIR, DIR_ORGANISMOS, ARCHIVO_INDICE_ORGANISMOS), organismos.indice);
-  bytes += bytesIndiceOrganismos;
-  let bytesMayorOrganismo = 0;
-  for (const { ruta, contenido } of organismos.fichas) {
-    const bytesFicha = escribirJson(path.join(SALIDA_DATOS_WEB_DIR, ruta), contenido);
-    bytesMayorOrganismo = Math.max(bytesMayorOrganismo, bytesFicha);
-    bytes += bytesFicha;
-  }
+  const fichasOrganismos = escribirFichas(organismos, DIR_ORGANISMOS, ARCHIVO_INDICE_ORGANISMOS);
+  bytes += fichasOrganismos.bytes;
+  const ayuntamientos = resumenAyuntamientosWeb(filasTodas, generadoEn, { CalculosCAM, RankingCAM, Comun },
+    municipioDe => indicadoresPorGrupo(todos, municipioDe, CalculosCAM));
+  const fichasAyuntamientos = escribirFichas(ayuntamientos, DIR_AYUNTAMIENTOS, ARCHIVO_INDICE_AYUNTAMIENTOS);
+  bytes += fichasAyuntamientos.bytes;
   return {
     generadoEn, porAnio: porAnioAnotado, filas: filasTodas,
     porDefecto: indice.porDefecto, numListados: entradasIndice.length, numTrozos, bytes,
     bytesResumen, bytesResumenRanking, bytesIndicadores, bytesCompletitud,
     organismos: organismos.indice.organismos.map(o => o.nombre),
-    numOrganismos: organismos.fichas.length, bytesIndiceOrganismos, bytesMayorOrganismo,
+    numOrganismos: organismos.fichas.length,
+    bytesIndiceOrganismos: fichasOrganismos.bytesIndice, bytesMayorOrganismo: fichasOrganismos.bytesMayor,
+    ayuntamientos: ayuntamientos.indice.ayuntamientos.map(a => a.nombre),
+    bytesAyuntamientos: fichasAyuntamientos.bytes, bytesMayorAyuntamiento: fichasAyuntamientos.bytesMayor,
   };
 }
 
@@ -358,9 +378,11 @@ function generarIdiomas(porDefecto) {
  * @param {ReturnType<typeof generarDatosWeb>} datosWeb
  * @returns {{ numUrls: number, bytes: number }} Del sitemap
  */
-function generarBuscadores(paginas, { organismos, generadoEn }) {
+function generarBuscadores(paginas, { organismos, ayuntamientos, generadoEn }) {
   const urlSitio = leerUrlSitio();
-  const { contenido, numUrls, bytes } = sitemapWeb({ urlSitio, idiomas: IDIOMAS, paginas, organismos, generadoEn });
+  const { contenido, numUrls, bytes } = sitemapWeb({
+    urlSitio, idiomas: IDIOMAS, paginas, organismos, ayuntamientos, generadoEn,
+  });
   fs.writeFileSync(path.join(SALIDA_DIR, ARCHIVO_SITEMAP), contenido);
   fs.writeFileSync(path.join(SALIDA_DIR, ARCHIVO_ROBOTS), robotsWeb(urlSitio));
   const plantillaError = fs.readFileSync(path.join(WEB_DIR, PAGINA_ERROR), 'utf8');
@@ -401,6 +423,8 @@ function main() {
   console.log(`   Completitud: ${(datosWeb.bytesCompletitud / BYTES_POR_KB).toFixed(1)} KB`);
   console.log(`   Organismos: ${datosWeb.numOrganismos} fichas; índice ${(datosWeb.bytesIndiceOrganismos / BYTES_POR_KB).toFixed(1)} KB, ` +
     `la mayor ${(datosWeb.bytesMayorOrganismo / BYTES_POR_KB).toFixed(1)} KB`);
+  console.log(`   Ayuntamientos: ${datosWeb.ayuntamientos.length} fichas, ` +
+    `${(datosWeb.bytesAyuntamientos / BYTES_POR_KB).toFixed(1)} KB; la mayor ${(datosWeb.bytesMayorAyuntamiento / BYTES_POR_KB).toFixed(1)} KB`);
   console.log(`   Descargas: ${descargas.numCsv} CSV y su índice, ${(descargas.bytes / BYTES_POR_MB).toFixed(1)} MB añadidos`);
   console.log(`   Feeds Atom: ${feeds.numFeeds} (${feeds.numEmpresas} de empresa), ` +
     `${(feeds.bytes / BYTES_POR_MB).toFixed(1)} MB; índice ${(feeds.bytesIndice / BYTES_POR_KB).toFixed(1)} KB`);

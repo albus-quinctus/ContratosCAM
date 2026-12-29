@@ -51,6 +51,13 @@ assert('sin fecha de datos no hay lastmod',
   sitemapWeb({ ...SITIO, generadoEn: null }).contenido.includes('<lastmod>'), false);
 assert('dos generaciones son idénticas', sitemapWeb(SITIO).contenido, contenido);
 
+const conAyuntamiento = sitemapWeb({ ...SITIO, ayuntamientos: ['Rivas-Vaciamadrid'] });
+assertDeep('cada ayuntamiento tiene además una URL por idioma, con su nombre',
+  parser.parse(conAyuntamiento.contenido).urlset.url.flatMap(u => [...new URL(u.loc).searchParams])
+    .filter(([parametro]) => parametro === 'ayuntamiento'),
+  IDIOMAS.map(() => ['ayuntamiento', 'Rivas-Vaciamadrid']));
+assert('…y ninguna más', conAyuntamiento.numUrls, numUrls + IDIOMAS.length);
+
 let errorLimite = null;
 try {
   sitemapWeb({ ...SITIO, organismos: Array.from({ length: MAX_URLS_SITEMAP / IDIOMAS.length }, (_, i) => `O${i}`) });

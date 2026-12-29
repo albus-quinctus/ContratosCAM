@@ -5,6 +5,8 @@
  *
  *   data/feeds/contratos.xml          ← todos
  *   data/feeds/organismos/<id>.xml    ← uno por organismo, con el id de su ficha (data/web/organismos/)
+ *   data/feeds/ayuntamientos/<id>.xml ← uno por ayuntamiento, con los contratos de sus órganos y el
+ *                                       id de su ficha (data/web/ayuntamientos/)
  *   data/feeds/empresas/<id>.xml      ← uno por empresa con MIN_CONTRATOS_FEED_EMPRESA contratos o más
  *   data/feeds/indice.json            ← fichero del feed de cada empresa, por su clave del ranking
  *
@@ -17,14 +19,16 @@
 
 import fs from 'fs';
 import { anioDe } from './almacen-contratos.js';
-import { archivosOrganismos, archivosPorNombre } from './datos-web.js';
+import { archivosPorNombre } from './datos-web.js';
 import { CalculosCAM, RankingCAM, Comun, EstadoUrl } from './calculos-web.js';
+import { ayuntamientoDeOrgano } from './municipios.js';
 
 /** Carpeta de los feeds dentro del sitio (también la usa src/web/js/datos.js) */
 export const RUTA_FEEDS = 'data/feeds';
 export const ARCHIVO_FEED_GLOBAL = 'contratos.xml';
 export const DIR_FEEDS_ORGANISMOS = 'organismos/';
 export const DIR_FEEDS_EMPRESAS = 'empresas/';
+export const DIR_FEEDS_AYUNTAMIENTOS = 'ayuntamientos/';
 
 /** Índice de los feeds de empresa y versión de su formato (también los usa src/web/js/datos.js) */
 export const ARCHIVO_INDICE_FEEDS = 'indice.json';
@@ -46,11 +50,13 @@ const TAG = Object.freeze({
   FEED_GLOBAL: 'feed/contratos',
   FEED_ORGANISMO: 'feed/organismos/',
   FEED_EMPRESA: 'feed/empresas/',
+  FEED_AYUNTAMIENTO: 'feed/ayuntamientos/',
 });
 
 const NOMBRE_SITIO = 'ContratosCAM';
 const SUBTITULO = 'Contratos nuevos en ContratosCAM. Se actualiza cada semana.';
 const TITULO_GLOBAL = 'contratos nuevos';
+const PREFIJO_TITULO_AYUNTAMIENTO = 'Ayuntamiento de ';
 // Fecha de un feed vacío cuando no se conoce la de los datos
 const FECHA_SIN_DATOS = '1970-01-01T00:00:00.000Z';
 
@@ -199,19 +205,31 @@ export function feedsWeb(filas, fechasAlta, contexto) {
     tag: TAG.FEED_GLOBAL, titulo: TITULO_GLOBAL, ruta: ARCHIVO_FEED_GLOBAL, contratos: conAlta.filter(esNuevo),
   })];
 
-  const porOrganismo = new Map();
-  for (const contrato of conAlta) {
-    if (!contrato.organismo) continue;
-    if (!porOrganismo.has(contrato.organismo)) porOrganismo.set(contrato.organismo, []);
-    if (esNuevo(contrato)) porOrganismo.get(contrato.organismo).push(contrato);
-  }
-  const archivos = archivosOrganismos([...porOrganismo.keys()]);
-  for (const [nombre, contratos] of porOrganismo) {
-    const id = idDe(archivos.get(nombre));
-    ficheros.push(generar({
-      tag: TAG.FEED_ORGANISMO + id, titulo: nombre, ruta: DIR_FEEDS_ORGANISMOS + id + EXTENSION_FEED, contratos,
-    }));
-  }
+  // Un feed por cada grupo (organismo o ayuntamiento), también si no tiene nada nuevo
+  const generarGrupos = ({ claveDe, colectivo, tag, dir, titulo }) => {
+    const grupos = new Map();
+    for (const contrato of conAlta) {
+      const clave = claveDe(contrato);
+      if (!clave) continue;
+      if (!grupos.has(clave)) grupos.set(clave, []);
+      if (esNuevo(contrato)) grupos.get(clave).push(contrato);
+    }
+    const archivos = archivosPorNombre([...grupos.keys()], colectivo);
+    for (const [nombre, contratos] of grupos) {
+      const id = idDe(archivos.get(nombre));
+      ficheros.push(generar({
+        tag: tag + id, titulo: titulo(nombre), ruta: dir + id + EXTENSION_FEED, contratos,
+      }));
+    }
+  };
+  generarGrupos({
+    claveDe: c => c.organismo, colectivo: 'organismos', tag: TAG.FEED_ORGANISMO,
+    dir: DIR_FEEDS_ORGANISMOS, titulo: nombre => nombre,
+  });
+  generarGrupos({
+    claveDe: c => ayuntamientoDeOrgano(c.organismo ?? ''), colectivo: 'ayuntamientos', tag: TAG.FEED_AYUNTAMIENTO,
+    dir: DIR_FEEDS_AYUNTAMIENTOS, titulo: municipio => PREFIJO_TITULO_AYUNTAMIENTO + municipio,
+  });
 
   const empresas = empresasConFeed(conAlta);
   const archivosEmpresas = archivosPorNombre(empresas.map(e => e.clave), 'empresas');

@@ -669,5 +669,25 @@
   },
   "glosario": {
     "titulo": "Glossary"
+  },
+  "ayuntamiento": {
+    "antetitulo": "Town council",
+    "nombre": "{{municipio}} Town Council",
+    "cifrasAria": "Town council figures",
+    "queSuma_one": "Total of its contracting body; municipal companies, autonomous agencies and other bodies are not included.",
+    "queSuma_other": "Total of its {{count, number}} contracting bodies; municipal companies, autonomous agencies and other bodies are not included.",
+    "noEncontrado": "Town council not found",
+    "noEncontradoTexto": "There are no contracts from any body of a town council with that name.",
+    "verTodo": "See the whole {{municipio}} Town Council",
+    "organos": "Its contracting bodies",
+    "organosNota": "The figures on this page are the total of these bodies.",
+    "entes": "Linked bodies",
+    "entesNota": "Municipal companies and agencies that award their own contracts. They are not included in the figures on this page, and the list may be incomplete.",
+    "buscar": "Find your town council",
+    "buscarPlaceholder": "Municipality name",
+    "ver": "See its page",
+    "varios": "Several municipalities match that name:",
+    "ninguno": "There is no town council page with that name.",
+    "error": "The list of town councils could not be loaded."
   }
 }

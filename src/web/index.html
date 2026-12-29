@@ -121,6 +121,14 @@
       </div>
     </section>
 
+    <form class="buscador-ayuntamiento" id="form-ayuntamiento" role="search">
+      <label for="input-ayuntamiento" data-i18n="ayuntamiento.buscar">Busca tu ayuntamiento</label>
+      <input type="search" id="input-ayuntamiento" class="filter-input" list="lista-municipios" autocomplete="off" placeholder="Nombre del municipio" data-i18n-placeholder="ayuntamiento.buscarPlaceholder" />
+      <datalist id="lista-municipios"></datalist>
+      <button type="submit" class="btn btn--secondary" data-i18n="ayuntamiento.ver">Ver su ficha</button>
+      <p class="buscador-ayuntamiento-resultado" id="resultado-ayuntamiento" role="status"></p>
+    </form>
+
     <!-- ═══════════════════════════════════════════════════════════ BUSCADOR -->
     <section class="search-section" id="buscador" aria-label="Búsqueda y filtros" data-i18n-aria-label="indice.busquedaAria">
       <div class="search-bar">
@@ -402,6 +410,7 @@
   <script src="js/presentacion.js" defer></script>
   <script src="js/comun.js" defer></script>
   <script src="js/estado-url.js" defer></script>
+  <script src="js/buscador-ayuntamiento.js" defer></script>
   <script src="js/app.js" defer></script>
 </body>
 </html>

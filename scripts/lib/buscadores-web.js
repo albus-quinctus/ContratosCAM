@@ -4,7 +4,7 @@
  * Lo que build-web.js escribe para los buscadores y para las direcciones que no
  * existen:
  *
- *   sitemap.xml   ← páginas y fichas de organismo de cada idioma, con sus alternativas
+ *   sitemap.xml   ← páginas y fichas de organismo y de ayuntamiento de cada idioma, con sus alternativas
  *   robots.txt    ← permite todo menos las descargas masivas y anuncia el sitemap
  *   404.html      ← a partir de src/web/404.html (GitHub Pages la sirve en
  *                   cualquier ruta que no exista)
@@ -63,10 +63,10 @@ export function alternativas(idiomas, urlEn) {
   ];
 }
 
-/** URL de la ficha de un organismo, escrita como los enlaces de la web. */
-function urlOrganismo(urlSitio, idioma, nombre) {
+/** URL de la ficha de un organismo o un ayuntamiento, escrita como los enlaces de la web. */
+function urlFicha(urlSitio, idioma, parametro, nombre) {
   const url = new URL(urlPagina(urlSitio, idioma, EstadoUrl.PAGINA.ORGANISMO));
-  url.searchParams.set(EstadoUrl.PARAMETRO.ORGANISMO, nombre);
+  url.searchParams.set(parametro, nombre);
   return url.href;
 }
 
@@ -89,15 +89,20 @@ function entradasUrl(idiomas, urlEn, fecha) {
  * @param {Array<{ codigo: string, ruta: string }>} sitio.idiomas
  * @param {string[]} sitio.paginas - Ficheros .html de cada idioma
  * @param {string[]} sitio.organismos - Nombres, como en el índice de sus fichas
+ * @param {string[]} [sitio.ayuntamientos] - Municipios, como en el índice de sus fichas
  * @param {string|null} sitio.generadoEn - meta.generado_en: fecha de los datos
  * @returns {{ contenido: string, numUrls: number, bytes: number }}
  * @throws {Error} Si supera los límites de un sitemap
  */
-export function sitemapWeb({ urlSitio, idiomas, paginas, organismos, generadoEn }) {
+export function sitemapWeb({ urlSitio, idiomas, paginas, organismos, ayuntamientos = [], generadoEn }) {
   const fecha = generadoEn?.slice(0, LARGO_FECHA);
   const contenidos = [
     ...paginas.map(pagina => idioma => urlPagina(urlSitio, idioma, pagina)),
-    ...organismos.map(nombre => idioma => urlOrganismo(urlSitio, idioma, nombre)),
+    ...[
+      [EstadoUrl.PARAMETRO.ORGANISMO, organismos],
+      [EstadoUrl.PARAMETRO.AYUNTAMIENTO, ayuntamientos],
+    ].flatMap(([parametro, nombres]) =>
+      nombres.map(nombre => idioma => urlFicha(urlSitio, idioma, parametro, nombre))),
   ];
   const entradas = contenidos.flatMap(urlEn => entradasUrl(idiomas, urlEn, fecha));
   const contenido = [

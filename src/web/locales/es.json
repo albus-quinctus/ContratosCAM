@@ -669,5 +669,25 @@
   },
   "glosario": {
     "titulo": "Glosario"
+  },
+  "ayuntamiento": {
+    "antetitulo": "Ficha de ayuntamiento",
+    "nombre": "Ayuntamiento de {{municipio}}",
+    "cifrasAria": "Cifras del ayuntamiento",
+    "queSuma_one": "Suma de su órgano de contratación; no incluye empresas, organismos autónomos ni otros entes.",
+    "queSuma_other": "Suma de sus {{count, number}} órganos de contratación; no incluye empresas, organismos autónomos ni otros entes.",
+    "noEncontrado": "Ayuntamiento no encontrado",
+    "noEncontradoTexto": "No hay contratos de ningún órgano de un ayuntamiento con ese nombre.",
+    "verTodo": "Ver todo el Ayuntamiento de {{municipio}}",
+    "organos": "Sus órganos de contratación",
+    "organosNota": "Las cifras de esta ficha son la suma de estos órganos.",
+    "entes": "Entes vinculados",
+    "entesNota": "Empresas y organismos municipales que contratan por su cuenta. No se suman en las cifras de esta ficha, y puede que no estén todos.",
+    "buscar": "Busca tu ayuntamiento",
+    "buscarPlaceholder": "Nombre del municipio",
+    "ver": "Ver su ficha",
+    "varios": "Hay varios municipios con ese nombre:",
+    "ninguno": "No hay ficha de ningún ayuntamiento con ese nombre.",
+    "error": "No se ha podido cargar la lista de ayuntamientos."
   }
 }
