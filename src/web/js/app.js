@@ -49,14 +49,6 @@ const SELECTOR_SIN_OBJETO = '#tabla-body [data-sin-objeto]';
 // Botón que vuelve a pedir los objetos, junto al aviso de que han fallado
 const ID_BOTON_REINTENTAR = 'btn-reintentar-objetos';
 
-// Columnas del CSV exportado, en orden (también son las claves de cada contrato)
-const CAMPOS_CSV = Object.freeze([
-  'expediente', 'objeto', 'tipo', 'procedimiento', 'organismo',
-  'importe', 'importe_iva', 'valor_estimado', 'acuerdo_marco', 'avisos_importe',
-  'adjudicatario', 'nif_adjudicatario',
-  'fecha_publicacion', 'fecha_adjudicacion', 'url_origen',
-]);
-
 // Comienzo del nombre del CSV exportado
 const PREFIJO_CSV = 'contratoscam';
 
@@ -90,7 +82,8 @@ const { Filtros, EstadoUrl } = window;
 const {
   SIN_DATO, CLASE_BADGE_DEFECTO,
   formatearNumero, formatearImporte, formatearFecha, esc, sanitizarUrl, debounce, badgeClass,
-  textoFechaDatos, mostrarFechaActualizacion, descargarCsv, inicializarModalSobre, prepararDialogoDetalle,
+  textoFechaDatos, mostrarFechaActualizacion, CAMPOS_CSV, filasContratosCsv, descargarCsv, inicializarModalSobre,
+  prepararDialogoDetalle,
   urlAvisarError, mostrarEstadoModal,
   normalizarTexto, contieneTerminos, prepararPorTandas, alPulsarFila, habilitarControles,
 } = window.Comun;
@@ -946,7 +939,7 @@ async function exportarCsv() {
     // Un CSV sin los objetos estaría incompleto
     if (completos.some(DatosCAM.faltaObjeto)) throw new Error('Faltan objetos de los contratos a exportar');
     boton.textContent = t('comun.exportarCsv');
-    descargarCsv(PREFIJO_CSV, CAMPOS_CSV, completos.map(c => CAMPOS_CSV.map(k => c[k])));
+    descargarCsv(PREFIJO_CSV, CAMPOS_CSV, filasContratosCsv(completos));
   } catch (err) {
     console.error(err);
     boton.textContent = t('comun.errorCsv');

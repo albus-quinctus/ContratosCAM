@@ -1504,6 +1504,37 @@ body:has(dialog.modal[open]) { overflow: hidden; }
 .pagina-sobre section { margin-top: 2rem; }
 .pagina-sobre .modal-sobre-content p + p { margin-top: .6rem; }
 
+/* ── Página de datos ─────────────────────────────────────────────────────── */
+/* Más grande que la tabla de una gráfica: es el contenido de la página */
+.pagina-datos .tabla-grafica { margin-bottom: .75rem; font-size: .85rem; }
+.pagina-datos .tabla-grafica th,
+.pagina-datos .tabla-grafica td { padding-top: .4rem; padding-bottom: .4rem; }
+
+/* La descripción de cada columna es texto, no una cifra */
+#tabla-diccionario th { vertical-align: top; white-space: nowrap; }
+#tabla-diccionario td,
+#tabla-diccionario thead th:last-child { text-align: left; }
+
+#tabla-descargas thead th:not(:first-child),
+#tabla-descargas td { padding-left: .5rem; text-align: right; }
+#tabla-descargas td a { white-space: nowrap; }
+
+/* En pantallas estrechas, cada descripción va bajo el nombre de su columna */
+@media (max-width: 600px) {
+  #tabla-diccionario thead th { display: none; }
+  #tabla-diccionario tbody th,
+  #tabla-diccionario tbody td { display: block; padding-left: 0; }
+  #tabla-diccionario tbody th { padding-bottom: 0; border-bottom: 0; }
+  #tabla-diccionario tbody td { padding-top: .15rem; }
+}
+
+.cita {
+  padding-left: .9rem;
+  border-left: 3px solid var(--color-rule);
+  font-family: var(--font-serif);
+  overflow-wrap: anywhere;
+}
+
 /* ── Ficha de organismo ──────────────────────────────────────────────────── */
 .pagina-organismo {
   padding-top: 1.75rem;

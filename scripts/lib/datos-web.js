@@ -16,6 +16,11 @@
  *   data/web/objeto/<año>.json            ← los campos de CAMPOS_APARTE de esos mismos contratos
  *   data/web/detalle/<año>-<kkk>.json     ← el resto de campos, en trozos de TAMANO_TROZO contratos
  *
+ * Además, las descargas de la página de datos (datos.html), fuera de data/web:
+ *
+ *   data/descargas/indice.json            ← filas y tamaño de las descargas de cada año y fecha de los datos
+ *   data/descargas/contratos-<año>.csv    ← los contratos de un año, con las columnas del CSV de la web
+ *
  * El listado y los objetos de un año van por columnas y tienen los contratos en
  * el mismo orden que su fichero completo:
  *
@@ -99,6 +104,18 @@ export const VERSION_COMPLETITUD = 1;
 export const DIR_ORGANISMOS = 'organismos/';
 export const ARCHIVO_INDICE_ORGANISMOS = 'indice.json';
 export const VERSION_ORGANISMOS = 1;
+
+/**
+ * Carpeta de las descargas dentro del sitio, su índice y versión de su formato
+ * (también los usa src/web/js/datos.js)
+ */
+export const RUTA_DESCARGAS = 'data/descargas';
+export const ARCHIVO_INDICE_DESCARGAS = 'indice.json';
+export const VERSION_DESCARGAS = 1;
+
+// Comienzo y extensión del nombre del CSV de cada año
+const PREFIJO_DESCARGA = 'contratos-';
+const EXTENSION_CSV = '.csv';
 
 // Caracteres del sha256 del nombre que identifican el fichero de un organismo
 const LARGO_ID_ORGANISMO = 12;
@@ -691,4 +708,35 @@ export function resumenOrganismosWeb(contratos, generadoEn, web) {
       contenido: { version: VERSION_ORGANISMOS, ...organismo },
     })),
   };
+}
+
+/**
+ * CSV descargable de un fichero de contratos: las mismas columnas, valores y
+ * formato que el que se exporta desde la portada.
+ * Función pura: no escribe nada.
+ * @param {string} archivo - Fichero del año (p. ej. "2026.json")
+ * @param {object[]} contratos - Contratos del fichero, en su orden
+ * @param {object} comun - Comun (ver lib/calculos-web.js)
+ * @returns {{ nombre: string, contenido: string }}
+ */
+export function csvDeArchivo(archivo, contratos, comun) {
+  const completos = contratos.map(c => ({
+    ...compactar(c, CAMPOS_LISTADO, DERIVADOS_LISTADO),
+    ...compactar(c, CAMPOS_DETALLE, DERIVADOS_DETALLE),
+  }));
+  return {
+    nombre: PREFIJO_DESCARGA + baseDe(archivo) + EXTENSION_CSV,
+    contenido: comun.textoCsv(comun.CAMPOS_CSV, comun.filasContratosCsv(completos)),
+  };
+}
+
+/**
+ * Índice de las descargas, que lee la página de datos.
+ * @param {Array<{ anio: string|null, filas: number, csv: { ruta: string, bytes: number }, json: { ruta: string, bytes: number } }>} archivos -
+ *   En el orden del índice de contratos, con las rutas relativas a la raíz del sitio
+ * @param {string|null} generadoEn - meta.generado_en
+ * @returns {{ version: number, generado_en: string|null, archivos: object[] }}
+ */
+export function indiceDescargas(archivos, generadoEn) {
+  return { version: VERSION_DESCARGAS, generado_en: generadoEn, archivos };
 }

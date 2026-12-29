@@ -52,7 +52,7 @@ const ENLACE_ANUNCIO = '#modal-content a[href^="http"]';
 const CELDA_ENLACE_RANKING = 'td.modal-contrato-link';
 // Columnas del CSV exportado, tal como se publican (se escriben aquí a propósito:
 // el test avisa si cambian)
-const CABECERA_CSV = 'expediente;objeto;tipo;procedimiento;organismo;importe;importe_iva;valor_estimado;acuerdo_marco;avisos_importe;adjudicatario;nif_adjudicatario;fecha_publicacion;fecha_adjudicacion;url_origen';
+const CABECERA_CSV = 'id;expediente;objeto;tipo;procedimiento;organismo;importe;importe_iva;valor_estimado;acuerdo_marco;avisos_importe;duplicado_de;fuera_de_totales;adjudicatario;nif_adjudicatario;fecha_publicacion;fecha_adjudicacion;url_origen';
 // Una fila del CSV con la URL del anuncio al final (campo url_origen)
 const FILA_CSV_CON_URL = /;https?:\/\/[^;\r\n]+\r?$/m;
 const BOM = '\uFEFF';

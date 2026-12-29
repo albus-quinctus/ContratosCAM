@@ -90,6 +90,7 @@ contratoscam/
 │   ├── index.html         # Página principal: buscador, filtros, tabla, gráficas
 │   ├── ranking.html       # Página de ranking de adjudicatarios
 │   ├── sobre.html         # Página "Sobre este proyecto" (objetivo, metodología, contribuir, marco legal)
+│   ├── datos.html         # Descargas por año, licencia, cita y diccionario de columnas
 │   ├── css/styles.css     # Estilos responsive (breakpoints 900/600/400px)
 │   ├── img/               # Imagen para compartir en redes (compartir.png)
 │   ├── js/

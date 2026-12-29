@@ -4,8 +4,9 @@
  * Utilidades compartidas por index.html (app.js) y ranking.html (ranking.js):
  * formato de importes y fechas, escapado de HTML y URLs, normalización de
  * textos para buscar y agrupar, clase del badge de tipo, filas de tabla, fecha
- * de actualización, descarga de CSV y diálogos (ficha de detalle y "Sobre los
- * datos").
+ * de actualización, columnas y formato del CSV (que también usa el build, ver
+ * scripts/lib/calculos-web.js), su descarga y diálogos (ficha de detalle y
+ * "Sobre los datos").
  */
 
 ;(function () {
@@ -82,6 +83,20 @@ const FIN_FILA_CSV = '\r\n';
 const SEPARADOR_LISTA_CSV = ' | ';
 // Marca de orden de bytes: Excel abre el CSV como UTF-8
 const BOM = '\uFEFF';
+
+/**
+ * Columnas del CSV de contratos, en orden (también son las claves de cada
+ * contrato). Cada una tiene su descripción en los locales.
+ */
+const CAMPOS_CSV = Object.freeze([
+  'id', 'expediente', 'objeto', 'tipo', 'procedimiento', 'organismo',
+  'importe', 'importe_iva', 'valor_estimado', 'acuerdo_marco', 'avisos_importe',
+  'duplicado_de', 'fuera_de_totales',
+  'adjudicatario', 'nif_adjudicatario',
+  'fecha_publicacion', 'fecha_adjudicacion', 'url_origen',
+]);
+// Prefijo de la traducción de la descripción de cada columna (locales: datos.columnas)
+const PREFIJO_CLAVE_COLUMNA = 'datos.columnas.';
 
 // Repositorio del proyecto, y plantilla y título (el `title:` de la plantilla,
 // en .github/ISSUE_TEMPLATE/) de las issues de errores en los datos
@@ -318,6 +333,25 @@ function escaparCsv(valor) {
 }
 
 /**
+ * Texto de un CSV con la cabecera y las filas dadas, con su BOM.
+ * @param {ReadonlyArray<string>} cabecera - Nombres de las columnas
+ * @param {Array<Array<*>>} filas - Valores de cada fila, en el orden de la cabecera
+ * @returns {string}
+ */
+function textoCsv(cabecera, filas) {
+  const lineas = [cabecera, ...filas].map(fila => fila.map(escaparCsv).join(SEPARADOR_CSV));
+  return BOM + lineas.join(FIN_FILA_CSV);
+}
+
+/**
+ * @param {object[]} contratos - Contratos completos
+ * @returns {Array<Array<*>>} La fila de cada uno, con los valores de CAMPOS_CSV
+ */
+function filasContratosCsv(contratos) {
+  return contratos.map(contrato => CAMPOS_CSV.map(campo => contrato[campo]));
+}
+
+/**
  * Descarga un CSV con la cabecera y las filas dadas. El fichero se llama
  * `<prefijo>-<AAAA-MM-DD>.csv`.
  * @param {string} prefijo - Comienzo del nombre del fichero
@@ -325,8 +359,7 @@ function escaparCsv(valor) {
  * @param {Array<Array<*>>} filas - Valores de cada fila, en el orden de la cabecera
  */
 function descargarCsv(prefijo, cabecera, filas) {
-  const lineas = [cabecera, ...filas].map(fila => fila.map(escaparCsv).join(SEPARADOR_CSV));
-  const blob = new Blob([BOM + lineas.join(FIN_FILA_CSV)], { type: 'text/csv;charset=utf-8;' });
+  const blob = new Blob([textoCsv(cabecera, filas)], { type: 'text/csv;charset=utf-8;' });
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;
@@ -449,6 +482,10 @@ window.Comun = Object.freeze({
   badgeClass,
   textoFechaDatos,
   mostrarFechaActualizacion,
+  CAMPOS_CSV,
+  PREFIJO_CLAVE_COLUMNA,
+  textoCsv,
+  filasContratosCsv,
   descargarCsv,
   urlAvisarError,
   mostrarEstadoModal,

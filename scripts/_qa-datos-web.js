@@ -10,6 +10,7 @@
  */
 
 import fs from 'fs';
+import os from 'os';
 import path from 'path';
 import vm from 'vm';
 import { fileURLToPath } from 'url';
@@ -22,8 +23,10 @@ import {
   CAMPOS_APARTE, COLUMNAS_CON_DICCIONARIO, VERSION_LISTADO, columnar, rutaObjeto,
   ARCHIVO_RESUMEN_RANKING, VERSION_RESUMEN_RANKING, resumenRankingWeb,
   DIR_ORGANISMOS, ARCHIVO_INDICE_ORGANISMOS, VERSION_ORGANISMOS,
+  RUTA_DESCARGAS, ARCHIVO_INDICE_DESCARGAS, VERSION_DESCARGAS, csvDeArchivo, indiceDescargas,
 } from './lib/datos-web.js';
-import { CalculosCAM, RankingCAM } from './lib/calculos-web.js';
+import { CalculosCAM, RankingCAM, Comun } from './lib/calculos-web.js';
+import { buscarNifsEnCarpeta } from './lib/privacidad.js';
 import { nifsSinEnmascarar } from './lib/enmascarar-nif.js';
 import { claveEmpresa } from './lib/entity-resolver.js';
 import { sumarImportes } from './lib/importes.js';
@@ -603,10 +606,14 @@ console.log('\n📋 Tests: ningún campo que use la web se queda fuera');
     .flatMap(nombre => [...leerJsWeb(nombre).matchAll(CAMPO_DE_CONTRATO)].map(m => m[1])));
   assert('Se encuentran campos del detalle en la web', CAMPOS_DETALLE.some(campo => usadosEnTotal.has(campo)), true);
 
-  const columnasCsv = leerJsWeb('app.js').match(/const CAMPOS_CSV = Object\.freeze\(\[([^\]]*)\]\)/);
-  assert('Se encuentran las columnas del CSV en app.js', columnasCsv !== null, true);
+  assert('El CSV tiene columnas', Comun.CAMPOS_CSV.length > 0, true);
   assertDeep('Todas las columnas del CSV se publican',
-    [...columnasCsv[1].matchAll(/'([a-z_]+)'/g)].map(m => m[1]).filter(campo => !publicados.has(campo)), []);
+    Comun.CAMPOS_CSV.filter(campo => !publicados.has(campo)), []);
+  for (const idioma of ['es', 'en']) {
+    const locale = JSON.parse(fs.readFileSync(path.join(LOCALES_DIR, `${idioma}.json`), 'utf-8'));
+    assertDeep(`locales/${idioma}.json: cada columna del CSV, y ninguna más, tiene descripción`,
+      Object.keys(locale.datos.columnas), [...Comun.CAMPOS_CSV]);
+  }
 
   const completo = contrato(1);
   const resultado = datosWebDeArchivo(ENTRADA_2026, [completo], TROZO_PRUEBA);
@@ -757,6 +764,50 @@ console.log('\n📋 Tests: marcas de importe en la web (locales y sobre.html)');
     [valorConstante(datosJs, 'ANCLA_COMO_LEER_CIFRAS'), valorConstante(datosJs, 'ANCLA_ACUERDO_MARCO'),
       valorConstante(datosJs, 'ANCLA_DUPLICADOS'),
       ...AVISOS.map(aviso => prefijo + aviso)].filter(ancla => !anclas.has(ancla)), []);
+}
+
+console.log('\n📋 Tests: descargas anuales (CSV e índice)');
+
+{
+  const PERSONA_ENMASCARADA = '***4567**';
+  const lote = [
+    contrato(1, { objeto: 'Obra "A"; fase 1\nsegunda línea' }),
+    contrato(2, { adjudicatario: 'Persona Física', nif_adjudicatario: PERSONA_ENMASCARADA, importe: null }),
+  ];
+  const { nombre, contenido } = csvDeArchivo(ENTRADA_2026.archivo, lote, Comun);
+  const [cabecera, ...resto] = contenido.split('\r\n');
+
+  assert('El CSV se llama como su año', nombre, 'contratos-2026.csv');
+  assert('El de los contratos sin fecha lo dice',
+    csvDeArchivo(ARCHIVO_SIN_FECHA, [], Comun).nombre, 'contratos-sin-fecha.csv');
+  assert('Lleva BOM y la cabecera son las columnas del CSV', cabecera, `\uFEFF${Comun.CAMPOS_CSV.join(';')}`);
+  assert('Tiene una fila por contrato', resto.length, lote.length);
+  assert('Escapa comillas, separadores y saltos de línea',
+    resto[0].includes(';"Obra ""A""; fase 1\nsegunda línea";'), true);
+  assert('La persona física va enmascarada', resto[1].includes(`;Persona Física;${PERSONA_ENMASCARADA};`), true);
+  assert('Es el mismo texto que genera la web con el contrato completo',
+    contenido, Comun.textoCsv(Comun.CAMPOS_CSV, Comun.filasContratosCsv(lote)));
+
+  const carpeta = fs.mkdtempSync(path.join(os.tmpdir(), 'descargas-'));
+  try {
+    fs.writeFileSync(path.join(carpeta, nombre), contenido);
+    assert('El CSV enmascarado pasa la comprobación de privacidad', buscarNifsEnCarpeta(carpeta).hallazgos.length, 0);
+    fs.writeFileSync(path.join(carpeta, nombre),
+      csvDeArchivo(ENTRADA_2026.archivo, [contrato(1, { nif_adjudicatario: '12345678Z' })], Comun).contenido);
+    assert('La comprobación de privacidad detecta un NIF sin enmascarar en un CSV',
+      buscarNifsEnCarpeta(carpeta).hallazgos.length, 1);
+  } finally {
+    fs.rmSync(carpeta, { recursive: true, force: true });
+  }
+
+  assertDeep('El índice lleva versión, fecha de los datos y archivos',
+    indiceDescargas([], '2026-12-21T16:00:00.000Z'),
+    { version: VERSION_DESCARGAS, generado_en: '2026-12-21T16:00:00.000Z', archivos: [] });
+  const datosJs = leerJsWeb('datos.js');
+  assertDeep('datos.js usa la carpeta, el índice y la versión de las descargas',
+    [valorConstante(datosJs, 'RUTA_DESCARGAS'), valorConstante(datosJs, 'ARCHIVO_INDICE_DESCARGAS'),
+      numeroConstante(datosJs, 'VERSION_DESCARGAS')],
+    [`${RUTA_DESCARGAS}/`, ARCHIVO_INDICE_DESCARGAS, VERSION_DESCARGAS]);
 }
 
 console.log('\n📋 Tests: la plantilla de «Avisar de un error» (src/web/js/comun.js)');
