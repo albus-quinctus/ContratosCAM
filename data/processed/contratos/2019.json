@@ -409,8 +409,8 @@
     "importe": 190000,
     "importe_iva": 229900,
     "valor_estimado": 190000,
-    "cpv": "9330000",
-    "cpv_descripcion": null,
+    "cpv": "09330000",
+    "cpv_descripcion": "Productos petrolíferos y combustibles",
     "duracion_meses": 3,
     "num_lotes": null,
     "lotes": null,
@@ -795,7 +795,7 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": "A73089120",
-    "categoria_organismo": "consejerias"
+    "categoria_organismo": "empresas_municipales"
   },
   {
     "id": "77116bfca54b",
@@ -1211,7 +1211,7 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": "B79548632",
-    "categoria_organismo": "consejerias"
+    "categoria_organismo": "empresas_municipales"
   },
   {
     "id": "758dedd2ac8e",
@@ -1854,8 +1854,8 @@
     "importe": 430803.8,
     "importe_iva": 521271.8,
     "valor_estimado": 1008000,
-    "cpv": "9310000",
-    "cpv_descripcion": null,
+    "cpv": "09310000",
+    "cpv_descripcion": "Productos petrolíferos y combustibles",
     "duracion_meses": null,
     "num_lotes": null,
     "lotes": null,
@@ -2095,7 +2095,7 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": "U88005376",
-    "categoria_organismo": "ayto_madrid",
+    "categoria_organismo": "entes_cam",
     "es_ute": true,
     "miembros_ute": [
       "INGENIERÍA Y PREVENCIÓN DE RIESGOS, S.L.",
@@ -3269,8 +3269,8 @@
     "importe": 40831.62,
     "importe_iva": 49406.26,
     "valor_estimado": 87340.36,
-    "cpv": "9134000",
-    "cpv_descripcion": null,
+    "cpv": "09134000",
+    "cpv_descripcion": "Productos petrolíferos y combustibles",
     "duracion_meses": 1,
     "num_lotes": null,
     "lotes": null,
@@ -3720,7 +3720,7 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": "B81117186",
-    "categoria_organismo": "ayto_madrid"
+    "categoria_organismo": "entes_cam"
   },
   {
     "id": "8e322ece0f31",
@@ -3735,31 +3735,14 @@
     "estado_xml": "resuelto",
     "estado_verificado_en": null,
     "organismo": "Área de Gobierno de Vicealcaldía",
-    "importe": 219680,
-    "importe_iva": 265812.8,
+    "importe": 109840,
+    "importe_iva": 132906.4,
     "valor_estimado": 120184.78,
     "cpv": "73000000",
     "cpv_descripcion": "Servicios de investigación y desarrollo",
     "duracion_meses": 1,
     "num_lotes": null,
-    "lotes": [
-      {
-        "lote": null,
-        "adjudicatario": "Acaya Naturaleza y Vida S.L.",
-        "nif_adjudicatario": "B81748808",
-        "importe": 109840,
-        "importe_iva": 132906.4,
-        "fecha_adjudicacion": "2019-10-18"
-      },
-      {
-        "lote": null,
-        "adjudicatario": "Acaya Naturaleza y Vida S.L.",
-        "nif_adjudicatario": "B81748808",
-        "importe": 109840,
-        "importe_iva": 132906.4,
-        "fecha_adjudicacion": "2019-10-18"
-      }
-    ],
+    "lotes": null,
     "adjudicatario": "Acaya Naturaleza y Vida S.L.",
     "nif_adjudicatario": "B81748808",
     "fecha_publicacion": "2019-11-21",
@@ -3811,7 +3794,7 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": "B28751584",
-    "categoria_organismo": "ayto_madrid"
+    "categoria_organismo": "entes_cam"
   },
   {
     "id": "bfef707e5505",
@@ -3848,7 +3831,7 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": "A78456506",
-    "categoria_organismo": "ayto_madrid"
+    "categoria_organismo": "entes_cam"
   },
   {
     "id": "c3f1f98deba9",
@@ -3885,7 +3868,7 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": "A11029279",
-    "categoria_organismo": "ayto_madrid"
+    "categoria_organismo": "entes_cam"
   },
   {
     "id": "cd5f7d46ff95",
@@ -4030,7 +4013,7 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": "B81968695",
-    "categoria_organismo": "ayto_madrid"
+    "categoria_organismo": "entes_cam"
   },
   {
     "id": "b1132e41fad4",
@@ -4561,8 +4544,8 @@
     "importe": 20932.5,
     "importe_iva": 25328.33,
     "valor_estimado": 34050,
-    "cpv": "3116000",
-    "cpv_descripcion": "Maquinaria y aparatos eléctricos",
+    "cpv": "03116000",
+    "cpv_descripcion": "Productos agrícolas y ganaderos",
     "duracion_meses": 4,
     "num_lotes": null,
     "lotes": null,
@@ -4798,7 +4781,7 @@
     "num_ofertas": 25,
     "ted_publication_number": null,
     "entity_id": "maria jose martinez aragon",
-    "categoria_organismo": "ayto_madrid",
+    "categoria_organismo": "entes_cam",
     "tramitacion": "ordinaria",
     "tramitacion_codigo": "1",
     "estado_codigo": null,
@@ -4995,7 +4978,7 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": null,
-    "categoria_organismo": "ayto_madrid"
+    "categoria_organismo": "entes_cam"
   },
   {
     "id": "fcbc4ee4d98f",
@@ -5823,7 +5806,7 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": "B86429040",
-    "categoria_organismo": "consejerias"
+    "categoria_organismo": "empresas_municipales"
   },
   {
     "id": "7035a073cfa8",
@@ -6044,7 +6027,7 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": null,
-    "categoria_organismo": "ayto_madrid"
+    "categoria_organismo": "entes_cam"
   },
   {
     "id": "bc58f734ebdc",
@@ -6180,7 +6163,7 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": null,
-    "categoria_organismo": "ayto_madrid"
+    "categoria_organismo": "entes_cam"
   },
   {
     "id": "ffb74b4c268a",
@@ -6217,7 +6200,7 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": "A28122125",
-    "categoria_organismo": "consejerias"
+    "categoria_organismo": "empresas_municipales"
   },
   {
     "id": "3023f1820069",
@@ -6864,7 +6847,7 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": "A29021334",
-    "categoria_organismo": "ayto_madrid"
+    "categoria_organismo": "entes_cam"
   },
   {
     "id": "caf63f85a074",
@@ -8107,22 +8090,14 @@
     "estado_xml": "resuelto",
     "estado_verificado_en": null,
     "organismo": "Junta de Gobierno del Ayuntamiento Las Rozas",
-    "importe": 1116303.55,
-    "importe_iva": 1350727.3,
+    "importe": 788305.9,
+    "importe_iva": 953850.14,
     "valor_estimado": 940599.65,
     "cpv": "45000000",
     "cpv_descripcion": "Trabajos de construcción",
     "duracion_meses": 6,
     "num_lotes": 4,
     "lotes": [
-      {
-        "lote": "1",
-        "adjudicatario": "COTODISA OBRAS Y SERVICIOS, S.A.",
-        "nif_adjudicatario": "A81942674",
-        "importe": 327997.65,
-        "importe_iva": 396877.16,
-        "fecha_adjudicacion": "2019-03-22"
-      },
       {
         "lote": "1",
         "adjudicatario": "COTODISA OBRAS Y SERVICIOS, S.A.",
@@ -8933,7 +8908,7 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": "B40221921",
-    "categoria_organismo": "ayto_madrid"
+    "categoria_organismo": "entes_cam"
   },
   {
     "id": "9139482b487d",
@@ -9007,7 +8982,7 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": null,
-    "categoria_organismo": "ayto_madrid"
+    "categoria_organismo": "entes_cam"
   },
   {
     "id": "6b7bdb9ca127",
@@ -9162,7 +9137,7 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": "B80299191",
-    "categoria_organismo": "ayto_madrid"
+    "categoria_organismo": "entes_cam"
   },
   {
     "id": "86c7c8a0753f",
@@ -9199,7 +9174,7 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": null,
-    "categoria_organismo": "ayto_madrid"
+    "categoria_organismo": "entes_cam"
   },
   {
     "id": "9028d965b196",
@@ -9273,7 +9248,7 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": "A19001205",
-    "categoria_organismo": "ayto_madrid"
+    "categoria_organismo": "entes_cam"
   },
   {
     "id": "0e46ef187140",
@@ -9327,7 +9302,7 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": "G84179829",
-    "categoria_organismo": "ayto_madrid"
+    "categoria_organismo": "entes_cam"
   },
   {
     "id": "1c83df8a3907",
@@ -9364,7 +9339,7 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": "U87749966",
-    "categoria_organismo": "ayto_madrid",
+    "categoria_organismo": "entes_cam",
     "es_ute": true
   },
   {
@@ -9402,7 +9377,7 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": "B79031290",
-    "categoria_organismo": "ayto_madrid"
+    "categoria_organismo": "entes_cam"
   },
   {
     "id": "2064ff07a8d8",
@@ -9439,7 +9414,7 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": "B83096438",
-    "categoria_organismo": "ayto_madrid"
+    "categoria_organismo": "entes_cam"
   },
   {
     "id": "22c5b8bb5240",
@@ -9550,7 +9525,7 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": "B78976263",
-    "categoria_organismo": "ayto_madrid"
+    "categoria_organismo": "entes_cam"
   },
   {
     "id": "51e536a6ea44",
@@ -9587,7 +9562,7 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": "G83169524",
-    "categoria_organismo": "ayto_madrid"
+    "categoria_organismo": "entes_cam"
   },
   {
     "id": "71062779a1a1",
@@ -9678,7 +9653,7 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": "G73038457",
-    "categoria_organismo": "ayto_madrid"
+    "categoria_organismo": "entes_cam"
   },
   {
     "id": "76d95b352e60",
@@ -9714,7 +9689,7 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": "A80644347",
-    "categoria_organismo": "ayto_madrid"
+    "categoria_organismo": "entes_cam"
   },
   {
     "id": "8d8b0a88311e",
@@ -9751,7 +9726,7 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": "A78456506",
-    "categoria_organismo": "ayto_madrid"
+    "categoria_organismo": "entes_cam"
   },
   {
     "id": "958fff916b77",
@@ -9788,7 +9763,7 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": "A45007515",
-    "categoria_organismo": "ayto_madrid"
+    "categoria_organismo": "entes_cam"
   },
   {
     "id": "9887905beac5",
@@ -9862,7 +9837,7 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": "A76151950",
-    "categoria_organismo": "ayto_madrid"
+    "categoria_organismo": "entes_cam"
   },
   {
     "id": "c479d35b7412",
@@ -9899,7 +9874,7 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": null,
-    "categoria_organismo": "ayto_madrid"
+    "categoria_organismo": "entes_cam"
   },
   {
     "id": "f932aa2d656b",
@@ -9977,7 +9952,7 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": "G80096449",
-    "categoria_organismo": "ayto_madrid"
+    "categoria_organismo": "entes_cam"
   },
   {
     "id": "57cd2400f2f0",
@@ -10051,7 +10026,7 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": "A79206223",
-    "categoria_organismo": "ayto_madrid"
+    "categoria_organismo": "entes_cam"
   },
   {
     "id": "a74b04b39426",
@@ -10088,7 +10063,7 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": "U87624516",
-    "categoria_organismo": "ayto_madrid",
+    "categoria_organismo": "entes_cam",
     "es_ute": true,
     "miembros_ute": [
       "CONURMA INGENIEROS CONSULTORES",
@@ -10266,7 +10241,7 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": "A28184661",
-    "categoria_organismo": "ayto_madrid"
+    "categoria_organismo": "entes_cam"
   },
   {
     "id": "25f30492001c",
@@ -10605,7 +10580,7 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": null,
-    "categoria_organismo": "ayto_madrid"
+    "categoria_organismo": "entes_cam"
   },
   {
     "id": "3f3516b94f6e",
@@ -10753,7 +10728,7 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": "B85240646",
-    "categoria_organismo": "ayto_madrid"
+    "categoria_organismo": "entes_cam"
   },
   {
     "id": "9973cfeff306",
@@ -10790,7 +10765,7 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": "B85032407",
-    "categoria_organismo": "ayto_madrid"
+    "categoria_organismo": "entes_cam"
   },
   {
     "id": "ac25e352189f",
@@ -10953,7 +10928,7 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": "B87177325",
-    "categoria_organismo": "ayto_madrid"
+    "categoria_organismo": "entes_cam"
   },
   {
     "id": "0a88017d21c9",
@@ -10990,7 +10965,7 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": "A11029279",
-    "categoria_organismo": "ayto_madrid"
+    "categoria_organismo": "entes_cam"
   },
   {
     "id": "0b3519c2cd75",
@@ -11027,7 +11002,7 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": "A17013863",
-    "categoria_organismo": "ayto_madrid"
+    "categoria_organismo": "entes_cam"
   },
   {
     "id": "11cfef973c77",
@@ -11062,7 +11037,7 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": "B83154757",
-    "categoria_organismo": "ayto_madrid"
+    "categoria_organismo": "entes_cam"
   },
   {
     "id": "13de5df0b2c5",
@@ -11099,7 +11074,7 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": "W0072130H",
-    "categoria_organismo": "ayto_madrid"
+    "categoria_organismo": "entes_cam"
   },
   {
     "id": "1935927ebc6f",
@@ -11134,7 +11109,7 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": "B83154757",
-    "categoria_organismo": "ayto_madrid"
+    "categoria_organismo": "entes_cam"
   },
   {
     "id": "1c9f14273086",
@@ -11170,7 +11145,7 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": "B81944928",
-    "categoria_organismo": "ayto_madrid"
+    "categoria_organismo": "entes_cam"
   },
   {
     "id": "2ba77d124949",
@@ -11281,7 +11256,7 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": "B83208421",
-    "categoria_organismo": "ayto_madrid"
+    "categoria_organismo": "entes_cam"
   },
   {
     "id": "48e92af6bef2",
@@ -11318,7 +11293,7 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": "B86868064",
-    "categoria_organismo": "ayto_madrid"
+    "categoria_organismo": "entes_cam"
   },
   {
     "id": "4910731bb94b",
@@ -11355,7 +11330,7 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": "A28258705",
-    "categoria_organismo": "ayto_madrid"
+    "categoria_organismo": "entes_cam"
   },
   {
     "id": "4a238bb23f4c",
@@ -11391,7 +11366,7 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": "B28315182",
-    "categoria_organismo": "ayto_madrid"
+    "categoria_organismo": "entes_cam"
   },
   {
     "id": "4e314a7a07cf",
@@ -11465,7 +11440,7 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": "U87464814",
-    "categoria_organismo": "ayto_madrid",
+    "categoria_organismo": "entes_cam",
     "es_ute": true
   },
   {
@@ -11503,7 +11478,7 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": "pf-00380",
-    "categoria_organismo": "ayto_madrid"
+    "categoria_organismo": "entes_cam"
   },
   {
     "id": "5e928baf0840",
@@ -11614,7 +11589,7 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": "B84790906",
-    "categoria_organismo": "ayto_madrid"
+    "categoria_organismo": "entes_cam"
   },
   {
     "id": "6c48326245ed",
@@ -11700,7 +11675,7 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": "B87031472",
-    "categoria_organismo": "ayto_madrid"
+    "categoria_organismo": "entes_cam"
   },
   {
     "id": "7dfdb036a3f4",
@@ -11737,7 +11712,7 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": "A78029774",
-    "categoria_organismo": "ayto_madrid"
+    "categoria_organismo": "entes_cam"
   },
   {
     "id": "891f25e266ed",
@@ -11774,7 +11749,7 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": "A28345577",
-    "categoria_organismo": "ayto_madrid"
+    "categoria_organismo": "entes_cam"
   },
   {
     "id": "89d9cc08f79e",
@@ -11847,7 +11822,7 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": "B87576062",
-    "categoria_organismo": "ayto_madrid"
+    "categoria_organismo": "entes_cam"
   },
   {
     "id": "8d69a4bacc34",
@@ -11901,7 +11876,7 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": "pf-00605",
-    "categoria_organismo": "ayto_madrid"
+    "categoria_organismo": "entes_cam"
   },
   {
     "id": "95b21d6b326b",
@@ -12047,7 +12022,7 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": "B95798278",
-    "categoria_organismo": "ayto_madrid"
+    "categoria_organismo": "entes_cam"
   },
   {
     "id": "c7b65224559e",
@@ -12084,7 +12059,7 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": "B82080177",
-    "categoria_organismo": "ayto_madrid"
+    "categoria_organismo": "entes_cam"
   },
   {
     "id": "c8bb58d8c466",
@@ -12158,7 +12133,7 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": "B82863515",
-    "categoria_organismo": "ayto_madrid"
+    "categoria_organismo": "entes_cam"
   },
   {
     "id": "cc49761174d7",
@@ -12232,7 +12207,7 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": "B84595222",
-    "categoria_organismo": "ayto_madrid"
+    "categoria_organismo": "entes_cam"
   },
   {
     "id": "d39d6ff41439",
@@ -12269,7 +12244,7 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": "U87606802",
-    "categoria_organismo": "ayto_madrid",
+    "categoria_organismo": "entes_cam",
     "es_ute": true
   },
   {
@@ -12361,7 +12336,7 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": "A28667707",
-    "categoria_organismo": "ayto_madrid"
+    "categoria_organismo": "entes_cam"
   },
   {
     "id": "e43819d99831",
@@ -12580,7 +12555,7 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": null,
-    "categoria_organismo": "ayto_madrid"
+    "categoria_organismo": "entes_cam"
   },
   {
     "id": "ec76860ddb55",
@@ -12654,7 +12629,7 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": "B84450212",
-    "categoria_organismo": "ayto_madrid"
+    "categoria_organismo": "entes_cam"
   },
   {
     "id": "f172a43f8251",
@@ -12727,7 +12702,7 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": "A17013863",
-    "categoria_organismo": "ayto_madrid"
+    "categoria_organismo": "entes_cam"
   },
   {
     "id": "f88a0acf887d",
@@ -12916,7 +12891,7 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": "pf-00948",
-    "categoria_organismo": "ayto_madrid"
+    "categoria_organismo": "entes_cam"
   },
   {
     "id": "fa542c9594cc",
@@ -13101,7 +13076,7 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": "A28667707",
-    "categoria_organismo": "ayto_madrid"
+    "categoria_organismo": "entes_cam"
   },
   {
     "id": "55030747eadc",
@@ -13175,7 +13150,7 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": "A11029279",
-    "categoria_organismo": "ayto_madrid"
+    "categoria_organismo": "entes_cam"
   },
   {
     "id": "6e39d4e810cf",
@@ -13247,7 +13222,7 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": null,
-    "categoria_organismo": "ayto_madrid"
+    "categoria_organismo": "entes_cam"
   },
   {
     "id": "7fe21593b2a6",
@@ -13321,7 +13296,7 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": "A74156910",
-    "categoria_organismo": "ayto_madrid"
+    "categoria_organismo": "entes_cam"
   },
   {
     "id": "aa506b648a31",
@@ -13358,7 +13333,7 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": "B86107836",
-    "categoria_organismo": "ayto_madrid"
+    "categoria_organismo": "entes_cam"
   },
   {
     "id": "b981015c7954",
@@ -13505,7 +13480,7 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": null,
-    "categoria_organismo": "ayto_madrid"
+    "categoria_organismo": "entes_cam"
   },
   {
     "id": "efa98a44cfd2",
@@ -13615,7 +13590,7 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": null,
-    "categoria_organismo": "ayto_madrid"
+    "categoria_organismo": "entes_cam"
   },
   {
     "id": "6cdbde0feed3",
@@ -14087,8 +14062,8 @@
     "importe": 23000,
     "importe_iva": 27830,
     "valor_estimado": 29040,
-    "cpv": "3321000",
-    "cpv_descripcion": "Equipamiento médico y farmacéutico",
+    "cpv": "03321000",
+    "cpv_descripcion": "Productos agrícolas y ganaderos",
     "duracion_meses": 1,
     "num_lotes": null,
     "lotes": null,
@@ -15347,7 +15322,7 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": "B86773975",
-    "categoria_organismo": "consejerias"
+    "categoria_organismo": "empresas_municipales"
   },
   {
     "id": "72beb5463da1",
@@ -15409,7 +15384,7 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": "B85778785",
-    "categoria_organismo": "consejerias"
+    "categoria_organismo": "empresas_municipales"
   },
   {
     "id": "9d3c5fde151b",
@@ -15594,7 +15569,7 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": "B33064767",
-    "categoria_organismo": "consejerias"
+    "categoria_organismo": "empresas_municipales"
   },
   {
     "id": "46951d042d7d",
@@ -15760,8 +15735,8 @@
     "importe": 53775.57,
     "importe_iva": 65068.44,
     "valor_estimado": 59830.41,
-    "cpv": "9134100",
-    "cpv_descripcion": null,
+    "cpv": "09134100",
+    "cpv_descripcion": "Productos petrolíferos y combustibles",
     "duracion_meses": 1,
     "num_lotes": null,
     "lotes": null,
@@ -15816,7 +15791,7 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": "B85744134",
-    "categoria_organismo": "ayto_madrid"
+    "categoria_organismo": "entes_cam"
   },
   {
     "id": "b68d6d698b05",
@@ -15907,7 +15882,7 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": "B86401197",
-    "categoria_organismo": "ayto_madrid"
+    "categoria_organismo": "entes_cam"
   },
   {
     "id": "3b998cd89a20",
@@ -16135,8 +16110,8 @@
     "importe": 17702,
     "importe_iva": 21419.42,
     "valor_estimado": 35000,
-    "cpv": "9211600",
-    "cpv_descripcion": "Servicios recreativos y culturales",
+    "cpv": "09211600",
+    "cpv_descripcion": "Productos petrolíferos y combustibles",
     "duracion_meses": 5,
     "num_lotes": 2,
     "lotes": [
@@ -16245,7 +16220,7 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": "B06290241",
-    "categoria_organismo": "consejerias"
+    "categoria_organismo": "empresas_municipales"
   },
   {
     "id": "452a2588762a",
@@ -16282,7 +16257,7 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": "B74172537",
-    "categoria_organismo": "consejerias"
+    "categoria_organismo": "empresas_municipales"
   },
   {
     "id": "6d348440e248",
@@ -17239,7 +17214,7 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": "A28487742",
-    "categoria_organismo": "ayto_madrid"
+    "categoria_organismo": "entes_cam"
   },
   {
     "id": "a2d22d5b55a7",
@@ -17461,7 +17436,7 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": null,
-    "categoria_organismo": "consejerias"
+    "categoria_organismo": "empresas_municipales"
   },
   {
     "id": "52aa5ec4512d",
@@ -17680,7 +17655,7 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": "A28017986",
-    "categoria_organismo": "otros"
+    "categoria_organismo": "entes_cam"
   },
   {
     "id": "191d99f0d3c0",
@@ -20041,7 +20016,7 @@
     "fecha_actualizacion": "2019-06-05T11:33:49.270Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": "ute padecasa obras y servicios sa - cycasa canteras y construcciones sa",
+    "entity_id": "ute padecasa obras y servicios sa cycasa canteras y construcciones sa",
     "categoria_organismo": "otros",
     "es_ute": true,
     "miembros_ute": [
@@ -20528,7 +20503,7 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": "A81349474",
-    "categoria_organismo": "ayto_madrid"
+    "categoria_organismo": "entes_cam"
   },
   {
     "id": "70b234c36392",
@@ -21735,7 +21710,7 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": null,
-    "categoria_organismo": "ayto_madrid"
+    "categoria_organismo": "entes_cam"
   },
   {
     "id": "53878ce8ed6b",
@@ -21772,7 +21747,7 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": "B84694595",
-    "categoria_organismo": "ayto_madrid"
+    "categoria_organismo": "entes_cam"
   },
   {
     "id": "b514a1bc88b0",
@@ -21809,7 +21784,7 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": "B84694595",
-    "categoria_organismo": "ayto_madrid"
+    "categoria_organismo": "entes_cam"
   },
   {
     "id": "f839c5af2a3d",
@@ -21846,7 +21821,7 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": "B84694595",
-    "categoria_organismo": "ayto_madrid"
+    "categoria_organismo": "entes_cam"
   },
   {
     "id": "27285b5951a3",
@@ -22750,7 +22725,7 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": "B87031472",
-    "categoria_organismo": "ayto_madrid"
+    "categoria_organismo": "entes_cam"
   },
   {
     "id": "ed3a719ccfb6",
@@ -23638,7 +23613,7 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": "A46041711",
-    "categoria_organismo": "ayto_madrid"
+    "categoria_organismo": "entes_cam"
   },
   {
     "id": "0ba55f1606ea",
@@ -24427,7 +24402,7 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": "A28641413",
-    "categoria_organismo": "ayto_madrid"
+    "categoria_organismo": "entes_cam"
   },
   {
     "id": "6b69ccf3f4c8",
@@ -24982,7 +24957,7 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": "B87470712",
-    "categoria_organismo": "ayto_madrid"
+    "categoria_organismo": "entes_cam"
   },
   {
     "id": "46821da78222",
@@ -25073,7 +25048,7 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": null,
-    "categoria_organismo": "consejerias"
+    "categoria_organismo": "empresas_municipales"
   },
   {
     "id": "82f82de90283",
@@ -26473,7 +26448,7 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": "horwath auditores espana slp",
-    "categoria_organismo": "consejerias"
+    "categoria_organismo": "empresas_municipales"
   },
   {
     "id": "607695d6899a",
@@ -26553,7 +26528,7 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": "B79863148",
-    "categoria_organismo": "consejerias"
+    "categoria_organismo": "empresas_municipales"
   },
   {
     "id": "cec6b4fce3cc",
@@ -28137,7 +28112,7 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": null,
-    "categoria_organismo": "ayto_madrid"
+    "categoria_organismo": "entes_cam"
   },
   {
     "id": "d2230c482378",
@@ -28155,8 +28130,8 @@
     "importe": 434980,
     "importe_iva": 526325,
     "valor_estimado": 1362300,
-    "cpv": "9100000",
-    "cpv_descripcion": null,
+    "cpv": "09100000",
+    "cpv_descripcion": "Productos petrolíferos y combustibles",
     "duracion_meses": 1,
     "num_lotes": 2,
     "lotes": null,
@@ -30920,8 +30895,8 @@
     "importe": 388429.75,
     "importe_iva": 470000,
     "valor_estimado": 776859.5,
-    "cpv": "9310000",
-    "cpv_descripcion": null,
+    "cpv": "09310000",
+    "cpv_descripcion": "Productos petrolíferos y combustibles",
     "duracion_meses": 2,
     "num_lotes": null,
     "lotes": null,
@@ -31966,8 +31941,8 @@
     "importe": 4540000,
     "importe_iva": 5493400,
     "valor_estimado": 9080000,
-    "cpv": "9310000",
-    "cpv_descripcion": null,
+    "cpv": "09310000",
+    "cpv_descripcion": "Productos petrolíferos y combustibles",
     "duracion_meses": 2,
     "num_lotes": 2,
     "lotes": [
@@ -34472,8 +34447,8 @@
     "importe": 142000,
     "importe_iva": 171820,
     "valor_estimado": 142000,
-    "cpv": "9134000",
-    "cpv_descripcion": null,
+    "cpv": "09134000",
+    "cpv_descripcion": "Productos petrolíferos y combustibles",
     "duracion_meses": 24,
     "num_lotes": null,
     "lotes": null,
@@ -34676,7 +34651,7 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": "global servicios union de discapacitados para el empleo y la formacion sl",
-    "categoria_organismo": "consejerias"
+    "categoria_organismo": "empresas_municipales"
   },
   {
     "id": "5246286cfc87",

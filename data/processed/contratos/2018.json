@@ -1169,8 +1169,8 @@
     "importe": 56326.44,
     "importe_iva": 61959.08,
     "valor_estimado": null,
-    "cpv": "3121100",
-    "cpv_descripcion": "Maquinaria y aparatos eléctricos",
+    "cpv": "03121100",
+    "cpv_descripcion": "Productos agrícolas y ganaderos",
     "duracion_meses": 1,
     "num_lotes": 2,
     "lotes": [
@@ -1297,8 +1297,8 @@
     "importe": 742000,
     "importe_iva": 897820,
     "valor_estimado": 1484000,
-    "cpv": "9123000",
-    "cpv_descripcion": null,
+    "cpv": "09123000",
+    "cpv_descripcion": "Productos petrolíferos y combustibles",
     "duracion_meses": 24,
     "num_lotes": null,
     "lotes": null,
@@ -1777,7 +1777,7 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": "B86602398",
-    "categoria_organismo": "consejerias"
+    "categoria_organismo": "empresas_municipales"
   },
   {
     "id": "065cbf5d67f2",
@@ -2147,7 +2147,7 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": "B79031290",
-    "categoria_organismo": "ayto_madrid"
+    "categoria_organismo": "entes_cam"
   },
   {
     "id": "e527f5badde1",
@@ -4857,7 +4857,7 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": "B87352340",
-    "categoria_organismo": "consejerias"
+    "categoria_organismo": "empresas_municipales"
   },
   {
     "id": "5ddf4e26b347",
@@ -7587,8 +7587,8 @@
     "importe": 30000,
     "importe_iva": 36300,
     "valor_estimado": 36300,
-    "cpv": "9134100",
-    "cpv_descripcion": null,
+    "cpv": "09134100",
+    "cpv_descripcion": "Productos petrolíferos y combustibles",
     "duracion_meses": 5,
     "num_lotes": null,
     "lotes": null,
@@ -8806,7 +8806,7 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": "B82270190",
-    "categoria_organismo": "ayto_madrid"
+    "categoria_organismo": "entes_cam"
   },
   {
     "id": "1727ea4dff27",
@@ -8934,7 +8934,7 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": "B80683451",
-    "categoria_organismo": "consejerias"
+    "categoria_organismo": "empresas_municipales"
   },
   {
     "id": "5f6008a616a5",
@@ -9325,7 +9325,7 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": "A28667707",
-    "categoria_organismo": "ayto_madrid"
+    "categoria_organismo": "entes_cam"
   },
   {
     "id": "6400aba34333",
@@ -9362,7 +9362,7 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": null,
-    "categoria_organismo": "consejerias"
+    "categoria_organismo": "empresas_municipales"
   },
   {
     "id": "89414c367973",
@@ -10570,7 +10570,7 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": "B78841210",
-    "categoria_organismo": "ayto_madrid"
+    "categoria_organismo": "entes_cam"
   },
   {
     "id": "b6f938bab98e",
@@ -10593,7 +10593,7 @@
     "duracion_meses": 4,
     "num_lotes": null,
     "lotes": null,
-    "adjudicatario": "INGENIERÍA Y DISEÑOS TECNICOS S.A.U.",
+    "adjudicatario": "INGENIERIA Y DISEÑOS TECNICOS, S.A.U.",
     "nif_adjudicatario": "B78847381",
     "fecha_publicacion": "2018-09-19",
     "fecha_adjudicacion": "2018-08-03",
@@ -10606,8 +10606,9 @@
     "fecha_actualizacion": "2018-09-19T13:17:20.390Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": "B78847381",
-    "categoria_organismo": "aytos_junta"
+    "entity_id": "A78847381",
+    "categoria_organismo": "aytos_junta",
+    "adjudicatario_original": "INGENIERÍA Y DISEÑOS TECNICOS S.A.U."
   },
   {
     "id": "5eafa27cc280",
@@ -11343,7 +11344,7 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": "B84382761",
-    "categoria_organismo": "consejerias"
+    "categoria_organismo": "empresas_municipales"
   },
   {
     "id": "15f1d54fd2ef",
@@ -11730,7 +11731,7 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": null,
-    "categoria_organismo": "ayto_madrid"
+    "categoria_organismo": "entes_cam"
   },
   {
     "id": "77124456c640",
@@ -11829,7 +11830,7 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": "B50570571",
-    "categoria_organismo": "consejerias"
+    "categoria_organismo": "empresas_municipales"
   },
   {
     "id": "c3a2d58140a8",
@@ -12032,8 +12033,8 @@
     "importe": 23500,
     "importe_iva": 28435,
     "valor_estimado": null,
-    "cpv": "3321000",
-    "cpv_descripcion": "Equipamiento médico y farmacéutico",
+    "cpv": "03321000",
+    "cpv_descripcion": "Productos agrícolas y ganaderos",
     "duracion_meses": 1,
     "num_lotes": null,
     "lotes": null,
@@ -12216,7 +12217,7 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": "B78976263",
-    "categoria_organismo": "ayto_madrid"
+    "categoria_organismo": "entes_cam"
   },
   {
     "id": "87735c036f0d",
@@ -12343,7 +12344,7 @@
     "fecha_actualizacion": "2018-07-20T10:07:24.325Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": "ute codec obras servicios y proyectos sl - construcciones rubau sa",
+    "entity_id": "ute codec obras servicios y proyectos sl construcciones rubau sa",
     "categoria_organismo": "otros",
     "es_ute": true,
     "miembros_ute": [
@@ -13129,7 +13130,7 @@
     "duracion_meses": 2,
     "num_lotes": null,
     "lotes": null,
-    "adjudicatario": "Stromasys S. A.",
+    "adjudicatario": "STROMASYS S.A",
     "nif_adjudicatario": "I99999999",
     "fecha_publicacion": "2018-07-06",
     "fecha_adjudicacion": null,
@@ -13142,8 +13143,9 @@
     "fecha_actualizacion": "2018-07-06T12:25:55.037Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": "I99999999",
-    "categoria_organismo": "entes_cam"
+    "entity_id": "N0394713B",
+    "categoria_organismo": "entes_cam",
+    "adjudicatario_original": "Stromasys S. A."
   },
   {
     "id": "cbebab25eb17",
@@ -14701,8 +14703,8 @@
     "importe": 99173.55,
     "importe_iva": 119999.99,
     "valor_estimado": 99173.55,
-    "cpv": "9110000",
-    "cpv_descripcion": null,
+    "cpv": "09110000",
+    "cpv_descripcion": "Productos petrolíferos y combustibles",
     "duracion_meses": 2,
     "num_lotes": null,
     "lotes": null,
@@ -15028,7 +15030,7 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": "B84958594",
-    "categoria_organismo": "ayto_madrid"
+    "categoria_organismo": "entes_cam"
   },
   {
     "id": "281c47188862",
@@ -16186,7 +16188,7 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": null,
-    "categoria_organismo": "ayto_madrid"
+    "categoria_organismo": "entes_cam"
   },
   {
     "id": "95257c95a15b",
@@ -16408,7 +16410,7 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": null,
-    "categoria_organismo": "ayto_madrid"
+    "categoria_organismo": "entes_cam"
   },
   {
     "id": "c8b99095f905",
@@ -16445,7 +16447,7 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": "B86858073",
-    "categoria_organismo": "ayto_madrid"
+    "categoria_organismo": "entes_cam"
   },
   {
     "id": "0389b50c0598",
@@ -16500,8 +16502,8 @@
     "importe": 41.96,
     "importe_iva": 50.77,
     "valor_estimado": 1000000,
-    "cpv": "9000000",
-    "cpv_descripcion": "Servicios medioambientales",
+    "cpv": "09000000",
+    "cpv_descripcion": "Productos petrolíferos y combustibles",
     "duracion_meses": 2,
     "num_lotes": null,
     "lotes": null,
@@ -16785,7 +16787,7 @@
     "duracion_meses": 13,
     "num_lotes": null,
     "lotes": null,
-    "adjudicatario": "ORACLE IBÉRICA, S.R.L",
+    "adjudicatario": "ORACLE IBERICA S.R.L.",
     "nif_adjudicatario": "A78361482",
     "fecha_publicacion": "2018-01-17",
     "fecha_adjudicacion": null,
@@ -16798,8 +16800,9 @@
     "fecha_actualizacion": "2018-01-17T13:25:44.393Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": "A78361482",
-    "categoria_organismo": "entes_cam"
+    "entity_id": "B78361482",
+    "categoria_organismo": "entes_cam",
+    "adjudicatario_original": "ORACLE IBÉRICA, S.R.L"
   },
   {
     "id": "019943d73642",
@@ -16927,7 +16930,7 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": null,
-    "categoria_organismo": "ayto_madrid"
+    "categoria_organismo": "entes_cam"
   },
   {
     "id": "57db0929fbf2",
@@ -17001,7 +17004,7 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": "B85032407",
-    "categoria_organismo": "ayto_madrid"
+    "categoria_organismo": "entes_cam"
   },
   {
     "id": "9fa678480107",
@@ -17038,6 +17041,6 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": "B82369265",
-    "categoria_organismo": "ayto_madrid"
+    "categoria_organismo": "entes_cam"
   }
 ]

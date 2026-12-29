@@ -926,8 +926,8 @@
     "importe": 376051.47,
     "importe_iva": 455022.28,
     "valor_estimado": 827313.23,
-    "cpv": "9310000",
-    "cpv_descripcion": null,
+    "cpv": "09310000",
+    "cpv_descripcion": "Productos petrolíferos y combustibles",
     "duracion_meses": null,
     "num_lotes": null,
     "lotes": null,
@@ -3070,7 +3070,7 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": null,
-    "categoria_organismo": "ayto_madrid"
+    "categoria_organismo": "entes_cam"
   },
   {
     "id": "40de46c8c7a6",
@@ -3150,7 +3150,7 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": null,
-    "categoria_organismo": "ayto_madrid"
+    "categoria_organismo": "entes_cam"
   },
   {
     "id": "93d6f06b2bff",
@@ -3304,7 +3304,7 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": "A46041711",
-    "categoria_organismo": "ayto_madrid"
+    "categoria_organismo": "entes_cam"
   },
   {
     "id": "b2aa6cbf1844",
@@ -4710,7 +4710,7 @@
     "fecha_actualizacion": "2020-11-25T17:10:48.867Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": "ute- pricewaterhouse coopers asesores de negocios sl pricewaterhousecoopers auditores sl",
+    "entity_id": "ute pricewaterhouse coopers asesores de negocios sl pricewaterhousecoopers auditores sl",
     "categoria_organismo": "entes_cam",
     "es_ute": true
   },
@@ -5237,7 +5237,7 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": "A24036691",
-    "categoria_organismo": "ayto_madrid"
+    "categoria_organismo": "entes_cam"
   },
   {
     "id": "098c34963e7d",
@@ -6726,8 +6726,8 @@
     "importe": 443801.65,
     "importe_iva": 537000,
     "valor_estimado": 1321020.01,
-    "cpv": "9310000",
-    "cpv_descripcion": null,
+    "cpv": "09310000",
+    "cpv_descripcion": "Productos petrolíferos y combustibles",
     "duracion_meses": 1,
     "num_lotes": 2,
     "lotes": [
@@ -7134,7 +7134,7 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": "B82070590",
-    "categoria_organismo": "ayto_madrid"
+    "categoria_organismo": "entes_cam"
   },
   {
     "id": "0bf394d9efb2",
@@ -7276,7 +7276,7 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": null,
-    "categoria_organismo": "ayto_madrid"
+    "categoria_organismo": "entes_cam"
   },
   {
     "id": "df6b9f9cad72",
@@ -7331,8 +7331,8 @@
     "importe": 3300000,
     "importe_iva": 3993000,
     "valor_estimado": 3300000,
-    "cpv": "3110000",
-    "cpv_descripcion": "Maquinaria y aparatos eléctricos",
+    "cpv": "03110000",
+    "cpv_descripcion": "Productos agrícolas y ganaderos",
     "duracion_meses": 24,
     "num_lotes": 6,
     "lotes": [
@@ -7729,7 +7729,7 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": "B87421269",
-    "categoria_organismo": "consejerias"
+    "categoria_organismo": "empresas_municipales"
   },
   {
     "id": "3525c764b865",
@@ -8124,7 +8124,7 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": "A28487742",
-    "categoria_organismo": "ayto_madrid"
+    "categoria_organismo": "entes_cam"
   },
   {
     "id": "f165b8726c50",
@@ -8161,7 +8161,7 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": "U01885961",
-    "categoria_organismo": "ayto_madrid",
+    "categoria_organismo": "entes_cam",
     "es_ute": true,
     "miembros_ute": [
       "Factoria , Gestión Consultoría S.L.",
@@ -10919,7 +10919,7 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": "B85847168",
-    "categoria_organismo": "consejerias"
+    "categoria_organismo": "empresas_municipales"
   },
   {
     "id": "2e255a58be97",
@@ -11011,8 +11011,8 @@
     "importe": 45454.55,
     "importe_iva": 55000,
     "valor_estimado": 95454.56,
-    "cpv": "9211000",
-    "cpv_descripcion": "Servicios recreativos y culturales",
+    "cpv": "09211000",
+    "cpv_descripcion": "Productos petrolíferos y combustibles",
     "duracion_meses": 12,
     "num_lotes": null,
     "lotes": null,
@@ -11447,7 +11447,7 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": "B97828446",
-    "categoria_organismo": "consejerias"
+    "categoria_organismo": "empresas_municipales"
   },
   {
     "id": "e98d13b6e0bd",
@@ -11710,7 +11710,7 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": "B86163375",
-    "categoria_organismo": "consejerias"
+    "categoria_organismo": "empresas_municipales"
   },
   {
     "id": "318f98a0f019",
@@ -12872,7 +12872,7 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": "A80241789",
-    "categoria_organismo": "ayto_madrid"
+    "categoria_organismo": "entes_cam"
   },
   {
     "id": "bc904f83724e",
@@ -12946,7 +12946,7 @@
     "num_ofertas": 1,
     "ted_publication_number": null,
     "entity_id": "A48017768",
-    "categoria_organismo": "otros",
+    "categoria_organismo": "entes_cam",
     "tramitacion": "ordinaria",
     "tramitacion_codigo": "1",
     "estado_codigo": null,
@@ -13223,7 +13223,7 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": "A80241789",
-    "categoria_organismo": "ayto_madrid"
+    "categoria_organismo": "entes_cam"
   },
   {
     "id": "ea198044082a",
@@ -13297,7 +13297,7 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": "A19001205",
-    "categoria_organismo": "ayto_madrid"
+    "categoria_organismo": "entes_cam"
   },
   {
     "id": "82962dc5606d",
@@ -13521,24 +13521,7 @@
     "cpv_descripcion": "Servicios empresariales y consultoría",
     "duracion_meses": 7,
     "num_lotes": null,
-    "lotes": [
-      {
-        "lote": null,
-        "adjudicatario": "CGD-Cooperación, Gestión y Desarrollo SL",
-        "nif_adjudicatario": "B84947795",
-        "importe": 19750,
-        "importe_iva": 23897.5,
-        "fecha_adjudicacion": "2020-03-10"
-      },
-      {
-        "lote": null,
-        "adjudicatario": "CGD-Cooperación, Gestión y Desarrollo SL",
-        "nif_adjudicatario": "B84947795",
-        "importe": 19750,
-        "importe_iva": 23897.5,
-        "fecha_adjudicacion": "2020-03-10"
-      }
-    ],
+    "lotes": null,
     "adjudicatario": "CGD-Cooperación, Gestión y Desarrollo SL",
     "nif_adjudicatario": "B84947795",
     "fecha_publicacion": "2020-08-20",
@@ -13577,8 +13560,8 @@
     "importe": 58548.01,
     "importe_iva": 70843.1,
     "valor_estimado": 62285.12,
-    "cpv": "9132100",
-    "cpv_descripcion": null,
+    "cpv": "09132100",
+    "cpv_descripcion": "Productos petrolíferos y combustibles",
     "duracion_meses": 1,
     "num_lotes": null,
     "lotes": null,
@@ -15014,7 +14997,7 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": null,
-    "categoria_organismo": "ayto_madrid"
+    "categoria_organismo": "entes_cam"
   },
   {
     "id": "32a2671fcad7",
@@ -15506,39 +15489,14 @@
     "estado_xml": "resuelto",
     "estado_verificado_en": null,
     "organismo": "Presidencia del Pleno",
-    "importe": 207936,
-    "importe_iva": 228729.6,
+    "importe": 69312,
+    "importe_iva": 76243.2,
     "valor_estimado": 173280,
     "cpv": "55100000",
     "cpv_descripcion": "Servicios de hostelería y restauración",
     "duracion_meses": 24,
     "num_lotes": null,
-    "lotes": [
-      {
-        "lote": null,
-        "adjudicatario": "CATERING MARIANO E ISABEL",
-        "nif_adjudicatario": "B80434236",
-        "importe": 69312,
-        "importe_iva": 76243.2,
-        "fecha_adjudicacion": "2020-07-07"
-      },
-      {
-        "lote": null,
-        "adjudicatario": "CATERING MARIANO E ISABEL",
-        "nif_adjudicatario": "B80434236",
-        "importe": 69312,
-        "importe_iva": 76243.2,
-        "fecha_adjudicacion": "2020-07-07"
-      },
-      {
-        "lote": null,
-        "adjudicatario": "CATERING MARIANO E ISABEL",
-        "nif_adjudicatario": "B80434236",
-        "importe": 69312,
-        "importe_iva": 76243.2,
-        "fecha_adjudicacion": "2020-07-07"
-      }
-    ],
+    "lotes": null,
     "adjudicatario": "CATERING MARIANO E ISABEL",
     "nif_adjudicatario": "B80434236",
     "fecha_publicacion": "2020-08-05",
@@ -16162,7 +16120,7 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": null,
-    "categoria_organismo": "ayto_madrid"
+    "categoria_organismo": "entes_cam"
   },
   {
     "id": "44d14304ff20",
@@ -16384,7 +16342,7 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": "B82006693",
-    "categoria_organismo": "ayto_madrid"
+    "categoria_organismo": "entes_cam"
   },
   {
     "id": "668e2346f8d0",
@@ -16475,7 +16433,7 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": "B84984459",
-    "categoria_organismo": "ayto_madrid"
+    "categoria_organismo": "entes_cam"
   },
   {
     "id": "8b148ae3cd96",
@@ -16586,7 +16544,7 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": "pf-00728",
-    "categoria_organismo": "ayto_madrid"
+    "categoria_organismo": "entes_cam"
   },
   {
     "id": "ac07e7acd97a",
@@ -16660,7 +16618,7 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": null,
-    "categoria_organismo": "ayto_madrid"
+    "categoria_organismo": "entes_cam"
   },
   {
     "id": "563accef8766",
@@ -16770,7 +16728,7 @@
     "fecha_actualizacion": "2020-07-16T09:51:49.475Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": "algo mas edicion digital s l",
+    "entity_id": "algo mas edicion digital sl",
     "categoria_organismo": "ayto_madrid"
   },
   {
@@ -16932,7 +16890,7 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": null,
-    "categoria_organismo": "consejerias"
+    "categoria_organismo": "empresas_municipales"
   },
   {
     "id": "3f0d2ffa7566",
@@ -17186,31 +17144,14 @@
     "estado_xml": "resuelto",
     "estado_verificado_en": null,
     "organismo": "Presidencia de la Cámara de Cuentas de la Comunidad de Madrid",
-    "importe": 9523.8,
-    "importe_iva": 11523.78,
+    "importe": 4761.9,
+    "importe_iva": 5761.89,
     "valor_estimado": 6900,
     "cpv": "48000000",
     "cpv_descripcion": "Software y sistemas informáticos",
     "duracion_meses": null,
     "num_lotes": null,
-    "lotes": [
-      {
-        "lote": null,
-        "adjudicatario": "Arca It",
-        "nif_adjudicatario": "B84620285",
-        "importe": 4761.9,
-        "importe_iva": 5761.89,
-        "fecha_adjudicacion": "2020-06-24"
-      },
-      {
-        "lote": null,
-        "adjudicatario": "Arca It",
-        "nif_adjudicatario": "B84620285",
-        "importe": 4761.9,
-        "importe_iva": 5761.89,
-        "fecha_adjudicacion": "2020-06-24"
-      }
-    ],
+    "lotes": null,
     "adjudicatario": "Arca It",
     "nif_adjudicatario": "B84620285",
     "fecha_publicacion": "2020-07-14",
@@ -17788,7 +17729,7 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": "A81958035",
-    "categoria_organismo": "ayto_madrid"
+    "categoria_organismo": "entes_cam"
   },
   {
     "id": "33109598f333",
@@ -18121,7 +18062,7 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": "A28122125",
-    "categoria_organismo": "ayto_madrid"
+    "categoria_organismo": "entes_cam"
   },
   {
     "id": "98503d4e0b40",
@@ -18513,7 +18454,7 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": null,
-    "categoria_organismo": "ayto_madrid"
+    "categoria_organismo": "entes_cam"
   },
   {
     "id": "ce3b7b26420d",
@@ -19093,7 +19034,7 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": "A58425760",
-    "categoria_organismo": "ayto_madrid"
+    "categoria_organismo": "entes_cam"
   },
   {
     "id": "fda1a288af3e",
@@ -19944,7 +19885,7 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": "A28641413",
-    "categoria_organismo": "ayto_madrid"
+    "categoria_organismo": "entes_cam"
   },
   {
     "id": "3a4e5fbbaaff",
@@ -20107,31 +20048,14 @@
     "estado_xml": "resuelto",
     "estado_verificado_en": null,
     "organismo": "Gerencia de la Empresa Municipal del Suelo y Vivienda de Boadilla del Monte S.A.U.",
-    "importe": 37611.78,
-    "importe_iva": 39924.9,
+    "importe": 18805.89,
+    "importe_iva": 19962.45,
     "valor_estimado": 34900,
     "cpv": "66510000",
     "cpv_descripcion": "Servicios financieros y de seguros",
     "duracion_meses": 10,
     "num_lotes": null,
-    "lotes": [
-      {
-        "lote": null,
-        "adjudicatario": "ZURICH INSURANCE PLC, SUCURSAL EN ESPAÑA",
-        "nif_adjudicatario": "W0072130H",
-        "importe": 18805.89,
-        "importe_iva": 19962.45,
-        "fecha_adjudicacion": "2020-05-22"
-      },
-      {
-        "lote": null,
-        "adjudicatario": "ZURICH INSURANCE PLC, SUCURSAL EN ESPAÑA",
-        "nif_adjudicatario": "W0072130H",
-        "importe": 18805.89,
-        "importe_iva": 19962.45,
-        "fecha_adjudicacion": "2020-05-22"
-      }
-    ],
+    "lotes": null,
     "adjudicatario": "ZURICH INSURANCE EUROPE AG, SUCURSAL EN ESPAÑA",
     "nif_adjudicatario": "W0072130H",
     "fecha_publicacion": "2020-06-10",
@@ -20183,7 +20107,7 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": null,
-    "categoria_organismo": "ayto_madrid"
+    "categoria_organismo": "entes_cam"
   },
   {
     "id": "2cc244031742",
@@ -21109,7 +21033,7 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": null,
-    "categoria_organismo": "consejerias"
+    "categoria_organismo": "empresas_municipales"
   },
   {
     "id": "af5e9eb113b7",
@@ -21284,31 +21208,14 @@
     "estado_xml": "resuelto",
     "estado_verificado_en": null,
     "organismo": "Organismo Autónomo Informática del Ayuntamiento de Madrid",
-    "importe": 1080753.3,
-    "importe_iva": 1307711.5,
+    "importe": 540376.65,
+    "importe_iva": 653855.75,
     "valor_estimado": 540418.29,
     "cpv": "72267000",
     "cpv_descripcion": "Servicios informáticos y TI",
     "duracion_meses": 36,
     "num_lotes": null,
-    "lotes": [
-      {
-        "lote": null,
-        "adjudicatario": "Drago Solutions, S.A.U.",
-        "nif_adjudicatario": "A83115667",
-        "importe": 540376.65,
-        "importe_iva": 653855.75,
-        "fecha_adjudicacion": "2020-02-26"
-      },
-      {
-        "lote": null,
-        "adjudicatario": "Drago Solutions, S.A.U.",
-        "nif_adjudicatario": "A83115667",
-        "importe": 540376.65,
-        "importe_iva": 653855.75,
-        "fecha_adjudicacion": "2020-02-26"
-      }
-    ],
+    "lotes": null,
     "adjudicatario": "DEVOTEAM DRAGO S.A.U.",
     "nif_adjudicatario": "A83115667",
     "fecha_publicacion": "2020-05-25",
@@ -24080,8 +23987,8 @@
     "estado_xml": "adjudicado",
     "estado_verificado_en": null,
     "organismo": "Organismo Autónomo Informática del Ayuntamiento de Madrid",
-    "importe": 1312294.84,
-    "importe_iva": 1587876.75,
+    "importe": 982752.83,
+    "importe_iva": 1189130.92,
     "valor_estimado": 2279689.85,
     "cpv": "72000000",
     "cpv_descripcion": "Servicios informáticos y TI",
@@ -24111,14 +24018,6 @@
         "importe": null,
         "importe_iva": null,
         "fecha_adjudicacion": "2019-11-18"
-      },
-      {
-        "lote": "4",
-        "adjudicatario": "ERNST AND YOUNG, S.L.",
-        "nif_adjudicatario": "B78970506",
-        "importe": 329542.01,
-        "importe_iva": 398745.83,
-        "fecha_adjudicacion": "2020-03-03"
       },
       {
         "lote": "4",
@@ -24379,31 +24278,14 @@
     "estado_xml": "resuelto",
     "estado_verificado_en": null,
     "organismo": "Organismo Autónomo Informática del Ayuntamiento de Madrid",
-    "importe": 136410,
-    "importe_iva": 165056.1,
+    "importe": 68205,
+    "importe_iva": 82528.05,
     "valor_estimado": 93444.3,
     "cpv": "72250000",
     "cpv_descripcion": "Servicios informáticos y TI",
     "duracion_meses": 3,
     "num_lotes": null,
-    "lotes": [
-      {
-        "lote": null,
-        "adjudicatario": "VIEWNEXT, S.A.",
-        "nif_adjudicatario": null,
-        "importe": 68205,
-        "importe_iva": 82528.05,
-        "fecha_adjudicacion": "2020-03-30"
-      },
-      {
-        "lote": null,
-        "adjudicatario": "VIEWNEXT, S.A.",
-        "nif_adjudicatario": null,
-        "importe": 68205,
-        "importe_iva": 82528.05,
-        "fecha_adjudicacion": "2020-03-30"
-      }
-    ],
+    "lotes": null,
     "adjudicatario": "Viewnext S.A.",
     "nif_adjudicatario": null,
     "fecha_publicacion": "2020-04-06",
@@ -25340,7 +25222,7 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": "W0072130H",
-    "categoria_organismo": "ayto_madrid"
+    "categoria_organismo": "entes_cam"
   },
   {
     "id": "dea6bc726eee",
@@ -25432,8 +25314,8 @@
     "importe": 4.43,
     "importe_iva": 4.43,
     "valor_estimado": 171600,
-    "cpv": "9134000",
-    "cpv_descripcion": null,
+    "cpv": "09134000",
+    "cpv_descripcion": "Productos petrolíferos y combustibles",
     "duracion_meses": 36,
     "num_lotes": null,
     "lotes": null,
@@ -25503,22 +25385,14 @@
     "estado_xml": "adjudicado",
     "estado_verificado_en": null,
     "organismo": "Junta de Gobierno del Ayuntamiento Las Rozas",
-    "importe": 324117.34,
-    "importe_iva": 392181.97,
+    "importe": 231717.34,
+    "importe_iva": 280377.97,
     "valor_estimado": 432231.4,
     "cpv": "34410000",
     "cpv_descripcion": "Vehículos y equipos de transporte",
     "duracion_meses": 2,
     "num_lotes": 7,
     "lotes": [
-      {
-        "lote": "1",
-        "adjudicatario": "Aplicaciones Tecnológicas Juma s.l.",
-        "nif_adjudicatario": "B29732898",
-        "importe": 92400,
-        "importe_iva": 111804,
-        "fecha_adjudicacion": "2019-07-29"
-      },
       {
         "lote": "1",
         "adjudicatario": "Aplicaciones Tecnológicas Juma s.l.",
@@ -27256,7 +27130,7 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": "B33349978",
-    "categoria_organismo": "ayto_madrid"
+    "categoria_organismo": "entes_cam"
   },
   {
     "id": "cab2fcedd6fd",
@@ -27575,8 +27449,8 @@
     "importe": 75406.25,
     "importe_iva": 91241.56,
     "valor_estimado": 262218.75,
-    "cpv": "9134000",
-    "cpv_descripcion": null,
+    "cpv": "09134000",
+    "cpv_descripcion": "Productos petrolíferos y combustibles",
     "duracion_meses": 1,
     "num_lotes": null,
     "lotes": null,
@@ -29626,7 +29500,7 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": null,
-    "categoria_organismo": "ayto_madrid"
+    "categoria_organismo": "entes_cam"
   },
   {
     "id": "8b1bb3a8b472",
@@ -29884,7 +29758,7 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": "A79865655",
-    "categoria_organismo": "ayto_madrid"
+    "categoria_organismo": "entes_cam"
   },
   {
     "id": "4ddedac683db",
@@ -30581,8 +30455,8 @@
     "estado_xml": "resuelto",
     "estado_verificado_en": null,
     "organismo": "Consejero Delegado del Consejo de Administración de Limpieza y Medio Ambiente de Getafe, Sociedad Anónima Municipal",
-    "importe": 112435.2,
-    "importe_iva": 135846.6,
+    "importe": 56217.6,
+    "importe_iva": 67923.3,
     "valor_estimado": 160654.24,
     "cpv": "50530000",
     "cpv_descripcion": "Servicios de reparación y mantenimiento",
@@ -30595,22 +30469,6 @@
         "nif_adjudicatario": "B83826396",
         "importe": 41584,
         "importe_iva": 50316.64,
-        "fecha_adjudicacion": "2019-11-28"
-      },
-      {
-        "lote": "1",
-        "adjudicatario": "BRICO GARDEN MADRID, S.L.",
-        "nif_adjudicatario": "B83826396",
-        "importe": 41584,
-        "importe_iva": 50316.64,
-        "fecha_adjudicacion": "2019-11-28"
-      },
-      {
-        "lote": "2",
-        "adjudicatario": "BRICO GARDEN MADRID, S.L.",
-        "nif_adjudicatario": "B83826396",
-        "importe": 14633.6,
-        "importe_iva": 17606.66,
         "fecha_adjudicacion": "2019-11-28"
       },
       {
@@ -31181,8 +31039,8 @@
     "importe": 151130,
     "importe_iva": 182867.3,
     "valor_estimado": 204000,
-    "cpv": "9123000",
-    "cpv_descripcion": null,
+    "cpv": "09123000",
+    "cpv_descripcion": "Productos petrolíferos y combustibles",
     "duracion_meses": 12,
     "num_lotes": null,
     "lotes": null,
@@ -31385,7 +31243,7 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": "A80241789",
-    "categoria_organismo": "ayto_madrid"
+    "categoria_organismo": "entes_cam"
   },
   {
     "id": "6d0da930d2dd",
@@ -32268,7 +32126,7 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": "B85786333",
-    "categoria_organismo": "consejerias"
+    "categoria_organismo": "empresas_municipales"
   },
   {
     "id": "118a2a2f1c4d",
@@ -32357,8 +32215,8 @@
     "estado_xml": "adjudicado",
     "estado_verificado_en": null,
     "organismo": "Junta de Gobierno del Ayuntamiento Las Rozas",
-    "importe": 30103.62,
-    "importe_iva": 31313.62,
+    "importe": 30076.81,
+    "importe_iva": 31286.81,
     "valor_estimado": 88000,
     "cpv": "22113000",
     "cpv_descripcion": "Material impreso y productos relacionados",
@@ -32404,14 +32262,6 @@
         "importe": 10,
         "importe_iva": 15,
         "fecha_adjudicacion": "2019-05-24"
-      },
-      {
-        "lote": "6",
-        "adjudicatario": "DISTRIASVY, S.L.",
-        "nif_adjudicatario": "B47753892",
-        "importe": 26.81,
-        "importe_iva": 26.81,
-        "fecha_adjudicacion": "2019-06-28"
       },
       {
         "lote": "6",
@@ -32543,7 +32393,7 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": "B45845914",
-    "categoria_organismo": "consejerias"
+    "categoria_organismo": "empresas_municipales"
   },
   {
     "id": "da71569aa992",
