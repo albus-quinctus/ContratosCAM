@@ -1,174 +1,5 @@
 {
   "empresas": {
-    "114139662": {
-      "nombre_canonico": "DEUTSCHER FACHVERLAG GMBH",
-      "aliases": [],
-      "fuente": "auto"
-    },
-    "131656633": {
-      "nombre_canonico": "INSTITUTE OF ELECTRICAL AND ELECTRONICS ENGINEERS (IEEE)",
-      "aliases": [],
-      "fuente": "auto"
-    },
-    "133805585": {
-      "nombre_canonico": "TEATRO CIRCULO LTD",
-      "aliases": [
-        "TEATRO CIRCULO"
-      ],
-      "fuente": "auto"
-    },
-    "138148218": {
-      "nombre_canonico": "LE PROJECT EX MACHINA",
-      "aliases": [],
-      "fuente": "auto"
-    },
-    "198159823": {
-      "nombre_canonico": "BRAINLAB SALES GMBH",
-      "aliases": [],
-      "fuente": "auto"
-    },
-    "275468484": {
-      "nombre_canonico": "KAMADAYA ENTERTAINMENT CORP.",
-      "aliases": [],
-      "fuente": "auto"
-    },
-    "290276689": {
-      "nombre_canonico": "RUSSELL MALIPHANT DANCE COMPANY",
-      "aliases": [],
-      "fuente": "auto"
-    },
-    "306951109": {
-      "nombre_canonico": "CARISTO DIAGNOSTICS LTD",
-      "aliases": [],
-      "fuente": "auto"
-    },
-    "461352343": {
-      "nombre_canonico": "LUCID SCIENTIFIC INC",
-      "aliases": [],
-      "fuente": "auto"
-    },
-    "502604751": {
-      "nombre_canonico": "NOS COMUNICAÇÕES, S.A.",
-      "aliases": [],
-      "fuente": "auto"
-    },
-    "503081647": {
-      "nombre_canonico": "VRCConsult, Sociedade de Estratégia e Apoio àIndústria, Unipessoal Lda.",
-      "aliases": [],
-      "fuente": "auto"
-    },
-    "580111185": {
-      "nombre_canonico": "BATSHEVA DANCE COMPANY",
-      "aliases": [],
-      "fuente": "auto"
-    },
-    "592043472": {
-      "nombre_canonico": "SPAIN-US CHAMBER OF COMMERCE, INC.",
-      "aliases": [],
-      "fuente": "auto"
-    },
-    "654091069": {
-      "nombre_canonico": "FUNDACION FESTIVAL INTERNACIONAL TEATRO A MIL",
-      "aliases": [],
-      "fuente": "auto"
-    },
-    "654091609": {
-      "nombre_canonico": "FUNDACION FESTIVAL INTERNACIONAL TEATRO A MIL",
-      "aliases": [],
-      "fuente": "auto"
-    },
-    "665083016": {
-      "nombre_canonico": "SH MEDICAL SALUD Y SERVICIOS IBERICA SL",
-      "aliases": [],
-      "fuente": "auto"
-    },
-    "675168014": {
-      "nombre_canonico": "STUDIO WAYNE MCGREGOR LIMITED",
-      "aliases": [],
-      "fuente": "auto"
-    },
-    "717906222": {
-      "nombre_canonico": "NANOMAGNETIC INSTRUMENTS Ltd.",
-      "aliases": [],
-      "fuente": "auto"
-    },
-    "800100971": {
-      "nombre_canonico": "QUANTERIX CORPORATION",
-      "aliases": [
-        "Quanterix Corporation"
-      ],
-      "fuente": "auto"
-    },
-    "801821653": {
-      "nombre_canonico": "NEXTERITÉ-NEOLIMES",
-      "aliases": [],
-      "fuente": "auto"
-    },
-    "823476882": {
-      "nombre_canonico": "COMPAGNIE STEVEN COHEN",
-      "aliases": [],
-      "fuente": "auto"
-    },
-    "853457653": {
-      "nombre_canonico": "ALLOS PHARMA INC",
-      "aliases": [],
-      "fuente": "auto"
-    },
-    "858213928": {
-      "nombre_canonico": "Genscript Biotech (Netherlands) BV",
-      "aliases": [],
-      "fuente": "auto"
-    },
-    "863041758": {
-      "nombre_canonico": "UTE HEBANY USA LLC/HEBANY FZ LLE",
-      "aliases": [],
-      "fuente": "auto"
-    },
-    "881093296": {
-      "nombre_canonico": "ALARSA HOSTELERA S.L.",
-      "aliases": [],
-      "fuente": "auto"
-    },
-    "883021495": {
-      "nombre_canonico": "ASS UNION INTERNATIONALE DES CONCIERGES D HOTELS",
-      "aliases": [],
-      "fuente": "auto"
-    },
-    "885867612": {
-      "nombre_canonico": "RETINEO INGENIERÍA, S.L.U.",
-      "aliases": [],
-      "fuente": "auto"
-    },
-    "943368964": {
-      "nombre_canonico": "YERBA BUENA ARTS & EVENTS",
-      "aliases": [],
-      "fuente": "auto"
-    },
-    "1108114794": {
-      "nombre_canonico": "KOREAN AIR LINES CO., LTD.",
-      "aliases": [],
-      "fuente": "auto"
-    },
-    "1142292623": {
-      "nombre_canonico": "DYNAMO THEATRE",
-      "aliases": [],
-      "fuente": "auto"
-    },
-    "1170867130": {
-      "nombre_canonico": "LA FILLE DU LAITIER",
-      "aliases": [],
-      "fuente": "auto"
-    },
-    "2691696948": {
-      "nombre_canonico": "MARCELA DIEZ MARTINEZ FRANCO",
-      "aliases": [],
-      "fuente": "auto"
-    },
-    "2793000247": {
-      "nombre_canonico": "ALCA TECHNOLOGY S.R.L.",
-      "aliases": [],
-      "fuente": "auto"
-    },
     "B85647642": {
       "nombre_canonico": "Biten Tecnología S.L.",
       "aliases": [
@@ -377,11 +208,6 @@
         "GESTION DE MAQUINAS, S.A.",
         "gestion de maquinas s.a"
       ],
-      "fuente": "auto"
-    },
-    "B05455083": {
-      "nombre_canonico": "GRUPO BIOMARSA S.L.",
-      "aliases": [],
       "fuente": "auto"
     },
     "B56168289": {
@@ -4329,18 +4155,6 @@
       ],
       "fuente": "auto"
     },
-    "B00000000": {
-      "nombre_canonico": "UTE ASISPA y Sociedad BIG Formación (Academia Trinidad SL)",
-      "aliases": [
-        "EULEN, S.A.- EULEN CENTRO ESPECIAL DE EMPLEO, S.A.",
-        "UTE INTEGRA SAGARDOY",
-        "MÚLTIPLES HOMOLOGADOS",
-        "UTE EULEN, S.A.- INLLAMA",
-        "UTE: IDEL-GIS",
-        "UTE CPI IS-COPISA"
-      ],
-      "fuente": "auto"
-    },
     "B58574526": {
       "nombre_canonico": "Parques y Jardines Fabregas SLU",
       "aliases": [],
@@ -6809,22 +6623,6 @@
       "aliases": [],
       "fuente": "auto"
     },
-    "U00000000": {
-      "nombre_canonico": "UTE DESARROLLOS-DELFOS",
-      "aliases": [
-        "UTE TECNIGRAL, S.L. - CONURMA INGENIEROS CONSULTORES, S.L.",
-        "UTE CALIDAD BOADILLA",
-        "TUNELIA INGENIEROS,SL - TPF GETINSA EUROESTUDIOS,SL - ALAUDA INGENIERÍA,SA",
-        "PRODESUR-JOCON",
-        "Grupo CONSIDERA SL",
-        "UTE 1248/2024 SISTEMAS-CC",
-        "BIGANTEC CONSULTORIA SL - INGENIERIA CONSULTORIA SERVICIOS Y ASESORAMIENTO TECNICO SL",
-        "VÁZQUEZ OFITEP, S.L. Y SOFTLED CONSULTING, S.L.",
-        "UTE TPF GETINSA EUROESTUDIOS, S.L.-JORGE JAVIER CAMACHO DÍEZ",
-        "UTE TPF Getinsa Euroestudios/DValle2"
-      ],
-      "fuente": "auto"
-    },
     "B86345816": {
       "nombre_canonico": "SERMAC SERVICIOS DE HOSTELERIA S,L,U.",
       "aliases": [],
@@ -8593,11 +8391,6 @@
     },
     "B98795511": {
       "nombre_canonico": "PSM CONNECT SYSTEMS,S.L.",
-      "aliases": [],
-      "fuente": "auto"
-    },
-    "pf-00223": {
-      "nombre_canonico": "GOIENER S. COOP.",
       "aliases": [],
       "fuente": "auto"
     },
@@ -15974,11 +15767,6 @@
       "aliases": [],
       "fuente": "auto"
     },
-    "pf-00743": {
-      "nombre_canonico": "SAYME MONITORIZACIÓN ESTRUCTURAL,S.L.",
-      "aliases": [],
-      "fuente": "auto"
-    },
     "B88339312": {
       "nombre_canonico": "Soluciones Integrales para Cocinas Profesionales S.L",
       "aliases": [
@@ -16001,11 +15789,6 @@
       "aliases": [
         "FRANCISCO NUÑEZ,S.A"
       ],
-      "fuente": "auto"
-    },
-    "pf-00143": {
-      "nombre_canonico": "TROMBER DEVELOPMENT, S.L.",
-      "aliases": [],
       "fuente": "auto"
     },
     "B84373034": {
@@ -16440,11 +16223,6 @@
         "PROMOCIÓN DE LA FORMACIÓN LAS PALMAS S.L.",
         "PROMOCION DE LA FORMACION LAS PALMAS, S.L."
       ],
-      "fuente": "auto"
-    },
-    "pf-00242": {
-      "nombre_canonico": "TALLERES CAROD, S.L.",
-      "aliases": [],
       "fuente": "auto"
     },
     "A28011716": {
@@ -19826,11 +19604,6 @@
       ],
       "fuente": "auto"
     },
-    "Q2819014I": {
-      "nombre_canonico": "UNIVERSIDAD COMPLUTENSE DE MADRID",
-      "aliases": [],
-      "fuente": "auto"
-    },
     "B06479786": {
       "nombre_canonico": "TÉCNICAS MINERAS SANTA MARTA S.L.",
       "aliases": [],
@@ -20184,11 +19957,6 @@
       ],
       "fuente": "auto"
     },
-    "A30001313": {
-      "nombre_canonico": "LORCA MARÍN, S.A",
-      "aliases": [],
-      "fuente": "auto"
-    },
     "B82473703": {
       "nombre_canonico": "BIONET MEDICAL S.L.",
       "aliases": [
@@ -20212,11 +19980,6 @@
       "aliases": [
         "ROS IBERIA, S.L"
       ],
-      "fuente": "auto"
-    },
-    "X00000000": {
-      "nombre_canonico": "UTEC. Gestión y Desarrollo, S.L y LEITMOTIV",
-      "aliases": [],
       "fuente": "auto"
     },
     "B78541182": {
@@ -20503,11 +20266,6 @@
       "aliases": [],
       "fuente": "auto"
     },
-    "B8265365": {
-      "nombre_canonico": "Evomed s.l.",
-      "aliases": [],
-      "fuente": "auto"
-    },
     "A81958035": {
       "nombre_canonico": "QUEVEDO DISTRIBUCION PAPELERA, S.A.",
       "aliases": [
@@ -20704,11 +20462,6 @@
       ],
       "fuente": "auto"
     },
-    "A28042469": {
-      "nombre_canonico": "BAYER HISPANIA, S.L.U.",
-      "aliases": [],
-      "fuente": "auto"
-    },
     "B10219913": {
       "nombre_canonico": "FISSA FINALIDAD SOCIAL, S.L.",
       "aliases": [
@@ -20873,13 +20626,6 @@
         "GYOCIVIL, Gestión y Ejecución de Obra Civil S.A.U",
         "GYOCIVIL, S.A.",
         "GESTIÓN Y EJECUCIÓN DE OBRA CIVIL, S.A.U."
-      ],
-      "fuente": "auto"
-    },
-    "X000000E": {
-      "nombre_canonico": "32 empresas adjudicatarias (PRIMERA ADJUDICACIÓN)",
-      "aliases": [
-        "43 empresas adjudicatarias"
       ],
       "fuente": "auto"
     },
@@ -22018,11 +21764,6 @@
       "aliases": [],
       "fuente": "auto"
     },
-    "A281655871": {
-      "nombre_canonico": "PRIM, S.A.",
-      "aliases": [],
-      "fuente": "auto"
-    },
     "B86934833": {
       "nombre_canonico": "ALL4SEC, S.L.",
       "aliases": [
@@ -22529,11 +22270,6 @@
       ],
       "fuente": "auto"
     },
-    "A816555540": {
-      "nombre_canonico": "MULTISERVICIOS TECNOLOGICOS, S.A.",
-      "aliases": [],
-      "fuente": "auto"
-    },
     "B76079953": {
       "nombre_canonico": "DIRECCION INTEGRADA DE PROYECTOS Y SERVICIOS ENERGETICOS Y RESIDUOS S.L.",
       "aliases": [
@@ -22551,11 +22287,6 @@
     },
     "B65135410": {
       "nombre_canonico": "ZENON DIGITAL RADIO, S.L.U.",
-      "aliases": [],
-      "fuente": "auto"
-    },
-    "A280177143": {
-      "nombre_canonico": "Philips Ibérica, S.A.U.",
       "aliases": [],
       "fuente": "auto"
     },
@@ -22878,11 +22609,6 @@
       "aliases": [],
       "fuente": "auto"
     },
-    "A6174338": {
-      "nombre_canonico": "OTSUKA PHARMACEUTICAL, S.A.,",
-      "aliases": [],
-      "fuente": "auto"
-    },
     "A08006470": {
       "nombre_canonico": "BOEHRINGER INGELHEIM ESPAÑA, S.A.",
       "aliases": [
@@ -23121,13 +22847,6 @@
         "CARL ZEISSIBERIA, S.L",
         "CARL ZEISS IBERIA, SL",
         "CARL ZEISS IBERIA, SL."
-      ],
-      "fuente": "auto"
-    },
-    "3575780TH": {
-      "nombre_canonico": "LABORATORIO BIOCRYST IRELAND LIMITED",
-      "aliases": [
-        "BIOCRYST IRELAND LIMITED"
       ],
       "fuente": "auto"
     },
@@ -23463,11 +23182,6 @@
         "PINO FORESTAL INGENIERÍA SL",
         "PINO FORESTAL INGENIERIA, S.L"
       ],
-      "fuente": "auto"
-    },
-    "B66989552": {
-      "nombre_canonico": "SAKURA FINETEK SPAIN, S.L..",
-      "aliases": [],
       "fuente": "auto"
     },
     "G81633646": {
@@ -23919,11 +23633,6 @@
       ],
       "fuente": "auto"
     },
-    "W0094980": {
-      "nombre_canonico": "L´OPEROSA SPA EB SUCURSAL EN ESPAÑA",
-      "aliases": [],
-      "fuente": "auto"
-    },
     "A48279723": {
       "nombre_canonico": "MEDICINA ANALITICA CONSUMIBLES MAC, S.A.",
       "aliases": [
@@ -24214,11 +23923,6 @@
       ],
       "fuente": "auto"
     },
-    "A80592472": {
-      "nombre_canonico": "HOCENSA EMPRESA CONSTRUCTORA, S.A.",
-      "aliases": [],
-      "fuente": "auto"
-    },
     "B81314791": {
       "nombre_canonico": "ÑOZJOM S.L.",
       "aliases": [
@@ -24452,11 +24156,6 @@
     },
     "U71524672": {
       "nombre_canonico": "UTE VITIO-LINDE",
-      "aliases": [],
-      "fuente": "auto"
-    },
-    "A8332975": {
-      "nombre_canonico": "AQUAMBIENTE SERVICIOS PARA EL SECTOR DEL AGUA, S.A.U.",
       "aliases": [],
       "fuente": "auto"
     },
@@ -24747,11 +24446,6 @@
       "aliases": [],
       "fuente": "auto"
     },
-    "B40646995": {
-      "nombre_canonico": "HEALTH MARKET CONSULTING S.L.",
-      "aliases": [],
-      "fuente": "auto"
-    },
     "B73199283": {
       "nombre_canonico": "SYMLOGIC S.L.",
       "aliases": [
@@ -24891,11 +24585,6 @@
       ],
       "fuente": "auto"
     },
-    "B54023629": {
-      "nombre_canonico": "HERMANOS VIDAL, S.L.",
-      "aliases": [],
-      "fuente": "auto"
-    },
     "G82677568": {
       "nombre_canonico": "Arte Madrid, Asociación De Galerías",
       "aliases": [],
@@ -24957,11 +24646,6 @@
     },
     "B80705239": {
       "nombre_canonico": "Tecnología y Compartimentación, S.L.",
-      "aliases": [],
-      "fuente": "auto"
-    },
-    "A82664589": {
-      "nombre_canonico": "BIOMERIEUX S.A.U.",
       "aliases": [],
       "fuente": "auto"
     },
@@ -25249,11 +24933,6 @@
     },
     "A79103743": {
       "nombre_canonico": "DISTRIBUCIONES MOZOS, S.A.",
-      "aliases": [],
-      "fuente": "auto"
-    },
-    "U050404694": {
-      "nombre_canonico": "Ute Energiehaus Arquitectos Diseño y Formación de Edificios Pasivos, Stad42 Espacio Técnico y D-Fine, Estrategias para la Sostenibilidad",
       "aliases": [],
       "fuente": "auto"
     },
@@ -25771,11 +25450,6 @@
       ],
       "fuente": "auto"
     },
-    "B1858336": {
-      "nombre_canonico": "GENYCELL BIOTECH ESPAÑA, S.L",
-      "aliases": [],
-      "fuente": "auto"
-    },
     "B87377800": {
       "nombre_canonico": "BIOSOFT INNOVATION, S.L.",
       "aliases": [],
@@ -26099,11 +25773,6 @@
       "aliases": [],
       "fuente": "auto"
     },
-    "W00478611": {
-      "nombre_canonico": "FUJIFILM EUROPE GMBH",
-      "aliases": [],
-      "fuente": "auto"
-    },
     "B18943845": {
       "nombre_canonico": "VIVENDIO SOSTENIBILIDAD ENERGÉTICA, S.L.",
       "aliases": [
@@ -26194,11 +25863,6 @@
       "aliases": [
         "CONSULTIA IT, S.L."
       ],
-      "fuente": "auto"
-    },
-    "B87454566": {
-      "nombre_canonico": "AMICUS THERAPEUTICS, S.L.U.",
-      "aliases": [],
       "fuente": "auto"
     },
     "B82796731": {
@@ -26545,11 +26209,6 @@
       ],
       "fuente": "auto"
     },
-    "GB17067978": {
-      "nombre_canonico": "BIONANO GENOMICS, INC",
-      "aliases": [],
-      "fuente": "auto"
-    },
     "B81318222": {
       "nombre_canonico": "TAPERBUS S.L.",
       "aliases": [],
@@ -26586,11 +26245,6 @@
     },
     "J83178871": {
       "nombre_canonico": "TRES Y MAS, S.C.",
-      "aliases": [],
-      "fuente": "auto"
-    },
-    "A283570093": {
-      "nombre_canonico": "VIRTON, S.A.",
       "aliases": [],
       "fuente": "auto"
     },
@@ -27077,11 +26731,6 @@
       "aliases": [],
       "fuente": "auto"
     },
-    "A2895034": {
-      "nombre_canonico": "BIOTRONIK SPAIN S.A",
-      "aliases": [],
-      "fuente": "auto"
-    },
     "B86866738": {
       "nombre_canonico": "SYMMETRIA OBRAS Y PROYECTOS SL",
       "aliases": [
@@ -27211,18 +26860,8 @@
       "aliases": [],
       "fuente": "auto"
     },
-    "A8743287": {
-      "nombre_canonico": "AC CAMEFIRMA, S.A.",
-      "aliases": [],
-      "fuente": "auto"
-    },
     "A28115723": {
       "nombre_canonico": "SUMINISTROS Y PLANIFICACIONES INDUSTRIALES, S.A. (SPISA)",
-      "aliases": [],
-      "fuente": "auto"
-    },
-    "A78389920": {
-      "nombre_canonico": "BIO-RAD LABORATORIES, S.A.",
       "aliases": [],
       "fuente": "auto"
     },
@@ -27263,13 +26902,6 @@
     "B67762633": {
       "nombre_canonico": "VALDEPARES CONSULTING, S.L",
       "aliases": [],
-      "fuente": "auto"
-    },
-    "A2801714": {
-      "nombre_canonico": "PHILIPS IBÉRICA, S.A.U",
-      "aliases": [
-        "PHILIPS ibérica, S.A."
-      ],
       "fuente": "auto"
     },
     "A84029255": {
@@ -27409,11 +27041,6 @@
     },
     "pf-00071": {
       "nombre_canonico": "Raúl Camacho Pérez",
-      "aliases": [],
-      "fuente": "auto"
-    },
-    "A080023145": {
-      "nombre_canonico": "Roche Farma, S.A.",
       "aliases": [],
       "fuente": "auto"
     },
@@ -27804,11 +27431,6 @@
       ],
       "fuente": "auto"
     },
-    "B82726471": {
-      "nombre_canonico": "APR SALUD, S. L.",
-      "aliases": [],
-      "fuente": "auto"
-    },
     "B81739385": {
       "nombre_canonico": "FONTVENTA, S.L.",
       "aliases": [
@@ -28091,11 +27713,6 @@
       ],
       "fuente": "auto"
     },
-    "pf-00076": {
-      "nombre_canonico": "GENSER S.L.",
-      "aliases": [],
-      "fuente": "auto"
-    },
     "A31501901": {
       "nombre_canonico": "MAILTECK, S.A.",
       "aliases": [
@@ -28209,11 +27826,6 @@
     },
     "U22433437": {
       "nombre_canonico": "UTE Coolnavas Europolar",
-      "aliases": [],
-      "fuente": "auto"
-    },
-    "B28792542": {
-      "nombre_canonico": "JACOBI CARBONS ESPAÑA, S.L.",
       "aliases": [],
       "fuente": "auto"
     },
@@ -28491,11 +28103,6 @@
     },
     "B99161739": {
       "nombre_canonico": "SAFE CREATIVE SL",
-      "aliases": [],
-      "fuente": "auto"
-    },
-    "6000008120": {
-      "nombre_canonico": "UTE SANIDAD ( CLECE E INTEGRA CENTRO EMPLEO)",
       "aliases": [],
       "fuente": "auto"
     },
@@ -29398,14 +29005,6 @@
       ],
       "fuente": "auto"
     },
-    "B63130679": {
-      "nombre_canonico": "SOL PICO CIA DE DANZA S.L.",
-      "aliases": [
-        "YSARCA S.L.",
-        "SOL PICÓ CÍA DE DANZA S.L."
-      ],
-      "fuente": "auto"
-    },
     "B28822153": {
       "nombre_canonico": "Servicios Técnicos de Limpiezas Industriales Miguel Arias, S.L.",
       "aliases": [
@@ -29828,11 +29427,6 @@
       ],
       "fuente": "auto"
     },
-    "A85965469": {
-      "nombre_canonico": "VORTAL CONNECTING BUSINESS S.A.",
-      "aliases": [],
-      "fuente": "auto"
-    },
     "B82212788": {
       "nombre_canonico": "SERVICIOS MÓVILES INTEGRADOS CENTRALES, S.L.",
       "aliases": [
@@ -29938,11 +29532,6 @@
     },
     "G80065279": {
       "nombre_canonico": "Fundación de la Universidad Autónoma de Madrid",
-      "aliases": [],
-      "fuente": "auto"
-    },
-    "B9702750": {
-      "nombre_canonico": "ATM BROADCAST SL",
       "aliases": [],
       "fuente": "auto"
     },
@@ -30295,11 +29884,6 @@
       "aliases": [
         "Explotación espacios educativos S.L."
       ],
-      "fuente": "auto"
-    },
-    "N03004355A": {
-      "nombre_canonico": "IMMEDICA PHARMA AB",
-      "aliases": [],
       "fuente": "auto"
     },
     "U70834411": {
@@ -31233,11 +30817,6 @@
     },
     "B22745285": {
       "nombre_canonico": "LA NOCHE DE LA RISA, S.L.U.",
-      "aliases": [],
-      "fuente": "auto"
-    },
-    "8688601170": {
-      "nombre_canonico": "YELLOW BOMB INC",
       "aliases": [],
       "fuente": "auto"
     },
@@ -32467,11 +32046,6 @@
       ],
       "fuente": "auto"
     },
-    "B50510571": {
-      "nombre_canonico": "Solitium, S.L.",
-      "aliases": [],
-      "fuente": "auto"
-    },
     "B87688685": {
       "nombre_canonico": "Global Aktos S.L.U.",
       "aliases": [
@@ -32924,11 +32498,6 @@
       ],
       "fuente": "auto"
     },
-    "A57710740": {
-      "nombre_canonico": "PALEX MEDICAL SA",
-      "aliases": [],
-      "fuente": "auto"
-    },
     "B14501456": {
       "nombre_canonico": "Gonzalo Fernández Gómez e Hijos, S.L.",
       "aliases": [],
@@ -33305,11 +32874,6 @@
         "Vegenat Healthcare,S.L.U.",
         "VEGENAT HEALTHCARE S L"
       ],
-      "fuente": "auto"
-    },
-    "B5375702": {
-      "nombre_canonico": "TROFEOS Y MEDALLAS DEPORTIVAS, S.L.",
-      "aliases": [],
       "fuente": "auto"
     },
     "pf-00598": {
@@ -34604,11 +34168,6 @@
       "aliases": [],
       "fuente": "auto"
     },
-    "B75708171": {
-      "nombre_canonico": "DMLP PRODUCCIONES, S.L.",
-      "aliases": [],
-      "fuente": "auto"
-    },
     "U88425111": {
       "nombre_canonico": "UTE LOTE 11 SANTILLANA",
       "aliases": [],
@@ -34849,11 +34408,6 @@
         "EPTISA SERVICIOS DE ING, S.L.",
         "Eptisa Servicios de Ingeniería, S.L."
       ],
-      "fuente": "auto"
-    },
-    "B79310379": {
-      "nombre_canonico": "ANGAVA, S.L.",
-      "aliases": [],
       "fuente": "auto"
     },
     "B93506681": {
@@ -35670,11 +35224,6 @@
       "aliases": [],
       "fuente": "auto"
     },
-    "A8259081": {
-      "nombre_canonico": "SCHILLER ESPAÑA,S.A.",
-      "aliases": [],
-      "fuente": "auto"
-    },
     "B82579830": {
       "nombre_canonico": "Accesos Virtuales, S.L.",
       "aliases": [],
@@ -36392,11 +35941,6 @@
       "aliases": [],
       "fuente": "auto"
     },
-    "A123636529": {
-      "nombre_canonico": "ANDACAR 2000, S.A",
-      "aliases": [],
-      "fuente": "auto"
-    },
     "B33064767": {
       "nombre_canonico": "LIDER INTEGRATED TECHNOLOGY CONSULTING, S.L.",
       "aliases": [
@@ -36495,11 +36039,6 @@
       "aliases": [],
       "fuente": "auto"
     },
-    "7740738747": {
-      "nombre_canonico": "VUYANI DANCE THEATRE PROJECT NPO",
-      "aliases": [],
-      "fuente": "auto"
-    },
     "B36394286": {
       "nombre_canonico": "ATI Galicia SLL",
       "aliases": [],
@@ -36587,11 +36126,6 @@
     },
     "A41502840": {
       "nombre_canonico": "MAILING ANDALUCIA S.A.",
-      "aliases": [],
-      "fuente": "auto"
-    },
-    "pf-00404": {
-      "nombre_canonico": "TELEFÓNICA DE ESPAÑA S.A.U",
       "aliases": [],
       "fuente": "auto"
     },
@@ -36693,11 +36227,6 @@
       "aliases": [
         "HM HOSPITALES"
       ],
-      "fuente": "auto"
-    },
-    "pf-00338": {
-      "nombre_canonico": "Miltenyi Biotec S.L",
-      "aliases": [],
       "fuente": "auto"
     },
     "B85750172": {
@@ -36878,11 +36407,6 @@
       "aliases": [
         "Frenesí Fine Arts S.L."
       ],
-      "fuente": "auto"
-    },
-    "N580117S": {
-      "nombre_canonico": "ANA BEATRIZ GALLARDO GÓMEZ",
-      "aliases": [],
       "fuente": "auto"
     },
     "B87435632": {
@@ -37171,11 +36695,6 @@
       "aliases": [
         "GRUAS ASSUR SL"
       ],
-      "fuente": "auto"
-    },
-    "DNIOCULTO": {
-      "nombre_canonico": "JOSE MANUEL FERNANDEZ CASTRO",
-      "aliases": [],
       "fuente": "auto"
     },
     "B91456822": {
@@ -37656,13 +37175,6 @@
       ],
       "fuente": "auto"
     },
-    "IE9729353D": {
-      "nombre_canonico": "BENTLEY SYSTEMS INTERNATIONAL LIMITED",
-      "aliases": [
-        "BENTLEY SYSTEMS INTERNATIONAL LIMITED."
-      ],
-      "fuente": "auto"
-    },
     "B83945808": {
       "nombre_canonico": "TECNYSER COMUNICACIONES, SL",
       "aliases": [
@@ -37767,11 +37279,6 @@
     },
     "E19371426": {
       "nombre_canonico": "LOZANO ESTEBAN ABOGADOS ESPJ",
-      "aliases": [],
-      "fuente": "auto"
-    },
-    "B811316309": {
-      "nombre_canonico": "INSTITUTO EGR, S.L.",
       "aliases": [],
       "fuente": "auto"
     },
@@ -38372,11 +37879,6 @@
       ],
       "fuente": "auto"
     },
-    "B9698837": {
-      "nombre_canonico": "ENCAMINA, S.L.",
-      "aliases": [],
-      "fuente": "auto"
-    },
     "B61461810": {
       "nombre_canonico": "SM SISTEMAS MEDIOAMBIENTALES, S.L.",
       "aliases": [
@@ -38587,11 +38089,6 @@
       "aliases": [],
       "fuente": "auto"
     },
-    "A087072334": {
-      "nombre_canonico": "FERRER FARMA, S.A.",
-      "aliases": [],
-      "fuente": "auto"
-    },
     "B87601571": {
       "nombre_canonico": "ALASA CATERING, S.L.",
       "aliases": [
@@ -38700,11 +38197,6 @@
     },
     "B64922248": {
       "nombre_canonico": "FULGURA, S.L.",
-      "aliases": [],
-      "fuente": "auto"
-    },
-    "A08163589": {
-      "nombre_canonico": "SANOFI AVENTIS, S.A.",
       "aliases": [],
       "fuente": "auto"
     },
@@ -38970,11 +38462,6 @@
       ],
       "fuente": "auto"
     },
-    "B95606685": {
-      "nombre_canonico": "ANDTONIC STUDIOS, S.L.",
-      "aliases": [],
-      "fuente": "auto"
-    },
     "B85289502": {
       "nombre_canonico": "ASESORIA JURIDICA Y PREVENCIÓN, S.L.U.",
       "aliases": [
@@ -39017,11 +38504,6 @@
         "Rohde & Schwarz",
         "rohde&schwarz España S.A."
       ],
-      "fuente": "auto"
-    },
-    "pf-00020": {
-      "nombre_canonico": "Fundación Centro Tecnológico de Telecomunicacións de Galicia (GRADIANT)",
-      "aliases": [],
       "fuente": "auto"
     },
     "U88425012": {
@@ -39089,11 +38571,6 @@
     },
     "F22608848": {
       "nombre_canonico": "ZANDRA S.COOP.MAD",
-      "aliases": [],
-      "fuente": "auto"
-    },
-    "Q28030IIB": {
-      "nombre_canonico": "Universidad Rey Juan Carlos",
       "aliases": [],
       "fuente": "auto"
     },
@@ -39262,11 +38739,6 @@
       "aliases": [],
       "fuente": "auto"
     },
-    "B2173451": {
-      "nombre_canonico": "STRYKER IBERIA, S.L.",
-      "aliases": [],
-      "fuente": "auto"
-    },
     "B83203927": {
       "nombre_canonico": "MEDICENTRO BOADILLA, S.L.",
       "aliases": [],
@@ -39294,11 +38766,6 @@
     },
     "B81629529": {
       "nombre_canonico": "CALAMO & CRAN, S.L.",
-      "aliases": [],
-      "fuente": "auto"
-    },
-    "8002404502": {
-      "nombre_canonico": "PHILIPPI, PRIETOCARRIZOSA, FERRERO DU & URÍA S.A.S",
       "aliases": [],
       "fuente": "auto"
     },
@@ -40438,11 +39905,6 @@
       ],
       "fuente": "auto"
     },
-    "B9884454": {
-      "nombre_canonico": "ASPY PREVENCIÓN, S.L.U.",
-      "aliases": [],
-      "fuente": "auto"
-    },
     "B14029011": {
       "nombre_canonico": "DAPLAST, S.L.",
       "aliases": [
@@ -40728,11 +40190,6 @@
       ],
       "fuente": "auto"
     },
-    "B82713451": {
-      "nombre_canonico": "STRYKER IBERIA, S.L.",
-      "aliases": [],
-      "fuente": "auto"
-    },
     "B81989741": {
       "nombre_canonico": "Fomento de Franquicias, SL",
       "aliases": [],
@@ -40824,11 +40281,6 @@
     },
     "U22919732": {
       "nombre_canonico": "UTE FHECOR - OFITEP",
-      "aliases": [],
-      "fuente": "auto"
-    },
-    "B2473703": {
-      "nombre_canonico": "BIONET MEDICAL, S.L.",
       "aliases": [],
       "fuente": "auto"
     },
@@ -41167,11 +40619,6 @@
       "aliases": [],
       "fuente": "auto"
     },
-    "B8057609": {
-      "nombre_canonico": "DISEÑO, INDUSTRIA, CALCULOS Y PROYECTOS DICYP, S.L.",
-      "aliases": [],
-      "fuente": "auto"
-    },
     "pf-00725": {
       "nombre_canonico": "Emilio José Esteve Ibáñez",
       "aliases": [
@@ -41436,11 +40883,6 @@
     },
     "B87435525": {
       "nombre_canonico": "Altarea Suministros Gestión y Servicios, SL",
-      "aliases": [],
-      "fuente": "auto"
-    },
-    "Q2800847": {
-      "nombre_canonico": "COMPAÑÍA DE LAS HIJAS DE LA CARIDAD DE SAN VICENTE DE PAÚL. PROVINCIA DE MADRID. SANTA LUISA DE MARILLAC",
       "aliases": [],
       "fuente": "auto"
     },
@@ -43063,11 +42505,6 @@
       ],
       "fuente": "auto"
     },
-    "5033050963": {
-      "nombre_canonico": "MER MEC S.P.A",
-      "aliases": [],
-      "fuente": "auto"
-    },
     "A80128390": {
       "nombre_canonico": "SERVICIOS LOGÍSTICOS INTEGRADOS SLI, S.A.U.",
       "aliases": [
@@ -43204,11 +42641,6 @@
     },
     "B83521229": {
       "nombre_canonico": "HERNANDEZ ZAZO S.L.",
-      "aliases": [],
-      "fuente": "auto"
-    },
-    "Q2818014L": {
-      "nombre_canonico": "UNIVERSIDAD COMPLUTENSE DE MADRID",
       "aliases": [],
       "fuente": "auto"
     },
@@ -43562,11 +42994,6 @@
       ],
       "fuente": "auto"
     },
-    "BB75976647": {
-      "nombre_canonico": "CMENTERTAINMENT SLU",
-      "aliases": [],
-      "fuente": "auto"
-    },
     "B50860725": {
       "nombre_canonico": "ASTELIUM, SLU",
       "aliases": [
@@ -43753,11 +43180,6 @@
       ],
       "fuente": "auto"
     },
-    "ATU4909308": {
-      "nombre_canonico": "OROBOROS INSTRUMENTS GMBH",
-      "aliases": [],
-      "fuente": "auto"
-    },
     "B93543668": {
       "nombre_canonico": "KARINTIA SERVICIOS INTEGRALES S.L.",
       "aliases": [],
@@ -43783,11 +43205,6 @@
       "aliases": [
         "SERMES CONSULTING S.L."
       ],
-      "fuente": "auto"
-    },
-    "B60601158": {
-      "nombre_canonico": "FUJIFILM SONOSITE IBERICA, S.L.U.",
-      "aliases": [],
       "fuente": "auto"
     },
     "B86979465": {
@@ -43863,11 +43280,6 @@
     },
     "B41757790": {
       "nombre_canonico": "AMBULANCIAS TENORIO E HIJOS, S.L.U.",
-      "aliases": [],
-      "fuente": "auto"
-    },
-    "A043115362": {
-      "nombre_canonico": "PIQUERSA MAQUINARIA, S.A. (",
       "aliases": [],
       "fuente": "auto"
     },
@@ -44052,11 +43464,6 @@
       "aliases": [],
       "fuente": "auto"
     },
-    "B192904109": {
-      "nombre_canonico": "MITIE CENTRO ESPECIAL DE EMPLEO, S.L.",
-      "aliases": [],
-      "fuente": "auto"
-    },
     "B86878121": {
       "nombre_canonico": "WORKING CAPITAL MANAGEMENT ESPAÑA, S.L.",
       "aliases": [],
@@ -44084,11 +43491,6 @@
       "aliases": [
         "TOTAL GAS Y ELECTRICIDAD ESPAÑA, S.A.U."
       ],
-      "fuente": "auto"
-    },
-    "B83229611": {
-      "nombre_canonico": "Qiagen Iberia S.L",
-      "aliases": [],
       "fuente": "auto"
     },
     "U22792709": {
@@ -44140,11 +43542,6 @@
     },
     "U72422108": {
       "nombre_canonico": "AREA QUATRO ARQUITECTOS S.L.P. + ESTUDIO DMDV ARQUITECTOS, S.L.P.",
-      "aliases": [],
-      "fuente": "auto"
-    },
-    "4519650487": {
-      "nombre_canonico": "IRMIE IMPIANTI, S.R.L.",
       "aliases": [],
       "fuente": "auto"
     },
@@ -44220,11 +43617,6 @@
     },
     "A58326299": {
       "nombre_canonico": "BRF, S.A",
-      "aliases": [],
-      "fuente": "auto"
-    },
-    "A13004670": {
-      "nombre_canonico": "RICOH ESPAÑA, SLU",
       "aliases": [],
       "fuente": "auto"
     },
@@ -44361,11 +43753,6 @@
       ],
       "fuente": "auto"
     },
-    "pf-00698": {
-      "nombre_canonico": "TELEFÓNICA DE ESPAÑA S.A.U",
-      "aliases": [],
-      "fuente": "auto"
-    },
     "B49294887": {
       "nombre_canonico": "EVENTOS TAURINOS TORO DUERO S.L.U",
       "aliases": [],
@@ -44373,11 +43760,6 @@
     },
     "pf-00778": {
       "nombre_canonico": "Juan Antonio Quintana Lorite",
-      "aliases": [],
-      "fuente": "auto"
-    },
-    "A2861737": {
-      "nombre_canonico": "GENERAL ELECTRIC HEALTHCARE ESPAÑA",
       "aliases": [],
       "fuente": "auto"
     },
@@ -44559,11 +43941,6 @@
     },
     "B82555269": {
       "nombre_canonico": "ANZEVE SLU",
-      "aliases": [],
-      "fuente": "auto"
-    },
-    "A8015646": {
-      "nombre_canonico": "SOCIEDAD ESPAÑOLA DE CARBUROS METALICOS SA",
       "aliases": [],
       "fuente": "auto"
     },
@@ -45735,11 +45112,6 @@
       ],
       "fuente": "auto"
     },
-    "U1814011": {
-      "nombre_canonico": "UTE INNOVACIÓN CIVIL ESPAÑOLA, S.L.-BYO INGENIEROS. S.L.",
-      "aliases": [],
-      "fuente": "auto"
-    },
     "B50629187": {
       "nombre_canonico": "STELLANTIS ESPAÑA, S.L",
       "aliases": [],
@@ -45879,11 +45251,6 @@
     },
     "G86266327": {
       "nombre_canonico": "ASOCIACIÓN CIRCULO FORTUNY",
-      "aliases": [],
-      "fuente": "auto"
-    },
-    "B8795558": {
-      "nombre_canonico": "JUSTE FARMA, S.L.U.",
       "aliases": [],
       "fuente": "auto"
     },
@@ -47014,11 +46381,6 @@
       ],
       "fuente": "auto"
     },
-    "B86650312": {
-      "nombre_canonico": "KNOELL IBERIA S.L.",
-      "aliases": [],
-      "fuente": "auto"
-    },
     "B87762712": {
       "nombre_canonico": "RESTAURACIÓN ESTRUCTURAL, S.L.",
       "aliases": [
@@ -47051,11 +46413,6 @@
     },
     "A78115565": {
       "nombre_canonico": "DISTRIFORMA S.A.",
-      "aliases": [],
-      "fuente": "auto"
-    },
-    "pf-00683": {
-      "nombre_canonico": "UTE ESTUDIO NORNIELLA S.L.P.Y ENNE-GESTIÓN ACTIVA DE PROYECTOS S.L.P.",
       "aliases": [],
       "fuente": "auto"
     },
@@ -47574,11 +46931,6 @@
       "aliases": [],
       "fuente": "auto"
     },
-    "B854466613": {
-      "nombre_canonico": "CROW LEGACY COMPANY S.L",
-      "aliases": [],
-      "fuente": "auto"
-    },
     "A97273536": {
       "nombre_canonico": "GENERAL EQUIPMENT FOR MEDICAL IMAGING, S.A",
       "aliases": [],
@@ -47652,11 +47004,6 @@
       ],
       "fuente": "auto"
     },
-    "B6080576": {
-      "nombre_canonico": "Siemens Healthcare, S.L.",
-      "aliases": [],
-      "fuente": "auto"
-    },
     "A28124519": {
       "nombre_canonico": "CABBSA OBRAS Y SERVICIOS, S.A.",
       "aliases": [],
@@ -47667,18 +47014,8 @@
       "aliases": [],
       "fuente": "auto"
     },
-    "N00429961": {
-      "nombre_canonico": "BRAINLAB SALES GMBH",
-      "aliases": [],
-      "fuente": "auto"
-    },
     "A59861856": {
       "nombre_canonico": "BIOMAT, S.A.",
-      "aliases": [],
-      "fuente": "auto"
-    },
-    "B813426280": {
-      "nombre_canonico": "CTS ESPAÑA PRODUCTOS Y EQUIPOS PARA LA RESTAURACION, S.L.",
       "aliases": [],
       "fuente": "auto"
     },
@@ -47988,11 +47325,6 @@
       "aliases": [],
       "fuente": "auto"
     },
-    "A5955546": {
-      "nombre_canonico": "TÜV RHEINLAND IBÉRICA INSPECTION, CERTIFICATION & TESTING SA",
-      "aliases": [],
-      "fuente": "auto"
-    },
     "B81152217": {
       "nombre_canonico": "ADLER INSTRUMENTOS, S.L.",
       "aliases": [
@@ -48275,18 +47607,6 @@
       "aliases": [
         "CASLI, S.A.U.",
         "CASLI, S.A"
-      ],
-      "fuente": "auto"
-    },
-    "A00000000": {
-      "nombre_canonico": "UTE OBRAS Y SERVICIOS TAGA, S.A. - GESTION Y EJECUCION DE OBRA CIVIL, S.A.U.",
-      "aliases": [
-        "UTE URBASER, S.A.- IMESAPI SA",
-        "URBASER, -PADECASA",
-        "UTE CIBERNOS CONSULTING-TCSA AYTO. TORREJON ARDOZ",
-        "UTE EIFFAGE INFRAESTRUCTURAS-AGLOMERADOS LOS SERRANOS",
-        "AEBIA - ARCA MADRID",
-        "UTE-CLECE CET10"
       ],
       "fuente": "auto"
     },
@@ -48895,11 +48215,6 @@
       "aliases": [],
       "fuente": "auto"
     },
-    "A8040182": {
-      "nombre_canonico": "Boston Scientific Iberica, S.A.",
-      "aliases": [],
-      "fuente": "auto"
-    },
     "V55772735": {
       "nombre_canonico": "INGROM PRODUCCIONES 2020, AIE",
       "aliases": [],
@@ -49298,11 +48613,6 @@
       ],
       "fuente": "auto"
     },
-    "B821734651": {
-      "nombre_canonico": "Stryker Iberia, S.L.",
-      "aliases": [],
-      "fuente": "auto"
-    },
     "B87388757": {
       "nombre_canonico": "OFICINA DE ARQUITECTURA BETA PUNTO CERO, S.L.P",
       "aliases": [],
@@ -49465,16 +48775,6 @@
     },
     "B88446927": {
       "nombre_canonico": "NEO MEDICAL SPINE, S.L",
-      "aliases": [],
-      "fuente": "auto"
-    },
-    "B8690005": {
-      "nombre_canonico": "ESRI ESPAÑA SOLUCIONES GEOESPACIALES, S.L.",
-      "aliases": [],
-      "fuente": "auto"
-    },
-    "B8531558": {
-      "nombre_canonico": "Epycardio S.L.",
       "aliases": [],
       "fuente": "auto"
     },
@@ -50324,14 +49624,6 @@
       ],
       "fuente": "auto"
     },
-    "A18917143": {
-      "nombre_canonico": "PHILIPS IBÉRICA,S.A.U.",
-      "aliases": [
-        "Philips Iberica S.A.",
-        "Philips Ibérica S.A.U."
-      ],
-      "fuente": "auto"
-    },
     "pf-00875": {
       "nombre_canonico": "MARÍA DEL MAR JUSTE ABAD",
       "aliases": [],
@@ -50788,11 +50080,6 @@
       ],
       "fuente": "auto"
     },
-    "IE6361571O": {
-      "nombre_canonico": "TEAC DAMSA",
-      "aliases": [],
-      "fuente": "auto"
-    },
     "A78999612": {
       "nombre_canonico": "TÜV Rheinland Ibérica S.A.",
       "aliases": [
@@ -50889,14 +50176,6 @@
     "B16990780": {
       "nombre_canonico": "Recámara Producciones, S.L.",
       "aliases": [],
-      "fuente": "auto"
-    },
-    "G00000000": {
-      "nombre_canonico": "UTE Arce Mobility Solutions, S.A.U. - Datik Información Inteligente,S.L",
-      "aliases": [
-        "UTE RIVAS BIODIVERSIDAD",
-        "PINTO BIODIVERSIDAD"
-      ],
       "fuente": "auto"
     },
     "B87909685": {
@@ -51208,11 +50487,6 @@
     },
     "B06792394": {
       "nombre_canonico": "WINNITE SPORT S.L.",
-      "aliases": [],
-      "fuente": "auto"
-    },
-    "A282006712": {
-      "nombre_canonico": "Canon Medical Systems, S.A.",
       "aliases": [],
       "fuente": "auto"
     },
@@ -51648,11 +50922,6 @@
     },
     "B82234451": {
       "nombre_canonico": "ACCIONA INGENIERIA CULTURAL S.L.",
-      "aliases": [],
-      "fuente": "auto"
-    },
-    "A08012145": {
-      "nombre_canonico": "ROCHE FARMA S.A",
       "aliases": [],
       "fuente": "auto"
     },
@@ -52172,11 +51441,6 @@
       "aliases": [],
       "fuente": "auto"
     },
-    "A58710710": {
-      "nombre_canonico": "Palex Médical, S.A.",
-      "aliases": [],
-      "fuente": "auto"
-    },
     "pf-00482": {
       "nombre_canonico": "GOMEZ LOPEZ, RICARDO",
       "aliases": [],
@@ -52530,11 +51794,6 @@
     },
     "B04977492": {
       "nombre_canonico": "MATSURGICAL, S.L",
-      "aliases": [],
-      "fuente": "auto"
-    },
-    "G7818478": {
-      "nombre_canonico": "Asociación Deportiva Maratón Popular de Madrid (MAPOMA)",
       "aliases": [],
       "fuente": "auto"
     },
@@ -53345,11 +52604,6 @@
       "aliases": [],
       "fuente": "auto"
     },
-    "B8288269": {
-      "nombre_canonico": "Berdayes Comunicación, S.L.(Nombre comercial: Barlovento Comunicación)",
-      "aliases": [],
-      "fuente": "auto"
-    },
     "B23341977": {
       "nombre_canonico": "ANDASUR CONTROL DE PLAGAS, S.L.",
       "aliases": [
@@ -53432,11 +52686,6 @@
     },
     "A80534266": {
       "nombre_canonico": "EPICOM S.A.",
-      "aliases": [],
-      "fuente": "auto"
-    },
-    "B8413902": {
-      "nombre_canonico": "BOS CONSULTING MILENIUM S.L.",
       "aliases": [],
       "fuente": "auto"
     },
@@ -54590,11 +53839,6 @@
       ],
       "fuente": "auto"
     },
-    "A78980280": {
-      "nombre_canonico": "ICONO CONSULTORES, S.A.",
-      "aliases": [],
-      "fuente": "auto"
-    },
     "B82203704": {
       "nombre_canonico": "ROBERT BOSCH ESPAÑA, S.L.U.",
       "aliases": [],
@@ -54939,11 +54183,6 @@
       "aliases": [],
       "fuente": "auto"
     },
-    "pf-00618": {
-      "nombre_canonico": "Merck Life Science SLU",
-      "aliases": [],
-      "fuente": "auto"
-    },
     "pf-00861": {
       "nombre_canonico": "Fatima Gomez Fernandez",
       "aliases": [],
@@ -55037,11 +54276,6 @@
     },
     "A81187445": {
       "nombre_canonico": "GROW COMUNICACION S.A.",
-      "aliases": [],
-      "fuente": "auto"
-    },
-    "A5842008": {
-      "nombre_canonico": "GRIFOLS MOVACO S.A",
       "aliases": [],
       "fuente": "auto"
     },
@@ -55369,11 +54603,6 @@
       ],
       "fuente": "auto"
     },
-    "A28793918": {
-      "nombre_canonico": "COMPUSOF, S.A.",
-      "aliases": [],
-      "fuente": "auto"
-    },
     "B35049634": {
       "nombre_canonico": "RODRITOL, S.L.",
       "aliases": [],
@@ -55448,11 +54677,6 @@
       "aliases": [
         "Asociación Sociedad del Coto de San Ildefonso"
       ],
-      "fuente": "auto"
-    },
-    "pf-00336": {
-      "nombre_canonico": "BIOMASA PENINSULAR, S.A",
-      "aliases": [],
       "fuente": "auto"
     },
     "A36751287": {
@@ -55548,11 +54772,6 @@
     },
     "B84299213": {
       "nombre_canonico": "GONEXT PRODUCCIONES, S.L.",
-      "aliases": [],
-      "fuente": "auto"
-    },
-    "B87687746": {
-      "nombre_canonico": "PETIRROJO S.L.",
       "aliases": [],
       "fuente": "auto"
     },
@@ -56411,11 +55630,6 @@
       "aliases": [],
       "fuente": "auto"
     },
-    "B8593883": {
-      "nombre_canonico": "ZAHIR INFANCIA S.L.",
-      "aliases": [],
-      "fuente": "auto"
-    },
     "pf-00276": {
       "nombre_canonico": "Francisco Javier Morales Marin",
       "aliases": [],
@@ -56621,11 +55835,6 @@
       "aliases": [
         "ILITIA MEDITERRANEA, SL"
       ],
-      "fuente": "auto"
-    },
-    "0A28013050": {
-      "nombre_canonico": "CAJA DE SEGUROS REUNIDOS COMPAÑÍA DE SEGUROS Y REASEGUROS, S.A.",
-      "aliases": [],
       "fuente": "auto"
     },
     "U55433486": {
@@ -56955,11 +56164,6 @@
     },
     "G83351346": {
       "nombre_canonico": "FUNDACIÓN PARA EL CONOCIMIENTO MADRIMASD",
-      "aliases": [],
-      "fuente": "auto"
-    },
-    "B78747899": {
-      "nombre_canonico": "Alba Servicios Verdes, S.L.",
       "aliases": [],
       "fuente": "auto"
     },
@@ -57456,11 +56660,6 @@
       "aliases": [],
       "fuente": "auto"
     },
-    "6000004901": {
-      "nombre_canonico": "UTE: AUREN CONSULTORES SP, SLP Y AUREN ABOGADOS Y ASESORES FISCALES SP, SLP.",
-      "aliases": [],
-      "fuente": "auto"
-    },
     "B13801113": {
       "nombre_canonico": "Producciones Musicales Sonogrand S.L",
       "aliases": [],
@@ -57483,11 +56682,6 @@
     },
     "B79178059": {
       "nombre_canonico": "TECMENA, S.L.",
-      "aliases": [],
-      "fuente": "auto"
-    },
-    "A28710740": {
-      "nombre_canonico": "Palex Medical, S.A.",
       "aliases": [],
       "fuente": "auto"
     },
@@ -57652,11 +56846,6 @@
       "aliases": [],
       "fuente": "auto"
     },
-    "B50294939": {
-      "nombre_canonico": "TPF GETINSA EUROESTUDIOS, S.L.",
-      "aliases": [],
-      "fuente": "auto"
-    },
     "B35598630": {
       "nombre_canonico": "UNAHORAMENOS PRODUCCIONES, S.L",
       "aliases": [
@@ -57745,11 +56934,6 @@
       "aliases": [],
       "fuente": "auto"
     },
-    "A28031737": {
-      "nombre_canonico": "GENERAL ELECTRIC HEALTHCARE ESPAÑA, S.A.",
-      "aliases": [],
-      "fuente": "auto"
-    },
     "B50529924": {
       "nombre_canonico": "AESA-ARAGONESA DE EQUIPAMIENTO, S.L.",
       "aliases": [],
@@ -57767,11 +56951,6 @@
     },
     "B85420479": {
       "nombre_canonico": "TRAKA IBERIA GESTIÓN DE LLAVES Y RECURSOS, S.L.U.",
-      "aliases": [],
-      "fuente": "auto"
-    },
-    "R2088880C": {
-      "nombre_canonico": "APOSTOLICAS DEL CORAZON DE JESUS COMUNIDAD DE OBRAS SOCIALES",
       "aliases": [],
       "fuente": "auto"
     },
@@ -58095,11 +57274,6 @@
       "aliases": [],
       "fuente": "auto"
     },
-    "B2805404": {
-      "nombre_canonico": "SONY MUSIC ENTERTAINEMENT",
-      "aliases": [],
-      "fuente": "auto"
-    },
     "B85755965": {
       "nombre_canonico": "APICES SOLUCIONES SLU",
       "aliases": [
@@ -58209,11 +57383,6 @@
     },
     "B81918120": {
       "nombre_canonico": "TICKET PARK, S.L.",
-      "aliases": [],
-      "fuente": "auto"
-    },
-    "I98159823": {
-      "nombre_canonico": "BRAINLAB SALES GMBH",
       "aliases": [],
       "fuente": "auto"
     },
@@ -58839,11 +58008,6 @@
       ],
       "fuente": "auto"
     },
-    "DK28111576": {
-      "nombre_canonico": "ABACUS MEDICINE A/S",
-      "aliases": [],
-      "fuente": "auto"
-    },
     "B63650881": {
       "nombre_canonico": "GO AND GO MULTISERVICIOS, S.L.",
       "aliases": [],
@@ -59000,11 +58164,6 @@
       "aliases": [],
       "fuente": "auto"
     },
-    "G795571014": {
-      "nombre_canonico": "FUNDACIÓN CARMEN PARDO VALCARCE",
-      "aliases": [],
-      "fuente": "auto"
-    },
     "B97014930": {
       "nombre_canonico": "DIGITAL VALUE S.L",
       "aliases": [],
@@ -59141,11 +58300,6 @@
       "aliases": [],
       "fuente": "auto"
     },
-    "U1834969": {
-      "nombre_canonico": "UTE LRA INFRAESTRUCTURAS CONSULTING, S.L.-LCA, S.L.",
-      "aliases": [],
-      "fuente": "auto"
-    },
     "pf-00175": {
       "nombre_canonico": "María Diaz Aguado",
       "aliases": [],
@@ -59222,11 +58376,6 @@
     },
     "B02963833": {
       "nombre_canonico": "ARTROFEOS ASOCIADOS, SL",
-      "aliases": [],
-      "fuente": "auto"
-    },
-    "B85236930": {
-      "nombre_canonico": "LINET IBERIA, S.L.",
       "aliases": [],
       "fuente": "auto"
     },
@@ -59719,11 +58868,6 @@
       "aliases": [],
       "fuente": "auto"
     },
-    "A2806173": {
-      "nombre_canonico": "GENERAL ELECTRIC HEALTHCARE ESPAÑA S.A.U.",
-      "aliases": [],
-      "fuente": "auto"
-    },
     "pf-00139": {
       "nombre_canonico": "Natalia Vivar Blanco",
       "aliases": [],
@@ -59776,11 +58920,6 @@
       "aliases": [],
       "fuente": "auto"
     },
-    "pf-00555": {
-      "nombre_canonico": "PEBETERO SERVICIOS Y FORMACIÓN S.L.",
-      "aliases": [],
-      "fuente": "auto"
-    },
     "G79526091": {
       "nombre_canonico": "CLUB DE TENIS Y PADEL DE TRES CANTOS",
       "aliases": [],
@@ -59798,11 +58937,6 @@
     },
     "B60892247": {
       "nombre_canonico": "CHIEMIVALL,S.L.",
-      "aliases": [],
-      "fuente": "auto"
-    },
-    "N02448247I": {
-      "nombre_canonico": "PI LIGHTING SARL",
       "aliases": [],
       "fuente": "auto"
     },
@@ -59833,11 +58967,6 @@
     },
     "B88613609": {
       "nombre_canonico": "ARAQUE RESTAURACION S.L.",
-      "aliases": [],
-      "fuente": "auto"
-    },
-    "B6149555": {
-      "nombre_canonico": "DEXTRO MÉDICA S.L",
       "aliases": [],
       "fuente": "auto"
     },
@@ -60211,11 +59340,6 @@
       "aliases": [
         "COMERCIAL MUÑOZ LIBROS, S.L."
       ],
-      "fuente": "auto"
-    },
-    "A789551035": {
-      "nombre_canonico": "Gestión de Máquinas, S.A.",
-      "aliases": [],
       "fuente": "auto"
     },
     "B84416130": {
@@ -64729,11 +63853,6 @@
       "aliases": [],
       "fuente": "auto"
     },
-    "pf-00794": {
-      "nombre_canonico": "Centro de Salud Comunitaria Metaphora S.L",
-      "aliases": [],
-      "fuente": "auto"
-    },
     "A28327195": {
       "nombre_canonico": "LA CAMBRIJA, S.A.",
       "aliases": [],
@@ -65990,11 +65109,6 @@
       "aliases": [],
       "fuente": "auto"
     },
-    "pf-00710": {
-      "nombre_canonico": "JUEGOS KOMPAN S.A.",
-      "aliases": [],
-      "fuente": "auto"
-    },
     "B84797455": {
       "nombre_canonico": "EBORA FYS SL",
       "aliases": [],
@@ -66057,11 +65171,6 @@
     },
     "B85843597": {
       "nombre_canonico": "REHABILITACIONES SOLUR, S. L",
-      "aliases": [],
-      "fuente": "auto"
-    },
-    "pf-00945": {
-      "nombre_canonico": "HERBAMOTOR SA",
       "aliases": [],
       "fuente": "auto"
     },
@@ -66815,11 +65924,6 @@
     },
     "U06906663": {
       "nombre_canonico": "ANDANZA EMPLEA, S.L Y CORE MKT, S.L. UTE LEY 18/1982",
-      "aliases": [],
-      "fuente": "auto"
-    },
-    "W01862061": {
-      "nombre_canonico": "Aig Europe, S.A.",
       "aliases": [],
       "fuente": "auto"
     },
@@ -68142,11 +67246,6 @@
       ],
       "fuente": "auto"
     },
-    "U018859661": {
-      "nombre_canonico": "Unión temporal de empresas “Factoria , Gestión Consultoría S.L.” y “Conurma",
-      "aliases": [],
-      "fuente": "auto"
-    },
     "pf-00439": {
       "nombre_canonico": "MIGUEL ANGEL COSO MARIN",
       "aliases": [],
@@ -69240,11 +68339,6 @@
       "aliases": [],
       "fuente": "auto"
     },
-    "I99999999": {
-      "nombre_canonico": "Stromasys S. A.",
-      "aliases": [],
-      "fuente": "auto"
-    },
     "B65019903": {
       "nombre_canonico": "TECNOGEO, S.L.U.",
       "aliases": [],
@@ -69287,11 +68381,6 @@
     },
     "B84905926": {
       "nombre_canonico": "Team of Security Europe, S.L.",
-      "aliases": [],
-      "fuente": "auto"
-    },
-    "A280110791": {
-      "nombre_canonico": "INTERNATIONAL BUSINESS MACHINES S.A.",
       "aliases": [],
       "fuente": "auto"
     },
@@ -69871,11 +68960,6 @@
       "aliases": [],
       "fuente": "auto"
     },
-    "B656228281": {
-      "nombre_canonico": "ALSICO IBERIA, S.L.",
-      "aliases": [],
-      "fuente": "auto"
-    },
     "B70798053": {
       "nombre_canonico": "50 INGENIEROS CONSTRUCCIONES Y SERVICIOS, S.L.",
       "aliases": [],
@@ -69983,11 +69067,6 @@
     },
     "B47693874": {
       "nombre_canonico": "Pecar Agropcuaria SU",
-      "aliases": [],
-      "fuente": "auto"
-    },
-    "PT51330291": {
-      "nombre_canonico": "P.OR.K ASSOCIAÇAO CULTURAL",
       "aliases": [],
       "fuente": "auto"
     },
@@ -70138,16 +69217,6 @@
     },
     "B86753886": {
       "nombre_canonico": "Aplicaciones Tecnológicas a la Ingeniería y Cirugía",
-      "aliases": [],
-      "fuente": "auto"
-    },
-    "pf-00535": {
-      "nombre_canonico": "EMILIO CARREÑO, S.L",
-      "aliases": [],
-      "fuente": "auto"
-    },
-    "A55103008": {
-      "nombre_canonico": "GRIFOLS MOVACO S.A",
       "aliases": [],
       "fuente": "auto"
     },
@@ -70478,66 +69547,6 @@
     },
     "B82010604": {
       "nombre_canonico": "Clínica Geriátrica Los Ángeles, S.L.(C2367)",
-      "aliases": [],
-      "fuente": "auto"
-    },
-    "***0826*": {
-      "nombre_canonico": "Pablo revenga Mora",
-      "aliases": [],
-      "fuente": "auto"
-    },
-    "***7300*": {
-      "nombre_canonico": "OBRAS MEDIOAMBIENTALES, S.A.L.",
-      "aliases": [],
-      "fuente": "auto"
-    },
-    "***7917*": {
-      "nombre_canonico": "COLIN CURRIE GROUP LTD",
-      "aliases": [],
-      "fuente": "auto"
-    },
-    "***0000**": {
-      "nombre_canonico": "JOSE LUIS SANTILLAN LOBATO",
-      "aliases": [],
-      "fuente": "auto"
-    },
-    "***2800*": {
-      "nombre_canonico": "JAIME ORLANDO SANTOFIMIO GAMBOA, S.A.S.,",
-      "aliases": [],
-      "fuente": "auto"
-    },
-    "***8473*": {
-      "nombre_canonico": "PAULA CADAVID ABOGADOS, S.A.S.",
-      "aliases": [],
-      "fuente": "auto"
-    },
-    "***0115*": {
-      "nombre_canonico": "FUJIFILM SONOSITE IBERICA S.L.U.",
-      "aliases": [],
-      "fuente": "auto"
-    },
-    "***4760**": {
-      "nombre_canonico": "Jaime Matesanz Bernabé",
-      "aliases": [],
-      "fuente": "auto"
-    },
-    "***1809*": {
-      "nombre_canonico": "INDRA Soluciones Tecnologías de la Información, S.L.U.",
-      "aliases": [],
-      "fuente": "auto"
-    },
-    "***0671*": {
-      "nombre_canonico": "Canon Medical Systems, SA",
-      "aliases": [],
-      "fuente": "auto"
-    },
-    "***2679*": {
-      "nombre_canonico": "ACOSTA INGENIEROS, S.L.",
-      "aliases": [],
-      "fuente": "auto"
-    },
-    "***5290*": {
-      "nombre_canonico": "QUEUE-IT APS",
       "aliases": [],
       "fuente": "auto"
     },
@@ -71114,11 +70123,6 @@
     },
     "B56755374": {
       "nombre_canonico": "ANAGARO, S.L.",
-      "aliases": [],
-      "fuente": "auto"
-    },
-    "***3704*": {
-      "nombre_canonico": "DICKSON MBI COMPANY LIMITED",
       "aliases": [],
       "fuente": "auto"
     },
@@ -71807,7 +70811,7 @@
   },
   "aliases_sin_nif": {
     "jofeg sa": "A28346245",
-    "ute vialine gestion sl - netkia soluciones sl": "U23990989",
+    "ute vialine gestion sl netkia soluciones sl": "U23990989",
     "romualdo manuel faura bernabe": "pf-00014",
     "pedro sanchez garcia": "pf-00443",
     "benito urban sl": "B59987529",
@@ -71849,11 +70853,11 @@
     "stone house & design sl": "B85003887",
     "diyoveng sl": "B81275745",
     "juan rodriguez zapico": "pf-00005",
-    "ute ortiz construcciones y proyectos sa - asfaltos vicalvaro sl": "U02937373",
+    "ute ortiz construcciones y proyectos sa asfaltos vicalvaro sl": "U02937373",
     "maria del mar hueros mercader": "pf-00735",
     "aranzazu tapiador munoz": "pf-00576",
     "instrumentacion especifica de materiales sa": "A84330133",
-    "ute pacsa servicios urbanos y del medio natural sl - asfaltos y pavimentos sa": "U70710744",
+    "ute pacsa servicios urbanos y del medio natural sl asfaltos y pavimentos sa": "U70710744",
     "soltec pro uniformidad": "B72798408",
     "juan carlos perez de la fuente": "pf-00441",
     "maria teresa selles linares": "pf-00547",
@@ -71882,6 +70886,7 @@
     "excavaciones y construcciones sampe sa": "A78646163",
     "ferro teatro sl": "B85927309",
     "escuela infantil caperucita sl": "B28949162",
+    "oracle iberica srl": "B78361482",
     "vencomauto sl": "B83382283",
     "minerva gallego ruiz": "pf-00550",
     "oscar munoz munoz": "pf-00433",
@@ -71892,9 +70897,10 @@
     "sonia angel manon": "pf-00903",
     "the jungle cobena sl": "B16873655",
     "asociacion garaje": "G86403912",
+    "ute espina obras hidraulicas sau grupo sotoval de construcciones y proyectos sl": "U05804364",
     "valladar toros sl": "B84781459",
     "herbecon systems sl": "B92200591",
-    "ute dragados sa - drace geocisa sa": "U56957475",
+    "ute dragados sa drace geocisa sa": "U56957475",
     "pacheco am sl": "B83539585",
     "camino cars dealer sl": "B86999638",
     "cocentro sa": "A78498193",
@@ -71959,7 +70965,7 @@
     "sernutec servicios y nuevas tecnologias sl": "B97120109",
     "cimbalo producciones sl": "B81172843",
     "oxigen salud sau": "A58573171",
-    "ute instituto tecnico de materiales y construcciones sa - macias melgarejo sl": "U02753994",
+    "ute instituto tecnico de materiales y construcciones sa macias melgarejo sl": "U02753994",
     "alhambra systems sa": "A41553702",
     "fbm construcciones nuevo baztan sl": "B87263646",
     "auscoma asociacion de consumidores y usuarios": "G82166935",
@@ -72036,14 +71042,14 @@
     "tridimagen sl": "B45422730",
     "avisa 99 sl": "B82530478",
     "atm grupo maggioli sl": "B28798775",
-    "ute azvi sau – licuas sa denominada abreviadamente ute madrid centro": "U02863132",
+    "ute azvi sau licuas sa denominada abreviadamente ute madrid centro": "U02863132",
     "elecnor servicios y proyectos sau": "A79486833",
     "eiffage infraestructuras sa": "A41441122",
-    "galp energia espana s a u": "A28559573",
+    "galp energia espana sau": "A28559573",
     "asac comunicaciones sl": "B33490426",
     "dynamic opengov technologies sl": "B93580678",
     "muskan eventos sll": "B86819810",
-    "ute fhecor ingenieros consultores sa - cota cero estudios urbanos y territoriales slp": "U75987305",
+    "ute fhecor ingenieros consultores sa cota cero estudios urbanos y territoriales slp": "U75987305",
     "abbott laboratories sa": "A08099681",
     "blanca quiros marin": "pf-00086",
     "juan antonio fernandez villen": "pf-00490",
@@ -72058,11 +71064,13 @@
     "andanza emplea sl": "B13535331",
     "sneo mestizaje projects sl": "B83759258",
     "tecnicos de control electrico sl": "B87130704",
+    "auren consultores sp slp": "B87352340",
     "ntt spain intelligent technologies and services sl": "B62174842",
     "digital value sl": "B97014930",
     "josep compte": "pf-00012",
     "cgs movilidad sl": "B74416371",
-    "moeve s a": "A28003119",
+    "moeve sa": "A28003119",
+    "aralab equipamentos de laboratorio e electromecanica geral lda": "N0105549J",
     "institucion ferial de madrid (ifema)": "Q2873018B",
     "universidad de alcala": "Q2818018J",
     "kronos instalaciones y proyectos sl": "B02964393",
@@ -72073,7 +71081,7 @@
     "parcesa parques de la paz sa": "A28442911",
     "elsevier b v": "N0039776J",
     "barragun armament sl": "B16328494",
-    "ute valladares ingenieria sl - enrique bardaji y asociados sl": "U67777995",
+    "ute valladares ingenieria sl enrique bardaji y asociados sl": "U67777995",
     "jose luis de la calle munoz": "pf-00122",
     "videoenlace eventos sl": "B85965457",
     "betan sa": "A28667707",
@@ -72081,18 +71089,18 @@
     "fei europe bv sucursal en espana (thermo fhisher)": "W0032378B",
     "pelicula wasp aie": "V56349079",
     "representaciones mayoral sa": "A78138294",
-    "ferrovial servicios sau - fcc industrial e infraestructuras energeticas sau": "U42895789",
+    "ferrovial servicios sau fcc industrial e infraestructuras energeticas sau": "U42895789",
     "global aktos slu": "B87688685",
     "saja construccion y desarrollo de servicios sl": "B05246400",
     "asociacion area de formacion": "G80672405",
     "asociacion de belenistas de madrid": "G28726719",
     "colectivo claris sdad coop": "F58026022",
-    "lopez de santiago consultores s l": "B84947944",
+    "lopez de santiago consultores sl": "B84947944",
     "ute obrascon huarte lain sa audeca slu e ingenieria obras y tecnologia europea sl abreviadamente ute estructuras madrid 1": "U72665862",
     "securitas seguridad espana sa": "A79252219",
     "suspiria sl": "B85857795",
     "copcisa sa": "A08190696",
-    "ute imesapi sa - drace geocisa sa - m y j gruas sa abreviadamente acuerdo marco tuneles madrid": "U72668171",
+    "ute imesapi sa drace geocisa sa m y j gruas sa abreviadamente acuerdo marco tuneles madrid": "U72668171",
     "servicios integrales jesus y oscar sl": "B84699214",
     "consistrol alvarez y asociados sl": "B86014461",
     "cerus europe bv": "N0033617B",
@@ -72101,14 +71109,14 @@
     "green tal sa": "A62313788",
     "nfl international licensing inc": "N0366006E",
     "servicios de colaboracion integral slu": "B96067400",
-    "ute cotodisa - coresba universidad de alcala": "U22711899",
+    "ute cotodisa coresba universidad de alcala": "U22711899",
     "sociedad estatal correos y telegrafos sa sme": "A83052407",
     "asociacion solo artesanos": "G19513878",
     "panorama factory sl": "B88270087",
     "serveo servicios sau y asfaltos vicalvaro sl ute": "U19344845",
-    "proyecto habita -home sl": "B56696768",
+    "proyecto habita home sl": "B56696768",
     "cpi integrated services sa": "A65296923",
-    "compania espanola de petroleos s a": "A28003119",
+    "compania espanola de petroleos sa": "A28003119",
     "dogtor animal sl": "B85798726",
     "valoriza servicios medioambientales sa-ohl servicios-ingesan sa-andriala sl": "U10730539",
     "estacionamientos y servicios sau": "A28385458",
@@ -72183,8 +71191,8 @@
     "nueva mutua sanitaria del servicio medico": "V86444965",
     "producciones teatrales madrid sl": "B82527581",
     "san segundo infraestructuras sl": "B86555885",
-    "ute cota cero estudios urbanos y territoriales slp- ingenieria y estudios mediterraneos slp": "U16753147",
-    "ute sondeos estructuras y geotecnia sl - serynco ingenieros sa": "U16824732",
+    "ute cota cero estudios urbanos y territoriales slp ingenieria y estudios mediterraneos slp": "U16753147",
+    "ute sondeos estructuras y geotecnia sl serynco ingenieros sa": "U16824732",
     "caja rural de soria scc": "F42001255",
     "producciones son de tres y eventos musicales sl": "B63698138",
     "producciones yllana sl": "B80769581",
@@ -72194,7 +71202,8 @@
     "ambitec ingenieria y consultoria ambiental sl": "B84013960",
     "zenith toledo sl": "B45273406",
     "kpmg asesores sl": "B82498650",
-    "\"ferrovial construccion sa y ferrovial conservacionsa union temporal de empresas ley 18/1982” abreviadanente “lote 2 edificios de uso deportivo moratalaz -ute”": "U72429400",
+    "canon espana sau": "A28122125",
+    "\"ferrovial construccion sa y ferrovial conservacionsa union temporal de empresas ley 18/1982” abreviadanente “lote 2 edificios de uso deportivo moratalaz ute”": "U72429400",
     "dt pro eventos (dominguez contreras antonio)": "pf-00264",
     "quiron prevencion slu": "B64076482",
     "digital audimagen bq": "B81979965",
@@ -72209,12 +71218,12 @@
     "ntt data spain slu": "B82387770",
     "hartfordsl": "B59416479",
     "concert tour gestiones sl": "B11459435",
-    "ute stad42 espacio tecnico slu - urbinges ambiental sl – incope consultores sl": "U16763302",
+    "ute stad42 espacio tecnico slu urbinges ambiental sl incope consultores sl": "U16763302",
     "iguar obras slu": "B33523507",
     "sauter iberica sa": "A08252843",
     "alquiber qualitysa": "A09373861",
     "walkia sa": "A80007248",
-    "q – matic - ab": "N0304389J",
+    "q matic ab": "N0304389J",
     "grulop 21 sl": "B19510361",
     "gas natural comercializadora sa": "A61797536",
     "formacion y educacion integral sl": "B81843781",
@@ -72251,7 +71260,7 @@
     "hermanos caballer pirotecnicos sl": "B97128458",
     "david fandila marin": "pf-00211",
     "eurofins megalab sau": "A78873973",
-    "ute imesapi sa - etralux sa - urbalux sa - citelum sa - sociedad iberica de construcciones electricas sa": "U42800888",
+    "ute imesapi sa etralux sa urbalux sa citelum sa sociedad iberica de construcciones electricas sa": "U42800888",
     "producciones mic sl": "B24301871",
     "ute delfos proyectos sl-desarrollos logisticos y fomento de suelo sl": "U88475546",
     "caixabank sa": "A08663619",
@@ -72263,7 +71272,7 @@
     "ingenieria y prevencion de riesgos sl": "B81470841",
     "jobteaser": "N2502367B",
     "tecnologia de firmes sa": "A85058618",
-    "ate iluminacion s l": "B86602398",
+    "ate iluminacion sl": "B86602398",
     "acciona facility services sa": "A08175994",
     "edison next government srl sucursal en espana": "W0117310C",
     "urbatec consultores sl": "B83333799",
@@ -72278,6 +71287,7 @@
     "calidad educativa yoal sll": "B84076892",
     "aldeas infantiles sos de espana": "G28821254",
     "bufete casadeley slu": "B24458333",
+    "padecasa obras y servicios sa asfaltos vicalvaro sl": "U02786572",
     "consiliaria consulting sl": "B66566233",
     "movimientos de tierras alia sl": "B84124205",
     "buenacara sl": "B47719463",
@@ -72315,17 +71325,18 @@
     "construcciones navarrevisca sl": "B05124516",
     "zyl sl": "B87632675",
     "anima sport group sl": "B86984705",
-    "padecasa obras y servicios sa - asfaltos vicalvaro sl": "U02786572",
     "salzillo servicios integrales sl": "B73589814",
     "city ice sl": "B85319838",
     "good news television sl": "B84094655",
     "schneider electric it spain sl (sociedad unipersonal)": "B60768512",
     "grupo conforsa analisis desarrollo y formacion sa": "A81955874",
+    "orange espagne sau": "A82009812",
     "ute des-gno-col": "U67936203",
     "dein sa": "A78600467",
     "sararte sl": "B70223599",
     "distribuidora de material de oficina sa": "A78557808",
-    "ute: ayesa advanced technologies sa – grupo corporativo gfi informatica sa": "U88465828",
+    "ute: ayesa advanced technologies sa grupo corporativo gfi informatica sa": "U88465828",
+    "ute elecnor servicios y proyectos sau audeca slu": "U70932538",
     "jose cirugeda garcia": "pf-00728",
     "bechtle direct slu": "B83029439",
     "union fenosa gas comercializadora sa": "A82539594",
@@ -72360,11 +71371,11 @@
     "hartford sl": "B59416479",
     "indra sistemas sa": "A28599033",
     "teficar sa": "A39028691",
-    "autocares izaro sa": "A08947715",
     "m3 informatica sl": "B79448270",
     "sinergias de vigilancia y seguridad sa": "A76151950",
     "smarting engineering sl": "B65842924",
     "ines ingenieros consultores sl": "B83911503",
+    "loomis spain sa": "A79493219",
     "actividades de educacion cultura y ocio sl": "B82999129",
     "informatica el corte ingles sa": "A28855260",
     "philips iberica sa": "A28017143",
@@ -72377,39 +71388,25 @@
     "microsoft iberica srl": "B78603495",
     "kern pharma sl": "B58296773",
     "comercial centro medico sl": "B50090059",
-    "ansys iberia sl": "B86119138",
     "clece sa": "A80364243",
     "integra mantenimiento gestion y servicios integrados cee sl": "B82992744",
-    "cobra instalaciones y servicios sa": "A46146387",
-    "sociedad iberica de construcciones electricas sa": "A28002335",
     "tecnologias plexus sl": "B15726177",
     "servicios profesionales sociales sa": "A80887011",
     "sociedad iberica de construcciones electricas sa (sice)": "A28002335",
-    "kyocera document solutions espana sa": "A78053634",
-    "omega peripherals sl": "B60343076",
     "elecnor sa": "A48027056",
-    "office depot sl": "B80441306",
     "novartis farmaceutica sa": "A08011074",
     "jotrinsa sl": "B80713191",
     "administradora de archivos sa": "A82284845",
-    "thales espana grp sau": "A78634979",
     "roche diagnostics slu": "B61503355",
     "boehringer ingelheim espana sa": "A08006470",
     "general electric healthcare espana sa": "A28061737",
     "alerta y control sa": "A28978807",
     "beckman coulter slu": "B86459369",
-    "cafestore sau": "A12426086",
-    "j campos manipulados del papel sl": "B28597136",
     "atm dos sl": "B28798775",
     "atos it solutions and services iberia sl": "B85908093",
     "virtual desk sl": "B80618085",
-    "internacional perifericos y memorias espana sl": "B62758602",
     "becton dickinson sa": "A50140706",
-    "sistemas kern sa": "A83290635",
     "ferrovial servicios sa": "A80241789",
-    "fujitsu technology solutions sa": "A28472819",
-    "canon espana sa": "A28122125",
-    "goc sa": "A32022535",
     "valoriza facilities sau": "A83709873",
     "fabrica espanola de confecciones sa": "A28030062",
     "teva pharma slu": "B83959379",
@@ -72418,11 +71415,7 @@
     "general electric healthcare espana sau": "A28061737",
     "eulen seguridad sa": "A28369395",
     "intersystems iberia sl": "B85286755",
-    "arcelormittal espana sa": "A81046856",
-    "severiano servicio movil sa": "A27010651",
-    "alten soluciones productos auditoria e ingenieria sau": "A79153920",
     "roche farma sa": "A08023145",
-    "patentes talgo slu": "B84528553",
     "novartis farmaceutica sau": "A08011074",
     "netberry servicios de internet sl": "B02293207",
     "disinfor sl": "B78949799",
@@ -72430,7 +71423,6 @@
     "fundacion atenea grupo gid": "G84392810",
     "international business machines sa": "A28010791",
     "bristol-myers squibb sau": "A28042463",
-    "sistemas informaticos abiertos sa": "A82733262",
     "pfizer slu": "B28089225",
     "instalaciones y sistemas prosper sa": "A82734377",
     "laboratorios viiv healthcare sl": "B80207442",
@@ -72445,9 +71437,8 @@
     "bristol myers squibb sau": "A28042463",
     "allergan sa": "A28802007",
     "lilly sau": "A28058386",
-    "disblamar sl": "B80315302",
-    "sasegur sl": "B78976263",
-    "sacyr construccion sa": "A78366382"
+    "fujitsu technology solutions sa": "A28472819",
+    "sasegur sl": "B78976263"
   },
   "organismos": {
     "consejeria_sanidad": {
@@ -72752,5 +71743,16 @@
       ],
       "fuente": "auto"
     }
+  },
+  "nifs_equivalentes": {
+    "A87352340": "B87352340",
+    "E87596276": "B87596276",
+    "B82009812": "A82009812",
+    "A58521147": "B58521147",
+    "B83385781": "G83385781",
+    "B78847381": "A78847381",
+    "A78361482": "B78361482",
+    "Q2800842C": "R2800842C",
+    "V80154453": "G80154453"
   }
 }

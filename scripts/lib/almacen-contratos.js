@@ -17,6 +17,10 @@
  *        ▼  npm run publicar    ← solo publica una copia validada y sin cambios posteriores
  *   data/processed/contratos/    ← publicado (lo que se sube a git y lee la web)
  *
+ * Cada carpeta se sustituye entera (se prepara aparte y se renombra), así que
+ * un corte no deja ficheros mezclados de dos escrituras. Al publicar se genera
+ * también data/processed/meta.json.
+ *
  * En cada carpeta:
  *   indice.json      ← ficheros, totales y registro de cargas
  *   2026.json …      ← contratos publicados en ese año
@@ -27,11 +31,16 @@ import fs from 'fs';
 import path from 'path';
 import crypto from 'crypto';
 import { fileURLToPath } from 'url';
+import { fuentesDe } from './integrar-lote.js';
+import { escribirAtomico } from './red.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 /** Contratos publicados (en git y en la web) */
 export const PUBLICADO_DIR = path.join(__dirname, '../../data/processed/contratos');
+
+/** Metadatos de lo publicado, que lee la web */
+export const META_FILE = path.join(PUBLICADO_DIR, '../meta.json');
 
 /** Carpeta de trabajo (no se sube a git) */
 export const TRABAJO_RAIZ = path.join(__dirname, '../../data/trabajo');
@@ -44,6 +53,10 @@ const VALIDACION_FILE = path.join(TRABAJO_RAIZ, 'validacion.json');
 
 /** Claves cuyo borrado se ha autorizado con scripts/eliminar-contratos.js */
 const ELIMINACIONES_FILE = path.join(TRABAJO_RAIZ, 'eliminaciones-autorizadas.json');
+
+/** Sufijos de las carpetas intermedias al sustituir una carpeta de contratos */
+const SUFIJO_NUEVO = '.nuevo';
+const SUFIJO_ANTERIOR = '.anterior';
 
 /** Nombre del índice dentro de cada carpeta de contratos */
 export const INDICE_ARCHIVO = 'indice.json';
@@ -66,11 +79,42 @@ export const TIPO_CARGA = Object.freeze({
 // ─────────────────────────────────────────────────────────────────────────────
 
 /**
+ * Restaura una carpeta si se cortó su sustitución antes de colocar la nueva:
+ * la versión anterior es entonces la única que queda con su nombre.
+ * @param {string} dir
+ */
+function recuperarCarpeta(dir) {
+  const anterior = dir + SUFIJO_ANTERIOR;
+  if (!fs.existsSync(dir) && fs.existsSync(anterior)) fs.renameSync(anterior, dir);
+}
+
+/**
+ * Sustituye una carpeta por otra ya completa. Si no se puede, la deja como estaba.
+ * @param {string} nueva
+ * @param {string} destino
+ */
+function sustituirCarpeta(nueva, destino) {
+  recuperarCarpeta(destino);
+  const anterior = destino + SUFIJO_ANTERIOR;
+  fs.rmSync(anterior, { recursive: true, force: true });
+  if (fs.existsSync(destino)) fs.renameSync(destino, anterior);
+  fs.mkdirSync(path.dirname(destino), { recursive: true });
+  try {
+    fs.renameSync(nueva, destino);
+  } catch (err) {
+    recuperarCarpeta(destino);
+    throw err;
+  }
+  fs.rmSync(anterior, { recursive: true, force: true });
+}
+
+/**
  * Indica si hay contratos en una carpeta.
  * @param {string} dir - PUBLICADO_DIR o TRABAJO_DIR
  * @returns {boolean}
  */
 export function hayContratosEn(dir) {
+  recuperarCarpeta(dir);
   return fs.existsSync(path.join(dir, INDICE_ARCHIVO));
 }
 
@@ -187,25 +231,20 @@ export function guardarContratos(contratos, carga) {
   });
 
   fs.rmSync(VALIDACION_FILE, { force: true });
-  fs.mkdirSync(TRABAJO_DIR, { recursive: true });
+  const nueva = TRABAJO_DIR + SUFIJO_NUEVO;
+  fs.rmSync(nueva, { recursive: true, force: true });
+  fs.mkdirSync(nueva, { recursive: true });
 
   const archivos = anios.map(anio => {
     const archivo = archivoDe(anio);
     const delAnio = porAnio.get(anio);
-    fs.writeFileSync(path.join(TRABAJO_DIR, archivo), JSON.stringify(delAnio, null, 2), 'utf-8');
+    fs.writeFileSync(path.join(nueva, archivo), JSON.stringify(delAnio, null, 2), 'utf-8');
     return { anio, archivo, total: delAnio.length };
   });
 
-  // Borrar ficheros de años que ya no tienen contratos
-  const vigentes = new Set(archivos.map(a => a.archivo));
-  for (const f of fs.readdirSync(TRABAJO_DIR)) {
-    if (f.endsWith('.json') && f !== INDICE_ARCHIVO && !vigentes.has(f)) {
-      fs.rmSync(path.join(TRABAJO_DIR, f));
-    }
-  }
-
   const indice = { total: contratos.length, archivos, cargas };
-  fs.writeFileSync(path.join(TRABAJO_DIR, INDICE_ARCHIVO), JSON.stringify(indice, null, 2), 'utf-8');
+  fs.writeFileSync(path.join(nueva, INDICE_ARCHIVO), JSON.stringify(indice, null, 2), 'utf-8');
+  sustituirCarpeta(nueva, TRABAJO_DIR);
   return indice;
 }
 
@@ -256,7 +295,7 @@ export function autorizarEliminaciones(ids) {
   const todas = leerEliminacionesAutorizadas();
   ids.forEach(id => todas.add(id));
   fs.mkdirSync(TRABAJO_RAIZ, { recursive: true });
-  fs.writeFileSync(ELIMINACIONES_FILE, JSON.stringify([...todas].sort(), null, 2), 'utf-8');
+  escribirAtomico(ELIMINACIONES_FILE, JSON.stringify([...todas].sort(), null, 2));
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -343,25 +382,52 @@ export function mostrarCambios(porAnio) {
 }
 
 /**
- * Sustituye los contratos publicados por la copia de trabajo y la elimina.
+ * Contenido de meta.json para lo publicado. La fecha de los datos (generado_en)
+ * es la de la última carga integrada, no la de la ejecución ni la de una
+ * eliminación o corrección posterior: así el fichero solo cambia cuando
+ * cambian los datos.
+ * @returns {string}
+ */
+function contenidoMeta() {
+  const { total, cargas = [] } = leerIndice(PUBLICADO_DIR);
+  const meta = {
+    generado_en: cargas.findLast(c => c.tipo === TIPO_CARGA.INTEGRACION)?.fecha ?? null,
+    total_contratos: total,
+    // Fuentes que han aportado algún contrato de los publicados
+    fuentes: [...new Set(leerContratosDe(PUBLICADO_DIR).flatMap(fuentesDe))].sort(),
+  };
+  return JSON.stringify(meta, null, 2);
+}
+
+/** Escribe los metadatos de lo publicado */
+export function escribirMeta() {
+  escribirAtomico(META_FILE, contenidoMeta());
+}
+
+/**
+ * Indica si meta.json no corresponde a lo publicado, como ocurre cuando una
+ * publicación se corta después de sustituir los contratos.
+ * @returns {boolean}
+ */
+export function metaDesactualizado() {
+  if (!hayContratosEn(PUBLICADO_DIR)) return false;
+  return !fs.existsSync(META_FILE) || fs.readFileSync(META_FILE, 'utf-8') !== contenidoMeta();
+}
+
+/**
+ * Sustituye los contratos publicados por la copia de trabajo, escribe sus
+ * metadatos y elimina la copia.
  * @throws {Error} Si la copia de trabajo no está validada
  */
 export function publicarTrabajo() {
   if (!trabajoValidado()) {
     throw new Error('La copia de trabajo no está validada o ha cambiado después: ejecuta npm run validate');
   }
-  const anterior = PUBLICADO_DIR + '.anterior';
-  fs.rmSync(anterior, { recursive: true, force: true });
-  if (fs.existsSync(PUBLICADO_DIR)) fs.renameSync(PUBLICADO_DIR, anterior);
-  fs.mkdirSync(path.dirname(PUBLICADO_DIR), { recursive: true });
-  try {
-    fs.renameSync(TRABAJO_DIR, PUBLICADO_DIR);
-  } catch (err) {
-    // Dejar lo publicado como estaba
-    if (fs.existsSync(anterior)) fs.renameSync(anterior, PUBLICADO_DIR);
-    throw err;
-  }
-  fs.rmSync(anterior, { recursive: true, force: true });
+  // Si el proceso muere antes de descartar la copia, el siguiente arranque no
+  // debe recuperar como copia de trabajo una versión anterior
+  fs.rmSync(TRABAJO_DIR + SUFIJO_ANTERIOR, { recursive: true, force: true });
+  sustituirCarpeta(TRABAJO_DIR, PUBLICADO_DIR);
+  escribirMeta();
   descartarTrabajo();
 }
 

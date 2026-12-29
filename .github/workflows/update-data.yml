@@ -13,25 +13,31 @@ concurrency:
   group: datos-contratos
   cancel-in-progress: false
 
-# Permisos mínimos a nivel de workflow (principio de mínimo privilegio)
+# Permisos mínimos a nivel de workflow (principio de mínimo privilegio);
+# cada job pide los suyos
 permissions:
-  contents: write
-  pages: write
-  id-token: write
-  issues: write
+  contents: read
 
 jobs:
   update-data:
     name: Descargar y procesar contratos
     runs-on: ubuntu-latest
+    timeout-minutes: 90
     permissions:
       contents: write
-      issues: write
     outputs:
       total_contratos: ${{ steps.verificar.outputs.total_contratos }}
       datos_actualizados: ${{ steps.commit.outputs.changes_detected }}
+      avisos: ${{ steps.salud.outputs.avisos }}
 
     steps:
+      - name: Comprobar la rama
+        run: |
+          if [ "$GITHUB_REF" != "refs/heads/main" ]; then
+            echo "❌ Los datos solo se actualizan desde main (lanzada desde $GITHUB_REF)"
+            exit 1
+          fi
+
       - name: Checkout del repositorio
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
@@ -78,14 +84,25 @@ jobs:
           TOTAL=$(node -e "console.log(JSON.parse(require('fs').readFileSync('$FILE','utf-8')).total)")
           echo "total_contratos=$TOTAL" >> "$GITHUB_OUTPUT"
 
-          # Umbral mínimo: si hay menos de 100 contratos, algo fue mal
-          if [ "$TOTAL" -lt 100 ]; then
-            echo "❌ ERROR: Solo se encontraron $TOTAL contratos (mínimo esperado: 100)"
-            echo "Esto indica un problema con la fuente de datos o el pipeline."
-            exit 1
-          fi
+          echo "✅ Índice publicado: $TOTAL contratos"
 
-          echo "✅ Verificación de salud OK: $TOTAL contratos"
+      # El total del almacén no baja aunque un feed deje de llegar: transform
+      # compara lo que aporta cada feed (scripts/lib/salud-lote.js). Son avisos,
+      # no bloquean la publicación.
+      - name: Verificar salud del lote
+        id: salud
+        run: |
+          FILE="data/raw/avisos-lote.txt"
+          if [ -s "$FILE" ]; then
+            {
+              echo "avisos<<FIN_AVISOS"
+              cat "$FILE"
+              echo "FIN_AVISOS"
+            } >> "$GITHUB_OUTPUT"
+            { echo "## ⚠️ Avisos del lote"; sed 's/^/- /' "$FILE"; } >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "✅ Lote sin avisos"
+          fi
 
       - name: Commit y push de los datos actualizados
         id: commit
@@ -119,6 +136,11 @@ jobs:
     name: Desplegar en GitHub Pages
     needs: update-data
     runs-on: ubuntu-latest
+    timeout-minutes: 15
+    # Mismo grupo que deploy-web.yml: un despliegue cada vez
+    concurrency:
+      group: pages
+      cancel-in-progress: false
     permissions:
       pages: write
       id-token: write
@@ -177,19 +199,65 @@ jobs:
           echo "- **Contratos publicados:** ${{ needs.update-data.outputs.total_contratos }}" >> "$GITHUB_STEP_SUMMARY"
           echo "- **Fecha:** $(date -u '+%Y-%m-%d %H:%M UTC')" >> "$GITHUB_STEP_SUMMARY"
 
+  notify-warnings:
+    name: Notificar avisos del lote
+    needs: update-data
+    if: needs.update-data.outputs.avisos != ''
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - name: Checkout del repositorio
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Abrir o comentar la issue de avisos
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
+        env:
+          AVISOS: ${{ needs.update-data.outputs.avisos }}
+        with:
+          script: |
+            const { avisarEnIssue } = await import(`${process.env.GITHUB_WORKSPACE}/scripts/lib/issues-github.js`);
+            const lista = process.env.AVISOS.trim().split('\n').map(aviso => `- ${aviso}`).join('\n');
+            await avisarEnIssue({
+              github,
+              context,
+              etiqueta: 'pipeline-aviso',
+              titulo: '⚠️ Avisos en la carga de datos',
+              cuerpo: `## Una fuente puede estar fallando
+
+            Los datos se han publicado, pero el lote no es el habitual:
+
+            ${lista}
+
+            **Run:** [Ver logs](${context.serverUrl}/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId})
+
+            ---
+            *Aviso creado automáticamente por GitHub Actions.*`,
+            });
+
   notify-failure:
     name: Notificar error
     needs: [update-data, deploy]
-    if: failure()
+    # Lanzado desde otra rama solo se rechaza: no es un fallo del pipeline
+    if: failure() && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     permissions:
+      contents: read
       issues: write
     steps:
-      - name: Crear issue de error
+      - name: Checkout del repositorio
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Abrir o comentar la issue de error
         uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
         with:
           script: |
-            const title = `🚨 Pipeline de datos falló — ${new Date().toISOString().split('T')[0]}`;
+            const { avisarEnIssue } = await import(`${process.env.GITHUB_WORKSPACE}/scripts/lib/issues-github.js`);
             const body = `## Error en la actualización automática de datos
 
             El workflow de actualización semanal ha fallado.
@@ -206,33 +274,16 @@ jobs:
 
             ### Acción requerida
             1. Revisar los logs del workflow
-            2. Ejecutar el pipeline manualmente en local: \`npm run etl:full\`
+            2. Ejecutar el pipeline manualmente en local: \`npm run etl\`
             3. Si la fuente cambió, actualizar los scripts de descarga/parseo
 
             ---
             *Este issue fue creado automáticamente por GitHub Actions.*`;
 
-            // Buscar si ya existe un issue abierto con el mismo título (evitar duplicados)
-            const existingIssues = await github.rest.issues.listForRepo({
-              owner: context.repo.owner,
-              repo: context.repo.repo,
-              state: 'open',
-              labels: 'pipeline-error',
+            await avisarEnIssue({
+              github,
+              context,
+              etiqueta: 'pipeline-error',
+              titulo: '🚨 Pipeline de datos falló',
+              cuerpo: body,
             });
-
-            const alreadyExists = existingIssues.data.some(issue =>
-              issue.title.startsWith('🚨 Pipeline de datos falló')
-            );
-
-            if (!alreadyExists) {
-              await github.rest.issues.create({
-                owner: context.repo.owner,
-                repo: context.repo.repo,
-                title: title,
-                body: body,
-                labels: ['pipeline-error', 'automated'],
-              });
-              console.log('Issue de error creado');
-            } else {
-              console.log('Ya existe un issue abierto de error de pipeline, no se crea duplicado');
-            }

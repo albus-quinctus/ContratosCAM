@@ -7,6 +7,12 @@
  * módulos, para que puedan usarlo tanto la integración como las correcciones.
  */
 
+/**
+ * Fecha y hora (ISO) en que la integración incorporó el contrato al almacén. Los
+ * contratos que ya estaban cuando se empezó a anotar no la tienen.
+ */
+export const CAMPO_FECHA_ALTA = 'fecha_alta';
+
 /** Campo donde se anota la versión de origen de los campos rellenados */
 export const CAMPO_ORIGEN = 'origen_campos';
 

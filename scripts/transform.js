@@ -19,14 +19,17 @@
  *
  * Salida:  data/trabajo/contratos/ (un fichero por año, ver lib/almacen-contratos.js)
  *
- * Uso: node scripts/transform.js
+ * Uso: node scripts/transform.js [--historico]
+ *   Con --historico (carga histórica) no anota fecha_alta en los contratos nuevos,
+ *   para que no salgan como altas en los feeds Atom.
  */
 
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
-import { dirVigente, leerContratos, guardarContratos, tamanoContratosKb, idsEliminados, TRABAJO_DIR, TIPO_CARGA } from './lib/almacen-contratos.js';
+import { dirVigente, leerContratos, leerIndice, guardarContratos, tamanoContratosKb, idsEliminados, TRABAJO_DIR, TIPO_CARGA } from './lib/almacen-contratos.js';
 import { integrarLote, ordenarContratos, idDeContrato, normalizarFechaVersion } from './lib/integrar-lote.js';
+import { OPCION_HISTORICO } from './lib/argumentos.js';
 import { FUENTE } from './lib/fuentes.js';
 import { esFechaImposible } from './lib/fechas.js';
 import { ESTADOS_XML, ESTADOS_TED, derivarEstado } from './lib/estados.js';
@@ -38,6 +41,7 @@ import { TRAMITACIONES_PLACSP } from './lib/tramitacion.js';
 import { ORIGEN_FECHA_PUBLICACION } from './lib/origen-campos.js';
 import { traducirCodigo } from './lib/traducir-codigo.js';
 import { nifDeAdjudicacion } from './lib/nif-adjudicatario.js';
+import { AVISOS_LOTE_FILE, aportePorFuente, avisosDeLote } from './lib/salud-lote.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const INPUT_FILE = path.join(__dirname, '../data/raw/parsed-licitaciones.json');
@@ -433,6 +437,7 @@ function transformarContratoTED(crudo) {
     oferta_minima: null,
     oferta_maxima: null,
     ted_publication_number: crudo.ted_publication_number || null,
+    ted_referencia_anuncio_anterior: limpiarCampoTexto(crudo.ted_referencia_anuncio_anterior ?? null),
     criterios_adjudicacion: limpiarVacio(crudo.criterios_adjudicacion) || null,
   };
 }
@@ -522,7 +527,9 @@ async function main() {
     console.log(`   🚫 Omitidos ${todosLosContratos.length - lote.length} contratos eliminados anteriormente`);
   }
 
-  const { contratos, resumen } = integrarLote(almacenados, lote);
+  const fechaCarga = new Date().toISOString();
+  const esCargaHistorica = process.argv.includes(OPCION_HISTORICO);
+  const { contratos, resumen } = integrarLote(almacenados, lote, esCargaHistorica ? undefined : fechaCarga);
   console.log(`   ➕ Añadidos: ${resumen.anadidos}`);
   console.log(`   ✏️  Modificados: ${resumen.modificados}`);
   console.log(`   = Sin cambios: ${resumen.sin_cambios}`);
@@ -537,6 +544,15 @@ async function main() {
     console.log(`     • ${fuente}: ${count}`);
   }
 
+  // La salud se mira solo en las cargas semanales: un lote histórico no es comparable
+  const aporte = esCargaHistorica ? undefined : aportePorFuente(almacenados, contratos, lote);
+  if (aporte) {
+    const vigente = dirVigente();
+    const avisos = avisosDeLote(vigente ? leerIndice(vigente).cargas ?? [] : [], aporte);
+    avisos.forEach(aviso => console.warn(`   ⚠️  ${aviso}`));
+    fs.writeFileSync(AVISOS_LOTE_FILE, avisos.map(aviso => `${aviso}\n`).join(''), 'utf-8');
+  }
+
   // Paso 4: Guardar en la copia de trabajo, con el registro de esta carga
   console.log('\n💾 Paso 4: Guardar en la copia de trabajo...');
   // Una carga que no cambia nada no se registra: lo publicado queda igual
@@ -544,10 +560,11 @@ async function main() {
   const fechasOrigen = todosLosContratos.map(c => c.fecha_actualizacion).filter(Boolean).sort();
   const carga = hayCambios ? {
     tipo: TIPO_CARGA.INTEGRACION,
-    fecha: new Date().toISOString(),
+    fecha: fechaCarga,
     lote: { [FUENTE.PLACSP]: contratosNormalizados.length, [FUENTE.TED]: contratosTED.length },
     periodo_origen: { desde: fechasOrigen[0] || null, hasta: fechasOrigen[fechasOrigen.length - 1] || null },
     ...resumen,
+    ...(aporte && { por_fuente: aporte }),
   } : undefined;
   const indice = guardarContratos(ordenarContratos(contratos), carga);
   const tamano = tamanoContratosKb();
@@ -598,8 +615,9 @@ async function main() {
     const importes = contratos.filter(c => c.importe).map(c => c.importe);
     if (importes.length > 0) {
       console.log(`\n  💰 Importes:`);
-      console.log(`     • Mínimo: ${Math.min(...importes).toLocaleString('es-ES')} €`);
-      console.log(`     • Máximo: ${Math.max(...importes).toLocaleString('es-ES')} €`);
+      // Con reduce: Math.min(...importes) desborda la pila con cientos de miles de elementos
+      console.log(`     • Mínimo: ${importes.reduce((a, b) => Math.min(a, b)).toLocaleString('es-ES')} €`);
+      console.log(`     • Máximo: ${importes.reduce((a, b) => Math.max(a, b)).toLocaleString('es-ES')} €`);
       console.log(`     • Media: ${(importes.reduce((a, b) => a + b, 0) / importes.length).toLocaleString('es-ES', { maximumFractionDigits: 0 })} €`);
     }
 
@@ -611,7 +629,7 @@ async function main() {
     }
   }
 
-  console.log('\n═'.repeat(60));
+  console.log('\n' + '═'.repeat(60));
   console.log('\n✅ Transformación completada.');
   console.log('💡 Siguiente paso: npm run resolve && npm run import-db && npm run validate && npm run publicar');
 }

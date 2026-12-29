@@ -7,6 +7,8 @@
  * Fuente: los feeds Atom paginados de lib/feeds-placsp.js (perfiles de
  * contratante, plataformas agregadas y contratos menores), cada uno en sus
  * propios ficheros.
+ * Si las páginas semanales de un feed no llegan hasta lo ya publicado, se
+ * siguen descargando hasta enlazar (lib/enlace-feed.js); si ni así, falla.
  * Los feeds contienen contratos de toda España; el filtrado por CAM se
  * realiza en el parseo (parse.js).
  *
@@ -23,6 +25,9 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 import { EXTENSION_ATOM, feedsElegidos, urlAtomSemanal } from './lib/feeds-placsp.js';
 import { opcion } from './lib/argumentos.js';
+import { pedir, esperar, escribirAtomico } from './lib/red.js';
+import { PUBLICADO_DIR, hayContratosEn, leerContratosDe } from './lib/almacen-contratos.js';
+import { FACTOR_MAXIMO_ENLACE, ultimaFechaConocida, paginaEnlaza } from './lib/enlace-feed.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const RAW_DIR = path.join(__dirname, '../data/raw');
@@ -39,21 +44,43 @@ const DELAY_ENTRE_PAGINAS_MS = 3_000;
 
 /**
  * Número máximo de páginas a descargar de cada feed Atom.
- * - Modo normal (semanal): las `paginasSemanales` de cada feed (lib/feeds-placsp.js)
+ * - Modo normal (semanal): las `paginasSemanales` de cada feed (lib/feeds-placsp.js),
+ *   ampliables hasta FACTOR_MAXIMO_ENLACE veces para enlazar con lo publicado
  * - Modo full (--full): 500 páginas (~225.000 licitaciones por feed)
  */
 const MODO_FULL = process.argv.includes('--full');
 const PAGINAS_FULL = 500;
 
-/** User-Agent identificativo del proyecto */
-const USER_AGENT = 'ContratosCAM/0.1 (https://github.com/albus-quinctus/ContratosCAM)';
+/** Una respuesta más corta que esto y con MARCA_HTML es una página de error */
+const LONGITUD_MAXIMA_PAGINA_ERROR = 200;
+
+/** Marca de una página HTML */
+const MARCA_HTML = '<html';
+
+/** Comienzos con los que puede empezar un feed Atom */
+const INICIOS_ATOM = Object.freeze(['<?xml', '<feed']);
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Funciones
 // ─────────────────────────────────────────────────────────────────────────────
 
 /**
- * Descarga un archivo desde una URL con timeout y validación.
+ * Comprueba que una respuesta es un feed Atom y no una página de error.
+ * @param {string} contenido
+ * @throws {Error} Si no lo es
+ */
+function comprobarAtom(contenido) {
+  if (contenido.length < LONGITUD_MAXIMA_PAGINA_ERROR && contenido.includes(MARCA_HTML)) {
+    throw new Error('La respuesta parece una página de error HTML, no un archivo de datos');
+  }
+  const inicio = contenido.trimStart();
+  if (!INICIOS_ATOM.some(marca => inicio.startsWith(marca))) {
+    throw new Error('La respuesta no parece ser un feed Atom válido');
+  }
+}
+
+/**
+ * Descarga una página de un feed, con reintentos, y la guarda solo completa.
  * @param {string} url - URL del archivo a descargar
  * @param {string} destino - Ruta local donde guardar el archivo
  * @returns {Promise<{bytes: number, contenido: string}>} Bytes descargados y contenido
@@ -61,41 +88,20 @@ const USER_AGENT = 'ContratosCAM/0.1 (https://github.com/albus-quinctus/Contrato
 async function descargarArchivo(url, destino) {
   console.log(`  ↓ Descargando: ${url.substring(0, 100)}...`);
 
-  const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), TIMEOUT_MS);
+  const contenido = await pedir(url, {
+    timeoutMs: TIMEOUT_MS,
+    leer: async response => {
+      const texto = await response.text();
+      comprobarAtom(texto);
+      return texto;
+    },
+  });
+  escribirAtomico(destino, contenido);
 
-  try {
-    const response = await fetch(url, {
-      headers: { 'User-Agent': USER_AGENT },
-      signal: controller.signal,
-    });
+  const kb = (contenido.length / 1024).toFixed(1);
+  console.log(`  ✅ Guardado: ${path.basename(destino)} (${kb} KB)`);
 
-    if (!response.ok) {
-      throw new Error(`HTTP ${response.status}: ${response.statusText}`);
-    }
-
-    const contenido = await response.text();
-
-    // Validación básica: verificar que no es una página de error HTML
-    if (contenido.length < 200 && contenido.includes('<html')) {
-      throw new Error('La respuesta parece una página de error HTML, no un archivo de datos');
-    }
-
-    // Verificar que es XML/Atom válido (debe empezar con <?xml o <feed)
-    const trimmed = contenido.trimStart();
-    if (!trimmed.startsWith('<?xml') && !trimmed.startsWith('<feed')) {
-      throw new Error('La respuesta no parece ser un feed Atom válido');
-    }
-
-    fs.writeFileSync(destino, contenido, 'utf-8');
-
-    const kb = (contenido.length / 1024).toFixed(1);
-    console.log(`  ✅ Guardado: ${path.basename(destino)} (${kb} KB)`);
-
-    return { bytes: contenido.length, contenido };
-  } finally {
-    clearTimeout(timeout);
-  }
+  return { bytes: contenido.length, contenido };
 }
 
 /**
@@ -126,19 +132,12 @@ function contarEntradas(xml) {
 }
 
 /**
- * Pausa la ejecución durante un tiempo determinado.
- * @param {number} ms - Milisegundos de espera
- */
-function esperar(ms) {
-  return new Promise(resolve => setTimeout(resolve, ms));
-}
-
-/**
- * Máximo de páginas que se descargan de un feed según el modo.
+ * Páginas que se descargan de un feed según el modo, sin contar las que hagan
+ * falta para enlazar.
  * @param {object} feed - Elemento de FEEDS_HISTORICO
  * @returns {number}
  */
-function paginasMaximas(feed) {
+function paginasPrevistas(feed) {
   return MODO_FULL ? PAGINAS_FULL : feed.paginasSemanales;
 }
 
@@ -159,7 +158,7 @@ function nombrePagina(feed, fecha, pagina) {
  * @param {string} fecha - AAAA-MM-DD
  */
 function mostrarPlan(feed, fecha) {
-  const maxPaginas = paginasMaximas(feed);
+  const maxPaginas = paginasPrevistas(feed);
   console.log(`\n📡 Feed ${feed.clave}: ${feed.descripcion}`);
   console.log(`  🔗 Página 1: ${urlAtomSemanal(feed)}`);
   console.log(`  📑 Máximo de páginas: ${maxPaginas}`);
@@ -172,90 +171,79 @@ function mostrarPlan(feed, fecha) {
  * Estrategia:
  * 1. Descarga la primera página del feed (las licitaciones más recientes)
  * 2. Sigue los enlaces <link rel="next"> para obtener más páginas
- * 3. Se detiene cuando no hay más páginas o se alcanza el máximo de páginas
+ * 3. Se detiene cuando no hay más páginas o se alcanzan las páginas previstas
+ *    y ya se ha enlazado con lo publicado (como mucho, FACTOR_MAXIMO_ENLACE
+ *    veces las previstas)
  * 4. Guarda cada página como un archivo separado en data/raw/
  *
  * @param {object} feed - Elemento de FEEDS_HISTORICO
  * @param {string} fecha - Fecha de la descarga (AAAA-MM-DD), para el nombre de los ficheros
- * @returns {Promise<{archivos: string[], entradas: number, bytes: number}>}
+ * @param {string|null} conocida - Última entrada ya publicada; null si no hay con qué enlazar
+ * @returns {Promise<{archivos: string[], entradas: number, bytes: number, completo: boolean, enlazado: boolean}>}
+ *   `completo` es false si falló alguna página tras los reintentos y `enlazado`,
+ *   si las páginas descargadas no llegan hasta `conocida`
  */
-async function descargarFeed(feed, fecha) {
-  const maxPaginas = paginasMaximas(feed);
+async function descargarFeed(feed, fecha, conocida) {
+  const previstas = paginasPrevistas(feed);
+  const maxPaginas = conocida ? previstas * FACTOR_MAXIMO_ENLACE : previstas;
 
   console.log(`\n📡 Feed ${feed.clave}: ${feed.descripcion}`);
-  console.log(`📑 Máximo de páginas: ${maxPaginas}`);
+  console.log(`📑 Páginas previstas: ${previstas} (máximo ${maxPaginas})`);
+  if (conocida) console.log(`🔗 Última entrada publicada: ${conocida}`);
 
   let totalBytes = 0;
   let totalEntradas = 0;
   let paginaActual = 1;
   let urlActual = urlAtomSemanal(feed);
   const archivosDescargados = [];
+  let completo = true;
+  let enlazado = !conocida;
 
-  while (urlActual && paginaActual <= maxPaginas) {
+  while (urlActual && paginaActual <= maxPaginas && !(enlazado && paginaActual > previstas)) {
     console.log(`\n📥 ${feed.clave}: página ${paginaActual}/${maxPaginas}`);
 
     const nombreArchivo = nombrePagina(feed, fecha, paginaActual);
     const rutaDestino = path.join(RAW_DIR, nombreArchivo);
-
     // No volver a descargar si ya existe el archivo de hoy
-    if (fs.existsSync(rutaDestino)) {
+    const existe = fs.existsSync(rutaDestino);
+    let contenido;
+
+    if (existe) {
       const tamano = (fs.statSync(rutaDestino).size / 1024).toFixed(1);
       console.log(`  ⏭️  Ya existe: ${nombreArchivo} (${tamano} KB) — omitiendo`);
-
-      // Leer para extraer el enlace next
-      const contenidoExistente = fs.readFileSync(rutaDestino, 'utf-8');
-      const entradas = contarEntradas(contenidoExistente);
-      totalEntradas += entradas;
-      totalBytes += contenidoExistente.length;
-      archivosDescargados.push(nombreArchivo);
-
-      urlActual = extraerUrlSiguientePagina(contenidoExistente);
-      paginaActual++;
-      continue;
+      contenido = fs.readFileSync(rutaDestino, 'utf-8');
+    } else {
+      try {
+        ({ contenido } = await descargarArchivo(urlActual, rutaDestino));
+      } catch (error) {
+        // Sin esta página no hay enlace a las siguientes: el feed queda incompleto
+        console.error(`  ❌ Error: ${error.message}`);
+        completo = false;
+        break;
+      }
     }
 
-    try {
-      const { bytes, contenido } = await descargarArchivo(urlActual, rutaDestino);
-      totalBytes += bytes;
-      archivosDescargados.push(nombreArchivo);
+    const entradas = contarEntradas(contenido);
+    totalEntradas += entradas;
+    totalBytes += contenido.length;
+    archivosDescargados.push(nombreArchivo);
+    console.log(`  📊 Entradas en esta página: ${entradas}`);
+    enlazado ||= paginaEnlaza(contenido, conocida);
 
-      const entradas = contarEntradas(contenido);
-      totalEntradas += entradas;
-      console.log(`  📊 Entradas en esta página: ${entradas}`);
-
-      // Extraer URL de la siguiente página
-      urlActual = extraerUrlSiguientePagina(contenido);
-
-      if (urlActual) {
-        console.log(`  ➡️  Siguiente página disponible`);
-      } else {
-        console.log(`  🏁 No hay más páginas`);
-      }
-    } catch (error) {
-      const mensaje = error.name === 'AbortError'
-        ? `Timeout (>${TIMEOUT_MS / 1000}s)`
-        : error.message;
-      console.error(`  ❌ Error: ${mensaje}`);
-
-      // Si falla una página intermedia, no abortar todo
-      if (paginaActual === 1) {
-        console.error(`\n❌ Error en la primera página del feed ${feed.clave}. Abortando.`);
-        process.exit(1);
-      }
-      console.error('  ⚠️  Continuando con las páginas ya descargadas.');
-      break;
-    }
-
+    // Extraer URL de la siguiente página
+    urlActual = extraerUrlSiguientePagina(contenido);
+    console.log(urlActual ? '  ➡️  Siguiente página disponible' : '  🏁 No hay más páginas');
     paginaActual++;
 
     // Pausa entre descargas (excepto la última)
-    if (urlActual && paginaActual <= maxPaginas) {
+    const haySiguiente = urlActual && paginaActual <= maxPaginas && !(enlazado && paginaActual > previstas);
+    if (!existe && haySiguiente) {
       console.log(`  ⏳ Esperando ${DELAY_ENTRE_PAGINAS_MS / 1000}s antes de la siguiente página...`);
       await esperar(DELAY_ENTRE_PAGINAS_MS);
     }
   }
 
-  return { archivos: archivosDescargados, entradas: totalEntradas, bytes: totalBytes };
+  return { archivos: archivosDescargados, entradas: totalEntradas, bytes: totalBytes, completo, enlazado };
 }
 
 /**
@@ -287,9 +275,11 @@ async function main() {
     fs.mkdirSync(RAW_DIR, { recursive: true });
   }
 
+  // Con --full se descarga todo lo que se pide: no hay enlace que comprobar
+  const publicados = !MODO_FULL && hayContratosEn(PUBLICADO_DIR) ? leerContratosDe(PUBLICADO_DIR) : [];
   const resultados = [];
   for (const feed of feeds) {
-    resultados.push({ feed, ...await descargarFeed(feed, fecha) });
+    resultados.push({ feed, ...await descargarFeed(feed, fecha, ultimaFechaConocida(publicados, feed.fuente)) });
   }
 
   // Resumen
@@ -307,6 +297,19 @@ async function main() {
   console.log('─'.repeat(60));
   console.log(`  📁 Directorio: ${RAW_DIR}`);
   console.log('═'.repeat(60));
+
+  // Con huecos no se sigue: se publicarían datos incompletos sin que se note
+  const incompletos = resultados.filter(r => !r.completo).map(r => r.feed.clave);
+  if (incompletos.length > 0) {
+    console.error(`\n❌ Descarga incompleta en los feeds: ${incompletos.join(', ')}. Repite la orden.`);
+    process.exit(1);
+  }
+  const conHueco = resultados.filter(r => !r.enlazado).map(r => r.feed.clave);
+  if (conHueco.length > 0) {
+    console.error(`\n❌ Hueco en los feeds: ${conHueco.join(', ')}. Las páginas descargadas no llegan hasta lo ya publicado.`);
+    console.error('   Carga antes el periodo que falta: workflow «Carga histórica de contratos» (o npm run download:historico).');
+    process.exit(1);
+  }
 
   console.log('\n✅ Descarga completada.');
   console.log('💡 Siguiente paso: npm run parse');

@@ -168,7 +168,7 @@ jobs:
           for lote in parseados/*/parsed-licitaciones.json; do
             echo "::group::Integrar $(basename "$(dirname "$lote")")"
             cp "$lote" data/raw/parsed-licitaciones.json
-            node scripts/medir-pasos.js transform
+            node scripts/medir-pasos.js transform -- --historico
             echo "::endgroup::"
           done
 
@@ -188,7 +188,6 @@ jobs:
           path: |
             data/trabajo/
             data/processed/entities.json
-            data/processed/meta.json
             ${{ env.COMMIT_BASE }}
           if-no-files-found: error
           retention-days: 14

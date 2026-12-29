@@ -15,7 +15,7 @@
 
 import fs from 'fs';
 import path from 'path';
-import { enmascararNif, nifsEnTexto, nifsSinEnmascarar } from './enmascarar-nif.js';
+import { enmascararTexto, nifsEnTexto, nifsSinEnmascarar } from './enmascarar-nif.js';
 
 /** Extensión de los ficheros de datos, que se recorren campo a campo */
 const EXTENSION_JSON = '.json';
@@ -40,7 +40,7 @@ function ficherosDe(dir) {
  * @returns {Array<{ ruta: string, enmascarado: string }>}
  */
 function nifsDeTexto(texto) {
-  return nifsEnTexto(texto).map(nif => ({ ruta: '', enmascarado: enmascararNif(nif.toUpperCase()) }));
+  return nifsEnTexto(texto).map(nif => ({ ruta: '', enmascarado: enmascararTexto(nif) }));
 }
 
 /**

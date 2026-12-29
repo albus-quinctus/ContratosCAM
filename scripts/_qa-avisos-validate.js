@@ -10,14 +10,12 @@
  * Uso: node scripts/_qa-avisos-validate.js
  */
 
-import fs from 'fs';
-import path from 'path';
 import { claveDuplicado } from './lib/clave-contrato.js';
 import { CASO_DUPLICADO } from './lib/duplicados.js';
 import { ESTADO, CODIGO_ESTADO_XML, ESTADOS_XML } from './lib/estados.js';
 import { FUENTE } from './lib/fuentes.js';
 import { assert, terminar } from './lib/qa.js';
-import { crearEntornoTemporal, ejecutarEnEntorno } from './lib/entorno-temporal.js';
+import { crearEntornoTemporal, ejecutarEnEntorno, publicarEnEntorno } from './lib/entorno-temporal.js';
 
 /** Código de estado que no está en la lista de CODICE */
 const CODIGO_DESCONOCIDO = 'XYZ';
@@ -73,27 +71,22 @@ console.log('\n📋 Tests: avisos de validate.js');
 
 {
   const RAIZ = crearEntornoTemporal();
-  const publicado = path.join(RAIZ, 'data/processed/contratos');
-  fs.mkdirSync(publicado, { recursive: true });
-
   /**
    * Publica unos contratos en la carpeta temporal y ejecuta validate.js.
    * @param {object[]} contratos
-   * @returns {import('child_process').SpawnSyncReturns<string>}
+   * @returns {Promise<import('child_process').SpawnSyncReturns<string>>}
    */
-  const validar = (contratos) => {
-    fs.writeFileSync(path.join(publicado, '2026.json'), JSON.stringify(contratos), 'utf-8');
-    fs.writeFileSync(path.join(publicado, 'indice.json'),
-      JSON.stringify({ total: contratos.length, archivos: [{ anio: '2026', archivo: '2026.json', total: contratos.length }], cargas: [] }), 'utf-8');
+  const validar = async (contratos) => {
+    await publicarEnEntorno(RAIZ, contratos);
     return ejecutarEnEntorno(RAIZ, 'validate.js');
   };
 
-  const limpio = validar([almacenado('qa-1'), almacenado('qa-2')]);
+  const limpio = await validar([almacenado('qa-1'), almacenado('qa-2')]);
   assert('sin duplicados ni estados raros termina sin errores', limpio.status, 0);
   assert('…dice que no hay duplicados', limpio.stdout.includes('No se encontraron duplicados'), true);
   assert('…y que los estados del XML son conocidos', limpio.stdout.includes('Todos los estados del XML son conocidos'), true);
 
-  const conAvisos = validar([
+  const conAvisos = await validar([
     almacenado('qa-1', { expediente: 'EXP-1', objeto: 'Obra' }),
     almacenado('qa-2', { expediente: 'EXP-1.', objeto: 'obra' }),
     almacenado('qa-3', { estado_xml: CODIGO_DESCONOCIDO }),

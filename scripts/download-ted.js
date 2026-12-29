@@ -26,6 +26,7 @@
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
+import { pedir, esperar, escribirAtomico } from './lib/red.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const RAW_DIR = path.join(__dirname, '../data/raw/ted');
@@ -49,8 +50,8 @@ const MAX_PAGINAS = 20;
 /** Resultados por página de búsqueda */
 const RESULTADOS_POR_PAGINA = 100;
 
-/** User-Agent identificativo del proyecto */
-export const USER_AGENT = 'ContratosCAM/0.1 (https://github.com/albus-quinctus/ContratosCAM)';
+/** Marcas de las que debe contener al menos una el XML de un anuncio */
+const MARCAS_XML_TED = Object.freeze(['<TED_EXPORT', '<?xml']);
 
 // ─────────────────────────────────────────────────────────────────────────────
 // API de TED
@@ -79,74 +80,44 @@ const SEARCH_FIELDS = ['BT-01-notice'];
 // ─────────────────────────────────────────────────────────────────────────────
 
 /**
- * Pausa la ejecución durante un tiempo determinado.
- * @param {number} ms - Milisegundos de espera
- */
-function esperar(ms) {
-  return new Promise(resolve => setTimeout(resolve, ms));
-}
-
-/**
  * Busca notices en la API de TED.
  * @param {number} page - Número de página (1-based)
  * @returns {Promise<{notices: Array<{publication-number: string, links: object}>}>}
  */
-async function buscarNotices(page) {
-  const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), TIMEOUT_MS);
-
-  try {
-    const response = await fetch(TED_SEARCH_URL, {
-      method: 'POST',
-      headers: {
-        'Accept': 'application/json',
-        'Content-Type': 'application/json',
-        'User-Agent': USER_AGENT,
-      },
-      body: JSON.stringify({
-        query: SEARCH_QUERY,
-        fields: SEARCH_FIELDS,
-        limit: RESULTADOS_POR_PAGINA,
-        page: page,
-      }),
-      signal: controller.signal,
-    });
-
-    if (!response.ok) {
-      const errorText = await response.text();
-      throw new Error(`HTTP ${response.status}: ${errorText.substring(0, 200)}`);
-    }
-
-    return await response.json();
-  } finally {
-    clearTimeout(timeout);
-  }
+function buscarNotices(page) {
+  return pedir(TED_SEARCH_URL, {
+    method: 'POST',
+    headers: {
+      'Accept': 'application/json',
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({
+      query: SEARCH_QUERY,
+      fields: SEARCH_FIELDS,
+      limit: RESULTADOS_POR_PAGINA,
+      page: page,
+    }),
+    timeoutMs: TIMEOUT_MS,
+    leer: response => response.json(),
+  });
 }
 
 /**
  * Descarga el XML de un notice de TED.
- * @param {string} publicationNumber - Número de publicación (ej: "239313-2016")
  * @param {string} xmlUrl - URL del XML
  * @returns {Promise<string>} Contenido XML
  */
-async function descargarNoticeXml(publicationNumber, xmlUrl) {
-  const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), TIMEOUT_MS);
-
-  try {
-    const response = await fetch(xmlUrl, {
-      headers: { 'User-Agent': USER_AGENT },
-      signal: controller.signal,
-    });
-
-    if (!response.ok) {
-      throw new Error(`HTTP ${response.status} descargando ${publicationNumber}`);
-    }
-
-    return await response.text();
-  } finally {
-    clearTimeout(timeout);
-  }
+function descargarNoticeXml(xmlUrl) {
+  return pedir(xmlUrl, {
+    timeoutMs: TIMEOUT_MS,
+    leer: async response => {
+      const xml = await response.text();
+      if (!MARCAS_XML_TED.some(marca => xml.includes(marca))) {
+        throw new Error('Respuesta no parece XML válido');
+      }
+      return xml;
+    },
+  });
 }
 
 /**
@@ -172,6 +143,7 @@ async function main() {
   const todosLosNotices = [];
   let pagina = 1;
   let hayMasResultados = true;
+  let busquedaIncompleta = false;
 
   while (hayMasResultados && pagina <= MAX_PAGINAS) {
     console.log(`  📥 Página ${pagina}/${MAX_PAGINAS}...`);
@@ -192,13 +164,13 @@ async function main() {
         }
       }
     } catch (error) {
-      const msg = error.name === 'AbortError' ? `Timeout (>${TIMEOUT_MS / 1000}s)` : error.message;
-      console.error(`  ❌ Error en búsqueda: ${msg}`);
+      console.error(`  ❌ Error en búsqueda: ${error.message}`);
 
       if (pagina === 1) {
         console.error('\n❌ Error en la primera página. Abortando.');
         process.exit(1);
       }
+      busquedaIncompleta = true;
       break;
     }
 
@@ -245,14 +217,7 @@ async function main() {
     }
 
     try {
-      const xml = await descargarNoticeXml(pubNumber, xmlUrl);
-
-      // Validación básica
-      if (!xml.includes('<TED_EXPORT') && !xml.includes('<?xml')) {
-        throw new Error('Respuesta no parece XML válido');
-      }
-
-      fs.writeFileSync(rutaDestino, xml, 'utf-8');
+      escribirAtomico(rutaDestino, await descargarNoticeXml(xmlUrl));
       descargados++;
 
       if (descargados % 50 === 0) {
@@ -265,10 +230,8 @@ async function main() {
       }
     }
 
-    // Pausa entre descargas
-    if (descargados % 10 === 0) {
-      await esperar(DELAY_ENTRE_DESCARGAS_MS);
-    }
+    // Pausa entre peticiones, hayan salido bien o no
+    await esperar(DELAY_ENTRE_DESCARGAS_MS);
   }
 
   // Resumen
@@ -282,14 +245,16 @@ async function main() {
   console.log(`  📁 Directorio: ${RAW_DIR}`);
   console.log('═'.repeat(60));
 
+  if (busquedaIncompleta) {
+    console.error('\n❌ La búsqueda falló antes de terminar: faltan anuncios. Repite la orden.');
+    process.exit(1);
+  }
+
   console.log('\n✅ Descarga TED completada.');
   console.log('💡 Siguiente paso: npm run parse');
 }
 
-// Solo al ejecutarlo como script: otros módulos importan sus constantes
-if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  main().catch(err => {
-    console.error('❌ Error fatal:', err.message);
-    process.exit(1);
-  });
-}
+main().catch(err => {
+  console.error('❌ Error fatal:', err.message);
+  process.exit(1);
+});

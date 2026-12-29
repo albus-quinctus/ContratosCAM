@@ -3,18 +3,22 @@
  *
  * Suite de tests unitarios de los indicadores (scripts/lib/indicadores.js):
  * universo, dato y medida de cada uno, cobertura y agrupación por año y
- * organismo.
+ * organismo. Y lo que comparte con la web: los criterios de cada contrato
+ * (src/web/js/calculos.js), las marcas «Para revisar» de su ficha
+ * (presentacion.js), sus textos y las anclas de la metodología en sobre.html.
  *
  * Uso: node scripts/_qa-indicadores.js
  */
 
+import fs from 'fs';
+import vm from 'vm';
 import {
-  calcularIndicadores, REGLAS_INDICADORES, INDICADOR, COBERTURA_MINIMA_PCT,
+  calcularIndicadores, REGLAS_INDICADORES, INDICADOR, COBERTURA_MINIMA_PCT, MINIMO_CONTRATOS_EVALUABLES,
 } from './lib/indicadores.js';
 import { ETIQUETA_SIN_FECHA } from './lib/almacen-contratos.js';
 import { CalculosCAM } from './lib/calculos-web.js';
 import { ESTADO } from './lib/estados.js';
-import { PROCEDIMIENTO } from './lib/procedimientos.js';
+import { PROCEDIMIENTO, PROCEDIMIENTOS_VALIDOS } from './lib/procedimientos.js';
 import { assert, assertDeep, terminar } from './lib/qa.js';
 
 let siguienteId = 0;
@@ -93,6 +97,9 @@ console.log('\n📋 Tests: concentración');
   const resultado = totalDe(contratos, INDICADOR.CONCENTRACION);
   // Adjudicado: 7800 de las doce más 1000 y 2000 de los lotes; las diez mayores: 9800
   assertDeep('Diez mayores sobre el adjudicado, con el reparto de lotes', cifras(resultado), [9800, 10800, 13, 15]);
+  const conSinAdjudicar = [...contratos, contrato({ importe: 1200, adjudicatario: null, nif_adjudicatario: null })];
+  assertDeep('El denominador no suma lo que aún no tiene adjudicatario',
+    cifras(totalDe(conSinAdjudicar, INDICADOR.CONCENTRACION)), [9800, 10800, 13, 15]);
   assert('Cuántos adjudicatarios se cuentan', resultado.numero, 10);
   assert('Coincide con la cuota de la web', resultado.pct,
     Math.round(1000 * resultado.numerador / resultado.denominador) / 10);
@@ -108,6 +115,12 @@ console.log('\n📋 Tests: cobertura y publicable');
     INDICADOR.OFERTA_UNICA);
   assert('Con la cobertura mínima es publicable', conCobertura(COBERTURA_MINIMA_PCT * 10).publicable, true);
   assert('Por debajo no lo es', conCobertura(COBERTURA_MINIMA_PCT * 10 - 1).publicable, false);
+  const conUniverso = universo => totalDe(
+    Array.from({ length: universo }, () => contrato()), INDICADOR.NO_COMPETITIVOS);
+  assert('El mínimo de contratos evaluables es 20', MINIMO_CONTRATOS_EVALUABLES, 20);
+  assert('Con 19 contratos evaluables no es publicable', conUniverso(19).publicable, false);
+  assert('Con 20 sí', conUniverso(20).publicable, true);
+  assert('El JSON lleva el mínimo', calcular([]).minimo_contratos, MINIMO_CONTRATOS_EVALUABLES);
   const vacio = totalDe([], INDICADOR.NO_COMPETITIVOS);
   assertDeep('Universo vacío: ceros', [vacio.pct, vacio.cobertura.pct, vacio.publicable], [0, 0, false]);
 }
@@ -137,5 +150,60 @@ console.log('\n📋 Tests: por año y organismo');
 
 assertDeep('Una regla por indicador',
   REGLAS_INDICADORES.map(r => r.clave), Object.values(INDICADOR));
+
+console.log('\n📋 Tests: criterios compartidos con la web');
+
+const leerWeb = ruta => fs.readFileSync(new URL(`../src/web/${ruta}`, import.meta.url), 'utf8');
+
+{
+  // Los valores de estado y procedimiento que escribe calculos.js
+  const calculosJs = leerWeb('js/calculos.js');
+  const literales = nombre => {
+    const declaracion = calculosJs.match(new RegExp(`const ${nombre} = (?:Object\\.freeze\\()?\\[?([^\\];)]*)`));
+    return [...declaracion[1].matchAll(/'([^']+)'/g)].map(m => m[1]);
+  };
+  assertDeep('El estado anulado es el de lib/estados.js', literales('ESTADO_ANULADO'), [ESTADO.ANULADO]);
+  const listas = ['PROCEDIMIENTOS_NO_COMPETITIVOS', 'PROCEDIMIENTOS_SIN_DATO_PUBLICIDAD', 'PROCEDIMIENTOS_CON_CONCURRENCIA'];
+  assertDeep('Los procedimientos de los criterios son de lib/procedimientos.js',
+    listas.flatMap(literales).filter(valor => !PROCEDIMIENTOS_VALIDOS.includes(valor)), []);
+  assert('Se leen las listas de procedimientos', listas.every(lista => literales(lista).length > 0), true);
+
+  const ventana = {
+    CalculosCAM,
+    I18n: { t: clave => clave, locale: 'es-ES', formatearNumero: String, urlRaiz: '' },
+  };
+  ventana.window = ventana;
+  vm.createContext(ventana);
+  vm.runInContext(leerWeb('js/presentacion.js'), ventana);
+  const { MARCAS_REVISION, anclaIndicador } = ventana.Presentacion;
+  const marcasDe = c => MARCAS_REVISION.filter(marca => marca.aplica(c)).map(marca => marca.clave);
+
+  assertDeep('Negociado sin publicidad: su marca',
+    marcasDe(contrato({ procedimiento: PROCEDIMIENTO.NEGOCIADO_SIN_PUBLICIDAD })), [INDICADOR.NO_COMPETITIVOS]);
+  assertDeep('Una oferta con concurrencia: su marca',
+    marcasDe(contrato({ num_ofertas: 1 })), [INDICADOR.OFERTA_UNICA]);
+  assertDeep('Sin marcas: varias ofertas, sin concurrencia, sin dato, sin adjudicatario, anulado o acuerdo marco', [
+    contrato({ num_ofertas: 2 }),
+    contrato({ num_ofertas: 1, procedimiento: PROCEDIMIENTO.BASADO_ACUERDO_MARCO }),
+    contrato({ num_ofertas: null }),
+    contrato({ num_ofertas: 1, adjudicatario: null }),
+    contrato({ procedimiento: PROCEDIMIENTO.NEGOCIADO }),
+    contrato({ procedimiento: PROCEDIMIENTO.NEGOCIADO_SIN_PUBLICIDAD, estado: ESTADO.ANULADO }),
+    contrato({ procedimiento: PROCEDIMIENTO.NEGOCIADO_SIN_PUBLICIDAD, acuerdo_marco: true }),
+  ].flatMap(marcasDe), []);
+
+  const anclas = new Set([...leerWeb('sobre.html').matchAll(/\bid="([^"]+)"/g)].map(m => m[1]));
+  const claves = Object.values(INDICADOR);
+  assertDeep('sobre.html tiene el ancla de cada indicador',
+    claves.map(anclaIndicador).filter(ancla => !anclas.has(ancla)), []);
+  for (const idioma of ['es', 'en']) {
+    const { indicadores } = JSON.parse(leerWeb(`locales/${idioma}.json`));
+    const texto = ruta => ruta.split('.').slice(1).reduce((nodo, parte) => nodo?.[parte], indicadores);
+    assertDeep(`locales/${idioma}.json: etiqueta y explicación de cada marca`,
+      MARCAS_REVISION.flatMap(m => [m.claveEtiqueta, m.claveExplicacion]).filter(clave => !texto(clave)), []);
+    assertDeep(`locales/${idioma}.json: nombre, fórmula y metodología de cada indicador`,
+      claves.filter(clave => !['nombre', 'formula', 'metodologia'].every(campo => indicadores[clave]?.[campo])), []);
+  }
+}
 
 terminar();

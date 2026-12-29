@@ -29,3 +29,29 @@ export const NOMBRES_SIN_ASIGNAR = Object.freeze([
   'OFIPAPEL CENTER',
   'DISPAL ASTUR',
 ]);
+
+/**
+ * Textos que la fuente publica en lugar del adjudicatario cuando son muchos:
+ * no son una empresa, así que no reciben identidad. Se comparan con la clave
+ * de claveEmpresa.
+ * @type {ReadonlyArray<RegExp>}
+ */
+export const PATRONES_ADJUDICATARIO_GENERICO = Object.freeze([
+  /^varios(?: adjudicatarios)?$/,
+  / y \d+ adjudicatarios mas$/,
+]);
+
+/**
+ * Erratas revisadas de NIF de empresa: NIF no válido → NIF correcto. Solo
+ * hacen falta cuando dos NIF válidos usan el mismo nombre (si es uno solo, la
+ * resolución ya agrupa por nombre), y solo se aplican si el correcto usa el
+ * nombre del contrato.
+ *
+ * El contenido está pendiente de revisión del responsable de los datos.
+ * @type {Readonly<Record<string, string>>}
+ */
+export const NIF_MAL_ESCRITOS = Object.freeze({
+  A08163589: 'A08163586',    // Sanofi Aventis: cambia la cifra de control
+  A280177143: 'A28017143',   // Philips Ibérica: sobra una cifra
+  A2801714: 'A28017143',     // Philips Ibérica: falta la cifra de control
+});

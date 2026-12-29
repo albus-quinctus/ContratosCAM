@@ -3,7 +3,7 @@
  *
  * Estado de index.html (app.js) y ranking.html (ranking.js) en la URL: años,
  * búsqueda, filtros, orden y ficha abierta, para poder compartir un enlace a lo
- * que se está viendo. Los filtros reemplazan la entrada del historial; abrir
+ * que se está viendo. También construye los enlaces entre páginas. Los filtros reemplazan la entrada del historial; abrir
  * una ficha añade una, así que «Atrás» la cierra.
  *
  * Solo se escribe lo que difiere del valor por defecto.
@@ -12,15 +12,29 @@
 ;(function () {
 'use strict';
 
+// Páginas a las que se enlaza con parámetros
+const PAGINA = Object.freeze({
+  CONTRATOS: 'index.html',
+  RANKING: 'ranking.html',
+  ORGANISMO: 'organismo.html',
+});
+
+// Parámetro del organismo: su filtro en la portada y el ranking, y su ficha
+const PARAMETRO_ORGANISMO = 'organismo';
+// Parámetro de la ficha de un ayuntamiento, que es la misma página
+const PARAMETRO_AYUNTAMIENTO = 'ayuntamiento';
+
 // Controles de las páginas cuyo valor va en la URL (cada página tiene algunos)
 const PARAMETROS_URL = Object.freeze([
   { nombre: 'q',             id: 'input-busqueda' },
   { nombre: 'tipo',          id: 'filtro-tipo' },
+  { nombre: 'tema',          id: 'filtro-tema' },
   { nombre: 'categoria',     id: 'filtro-categoria' },
-  { nombre: 'organismo',     id: 'filtro-organismo' },
+  { nombre: PARAMETRO_ORGANISMO, id: 'filtro-organismo' },
   { nombre: 'procedimiento', id: 'filtro-procedimiento' },
   { nombre: 'estado',        id: 'filtro-estado' },
   { nombre: 'ute',           id: 'filtro-ute' },
+  { nombre: 'plazo',         id: 'filtro-plazo' },
   { nombre: 'importe_min',   id: 'filtro-importe-min' },
   { nombre: 'importe_max',   id: 'filtro-importe-max' },
   { nombre: 'desde',         id: 'filtro-fecha-desde' },
@@ -40,6 +54,8 @@ const PARAMETRO = Object.freeze({
   CONTRATO: 'contrato',
   ANIO_CONTRATO: 'anio',
   EMPRESA: 'empresa',
+  ORGANISMO: PARAMETRO_ORGANISMO,
+  AYUNTAMIENTO: PARAMETRO_AYUNTAMIENTO,
 });
 
 // Parámetros de cada tipo de ficha abierta, por el que la identifica
@@ -127,20 +143,39 @@ function anioDeEntrada(entrada) {
 }
 
 /**
- * Marca en el selector de años los que pide la URL (o los de por defecto), más
- * el del contrato que haya que abrir.
+ * @param {Array<{anio: string|null}>} entradas
+ * @returns {string} Sus años, como van en el parámetro de la URL
+ */
+function listaAnios(entradas) {
+  return entradas.map(anioDeEntrada).join(SEPARADOR_LISTA);
+}
+
+/**
+ * Años que pide la URL (o los de por defecto), más el del contrato que haya que
+ * abrir.
+ * @param {URLSearchParams} parametros
+ * @param {{ archivos: object[], porDefecto: string[] }} indice
+ * @returns {object[]} Entradas del índice
+ */
+function entradasPedidas(parametros, indice) {
+  const porDefecto = new Set(indice.porDefecto);
+  const pedidos = parametros.get(PARAMETRO.ANIOS)?.split(SEPARADOR_LISTA) ?? [];
+  let elegidos = indice.archivos.filter(entrada => pedidos.includes(anioDeEntrada(entrada)));
+  if (elegidos.length === 0) elegidos = indice.archivos.filter(entrada => porDefecto.has(entrada.archivo));
+  const delContrato = parametros.get(PARAMETRO.ANIO_CONTRATO);
+  return indice.archivos.filter(
+    entrada => elegidos.includes(entrada) || anioDeEntrada(entrada) === delContrato);
+}
+
+/**
+ * Marca en el selector de años los que pide la URL (ver entradasPedidas).
  * @param {URLSearchParams} parametros
  * @param {{ archivos: object[], porDefecto: string[] }} indice
  * @returns {object[]} Entradas del índice marcadas
  */
 function restaurarAnios(parametros, indice) {
   aniosPorDefecto = new Set(indice.porDefecto);
-  const pedidos = parametros.get(PARAMETRO.ANIOS)?.split(SEPARADOR_LISTA) ?? [];
-  let elegidos = indice.archivos.filter(entrada => pedidos.includes(anioDeEntrada(entrada)));
-  if (elegidos.length === 0) elegidos = indice.archivos.filter(entrada => aniosPorDefecto.has(entrada.archivo));
-  const delContrato = parametros.get(PARAMETRO.ANIO_CONTRATO);
-  const marcadas = indice.archivos.filter(
-    entrada => elegidos.includes(entrada) || anioDeEntrada(entrada) === delContrato);
+  const marcadas = entradasPedidas(parametros, indice);
   document.querySelectorAll(SELECTOR_CASILLAS_ANIOS).forEach((casilla, i) => {
     casilla.checked = marcadas.includes(indice.archivos[i]);
   });
@@ -181,7 +216,7 @@ function escribir({ anios, extra = {} }) {
   }
   const sonLosPorDefecto = anios.length === aniosPorDefecto.size
     && anios.every(entrada => aniosPorDefecto.has(entrada.archivo));
-  if (!sonLosPorDefecto) parametros.set(PARAMETRO.ANIOS, anios.map(anioDeEntrada).join(SEPARADOR_LISTA));
+  if (!sonLosPorDefecto) parametros.set(PARAMETRO.ANIOS, listaAnios(anios));
   for (const [nombre, valor] of Object.entries(extra)) parametros.set(nombre, valor);
   for (const nombre of Object.values(PARAMETROS_DE_FICHA).flat()) {
     if (actuales.has(nombre)) parametros.set(nombre, actuales.get(nombre));
@@ -199,6 +234,32 @@ function escribir({ anios, extra = {} }) {
 function conParametros(url, parametros) {
   for (const [nombre, valor] of Object.entries(parametros)) url.searchParams.set(nombre, valor);
   return url;
+}
+
+/**
+ * Enlace a otra página del mismo idioma.
+ * @param {string} pagina - Ver PAGINA
+ * @param {Object<string, string>} parametros
+ * @returns {string}
+ */
+function urlPagina(pagina, parametros) {
+  return conParametros(new URL(pagina, location.href), parametros).href;
+}
+
+/**
+ * @param {string} nombre - El del organismo, tal cual
+ * @returns {string} Enlace a su ficha
+ */
+function urlOrganismo(nombre) {
+  return urlPagina(PAGINA.ORGANISMO, { [PARAMETRO.ORGANISMO]: nombre });
+}
+
+/**
+ * @param {string} municipio
+ * @returns {string} Enlace a la ficha de su ayuntamiento
+ */
+function urlAyuntamiento(municipio) {
+  return urlPagina(PAGINA.ORGANISMO, { [PARAMETRO.AYUNTAMIENTO]: municipio });
 }
 
 /**
@@ -250,14 +311,20 @@ function alVolver(alCambiar) {
 }
 
 window.EstadoUrl = Object.freeze({
+  PAGINA,
   PARAMETRO,
   preparar,
   leer,
   hayFiltros,
   restaurarControles,
   restaurarFiltros,
+  entradasPedidas,
   restaurarAnios,
   anioDeEntrada,
+  listaAnios,
+  urlPagina,
+  urlOrganismo,
+  urlAyuntamiento,
   escribir,
   urlFicha,
   abrirEnUrl,

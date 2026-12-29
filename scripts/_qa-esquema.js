@@ -21,7 +21,7 @@ import { CAMPOS_LISTADO, CAMPOS_DETALLE, CAMPOS_EMPRESA_LOTE } from './lib/datos
 import { CAMPOS_COMPLETITUD } from './lib/completitud.js';
 import { CAMPOS_FECHA } from './lib/fechas.js';
 import { CAMPOS_CLAVE_DUPLICADO } from './lib/clave-contrato.js';
-import { CAMPO_CODIGO, CAMPO_ORIGEN } from './lib/origen-campos.js';
+import { CAMPO_CODIGO, CAMPO_FECHA_ALTA, CAMPO_ORIGEN } from './lib/origen-campos.js';
 import { FUENTE, FUENTES_VALIDAS } from './lib/fuentes.js';
 import { TIPO, TIPOS_VALIDOS } from './lib/tipos.js';
 import { TIPO_OTROS_ANTIGUO } from './correcciones/004-tipos-contrato.js';
@@ -29,7 +29,7 @@ import { PROCEDIMIENTO, PROCEDIMIENTOS_VALIDOS } from './lib/procedimientos.js';
 import { TRAMITACION } from './lib/tramitacion.js';
 import { ESTADO, ESTADOS_VALIDOS, CODIGO_ESTADO_XML, ESTADOS_XML } from './lib/estados.js';
 import { assert, assertDeep, terminar } from './lib/qa.js';
-import { crearEntornoTemporal, ejecutarEnEntorno } from './lib/entorno-temporal.js';
+import { crearEntornoTemporal, ejecutarEnEntorno, publicarEnEntorno } from './lib/entorno-temporal.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ESPERADO_FILE = path.join(__dirname, '../tests/fixtures/placsp/esperado.json');
@@ -60,6 +60,7 @@ const CRUDO_TED = Object.freeze({
   num_ofertas: 3,
   criterios_adjudicacion: 'Precio (100%)',
   tipo_documento_ted: '7',
+  ted_referencia_anuncio_anterior: '2016/S 094-169487',
 });
 
 /**
@@ -101,6 +102,7 @@ const deTed = (cambios = {}) => almacenado({
   ...cambios,
 });
 
+const FECHA_ALTA = '2026-12-21T16:00:00.000Z';
 const ordenados = nombres => [...new Set(nombres)].sort();
 const camposDelPaso = paso => ordenados(CAMPOS_ESQUEMA.filter(n => ESQUEMA_CONTRATO[n].paso === paso));
 const enElEsquema = nombres => nombres.filter(n => !CAMPOS_ESQUEMA.includes(n));
@@ -126,13 +128,17 @@ console.log('\n📋 Tests: campos que escribe el pipeline');
 
   const transformados = [...dorados, ...ted];
   assertDeep('los campos de transform.js son los del esquema',
-    ordenados(transformados.flatMap(Object.keys)), camposDelPaso(PASO.TRANSFORM));
-  assertDeep('la integración añade el origen de los campos', camposDelPaso(PASO.INTEGRACION), [CAMPO_ORIGEN]);
+    ordenados(transformados.flatMap(Object.keys).filter(n => n !== CAMPO_FECHA_ALTA)), camposDelPaso(PASO.TRANSFORM));
+  assertDeep('la integración añade el origen de los campos y la fecha de alta',
+    camposDelPaso(PASO.INTEGRACION), ordenados([CAMPO_ORIGEN, CAMPO_FECHA_ALTA]));
   assertDeep('los de entidades son los derivados de la integración', camposDelPaso(PASO.ENTIDADES), ordenados(CAMPOS_DERIVADOS));
   assertDeep('los campos de cada lote son los de ESQUEMA_LOTE',
     ordenados(transformados.flatMap(c => c.lotes || []).flatMap(Object.keys)), ordenados(Object.keys(ESQUEMA_LOTE)));
-  // esperado.json guarda con una marca los estados que dependen del día de ejecución
-  const conEstado = [...dorados.map(c => ({ ...c, estado: ESTADO.EN_LICITACION })), ...ted];
+  // esperado.json guarda con una marca los estados y la fecha de alta, que dependen del día de ejecución
+  const conEstado = [
+    ...dorados.map(c => ({ ...c, estado: ESTADO.EN_LICITACION, [CAMPO_FECHA_ALTA]: FECHA_ALTA })),
+    ...ted,
+  ];
   assertDeep('lo que escribe transform.js cumple el esquema', conEstado.flatMap(erroresDelEsquema), []);
   assertDeep('…y sus códigos están en las tablas', transformados.flatMap(codigosFueraDeTabla), []);
 }
@@ -265,25 +271,20 @@ console.log('\n📋 Tests: validate.js con el esquema');
 
 {
   const raiz = crearEntornoTemporal();
-  const publicado = path.join(raiz, 'data/processed/contratos');
-  fs.mkdirSync(publicado, { recursive: true });
-
   /**
    * Publica unos contratos en la carpeta temporal y ejecuta validate.js.
    * @param {object[]} contratos
    */
-  const validar = (contratos) => {
-    fs.writeFileSync(path.join(publicado, '2026.json'), JSON.stringify(contratos), 'utf-8');
-    fs.writeFileSync(path.join(publicado, 'indice.json'),
-      JSON.stringify({ total: contratos.length, archivos: [{ anio: '2026', archivo: '2026.json', total: contratos.length }], cargas: [] }), 'utf-8');
+  const validar = async (contratos) => {
+    await publicarEnEntorno(raiz, contratos);
     return ejecutarEnEntorno(raiz, 'validate.js');
   };
 
-  const limpio = validar([almacenado()]);
+  const limpio = await validar([almacenado()]);
   assert('sin códigos raros termina sin errores', limpio.status, 0);
   assert('…y lo dice', limpio.stdout.includes('Todos los códigos de origen están en la tabla de su fuente'), true);
 
-  const raros = validar([
+  const raros = await validar([
     almacenado({ tipo_codigo: CODIGO_DESCONOCIDO }),
     almacenado({ id: 'qa-2', expediente: 'EXP-2', tipo_codigo: CODIGO_DESCONOCIDO }),
   ]);
@@ -291,7 +292,7 @@ console.log('\n📋 Tests: validate.js con el esquema');
   assert('…y se avisa con su recuento', raros.stdout.includes(
     `2 contratos con tipo_codigo "${CODIGO_DESCONOCIDO}" de ${FUENTE.PLACSP} que no está en TIPOS_PLACSP (lib/tipos.js)`), true);
 
-  const sinId = validar([almacenado({ id: '' })]);
+  const sinId = await validar([almacenado({ id: '' })]);
   assert('un id vacío impide publicar', sinId.status, 1);
   assert('…como error de integridad', sinId.stdout.includes('1 errores de integridad'), true);
 }

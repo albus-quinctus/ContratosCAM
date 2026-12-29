@@ -6,9 +6,14 @@
  * Carga los datos por años desde JSON estáticos, gestiona búsqueda, filtros,
  * paginación, ordenación, modal de detalle, exportación CSV y gráficas.
  *
- * Al abrir, la portada se pinta con el resumen precalculado y, cuando llegan
- * los listados, se vuelve a pintar con ellos. Las funciones «pintar…» reciben
- * los valores ya calculados (ver js/calculos.js) y sirven para los dos casos.
+ * Al abrir, la portada se pinta con el resumen precalculado. Cuando llegan los
+ * listados solo se vuelve a pintar si hay filtros o si no hubo resumen. Las
+ * funciones «pintar…» reciben los valores ya calculados (ver js/calculos.js) y
+ * sirven para los dos casos.
+ *
+ * El objeto de los contratos llega después que el listado: mientras, la tabla
+ * lo indica en su celda, y la búsqueda y la ordenación por objeto esperan para
+ * no dar resultados incompletos.
  */
 
 ;(function () {
@@ -18,33 +23,55 @@
 // Configuración
 // ─────────────────────────────────────────────────────────────────────────────
 
-// Traducción y locale del idioma de la página (ver js/i18n.js)
-const { t, locale } = window.I18n;
+// Traducción al idioma de la página (ver js/i18n.js)
+const { t } = window.I18n;
 
-const { ORDEN_POR_DEFECTO, compararContratos, TAMANO_PAGINA, cifrasPortada, seriesGraficas } = window.CalculosCAM;
+const {
+  DIRECCION_ASCENDENTE, DIRECCION_DESCENDENTE, ORDEN_POR_DEFECTO, ordenarContratos, TAMANO_PAGINA,
+  cifrasPortada, seriesGraficas, COLUMNA_PLAZO, diaLocal, plazoAbierto,
+} = window.CalculosCAM;
+
+// Cada letra con los signos sueltos que la siguen: un texto descompuesto se
+// normaliza igual que entero (la ñ sigue siendo ñ)
+const PATRON_LETRA_COMPLETA = /\P{M}\p{M}*|\p{M}+/gu;
 
 const CONFIG = Object.freeze({
   DEBOUNCE_MS: 300,
   ANIMACION_GRAFICAS_MS: 300,
 });
 
-// Columnas del CSV exportado, en orden (también son las claves de cada contrato)
-const CAMPOS_CSV = Object.freeze([
-  'expediente', 'objeto', 'tipo', 'procedimiento', 'organismo',
-  'importe', 'importe_iva', 'valor_estimado', 'acuerdo_marco', 'avisos_importe',
-  'adjudicatario', 'nif_adjudicatario',
-  'fecha_publicacion', 'fecha_adjudicacion', 'url_origen',
-]);
+// Columna que ordena por el objeto, y celdas de la tabla que aún no lo tienen
+const COLUMNA_OBJETO = 'objeto';
+const SELECTOR_SIN_OBJETO = '#tabla-body [data-sin-objeto]';
+// Botón que vuelve a pedir los objetos, junto al aviso de que han fallado
+const ID_BOTON_REINTENTAR = 'btn-reintentar-objetos';
+
+// El día de hoy en el navegador, para saber qué plazos siguen abiertos
+const HOY = diaLocal(new Date());
+// Selector del filtro por plazo y botón que lo activa
+const ID_FILTRO_PLAZO = 'filtro-plazo';
+const ID_BOTON_ABIERTAS = 'btn-abiertas';
+
+// Unidades de la duración que publica la fuente (las de UNIDAD_DURACION en
+// scripts/lib/duracion.js) y el texto de cada una
+const TEXTOS_UNIDAD_DURACION = Object.freeze({
+  ANN: 'duracion.anios',
+  MON: 'duracion.meses',
+  DAY: 'duracion.dias',
+});
+// Unidad de duracion_meses, lo único que hay en los contratos cargados antes de
+// que se guardara la unidad
+const UNIDAD_DURACION_EN_MESES = 'MON';
 
 // Comienzo del nombre del CSV exportado
 const PREFIJO_CSV = 'contratoscam';
 
-// Sección de index.html que contiene las gráficas
-const ID_SECCION_GRAFICAS = 'estadisticas';
-
 // Cabeceras de la tabla que ordenan, y valor de aria-sort de cada dirección
 const SELECTOR_CABECERAS_ORDEN = '.contratos-table th.sortable';
-const ARIA_SORT = Object.freeze({ asc: 'ascending', desc: 'descending' });
+const ARIA_SORT = Object.freeze({
+  [DIRECCION_ASCENDENTE]: 'ascending',
+  [DIRECCION_DESCENDENTE]: 'descending',
+});
 // Botón de cada fila que abre la ficha del contrato
 const SELECTOR_BOTON_FICHA = '.btn-ficha';
 
@@ -59,18 +86,37 @@ const CONTROLES_CON_LISTADOS = Object.freeze([
   '#btn-anterior',
   '#btn-siguiente',
   '#btn-exportar',
+  '#orden-movil',
+  '#' + ID_BOTON_ABIERTAS,
 ]);
+
+// Columnas por las que se ordena la tabla, con las direcciones en el orden en
+// que las ofrece el selector «Ordenar por» del móvil (la cabecera, que es su
+// control en el escritorio, se oculta ahí). Sus textos, en locales (indice.orden)
+const COLUMNAS_ORDEN = Object.freeze([
+  { col: 'fecha_publicacion', direcciones: [DIRECCION_DESCENDENTE, DIRECCION_ASCENDENTE] },
+  { col: 'importe',           direcciones: [DIRECCION_DESCENDENTE, DIRECCION_ASCENDENTE] },
+  { col: 'organismo',         direcciones: [DIRECCION_ASCENDENTE, DIRECCION_DESCENDENTE] },
+  { col: 'objeto',            direcciones: [DIRECCION_ASCENDENTE, DIRECCION_DESCENDENTE] },
+  { col: COLUMNA_PLAZO,       direcciones: [DIRECCION_ASCENDENTE] },
+]);
+const ID_SELECTOR_ORDEN = 'orden-movil';
+const SEPARADOR_ORDEN = ':';
+const valorOrden = (col, dir) => col + SEPARADOR_ORDEN + dir;
 
 // Caracteres del nombre de un organismo en la etiqueta de su barra
 const LARGO_ETIQUETA_ORGANISMO = 35;
 
-const { COLORES, COLOR_PRINCIPAL, COLOR_RELLENO, COLOR_FONDO } = window.Presentacion;
+const { COLORES, COLOR_PRINCIPAL, COLOR_RELLENO, COLOR_FONDO, htmlAyuda } = window.Presentacion;
 const { Filtros, EstadoUrl } = window;
 const {
   SIN_DATO, CLASE_BADGE_DEFECTO,
   formatearNumero, formatearImporte, formatearFecha, esc, sanitizarUrl, debounce, badgeClass,
-  textoFechaDatos, mostrarFechaActualizacion, descargarCsv, inicializarModalSobre, prepararDialogoDetalle,
+  textoFechaDatos, mostrarFechaActualizacion, CAMPOS_CSV, filasContratosCsv, descargarCsv, inicializarModalSobre,
+  prepararDialogoDetalle,
   urlAvisarError, mostrarEstadoModal,
+  normalizarTexto, contieneTerminos, variantesTermino, TEMAS, temaDeDivision,
+  prepararPorTandas, alPulsarFila, habilitarControles,
 } = window.Comun;
 
 // Cómo se calcula cada gráfica (se indica en su pie), por id de su canvas
@@ -86,9 +132,12 @@ const REGLAS_TITULAR = Object.freeze([
   Presentacion.reglaConcentracion('indice.titulares.concentracion'),
 ]);
 
-// Hasta cuántos años se enumeran en la etiqueta de la cifra de contratos; con
-// más, se indica el intervalo
-const MAX_ANIOS_ENUMERADOS = 3;
+// Textos de la etiqueta de la cifra de contratos (ver DatosCAM.textoAnios)
+const CLAVES_ETIQUETA_CONTRATOS = Object.freeze({
+  sinAnio: 'indice.statContratosSinFecha',
+  lista: 'indice.statContratos',
+  intervalo: 'indice.statContratosRango',
+});
 
 // Clase CSS de cada estado, en el orden del ciclo de vida (la etiqueta sale de
 // locales/*.json → estados.<estado>). Las claves son los ESTADOS_VALIDOS del ETL
@@ -119,10 +168,19 @@ const IDS_IMPORTE = Object.freeze(['filtro-importe-min', 'filtro-importe-max']);
 // Campos que solo buscan en los años marcados
 const CAMPOS_FUERA_DE_ANIOS = Object.freeze(['input-busqueda', 'filtro-fecha-desde', 'filtro-fecha-hasta']);
 
+// Valor sin elegir de la búsqueda y de los filtros (el de la primera opción de
+// cada selector), y los controles cuyo valor por defecto es otro
+const VALOR_SIN_ELEGIR = '';
+const VALORES_POR_DEFECTO = Object.freeze({
+  'filtro-ute': DatosCAM.FILTRO_UTE_POR_DEFECTO,
+});
+
 // Campos del panel de filtros (el buscador queda fuera: siempre está a la vista)
 const CAMPOS_FILTRO = Object.freeze([
   ...SELECTS_FILTRO,
+  'filtro-tema',
   'filtro-ute',
+  ID_FILTRO_PLAZO,
   ...IDS_IMPORTE, 'filtro-fecha-desde', 'filtro-fecha-hasta',
 ]);
 
@@ -132,14 +190,17 @@ const CAMPOS_FILTRO = Object.freeze([
 
 const estado = {
   datos: [],
-  filtrados: [],
+  coincidentes: [], // Los que pasan los filtros, en el orden de los datos
+  filtrados: [],    // Los mismos, en el orden de la tabla
   paginaActual: 1,
   ordenCol: ORDEN_POR_DEFECTO.col,
   ordenDir: ORDEN_POR_DEFECTO.dir,
-  charts: {},
-  terminosBusqueda: [],
+  terminosBusqueda: [],  // Como se han escrito, para mostrarlos
+  patronResaltado: null, // Los mismos normalizados, para resaltarlos en la tabla
   anios: [],     // Entradas del índice marcadas en el selector de años
   meta: null,    // Contenido de meta.json
+  pendiente: false, // Si los resultados esperan a que lleguen los objetos
+  aniosSinObjetos: null, // Los años marcados cuyos objetos no se han podido cargar
 };
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -160,31 +221,93 @@ function badgeEstado(estadoVal) {
 }
 
 /**
- * Escapa HTML y resalta los términos de búsqueda con <mark>.
- * Primero escapa para prevenir XSS, luego aplica el resaltado.
+ * Escapa HTML y resalta con <mark> los términos de búsqueda, sin distinguir
+ * mayúsculas ni tildes.
  * @param {string} str - Texto a mostrar
  * @returns {string} HTML seguro con términos resaltados
  */
 function resaltar(str) {
   if (!str) return '';
-  let html = esc(str);
-  const terminos = estado.terminosBusqueda;
-  if (!terminos || terminos.length === 0) return html;
+  if (!estado.patronResaltado) return esc(str);
 
-  // Construir regex con todos los términos (escapando caracteres especiales de regex)
-  const escaped = terminos.map(t => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
-  const regex = new RegExp('(' + escaped.join('|') + ')', 'gi');
+  // Se busca en el texto normalizado, anotando de qué posición del original
+  // sale cada carácter, y se marca en el original
+  let normalizado = '';
+  const origen = [];
+  let posicion = 0;
+  for (const letra of str.match(PATRON_LETRA_COMPLETA)) {
+    for (const caracter of normalizarTexto(letra)) {
+      normalizado += caracter;
+      origen.push(posicion);
+    }
+    posicion += letra.length;
+  }
 
-  // Reemplazar solo fuera de entidades HTML (&...;) para no romper el escapado
-  // Estrategia: dividir por entidades, resaltar solo las partes de texto
-  return html.replace(/(&[a-zA-Z0-9#]+;)|([^&]+)/g, (match, entity, text) => {
-    if (entity) return entity; // No tocar entidades HTML
-    return text.replace(regex, '<mark class="search-highlight">$1</mark>');
-  });
+  let html = '';
+  let hecho = 0;
+  for (const coincidencia of normalizado.matchAll(estado.patronResaltado)) {
+    const inicio = origen[coincidencia.index];
+    const fin = origen[coincidencia.index + coincidencia[0].length] ?? str.length;
+    html += esc(str.slice(hecho, inicio)) + '<mark class="search-highlight">' + esc(str.slice(inicio, fin)) + '</mark>';
+    hecho = fin;
+  }
+  return html + esc(str.slice(hecho));
+}
+
+/**
+ * @param {string[]} terminos - Ya normalizados (ver Comun.normalizarTexto)
+ * @returns {RegExp|null} Patrón que encuentra cualquiera de ellos, o null si no hay
+ */
+function patronDeTerminos(terminos) {
+  if (terminos.length === 0) return null;
+  const escapados = terminos.flatMap(variantesTermino).map(termino => termino.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
+  return new RegExp(escapados.join('|'), 'g');
 }
 
 function otrosAdjudicatarios(c) {
   return c.reparto_lotes ? c.reparto_lotes.otros : [];
+}
+
+// Texto en el que se busca cada contrato: se prepara una vez
+const textosBusqueda = new WeakMap();
+
+/**
+ * Texto de un contrato en el que se busca, normalizado. Incluye NIF, nombre
+ * original de la fuente, miembros de UTE y adjudicatarios de los lotes.
+ * @param {object} c - Contrato del listado
+ * @returns {string}
+ */
+function textoBusqueda(c) {
+  let texto = textosBusqueda.get(c);
+  if (texto === undefined) {
+    texto = normalizarTexto([c.objeto, c.organismo, c.adjudicatario, c.adjudicatario_original, c.nif_adjudicatario,
+      c.expediente, ...(c.miembros_ute || []),
+      ...otrosAdjudicatarios(c).flatMap(e => [e.adjudicatario, e.nif_adjudicatario])].join(' '));
+    textosBusqueda.set(c, texto);
+  }
+  return texto;
+}
+
+// Cuántas veces se ha pedido preparar la búsqueda: solo sigue la última
+let generacionBusqueda = 0;
+
+/**
+ * Adelanta los textos de búsqueda, por tandas, para que la primera
+ * búsqueda no tenga que prepararlos todos. Abandona la preparación anterior.
+ * @param {object[]} contratos - Con su objeto
+ * @param {() => void} alTerminar - Se llama cuando están todos
+ */
+function prepararBusqueda(contratos, alTerminar) {
+  const generacion = ++generacionBusqueda;
+  prepararPorTandas(contratos, textoBusqueda, () => generacion === generacionBusqueda, alTerminar);
+}
+
+/**
+ * @param {string} id - De la búsqueda o de un filtro
+ * @returns {string} El valor que tiene sin elegir nada
+ */
+function valorPorDefecto(id) {
+  return VALORES_POR_DEFECTO[id] ?? VALOR_SIN_ELEGIR;
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -195,11 +318,13 @@ function obtenerFiltros() {
   return {
     busqueda: document.getElementById('input-busqueda').value.trim().toLowerCase(),
     tipo: document.getElementById('filtro-tipo').value,
+    tema: document.getElementById('filtro-tema').value,
     categoria: document.getElementById('filtro-categoria').value,
     organismo: document.getElementById('filtro-organismo').value,
     procedimiento: document.getElementById('filtro-procedimiento').value,
     estadoFiltro: document.getElementById('filtro-estado').value,
     ute: document.getElementById('filtro-ute').value,
+    plazo: document.getElementById(ID_FILTRO_PLAZO).value,
     importeMin: parseFloat(document.getElementById('filtro-importe-min').value) || null,
     importeMax: parseFloat(document.getElementById('filtro-importe-max').value) || null,
     fechaDesde: document.getElementById('filtro-fecha-desde').value || null,
@@ -226,6 +351,132 @@ function validarRangoImporte(f) {
   return !invalido;
 }
 
+/** @returns {boolean} Si lo que se pide necesita objetos que aún no han llegado */
+function faltanObjetos() {
+  const loNecesita = document.getElementById('input-busqueda').value.trim() !== ''
+    || estado.ordenCol === COLUMNA_OBJETO;
+  return loNecesita && !DatosCAM.hayObjetos(estado.anios);
+}
+
+/** @returns {boolean} Si no se han podido cargar los objetos de los años mostrados */
+function objetosFallidos() {
+  return estado.aniosSinObjetos === estado.anios;
+}
+
+/**
+ * Pone o quita, tras el recuento, el botón que vuelve a pedir los objetos.
+ * @param {boolean} visible
+ */
+function mostrarReintento(visible) {
+  const actual = document.getElementById(ID_BOTON_REINTENTAR);
+  if (!visible) {
+    actual?.remove();
+    return;
+  }
+  if (actual) return;
+  const recuento = document.getElementById('results-count');
+  const boton = document.createElement('button');
+  boton.type = 'button';
+  boton.id = ID_BOTON_REINTENTAR;
+  boton.className = 'btn btn--enlace';
+  boton.textContent = t('comun.reintentar');
+  boton.addEventListener('click', () => {
+    reintentarObjetos();
+    // El botón desaparece: el foco pasa al aviso
+    recuento.tabIndex = -1;
+    recuento.focus();
+  });
+  recuento.after(boton);
+}
+
+/** @param {boolean} pendiente - Si los resultados esperan a los objetos */
+function marcarPendiente(pendiente) {
+  if (!pendiente && !estado.pendiente) return;
+  estado.pendiente = pendiente;
+  const fallidos = pendiente && objetosFallidos();
+  document.getElementById('tabla-contratos').setAttribute('aria-busy', String(pendiente && !fallidos));
+  document.getElementById('btn-exportar').disabled = pendiente;
+  if (pendiente) {
+    document.getElementById('results-count').textContent =
+      t(fallidos ? 'indice.errorObjetos' : 'indice.esperandoObjetos');
+  }
+  mostrarReintento(fallidos);
+}
+
+// Años cuyos objetos se han pedido ya (su lista de entradas del índice)
+let aniosConObjetosPedidos = null;
+
+/**
+ * Pide los objetos de los años mostrados, si no se han pedido ya. Tras un fallo
+ * no se repite solo: hace falta reintentarlo o cambiar los años.
+ */
+function pedirObjetos() {
+  const anios = estado.anios;
+  if (aniosConObjetosPedidos === anios) return;
+  aniosConObjetosPedidos = anios;
+  DatosCAM.cargarObjetos(anios).then(
+    () => { if (anios === estado.anios) alLlegarObjetos(); },
+    err => {
+      console.error(err);
+      if (anios !== estado.anios) return;
+      estado.aniosSinObjetos = anios;
+      avisarSinObjetos();
+    });
+}
+
+/** Vuelve a pedir los objetos que han fallado. */
+function reintentarObjetos() {
+  estado.aniosSinObjetos = null;
+  aniosConObjetosPedidos = null;
+  pintarCeldasSinObjeto();
+  marcarPendiente(estado.pendiente);
+  pedirObjetos();
+}
+
+/**
+ * @param {HTMLElement} celda - Celda de la tabla
+ * @returns {object} El contrato de su fila
+ */
+function contratoDeCelda(celda) {
+  return filasPintadas.pagina[Number(celda.closest('tr').dataset.idx) - filasPintadas.inicio];
+}
+
+/**
+ * @param {object} c - Contrato sin objeto
+ * @returns {string} Lo que dice su celda: que está llegando o que no ha podido cargarse
+ */
+function textoSinObjeto(c) {
+  return objetosFallidos()
+    ? t('indice.objetoNoDisponible')
+    : t('indice.cargandoObjeto', { expediente: c.expediente || SIN_DATO });
+}
+
+function pintarCeldasSinObjeto() {
+  document.querySelectorAll(SELECTOR_SIN_OBJETO).forEach(celda => {
+    celda.textContent = textoSinObjeto(contratoDeCelda(celda));
+  });
+}
+
+/**
+ * Completa la tabla y prepara la búsqueda; lo que esperaba se aplica después,
+ * para no preparar todos los textos de golpe.
+ */
+function alLlegarObjetos() {
+  document.querySelectorAll(SELECTOR_SIN_OBJETO).forEach(celda => {
+    const c = contratoDeCelda(celda);
+    celda.innerHTML = resaltar(c.objeto) || '—';
+    celda.removeAttribute('data-sin-objeto');
+  });
+  prepararBusqueda(estado.datos, () => {
+    if (estado.pendiente) aplicarFiltros();
+  });
+}
+
+function avisarSinObjetos() {
+  pintarCeldasSinObjeto();
+  marcarPendiente(estado.pendiente);
+}
+
 function aplicarFiltros() {
   const f = obtenerFiltros();
   if (!validarRangoImporte(f)) {
@@ -234,29 +485,28 @@ function aplicarFiltros() {
   }
 
   // Búsqueda multi-término: dividir por espacios, todos deben coincidir (AND)
-  const terminos = f.busqueda
-    ? f.busqueda.split(/\s+/).filter(t => t.length > 0)
-    : [];
+  estado.terminosBusqueda = f.busqueda.split(/\s+/).filter(Boolean);
+  const buscados = estado.terminosBusqueda.map(normalizarTexto).filter(Boolean);
+  estado.patronResaltado = patronDeTerminos(buscados);
 
-  // Guardar términos en el estado para resaltado posterior
-  estado.terminosBusqueda = terminos;
+  // Sin los objetos, los resultados estarían incompletos
+  marcarPendiente(faltanObjetos());
+  if (estado.pendiente) {
+    escribirUrl();
+    pedirObjetos();
+    return;
+  }
 
-  estado.filtrados = estado.datos.filter(c => {
-    if (terminos.length > 0) {
-      // Incluir NIF, nombre original de la fuente, miembros de UTE y adjudicatarios de los lotes en el texto de búsqueda
-      const texto = [c.objeto, c.organismo, c.adjudicatario, c.adjudicatario_original, c.nif_adjudicatario, c.expediente,
-        ...(c.miembros_ute || []),
-        ...otrosAdjudicatarios(c).flatMap(e => [e.adjudicatario, e.nif_adjudicatario])]
-        .join(' ').toLowerCase();
-      // Todos los términos deben aparecer (AND)
-      if (!terminos.every(t => texto.includes(t))) return false;
-    }
+  estado.coincidentes = estado.datos.filter(c => {
+    if (buscados.length > 0 && !contieneTerminos(textoBusqueda(c), buscados)) return false;
     if (f.tipo && c.tipo !== f.tipo) return false;
+    if (f.tema && temaDeDivision(c.cpv_division) !== f.tema) return false;
     if (f.categoria && c.categoria_organismo !== f.categoria) return false;
     if (f.organismo && c.organismo !== f.organismo) return false;
     if (f.procedimiento && c.procedimiento !== f.procedimiento) return false;
     if (f.estadoFiltro && c.estado !== f.estadoFiltro) return false;
     if (!DatosCAM.admiteFiltroUte(f.ute, c.es_ute)) return false;
+    if (!DatosCAM.admiteFiltroPlazo(f.plazo, c, HOY)) return false;
     if (f.importeMin !== null && (c.importe == null || c.importe < f.importeMin)) return false;
     if (f.importeMax !== null && (c.importe == null || c.importe > f.importeMax)) return false;
     if (f.fechaDesde && (!c.fecha_publicacion || c.fecha_publicacion < f.fechaDesde)) return false;
@@ -264,15 +514,37 @@ function aplicarFiltros() {
     return true;
   });
 
-  estado.filtrados.sort(compararContratos(estado.ordenCol, estado.ordenDir));
-
-  estado.paginaActual = 1;
+  ordenar();
   renderizarTerminosBusqueda();
   actualizarBotonFiltros();
+  actualizarBotonAbiertas();
   renderizarTabla();
   renderizarPaginacion();
   actualizarEstadisticas();
-  renderizarGraficas(seriesGraficas(estado.filtrados));
+  pintarGraficas(seriesGraficas(estado.filtrados));
+  escribirUrl();
+}
+
+/** Ordena los resultados como pide la tabla y vuelve a la primera página. */
+function ordenar() {
+  estado.filtrados = ordenarContratos(estado.coincidentes, estado.ordenCol, estado.ordenDir);
+  estado.paginaActual = 1;
+}
+
+/** Al cambiar solo el orden, los filtros, las cifras y las gráficas no cambian. */
+function ordenarYPintar() {
+  if (estado.pendiente || faltanObjetos()) {
+    aplicarFiltros();
+    return;
+  }
+  ordenar();
+  renderizarTabla();
+  renderizarPaginacion();
+  escribirUrl();
+}
+
+/** Lleva a la URL los años, los filtros y el orden. */
+function escribirUrl() {
   EstadoUrl.escribir({ anios: estado.anios, extra: ordenParaUrl() });
 }
 
@@ -326,6 +598,85 @@ function actualizarBotonFiltros() {
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
+// Licitaciones abiertas
+// ─────────────────────────────────────────────────────────────────────────────
+
+/** @returns {boolean} Si se están viendo solo las licitaciones abiertas */
+function viendoAbiertas() {
+  return document.getElementById(ID_FILTRO_PLAZO).value === DatosCAM.FILTRO_PLAZO_ABIERTO;
+}
+
+/** Pone en el botón cuántas hay entre los contratos cargados y si está activo. */
+function actualizarBotonAbiertas() {
+  const boton = document.getElementById(ID_BOTON_ABIERTAS);
+  const abiertas = estado.datos.filter(c => plazoAbierto(c, HOY)).length;
+  boton.textContent = t('indice.abiertasBoton', { total: formatearNumero(abiertas) });
+  boton.setAttribute('aria-pressed', String(viendoAbiertas()));
+}
+
+/**
+ * Las licitaciones abiertas se ven por fecha límite, la más próxima primero; al
+ * dejar de verlas vuelve el orden por defecto.
+ */
+function ordenarSegunPlazo() {
+  if (viendoAbiertas()) {
+    estado.ordenCol = COLUMNA_PLAZO;
+    estado.ordenDir = DIRECCION_ASCENDENTE;
+  } else if (estado.ordenCol === COLUMNA_PLAZO) {
+    estado.ordenCol = ORDEN_POR_DEFECTO.col;
+    estado.ordenDir = ORDEN_POR_DEFECTO.dir;
+  }
+  marcarOrden();
+}
+
+function alCambiarPlazo() {
+  ordenarSegunPlazo();
+  aplicarFiltros();
+}
+
+function inicializarAbiertas() {
+  const selector = document.getElementById(ID_FILTRO_PLAZO);
+  selector.addEventListener('change', alCambiarPlazo);
+  document.getElementById(ID_BOTON_ABIERTAS).addEventListener('click', () => {
+    selector.value = viendoAbiertas() ? valorPorDefecto(ID_FILTRO_PLAZO) : DatosCAM.FILTRO_PLAZO_ABIERTO;
+    alCambiarPlazo();
+  });
+}
+
+/**
+ * @param {object} c
+ * @returns {string} La fecha límite de una licitación abierta, bajo la de publicación
+ */
+function htmlPlazoFila(c) {
+  return plazoAbierto(c, HOY)
+    ? '<span class="cell-plazo">' + esc(t('indice.plazoHasta', { fecha: formatearFecha(c.fin_plazo) })) + '</span>'
+    : '';
+}
+
+/**
+ * @param {object} c - Contrato completo
+ * @returns {string} Su duración como la publica la fuente, o vacío si no consta
+ */
+function textoDuracion(c) {
+  const [valor, unidad] = c.duracion_valor > 0 && TEXTOS_UNIDAD_DURACION[c.duracion_unidad]
+    ? [c.duracion_valor, c.duracion_unidad]
+    : [c.duracion_meses, UNIDAD_DURACION_EN_MESES];
+  return valor > 0 ? t(TEXTOS_UNIDAD_DURACION[unidad], { count: valor }) : '';
+}
+
+/**
+ * @param {string} claveEtiqueta
+ * @param {string} texto
+ * @returns {string} Un dato de la ficha, o vacío si no hay texto
+ */
+function htmlDato(claveEtiqueta, texto) {
+  return texto
+    ? '<div class="modal-field"><div class="modal-field-label">' + esc(t(claveEtiqueta)) + '</div>' +
+      '<div class="modal-field-value">' + esc(texto) + '</div></div>'
+    : '';
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
 // Renderizado de tabla
 // ─────────────────────────────────────────────────────────────────────────────
 
@@ -369,7 +720,8 @@ function htmlTipoFila(c) {
 function htmlMarcasFicha(c) {
   const marcas = Presentacion.htmlMarcasImporte(c, esc, { conEnlace: true });
   return marcas
-    ? '<div class="modal-field"><div class="modal-field-label">' + esc(t('indice.detalle.marcasImporte')) + '</div>' +
+    ? '<div class="modal-field"><div class="modal-field-label">' + esc(t('indice.detalle.marcasImporte')) +
+        htmlAyuda('acuerdoMarco', c, 'comun.acuerdoMarco', esc) + '</div>' +
       '<div class="modal-field-value marcas-importe">' + marcas + '</div></div>'
     : '';
 }
@@ -416,6 +768,29 @@ function htmlPublicaciones(c) {
 }
 
 /**
+ * Objeto de una fila, o el aviso de que aún no ha llegado o no ha podido cargarse.
+ * @param {object} c
+ * @returns {string}
+ */
+function htmlObjetoFila(c) {
+  if (c.objeto === undefined && !DatosCAM.hayObjetos(estado.anios)) {
+    return '<span class="cell-objeto" data-sin-objeto>' + esc(textoSinObjeto(c)) + '</span>';
+  }
+  return '<span class="cell-objeto">' + (resaltar(c.objeto) || '—') + '</span>';
+}
+
+// Lo que hay pintado en la tabla, para abrir la ficha de la fila que se pulse
+let filasPintadas = { pagina: [], inicio: 0, contratoDe: c => c };
+
+/** Atiende los clics en las filas de la tabla (ver Comun.alPulsarFila). */
+function inicializarFilas() {
+  alPulsarFila(document.getElementById('tabla-body'), (posicion, fila) => {
+    const { pagina, inicio, contratoDe } = filasPintadas;
+    abrirModal(contratoDe(pagina[posicion - inicio]), fila.querySelector(SELECTOR_BOTON_FICHA));
+  });
+}
+
+/**
  * Pinta las filas de una página de la tabla.
  * @param {object[]} pagina - Contratos de la página
  * @param {number} inicio - Posición del primero entre todos los resultados
@@ -424,27 +799,23 @@ function htmlPublicaciones(c) {
  */
 function pintarFilas(pagina, inicio, contratoDe = c => c) {
   const tbody = document.getElementById('tabla-body');
+  filasPintadas = { pagina, inicio, contratoDe };
   tbody.innerHTML = pagina.map((c, i) => {
     const est = badgeEstado(c.estado);
     return '<tr data-idx="' + (inicio + i) + '">' +
     '<td class="col-objeto"><button type="button" class="btn-ficha" aria-haspopup="dialog">' +
-      '<span class="cell-objeto">' + (resaltar(c.objeto) || '—') + '</span></button>' +
+      htmlObjetoFila(c) + '</button>' +
       htmlTipoFila(c) + '</td>' +
     '<td class="col-organismo"><div class="cell-organismo">' + (resaltar(c.organismo) || '—') + '</div></td>' +
     '<td class="col-estado"><span class="badge ' + est.cls + '">' + esc(est.label) + '</span></td>' +
     '<td class="col-importe"><span class="cell-importe">' + formatearImporte(c.importe) + '</span>' +
       htmlMarcasFila(c) + '</td>' +
-    '<td class="col-fecha"><span class="cell-fecha">' + formatearFecha(c.fecha_publicacion) + '</span></td>' +
+    '<td class="col-fecha"><span class="cell-fecha">' + formatearFecha(c.fecha_publicacion) + '</span>' +
+      htmlPlazoFila(c) + '</td>' +
     '<td class="col-adjudicatario"><div class="cell-adjudicatario">' + (resaltar(c.adjudicatario) || '—') + (c.es_ute ? ' <span class="badge badge--ute" title="' + esc(t('comun.ute')) + '">UTE</span>' : '') + '</div>' +
       htmlOtrosAdjudicatarios(c) + '</td>' +
     '</tr>';
   }).join('');
-
-  // Enter o Espacio en el botón generan un click que burbujea hasta la fila
-  tbody.querySelectorAll('tr[data-idx]').forEach(fila => {
-    fila.addEventListener('click', () => abrirModal(
-      contratoDe(pagina[fila.dataset.idx - inicio]), fila.querySelector(SELECTOR_BOTON_FICHA)));
-  });
 }
 
 function renderizarTabla() {
@@ -453,8 +824,11 @@ function renderizarTabla() {
   const pagina = estado.filtrados.slice(inicio, inicio + TAMANO_PAGINA);
   const total = estado.filtrados.length;
 
-  Presentacion.mostrarRecuentoResultados(
-    document.getElementById('results-count'), 'indice.tituloResultados', total);
+  // Mientras se esperan los objetos, la cabecera lo dice
+  if (!estado.pendiente) {
+    Presentacion.mostrarRecuentoResultados(document.getElementById('results-count'),
+      viendoAbiertas() ? 'indice.tituloAbiertas' : 'indice.tituloResultados', total);
+  }
 
   if (pagina.length === 0) {
     tbody.innerHTML =
@@ -519,40 +893,53 @@ let abrirDialogoDetalle;
  * @returns {string}
  */
 function htmlFicha(c, urlFicha) {
+  const estadoBadge = badgeEstado(c.estado);
   return (
     '<div class="modal-field">' +
     '<div class="modal-field-label">' + esc(t('indice.colObjeto')) + '</div>' +
-    '<div class="modal-field-value modal-field-value--large">' + (esc(c.objeto) || '—') + '</div>' +
+    '<div class="modal-field-value modal-field-value--large">' +
+    (DatosCAM.faltaObjeto(c) ? esc(t('indice.objetoNoDisponible')) : esc(c.objeto) || '—') + '</div>' +
     '</div>' +
     '<hr class="modal-divider" />' +
     '<div class="modal-grid">' +
-    '<div class="modal-field"><div class="modal-field-label">' + esc(t('indice.detalle.importeSinIva')) + '</div>' +
+    '<div class="modal-field"><div class="modal-field-label">' + esc(t('indice.detalle.importeSinIva')) +
+    htmlAyuda('importe', c, 'comun.importe', esc) + '</div>' +
     '<div class="modal-field-value modal-field-value--importe">' + formatearImporte(c.importe) + '</div></div>' +
+    htmlDato('indice.detalle.duracion', textoDuracion(c)) +
     (c.importe_iva
       ? '<div class="modal-field"><div class="modal-field-label">' + esc(t('indice.detalle.importeConIva')) + '</div>' +
         '<div class="modal-field-value modal-field-value--importe">' + formatearImporte(c.importe_iva) + '</div></div>'
       : '') +
     (c.valor_estimado
-      ? '<div class="modal-field"><div class="modal-field-label">' + esc(t('indice.detalle.valorEstimado')) + '</div>' +
+      ? '<div class="modal-field"><div class="modal-field-label">' + esc(t('indice.detalle.valorEstimado')) +
+        htmlAyuda('valorEstimado', c, 'indice.detalle.valorEstimado', esc) + '</div>' +
         '<div class="modal-field-value modal-field-value--importe">' + formatearImporte(c.valor_estimado) + '</div></div>'
       : '') +
     '</div>' +
     htmlMarcasFicha(c) +
+    Presentacion.htmlParaRevisar(c, esc) +
     '<div class="modal-grid">' +
     '<div class="modal-field"><div class="modal-field-label">' + esc(t('comun.organismo')) + '</div>' +
-    '<div class="modal-field-value">' + (esc(c.organismo) || '—') + '</div></div>' +
+    '<div class="modal-field-value">' +
+    (c.organismo
+      ? '<a class="enlace-organismo" href="' + esc(EstadoUrl.urlOrganismo(c.organismo)) + '">' + esc(c.organismo) + '</a>'
+      : '—') +
+    '</div></div>' +
     '<div class="modal-field"><div class="modal-field-label">' + esc(t('comun.tipo')) + '</div>' +
     '<div class="modal-field-value"><span class="badge ' + badgeClass(c.tipo) + '">' + (esc(c.tipo && Filtros.etiquetaValor('tipo', c.tipo)) || '—') + '</span></div></div>' +
-    '<div class="modal-field"><div class="modal-field-label">' + esc(t('comun.estado')) + '</div>' +
-    (function() { const est = badgeEstado(c.estado); return '<div class="modal-field-value"><span class="badge ' + est.cls + '">' + esc(est.label) + '</span>' + (c.estado_xml && c.estado_xml !== c.estado ? ' <span class="modal-estado-xml">(XML: ' + esc(c.estado_xml) + ')</span>' : '') + '</div></div>'; })() +
-    '<div class="modal-field"><div class="modal-field-label">' + esc(t('comun.procedimiento')) + '</div>' +
+    '<div class="modal-field"><div class="modal-field-label">' + esc(t('comun.estado')) +
+    htmlAyuda('estado', c, 'comun.estado', esc) + '</div>' +
+    '<div class="modal-field-value"><span class="badge ' + estadoBadge.cls + '">' + esc(estadoBadge.label) + '</span></div></div>' +
+    '<div class="modal-field"><div class="modal-field-label">' + esc(t('comun.procedimiento')) +
+    htmlAyuda('procedimiento', c, 'comun.procedimiento', esc) + '</div>' +
     '<div class="modal-field-value">' + (esc(c.procedimiento && Filtros.etiquetaValor('procedimiento', c.procedimiento)) || '—') + '</div></div>' +
     '<div class="modal-field"><div class="modal-field-label">' + esc(t('indice.detalle.expediente')) + '</div>' +
     '<div class="modal-field-value">' + (esc(c.expediente) || '—') + '</div></div>' +
     '</div>' +
     '<hr class="modal-divider" />' +
     '<div class="modal-grid">' +
-    '<div class="modal-field"><div class="modal-field-label">' + esc(t('comun.adjudicatario')) + '</div>' +
+    '<div class="modal-field"><div class="modal-field-label">' + esc(t('comun.adjudicatario')) +
+    htmlAyuda('adjudicatario', c, 'comun.adjudicatario', esc) + htmlAyuda('ute', c, 'ayudas.siglasUte', esc) + '</div>' +
     '<div class="modal-field-value">' + (esc(c.adjudicatario) || '—') + (c.es_ute ? ' <span class="badge badge--ute">UTE</span>' : '') + '</div></div>' +
     '<div class="modal-field"><div class="modal-field-label">' + esc(t('comun.nif')) + '</div>' +
     '<div class="modal-field-value">' + (esc(c.nif_adjudicatario) || '—') + '</div></div>' +
@@ -566,6 +953,7 @@ function htmlFicha(c, urlFicha) {
     '<div class="modal-grid">' +
     '<div class="modal-field"><div class="modal-field-label">' + esc(t('indice.detalle.fechaPublicacion')) + '</div>' +
     '<div class="modal-field-value">' + formatearFecha(c.fecha_publicacion) + '</div></div>' +
+    htmlDato('indice.detalle.finPlazo', c.fin_plazo ? formatearFecha(c.fin_plazo) : '') +
     '<div class="modal-field"><div class="modal-field-label">' + esc(t('indice.detalle.fechaAdjudicacion')) + '</div>' +
     '<div class="modal-field-value">' + formatearFecha(c.fecha_adjudicacion) + '</div></div>' +
     '<div class="modal-field"><div class="modal-field-label">' + esc(t('indice.detalle.fechaFormalizacion')) + '</div>' +
@@ -679,8 +1067,10 @@ async function exportarCsv() {
   boton.textContent = t('comun.preparandoCsv');
   try {
     const completos = await DatosCAM.cargarDetalles(contratos);
+    // Un CSV sin los objetos estaría incompleto
+    if (completos.some(DatosCAM.faltaObjeto)) throw new Error('Faltan objetos de los contratos a exportar');
     boton.textContent = t('comun.exportarCsv');
-    descargarCsv(PREFIJO_CSV, CAMPOS_CSV, completos.map(c => CAMPOS_CSV.map(k => c[k])));
+    descargarCsv(PREFIJO_CSV, CAMPOS_CSV, filasContratosCsv(completos));
   } catch (err) {
     console.error(err);
     boton.textContent = t('comun.errorCsv');
@@ -699,14 +1089,7 @@ async function exportarCsv() {
  * @returns {string}
  */
 function etiquetaContratos(marcadas) {
-  const anios = marcadas.map(a => a.anio).filter(Boolean).sort();
-  if (anios.length === 0) return t('indice.statContratosSinFecha');
-  if (anios.length > MAX_ANIOS_ENUMERADOS) {
-    return t('indice.statContratosRango', { desde: anios[0], hasta: anios[anios.length - 1] });
-  }
-  return t('indice.statContratos', {
-    anios: new Intl.ListFormat(locale, { type: 'conjunction' }).format(anios),
-  });
+  return DatosCAM.textoAnios(marcadas.map(a => a.anio), CLAVES_ETIQUETA_CONTRATOS);
 }
 
 /**
@@ -741,11 +1124,14 @@ function pintarCifras(cifras, marcadas) {
   const { importes } = cifras;
   Presentacion.mostrarImporteDestacado(
     document.getElementById('stat-importe'), importes.adjudicado, formatearImporte(importes.adjudicado));
+  Presentacion.mostrarImporteDestacado(
+    document.getElementById('stat-pendiente'), importes.pendiente, formatearImporte(importes.pendiente));
   Presentacion.mostrarTecho(document.getElementById('stat-techo'), importes.techo, formatearImporte);
   Presentacion.mostrarNotaCifras(document.getElementById('nota-cifras'), importes, formatearImporte);
 
   document.getElementById('stat-organismos').textContent = formatearNumero(cifras.organismos);
   document.getElementById('stat-adjudicatarios').textContent = formatearNumero(cifras.adjudicatarios);
+  DatosCAM.mostrarCobertura(marcadas.map(a => a.anio), estado.menoresDesde);
 }
 
 function actualizarEstadisticas() {
@@ -772,17 +1158,7 @@ function crearOActualizarChart(canvasId, tipo, data, opciones, tabla) {
     opciones
   );
 
-  // Destruir chart existente y recrear (necesario cuando cambian labels/datasets)
-  if (estado.charts[canvasId]) {
-    estado.charts[canvasId].destroy();
-  }
-
-  Presentacion.aplicarEstiloGraficas();
-  estado.charts[canvasId] = new Chart(canvas, {
-    type: tipo,
-    data,
-    options: opcionesCompletas,
-  });
+  Presentacion.crearOActualizarGrafica(canvas, { type: tipo, data, options: opcionesCompletas });
   Presentacion.describirGrafica(canvas, tabla.columnas, tabla.filas);
   Presentacion.mostrarPieGrafica(canvas, CALCULO_GRAFICAS[canvasId], textoFechaDatos(estado.meta));
 }
@@ -860,35 +1236,15 @@ function pintarGraficas(series) {
   { columnas: [t('comun.procedimiento'), t('comun.contratos')], filas: filasRecuento(procedimientos) });
 }
 
-// Series que esperan a Chart.js para pintarse, o null si no hay ninguna
-let seriesPendientes = null;
-
-/**
- * Pinta las gráficas cuando Chart.js está disponible (ver
- * Presentacion.cargarGraficas). Si llegan varias series mientras tanto, solo se
- * pintan las últimas.
- * @param {ReturnType<typeof seriesGraficas>} series
- */
-function renderizarGraficas(series) {
-  const pintadoEnCurso = seriesPendientes !== null;
-  seriesPendientes = series;
-  if (pintadoEnCurso) return;
-  Presentacion.cargarGraficas(document.getElementById(ID_SECCION_GRAFICAS)).then(disponibles => {
-    const ultimas = seriesPendientes;
-    seriesPendientes = null;
-    if (disponibles) pintarGraficas(ultimas);
-  });
-}
-
 // ─────────────────────────────────────────────────────────────────────────────
 // Inicialización de selectores
 // ─────────────────────────────────────────────────────────────────────────────
 
+/** Puebla los selectores salvo el de organismos, que depende de la categoría elegida. */
 function inicializarFiltros() {
   Filtros.poblarSelect('filtro-tipo', Filtros.valoresUnicos(estado.datos, 'tipo'),
     v => Filtros.etiquetaValor('tipo', v));
   Filtros.poblarSelectCategoria(estado.datos);
-  Filtros.poblarSelectOrganismoConOptgroup(estado.datos);
   Filtros.poblarSelect('filtro-procedimiento', Filtros.valoresUnicos(estado.datos, 'procedimiento'),
     v => Filtros.etiquetaValor('procedimiento', v));
 
@@ -902,12 +1258,7 @@ function inicializarFiltros() {
   const primeraOpcion = selectEstado.querySelector('option');
   selectEstado.innerHTML = '';
   selectEstado.appendChild(primeraOpcion);
-  estadosOrdenados.forEach(v => {
-    const opt = document.createElement('option');
-    opt.value = v;
-    opt.textContent = badgeEstado(v).label;
-    selectEstado.appendChild(opt);
-  });
+  Filtros.agregarOpciones(selectEstado, estadosOrdenados.map(v => ({ valor: v, texto: badgeEstado(v).label })));
 }
 
 /**
@@ -932,10 +1283,28 @@ function mostrarAnios(datos, marcadas) {
   actualizarEntradilla();
   repoblarFiltros();
   aplicarFiltros();
+  pedirObjetos();
 }
 
-/** Marca con aria-sort la cabecera de la columna por la que se ordena. */
+/**
+ * Rellena el selector de orden con cada columna y dirección; el de por defecto,
+ * primero. La fecha límite solo se ofrece cuando se están viendo las
+ * licitaciones abiertas (o se ordena ya por ella).
+ */
+function poblarSelectorOrden() {
+  const porDefecto = valorOrden(ORDEN_POR_DEFECTO.col, ORDEN_POR_DEFECTO.dir);
+  const conPlazo = viendoAbiertas() || estado.ordenCol === COLUMNA_PLAZO;
+  const opciones = COLUMNAS_ORDEN.filter(({ col }) => conPlazo || col !== COLUMNA_PLAZO)
+    .flatMap(({ col, direcciones }) => direcciones.map(
+      dir => new Option(t('indice.orden.' + col + '.' + dir), valorOrden(col, dir))));
+  opciones.sort((a, b) => Number(b.value === porDefecto) - Number(a.value === porDefecto));
+  document.getElementById(ID_SELECTOR_ORDEN).replaceChildren(...opciones);
+}
+
+/** Marca el orden de la tabla en el selector y, con aria-sort, en la cabecera. */
 function marcarOrden() {
+  poblarSelectorOrden();
+  document.getElementById(ID_SELECTOR_ORDEN).value = valorOrden(estado.ordenCol, estado.ordenDir);
   document.querySelectorAll(SELECTOR_CABECERAS_ORDEN).forEach(th => {
     if (th.dataset.col === estado.ordenCol) th.setAttribute('aria-sort', ARIA_SORT[estado.ordenDir]);
     else th.removeAttribute('aria-sort');
@@ -946,24 +1315,29 @@ function marcarOrden() {
 function restaurarOrden(parametros) {
   const col = parametros.get(EstadoUrl.PARAMETRO.COLUMNA);
   const dir = parametros.get(EstadoUrl.PARAMETRO.DIRECCION);
-  const columnas = [...document.querySelectorAll(SELECTOR_CABECERAS_ORDEN)].map(th => th.dataset.col);
-  if (!columnas.includes(col) || !Object.hasOwn(ARIA_SORT, dir)) return;
+  if (!COLUMNAS_ORDEN.some(columna => columna.col === col) || !Object.hasOwn(ARIA_SORT, dir)) return;
   estado.ordenCol = col;
   estado.ordenDir = dir;
 }
 
 function inicializarOrdenacion() {
+  const selector = document.getElementById(ID_SELECTOR_ORDEN);
+  selector.addEventListener('change', () => {
+    [estado.ordenCol, estado.ordenDir] = selector.value.split(SEPARADOR_ORDEN);
+    marcarOrden();
+    ordenarYPintar();
+  });
   document.querySelectorAll(SELECTOR_CABECERAS_ORDEN).forEach(th => {
     th.querySelector('button').addEventListener('click', () => {
       const col = th.dataset.col;
       if (estado.ordenCol === col) {
-        estado.ordenDir = estado.ordenDir === 'asc' ? 'desc' : 'asc';
+        estado.ordenDir = estado.ordenDir === DIRECCION_ASCENDENTE ? DIRECCION_DESCENDENTE : DIRECCION_ASCENDENTE;
       } else {
         estado.ordenCol = col;
-        estado.ordenDir = 'asc';
+        estado.ordenDir = DIRECCION_ASCENDENTE;
       }
       marcarOrden();
-      aplicarFiltros();
+      ordenarYPintar();
     });
   });
   marcarOrden();
@@ -972,25 +1346,6 @@ function inicializarOrdenacion() {
 // ─────────────────────────────────────────────────────────────────────────────
 // Portada con el resumen, antes de que lleguen los listados
 // ─────────────────────────────────────────────────────────────────────────────
-
-/**
- * @param {boolean} activos - Si se pueden usar los controles que necesitan los listados
- */
-function habilitarControles(activos) {
-  document.querySelectorAll(CONTROLES_CON_LISTADOS.join(', ')).forEach(control => {
-    control.disabled = !activos;
-  });
-}
-
-/**
- * @param {object} resumen - Ver DatosCAM.cargarResumen
- * @param {Array<{archivo: string}>} marcadas - Entradas del índice marcadas
- * @returns {boolean} true si resume justo esos listados
- */
-function resumeSeleccion(resumen, marcadas) {
-  return resumen.archivos.length === marcadas.length
-    && marcadas.every((entrada, i) => entrada.archivo === resumen.archivos[i]);
-}
 
 /**
  * Pinta la portada con el resumen y desactiva lo que necesita los listados.
@@ -1010,8 +1365,32 @@ function mostrarResumen(resumen, listados) {
   pintarFilas(primeraPagina, 0,
     c => listados.then(contratos => contratos.find(otro => otro.id === c.id)));
   renderizarPaginacion(cifras.total);
-  habilitarControles(false);
-  renderizarGraficas(graficas);
+  habilitarControles(CONTROLES_CON_LISTADOS, false);
+  pintarGraficas(graficas);
+}
+
+/**
+ * @returns {boolean} Si no hay nada escrito ni elegido en la búsqueda y los
+ *   filtros (el navegador puede restaurarlos al recargar)
+ */
+function sinFiltrosElegidos() {
+  return ['input-busqueda', ...CAMPOS_FILTRO]
+    .every(id => document.getElementById(id).value === valorPorDefecto(id));
+}
+
+/**
+ * Con los listados delante de una portada que ya pinta lo mismo (la del
+ * resumen), no se recalcula ni se repinta: solo se preparan los resultados y lo
+ * que depende de ellos.
+ */
+function adoptarListados() {
+  estado.coincidentes = estado.datos;
+  ordenar();
+  Presentacion.mostrarRecuentoResultados(
+    document.getElementById('results-count'), 'indice.tituloResultados', estado.filtrados.length);
+  renderizarPaginacion();
+  actualizarBotonAbiertas();
+  escribirUrl();
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -1022,25 +1401,32 @@ async function init() {
   // 1. Cargar índice, metadatos, resumen y traducciones; pintar con el resumen
   // y cargar los años por defecto
   let datosRaw;
+  let resumen;
   let conResumen;
   // Antes de que cualquier cambio reescriba la URL
   const parametros = EstadoUrl.leer();
+  DatosCAM.adelantarListados(indice => EstadoUrl.entradasPedidas(parametros, indice));
   try {
     let encontrado;
-    let resumen;
     [encontrado, estado.meta, resumen] = await Promise.all([
       DatosCAM.cargarIndice(), DatosCAM.cargarMeta(), DatosCAM.cargarResumen(), window.I18n.listo,
     ]);
     DatosCAM.mostrarPeriodo(encontrado.indice);
+    estado.menoresDesde = encontrado.indice.menoresDesde;
     DatosCAM.montarSelectorAnios(encontrado.indice, mostrarAnios);
     DatosCAM.poblarFiltroUte('filtro-ute');
+    DatosCAM.poblarFiltroPlazo(ID_FILTRO_PLAZO);
+    Filtros.poblarSelect('filtro-tema', TEMAS.map(tema => tema.id), id => t('temas.' + id));
+    poblarSelectorOrden();
     EstadoUrl.preparar();
     estado.anios = EstadoUrl.restaurarAnios(parametros, encontrado.indice);
     // Los diálogos sirven ya con la portada del resumen
     abrirDialogoDetalle = prepararDialogoDetalle(anularFicha);
+    inicializarFilas();
     inicializarModalSobre();
     const listados = DatosCAM.cargarSeleccion(estado.anios);
-    conResumen = Boolean(resumen) && !EstadoUrl.hayFiltros(parametros) && resumeSeleccion(resumen, estado.anios);
+    conResumen = Boolean(resumen) && !EstadoUrl.hayFiltros(parametros)
+      && DatosCAM.resumeListados(resumen, estado.anios, estado.meta?.generado_en);
     if (conResumen) mostrarResumen(resumen, listados);
     datosRaw = await listados;
   } catch (err) {
@@ -1052,23 +1438,30 @@ async function init() {
   }
   // Si ya se ha marcado otra selección, sus contratos llegan por mostrarAnios
   if (datosRaw) estado.datos = datosRaw;
-  estado.filtrados = [...estado.datos];
   mostrarFechaActualizacion(estado.meta);
 
   // 2. Inicializar UI
   // Antes de pintar: la paginación decide después qué botones quedan activos
-  if (conResumen) habilitarControles(true);
+  if (conResumen) habilitarControles(CONTROLES_CON_LISTADOS, true);
   inicializarFiltros();
   EstadoUrl.restaurarFiltros(parametros, estado.datos);
   restaurarOrden(parametros);
   inicializarOrdenacion();
-  aplicarFiltros(); // También actualiza estadísticas y gráficas
-  actualizarEntradilla();
+  // Ya cargados, se vuelve a comparar: pueden ser de otra publicación que el índice
+  if (conResumen && datosRaw && sinFiltrosElegidos()
+    && DatosCAM.resumeListados(resumen, estado.anios, estado.meta?.generado_en)) {
+    adoptarListados();
+  } else {
+    aplicarFiltros(); // También actualiza estadísticas y gráficas
+    actualizarEntradilla();
+  }
+  pedirObjetos();
 
   // 3. Eventos de búsqueda y filtros
   const debouncedFiltrar = debounce(aplicarFiltros, CONFIG.DEBOUNCE_MS);
   document.getElementById('input-busqueda').addEventListener('input', debouncedFiltrar);
   document.getElementById('filtro-tipo').addEventListener('change', aplicarFiltros);
+  document.getElementById('filtro-tema').addEventListener('change', aplicarFiltros);
   document.getElementById('filtro-categoria').addEventListener('change', () => {
     const cat = document.getElementById('filtro-categoria').value;
     Filtros.filtrarOrganismosPorCategoria(estado.datos, cat);
@@ -1078,6 +1471,7 @@ async function init() {
   document.getElementById('filtro-procedimiento').addEventListener('change', aplicarFiltros);
   document.getElementById('filtro-estado').addEventListener('change', aplicarFiltros);
   document.getElementById('filtro-ute').addEventListener('change', aplicarFiltros);
+  inicializarAbiertas();
   document.getElementById('filtro-importe-min').addEventListener('input', debouncedFiltrar);
   document.getElementById('filtro-importe-max').addEventListener('input', debouncedFiltrar);
   document.getElementById('filtro-fecha-desde').addEventListener('change', aplicarFiltros);
@@ -1088,9 +1482,9 @@ async function init() {
   document.getElementById('btn-limpiar').addEventListener('click', () => {
     document.getElementById('aviso-filtros').hidden = true;
     ['input-busqueda', ...CAMPOS_FILTRO]
-      .forEach(id => { document.getElementById(id).value = ''; });
+      .forEach(id => { document.getElementById(id).value = valorPorDefecto(id); });
     Filtros.filtrarOrganismosPorCategoria(estado.datos, '');
-    aplicarFiltros();
+    alCambiarPlazo();
   });
 
   // 5. Paginación

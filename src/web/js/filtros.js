@@ -10,6 +10,7 @@
 'use strict';
 
 const { t, locale } = window.I18n;
+const { compararTextos } = window.CalculosCAM;
 
 // Categoría de los contratos cuyo organismo no está clasificado (la misma que asigna el ETL)
 const CATEGORIA_SIN_CLASIFICAR = 'otros';
@@ -62,6 +63,27 @@ function vaciarSelect(select) {
 }
 
 /**
+ * Añade opciones a un <select> o a un <optgroup> de una sola vez.
+ * @param {HTMLElement} destino
+ * @param {Array<{valor: string, texto: string}>} opciones
+ */
+function agregarOpciones(destino, opciones) {
+  const fragmento = document.createDocumentFragment();
+  for (const { valor, texto } of opciones) {
+    const opt = document.createElement('option');
+    opt.value = valor;
+    opt.textContent = texto;
+    fragmento.appendChild(opt);
+  }
+  destino.appendChild(fragmento);
+}
+
+/** @returns {Array<{valor: string, texto: string}>} Opciones de unos organismos, en orden alfabético */
+function opcionesOrganismos(organismos) {
+  return [...organismos].sort(compararTextos).map(org => ({ valor: org, texto: org }));
+}
+
+/**
  * Puebla un <select> con los valores dados. Con `etiqueta`, el texto de cada
  * opción es la etiqueta y las opciones se ordenan por ella.
  * @param {string} id
@@ -73,12 +95,7 @@ function poblarSelect(id, valores, etiqueta) {
   vaciarSelect(select);
   const opciones = valores.map(valor => ({ valor, texto: etiqueta ? etiqueta(valor) : valor }));
   if (etiqueta) opciones.sort((a, b) => a.texto.localeCompare(b.texto, locale));
-  for (const { valor, texto } of opciones) {
-    const opt = document.createElement('option');
-    opt.value = valor;
-    opt.textContent = texto;
-    select.appendChild(opt);
-  }
+  agregarOpciones(select, opciones);
 }
 
 /**
@@ -110,18 +127,14 @@ function poblarSelectOrganismoConOptgroup(contratos) {
     mapaCat[cat].add(c.organismo);
   }
 
+  const grupos = document.createDocumentFragment();
   for (const cat of ordenarCategorias(Object.keys(mapaCat))) {
-    const organismos = [...mapaCat[cat]].sort((a, b) => a.localeCompare(b, 'es'));
     const optgroup = document.createElement('optgroup');
     optgroup.label = etiquetaCategoria(cat);
-    for (const org of organismos) {
-      const opt = document.createElement('option');
-      opt.value = org;
-      opt.textContent = org;
-      optgroup.appendChild(opt);
-    }
-    select.appendChild(optgroup);
+    agregarOpciones(optgroup, opcionesOrganismos(mapaCat[cat]));
+    grupos.appendChild(optgroup);
   }
+  select.appendChild(grupos);
 }
 
 /**
@@ -139,12 +152,8 @@ function poblarSelectCategoria(contratos) {
     conteo[cat] = (conteo[cat] || 0) + 1;
   }
 
-  for (const cat of ordenarCategorias(Object.keys(conteo))) {
-    const opt = document.createElement('option');
-    opt.value = cat;
-    opt.textContent = etiquetaCategoria(cat) + ' (' + conteo[cat] + ')';
-    select.appendChild(opt);
-  }
+  agregarOpciones(select, ordenarCategorias(Object.keys(conteo))
+    .map(cat => ({ valor: cat, texto: etiquetaCategoria(cat) + ' (' + conteo[cat] + ')' })));
 }
 
 /**
@@ -168,12 +177,7 @@ function filtrarOrganismosPorCategoria(contratos, categoriaSeleccionada) {
       organismos.add(c.organismo);
     }
   }
-  for (const org of [...organismos].sort((a, b) => a.localeCompare(b, 'es'))) {
-    const opt = document.createElement('option');
-    opt.value = org;
-    opt.textContent = org;
-    select.appendChild(opt);
-  }
+  agregarOpciones(select, opcionesOrganismos(organismos));
 
   // Si el valor anterior ya no existe en las opciones, resetear
   if (valorActual && !select.querySelector('option[value="' + CSS.escape(valorActual) + '"]')) {
@@ -231,6 +235,7 @@ window.Filtros = Object.freeze({
   etiquetaValor,
   etiquetaCategoria,
   valoresUnicos,
+  agregarOpciones,
   poblarSelect,
   poblarSelectOrganismoConOptgroup,
   poblarSelectCategoria,

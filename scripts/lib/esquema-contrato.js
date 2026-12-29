@@ -13,7 +13,7 @@ import { TIPOS_VALIDOS, TIPOS_PLACSP, TIPOS_TED } from './tipos.js';
 import { PROCEDIMIENTOS_VALIDOS, PROCEDIMIENTOS_PLACSP, PROCEDIMIENTOS_TED } from './procedimientos.js';
 import { TRAMITACIONES_VALIDAS, TRAMITACIONES_PLACSP } from './tramitacion.js';
 import { ESTADOS_VALIDOS, ESTADOS_XML, ESTADOS_XML_CONOCIDOS, ESTADOS_TED } from './estados.js';
-import { CAMPO_CODIGO, CAMPO_DE_CODIGO, CAMPO_ORIGEN, ORIGEN_FECHA_PUBLICACION, fuenteDelCampo } from './origen-campos.js';
+import { CAMPO_CODIGO, CAMPO_DE_CODIGO, CAMPO_FECHA_ALTA, CAMPO_ORIGEN, ORIGEN_FECHA_PUBLICACION, fuenteDelCampo } from './origen-campos.js';
 import { FECHA_SOLO_DIA } from './fechas.js';
 import { esNifEnmascarado } from './enmascarar-nif.js';
 
@@ -44,6 +44,7 @@ const REGLA = Object.freeze({
   MINIMO: 'minimo',
 });
 
+const FECHA_HORA_REGEX = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/; // toISOString
 const URL_REGEX = /^https?:\/\/.+/;
 const NIF_REGEX = /^[A-Z0-9]{8,10}$/;
 const TED_PUB_REGEX = /^\d+-\d{4}$/; // Formato: 239313-2016
@@ -51,6 +52,9 @@ const TED_PUB_REGEX = /^\d+-\d{4}$/; // Formato: 239313-2016
 /** Formatos de los campos de texto */
 const FORMATO = Object.freeze({
   DIA: Object.freeze({ valido: valor => FECHA_SOLO_DIA.test(valor), esperado: 'YYYY-MM-DD' }),
+  FECHA_HORA: Object.freeze({
+    valido: valor => FECHA_HORA_REGEX.test(valor), esperado: 'YYYY-MM-DDTHH:MM:SS.sssZ',
+  }),
   URL: Object.freeze({ valido: valor => URL_REGEX.test(valor), esperado: 'http(s)://…' }),
   NIF: Object.freeze({
     valido: valor => NIF_REGEX.test(valor) || esNifEnmascarado(valor),
@@ -217,8 +221,11 @@ export const ESQUEMA_CONTRATO = Object.freeze({
     obligatorio: SOLO_TED, formato: FORMATO.TED_PUB,
     mensajes: { [REGLA.REQUERIDO]: () => `Fuente '${FUENTE.TED}' pero falta 'ted_publication_number'` },
   }),
+  // Referencia en el DOUE del anuncio anterior al que remite el aviso de TED
+  ted_referencia_anuncio_anterior: texto(),
   criterios_adjudicacion: texto(),
   [CAMPO_ORIGEN]: campo(TIPO_CAMPO.OBJETO, { paso: PASO.INTEGRACION }),
+  [CAMPO_FECHA_ALTA]: texto({ paso: PASO.INTEGRACION, formato: FORMATO.FECHA_HORA }),
   entity_id: texto({ paso: PASO.ENTIDADES }),
   categoria_organismo: texto({ paso: PASO.ENTIDADES }),
   es_ute: campo(TIPO_CAMPO.BOOLEANO, { paso: PASO.ENTIDADES }),

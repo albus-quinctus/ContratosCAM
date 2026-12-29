@@ -82,16 +82,23 @@ function main() {
   }
 
   const restantes = contratos.filter(c => !pedidos.has(c.id));
-  autorizarEliminaciones(aEliminar.map(c => c.id));
+  const eliminados = aEliminar.map(c => c.id);
   guardarContratos(restantes, {
     tipo: TIPO_CARGA.ELIMINACION,
     fecha: new Date().toISOString(),
     motivo,
-    eliminados: aEliminar.map(c => c.id),
+    eliminados,
   });
+  // Después de guardar: si el guardado falla, no queda autorizado ningún borrado
+  autorizarEliminaciones(eliminados);
 
   console.log(`\n✅ Eliminados ${aEliminar.length} contratos de la copia de trabajo (quedan ${restantes.length}).`);
   console.log('💡 Para publicarlo: npm run validate && npm run publicar');
 }
 
-main();
+try {
+  main();
+} catch (err) {
+  console.error(`❌ ${err.message}`);
+  process.exit(1);
+}

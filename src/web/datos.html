@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title data-i18n="meta.datos.titulo">Descargar los datos — ContratosCAM</title>
+  <meta name="description" data-i18n-content="meta.datos.descripcion" content="Descarga los contratos públicos de la Comunidad de Madrid por año, en CSV y JSON, con su licencia, cómo citarlos y el diccionario de columnas." />
+
+  <!-- Open Graph -->
+  <meta property="og:title" content="Descargar los datos — ContratosCAM" />
+  <meta property="og:description" content="Descarga los contratos públicos de la Comunidad de Madrid por año, en CSV y JSON, con su licencia, cómo citarlos y el diccionario de columnas." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://albus-quinctus.github.io/ContratosCAM/datos.html" />
+  <meta property="og:site_name" content="ContratosCAM" />
+  <meta property="og:image" content="https://albus-quinctus.github.io/ContratosCAM/img/compartir.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Portada de ContratosCAM: buscador y cifras de la contratación pública de la Comunidad de Madrid" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Descargar los datos — ContratosCAM" />
+  <meta name="twitter:description" content="Descarga los contratos públicos de la Comunidad de Madrid por año, en CSV y JSON, con su licencia, cómo citarlos y el diccionario de columnas." />
+  <meta name="twitter:image" content="https://albus-quinctus.github.io/ContratosCAM/img/compartir.png" />
+  <meta name="twitter:image:alt" content="Portada de ContratosCAM: buscador y cifras de la contratación pública de la Comunidad de Madrid" />
+
+  <!-- Seguridad -->
+  <meta http-equiv="X-Content-Type-Options" content="nosniff" />
+  <meta name="referrer" content="no-referrer" />
+
+  <!-- Contratos nuevos (ver scripts/lib/feeds-web.js) -->
+  <link rel="alternate" type="application/atom+xml" title="ContratosCAM (Atom)" href="data/feeds/contratos.xml" />
+
+  <!-- Favicon -->
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' fill='%23faf8f3'/><text x='16' y='25' font-family='Georgia,serif' font-size='26' font-weight='700' text-anchor='middle' fill='%23c8102e'>C</text></svg>" />
+
+  <!-- Los datos se piden ya, sin esperar a los scripts (ver js/datos.js). El
+       build adapta la ruta a cada idioma (ver scripts/build-web.js) -->
+  <link rel="preload" as="fetch" crossorigin href="data/descargas/indice.json" />
+
+  <!-- i18next + detector de idioma, servidos desde el propio sitio: sin ellos
+       la página no arranca, así que no deben depender de un CDN externo -->
+  <script src="js/vendor/i18next-26.4.2/i18next.min.js" defer></script>
+  <script src="js/vendor/i18next-browser-languagedetector-8.2.1/i18nextBrowserLanguageDetector.min.js"></script>
+  <!-- Síncrono: redirige a /en/ antes de pintar si el idioma preferido es inglés -->
+  <script src="js/i18n.js"></script>
+
+  <!-- Estilos propios -->
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+
+  <a class="saltar-contenido" href="#contenido" data-i18n="nav.saltarContenido">Saltar al contenido</a>
+
+  <!-- ═══════════════════════════════════════════════ CABECERA (MANCHETA) -->
+  <header class="site-header">
+    <div class="container">
+      <div class="header-top">
+        <p class="header-lema" data-i18n="cabecera.lema">Datos abiertos · Proyecto de código abierto</p>
+        <span class="nav-idioma" role="group" aria-label="Idioma" data-i18n-aria-label="nav.idiomaAria">
+          <a class="nav-link--idioma" data-idioma="es" hreflang="es" lang="es">ES</a>
+          <a class="nav-link--idioma" data-idioma="en" hreflang="en" lang="en">EN</a>
+        </span>
+      </div>
+      <div class="header-brand">
+        <h1 class="header-title">Contratos<span class="header-title-acento">CAM</span></h1>
+        <p class="header-subtitle" data-i18n="cabecera.subtitulo">Contratación pública de la Comunidad de Madrid</p>
+      </div>
+      <nav class="header-nav" aria-label="Navegación principal" data-i18n-aria-label="nav.aria">
+        <a href="index.html" class="nav-link" data-i18n="nav.contratos">Contratos</a>
+        <a href="ranking.html" class="nav-link" data-i18n="nav.ranking">Ranking</a>
+        <a href="datos.html" class="nav-link" aria-current="page" data-i18n="nav.datos">Datos</a>
+        <a href="sobre.html" class="nav-link" data-i18n="nav.sobreProyecto">Sobre el proyecto</a>
+        <a href="https://github.com/albus-quinctus/ContratosCAM" class="nav-link nav-link--github" target="_blank" rel="noopener noreferrer">
+          <span data-i18n="nav.github">Código en GitHub</span> ↗
+        </a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="contenido" class="container pagina-sobre pagina-datos" tabindex="-1">
+
+    <p class="antetitulo" data-i18n="datos.antetitulo">Datos abiertos</p>
+    <h2 class="apertura-titular" data-i18n="datos.titulo">Descargar los datos</h2>
+    <p class="entradilla" data-i18n="datos.entradilla">Todos los contratos de la web, un fichero por año de publicación, para analizarlos por tu cuenta.</p>
+
+    <section aria-labelledby="datos-descargas">
+      <h2 class="section-title" id="datos-descargas" data-i18n="datos.descargasTitulo">Descargas por año</h2>
+      <div class="modal-sobre-content">
+        <p id="fecha-corte"></p>
+        <p id="estado-descargas" role="status" data-i18n="datos.cargando">Cargando descargas…</p>
+        <div class="tabla-grafica">
+          <table id="tabla-descargas">
+            <caption class="sr-only" data-i18n="datos.descargasCaption">Ficheros de contratos por año</caption>
+            <thead>
+              <tr>
+                <th scope="col" data-i18n="datos.colAnio">Año</th>
+                <th scope="col" data-i18n="datos.colContratos">Contratos</th>
+                <th scope="col" data-i18n="datos.colCsv">CSV</th>
+                <th scope="col" data-i18n="datos.colJson">JSON</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <p><a href="data/feeds/contratos.xml" data-i18n="comun.suscribirseAtom">Suscribirse (Atom)</a> · <span data-i18n="datos.feedNota">Los contratos nuevos, cada semana.</span></p>
+        <p class="feed-ayuda" data-i18n="comun.feedAyuda">Atom es un aviso de novedades: pega la dirección de «Suscribirse» en un lector de noticias (Feedly, Thunderbird…) y recibirás los contratos nuevos.</p>
+        <p data-i18n="datos.notaFormatos">El CSV está en UTF-8, separado por punto y coma, y trae las columnas del diccionario. El JSON es el fichero tal como lo guarda el proyecto, con más campos.</p>
+        <p data-i18n-html="datos.notaCopias">Los ficheros incluyen todas las publicaciones, también las copias de un mismo contrato, y los acuerdos marco, cuyo importe es un techo de gasto. Para obtener el importe adjudicado como la web, suma solo las filas con adjudicatario que no sean acuerdos marco, no tengan estado «anulado» ni «fuera_de_totales», y lee antes <a href="sobre.html#como-leer-cifras">cómo leer las cifras</a>.</p>
+      </div>
+    </section>
+
+    <section aria-labelledby="datos-licencia">
+      <h2 class="section-title" id="datos-licencia" data-i18n="datos.licenciaTitulo">Licencia y reutilización</h2>
+      <div class="modal-sobre-content">
+        <p data-i18n-html="sobre.legalTexto">Los datos son de dominio público. Su reutilización está amparada por la <a href="https://www.boe.es/buscar/act.php?id=BOE-A-2007-19814" target="_blank" rel="noopener noreferrer">Ley 37/2007</a> sobre reutilización de la información del sector público y la <a href="https://www.boe.es/buscar/act.php?id=BOE-A-2013-12887" target="_blank" rel="noopener noreferrer">Ley 19/2013</a> de transparencia, acceso a la información pública y buen gobierno.</p>
+        <p data-i18n="datos.licenciaCita">Al reutilizar los datos, cita la fuente e indica la fecha de corte.</p>
+        <p data-i18n-html="sobre.privacidadTexto">Cuando el adjudicatario es una persona física, su DNI o NIE se publica enmascarado, como recomienda la <a href="https://www.aepd.es/documento/orientaciones-da7.pdf" target="_blank" rel="noopener noreferrer">Agencia Española de Protección de Datos</a>: solo se ven cuatro cifras (por ejemplo, ***4567**). El nombre se mantiene, como en los anuncios oficiales.</p>
+      </div>
+    </section>
+
+    <section aria-labelledby="datos-cita">
+      <h2 class="section-title" id="datos-cita" data-i18n="datos.citaTitulo">Cómo citar</h2>
+      <div class="modal-sobre-content">
+        <blockquote id="cita-sugerida" class="cita"></blockquote>
+      </div>
+    </section>
+
+    <section aria-labelledby="datos-diccionario">
+      <h2 class="section-title" id="datos-diccionario" data-i18n="datos.diccionarioTitulo">Diccionario de columnas</h2>
+      <div class="modal-sobre-content">
+        <div class="tabla-grafica">
+          <table id="tabla-diccionario">
+            <caption class="sr-only" data-i18n="datos.diccionarioCaption">Columnas del CSV y su significado</caption>
+            <thead>
+              <tr>
+                <th scope="col" data-i18n="datos.colColumna">Columna</th>
+                <th scope="col" data-i18n="datos.colDescripcion">Qué contiene</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section aria-labelledby="datos-ocds">
+      <h2 class="section-title" id="datos-ocds" data-i18n="datos.ocdsTitulo">Formato OCDS</h2>
+      <div class="modal-sobre-content">
+        <p data-i18n="datos.ocdsTexto">La descarga en el estándar de datos de contratación abierta (OCDS) llegará más adelante.</p>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ═══════════════════════════════════════════════════════════════ FOOTER -->
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-content">
+        <p class="footer-text" data-i18n-html="footer.fuentes">
+          Datos procedentes de la
+          <a href="https://contrataciondelestado.es" target="_blank" rel="noopener noreferrer">Plataforma de Contratación del Sector Público (PLACSP)</a>
+          y, para 2016 y 2017, de
+          <a href="https://ted.europa.eu" target="_blank" rel="noopener noreferrer">TED (Diario Oficial de la Unión Europea)</a>.
+          Reutilización amparada por la
+          <a href="https://www.boe.es/buscar/act.php?id=BOE-A-2007-19814" target="_blank" rel="noopener noreferrer">Ley 37/2007</a>.
+        </p>
+        <p class="footer-text" data-i18n-html="footer.autoria">
+          Proyecto de código abierto por
+          <a href="https://github.com/albus-quinctus" target="_blank" rel="noopener noreferrer">Albus Quinctus</a>.
+          Inspirado en <a href="https://contratosdecantabria.es" target="_blank" rel="noopener noreferrer">contratosdecantabria.es</a>
+          de <a href="https://github.com/JaimeObregon" target="_blank" rel="noopener noreferrer">Jaime Gómez-Obregón</a>.
+        </p>
+      </div>
+    </div>
+  </footer>
+
+  <script src="js/calculos.js" defer></script>
+  <script src="js/datos.js" defer></script>
+  <script src="js/comun.js" defer></script>
+  <script src="js/datos-pagina.js" defer></script>
+
+</body>
+</html>

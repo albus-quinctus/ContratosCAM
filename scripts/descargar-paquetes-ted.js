@@ -32,14 +32,13 @@ import path from 'path';
 import { spawnSync } from 'child_process';
 import { Readable } from 'stream';
 import { pipeline } from 'stream/promises';
-import { setTimeout as esperar } from 'timers/promises';
 import { fileURLToPath } from 'url';
-import { USER_AGENT } from './download-ted.js';
 import { leerContratos } from './lib/almacen-contratos.js';
 import { opcion } from './lib/argumentos.js';
 import { FUENTE } from './lib/fuentes.js';
 import { esVacio } from './lib/integrar-lote.js';
 import { CAMPO_CODIGO } from './lib/origen-campos.js';
+import { pedir } from './lib/red.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const RAW_DIR = path.join(__dirname, '../data/raw/ted');
@@ -68,12 +67,6 @@ const PATRON_ANUNCIO = /^(?:\.\/)?\w+\/(\d+_\d{4}\.xml)$/;
 
 /** Timeout máximo por paquete (ms) */
 const TIMEOUT_MS = 10 * 60_000;
-
-/** Intentos por paquete */
-const INTENTOS = 3;
-
-/** Pausa antes de reintentar, que crece con cada intento (ms) */
-const PAUSA_MS = 3_000;
 
 /** Salida máxima de tar: la lista de un mes completo pasa del megabyte */
 const MAX_SALIDA_TAR = 64 * 1024 * 1024;
@@ -167,25 +160,20 @@ export function nombreXml(numero) {
  * @throws {Error} Si fallan todos los intentos
  */
 async function descargarPaquete(url, destino) {
-  for (let intento = 1; ; intento++) {
-    try {
-      const response = await fetch(url, {
-        headers: { 'User-Agent': USER_AGENT },
-        signal: AbortSignal.timeout(TIMEOUT_MS),
-      });
-      const tipo = response.headers.get('content-type') ?? '';
-      if (!response.ok || !tipo.startsWith(TIPO_PAQUETE)) {
-        await response.body?.cancel();
-        throw new Error(`HTTP ${response.status} (${tipo || 'sin tipo'}): no es un paquete`);
-      }
-      await pipeline(Readable.fromWeb(response.body), fs.createWriteStream(destino));
-      return;
-    } catch (error) {
-      if (intento === INTENTOS) {
-        throw new Error(`No se pudo descargar: ${error.cause?.message ?? error.message}`, { cause: error });
-      }
-      await esperar(PAUSA_MS * intento);
-    }
+  try {
+    await pedir(url, {
+      timeoutMs: TIMEOUT_MS,
+      leer: async response => {
+        const tipo = response.headers.get('content-type') ?? '';
+        if (!tipo.startsWith(TIPO_PAQUETE)) {
+          await response.body?.cancel();
+          throw new Error(`Tipo de contenido ${tipo || 'no indicado'} en lugar de ${TIPO_PAQUETE}: no es un paquete`);
+        }
+        await pipeline(Readable.fromWeb(response.body), fs.createWriteStream(destino));
+      },
+    });
+  } catch (error) {
+    throw new Error(`No se pudo descargar: ${error.message}`, { cause: error });
   }
 }
 
