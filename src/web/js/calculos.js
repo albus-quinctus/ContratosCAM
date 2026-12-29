@@ -2,7 +2,8 @@
  * src/web/js/calculos.js
  *
  * Cálculos sobre los contratos del listado: importes, periodo, concentración,
- * cifras, series de las gráficas, orden y primera página de la tabla. Y la
+ * cifras, series de las gráficas, orden y primera página de la tabla, criterios
+ * de los indicadores que se miran contrato a contrato. Y la
  * lectura de los ficheros por columnas en que se publica el listado.
  *
  * Fuente única para el navegador y para Node: el build lo ejecuta (ver
@@ -44,6 +45,60 @@ const VISTAS_IMPORTE = Object.freeze([
   Object.freeze({ valor: 'adjudicado', admite: c => !c.acuerdo_marco }),
   Object.freeze({ valor: 'techo', admite: c => Boolean(c.acuerdo_marco) }),
 ]);
+
+/** Claves de los indicadores de competencia (ver scripts/lib/indicadores.js) */
+const INDICADOR = Object.freeze({
+  NO_COMPETITIVOS: 'no_competitivos',
+  OFERTA_UNICA: 'oferta_unica',
+  CONCENTRACION: 'concentracion',
+});
+
+/** Cobertura por debajo de la cual un indicador no se publica (umbral provisional) */
+const COBERTURA_MINIMA_PCT = 50;
+/** Contratos evaluables (el universo del indicador) por debajo de los cuales tampoco se publica */
+const MINIMO_CONTRATOS_EVALUABLES = 20;
+
+// Valores de `estado` y `procedimiento` que miran los criterios. Deben coincidir
+// con scripts/lib/estados.js y procedimientos.js (lo comprueba
+// scripts/_qa-indicadores.js)
+const ESTADO_ANULADO = 'anulado';
+// Procedimientos que adjudican sin anunciar la licitación
+const PROCEDIMIENTOS_NO_COMPETITIVOS = Object.freeze(['negociado_sin_publicidad']);
+// Procedimientos de los que no se sabe si hubo publicidad
+const PROCEDIMIENTOS_SIN_DATO_PUBLICIDAD = Object.freeze(['negociado']);
+// Procedimientos en los que cualquier empresa puede presentar oferta o pedir participar
+const PROCEDIMIENTOS_CON_CONCURRENCIA = Object.freeze([
+  'abierto', 'abierto_simplificado', 'abierto_simplificado_abreviado', 'restringido',
+]);
+// Número de ofertas de una adjudicación sin competencia
+const OFERTAS_UNICA = 1;
+
+/**
+ * Criterios de los indicadores que cuentan contratos: qué contratos son su
+ * universo, de cuáles consta el dato y cuáles cuentan.
+ */
+const CRITERIOS_CONTRATO = Object.freeze({
+  [INDICADOR.NO_COMPETITIVOS]: Object.freeze({
+    enUniverso: c => c.estado !== ESTADO_ANULADO && !c.acuerdo_marco,
+    tieneDato: c => c.procedimiento != null && !PROCEDIMIENTOS_SIN_DATO_PUBLICIDAD.includes(c.procedimiento),
+    cumple: c => PROCEDIMIENTOS_NO_COMPETITIVOS.includes(c.procedimiento),
+  }),
+  [INDICADOR.OFERTA_UNICA]: Object.freeze({
+    enUniverso: c => PROCEDIMIENTOS_CON_CONCURRENCIA.includes(c.procedimiento) && Boolean(c.adjudicatario),
+    tieneDato: c => c.num_ofertas != null,
+    cumple: c => c.num_ofertas === OFERTAS_UNICA,
+  }),
+});
+
+/**
+ * @param {string} clave - Indicador de CRITERIOS_CONTRATO
+ * @param {object} c - Contrato completo
+ * @returns {boolean} Si el contrato cuenta en ese indicador
+ */
+function cumpleCriterio(clave, c) {
+  const { enUniverso, tieneDato, cumple } = CRITERIOS_CONTRATO[clave];
+  return enUniverso(c) && tieneDato(c) && cumple(c);
+}
 
 /**
  * Pone en unas filas las columnas de un fichero del listado (formato en
@@ -144,22 +199,37 @@ function participaciones(c) {
 const TOP_CONCENTRACION = 10;
 
 /**
+ * Lo que reúnen los adjudicatarios que más suman y el importe adjudicado, que
+ * es el de las cifras de la portada y de las fichas (ver resumenImportes).
+ * @param {object[]} contratos - Contratos del listado
+ * @param {(nombre: string) => string} [normalizarNombre] - Para agrupar por nombre (ver claveEntidad)
+ * @returns {{ numero: number, suma: number, adjudicado: number }} `numero`: cuántos
+ *   se cuentan (TOP_CONCENTRACION como máximo, solo los que suman algo)
+ */
+function mayoresAdjudicatarios(contratos, normalizarNombre) {
+  const porEmpresa = new Map();
+  for (const contrato of contratos.filter(c => !c.acuerdo_marco)) {
+    for (const { empresa, importe } of participaciones(contrato)) {
+      const clave = claveEntidad(empresa, normalizarNombre);
+      porEmpresa.set(clave, (porEmpresa.get(clave) || 0) + importe);
+    }
+  }
+  const mayores = [...porEmpresa.values()].filter(importe => importe > 0)
+    .sort((a, b) => b - a).slice(0, TOP_CONCENTRACION);
+  const { adjudicado } = resumenImportes(contratos);
+  // Con lotes que suman más que su contrato, las partes pueden pasar del total
+  const suma = Math.min(adjudicado, mayores.reduce((s, importe) => s + importe, 0));
+  return { numero: mayores.length, suma, adjudicado };
+}
+
+/**
  * Qué parte del importe adjudicado reúnen los adjudicatarios que más suman.
  * @param {object[]} contratos - Contratos del listado
  * @returns {{ numero: number, cuota: number }} Cuántos se cuentan y su parte (de 0 a 1)
  */
 function concentracionAdjudicado(contratos) {
-  const porEmpresa = new Map();
-  for (const contrato of contratos.filter(c => !c.acuerdo_marco)) {
-    for (const { empresa, importe } of participaciones(contrato)) {
-      const clave = claveEntidad(empresa);
-      porEmpresa.set(clave, (porEmpresa.get(clave) || 0) + importe);
-    }
-  }
-  const mayores = [...porEmpresa.values()].sort((a, b) => b - a).slice(0, TOP_CONCENTRACION);
-  const { adjudicado } = resumenImportes(contratos);
-  const suma = mayores.reduce((s, importe) => s + importe, 0);
-  return { numero: mayores.length, cuota: adjudicado > 0 ? suma / adjudicado : 0 };
+  const { numero, suma, adjudicado } = mayoresAdjudicatarios(contratos);
+  return { numero, cuota: adjudicado > 0 ? suma / adjudicado : 0 };
 }
 
 // Caracteres de la fecha (AAAA-MM-DD) dentro de una fecha ISO, y del año en ella
@@ -326,12 +396,19 @@ function seriesGraficas(contratos) {
 
 globalThis.CalculosCAM = Object.freeze({
   VISTAS_IMPORTE,
+  INDICADOR,
+  COBERTURA_MINIMA_PCT,
+  MINIMO_CONTRATOS_EVALUABLES,
+  CRITERIOS_CONTRATO,
+  cumpleCriterio,
   completarFilas,
   filasDeColumnas,
   importeSumable,
   resumenImportes,
   claveEntidad,
   participaciones,
+  TOP_CONCENTRACION,
+  mayoresAdjudicatarios,
   concentracionAdjudicado,
   periodoReciente,
   DIRECCION_ASCENDENTE,

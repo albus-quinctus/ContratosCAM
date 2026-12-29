@@ -7,8 +7,10 @@
  *
  * Las reglas son configuración que se recorre (REGLAS_INDICADORES). Cada una
  * dice qué contratos son su universo, de cuáles consta el dato y cómo se mide.
- * La cobertura (qué parte del universo tiene el dato) se publica siempre, y por
- * debajo de COBERTURA_MINIMA_PCT el indicador se marca como no publicable.
+ * La cobertura (qué parte del universo tiene el dato) se publica siempre. Por
+ * debajo de COBERTURA_MINIMA_PCT, o con un universo de menos de
+ * MINIMO_CONTRATOS_EVALUABLES contratos, el indicador se marca como no
+ * publicable.
  *
  * Las copias de otra publicación (`duplicado_de`) no cuentan en ninguno.
  *
@@ -17,25 +19,21 @@
  */
 
 import { anioDe, ETIQUETA_SIN_FECHA } from './almacen-contratos.js';
+import { CalculosCAM, Comun } from './calculos-web.js';
 import { porcentaje, CAMPO_ADJUDICACION } from './completitud.js';
 import { compactar, CAMPOS_LISTADO, DERIVADOS_LISTADO } from './datos-web.js';
-import { ESTADO } from './estados.js';
 import { sumarImportes } from './importes.js';
-import { PROCEDIMIENTO } from './procedimientos.js';
 
 /** Fichero de los indicadores dentro de los datos de la web, y versión de su formato */
 export const ARCHIVO_INDICADORES = 'indicadores.json';
 export const VERSION_INDICADORES = 1;
 
-/** Cobertura por debajo de la cual un indicador no se publica (umbral provisional) */
-export const COBERTURA_MINIMA_PCT = 50;
-
-/** Claves de los indicadores */
-export const INDICADOR = Object.freeze({
-  NO_COMPETITIVOS: 'no_competitivos',
-  OFERTA_UNICA: 'oferta_unica',
-  CONCENTRACION: 'concentracion',
-});
+/**
+ * Claves de los indicadores, umbrales para publicarlos y criterios de los que
+ * cuentan contratos: los comparte la web (ver src/web/js/calculos.js).
+ */
+export const { INDICADOR, COBERTURA_MINIMA_PCT, MINIMO_CONTRATOS_EVALUABLES } = CalculosCAM;
+const { CRITERIOS_CONTRATO } = CalculosCAM;
 
 /** Qué se cuenta en el numerador y el denominador */
 export const MEDIDA = Object.freeze({
@@ -45,23 +43,6 @@ export const MEDIDA = Object.freeze({
 
 /** Campos de cada contrato que leen las reglas, además de los derivados del listado */
 const CAMPOS_INDICADORES = Object.freeze([...CAMPOS_LISTADO, 'num_ofertas']);
-
-/** Procedimientos que adjudican sin anunciar la licitación */
-const PROCEDIMIENTOS_NO_COMPETITIVOS = Object.freeze([PROCEDIMIENTO.NEGOCIADO_SIN_PUBLICIDAD]);
-
-/** Procedimientos de los que no se sabe si hubo publicidad */
-const PROCEDIMIENTOS_SIN_DATO_PUBLICIDAD = Object.freeze([PROCEDIMIENTO.NEGOCIADO]);
-
-/** Procedimientos en los que cualquier empresa puede presentar oferta o pedir participar */
-const PROCEDIMIENTOS_CON_CONCURRENCIA = Object.freeze([
-  PROCEDIMIENTO.ABIERTO,
-  PROCEDIMIENTO.ABIERTO_SIMPLIFICADO,
-  PROCEDIMIENTO.ABIERTO_SIMPLIFICADO_ABREVIADO,
-  PROCEDIMIENTO.RESTRINGIDO,
-]);
-
-/** Número de ofertas de una adjudicación sin competencia */
-const OFERTAS_UNICA = 1;
 
 const conAdjudicatario = c => Boolean(c[CAMPO_ADJUDICACION.ADJUDICATARIO]);
 
@@ -77,21 +58,34 @@ const contarSi = predicado => conDato => ({
 });
 
 /**
- * Importe que reúnen los adjudicatarios que más suman, sobre el adjudicado.
- * @param {object[]} conDato
+ * Importe que reúnen los adjudicatarios que más suman, sobre el adjudicado. Se
+ * calcula con todos los contratos, no solo los evaluables: el denominador es el
+ * importe adjudicado de las cifras de la portada y de las fichas. Los
+ * adjudicatarios se agrupan como en el ranking, igual que la lista de la ficha.
+ * @param {object[]} _conDato
  * @param {object} calculos - CalculosCAM
+ * @param {object[]} contratos - Todos los del grupo
  * @returns {{ numerador: number, denominador: number, numero: number }}
  *   `numero`: cuántos adjudicatarios se cuentan
  */
-function medirConcentracion(conDato, calculos) {
-  const { numero, cuota } = calculos.concentracionAdjudicado(conDato);
-  const { adjudicado } = calculos.resumenImportes(conDato);
+function medirConcentracion(_conDato, calculos, contratos) {
+  const { numero, suma, adjudicado } = calculos.mayoresAdjudicatarios(contratos, Comun.claveNombre);
   return {
-    numerador: sumarImportes([cuota * adjudicado]),
+    numerador: sumarImportes([suma]),
     denominador: sumarImportes([adjudicado]),
     numero,
   };
 }
+
+/**
+ * Regla de un indicador que cuenta contratos, con sus criterios.
+ * @param {string} clave
+ * @param {string|null} referencia
+ */
+const reglaDeContratos = (clave, referencia) => {
+  const { enUniverso, tieneDato, cumple } = CRITERIOS_CONTRATO[clave];
+  return { clave, referencia, medida: MEDIDA.CONTRATOS, enUniverso, tieneDato, medir: contarSi(cumple) };
+};
 
 /**
  * Reglas de los indicadores, en el orden en que se publican. `referencia`:
@@ -100,22 +94,8 @@ function medirConcentracion(conDato, calculos) {
  * lotes), así que se queda corta en los contratos con varios lotes.
  */
 export const REGLAS_INDICADORES = Object.freeze([
-  {
-    clave: INDICADOR.NO_COMPETITIVOS,
-    referencia: null,
-    medida: MEDIDA.CONTRATOS,
-    enUniverso: c => c.estado !== ESTADO.ANULADO && !c.acuerdo_marco,
-    tieneDato: c => c.procedimiento != null && !PROCEDIMIENTOS_SIN_DATO_PUBLICIDAD.includes(c.procedimiento),
-    medir: contarSi(c => PROCEDIMIENTOS_NO_COMPETITIVOS.includes(c.procedimiento)),
-  },
-  {
-    clave: INDICADOR.OFERTA_UNICA,
-    referencia: 'R018',
-    medida: MEDIDA.CONTRATOS,
-    enUniverso: c => PROCEDIMIENTOS_CON_CONCURRENCIA.includes(c.procedimiento) && conAdjudicatario(c),
-    tieneDato: c => c.num_ofertas != null,
-    medir: contarSi(c => c.num_ofertas === OFERTAS_UNICA),
-  },
+  reglaDeContratos(INDICADOR.NO_COMPETITIVOS, null),
+  reglaDeContratos(INDICADOR.OFERTA_UNICA, 'R018'),
   {
     clave: INDICADOR.CONCENTRACION,
     referencia: null,
@@ -137,7 +117,7 @@ export const REGLAS_INDICADORES = Object.freeze([
 function evaluar(regla, contratos, calculos) {
   const universo = contratos.filter(regla.enUniverso);
   const conDato = universo.filter(regla.tieneDato);
-  const { numerador, denominador, ...extra } = regla.medir(conDato, calculos);
+  const { numerador, denominador, ...extra } = regla.medir(conDato, calculos, contratos);
   const cobertura = {
     conDato: conDato.length,
     universo: universo.length,
@@ -148,7 +128,7 @@ function evaluar(regla, contratos, calculos) {
     denominador,
     pct: porcentaje(numerador, denominador),
     cobertura,
-    publicable: cobertura.pct >= COBERTURA_MINIMA_PCT,
+    publicable: cobertura.pct >= COBERTURA_MINIMA_PCT && universo.length >= MINIMO_CONTRATOS_EVALUABLES,
     ...extra,
   };
 }
@@ -185,7 +165,7 @@ function evaluarPorGrupo(contratos, grupoDe, calculos) {
  * @param {string|null} generadoEn - meta.generado_en
  * @param {object} calculos - CalculosCAM (ver lib/calculos-web.js)
  * @returns {{ version: number, generado_en: string|null, cobertura_minima: number,
- *   indicadores: object[], total: object, porAnio: object, porOrganismo: object }}
+ *   minimo_contratos: number, indicadores: object[], total: object, porAnio: object, porOrganismo: object }}
  */
 export function calcularIndicadores(contratos, generadoEn, calculos) {
   const vista = contratos
@@ -195,6 +175,7 @@ export function calcularIndicadores(contratos, generadoEn, calculos) {
     version: VERSION_INDICADORES,
     generado_en: generadoEn,
     cobertura_minima: COBERTURA_MINIMA_PCT,
+    minimo_contratos: MINIMO_CONTRATOS_EVALUABLES,
     indicadores: REGLAS_INDICADORES.map(({ clave, referencia, medida }) => ({ clave, referencia, medida })),
     total: evaluarTodas(vista, calculos),
     porAnio: evaluarPorGrupo(vista, c => anioDe(c) ?? ETIQUETA_SIN_FECHA, calculos),

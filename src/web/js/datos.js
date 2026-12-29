@@ -59,7 +59,7 @@ const VERSION_COMPLETITUD = 1;
 // scripts/_qa-datos-web.js).
 const DIR_ORGANISMOS = 'organismos/';
 const ARCHIVO_INDICE_ORGANISMOS = 'indice.json';
-const VERSION_ORGANISMOS = 1;
+const VERSION_ORGANISMOS = 3;
 // Descargas de la página de datos, fuera de la carpeta de los datos de la web.
 // Carpeta, índice y versión deben coincidir con RUTA_DESCARGAS,
 // ARCHIVO_INDICE_DESCARGAS y VERSION_DESCARGAS de scripts/lib/datos-web.js (lo
@@ -666,6 +666,14 @@ function vistaImporte(valor) {
 }
 
 /**
+ * @param {string} ancla
+ * @returns {string} Enlace a un apartado de sobre.html
+ */
+function urlSobre(ancla) {
+  return PAGINA_CIFRAS + '#' + ancla;
+}
+
+/**
  * Marcas del importe de un contrato, con su texto y el ancla de sobre.html que
  * las explica: primero si es un acuerdo marco, después sus avisos y si es una
  * copia de otra publicación.
@@ -759,6 +767,7 @@ window.DatosCAM = Object.freeze({
   poblarFiltroUte,
   admiteFiltroUte,
   URL_COMO_LEER_CIFRAS,
+  urlSobre,
   VISTA_IMPORTE_POR_DEFECTO,
   poblarVistaImporte,
   vistaImporte,

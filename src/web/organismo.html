@@ -105,10 +105,17 @@
       <div class="notas"><p id="nota-cifras" hidden></p></div>
       <p class="organismo-acciones"><a id="enlace-contratos" data-i18n="organismo.verContratos">Ver todos sus contratos</a></p>
 
-      <section class="organismo-seccion" id="seccion-concentracion" aria-labelledby="titulo-concentracion">
-        <h2 class="section-title" id="titulo-concentracion" data-i18n="organismo.concentracion">A quién adjudica</h2>
-        <div id="barras-cuota"></div>
+      <section class="organismo-seccion" aria-labelledby="titulo-adjudicatarios">
+        <h2 class="section-title" id="titulo-adjudicatarios" data-i18n="organismo.adjudicatarios">Adjudicatarios que más suman</h2>
+        <p id="sin-adjudicatarios" data-i18n="organismo.sinAdjudicatarios" hidden>No consta importe adjudicado a ningún adjudicatario.</p>
         <ol class="organismo-adjudicatarios" id="lista-adjudicatarios"></ol>
+      </section>
+
+      <section class="organismo-seccion" id="seccion-indicadores" aria-labelledby="titulo-indicadores">
+        <h2 class="section-title" id="titulo-indicadores" data-i18n="indicadores.titulo">Indicadores para revisar</h2>
+        <p class="indicadores-aviso" data-i18n="indicadores.aviso">Un indicador de riesgo no es una irregularidad: solo señala algo que puede convenir mirar.</p>
+        <ul class="indicadores-lista" id="lista-indicadores"></ul>
+        <p class="cuota-nota" data-i18n="indicadores.alcance">Calculados con los contratos de todos los años publicados, sin copias de otra publicación.</p>
       </section>
 
       <section class="organismo-seccion" aria-labelledby="titulo-procedimientos">

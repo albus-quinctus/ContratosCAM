@@ -3,13 +3,15 @@
  *
  * Fichas de organismo (organismo.html) y de empresa (modal del ranking): sus
  * cifras, cómo se llega a ellas y que las personas físicas no tienen ficha
- * propia. Los casos salen de los datos publicados.
+ * propia. Y los indicadores para revisar, en la ficha de un organismo, en la de
+ * un contrato y en la metodología. Los casos salen de los datos publicados.
  *
  * Uso: npm run test:web
  */
 
 import { test, expect } from '@playwright/test';
 import { CalculosCAM, RankingCAM, Comun } from '../scripts/lib/calculos-web.js';
+import { PROCEDIMIENTO } from '../scripts/lib/procedimientos.js';
 import { listadosPorDefecto, RUTA_DATOS } from './listados.js';
 import { ARCHIVOS_CHART, leerTraducciones } from './utilidades.js';
 
@@ -27,6 +29,7 @@ const ORGANISMO_INEXISTENTE = 'Organismo que no existe';
 const CLAVE_DESCONOCIDA_PERSONA = `${Comun.PREFIJO_ID_PERSONA}99999`;
 const LOCALE = 'es-ES';
 const RUTA_ORGANISMOS = `${RUTA_DATOS}organismos/`;
+const RUTA_INDICADORES = `${RUTA_DATOS}indicadores.json`;
 // Personas físicas según su clave: identificador propio o NIF enmascarado
 const TIPOS_CLAVE_PERSONA = [
   { tipo: 'identificador', prefijo: Comun.PREFIJO_ID_PERSONA, inventada: CLAVE_DESCONOCIDA_PERSONA },
@@ -142,3 +145,72 @@ test('el modal de una empresa con UTE muestra sus socios y enlaza a los organism
   await expect(page.locator('.modal-socios-ute tbody tr').first()).toContainText(socios[0].nombre);
   await expect(page.locator('a.modal-organismo-tag').first()).toHaveAttribute('href', /organismo\.html\?organismo=/);
 });
+
+test('la ficha de un organismo muestra cada indicador con su cobertura, fórmula y metodología', async ({ page, request }) => {
+  const organismo = await mayorOrganismo(request);
+  const textos = leerTraducciones(ESPANOL.codigo).indicadores;
+  await page.goto(rutaFicha(ESPANOL, organismo.nombre));
+  await expect(page.locator('.indicadores-aviso')).toHaveText(textos.aviso);
+  const claves = Object.values(CalculosCAM.INDICADOR);
+  await expect(page.locator('#lista-indicadores li')).toHaveCount(claves.length);
+  for (const clave of claves) {
+    const fila = page.locator(`#lista-indicadores li[data-indicador="${clave}"]`);
+    await expect(fila).toContainText(textos[clave].formula);
+    await expect(fila).toContainText('Cobertura:');
+    await expect(fila.locator(`a[href="sobre.html#indicador-${clave}"]`)).toBeVisible();
+  }
+});
+
+test('un indicador que no se puede publicar dice que no hay datos', async ({ page, request }) => {
+  const { porOrganismo } = await (await request.get(RUTA_INDICADORES)).json();
+  const [nombre, clave] = Object.entries(porOrganismo)
+    .flatMap(([organismo, resultados]) => Object.entries(resultados)
+      .filter(([, resultado]) => !resultado.publicable)
+      .map(([indicador]) => [organismo, indicador]))[0];
+  await page.goto(rutaFicha(ESPANOL, nombre));
+  await expect(page.locator(`#lista-indicadores li[data-indicador="${clave}"] .indicador-cifra`))
+    .toHaveText(leerTraducciones(ESPANOL.codigo).indicadores.sinDatos);
+});
+
+/** Abre la ficha de un contrato de los años que carga la web y espera a que se pinte. */
+async function abrirContrato(page, contrato) {
+  await page.route(ARCHIVOS_CHART, cortar => cortar.abort());
+  await page.goto(`/?contrato=${encodeURIComponent(contrato.id)}`);
+  await expect(page.locator('#modal-content a.enlace-organismo')).toBeVisible();
+}
+
+test('la ficha de un contrato negociado sin publicidad lo marca para revisar', async ({ page, request }) => {
+  const contrato = (await listadosPorDefecto(request))
+    .find(c => c.organismo && CalculosCAM.cumpleCriterio(CalculosCAM.INDICADOR.NO_COMPETITIVOS, c));
+  expect(contrato, 'No hay ningún negociado sin publicidad en los años por defecto').toBeDefined();
+  const textos = leerTraducciones(ESPANOL.codigo).indicadores;
+  await abrirContrato(page, contrato);
+  const bloque = page.locator('#modal-content .revisar');
+  await expect(bloque).toContainText(textos.no_competitivos.marca);
+  await expect(bloque).toContainText(textos.aviso);
+  await bloque.locator(`a[href="sobre.html#indicador-${CalculosCAM.INDICADOR.NO_COMPETITIVOS}"]`).click();
+  await expect(page.locator(`#indicador-${CalculosCAM.INDICADOR.NO_COMPETITIVOS}`)).toBeInViewport();
+});
+
+test('la ficha de un contrato sin marcas no muestra el bloque', async ({ page, request }) => {
+  // Basado en un acuerdo marco: ningún criterio de la ficha se le aplica
+  const contrato = (await listadosPorDefecto(request))
+    .find(c => c.organismo && c.procedimiento === PROCEDIMIENTO.BASADO_ACUERDO_MARCO);
+  expect(contrato, 'No hay ningún contrato basado en los años por defecto').toBeDefined();
+  await abrirContrato(page, contrato);
+  await expect(page.locator('#modal-content .revisar')).toHaveCount(0);
+});
+
+for (const idioma of IDIOMAS) {
+  test(`${idioma.ruta}sobre.html: explica cada indicador y el umbral de cobertura`, async ({ page }) => {
+    await page.goto(`${idioma.ruta}sobre.html`);
+    for (const clave of Object.values(CalculosCAM.INDICADOR)) {
+      await expect(page.locator(`#indicador-${clave}`))
+        .toHaveText(leerTraducciones(idioma.codigo).indicadores[clave].nombre);
+    }
+    await expect(page.locator('#umbral-indicadores')).toContainText(
+      new RegExp(`${CalculosCAM.COBERTURA_MINIMA_PCT}\\s?%`));
+    await expect(page.locator('#umbral-indicadores'))
+      .toContainText(new RegExp(`\\b${CalculosCAM.MINIMO_CONTRATOS_EVALUABLES}\\b`));
+  });
+}

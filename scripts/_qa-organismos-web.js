@@ -9,13 +9,14 @@
  */
 
 import {
-  CAMPOS_LISTADO, DERIVADOS_LISTADO, TOP_FICHA_ORGANISMO, VERSION_ORGANISMOS, DIR_ORGANISMOS,
+  CAMPOS_LISTADO, DERIVADOS_LISTADO, VERSION_ORGANISMOS, DIR_ORGANISMOS,
   compactar, resumenOrganismosWeb, archivosOrganismos,
 } from './lib/datos-web.js';
 import { CalculosCAM, RankingCAM, Comun } from './lib/calculos-web.js';
+import { calcularIndicadores, INDICADOR } from './lib/indicadores.js';
 import { PREFIJO_ID_PERSONA } from './lib/entity-resolver.js';
 import { CARACTER_OCULTO, enmascararNif } from './lib/enmascarar-nif.js';
-import { assert, assertDeep, assertApprox, terminar } from './lib/qa.js';
+import { assert, assertDeep, terminar } from './lib/qa.js';
 
 const WEB = { CalculosCAM, RankingCAM, Comun };
 const GENERADO_EN = '2026-12-21T16:00:00.000Z';
@@ -24,7 +25,9 @@ const PERSONA = `${PREFIJO_ID_PERSONA}00001`;
 const NIF_ENMASCARADO = enmascararNif('00000000T');
 
 /** Las cifras de cada organismo, en el orden del índice. */
-const fichas = lote => resumenOrganismosWeb(lote, GENERADO_EN, WEB).fichas.map(ficha => ficha.contenido);
+const fichas = lote => resumenOrganismosWeb(lote, GENERADO_EN, WEB, indicadoresDe(lote))
+  .fichas.map(ficha => ficha.contenido);
+const indicadoresDe = lote => calcularIndicadores(lote, GENERADO_EN, CalculosCAM).porOrganismo;
 
 /** Contrato de prueba, tal como va en el listado. */
 function contrato(n, cambios = {}) {
@@ -56,7 +59,7 @@ console.log('\n📋 Tests: cifras de un organismo');
     contrato(7, { organismo: 'Organismo B', importe: 7 }),
     contrato(8, { organismo: null }),
   ];
-  const resumen = resumenOrganismosWeb(lote, GENERADO_EN, WEB);
+  const resumen = resumenOrganismosWeb(lote, GENERADO_EN, WEB, indicadoresDe(lote));
   const [a, b] = fichas(lote);
   const suyos = lote.filter(c => c.organismo === ORGANISMO);
 
@@ -77,8 +80,6 @@ console.log('\n📋 Tests: cifras de un organismo');
     { nombre: 'Alfa', clave: 'alfa', importe: 800, esPersonaFisica: false, anio: '2026' },
     { nombre: 'Ana Pérez', clave: PERSONA, importe: 200, esPersonaFisica: true, anio: '2025' },
   ]);
-  assertApprox('Cuota del primero', a.cuotaPrimero, 0.8);
-  assertApprox('Cuota de los primeros', a.cuotaPrimeros, 1);
   assertDeep('Años en los que tiene contratos, sin cifras por año', a.aniosConContratos, ['2025', '2026', null]);
   assertDeep('Por procedimiento, de más a menos contratos', a.procedimientos, [
     { procedimiento: 'abierto', contratos: 4, adjudicado: 800 },
@@ -86,16 +87,34 @@ console.log('\n📋 Tests: cifras de un organismo');
     { procedimiento: null, contratos: 1, adjudicado: 0 },
   ]);
   assert('El otro organismo tiene solo lo suyo', b.importes.adjudicado, 7);
+  assertDeep('La ficha lleva los indicadores de calcularIndicadores para su organismo',
+    a.indicadores, indicadoresDe(lote)[ORGANISMO]);
+  assertDeep('Los tres, por separado', Object.keys(a.indicadores), Object.values(INDICADOR));
 }
 
-console.log('\n📋 Tests: cuotas con muchos adjudicatarios y con lotes que suman de más');
+console.log('\n📋 Tests: concentración con muchos adjudicatarios y con lotes que suman de más');
 
 {
-  const muchos = Array.from({ length: TOP_FICHA_ORGANISMO + 1 }, (_, i) => contrato(i + 1));
+  const TOP = CalculosCAM.TOP_CONCENTRACION;
+  const muchos = [
+    ...Array.from({ length: TOP + 1 }, (_, i) => contrato(i + 1)),
+    // Sin adjudicatario todavía: está en el adjudicado de la ficha
+    contrato(TOP + 2, { adjudicatario: null, entity_id: null }),
+  ];
   const [organismo] = fichas(muchos);
-  assert('Lista como máximo TOP_FICHA_ORGANISMO', organismo.primeros.length, TOP_FICHA_ORGANISMO);
-  assertApprox('La cuota es sobre todo lo adjudicado',
-    organismo.cuotaPrimeros, TOP_FICHA_ORGANISMO / (TOP_FICHA_ORGANISMO + 1), 0.0001);
+  const concentracion = organismo.indicadores[INDICADOR.CONCENTRACION];
+  assert('Lista tantos como cuenta el indicador', organismo.primeros.length, concentracion.numero);
+  assert('Como máximo TOP_CONCENTRACION', concentracion.numero, TOP);
+  assert('El denominador es el adjudicado de la ficha', concentracion.denominador, organismo.importes.adjudicado);
+  assert('El numerador es la suma de la lista',
+    concentracion.numerador, organismo.primeros.reduce((suma, p) => suma + p.importe, 0));
+
+  // Sin NIF ni entity_id, el nombre escrito de dos formas es la misma empresa
+  const escritoDistinto = ['Alfa, S.L.', 'ALFA SL'].map((adjudicatario, i) =>
+    contrato(i + 1, { adjudicatario, entity_id: null }));
+  const [deNombres] = fichas(escritoDistinto);
+  assertDeep('El indicador agrupa como la lista',
+    [deNombres.primeros.length, deNombres.indicadores[INDICADOR.CONCENTRACION].numero], [1, 1]);
 
   const conLotes = contrato(1, {
     nif_adjudicatario: 'A00000001',
@@ -105,7 +124,7 @@ console.log('\n📋 Tests: cuotas con muchos adjudicatarios y con lotes que suma
     ],
   });
   const [deLotes] = fichas([conLotes]);
-  assert('La cuota no pasa del total', deLotes.cuotaPrimeros, 1);
+  assert('La concentración no pasa del total', deLotes.indicadores[INDICADOR.CONCENTRACION].pct, 100);
 }
 
 console.log('\n📋 Tests: fichero de cada organismo');

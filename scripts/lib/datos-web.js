@@ -103,7 +103,7 @@ export const VERSION_COMPLETITUD = 1;
  */
 export const DIR_ORGANISMOS = 'organismos/';
 export const ARCHIVO_INDICE_ORGANISMOS = 'indice.json';
-export const VERSION_ORGANISMOS = 1;
+export const VERSION_ORGANISMOS = 3;
 
 /**
  * Carpeta de las descargas dentro del sitio, su índice y versión de su formato
@@ -119,9 +119,6 @@ const EXTENSION_CSV = '.csv';
 
 // Caracteres del sha256 del nombre que identifican el fichero de un organismo
 const LARGO_ID_ORGANISMO = 12;
-
-/** Adjudicatarios que se listan en la ficha de un organismo */
-export const TOP_FICHA_ORGANISMO = 5;
 
 /** Contratos que agrupa cada trozo del detalle */
 export const TAMANO_TROZO = 500;
@@ -602,8 +599,9 @@ function anioMasReciente(contratos) {
 }
 
 /**
- * Los que más suman de un organismo, agrupados, con nombre e importe como en
- * la vista por defecto del ranking (sin acuerdos marco ni copias).
+ * Los que más suman de un organismo (tantos como cuenta el indicador de
+ * concentración), agrupados, con nombre e importe como en la vista por defecto
+ * del ranking (sin acuerdos marco ni copias).
  * @param {object[]} contratos - Contratos del organismo
  * @param {{ CalculosCAM: object, RankingCAM: object, Comun: object }} web - Ver lib/calculos-web.js
  * @returns {Array<{ nombre: string, clave: string, importe: number, esPersonaFisica: boolean, anio: string|null }>}
@@ -612,7 +610,7 @@ function primerosAdjudicatarios(contratos, { CalculosCAM, RankingCAM, Comun }) {
   const [vistaAdjudicado] = CalculosCAM.VISTAS_IMPORTE;
   return RankingCAM.rankingDeVista(contratos, vistaAdjudicado).ranking
     .filter(entrada => entrada.importeTotal > 0)
-    .slice(0, TOP_FICHA_ORGANISMO)
+    .slice(0, CalculosCAM.TOP_CONCENTRACION)
     .map(entrada => ({
       nombre: entrada.nombre,
       clave: entrada.clave,
@@ -668,31 +666,26 @@ export function archivosOrganismos(nombres, largo = LARGO_ID_ORGANISMO) {
  * @param {object[]} contratos - Contratos del listado de todos los años
  * @param {string|null} generadoEn - meta.generado_en
  * @param {{ CalculosCAM: object, RankingCAM: object, Comun: object }} web - Ver lib/calculos-web.js
+ * @param {Object<string, object>} indicadoresPorOrganismo - `porOrganismo` de
+ *   calcularIndicadores (ver lib/indicadores.js)
  * @returns {{ indice: object, fichas: Array<{ ruta: string, contenido: object }> }}
  *   `indice.organismos` y `fichas` van de más a menos importe adjudicado.
- *   `cuotaPrimero` y `cuotaPrimeros` van de 0 a 1 sobre lo adjudicado, y
  *   `aniosConContratos` (null, sin fecha) sirve para enlazar a todos sus contratos
  */
-export function resumenOrganismosWeb(contratos, generadoEn, web) {
+export function resumenOrganismosWeb(contratos, generadoEn, web, indicadoresPorOrganismo) {
   const { CalculosCAM } = web;
   const organismos = [...agrupar(contratos.filter(c => c.organismo), c => c.organismo)]
     .map(([nombre, suyos]) => {
       const importes = CalculosCAM.resumenImportes(suyos);
-      const primeros = primerosAdjudicatarios(suyos, web);
-      // Con lotes que suman más que su contrato, las partes pueden pasar del total
-      const cuota = lista => (importes.adjudicado > 0
-        ? Math.min(1, lista.reduce((suma, p) => suma + p.importe, 0) / importes.adjudicado)
-        : 0);
       return {
         nombre,
         categoria: categoriaMayoritaria(suyos),
         contratos: suyos.length,
         importes,
-        cuotaPrimero: cuota(primeros.slice(0, 1)),
-        cuotaPrimeros: cuota(primeros),
-        primeros,
+        primeros: primerosAdjudicatarios(suyos, web),
         aniosConContratos: [...new Set(suyos.map(anioDe))],
         procedimientos: repartoProcedimientos(suyos, CalculosCAM),
+        indicadores: indicadoresPorOrganismo[nombre],
       };
     })
     .sort((a, b) => b.importes.adjudicado - a.importes.adjudicado);

@@ -791,6 +791,7 @@ function htmlFicha(c, urlFicha) {
       : '') +
     '</div>' +
     htmlMarcasFicha(c) +
+    Presentacion.htmlParaRevisar(c, esc) +
     '<div class="modal-grid">' +
     '<div class="modal-field"><div class="modal-field-label">' + esc(t('comun.organismo')) + '</div>' +
     '<div class="modal-field-value">' +

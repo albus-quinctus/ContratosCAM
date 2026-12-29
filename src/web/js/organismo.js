@@ -2,7 +2,8 @@
  * src/web/js/organismo.js
  *
  * Ficha de un organismo (organismo.html?organismo=<nombre>): sus cifras, a
- * quién adjudica, el reparto por procedimiento y sus contratos recientes. Las
+ * quién adjudica, sus indicadores para revisar, el reparto por procedimiento y
+ * sus contratos recientes. Las
  * cifras las genera scripts/build-web.js (un fichero por organismo, en
  * organismos/); los contratos recientes salen de los listados de los años
  * que la web carga por defecto.
@@ -12,7 +13,7 @@
 'use strict';
 
 const { t } = window.I18n;
-const { ordenarContratos, ORDEN_POR_DEFECTO } = window.CalculosCAM;
+const { ordenarContratos, ORDEN_POR_DEFECTO, INDICADOR } = window.CalculosCAM;
 const { Filtros, EstadoUrl, Presentacion, DatosCAM } = window;
 const {
   SIN_DATO, formatearNumero, formatearImporte, formatearFecha, esc, mostrarFechaActualizacion,
@@ -21,13 +22,11 @@ const {
 
 // Contratos que se listan, los publicados más recientemente
 const MAX_RECIENTES = 20;
-// Barras de cuota: la del primero y la de todos los que se listan
-const BARRAS_CUOTA = Object.freeze([
-  Object.freeze({ campo: 'cuotaPrimero', etiqueta: () => t('organismo.cuotaPrimero') }),
-  Object.freeze({
-    campo: 'cuotaPrimeros',
-    etiqueta: organismo => t('organismo.cuotaPrimeros', { count: organismo.primeros.length }),
-  }),
+// Indicadores de la ficha, en orden, y cómo se escriben sus cifras
+const INDICADORES_FICHA = Object.freeze([
+  Object.freeze({ clave: INDICADOR.NO_COMPETITIVOS, formatear: formatearNumero }),
+  Object.freeze({ clave: INDICADOR.OFERTA_UNICA, formatear: formatearNumero }),
+  Object.freeze({ clave: INDICADOR.CONCENTRACION, formatear: formatearImporte }),
 ]);
 
 /** Sustituye el título y la ficha por un mensaje. */
@@ -93,25 +92,47 @@ function htmlAdjudicatario(primero, aniosPorDefecto) {
  * @param {object} organismo
  * @param {Set<string>} aniosPorDefecto
  */
-function pintarConcentracion(organismo, aniosPorDefecto) {
-  const barras = document.getElementById('barras-cuota');
-  if (organismo.primeros.length === 0) {
-    barras.textContent = t('organismo.sinAdjudicatarios');
-    return;
-  }
-  barras.innerHTML = BARRAS_CUOTA.map(({ campo, etiqueta }) => {
-    const parte = organismo[campo];
-    const porcentaje = Presentacion.formatearPorcentaje(parte);
-    return '<div class="cuota">' +
-      '<div class="cuota-texto"><span>' + esc(etiqueta(organismo)) + '</span><strong>' + esc(porcentaje) + '</strong></div>' +
-      '<div class="cuota-pista" aria-hidden="true"><div class="cuota-barra" style="width:' +
-        (parte * 100).toFixed(1) + '%"></div></div>' +
-      '</div>';
-  }).join('') + '<p class="cuota-nota">' + esc(t('organismo.sobreAdjudicado')) + '</p>';
-
+function pintarAdjudicatarios(organismo, aniosPorDefecto) {
+  document.getElementById('sin-adjudicatarios').hidden = organismo.primeros.length > 0;
   document.getElementById('lista-adjudicatarios').innerHTML = organismo.primeros.map(primero =>
     '<li><div class="organismo-adjudicatario">' + htmlAdjudicatario(primero, aniosPorDefecto) +
     '<span>' + formatearImporte(primero.importe) + '</span></div></li>').join('');
+}
+
+/**
+ * @param {(typeof INDICADORES_FICHA)[number]} indicador
+ * @param {object} resultado - Ver evaluar en scripts/lib/indicadores.js
+ * @returns {string} HTML de su cifra, o de que no hay datos suficientes
+ */
+function htmlCifraIndicador({ clave, formatear }, resultado) {
+  if (!resultado.publicable || resultado.denominador === 0) {
+    return '<p class="indicador-cifra indicador-cifra--sin-datos">' + esc(t('indicadores.sinDatos')) + '</p>';
+  }
+  return '<p class="indicador-cifra"><strong>' + esc(Presentacion.formatearPorcentajeIndicador(resultado.pct)) +
+    '</strong> <span>' + esc(t(Presentacion.claveTextoIndicador(clave, 'cifras'), {
+      count: resultado.numero,
+      numerador: formatear(resultado.numerador),
+      denominador: formatear(resultado.denominador),
+    })) + '</span></p>';
+}
+
+function pintarIndicadores(organismo) {
+  document.getElementById('lista-indicadores').innerHTML = INDICADORES_FICHA.map(indicador => {
+    const { clave } = indicador;
+    const resultado = organismo.indicadores[clave];
+    const { conDato, universo, pct } = resultado.cobertura;
+    return '<li class="indicador" data-indicador="' + esc(clave) + '">' +
+      '<h3>' + esc(t(Presentacion.claveTextoIndicador(clave, 'nombre'))) + '</h3>' +
+      htmlCifraIndicador(indicador, resultado) +
+      '<p>' + esc(t('indicadores.cobertura', {
+        porcentaje: Presentacion.formatearPorcentajeIndicador(pct),
+        conDato: formatearNumero(conDato),
+        universo: formatearNumero(universo),
+      })) + '</p>' +
+      '<p>' + esc(t('indicadores.formula', { formula: t(Presentacion.claveTextoIndicador(clave, 'formula')) })) + ' ' +
+      '<a href="' + esc(DatosCAM.urlSobre(Presentacion.anclaIndicador(clave))) + '">' +
+      esc(t('indicadores.comoSeCalcula')) + '</a></p></li>';
+  }).join('');
 }
 
 function pintarProcedimientos(organismo) {
@@ -209,7 +230,8 @@ async function init() {
   pintarCabecera(organismo);
   document.getElementById('organismo-ficha').hidden = false;
   pintarCifras(organismo, indice.archivos);
-  pintarConcentracion(organismo, aniosPorDefecto);
+  pintarAdjudicatarios(organismo, aniosPorDefecto);
+  pintarIndicadores(organismo);
   pintarProcedimientos(organismo);
   await pintarRecientes(nombre, indice);
 }
