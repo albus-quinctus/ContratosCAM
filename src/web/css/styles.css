@@ -262,6 +262,21 @@ main[tabindex="-1"]:focus { outline: none; }
   margin-top: .3rem;
 }
 
+/* Portada: los dos importes arriba, más anchos, y los tres recuentos debajo */
+.stats-bar--portada { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+.stats-bar--portada .stat-card { grid-column: span 2; }
+.stats-bar--portada .stat-card:nth-child(-n+2) { grid-column: span 3; }
+
+/* Periodo y cobertura de las cifras, a lo ancho bajo ellas */
+.cobertura {
+  grid-column: 1 / -1;
+  font-size: .8rem;
+  line-height: 1.45;
+  color: var(--color-text-soft);
+}
+
+.cobertura a { color: var(--color-primary); }
+
 /* Cifra que no entra en el dato destacado (techo de los acuerdos marco) */
 .stat-extra {
   display: block;
@@ -1553,16 +1568,16 @@ body:has(dialog.modal[open]) { overflow: hidden; }
 
 /* Las cifras van a lo ancho, sin la columna de la apertura */
 .stats-bar--organismo {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   margin-top: 1.25rem;
   padding: 1rem 0 0;
   border-left: 0;
   border-top: 1px solid var(--color-rule);
 }
 
-/* Tres cifras en millones no caben en una fila estrecha */
-@media (max-width: 400px) {
-  .stats-bar--organismo { grid-template-columns: minmax(0, 1fr); }
+/* Cuatro cifras en millones no caben en una fila estrecha */
+@media (max-width: 600px) {
+  .stats-bar--organismo { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
 .organismo-mensaje { margin-top: .5rem; }

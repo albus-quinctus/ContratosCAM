@@ -98,8 +98,8 @@ console.log('\n📋 Tests: concentración');
   // Adjudicado: 7800 de las doce más 1000 y 2000 de los lotes; las diez mayores: 9800
   assertDeep('Diez mayores sobre el adjudicado, con el reparto de lotes', cifras(resultado), [9800, 10800, 13, 15]);
   const conSinAdjudicar = [...contratos, contrato({ importe: 1200, adjudicatario: null, nif_adjudicatario: null })];
-  assertDeep('El denominador suma también lo que aún no tiene adjudicatario',
-    cifras(totalDe(conSinAdjudicar, INDICADOR.CONCENTRACION)), [9800, 12000, 13, 15]);
+  assertDeep('El denominador no suma lo que aún no tiene adjudicatario',
+    cifras(totalDe(conSinAdjudicar, INDICADOR.CONCENTRACION)), [9800, 10800, 13, 15]);
   assert('Cuántos adjudicatarios se cuentan', resultado.numero, 10);
   assert('Coincide con la cuota de la web', resultado.pct,
     Math.round(1000 * resultado.numerador / resultado.denominador) / 10);

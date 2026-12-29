@@ -53,15 +53,18 @@ function pintarCabecera(organismo) {
 
 /**
  * @param {object} organismo
- * @param {Array<{anio: string|null}>} entradas - Del índice
+ * @param {{ archivos: Array<{anio: string|null}>, menoresDesde: string|null }} indice
  */
-function pintarCifras(organismo, entradas) {
+function pintarCifras(organismo, { archivos: entradas, menoresDesde }) {
   const { importes } = organismo;
   document.getElementById('stat-contratos').textContent = formatearNumero(organismo.contratos);
-  [['stat-adjudicado', importes.adjudicado], ['stat-techo', importes.techo]].forEach(([id, valor]) => {
+  [
+    ['stat-adjudicado', importes.adjudicado], ['stat-pendiente', importes.pendiente], ['stat-techo', importes.techo],
+  ].forEach(([id, valor]) => {
     Presentacion.mostrarImporteDestacado(document.getElementById(id), valor, formatearImporte(valor));
   });
   Presentacion.mostrarNotaCifras(document.getElementById('nota-cifras'), importes, formatearImporte);
+  DatosCAM.mostrarCobertura(organismo.aniosConContratos, menoresDesde);
 
   // Todos sus contratos: con los años en los que tiene alguno
   const suyos = new Set(organismo.aniosConContratos.map(anio => EstadoUrl.anioDeEntrada({ anio })));
@@ -245,7 +248,7 @@ async function init() {
     .map(EstadoUrl.anioDeEntrada));
   pintarCabecera(organismo);
   document.getElementById('organismo-ficha').hidden = false;
-  pintarCifras(organismo, indice.archivos);
+  pintarCifras(organismo, indice);
   pintarFeed(organismo);
   pintarAdjudicatarios(organismo, aniosPorDefecto);
   pintarIndicadores(organismo);

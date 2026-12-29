@@ -89,12 +89,14 @@ const BOM = '\uFEFF';
  * contrato). Cada una tiene su descripción en los locales.
  */
 const CAMPOS_CSV = Object.freeze([
-  'id', 'expediente', 'objeto', 'tipo', 'procedimiento', 'organismo',
+  'id', 'expediente', 'objeto', 'tipo', 'procedimiento', 'estado', 'organismo', 'categoria_organismo', 'cpv',
   'importe', 'importe_iva', 'valor_estimado', 'acuerdo_marco', 'avisos_importe',
   'duplicado_de', 'fuera_de_totales',
-  'adjudicatario', 'nif_adjudicatario',
+  'adjudicatario', 'nif_adjudicatario', 'reparto_lotes',
   'fecha_publicacion', 'fecha_adjudicacion', 'url_origen',
 ]);
+// Columnas cuyo valor no se escribe tal cual está en el contrato
+const FORMATOS_CSV = Object.freeze({ reparto_lotes: textosReparto });
 // Prefijo de la traducción de la descripción de cada columna (locales: datos.columnas)
 const PREFIJO_CLAVE_COLUMNA = 'datos.columnas.';
 
@@ -344,11 +346,29 @@ function textoCsv(cabecera, filas) {
 }
 
 /**
+ * Lo que corresponde a cada empresa de un contrato con lotes de varias (ver
+ * repartoLotes en scripts/lib/datos-web.js), la del contrato primero.
+ * @param {object} contrato - Contrato completo
+ * @returns {string[]|undefined} «Nombre (NIF): importe», sin lo que no consta;
+ *   undefined si no hay reparto
+ */
+function textosReparto(contrato) {
+  const reparto = contrato.reparto_lotes;
+  if (!reparto) return undefined;
+  const { adjudicatario, nif_adjudicatario } = contrato;
+  return [{ adjudicatario, nif_adjudicatario, importe: reparto.importe_propio }, ...reparto.otros]
+    .map(empresa => empresa.adjudicatario
+      + (empresa.nif_adjudicatario ? ` (${empresa.nif_adjudicatario})` : '')
+      + (empresa.importe == null ? '' : `: ${empresa.importe}`));
+}
+
+/**
  * @param {object[]} contratos - Contratos completos
  * @returns {Array<Array<*>>} La fila de cada uno, con los valores de CAMPOS_CSV
  */
 function filasContratosCsv(contratos) {
-  return contratos.map(contrato => CAMPOS_CSV.map(campo => contrato[campo]));
+  return contratos.map(contrato => CAMPOS_CSV.map(campo =>
+    (FORMATOS_CSV[campo] ? FORMATOS_CSV[campo](contrato) : contrato[campo])));
 }
 
 /**

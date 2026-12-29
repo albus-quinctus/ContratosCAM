@@ -45,9 +45,9 @@ const INDICE_ARCHIVO = 'indice.json';
 // scripts/lib/datos-web.js (lo comprueba scripts/_qa-datos-web.js).
 const VERSION_LISTADO = 1;
 const ARCHIVO_RESUMEN = 'resumen.json';
-const VERSION_RESUMEN = 2;
+const VERSION_RESUMEN = 3;
 const ARCHIVO_RESUMEN_RANKING = 'resumen-ranking.json';
-const VERSION_RESUMEN_RANKING = 1;
+const VERSION_RESUMEN_RANKING = 2;
 // Completitud de los datos, junto al índice. Nombre y versión deben coincidir
 // con ARCHIVO_COMPLETITUD y VERSION_COMPLETITUD de scripts/lib/datos-web.js (lo
 // comprueba scripts/_qa-datos-web.js).
@@ -59,7 +59,7 @@ const VERSION_COMPLETITUD = 1;
 // scripts/_qa-datos-web.js).
 const DIR_ORGANISMOS = 'organismos/';
 const ARCHIVO_INDICE_ORGANISMOS = 'indice.json';
-const VERSION_ORGANISMOS = 3;
+const VERSION_ORGANISMOS = 4;
 // Descargas de la página de datos, fuera de la carpeta de los datos de la web.
 // Carpeta, índice y versión deben coincidir con RUTA_DESCARGAS,
 // ARCHIVO_INDICE_DESCARGAS y VERSION_DESCARGAS de scripts/lib/datos-web.js (lo
@@ -596,6 +596,61 @@ function mostrarPeriodo(indice) {
   el.textContent = window.I18n.t('sobre.periodo', { desde: anios[0], hasta: anios[anios.length - 1] });
 }
 
+// Primer año desde el que la Comunidad (consejerías y SERMAS) tiene una
+// presencia comparable en los datos; antes casi no aparece
+const ANIO_COBERTURA_COMUNIDAD = 2024;
+
+// Hasta cuántos años se enumeran en un texto; con más, se indica el intervalo
+const MAX_ANIOS_ENUMERADOS = 3;
+
+// Textos del periodo al que se refieren unas cifras (ver textoAnios)
+const CLAVES_PERIODO = Object.freeze({
+  sinAnio: 'cobertura.periodoSinFecha',
+  lista: 'cobertura.periodo',
+  intervalo: 'cobertura.periodoIntervalo',
+});
+
+/**
+ * Texto sobre los años de unas cifras, con los años enumerados o, si son
+ * muchos, como intervalo.
+ * @param {Array<string|null>} anios - null: contratos sin fecha, que no se nombran
+ * @param {{ sinAnio: string, lista: string, intervalo: string }} claves - Textos de cada caso
+ * @returns {string}
+ */
+function textoAnios(anios, claves) {
+  const conAnio = anios.filter(Boolean).sort();
+  if (conAnio.length === 0) return window.I18n.t(claves.sinAnio);
+  if (conAnio.length > MAX_ANIOS_ENUMERADOS) {
+    return window.I18n.t(claves.intervalo, { desde: conAnio[0], hasta: conAnio[conAnio.length - 1] });
+  }
+  const lista = new Intl.ListFormat(window.I18n.locale, { type: 'conjunction' }).format(conAnio);
+  return window.I18n.t(claves.lista, { anios: lista });
+}
+
+/**
+ * Aviso de lo que casi no está en los datos.
+ * @param {string|null} menoresDesde - Del índice: primera fecha de un contrato menor
+ * @returns {string}
+ */
+function textoAvisoCobertura(menoresDesde) {
+  const anio = ANIO_COBERTURA_COMUNIDAD;
+  if (!menoresDesde) return window.I18n.t('cobertura.avisoSinMenores', { anio });
+  const mes = new Intl.DateTimeFormat(window.I18n.locale, { month: 'long', year: 'numeric' })
+    .format(new Date(menoresDesde + 'T00:00:00'));
+  return window.I18n.t('cobertura.aviso', { anio, mes });
+}
+
+/**
+ * Escribe, junto a unas cifras, el periodo al que se refieren y el aviso de
+ * cobertura.
+ * @param {Array<string|null>} anios - Los de las cifras
+ * @param {string|null} menoresDesde - Ver textoAvisoCobertura
+ */
+function mostrarCobertura(anios, menoresDesde) {
+  document.getElementById('cobertura-texto').textContent =
+    textoAnios(anios, CLAVES_PERIODO) + ' ' + textoAvisoCobertura(menoresDesde);
+}
+
 /**
  * Opciones del filtro de UTEs, compartidas por index.html y ranking.html. La
  * primera es la de por defecto; el valor '' significa "sin filtrar", como en
@@ -793,6 +848,9 @@ window.DatosCAM = Object.freeze({
   cargarDescargas,
   montarSelectorAnios,
   mostrarPeriodo,
+  textoAnios,
+  textoAvisoCobertura,
+  mostrarCobertura,
   periodoReciente,
   columnasTabla,
   mostrarErrorCarga,

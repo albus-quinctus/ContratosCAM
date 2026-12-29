@@ -23,8 +23,8 @@
 // Configuración
 // ─────────────────────────────────────────────────────────────────────────────
 
-// Traducción y locale del idioma de la página (ver js/i18n.js)
-const { t, locale } = window.I18n;
+// Traducción al idioma de la página (ver js/i18n.js)
+const { t } = window.I18n;
 
 const {
   DIRECCION_ASCENDENTE, DIRECCION_DESCENDENTE, ORDEN_POR_DEFECTO, ordenarContratos, TAMANO_PAGINA,
@@ -34,9 +34,6 @@ const {
 // Cada letra con los signos sueltos que la siguen: un texto descompuesto se
 // normaliza igual que entero (la ñ sigue siendo ñ)
 const PATRON_LETRA_COMPLETA = /\P{M}\p{M}*|\p{M}+/gu;
-
-// Enumeración de los años marcados en el idioma de la página
-const formatoListaAnios = new Intl.ListFormat(locale, { type: 'conjunction' });
 
 const CONFIG = Object.freeze({
   DEBOUNCE_MS: 300,
@@ -101,9 +98,12 @@ const REGLAS_TITULAR = Object.freeze([
   Presentacion.reglaConcentracion('indice.titulares.concentracion'),
 ]);
 
-// Hasta cuántos años se enumeran en la etiqueta de la cifra de contratos; con
-// más, se indica el intervalo
-const MAX_ANIOS_ENUMERADOS = 3;
+// Textos de la etiqueta de la cifra de contratos (ver DatosCAM.textoAnios)
+const CLAVES_ETIQUETA_CONTRATOS = Object.freeze({
+  sinAnio: 'indice.statContratosSinFecha',
+  lista: 'indice.statContratos',
+  intervalo: 'indice.statContratosRango',
+});
 
 // Clase CSS de cada estado, en el orden del ciclo de vida (la etiqueta sale de
 // locales/*.json → estados.<estado>). Las claves son los ESTADOS_VALIDOS del ETL
@@ -959,12 +959,7 @@ async function exportarCsv() {
  * @returns {string}
  */
 function etiquetaContratos(marcadas) {
-  const anios = marcadas.map(a => a.anio).filter(Boolean).sort();
-  if (anios.length === 0) return t('indice.statContratosSinFecha');
-  if (anios.length > MAX_ANIOS_ENUMERADOS) {
-    return t('indice.statContratosRango', { desde: anios[0], hasta: anios[anios.length - 1] });
-  }
-  return t('indice.statContratos', { anios: formatoListaAnios.format(anios) });
+  return DatosCAM.textoAnios(marcadas.map(a => a.anio), CLAVES_ETIQUETA_CONTRATOS);
 }
 
 /**
@@ -999,11 +994,14 @@ function pintarCifras(cifras, marcadas) {
   const { importes } = cifras;
   Presentacion.mostrarImporteDestacado(
     document.getElementById('stat-importe'), importes.adjudicado, formatearImporte(importes.adjudicado));
+  Presentacion.mostrarImporteDestacado(
+    document.getElementById('stat-pendiente'), importes.pendiente, formatearImporte(importes.pendiente));
   Presentacion.mostrarTecho(document.getElementById('stat-techo'), importes.techo, formatearImporte);
   Presentacion.mostrarNotaCifras(document.getElementById('nota-cifras'), importes, formatearImporte);
 
   document.getElementById('stat-organismos').textContent = formatearNumero(cifras.organismos);
   document.getElementById('stat-adjudicatarios').textContent = formatearNumero(cifras.adjudicatarios);
+  DatosCAM.mostrarCobertura(marcadas.map(a => a.anio), estado.menoresDesde);
 }
 
 function actualizarEstadisticas() {
@@ -1261,6 +1259,7 @@ async function init() {
       DatosCAM.cargarIndice(), DatosCAM.cargarMeta(), DatosCAM.cargarResumen(), window.I18n.listo,
     ]);
     DatosCAM.mostrarPeriodo(encontrado.indice);
+    estado.menoresDesde = encontrado.indice.menoresDesde;
     DatosCAM.montarSelectorAnios(encontrado.indice, mostrarAnios);
     DatosCAM.poblarFiltroUte('filtro-ute');
     EstadoUrl.preparar();

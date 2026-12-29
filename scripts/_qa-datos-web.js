@@ -16,7 +16,7 @@ import vm from 'vm';
 import { fileURLToPath } from 'url';
 import {
   RUTA_DATOS_WEB, CAMPOS_LISTADO, DERIVADOS_LISTADO, CAMPOS_DETALLE, DERIVADOS_DETALLE,
-  compactar, nombreTrozo, datosWebDeArchivo, indiceWeb, repartoLotes,
+  compactar, nombreTrozo, datosWebDeArchivo, indiceWeb, repartoLotes, primeraFechaMenor,
   ANIOS_POR_DEFECTO, ARCHIVO_RESUMEN, VERSION_RESUMEN, resumenPortada,
   ARCHIVO_COMPLETITUD, VERSION_COMPLETITUD, completitudWeb, AVISO_FECHA, avisosFecha,
   CAMPOS_TABLA_COMPLETITUD, CAMPOS_PENDIENTES_RECARGA,
@@ -33,7 +33,7 @@ import { claveEmpresa } from './lib/entity-resolver.js';
 import { sumarImportes } from './lib/importes.js';
 import { AVISO_IMPORTE } from './lib/marcas-importe.js';
 import { CASO_DUPLICADO, CASOS_DUPLICADO } from './lib/duplicados.js';
-import { PROCEDIMIENTOS_VALIDOS } from './lib/procedimientos.js';
+import { PROCEDIMIENTO, PROCEDIMIENTOS_VALIDOS } from './lib/procedimientos.js';
 import { TIPOS_VALIDOS } from './lib/tipos.js';
 import { ARCHIVO_SIN_FECHA } from './lib/almacen-contratos.js';
 import { calcularCompletitud, calcularAdjudicadosSinNif } from './lib/completitud.js';
@@ -259,7 +259,7 @@ console.log('\n📋 Tests: resumen de la portada');
   assertDeep('Cifras: total, importes, organismos y adjudicatarios', resumen.cifras, {
     total,
     importes: {
-      adjudicado: 800, techo: 9000, acuerdosMarco: 1,
+      adjudicado: 800, pendiente: 0, techo: 9000, acuerdosMarco: 1, anulados: 0,
       sinImporte: 1 + relleno.length, fueraDeTotales: 0, duplicados: 0,
     },
     organismos: 2,
@@ -534,6 +534,38 @@ console.log('\n📋 Tests: marcas de importe del listado');
 // Tests: sin fecha y datos incorrectos
 // ─────────────────────────────────────────────────────────────────────────────
 
+console.log('\n📋 Tests: adjudicado, sin adjudicar y anulados');
+
+{
+  const sinAdjudicar = { adjudicatario: null, nif_adjudicatario: null };
+  const anulado = contrato(3, { estado: 'anulado', importe: 400 });
+  const resumen = CalculosCAM.resumenImportes([
+    contrato(1, { importe: 100 }),
+    contrato(2, { ...sinAdjudicar, estado: 'en_licitacion', importe: 200 }),
+    anulado,
+    contrato(4, { ...sinAdjudicar, estado: 'anulado', importe: 800 }),
+    contrato(5, { estado: 'anulado', acuerdo_marco: true, importe: 1600 }),
+    contrato(6, { ...sinAdjudicar, fuera_de_totales: true, importe: 3200 }),
+    contrato(7, { ...sinAdjudicar, duplicado_de: 'id-2', fuera_de_totales: true, importe: 200 }),
+  ]);
+  assertDeep('Lo que no tiene adjudicatario va aparte y lo anulado no entra en ninguna suma', resumen, {
+    adjudicado: 100, pendiente: 200, techo: 0, acuerdosMarco: 0, anulados: 3,
+    sinImporte: 0, fueraDeTotales: 1, duplicados: 1,
+  });
+  assertDeep('Un anulado no atribuye importe a su adjudicatario',
+    CalculosCAM.participaciones(anulado).map(p => p.importe), [0]);
+}
+
+console.log('\n📋 Tests: desde cuándo hay contratos menores');
+
+{
+  const menor = fecha => contrato(1, { procedimiento: PROCEDIMIENTO.MENOR, fecha_publicacion: fecha });
+  assert('Es la primera fecha de publicación de un menor', primeraFechaMenor([
+    contrato(1, { fecha_publicacion: '2020-01-01' }), menor('2026-11-03'), menor(null), menor('2026-09-25'),
+  ]), '2026-09-25');
+  assert('Sin menores no hay fecha', primeraFechaMenor(contratos(2)), null);
+}
+
 console.log('\n📋 Tests: copias de otra publicación');
 
 {
@@ -799,6 +831,24 @@ console.log('\n📋 Tests: descargas anuales (CSV e índice)');
   assert('La persona física va enmascarada', resto[1].includes(`;Persona Física;${PERSONA_ENMASCARADA};`), true);
   assert('Es el mismo texto que genera la web con el contrato completo',
     contenido, Comun.textoCsv(Comun.CAMPOS_CSV, Comun.filasContratosCsv(lote)));
+
+  const valorDe = (texto, campo) => texto.split('\r\n')[1].split(';')[Comun.CAMPOS_CSV.indexOf(campo)];
+  const conLotes = contrato(3, {
+    objeto: 'Lotes', cpv: '50313000', importe: 140,
+    lotes: [
+      { lote: '1', adjudicatario: 'Empresa 3', nif_adjudicatario: 'A00000003', importe: 100 },
+      { lote: '2', adjudicatario: 'Otra, S.L.', nif_adjudicatario: 'B11111111', importe: 40 },
+      { lote: '3', adjudicatario: 'Tercera', importe: null },
+    ],
+  });
+  const csvLotes = csvDeArchivo(ENTRADA_2026.archivo, [conLotes], Comun).contenido;
+  assertDeep('Lleva el estado, la categoría del organismo y el CPV',
+    ['estado', 'categoria_organismo', 'cpv'].map(campo => valorDe(csvLotes, campo)),
+    ['adjudicado', 'consejeria', '50313000']);
+  assert('El reparto de lotes dice lo de cada empresa, sin el importe que no consta',
+    csvLotes.includes(';Empresa 3 (A00000003): 100 | Otra, S.L. (B11111111): 40 | Tercera;'), true);
+  assert('Sin reparto la columna va vacía', valorDe(csvDeArchivo(ENTRADA_2026.archivo, [contrato(1)], Comun).contenido,
+    'reparto_lotes'), '');
 
   const carpeta = fs.mkdtempSync(path.join(os.tmpdir(), 'descargas-'));
   try {
