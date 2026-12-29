@@ -43,6 +43,7 @@
     "frecuencia": "Se actualiza cada semana"
   },
   "comun": {
+    "suscribirseAtom": "Suscribirse (Atom)",
     "reintentar": "Reintentar",
     "verComoTabla": "Ver como tabla",
     "etiquetaGrafica": "{{titulo}}. {{datos}}",
@@ -490,6 +491,7 @@
     "antetitulo": "Datos abiertos",
     "titulo": "Descargar los datos",
     "entradilla": "Todos los contratos de la web, un fichero por año de publicación, para analizarlos por tu cuenta.",
+    "feedNota": "Los contratos nuevos, cada semana.",
     "descargasTitulo": "Descargas por año",
     "descargasCaption": "Ficheros de contratos por año",
     "colAnio": "Año",

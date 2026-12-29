@@ -10,6 +10,7 @@
 
 import fs from 'fs';
 import { test, expect } from '@playwright/test';
+import { XMLValidator } from 'fast-xml-parser';
 import { RUTA_DESCARGAS, ARCHIVO_INDICE_DESCARGAS } from '../scripts/lib/datos-web.js';
 import { Comun } from '../scripts/lib/calculos-web.js';
 import { ARCHIVOS_CHART, leerTraducciones } from './utilidades.js';
@@ -88,5 +89,18 @@ for (const ruta of PAGINAS_CON_NAV) {
     await page.goto(ruta);
     await page.locator('.header-nav a', { hasText: leerTraducciones(PAGINAS[0].idioma).nav.datos }).click();
     await expect(page.locator('[data-i18n="datos.titulo"]')).toBeVisible();
+  });
+}
+
+for (const pagina of PAGINAS) {
+  test(`${pagina.ruta}: enlaza al feed de contratos nuevos, que es XML`, async ({ page, request }) => {
+    await page.goto(pagina.ruta);
+    const enlace = page.locator('a[data-i18n="comun.suscribirseAtom"]');
+    await expect(enlace).toHaveText(leerTraducciones(pagina.idioma).comun.suscribirseAtom);
+    const url = await enlace.evaluate(a => a.href);
+    expect(await page.locator('head link[type="application/atom+xml"]').evaluate(l => l.href)).toBe(url);
+    const respuesta = await request.get(url);
+    expect(respuesta.status()).toBe(200);
+    expect(XMLValidator.validate(await respuesta.text())).toBe(true);
   });
 }

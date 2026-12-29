@@ -4,6 +4,13 @@
  * Lectura de opciones de línea de comandos compartida por los scripts.
  */
 
+/**
+ * Opción de parse.js y transform.js para la carga histórica: parse lee los ZIP
+ * del histórico y transform no anota fecha de alta, porque esos contratos no
+ * son nuevos aunque entren ahora en el almacén.
+ */
+export const OPCION_HISTORICO = '--historico';
+
 /** Resultado de leer la confirmación de una orden */
 export const CONFIRMACION = Object.freeze({
   SIMULAR: 'simular',         // Sin --confirmar o con --dry-run: no se escribe nada

@@ -43,6 +43,7 @@
     "frecuencia": "Updated every week"
   },
   "comun": {
+    "suscribirseAtom": "Subscribe (Atom)",
     "reintentar": "Retry",
     "verComoTabla": "View as table",
     "etiquetaGrafica": "{{titulo}}. {{datos}}",
@@ -490,6 +491,7 @@
     "antetitulo": "Open data",
     "titulo": "Download the data",
     "entradilla": "Every contract on this site, one file per publication year, for your own analysis.",
+    "feedNota": "New contracts, every week.",
     "descargasTitulo": "Downloads by year",
     "descargasCaption": "Contract files by year",
     "colAnio": "Year",

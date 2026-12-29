@@ -41,6 +41,10 @@
  * update-estados.js consulta en la ficha web) llevan su propia fecha de
  * comprobación y se fusionan junto a ella (ver CAMPOS_VERIFICADOS).
  *
+ * A los contratos que entran por primera vez (un id que no estaba) se les anota
+ * su fecha de alta (`fecha_alta`, ver lib/origen-campos.js), que después no
+ * cambia: al fusionar se conserva la almacenada, o su ausencia.
+ *
  * Los contratos se identifican por su id, que se calcula una sola vez, al
  * entrar, a partir de los datos de origen (ver idDeContrato). Así siguen
  * casando aunque pasos posteriores cambien los campos de su clave.
@@ -50,9 +54,9 @@ import crypto from 'crypto';
 import { claveContrato } from './clave-contrato.js';
 import { prioridadDe } from './fuentes.js';
 import { FECHA_SOLO_DIA, LONGITUD_DIA, anularFechasImposibles } from './fechas.js';
-import { CAMPO_ORIGEN, CAMPO_DE_CODIGO, ORIGEN_FECHA_PUBLICACION } from './origen-campos.js';
+import { CAMPO_FECHA_ALTA, CAMPO_ORIGEN, CAMPO_DE_CODIGO, ORIGEN_FECHA_PUBLICACION } from './origen-campos.js';
 
-export { CAMPO_ORIGEN };
+export { CAMPO_FECHA_ALTA, CAMPO_ORIGEN };
 
 /**
  * Campos que no vienen de las fuentes sino de pasos posteriores del pipeline
@@ -362,7 +366,7 @@ export function fusionarContrato(existente, nuevo) {
   const elegidas = {};
   for (const campo of campos) {
     const regla = REGLAS_CAMPO[campo];
-    if (campo === CAMPO_ORIGEN || FECHAS_VERIFICACION.has(campo) || Object.hasOwn(CAMPO_DE_CODIGO, campo)) {
+    if (campo === CAMPO_ORIGEN || campo === CAMPO_FECHA_ALTA || FECHAS_VERIFICACION.has(campo) || Object.hasOwn(CAMPO_DE_CODIGO, campo)) {
       continue; // Se calculan aparte
     } else if (regla) {
       fusionado[campo] = regla(principal, secundaria, existente);
@@ -390,6 +394,10 @@ export function fusionarContrato(existente, nuevo) {
   for (const [campo, campoFecha] of Object.entries(CAMPOS_VERIFICADOS)) {
     aplicarVerificacion(fusionado, origen, campo, campoFecha, [existente, nuevo]);
   }
+
+  // La fecha de alta es la de la versión almacenada, tenga o no
+  if (Object.hasOwn(existente, CAMPO_FECHA_ALTA)) fusionado[CAMPO_FECHA_ALTA] = existente[CAMPO_FECHA_ALTA];
+  else delete fusionado[CAMPO_FECHA_ALTA];
 
   const camposConOrigen = Object.keys(origen).sort();
   if (camposConOrigen.length > 0) {
@@ -449,9 +457,11 @@ function prepararNuevo(contrato) {
  *
  * @param {object[]} existentes - Contratos almacenados (todos con id)
  * @param {object[]} lote - Contratos que llegan en esta carga
+ * @param {string} [fechaAlta] - Fecha y hora ISO de la integración, que se anota
+ *   en los contratos nuevos; sin ella no se anota
  * @returns {{ contratos: object[], resumen: { recibidos: number, anadidos: number, modificados: number, sin_cambios: number } }}
  */
-export function integrarLote(existentes, lote) {
+export function integrarLote(existentes, lote, fechaAlta) {
   // Indexar lo almacenado por id (fusionando si ya hubiera duplicados)
   const mapa = new Map();
   for (const contrato of existentes) {
@@ -463,6 +473,12 @@ export function integrarLote(existentes, lote) {
   for (const contrato of lote) {
     const nuevo = prepararNuevo(contrato);
     mapa.set(nuevo.id, mapa.has(nuevo.id) ? fusionarContrato(mapa.get(nuevo.id), nuevo) : nuevo);
+  }
+
+  if (fechaAlta) {
+    for (const [id, contrato] of mapa) {
+      if (!antes.has(id)) mapa.set(id, { ...contrato, [CAMPO_FECHA_ALTA]: fechaAlta });
+    }
   }
 
   const resumen = { recibidos: lote.length, anadidos: 0, modificados: 0, sin_cambios: 0 };

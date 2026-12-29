@@ -21,7 +21,7 @@ import { CAMPOS_LISTADO, CAMPOS_DETALLE, CAMPOS_EMPRESA_LOTE } from './lib/datos
 import { CAMPOS_COMPLETITUD } from './lib/completitud.js';
 import { CAMPOS_FECHA } from './lib/fechas.js';
 import { CAMPOS_CLAVE_DUPLICADO } from './lib/clave-contrato.js';
-import { CAMPO_CODIGO, CAMPO_ORIGEN } from './lib/origen-campos.js';
+import { CAMPO_CODIGO, CAMPO_FECHA_ALTA, CAMPO_ORIGEN } from './lib/origen-campos.js';
 import { FUENTE, FUENTES_VALIDAS } from './lib/fuentes.js';
 import { TIPO, TIPOS_VALIDOS } from './lib/tipos.js';
 import { TIPO_OTROS_ANTIGUO } from './correcciones/004-tipos-contrato.js';
@@ -102,6 +102,7 @@ const deTed = (cambios = {}) => almacenado({
   ...cambios,
 });
 
+const FECHA_ALTA = '2026-12-21T16:00:00.000Z';
 const ordenados = nombres => [...new Set(nombres)].sort();
 const camposDelPaso = paso => ordenados(CAMPOS_ESQUEMA.filter(n => ESQUEMA_CONTRATO[n].paso === paso));
 const enElEsquema = nombres => nombres.filter(n => !CAMPOS_ESQUEMA.includes(n));
@@ -127,13 +128,17 @@ console.log('\n📋 Tests: campos que escribe el pipeline');
 
   const transformados = [...dorados, ...ted];
   assertDeep('los campos de transform.js son los del esquema',
-    ordenados(transformados.flatMap(Object.keys)), camposDelPaso(PASO.TRANSFORM));
-  assertDeep('la integración añade el origen de los campos', camposDelPaso(PASO.INTEGRACION), [CAMPO_ORIGEN]);
+    ordenados(transformados.flatMap(Object.keys).filter(n => n !== CAMPO_FECHA_ALTA)), camposDelPaso(PASO.TRANSFORM));
+  assertDeep('la integración añade el origen de los campos y la fecha de alta',
+    camposDelPaso(PASO.INTEGRACION), ordenados([CAMPO_ORIGEN, CAMPO_FECHA_ALTA]));
   assertDeep('los de entidades son los derivados de la integración', camposDelPaso(PASO.ENTIDADES), ordenados(CAMPOS_DERIVADOS));
   assertDeep('los campos de cada lote son los de ESQUEMA_LOTE',
     ordenados(transformados.flatMap(c => c.lotes || []).flatMap(Object.keys)), ordenados(Object.keys(ESQUEMA_LOTE)));
-  // esperado.json guarda con una marca los estados que dependen del día de ejecución
-  const conEstado = [...dorados.map(c => ({ ...c, estado: ESTADO.EN_LICITACION })), ...ted];
+  // esperado.json guarda con una marca los estados y la fecha de alta, que dependen del día de ejecución
+  const conEstado = [
+    ...dorados.map(c => ({ ...c, estado: ESTADO.EN_LICITACION, [CAMPO_FECHA_ALTA]: FECHA_ALTA })),
+    ...ted,
+  ];
   assertDeep('lo que escribe transform.js cumple el esquema', conEstado.flatMap(erroresDelEsquema), []);
   assertDeep('…y sus códigos están en las tablas', transformados.flatMap(codigosFueraDeTabla), []);
 }

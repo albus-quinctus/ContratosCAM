@@ -20,6 +20,8 @@ const {
   inicializarModalSobre,
 } = window.Comun;
 
+// Tipo de los feeds de contratos nuevos
+const TIPO_ATOM = 'application/atom+xml';
 // Contratos que se listan, los publicados más recientemente
 const MAX_RECIENTES = 20;
 // Barras de cuota: la del primero y la de todos los que se listan
@@ -77,6 +79,20 @@ function pintarCifras(organismo, entradas) {
     [EstadoUrl.PARAMETRO.ANIOS]: EstadoUrl.listaAnios(
       entradas.filter(entrada => suyos.has(EstadoUrl.anioDeEntrada(entrada)))),
   });
+}
+
+/**
+ * Enlaza su feed de contratos nuevos, a la vista y para los lectores de feeds.
+ * @param {{ nombre: string, feed: string }} organismo
+ */
+function pintarFeed({ nombre, feed }) {
+  document.getElementById('enlace-feed').href = feed;
+  const alternativo = document.createElement('link');
+  alternativo.rel = 'alternate';
+  alternativo.type = TIPO_ATOM;
+  alternativo.title = nombre;
+  alternativo.href = feed;
+  document.head.append(alternativo);
 }
 
 /**
@@ -253,6 +269,7 @@ async function init() {
   pintarCabecera(organismo);
   document.getElementById('organismo-ficha').hidden = false;
   pintarCifras(organismo, indice.archivos);
+  pintarFeed(organismo);
   pintarConcentracion(organismo, aniosPorDefecto);
   pintarIndicadores(organismo);
   pintarProcedimientos(organismo);

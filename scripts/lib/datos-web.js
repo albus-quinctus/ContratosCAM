@@ -639,20 +639,31 @@ function repartoProcedimientos(contratos, calculos) {
 }
 
 /**
- * Fichero de cada organismo: sale solo de su nombre, así que no cambia de un
- * build a otro aunque cambie el orden.
+ * Fichero de cada organismo (ver archivosPorNombre).
  * @param {string[]} nombres - Sin repetidos
+ * @param {number} [largo] - Caracteres del hash
+ * @returns {Map<string, string>}
+ */
+export function archivosOrganismos(nombres, largo) {
+  return archivosPorNombre(nombres, 'organismos', largo);
+}
+
+/**
+ * Fichero de cada nombre: sale solo de él, así que no cambia de un build a otro
+ * aunque cambie el orden.
+ * @param {string[]} nombres - Sin repetidos
+ * @param {string} colectivo - De quiénes son, para el mensaje de error
  * @param {number} [largo] - Caracteres del hash
  * @returns {Map<string, string>} El fichero de cada nombre
  * @throws {Error} Si dos nombres dan el mismo
  */
-export function archivosOrganismos(nombres, largo = LARGO_ID_ORGANISMO) {
+export function archivosPorNombre(nombres, colectivo, largo = LARGO_ID_ORGANISMO) {
   const archivos = new Map();
   const usados = new Map();
   for (const nombre of nombres) {
     const id = crypto.createHash('sha256').update(nombre).digest('hex').slice(0, largo);
     if (usados.has(id)) {
-      throw new Error(`Los organismos «${usados.get(id)}» y «${nombre}» comparten fichero (${id})`);
+      throw new Error(`Los ${colectivo} «${usados.get(id)}» y «${nombre}» comparten fichero (${id})`);
     }
     usados.set(id, nombre);
     archivos.set(nombre, `${id}.json`);

@@ -71,6 +71,21 @@ const INDICE_DESCARGAS_URLS = Object.freeze([
   window.I18n.urlRaiz + RUTA_DESCARGAS + ARCHIVO_INDICE_DESCARGAS,
   '/' + RUTA_DESCARGAS + ARCHIVO_INDICE_DESCARGAS,
 ]);
+// Feeds Atom de los contratos nuevos. Carpeta, ficheros, índice y versión deben
+// coincidir con los de scripts/lib/feeds-web.js (lo comprueba
+// scripts/_qa-datos-web.js).
+const RUTA_FEEDS = 'data/feeds/';
+const DIR_FEEDS_ORGANISMOS = 'organismos/';
+const DIR_FEEDS_EMPRESAS = 'empresas/';
+const ARCHIVO_INDICE_FEEDS = 'indice.json';
+const VERSION_FEEDS = 1;
+const INDICE_FEEDS_URLS = Object.freeze([
+  window.I18n.urlRaiz + RUTA_FEEDS + ARCHIVO_INDICE_FEEDS,
+  '/' + RUTA_FEEDS + ARCHIVO_INDICE_FEEDS,
+]);
+// El id de un organismo es el nombre de su fichero de cifras, sin la extensión
+const EXTENSION_DATOS = /\.json$/;
+const EXTENSION_FEED = '.xml';
 const META_URLS = Object.freeze([
   window.I18n.urlRaiz + 'data/processed/meta.json',
   '/data/processed/meta.json',
@@ -181,7 +196,8 @@ function cargarResumenRanking() {
  * Carga las cifras de un organismo (ver resumenOrganismosWeb en
  * scripts/lib/datos-web.js): busca su fichero en el índice de organismos.
  * @param {string} nombre
- * @returns {Promise<object|null>} null si no hay ningún organismo con ese nombre
+ * @returns {Promise<object|null>} Sus cifras, con la URL de su feed en `feed`;
+ *   null si no hay ningún organismo con ese nombre
  * @throws {Error} Si no se puede cargar o no tiene el formato esperado
  */
 async function cargarOrganismo(nombre) {
@@ -194,7 +210,25 @@ async function cargarOrganismo(nombre) {
   };
   const { organismos } = await pedir(ARCHIVO_INDICE_ORGANISMOS, json => Array.isArray(json.organismos));
   const entrada = organismos.find(o => o.nombre === nombre);
-  return entrada ? pedir(entrada.archivo, json => Boolean(json.importes)) : null;
+  if (!entrada) return null;
+  const cifras = await pedir(entrada.archivo, json => Boolean(json.importes));
+  const feed = entrada.archivo.replace(EXTENSION_DATOS, EXTENSION_FEED);
+  return { ...cifras, feed: window.I18n.urlRaiz + RUTA_FEEDS + DIR_FEEDS_ORGANISMOS + feed };
+}
+
+// Índice de los feeds de empresa ya pedido (una sola vez por página)
+let indiceFeedsPedido = null;
+
+/**
+ * @param {string} clave - La de la empresa en el ranking
+ * @returns {Promise<string|null>} URL de su feed; null si no tiene o no se puede saber
+ */
+async function cargarFeedEmpresa(clave) {
+  indiceFeedsPedido ??= cargarPrimeraUrl(INDICE_FEEDS_URLS,
+    json => Boolean(json) && json.version === VERSION_FEEDS && Boolean(json.empresas));
+  const encontrado = await indiceFeedsPedido;
+  if (!encontrado || !Object.hasOwn(encontrado.json.empresas, clave)) return null;
+  return window.I18n.urlRaiz + RUTA_FEEDS + DIR_FEEDS_EMPRESAS + encontrado.json.empresas[clave];
 }
 
 /**
@@ -755,6 +789,7 @@ window.DatosCAM = Object.freeze({
   resumeListados,
   cargarCompletitud,
   cargarOrganismo,
+  cargarFeedEmpresa,
   cargarDescargas,
   montarSelectorAnios,
   mostrarPeriodo,

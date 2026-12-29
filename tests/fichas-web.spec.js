@@ -12,6 +12,7 @@
 import { test, expect } from '@playwright/test';
 import { CalculosCAM, RankingCAM, Comun } from '../scripts/lib/calculos-web.js';
 import { PROCEDIMIENTO } from '../scripts/lib/procedimientos.js';
+import { RUTA_FEEDS, ARCHIVO_INDICE_FEEDS, DIR_FEEDS_EMPRESAS } from '../scripts/lib/feeds-web.js';
 import { listadosPorDefecto, RUTA_DATOS } from './listados.js';
 import { ARCHIVOS_CHART, leerTraducciones } from './utilidades.js';
 
@@ -73,6 +74,10 @@ for (const idioma of IDIOMAS) {
     await expect(page.locator('#titulo-recientes'))
       .toHaveText(leerTraducciones(idioma.codigo).organismo.recientes);
     await expect(page.locator('#tabla-recientes tr a[href*="contrato="]').first()).toBeVisible();
+    const feed = await page.locator('#enlace-feed').getAttribute('href');
+    expect(feed).toContain('data/feeds/organismos/');
+    await expect(page.locator(`head link[type="application/atom+xml"][href="${feed}"]`)).toHaveCount(1);
+    expect((await request.get(feed)).status()).toBe(200);
     expect(errores).toEqual([]);
   });
 }
@@ -144,6 +149,16 @@ test('el modal de una empresa con UTE muestra sus socios y enlaza a los organism
   await expect(page.locator('.modal-socios-ute tbody tr')).toHaveCount(socios.length);
   await expect(page.locator('.modal-socios-ute tbody tr').first()).toContainText(socios[0].nombre);
   await expect(page.locator('a.modal-organismo-tag').first()).toHaveAttribute('href', /organismo\.html\?organismo=/);
+});
+
+test('el modal de una empresa con feed lo enlaza', async ({ page, request }) => {
+  const { empresas } = await (await request.get(`/${RUTA_FEEDS}/${ARCHIVO_INDICE_FEEDS}`)).json();
+  const empresa = (await rankingPublicado(request)).find(e => Object.hasOwn(empresas, e.clave));
+  await page.route(ARCHIVOS_CHART, cortar => cortar.abort());
+  await abrirRanking(page, `${RUTA_RANKING}?empresa=${encodeURIComponent(empresa.clave)}`);
+  const enlace = page.locator('.modal-empresa-feed a');
+  await expect(enlace).toHaveAttribute('href', new RegExp(`${DIR_FEEDS_EMPRESAS}${empresas[empresa.clave]}$`));
+  expect((await request.get(await enlace.getAttribute('href'))).status()).toBe(200);
 });
 
 test('la ficha de un organismo muestra cada indicador con su cobertura, fórmula y metodología', async ({ page, request }) => {

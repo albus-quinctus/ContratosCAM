@@ -25,6 +25,7 @@ import {
   DIR_ORGANISMOS, ARCHIVO_INDICE_ORGANISMOS, VERSION_ORGANISMOS,
   RUTA_DESCARGAS, ARCHIVO_INDICE_DESCARGAS, VERSION_DESCARGAS, csvDeArchivo, indiceDescargas,
 } from './lib/datos-web.js';
+import { RUTA_FEEDS, DIR_FEEDS_ORGANISMOS, DIR_FEEDS_EMPRESAS, ARCHIVO_INDICE_FEEDS, VERSION_FEEDS } from './lib/feeds-web.js';
 import { CalculosCAM, RankingCAM, Comun } from './lib/calculos-web.js';
 import { buscarNifsEnCarpeta } from './lib/privacidad.js';
 import { nifsSinEnmascarar } from './lib/enmascarar-nif.js';
@@ -721,6 +722,17 @@ assert('ARCHIVO_INDICE_ORGANISMOS de datos.js coincide con el de scripts/lib/dat
   valorConstante(leerJsWeb('datos.js'), 'ARCHIVO_INDICE_ORGANISMOS'), ARCHIVO_INDICE_ORGANISMOS);
 assert('VERSION_ORGANISMOS de datos.js coincide con la de scripts/lib/datos-web.js',
   numeroConstante(leerJsWeb('datos.js'), 'VERSION_ORGANISMOS'), VERSION_ORGANISMOS);
+
+assert('RUTA_FEEDS de datos.js coincide con la de scripts/lib/feeds-web.js',
+  valorConstante(leerJsWeb('datos.js'), 'RUTA_FEEDS'), `${RUTA_FEEDS}/`);
+assert('DIR_FEEDS_ORGANISMOS de datos.js coincide con el de scripts/lib/feeds-web.js',
+  valorConstante(leerJsWeb('datos.js'), 'DIR_FEEDS_ORGANISMOS'), DIR_FEEDS_ORGANISMOS);
+assert('DIR_FEEDS_EMPRESAS de datos.js coincide con el de scripts/lib/feeds-web.js',
+  valorConstante(leerJsWeb('datos.js'), 'DIR_FEEDS_EMPRESAS'), DIR_FEEDS_EMPRESAS);
+assert('ARCHIVO_INDICE_FEEDS de datos.js coincide con el de scripts/lib/feeds-web.js',
+  valorConstante(leerJsWeb('datos.js'), 'ARCHIVO_INDICE_FEEDS'), ARCHIVO_INDICE_FEEDS);
+assert('VERSION_FEEDS de datos.js coincide con la de scripts/lib/feeds-web.js',
+  numeroConstante(leerJsWeb('datos.js'), 'VERSION_FEEDS'), VERSION_FEEDS);
 
 console.log('\n📋 Tests: etiquetas de tipo y procedimiento (src/web/locales)');
 

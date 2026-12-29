@@ -31,6 +31,7 @@ import { ESQUEMA_OTROS } from './lib/nif-adjudicatario.js';
 import { limpiarTexto } from './lib/texto.js';
 import { esNifDeUte } from './lib/entity-resolver.js';
 import { INDICE_ARCHIVO } from './lib/almacen-contratos.js';
+import { CAMPO_FECHA_ALTA } from './lib/origen-campos.js';
 import { assert, assertDeep, terminar } from './lib/qa.js';
 
 const ESPERADO_FILE = path.join(DIR_FIXTURES, 'esperado.json');
@@ -53,6 +54,11 @@ const CAMPOS_SEGUN_FECHA_ACTUAL = Object.freeze([
     depende: c => [ESTADO_LEGACY.PUBLICADO, null].includes(c.estado_xml) && ESTADOS_SEGUN_ANTIGUEDAD.includes(c.estado),
   },
   { registros: resultado => resultado.indice.cargas, campo: 'fecha', depende: () => true },
+  {
+    registros: resultado => Object.values(resultado.transform),
+    campo: CAMPO_FECHA_ALTA,
+    depende: c => CAMPO_FECHA_ALTA in c,
+  },
 ]);
 
 /** Buzones de la plataforma que aparecen en los textos: no son de ninguna persona */
