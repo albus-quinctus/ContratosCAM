@@ -19,7 +19,12 @@
  * revisión. Los nombres de NOMBRES_SIN_ASIGNAR nunca se asignan por nombre.
  *
  * Las personas físicas no se identifican por su DNI, que se publica
- * enmascarado, sino por un id correlativo (ver seudonimizarPersonas).
+ * enmascarado, sino por un id correlativo (ver seudonimizarPersonas). Una
+ * sociedad (se reconoce por su nombre) publicada con un NIF de persona física
+ * nunca recibe ese id.
+ *
+ * Una empresa publicada con su NIF mal escrito se junta según las reglas de
+ * lib/unificacion-nif.js.
  *
  * El nombre que publica la fuente se conserva en `adjudicatario_original`
  * cuando la resolución lo sustituye por el canónico.
@@ -29,8 +34,9 @@
  */
 
 import { nifFiable, estadoNif } from './nif.js';
-import { enmascararNif, esNifPersonaFisica, esNifEnmascarado } from './enmascarar-nif.js';
-import { NOMBRES_SIN_ASIGNAR } from './empresas-conocidas.js';
+import { enmascararNif, esNifPersonaFisica, esNifEnmascarado, SEPARADOR_NIF_NOMBRE } from './enmascarar-nif.js';
+import { NOMBRES_SIN_ASIGNAR, PATRONES_ADJUDICATARIO_GENERICO } from './empresas-conocidas.js';
+import { esSociedadPorNombre, cifrasCoinciden, candidatosDeErrata, equivalenciasNif } from './unificacion-nif.js';
 import { REGLAS_ORGANISMO } from './organismos-conocidos.js';
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -38,9 +44,25 @@ import { REGLAS_ORGANISMO } from './organismos-conocidos.js';
 // ─────────────────────────────────────────────────────────────────────────────
 
 /**
+ * Siglas societarias que se escriben separadas ("S. L.", "S L U") y que la
+ * clave junta. Las más largas van primero para que "s a u" no quede en "sa u".
+ */
+const SIGLAS_SOCIETARIAS = Object.freeze(['slne', 'sau', 'slu', 'slp', 'sll', 'sal', 'scl', 'aie', 'ute', 'sa', 'sl', 'sc']);
+
+/** Cada sigla escrita letra a letra, como palabra suelta que no abre el nombre */
+const PATRONES_SIGLA_SEPARADA = Object.freeze(SIGLAS_SOCIETARIAS.map(sigla => Object.freeze({
+  patron: new RegExp(`(?<= )${[...sigla].join(' ')}(?![a-z0-9])`, 'g'),
+  sigla,
+})));
+
+/** Guiones que no unen dos partes de una palabra: con un espacio o un extremo a algún lado */
+const PATRON_GUION_SUELTO = /(?<=^|\s)[-–—]+|[-–—]+(?=\s|$)/g;
+
+/**
  * Genera una clave de comparación normalizada para un nombre de empresa.
- * Elimina puntuación societaria (comas, puntos, punto y coma), tildes,
- * y diferencias de mayúsculas. Conserva las letras de la forma jurídica
+ * Elimina puntuación societaria (comas, puntos, punto y coma), los guiones
+ * sueltos, tildes y diferencias de mayúsculas, y junta las siglas societarias
+ * escritas separadas. Conserva las letras de la forma jurídica
  * (SL, SA, SLU, SAU) para evitar fusionar empresas con distinta personalidad.
  *
  * @example
@@ -48,18 +70,22 @@ import { REGLAS_ORGANISMO } from './organismos-conocidos.js';
  *   claveEmpresa("Recio, S.L.")  → "recio sl"
  *   claveEmpresa("RECIO S.L.")   → "recio sl"
  *   claveEmpresa("RECIO SL")     → "recio sl"
+ *   claveEmpresa("RECIO, S. L.") → "recio sl"
+ *   claveEmpresa("RECIO - S.L.") → "recio sl"
  *   claveEmpresa("RECIO, S.A.")  → "recio sa"  ← distinta
  *
  * @param {string} nombre
  * @returns {string}
  */
 export function claveEmpresa(nombre) {
-  return nombre
+  const limpio = nombre
     .toLowerCase()
     .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
     .replace(/[.,;]/g, '')
+    .replace(PATRON_GUION_SUELTO, ' ')
     .replace(/\s+/g, ' ')
     .trim();
+  return PATRONES_SIGLA_SEPARADA.reduce((clave, { patron, sigla }) => clave.replace(patron, sigla), limpio);
 }
 
 /**
@@ -70,6 +96,18 @@ export function claveEmpresa(nombre) {
  */
 export function claveAdjudicatario(adjudicacion) {
   return adjudicacion.nif_adjudicatario || claveEmpresa(adjudicacion.adjudicatario);
+}
+
+/**
+ * Indica si el texto publicado como adjudicatario no es una empresa sino un
+ * genérico como «Varios adjudicatarios».
+ * @param {string|null} nombre
+ * @returns {boolean}
+ */
+export function esAdjudicatarioGenerico(nombre) {
+  if (!nombre) return false;
+  const clave = claveEmpresa(nombre);
+  return PATRONES_ADJUDICATARIO_GENERICO.some(patron => patron.test(clave));
 }
 
 /**
@@ -158,6 +196,12 @@ export const FUENTE_ORGANISMO = Object.freeze({
   MANUAL: 'manual',   // editada a mano en entities.json
 });
 
+/** Origen de una entrada del registro de empresas (campo `fuente`) */
+export const FUENTE_EMPRESA = Object.freeze({
+  AUTO: 'auto',       // detectada por construirRegistro a partir de los datos
+  MANUAL: 'manual',   // editada a mano en entities.json
+});
+
 /**
  * Mezcla los organismos del código con los guardados en el registro.
  * Prevalece el código: de una entrada guardada con la misma clave se
@@ -211,8 +255,9 @@ export const VIA_RESOLUCION = Object.freeze({
   NIF: 'nif',                       // NIF fiable
   NIF_AGRUPADO: 'nif_agrupado',     // NIF no fiable, agrupado por un nombre con candidato único
   NOMBRE: 'nombre',                 // Sin NIF, agrupado por un nombre con candidato único
-  NIF_NO_VALIDO: 'nif_no_valido',   // NIF no fiable sin agrupar: se queda con su NIF
+  NIF_NO_VALIDO: 'nif_no_valido',   // NIF no fiable sin agrupar: id propio de su NIF y nombre
   SIN_MATCH: 'sin_match',           // Sin NIF y sin candidato único: id provisional
+  GENERICO: 'generico',             // No es una empresa («Varios adjudicatarios»): sin entidad
 });
 
 /** Motivo por el que un contrato queda anotado para revisión manual */
@@ -304,14 +349,17 @@ function identificadorFiable(id) {
 }
 
 /**
- * Clave con la que se reconoce a una persona física ya publicada: su NIF
- * enmascarado y su nombre.
- * @param {string} nif - NIF completo o ya enmascarado
+ * Id de un contrato con un NIF no fiable que no se agrupa: su NIF y su nombre.
+ * El NIF solo no identifica a nadie (los de relleno o enmascarados los
+ * comparten empresas y personas distintas). El de una persona física va
+ * enmascarado, así que el id no cambia al publicarlo; con él se reconoce
+ * también a las personas ya publicadas.
+ * @param {string} nif - Completo o ya enmascarado
  * @param {string} nombre
  * @returns {string}
  */
-function clavePersona(nif, nombre) {
-  return `${enmascararNif(nif)}|${claveEmpresa(nombre)}`;
+function idNifNoFiable(nif, nombre) {
+  return `${enmascararNif(nif)}${SEPARADOR_NIF_NOMBRE}${claveEmpresa(nombre)}`;
 }
 
 /**
@@ -348,10 +396,11 @@ export function seudonimizarPersonas(contratos, registro = { empresas: {} }) {
 
   for (const c of contratos) {
     const nombre = nombreDeFuente(c);
+    if (esIdPersona(c.entity_id)) ultimo = Math.max(ultimo, numeroIdPersona(c.entity_id));
+    if (esSociedadPorNombre(nombre)) continue;
     if (esIdPersona(c.entity_id)) {
-      ultimo = Math.max(ultimo, numeroIdPersona(c.entity_id));
       if (nombre && (esNifEnmascarado(c.nif_adjudicatario) || esNifPersonaFisica(c.nif_adjudicatario))) {
-        const clave = clavePersona(c.nif_adjudicatario, nombre);
+        const clave = idNifNoFiable(c.nif_adjudicatario, nombre);
         if (!idsPorClave.has(clave)) idsPorClave.set(clave, new Set());
         idsPorClave.get(clave).add(c.entity_id);
       }
@@ -371,7 +420,7 @@ export function seudonimizarPersonas(contratos, registro = { empresas: {} }) {
   for (const [nif, grupo] of grupos) {
     const candidatos = new Set(grupo
       .filter(c => nombreDeFuente(c))
-      .flatMap(c => [...(idsPorClave.get(clavePersona(nif, nombreDeFuente(c))) ?? [])]));
+      .flatMap(c => [...(idsPorClave.get(idNifNoFiable(nif, nombreDeFuente(c))) ?? [])]));
     if (candidatos.size === 1) {
       idPorNif.set(nif, [...candidatos][0]);
       continue;
@@ -383,6 +432,7 @@ export function seudonimizarPersonas(contratos, registro = { empresas: {} }) {
   }
 
   const seudonimizados = contratos.map(c => {
+    if (esSociedadPorNombre(nombreDeFuente(c))) return { ...c, nif_adjudicatario: enmascararNif(c.nif_adjudicatario) };
     const id = idPorNif.get(c.nif_adjudicatario)
       ?? (esNifEnmascarado(c.nif_adjudicatario) && esIdPersona(c.entity_id) ? c.entity_id : null);
     return { ...c, nif_adjudicatario: id ?? enmascararNif(c.nif_adjudicatario) };
@@ -395,8 +445,9 @@ export function seudonimizarPersonas(contratos, registro = { empresas: {} }) {
  * Quita del registro las entradas cuya clave es el NIF de una persona física.
  * Su nombre canónico y sus aliases pasan al id de la persona, si se conoce y
  * aún no tiene entrada; el resto se descarta (construirRegistro la vuelve a
- * crear con el id a partir de los contratos). Los aliases_sin_nif se
- * recalculan en construirRegistro.
+ * crear con el id a partir de los contratos). También se quitan las personas
+ * cuyos nombres son todos de sociedad. Los aliases_sin_nif se recalculan en
+ * construirRegistro.
  *
  * @param {object} registro - Registro maestro (no se modifica)
  * @param {Map<string, string>} idPorNif - De seudonimizarPersonas
@@ -406,7 +457,9 @@ export function quitarNifsPersonaDelRegistro(registro, idPorNif) {
   const empresas = {};
   for (const [clave, empresa] of Object.entries(registro.empresas || {})) {
     if (!esNifPersonaFisica(clave)) {
-      empresas[clave] = empresa;
+      const soloSociedades = esIdPersona(clave)
+        && [empresa.nombre_canonico, ...(empresa.aliases || [])].every(esSociedadPorNombre);
+      if (!soloSociedades) empresas[clave] = empresa;
       continue;
     }
     const id = idPorNif.get(clave);
@@ -432,12 +485,13 @@ export function indiceNifsPorNombre(registro, nombresExcluidos = NOMBRES_SIN_ASI
   const anotar = (clave, nif) => {
     if (clavesExcluidas.has(clave)) return;
     if (!indice.has(clave)) indice.set(clave, new Set());
-    indice.get(clave).add(nif);
+    indice.get(clave).add(registro.nifs_equivalentes?.[nif] ?? nif);
   };
 
   for (const [nif, empresa] of Object.entries(registro.empresas || {})) {
     if (!identificadorFiable(nif)) continue;
     for (const nombre of [empresa.nombre_canonico, ...(empresa.aliases || [])]) {
+      if (esIdPersona(nif) && esSociedadPorNombre(nombre)) continue;
       anotar(claveEmpresa(nombre), nif);
     }
   }
@@ -499,14 +553,31 @@ export class EntityResolver {
   }
 
   /**
+   * Resultado de asignar un adjudicatario a la empresa de un NIF.
+   *
+   * @param {string} nif
+   * @param {string} nombre
+   * @param {string} via
+   * @param {string[]} candidatos
+   * @returns {{ entityId: string, nombreCanónico: string, via: string, candidatos: string[] }}
+   */
+  _asignar(nif, nombre, via, candidatos) {
+    return { entityId: nif, nombreCanónico: this._canonicoDe(nif, nombre), via, candidatos };
+  }
+
+  /**
    * Resuelve la identidad de un adjudicatario.
    *
-   * 1. NIF fiable: es la entidad (vía NIF).
+   * 1. NIF fiable: es la entidad (vía NIF), o la de su NIF principal.
    * 2. Si no, se buscan los NIF fiables que usan ese nombre (candidatos). Con
    *    un único candidato se agrupa con él (NIF_AGRUPADO si el contrato traía
    *    un NIF no fiable, NOMBRE si no traía NIF). Se aplica igual a un NIF de
    *    formato desconocido o de relleno, que tampoco identifican a nadie.
-   * 3. NIF no fiable y sin candidato único: se queda con su NIF (NIF_NO_VALIDO).
+   *    Si hay varios y el NIF es una errata revisada, vale el correcto. Una sociedad con el NIF enmascarado
+   *    solo se agrupa si además coinciden las cifras visibles; si no, se
+   *    identifica por su nombre.
+   * 3. NIF no fiable y sin candidato único (NIF_NO_VALIDO): id compuesto por su
+   *    NIF y su nombre, y conserva el nombre de la fuente.
    * 4. Sin NIF y sin candidato único: sin entidad (SIN_MATCH).
    *
    * @param {string|null} adjudicatario - Nombre del adjudicatario (el de la fuente)
@@ -517,29 +588,30 @@ export class EntityResolver {
     if (!adjudicatario) return { entityId: null, nombreCanónico: null, via: null, candidatos: [] };
 
     if (identificadorFiable(nif)) {
-      return {
-        entityId: nif,
-        nombreCanónico: this._canonicoDe(nif, adjudicatario),
-        via: VIA_RESOLUCION.NIF,
-        candidatos: [],
-      };
+      return this._asignar(this.registro.nifs_equivalentes?.[nif] ?? nif, adjudicatario, VIA_RESOLUCION.NIF, []);
     }
 
     const candidatos = [...(this._nifsPorClave.get(claveEmpresa(adjudicatario)) ?? [])].sort();
-    if (candidatos.length === 1) {
-      const [candidato] = candidatos;
+    const via = nif ? VIA_RESOLUCION.NIF_AGRUPADO : VIA_RESOLUCION.NOMBRE;
+
+    if (esNifEnmascarado(nif) && esSociedadPorNombre(adjudicatario)) {
+      const coincidentes = candidatos.filter(candidato => cifrasCoinciden(nif, candidato));
+      if (coincidentes.length === 1) return this._asignar(coincidentes[0], adjudicatario, via, coincidentes);
       return {
-        entityId: candidato,
-        nombreCanónico: this._canonicoDe(candidato, adjudicatario),
-        via: nif ? VIA_RESOLUCION.NIF_AGRUPADO : VIA_RESOLUCION.NOMBRE,
-        candidatos,
+        entityId: claveEmpresa(adjudicatario),
+        nombreCanónico: adjudicatario,
+        via: VIA_RESOLUCION.NIF_NO_VALIDO,
+        candidatos: coincidentes,
       };
     }
 
+    const elegibles = candidatos.length > 1 && nif ? candidatosDeErrata(nif, candidatos) : candidatos;
+    if (elegibles.length === 1) return this._asignar(elegibles[0], adjudicatario, via, elegibles);
+
     if (nif) {
       return {
-        entityId: nif,
-        nombreCanónico: this._canonicoDe(nif, adjudicatario),
+        entityId: idNifNoFiable(nif, adjudicatario),
+        nombreCanónico: adjudicatario,
         via: VIA_RESOLUCION.NIF_NO_VALIDO,
         candidatos,
       };
@@ -571,8 +643,10 @@ export class EntityResolver {
  * y genera aliases. También agrupa contratos sin NIF por clave suave.
  *
  * Lee el nombre de la fuente (nombreDeFuente), no el canónico ya aplicado, y
- * solo aprende alias de NIF fiables: las entradas de NIF no fiable no
- * acumulan alias. Los aliases_sin_nif se recalculan desde cero en cada
+ * solo registra identificadores fiables: un NIF no fiable (de relleno,
+ * enmascarado, erróneo…) no da nombre ni alias a ninguna empresa, y se quitan
+ * las entradas automáticas que ejecuciones anteriores crearon con uno (las
+ * manuales se conservan). Los aliases_sin_nif se recalculan desde cero en cada
  * ejecución y solo incluyen nombres que apuntan a un único NIF fiable.
  *
  * @param {object[]} contratos - Array de contratos normalizados
@@ -585,13 +659,15 @@ export function construirRegistro(contratos, registroExistente = null, { nombres
   const registro = registroExistente
     ? JSON.parse(JSON.stringify(registroExistente))
     : { empresas: {}, aliases_sin_nif: {}, organismos: {} };
+  registro.empresas = Object.fromEntries(Object.entries(registro.empresas)
+    .filter(([id, { fuente }]) => fuente !== FUENTE_EMPRESA.AUTO || identificadorFiable(id)));
 
   // ── Paso 1: Agrupar nombres por NIF ────────────────────────────────────────
   const porNIF = new Map(); // nif → Map(nombre → frecuencia)
 
   for (const c of contratos) {
     const nombreFuente = nombreDeFuente(c);
-    if (!c.nif_adjudicatario || !nombreFuente) continue;
+    if (!identificadorFiable(c.nif_adjudicatario) || !nombreFuente) continue;
     if (!porNIF.has(c.nif_adjudicatario)) porNIF.set(c.nif_adjudicatario, new Map());
     const freq = porNIF.get(c.nif_adjudicatario);
     freq.set(nombreFuente, (freq.get(nombreFuente) || 0) + 1);
@@ -600,17 +676,17 @@ export function construirRegistro(contratos, registroExistente = null, { nombres
   // Crear/actualizar entradas en el registro
   for (const [nif, freq] of porNIF) {
     const nombre = nombreCanónico(freq);
-    const aliases = identificadorFiable(nif) ? [...freq.keys()].filter(n => n !== nombre) : [];
+    const aliases = [...freq.keys()].filter(n => n !== nombre);
 
     if (!registro.empresas[nif]) {
       registro.empresas[nif] = {
         nombre_canonico: nombre,
         aliases,
-        fuente: 'auto',
+        fuente: FUENTE_EMPRESA.AUTO,
       };
     } else {
       // Preservar nombre canónico si fue establecido manualmente
-      if (registro.empresas[nif].fuente !== 'manual') {
+      if (registro.empresas[nif].fuente !== FUENTE_EMPRESA.MANUAL) {
         registro.empresas[nif].nombre_canonico = nombre;
       }
       // Añadir aliases nuevos
@@ -619,6 +695,15 @@ export function construirRegistro(contratos, registroExistente = null, { nombres
       registro.empresas[nif].aliases = [...existentes];
     }
   }
+
+  // NIF que solo se diferencian en la letra, se recalculan desde cero
+  const clavesExcluidas = new Set(nombresExcluidos.map(claveEmpresa));
+  registro.nifs_equivalentes = equivalenciasNif(Object.entries(registro.empresas)
+    .map(([nif, { nombre_canonico: canonico, aliases = [] }]) => ({
+      nif,
+      claves: new Set([canonico, ...aliases].map(claveEmpresa).filter(clave => !clavesExcluidas.has(clave))),
+      contratos: [...(porNIF.get(nif)?.values() ?? [])].reduce((total, n) => total + n, 0),
+    })));
 
   // ── Paso 2: Agrupar contratos sin NIF por clave suave ──────────────────────
   // Se recalcula desde cero: una clave solo apunta a un NIF si ese nombre lo
@@ -722,7 +807,7 @@ export function aplicarResolucion(contratos, resolver) {
     const copia = { ...c };
 
     // Resolver empresa
-    if (c.adjudicatario) {
+    if (c.adjudicatario && !esAdjudicatarioGenerico(nombreDeFuente(c))) {
       const nombreFuente = nombreDeFuente(c);
       const r = resolver.resolverEmpresa(nombreFuente, c.nif_adjudicatario);
       const nombreFinal = r.nombreCanónico ?? nombreFuente;
@@ -770,6 +855,21 @@ export function aplicarResolucion(contratos, resolver) {
       }
     } else {
       copia.entity_id = null;
+      if (c.entity_id) {
+        cambios.push({
+          id: c.id,
+          via: VIA_RESOLUCION.GENERICO,
+          nif_adjudicatario: c.nif_adjudicatario ?? null,
+          estado_nif: c.nif_adjudicatario ? estadoNif(c.nif_adjudicatario) : null,
+          nombre_fuente: nombreDeFuente(c),
+          entity_id_antes: c.entity_id,
+          entity_id_despues: null,
+          adjudicatario_antes: c.adjudicatario,
+          adjudicatario_despues: c.adjudicatario,
+          gana_original: false,
+          candidatos: [],
+        });
+      }
     }
 
     // Resolver organismo
@@ -822,9 +922,13 @@ export function marcarUTE(contrato) {
  * Etiquetas de categoría para organismos públicos.
  * Orden de evaluación: las reglas más específicas van primero.
  */
-const REGLAS_CATEGORIA = [
+const REGLAS_CATEGORIA = Object.freeze([
   // Universidades (rectorados, gerencias, fundaciones universitarias)
   { regex: /rectorado de la universidad|rector de la universidad|gerencia de la universidad|universidad.*de madrid|universidad.*alcal[aá]|universidad.*carlos iii|universidad.*menéndez pelayo|universidad.*educaci[oó]n a distancia|consorcio madro[ñn]o/i, categoria: 'universidades', label: 'Universidades' },
+
+  // Agencias, entes y empresas de la Comunidad de Madrid. Antes que las reglas
+  // del Ayuntamiento de Madrid, que casan con «Organismo Autónomo … de Madrid»
+  { regex: /agencia.*vivienda social|agencia.*administraci[oó]n digital|agencia madrile[ñn]a|c[aá]mara de cuentas|asamblea de madrid|mesa de la asamblea|presidencia de la asamblea|consorcio regional de transportes|^canal (?:de isabel ii|extensia|gesti[oó]n)|hidr[aá]ulica santillana|ocio y deporte canal|^metro de madrid|madrid 112|agencia de contrataci[oó]n sanitaria|agencia de ciberseguridad|agencia log[ií]stica de la comunidad|madrid cultura y turismo|radio televisi[oó]n madrid|planifica madrid|instituto regional de seguridad y salud|reeducaci[oó]n y reinserci[oó]n del menor|bolet[ií]n oficial de la comunidad de madrid/i, categoria: 'entes_cam', label: 'Entes y agencias de la CAM' },
 
   // Distritos de Madrid
   { regex: /distrito de |distrito centro|junta municipal.*distrito/i, categoria: 'distritos_madrid', label: 'Distritos de Madrid' },
@@ -833,13 +937,10 @@ const REGLAS_CATEGORIA = [
   { regex: /ayuntamiento de madrid|informática del ayuntamiento de madrid|madrid calle 30|madrid destino|empresa municipal de transportes de madrid|empresa municipal de servicios funerarios|empresa municipal de la vivienda y suelo de madrid|organismo aut[oó]nomo.*madrid|coordinaci[oó]n general de la alcald[ií]a|tribunal econ[oó]mico.*madrid|[aá]rea de gobierno de/i, categoria: 'ayto_madrid', label: 'Ayuntamiento de Madrid' },
 
   // Consejerías de la Comunidad de Madrid
-  { regex: /consejer[ií]a de(?! administraci[oó]n)|comunidad de madrid.*consejer[ií]a/i, categoria: 'consejerias', label: 'Consejerías de la CAM' },
+  { regex: /consejer[ií]a de(?!legad| administraci[oó]n)|comunidad de madrid.*consejer[ií]a/i, categoria: 'consejerias', label: 'Consejerías de la CAM' },
 
   // Servicio Madrileño de Salud y hospitales
-  { regex: /servicio madrile[ñn]o de salud|hospital.*universitario|hospital.*general|hospital.*infanta|gerencia asistencial/i, categoria: 'salud', label: 'Salud (SERMAS y hospitales)' },
-
-  // Agencias y entes de la Comunidad de Madrid
-  { regex: /agencia.*vivienda social|agencia.*administraci[oó]n digital|agencia madrile[ñn]a|c[aá]mara de cuentas|asamblea de madrid|mesa de la asamblea|presidencia de la asamblea|consorcio regional de transportes/i, categoria: 'entes_cam', label: 'Entes y agencias de la CAM' },
+  { regex: /servicio madrile[ñn]o de salud|hospital.*universitario|hospital.*general|hospital.*infanta|gerencia asistencial|summa 112|centro de transfusi[oó]n|unidad central de radiodiagn[oó]stico|hospital (?:la fuenfr[ií]a|de guadarrama|virgen de la poveda)/i, categoria: 'salud', label: 'Salud (SERMAS y hospitales)' },
 
   // Plenos de ayuntamiento
   { regex: /pleno del ayuntamiento/i, categoria: 'aytos_pleno', label: 'Ayuntamientos (Pleno)' },
@@ -857,7 +958,7 @@ const REGLAS_CATEGORIA = [
   { regex: /mancomunidad/i, categoria: 'mancomunidades', label: 'Mancomunidades' },
 
   // Empresas municipales y consejos de administración
-  { regex: /consejo de administraci[oó]n|consejer[iao] delegad[ao]|empresa municipal|gerencia.*municipal|gerencia.*empresa|ente p[uú]blico|patrimonio municipal|instituto municipal|club de campo/i, categoria: 'empresas_municipales', label: 'Empresas y entes municipales' },
+  { regex: /consejo de administraci[oó]n|consejer(?:o|a|[ií]a) delegad[ao]|empresa municipal|gerencia.*municipal|gerencia.*empresa|ente p[uú]blico|patrimonio municipal|instituto municipal|club de campo/i, categoria: 'empresas_municipales', label: 'Empresas y entes municipales' },
 
   // Infraestructuras ferroviarias
   { regex: /adif|renfe|infraestructuras ferroviarias|seguridad ferroviaria/i, categoria: 'ferroviario', label: 'Sector ferroviario' },
@@ -870,7 +971,10 @@ const REGLAS_CATEGORIA = [
 
   // Asociaciones de desarrollo
   { regex: /asociaci[oó]n.*desarrollo|presidencia del centro iniciativas/i, categoria: 'desarrollo_rural', label: 'Desarrollo rural y local' },
-];
+]);
+
+/** Categoría de los organismos que no casan con ninguna regla */
+const CATEGORIA_OTROS = Object.freeze({ categoria: 'otros', label: 'Otros' });
 
 /**
  * Determina la categoría de un organismo público a partir de su nombre.
@@ -879,14 +983,14 @@ const REGLAS_CATEGORIA = [
  * @returns {{ categoria: string, label: string }} Categoría y etiqueta legible
  */
 export function categorizarOrganismo(nombre) {
-  if (!nombre) return { categoria: 'otros', label: 'Otros' };
+  if (!nombre) return { ...CATEGORIA_OTROS };
   for (const regla of REGLAS_CATEGORIA) {
     if (regla.regex.test(nombre)) {
       return { categoria: regla.categoria, label: regla.label };
     }
     
   }
-  return { categoria: 'otros', label: 'Otros' };
+  return { ...CATEGORIA_OTROS };
 }
 
 /**
@@ -899,7 +1003,7 @@ export function obtenerMapaCategorias() {
   for (const regla of REGLAS_CATEGORIA) {
     mapa[regla.categoria] = regla.label;
   }
-  mapa['otros'] = 'Otros';
+  mapa[CATEGORIA_OTROS.categoria] = CATEGORIA_OTROS.label;
   return mapa;
 }
 
@@ -920,7 +1024,7 @@ const PATRON_NIF_UTE = /^U\d/i;
  * @returns {boolean}
  */
 export function esNifDeUte(nif) {
-  return !!nif && PATRON_NIF_UTE.test(nif.trim());
+  return Boolean(nif) && PATRON_NIF_UTE.test(nif.trim());
 }
 
 /**

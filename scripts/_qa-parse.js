@@ -30,6 +30,7 @@ import path from 'path';
 import { execFileSync } from 'child_process';
 import { FEEDS_HISTORICO, feedDeFicheroSemanal, feedPorClave, periodosHistorico, urlAtomSemanal, urlZip } from './lib/feeds-placsp.js';
 import { FUENTE } from './lib/fuentes.js';
+import { compradorDelEstado } from './lib/filtro-cam.js';
 import { PROCEDIMIENTO } from './lib/procedimientos.js';
 import { TIPO } from './lib/tipos.js';
 import { TRAMITACION } from './lib/tramitacion.js';
@@ -38,8 +39,10 @@ import { ANIO_MINIMO_FECHA, ANIO_MAXIMO_FECHA } from './lib/fechas.js';
 import { UNIDAD_DURACION } from './lib/duracion.js';
 import { CODIGO_ESTADO_XML, ESTADOS_XML } from './lib/estados.js';
 import { erroresDelEsquema } from './lib/esquema-contrato.js';
+import { MAX_ERRORES_MOSTRADOS } from './lib/xml.js';
+import { CORRECCIONES } from './correcciones/index.js';
 import { assert, assertDeep, terminar } from './lib/qa.js';
-import { crearEntornoTemporal, ejecutarEnEntorno } from './lib/entorno-temporal.js';
+import { crearEntornoTemporal, ejecutarConSalida } from './lib/entorno-temporal.js';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Entorno de prueba
@@ -57,16 +60,7 @@ const SALIDA_PARSE = path.join(RAIZ, 'data/raw/parsed-licitaciones.json');
 const DIR_TED = path.join(RAIZ, 'data/raw/ted');
 const SALIDA_PARSE_TED = path.join(RAIZ, 'data/raw/parsed-ted.json');
 
-/**
- * Ejecuta un script del pipeline en la copia temporal.
- * @param {string} script - Nombre del fichero en scripts/
- * @param {string[]} [args]
- * @returns {{ codigo: number, salida: string }}
- */
-function ejecutar(script, args = []) {
-  const r = ejecutarEnEntorno(RAIZ, script, args);
-  return { codigo: r.status, salida: r.stdout + r.stderr };
-}
+const ejecutar = (script, args) => ejecutarConSalida(RAIZ, script, args);
 
 /** Contratos que ha dejado parse.js, por expediente */
 function parseados() {
@@ -111,7 +105,7 @@ const etiqueta = (nombre, valor) => (valor === undefined ? '' : `
  * Resultado de adjudicación de un lote.
  * Las ofertas y la formalización son opcionales: si no se indican, no se emiten
  * sus etiquetas (el resultado queda sin esos datos).
- * @param {{lote: string, empresa: string, nif: string, importe: number, ofertas?: number, formalizacion?: string, adjudicacion?: string,
+ * @param {{lote?: string, empresa: string, nif: string, importe: number, ofertas?: number, formalizacion?: string, adjudicacion?: string,
  *   pyme?: boolean, ofertaMinima?: number, ofertaMaxima?: number}} datos
  * @returns {string}
  */
@@ -126,7 +120,7 @@ function resultado({ lote, empresa, nif, importe, ofertas, formalizacion, adjudi
           <cac:PartyName><cbc:Name>${empresa}</cbc:Name></cac:PartyName>
         </cac:WinningParty>
         <cac:AwardedTenderedProject>
-          <cbc:ProcurementProjectLotID>${lote}</cbc:ProcurementProjectLotID>
+${etiqueta('cbc:ProcurementProjectLotID', lote)}
           <cac:LegalMonetaryTotal>
             <cbc:TaxExclusiveAmount currencyID="EUR">${importe}</cbc:TaxExclusiveAmount>
             <cbc:PayableAmount currencyID="EUR">${importe * 1.21}</cbc:PayableAmount>
@@ -163,11 +157,11 @@ const TIPO_POR_DEFECTO = '2';
 /**
  * Entrada de un feed Atom de PLACSP.
  * El código de procedimiento es opcional: si no se indica, no se emite.
- * La duración también es opcional, y su unidad puede faltar.
- * @param {{expediente: string, jerarquia: string[], identificadores?: {esquema: string, id: string}[], resultados?: object[], anuncios?: object[], procedimiento?: string, tipo?: string, duracion?: {valor: number|string, unidad?: string}, tramitacion?: string, finPlazo?: string}} datos
+ * La duración también es opcional, y su unidad puede faltar; también el CPV.
+ * @param {{expediente: string, jerarquia: string[], identificadores?: {esquema: string, id: string}[], resultados?: object[], anuncios?: object[], procedimiento?: string, tipo?: string, duracion?: {valor: number|string, unidad?: string}, tramitacion?: string, finPlazo?: string, cpv?: string, valorEstimado?: number}} datos
  * @returns {string}
  */
-function entrada({ expediente, jerarquia, identificadores = [], resultados = [], anuncios = [], procedimiento, tipo = TIPO_POR_DEFECTO, duracion, tramitacion, finPlazo }) {
+function entrada({ expediente, jerarquia, identificadores = [], resultados = [], anuncios = [], procedimiento, tipo = TIPO_POR_DEFECTO, duracion, tramitacion, finPlazo, cpv, valorEstimado }) {
   // La jerarquía se anida de abajo arriba: el primer padre es el más cercano
   const padres = [...jerarquia].reverse().reduce((interior, nombre) => `
         <cac-place-ext:ParentLocatedParty>
@@ -192,9 +186,12 @@ ${identificadores.map(({ esquema, id }) => `
       </cac-place-ext:LocatedContractingParty>
       <cac:ProcurementProject>
         <cbc:Name>Objeto de ${expediente}</cbc:Name>
-        <cbc:TypeCode>${tipo}</cbc:TypeCode>
+        <cbc:TypeCode>${tipo}</cbc:TypeCode>${cpv === undefined ? '' : `
+        <cac:RequiredCommodityClassification>
+          <cbc:ItemClassificationCode>${cpv}</cbc:ItemClassificationCode>
+        </cac:RequiredCommodityClassification>`}
         <cac:BudgetAmount>
-          <cbc:TaxExclusiveAmount currencyID="EUR">5000</cbc:TaxExclusiveAmount>
+          <cbc:TaxExclusiveAmount currencyID="EUR">5000</cbc:TaxExclusiveAmount>${etiqueta('cbc:EstimatedOverallContractAmount', valorEstimado)}
         </cac:BudgetAmount>${duracion === undefined ? '' : `
         <cac:PlannedPeriod>
           <cbc:DurationMeasure${duracion.unidad === undefined ? '' : ` unitCode="${duracion.unidad}"`}>${duracion.valor}</cbc:DurationMeasure>
@@ -291,6 +288,14 @@ const OFERTAS_EXTREMAS_LOTE_2 = Object.freeze({ pyme: false, ofertaMinima: 2000,
 const camposPlacsp = c => [c.fecha_fin_plazo, c.tramitacion, c.tramitacion_codigo, c.dir3_organismo,
   c.adjudicatario_pyme, c.oferta_minima, c.oferta_maxima];
 
+// Códigos con ceros a la izquierda: un expediente numérico y los CPV de las
+// divisiones 03 y 09
+const EXPEDIENTE_CON_CEROS = '000123';
+const CPV_CON_CERO = Object.freeze([
+  { expediente: EXPEDIENTE_CON_CEROS, cpv: '03000000' },
+  { expediente: 'CAM-CPV-09', cpv: '09134200' },
+]);
+
 const JERARQUIA_CAM = ['Sector Público', 'Comunidad de Madrid', 'Consejería de Prueba'];
 const JERARQUIA_OTRA = ['Sector Público', 'Comunidad Autónoma de Prueba'];
 
@@ -306,6 +311,26 @@ const JERARQUIA_AGREGADA = ['Consejería de Sanidad', 'Servicio Madrileño de Sa
 function ficheroSemanal(feedPlacsp) {
   return `${feedPlacsp.prefijoSemanal}-2026-10-05-p01.atom`;
 }
+
+const EXPEDIENTE_LOTES_REPETIDOS = 'CAM-LOTES-REPETIDOS';
+const ADJUDICACION_LOTE_A = Object.freeze({ lote: '3', empresa: 'Empresa Repetida SL', nif: 'B66666666', importe: 500 });
+const RESULTADOS_REPETIDOS = Object.freeze([
+  ADJUDICACION_LOTE_A,
+  ADJUDICACION_LOTE_A,
+  // La misma adjudicación con otro NIF
+  { ...ADJUDICACION_LOTE_A, nif: 'B77777777' },
+  // Otro lote, o el mismo lote con otro importe u otra empresa: son distintas
+  { ...ADJUDICACION_LOTE_A, lote: '4' },
+  { ...ADJUDICACION_LOTE_A, importe: 200 },
+  { ...ADJUDICACION_LOTE_A, empresa: 'Empresa Otra SL' },
+]);
+
+/** La misma adjudicación sin número de lote, con un valor estimado en el que caben o no las dos */
+const ADJUDICACION_SIN_LOTE = Object.freeze({ empresa: 'Empresa Repetida SL', nif: 'B66666666', importe: 500 });
+const SIN_NUMERO = Object.freeze([
+  { expediente: 'CAM-SIN-LOTE-NO-CABEN', caso: 'una sola si las dos no caben en el valor estimado', valorEstimado: 700, esperada: [1, 500] },
+  { expediente: 'CAM-SIN-LOTE-CABEN', caso: 'las dos si caben en el valor estimado', valorEstimado: 1000, esperada: [2, 1000] },
+]);
 
 // Feed semanal de perfiles: un contrato de la CAM con dos lotes y otro de fuera de la CAM
 fs.writeFileSync(path.join(RAIZ, 'data/raw', ficheroSemanal(FEED_PERFILES)), feed([
@@ -324,6 +349,18 @@ fs.writeFileSync(path.join(RAIZ, 'data/raw', ficheroSemanal(FEED_PERFILES)), fee
       { tipo: 'DOC_CN', fechas: ['2025-12-12', '2025-12-10'] },
     ],
   }),
+  // PLACSP repite resultados de un lote: solo cuentan una vez
+  entrada({
+    expediente: EXPEDIENTE_LOTES_REPETIDOS,
+    jerarquia: JERARQUIA_CAM,
+    resultados: RESULTADOS_REPETIDOS,
+  }),
+  ...SIN_NUMERO.map(({ expediente, valorEstimado }) => entrada({
+    expediente,
+    jerarquia: JERARQUIA_CAM,
+    valorEstimado,
+    resultados: [ADJUDICACION_SIN_LOTE, ADJUDICACION_SIN_LOTE],
+  })),
   // Desierto: 0 ofertas y sin formalizar
   entrada({
     expediente: 'CAM-DESIERTO',
@@ -358,6 +395,9 @@ fs.writeFileSync(path.join(RAIZ, 'data/raw', ficheroSemanal(FEED_PERFILES)), fee
   entrada({ expediente: EXPEDIENTE_TRAMITACION_DESCONOCIDA, jerarquia: JERARQUIA_CAM, tramitacion: TRAMITACION_DESCONOCIDA }),
   ...DURACIONES.map(({ expediente, duracion }) => entrada({ expediente, jerarquia: JERARQUIA_CAM, duracion })),
   entrada({ expediente: 'OTRA-CCAA', jerarquia: JERARQUIA_OTRA }),
+  ...CPV_CON_CERO.map(({ expediente, cpv }) => entrada({ expediente, jerarquia: JERARQUIA_CAM, cpv })),
+  // Entrada vacía: sin datos de contrato, se descarta y se cuenta
+  '<entry/>',
 ]), 'utf-8');
 
 // Feed semanal de plataformas agregadas: un contrato de la CAM reconocido por
@@ -667,11 +707,28 @@ const ADJUDICACIONES_TED = Object.freeze([
   },
 ]);
 
-// parse-ted.js usa el número de publicación (el nombre del fichero) como expediente
+// Sin expediente en el formulario, parse-ted.js usa el número de publicación
+// (el nombre del fichero)
 fs.mkdirSync(DIR_TED, { recursive: true });
+const TED_CON_REFERENCIA = 'TED-CON-REFERENCIA';
+const EXPEDIENTE_TED = '000456';
+fs.writeFileSync(path.join(DIR_TED, `ted-${TED_CON_REFERENCIA}.xml`), anuncioTED({})
+  .replace('<NOTICE_DATA>', '<NOTICE_DATA><REF_NOTICE><NO_DOC_OJS>2016/S 094-169487</NO_DOC_OJS></REF_NOTICE>'), 'utf-8');
+fs.writeFileSync(path.join(DIR_TED, 'ted-TED-CON-EXPEDIENTE.xml'), anuncioTED({})
+  .replace('<OBJECT_CONTRACT>', `<OBJECT_CONTRACT><REFERENCE_NUMBER>${EXPEDIENTE_TED}</REFERENCE_NUMBER>`), 'utf-8');
+const TED_CON_CRITERIOS = 'TED-CON-CRITERIOS';
+const CRITERIOS_TED = `<OBJECT_DESCR>
+  <AC_QUALITY><AC_CRITERION>Calidad</AC_CRITERION><AC_WEIGHTING>40.00</AC_WEIGHTING></AC_QUALITY>
+  <AC_COST><AC_CRITERION>Precio</AC_CRITERION><AC_WEIGHTING>59.50</AC_WEIGHTING></AC_COST>
+</OBJECT_DESCR>`;
+fs.writeFileSync(path.join(DIR_TED, `ted-${TED_CON_CRITERIOS}.xml`), anuncioTED({})
+  .replace('<OBJECT_CONTRACT>', `<OBJECT_CONTRACT>${CRITERIOS_TED}`), 'utf-8');
 fs.writeFileSync(path.join(DIR_TED, `ted-${TED_CON_OFERTAS}.xml`), anuncioTED({ ofertas: OFERTAS_TED }), 'utf-8');
 fs.writeFileSync(path.join(DIR_TED, `ted-${TED_DESIERTO}.xml`), anuncioTED({ ofertas: OFERTAS_TED_DESIERTO }), 'utf-8');
 fs.writeFileSync(path.join(DIR_TED, `ted-${TED_SIN_OFERTAS}.xml`), anuncioTED({}), 'utf-8');
+const TED_DEL_ESTADO = 'TED-DEL-ESTADO';
+fs.writeFileSync(path.join(DIR_TED, `ted-${TED_DEL_ESTADO}.xml`), anuncioTED({})
+  .replace('Consejería de Prueba', 'Adif, Alta Velocidad'), 'utf-8');
 fs.writeFileSync(path.join(DIR_TED, `ted-${TED_TIPO_NO_PROCEDE}.xml`), anuncioTED({ naturaleza: NATURALEZA_NO_PROCEDE }), 'utf-8');
 fs.writeFileSync(path.join(DIR_TED, `ted-${TED_LICITACION}.xml`), anuncioTED({ tipoDocumento: TED_TIPO_DOCUMENTO_LICITACION }), 'utf-8');
 fs.writeFileSync(path.join(DIR_TED, `ted-${TED_DOCUMENTO_DESCONOCIDO}.xml`), anuncioTED({ tipoDocumento: TED_TIPO_DOCUMENTO_DESCONOCIDO }), 'utf-8');
@@ -728,6 +785,9 @@ console.log('\n📋 Tests: parseo del feed semanal');
   assertDeep('sin duración no hay ni valor ni unidad ni meses', duracionGuardada(contratos['CAM-LOTES']), SIN_DURACION);
   assert('parse avisa de la unidad de duración desconocida', parseo.salida.includes(AVISO_UNIDAD_DESCONOCIDA), true);
 
+  assertDeep('los códigos conservan los ceros a la izquierda',
+    CPV_CON_CERO.map(({ expediente }) => contratos[expediente]?.cpv), CPV_CON_CERO.map(({ cpv }) => cpv));
+  assert('cuenta las entradas descartadas sin objeto', parseo.salida.includes('Descartadas (sin objeto): 1'), true);
   assert('conserva el contrato de la CAM', 'CAM-LOTES' in contratos, true);
   assert('descarta el de otra administración', 'OTRA-CCAA' in contratos, false);
   assert('sin --historico no lee el histórico', 'CAM-HISTORICO' in contratos, false);
@@ -750,6 +810,15 @@ console.log('\n📋 Tests: parseo del feed semanal');
     [[OFERTAS_LOTE_1, FORMALIZACION_LOTE_1], [OFERTAS_LOTE_2, FORMALIZACION_LOTE_2]]);
   assert('las ofertas del contrato son el máximo de los lotes', conLotes.num_ofertas, OFERTAS_LOTE_2);
   assert('la formalización del contrato es la fecha más antigua de los lotes', conLotes.fecha_formalizacion, FORMALIZACION_LOTE_2);
+  const repetidos = contratos[EXPEDIENTE_LOTES_REPETIDOS];
+  assertDeep('no repite la adjudicación publicada varias veces',
+    repetidos.adjudicaciones.map(a => [a.lote, a.adjudicatario, a.importe_adjudicacion]),
+    [['3', 'Empresa Repetida SL', 500], ['4', 'Empresa Repetida SL', 500], ['3', 'Empresa Repetida SL', 200], ['3', 'Empresa Otra SL', 500]]);
+  assert('…ni la suma en el importe', repetidos.importe_adjudicacion, 1700);
+  for (const { expediente, caso, esperada } of SIN_NUMERO) {
+    assertDeep(`sin número de lote, ${caso}`,
+      [contratos[expediente].adjudicaciones.length, contratos[expediente].importe_adjudicacion], esperada);
+  }
   assert('un contrato desierto tiene 0 ofertas', contratos['CAM-DESIERTO'].num_ofertas, OFERTAS_DESIERTO);
   assert('…y ninguna formalización', contratos['CAM-DESIERTO'].fecha_formalizacion, null);
   assert('sin resultados no hay ofertas', contratos['CAM-SEMANAL-AGREGADAS'].num_ofertas, null);
@@ -770,8 +839,34 @@ console.log('\n📋 Tests: parseo del feed semanal');
 console.log('\n📋 Tests: parseo de TED');
 
 {
-  assert('parse-ted termina sin errores', ejecutar('parse-ted.js').codigo, 0);
+  const parseo = ejecutar('parse-ted.js');
+  assert('parse-ted termina sin errores', parseo.codigo, 0);
   const contratos = parseadosTED();
+  assert('descarta el anuncio de un comprador del Estado', TED_DEL_ESTADO in contratos, false);
+  assert('…y lo cuenta', parseo.salida.includes('Filtrados (comprador del Estado): 1'), true);
+  assertDeep('reconoce al comprador sin distinguir tildes, mayúsculas ni puntuación',
+    ['RENFE-Operadora', 'Banco de Espana', 'Ministerio de Justicia — Secretaría General',
+      'Administrador de Infraestructuras Ferroviarias', 'Senado'].map(compradorDelEstado),
+    ['Renfe', 'Banco de España', 'Ministerios', 'Adif', 'Senado']);
+  assertDeep('no descarta organismos de Madrid, dudosos ni anuncios sin organismo',
+    ['Consejería de Sanidad', 'Junta Central de Compras', 'Universidad Autónoma de Madrid',
+      'Agencia X (antes Ministerio de Fomento)', null].map(compradorDelEstado),
+    [null, null, null, null, null]);
+  assertDeep('reconoce al resto de compradores del Estado que quedaban en los datos',
+    ['Universidad Internacional Menéndez Pelayo', 'Rectorado de la Universidad Nacional de Educación a Distancia',
+      'Secretaría General de la Agencia Estatal Consejo Superior de Investigaciones Científicas (CSIC)',
+      'Tesorería General de la Seguridad Social', 'Adif, Alta Velocidad', 'Congreso de los Diputados'].map(compradorDelEstado),
+    ['UIMP', 'UNED', 'CSIC', 'Tesorería General de la Seguridad Social', 'Adif', 'Congreso de los Diputados']);
+  assert('no descarta el consorcio de universidades de Madrid que nombra a la UNED', compradorDelEstado(
+    'Consorcio Madroño, Consorcio de Universidades de la Comunidad de Madrid y de la UNED para la Cooperación Bibliotecaria'), null);
+  assert('sin expediente en el formulario usa el número de publicación, no la referencia del DOUE',
+    contratos[TED_CON_REFERENCIA].expediente, TED_CON_REFERENCIA);
+  assert('guarda la referencia del anuncio anterior en su campo',
+    contratos[TED_CON_REFERENCIA].ted_referencia_anuncio_anterior, '2016/S 094-169487');
+  assert('sin REF_NOTICE no hay referencia', contratos[TED_CON_CRITERIOS].ted_referencia_anuncio_anterior, null);
+  assert('toma el expediente del formulario, con sus ceros', contratos[EXPEDIENTE_TED].expediente, EXPEDIENTE_TED);
+  assert('las ponderaciones no llevan los ceros decimales del anuncio',
+    contratos[TED_CON_CRITERIOS].criterios_adjudicacion, 'Calidad (40%); Precio (59.5%)');
   assert('guarda el número de ofertas de TED', contratos[TED_CON_OFERTAS].num_ofertas, OFERTAS_TED);
   assert('conserva el 0 de ofertas de TED (desierto)', contratos[TED_DESIERTO].num_ofertas, OFERTAS_TED_DESIERTO);
   assert('sin el dato no hay ofertas', contratos[TED_SIN_OFERTAS].num_ofertas, null);
@@ -929,6 +1024,47 @@ console.log('\n📋 Tests: histórico y transformación');
     indiceTrabajo().archivos.every(({ anio }) => anio === null || (Number(anio) >= ANIO_MINIMO_FECHA && Number(anio) <= ANIO_MAXIMO_FECHA)), true);
 
   assert('validate aprueba la copia de trabajo', ejecutar('validate.js').codigo, 0);
+
+  const correccionCpv = CORRECCIONES.find(c => c.id === '011-cpv-cero-inicial');
+  const cpvYDescripcion = c => [c.cpv, c.cpv_descripcion];
+  assertDeep('la corrección de los CPV deja la misma descripción que transform',
+    CPV_CON_CERO.map(({ expediente }) => cpvYDescripcion(
+      correccionCpv.corregir({ ...normalizados[expediente], cpv: normalizados[expediente].cpv.substring(1) }))),
+    CPV_CON_CERO.map(({ expediente }) => cpvYDescripcion(normalizados[expediente])));
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Tests: errores de lectura
+// ─────────────────────────────────────────────────────────────────────────────
+
+console.log('\n📋 Tests: errores de lectura');
+
+{
+  /** XML que el parser no puede leer: un comentario sin cerrar */
+  const XML_ILEGIBLE = '<feed><!-- sin cerrar';
+  const ficheroIlegible = `${FEED_PERFILES.prefijoSemanal}-2026-10-05-p02.atom`;
+  const anuncioIlegible = '999999-2016';
+  fs.writeFileSync(path.join(RAIZ, 'data/raw', ficheroIlegible), XML_ILEGIBLE, 'utf-8');
+  fs.writeFileSync(path.join(DIR_TED, `ted-${anuncioIlegible}.xml`), XML_ILEGIBLE, 'utf-8');
+
+  const placsp = ejecutar('parse.js');
+  assert('con un fichero ilegible, parse termina con error', placsp.codigo, 1);
+  assert('…lo nombra', placsp.salida.includes(ficheroIlegible), true);
+  assert('…y guarda lo que sí ha leído', 'CAM-LOTES' in parseados(), true);
+
+  const ted = ejecutar('parse-ted.js');
+  assert('con un anuncio ilegible, parse-ted termina con error', ted.codigo, 1);
+  assert('…lo nombra con su número de publicación', ted.salida.includes(`ted-${anuncioIlegible}.xml [${anuncioIlegible}]`), true);
+  assert('…y guarda lo que sí ha leído', TED_CON_OFERTAS in parseadosTED(), true);
+
+  // Con el anterior, uno más de los que se muestran
+  for (let i = 0; i < MAX_ERRORES_MOSTRADOS; i++) {
+    fs.writeFileSync(path.join(DIR_TED, `ted-${i}-2016.xml`), XML_ILEGIBLE, 'utf-8');
+  }
+  const muchos = ejecutar('parse-ted.js');
+  assert('muestra los errores solo hasta el máximo',
+    muchos.salida.split('.xml [').length - 1, MAX_ERRORES_MOSTRADOS);
+  assert('…y cuenta el resto', muchos.salida.includes('y 1 errores más sin mostrar'), true);
 }
 
 terminar();

@@ -11,7 +11,9 @@ const PUERTO = 3000;
 
 export default defineConfig({
   testDir: 'tests',
-  forbidOnly: !!process.env.CI,
+  // Ningún test comparte estado con otro: se reparten entre los workers uno a uno
+  fullyParallel: true,
+  forbidOnly: Boolean(process.env.CI),
   reporter: process.env.CI ? 'github' : 'list',
   use: {
     baseURL: `http://localhost:${PUERTO}`,

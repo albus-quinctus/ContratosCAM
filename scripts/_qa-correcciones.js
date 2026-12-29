@@ -15,12 +15,13 @@ import {
   CORRECCIONES, PATRON_CORRECCION, CAMPO_ID, ID_POR_MOTIVO_ANTERIOR, idsAplicados, aplicarCorreccion,
 } from './correcciones/index.js';
 import { FICHERO_DATOS } from './correcciones/009-relectura-ted.js';
+import { FICHERO_CONTRASTADOS } from './correcciones/014-lotes-sin-numero.js';
 import { PROCEDIMIENTO } from './lib/procedimientos.js';
 import { CODIGO_ESTADO_XML, ESTADOS_XML } from './lib/estados.js';
 import { FUENTE } from './lib/fuentes.js';
 import { TIPO_CARGA } from './lib/almacen-contratos.js';
 import { assert, assertDeep, terminar } from './lib/qa.js';
-import { crearEntornoTemporal, ejecutarEnEntorno } from './lib/entorno-temporal.js';
+import { crearEntornoTemporal, ejecutarEnEntorno, publicarEnEntorno } from './lib/entorno-temporal.js';
 
 const ID_PLACSP = '001-procedimientos-placsp';
 const ID_TED = '002-procedimientos-ted';
@@ -38,6 +39,14 @@ const ID_IVA = '008-importe-iva-incoherente';
 const ID_RELECTURA = '009-relectura-ted';
 /** Los contratos de corregir-datos.js no llevan NIF: la 010 no modifica ninguno */
 const ID_NIF_PERSONA = '010-nif-persona-fuente';
+/** Los contratos de corregir-datos.js no llevan CPV: la 011 no modifica ninguno */
+const ID_CPV = '011-cpv-cero-inicial';
+/** Los contratos de corregir-datos.js de TED no llevan expediente del DOUE: la 012 no modifica ninguno */
+const ID_EXPEDIENTE_TED = '012-expediente-ted';
+/** Los contratos de corregir-datos.js no llevan lotes: la 013 no modifica ninguno */
+const ID_LOTES_REPETIDOS = '013-lotes-repetidos';
+/** Los contratos de corregir-datos.js no llevan lotes: la 014 no modifica ninguno */
+const ID_LOTES_SIN_NUMERO = '014-lotes-sin-numero';
 
 /** Valor de estado_xml que corrige la 003 */
 const ESTADO_XML_PRE_ANTIGUO = 'pre_adjudicacion';
@@ -266,6 +275,43 @@ console.log('\n📋 Tests: corrección de los anuncios de TED releídos');
     [vaciado.adjudicatario, vaciado.adjudicatario_original], [null, null]);
 }
 
+console.log('\n📋 Tests: corrección de los CPV sin el cero inicial');
+
+{
+  const cpv = correccion(ID_CPV);
+  const origenObjeto = { fuente: FUENTE.PLACSP, fecha_actualizacion: '2026-01-01' };
+  const sinCero = almacenado(null, {
+    cpv: '9134000',
+    cpv_descripcion: 'Productos químicos',
+    origen_campos: { cpv_descripcion: origenObjeto, objeto: origenObjeto },
+  });
+  const corregido = cpv.corregir(sinCero);
+  assertDeep('completa el código a 8 cifras y pone la descripción de su división',
+    [corregido.cpv, corregido.cpv_descripcion], ['09134000', 'Productos petrolíferos y combustibles']);
+  assertDeep('…que deja de venir de otra versión', corregido.origen_campos, { objeto: origenObjeto });
+  assert('sin más campos de otra versión, se quita origen_campos',
+    'origen_campos' in cpv.corregir({ ...sinCero, origen_campos: { cpv_descripcion: origenObjeto } }), false);
+  assert('no modifica el contrato que recibe', sinCero.cpv, '9134000');
+  assert('una segunda pasada no lo cambia', cpv.corregir(corregido), null);
+  assert('no toca un contrato sin CPV', cpv.corregir(almacenado(null)), null);
+}
+
+console.log('\n📋 Tests: corrección de los expedientes de TED que eran la referencia del DOUE');
+
+{
+  const expediente = correccion(ID_EXPEDIENTE_TED);
+  const conReferencia = almacenado(null, {
+    fuente: FUENTE.TED, expediente: '2016/S 094-169487', ted_publication_number: '239313-2016',
+  });
+  const corregido = expediente.corregir(conReferencia);
+  assertDeep('la referencia pasa a su campo y el expediente es el número de publicación',
+    [corregido.expediente, corregido.ted_referencia_anuncio_anterior], ['239313-2016', '2016/S 094-169487']);
+  assert('no modifica el contrato que recibe', conReferencia.expediente, '2016/S 094-169487');
+  assert('una segunda pasada no lo cambia', expediente.corregir(corregido), null);
+  assert('no toca un expediente del comprador', expediente.corregir({ ...conReferencia, expediente: '300/2018/01370' }), null);
+  assert('no toca un contrato de PLACSP', expediente.corregir({ ...conReferencia, fuente: FUENTE.PLACSP }), null);
+}
+
 console.log('\n📋 Tests: corrección de los NIF de persona física publicados por la fuente');
 
 {
@@ -298,22 +344,95 @@ console.log('\n📋 Tests: corrección de los NIF de persona física publicados 
  * @param {object[]} contratos
  * @param {object[]} [cargas]
  */
-function crearEntorno(contratos, cargas = []) {
+async function crearEntorno(contratos, cargas) {
   const raiz = crearEntornoTemporal();
   const publicado = path.join(raiz, 'data/processed/contratos');
   const trabajo = path.join(raiz, 'data/trabajo/contratos');
-  fs.mkdirSync(publicado, { recursive: true });
-  fs.writeFileSync(path.join(publicado, '2026.json'), JSON.stringify(contratos), 'utf-8');
-  fs.writeFileSync(path.join(publicado, 'indice.json'),
-    JSON.stringify({ total: contratos.length, archivos: [{ anio: '2026', archivo: '2026.json', total: contratos.length }], cargas }), 'utf-8');
+  await publicarEnEntorno(raiz, contratos, cargas);
   const leer = (dir, archivo) => JSON.parse(fs.readFileSync(path.join(dir, archivo), 'utf-8'));
   return {
+    raiz,
     trabajo,
     ejecutar: (args = []) => ejecutarEnEntorno(raiz, 'corregir-datos.js', args),
     publicados: () => leer(publicado, '2026.json'),
     corregidos: () => leer(trabajo, '2026.json'),
     cargas: () => leer(trabajo, 'indice.json').cargas,
   };
+}
+
+console.log('\n📋 Tests: corrección de los lotes repetidos');
+
+{
+  const repetidos = correccion(ID_LOTES_REPETIDOS);
+  const lote = (numero, importe, importeIva, cambios = {}) => (
+    { lote: numero, adjudicatario: 'Empresa SL', importe, importe_iva: importeIva, ...cambios });
+  const conLotes = (lotes, importe, importeIva) => almacenado(null, { importe, importe_iva: importeIva, lotes });
+
+  const inflado = conLotes([lote('1', 100, 121), lote('2', 50, 60.5), lote('2', 50, 60.5, { adjudicatario: 'EMPRESA, S.L.' })], 200, 242);
+  const corregido = repetidos.corregir(inflado);
+  assertDeep('quita la repetida y deja de sumarla, también con IVA',
+    [corregido.lotes.length, corregido.importe, corregido.importe_iva], [2, 150, 181.5]);
+  assert('no modifica el contrato que recibe', inflado.lotes.length, 3);
+  assert('una segunda pasada no cambia nada', repetidos.corregir(corregido), null);
+  assert('describe la fila', repetidos.describir(repetidos.cambio(inflado)),
+    'placsp: se quitan las adjudicaciones repetidas; el importe pasa a la suma sin repeticiones');
+
+  const unico = repetidos.corregir(conLotes([lote('1', 100, 121), lote('1', 100, 121)], 200, 242));
+  assertDeep('con una sola adjudicación no quedan lotes', [unico.lotes, unico.importe], [null, 100]);
+
+  const soloPrimero = repetidos.corregir(conLotes([lote('1', 100, 121), lote('2', 50, 60.5), lote('2', 50, 60.5)], 100, 121));
+  assertDeep('si el importe era solo el del primer lote, pasa a ser la suma', [soloPrimero.importe, soloPrimero.importe_iva], [150, 181.5]);
+
+  const sinImporte = repetidos.corregir(conLotes([lote('1', 100, 121), lote('1', 100, 121), lote('2', null, null)], 200, 242));
+  assert('un lote sin importe no impide corregir la suma', sinImporte.importe, 100);
+
+  assert('no toca un importe que no sale de los lotes',
+    repetidos.corregir(conLotes([lote('1', 100, 121), lote('1', 100, 121)], 900, null)).importe, 900);
+  for (const [caso, lotes] of [
+    ['sin lotes', null],
+    ['sin número de lote', [lote(null, 100, 121), lote(null, 100, 121)]],
+    ['con otro importe', [lote('1', 100, 121), lote('1', 90, 108.9)]],
+    ['con otra empresa', [lote('1', 100, 121), lote('1', 100, 121, { adjudicatario: 'Otra SL' })]],
+  ]) {
+    assert(`no cambia un contrato ${caso}`, repetidos.corregir(conLotes(lotes, 200, 242)), null);
+  }
+}
+
+console.log('\n📋 Tests: corrección de las adjudicaciones repetidas sin número de lote');
+
+{
+  const sinNumero = correccion(ID_LOTES_SIN_NUMERO);
+  const adjudicacion = (cambios = {}) => (
+    { lote: null, adjudicatario: 'Empresa SL', importe: 100, importe_iva: 121, fecha_adjudicacion: '2026-09-01', ...cambios });
+  const repetido = (cambios = {}, lotes = [adjudicacion(), adjudicacion({ adjudicatario: 'EMPRESA, S.L.' })]) => (
+    almacenado(null, { importe: 200, importe_iva: 242, valor_estimado: 150, num_lotes: null, lotes, ...cambios }));
+
+  const corregido = sinNumero.corregir(repetido());
+  assertDeep('si no caben en el valor estimado, queda una, también con IVA',
+    [corregido.lotes, corregido.importe, corregido.importe_iva], [null, 100, 121]);
+  assert('una segunda pasada no cambia nada', sinNumero.corregir(corregido), null);
+  assert('describe la fila', sinNumero.describir(sinNumero.cambio(repetido())),
+    'placsp: se quitan las adjudicaciones repetidas; el importe pasa a la suma sin repeticiones');
+
+  for (const [caso, contrato] of [
+    ['cuya suma cabe en el valor estimado', repetido({ valor_estimado: 200 })],
+    ['cuya adjudicación sola no cabe en el valor estimado', repetido({ valor_estimado: 50 })],
+    ['sin valor estimado', repetido({ valor_estimado: null })],
+    ['con lotes declarados', repetido({ num_lotes: 2 })],
+    ['con número de lote', repetido({}, [adjudicacion({ lote: '1' }), adjudicacion({ lote: '1' })])],
+    ['con otra fecha', repetido({}, [adjudicacion(), adjudicacion({ fecha_adjudicacion: '2026-09-02' })])],
+    ['con alguna adjudicación distinta', repetido({}, [adjudicacion(), adjudicacion(), adjudicacion({ importe: 90 })])],
+  ]) {
+    assert(`no cambia un contrato ${caso}`, sinNumero.corregir(contrato), null);
+  }
+
+  const [contrastado] = JSON.parse(fs.readFileSync(FICHERO_CONTRASTADOS, 'utf8'));
+  const lotesContrastados = [adjudicacion({ importe: contrastado.importe }), adjudicacion({ importe: contrastado.importe })];
+  const enTed = id => repetido({ id, valor_estimado: null }, lotesContrastados);
+  assert('quita la repetida de un contrato contrastado en TED', sinNumero.corregir(enTed(contrastado.id)).lotes, null);
+  assert('…pero no de otro con las mismas adjudicaciones', sinNumero.corregir(enTed('qa-otro')), null);
+  assert('…ni de él si su importe ya no es el contrastado',
+    sinNumero.corregir(repetido({ id: contrastado.id, valor_estimado: null })), null);
 }
 
 console.log('\n📋 Tests: corrección de la limpieza de textos');
@@ -334,7 +453,7 @@ console.log('\n📋 Tests: corrección de la limpieza de textos');
 console.log('\n📋 Tests: corregir-datos.js con --solo');
 
 {
-  const entorno = crearEntorno([
+  const entorno = await crearEntorno([
     almacenado('negociado_sin_publicidad', { id: 'qa-1' }),
     almacenado('negociado', { id: 'qa-2' }),
     deTed('negociado', { id: 'qa-3' }),
@@ -383,11 +502,36 @@ console.log('\n📋 Tests: corregir-datos.js con --solo');
   assert('…y no toca lo integrado después', entorno.corregidos()[2].procedimiento, PROCEDIMIENTO.ABIERTO);
 }
 
+console.log('\n📋 Tests: corregir-datos.js con --solo y correcciones anteriores pendientes');
+
+{
+  const entorno = await crearEntorno([deTed('negociado', { id: 'qa-1' })]);
+  const rechazada = entorno.ejecutar([`--solo=${ID_ESTADO_XML}`, '--confirmar=0']);
+  assert('se rechaza', rechazada.status, 1);
+  assert('…nombra las pendientes anteriores', rechazada.stderr.includes(`${ID_PLACSP}, ${ID_TED}`), true);
+  assert('…y no escribe nada', fs.existsSync(entorno.trabajo), false);
+}
+
+console.log('\n📋 Tests: corregir-datos.js con una corrección que pide resolver');
+
+{
+  const entorno = await crearEntorno([almacenado(null, { id: 'qa-1' })]);
+  const ID_QA = '999-qa-resolver';
+  fs.writeFileSync(path.join(entorno.raiz, 'scripts/correcciones', `${ID_QA}.js`),
+    `export default { motivo: 'qa', requiereResolver: true, corregir: c => (c.objeto === 'qa' ? null : { ...c, objeto: 'qa' }),
+      cambio: () => ({}), describir: () => 'qa' };`, 'utf-8');
+
+  const aplicada = entorno.ejecutar(['--confirmar=1']);
+  assert('termina sin errores', aplicada.status, 0);
+  assert('…y avisa de que hay que ejecutar resolve antes de validar',
+    aplicada.stdout.includes('npm run resolve && npm run validate') && aplicada.stdout.includes(ID_QA), true);
+}
+
 console.log('\n📋 Tests: corregir-datos.js con todas las pendientes');
 
 {
   // qa-1 lo cambian dos correcciones
-  const entorno = crearEntorno([
+  const entorno = await crearEntorno([
     almacenado('negociado_sin_publicidad', { id: 'qa-1', estado_xml: ESTADO_XML_PRE_ANTIGUO }),
     almacenado('negociado', { id: 'qa-2' }),
     deTed(PROCEDIMIENTO.ABIERTO, { id: 'qa-3' }),
@@ -403,7 +547,7 @@ console.log('\n📋 Tests: corregir-datos.js con todas las pendientes');
 
   assert('con el número de contratos distintos termina sin errores', ejecutar(['--confirmar=4']).status, 0);
   assertDeep('anota una carga por corrección, en orden',
-    entorno.cargas().map(c => [c[CAMPO_ID], c.modificados]), [[ID_PLACSP, 2], [ID_TED, 1], [ID_ESTADO_XML, 2], [ID_TIPOS, 0], [ID_DURACION, 0], [ID_LIMPIEZA, 0], [ID_SUMA_LOTES, 0], [ID_IVA, 0], [ID_RELECTURA, 0], [ID_NIF_PERSONA, 0]]);
+    entorno.cargas().map(c => [c[CAMPO_ID], c.modificados]), [[ID_PLACSP, 2], [ID_TED, 1], [ID_ESTADO_XML, 2], [ID_TIPOS, 0], [ID_DURACION, 0], [ID_LIMPIEZA, 0], [ID_SUMA_LOTES, 0], [ID_IVA, 0], [ID_RELECTURA, 0], [ID_NIF_PERSONA, 0], [ID_CPV, 0], [ID_EXPEDIENTE_TED, 0], [ID_LOTES_REPETIDOS, 0], [ID_LOTES_SIN_NUMERO, 0]]);
   assertDeep('aplica todas a los contratos',
     entorno.corregidos().map(c => [c.procedimiento, c.estado_xml ?? null]), [
       [PROCEDIMIENTO.ABIERTO_SIMPLIFICADO, ESTADO_XML_PRE],
@@ -420,19 +564,19 @@ console.log('\n📋 Tests: corregir-datos.js con todas las pendientes');
 console.log('\n📋 Tests: corregir-datos.js con una pendiente que no modifica nada');
 
 {
-  const entorno = crearEntorno([almacenado('negociado', { id: 'qa-1' })]);
+  const entorno = await crearEntorno([almacenado('negociado', { id: 'qa-1' })]);
 
   assert('se confirma con el número de las que sí modifican', entorno.ejecutar(['--confirmar=1']).status, 0);
   assertDeep('…y se anota también',
     entorno.cargas().map(c => [c[CAMPO_ID], c.modificados, c.cambios.length]),
-    [[ID_PLACSP, 1, 1], [ID_TED, 0, 0], [ID_ESTADO_XML, 0, 0], [ID_TIPOS, 0, 0], [ID_DURACION, 0, 0], [ID_LIMPIEZA, 0, 0], [ID_SUMA_LOTES, 0, 0], [ID_IVA, 0, 0], [ID_RELECTURA, 0, 0], [ID_NIF_PERSONA, 0, 0]]);
+    [[ID_PLACSP, 1, 1], [ID_TED, 0, 0], [ID_ESTADO_XML, 0, 0], [ID_TIPOS, 0, 0], [ID_DURACION, 0, 0], [ID_LIMPIEZA, 0, 0], [ID_SUMA_LOTES, 0, 0], [ID_IVA, 0, 0], [ID_RELECTURA, 0, 0], [ID_NIF_PERSONA, 0, 0], [ID_CPV, 0, 0], [ID_EXPEDIENTE_TED, 0, 0], [ID_LOTES_REPETIDOS, 0, 0], [ID_LOTES_SIN_NUMERO, 0, 0]]);
 }
 
 console.log('\n📋 Tests: corregir-datos.js cuando ninguna pendiente modifica contratos');
 
 {
   const contratos = [almacenado(null, { id: 'qa-1' }), deTed(null, { id: 'qa-2' })];
-  const entorno = crearEntorno(contratos);
+  const entorno = await crearEntorno(contratos);
   const { ejecutar, trabajo } = entorno;
   const ids = CORRECCIONES.map(c => c.id);
 
@@ -464,7 +608,7 @@ console.log('\n📋 Tests: corregir-datos.js con la carga anterior de PLACSP');
 
 {
   const [motivoPlacsp] = Object.keys(ID_POR_MOTIVO_ANTERIOR);
-  const entorno = crearEntorno([
+  const entorno = await crearEntorno([
     almacenado('negociado', { id: 'qa-1', estado_xml: ESTADO_XML_PRE_ANTIGUO }),
     deTed(PROCEDIMIENTO.ABIERTO, { id: 'qa-2' }),
   ], [{ tipo: TIPO_CARGA.CORRECCION, fecha: '2026-10-01', motivo: motivoPlacsp, modificados: 1 }]);
@@ -474,13 +618,13 @@ console.log('\n📋 Tests: corregir-datos.js con la carga anterior de PLACSP');
   assert('aplica las demás', entorno.ejecutar(['--confirmar=2']).status, 0);
   assertDeep('…sin tocar las etiquetas de PLACSP',
     entorno.corregidos().map(c => [c.procedimiento, c.estado_xml ?? null]), [['negociado', ESTADO_XML_PRE], [null, null]]);
-  assertDeep('…y anota solo las que aplica', entorno.cargas().slice(1).map(c => c[CAMPO_ID]), [ID_TED, ID_ESTADO_XML, ID_TIPOS, ID_DURACION, ID_LIMPIEZA, ID_SUMA_LOTES, ID_IVA, ID_RELECTURA, ID_NIF_PERSONA]);
+  assertDeep('…y anota solo las que aplica', entorno.cargas().slice(1).map(c => c[CAMPO_ID]), [ID_TED, ID_ESTADO_XML, ID_TIPOS, ID_DURACION, ID_LIMPIEZA, ID_SUMA_LOTES, ID_IVA, ID_RELECTURA, ID_NIF_PERSONA, ID_CPV, ID_EXPEDIENTE_TED, ID_LOTES_REPETIDOS, ID_LOTES_SIN_NUMERO]);
 }
 
 console.log('\n📋 Tests: corregir-datos.js con la carga anterior de la limpieza de textos');
 
 {
-  const entorno = crearEntorno([almacenado(null, { id: 'qa-1', objeto: 'Uno&#xD;dos' })],
+  const entorno = await crearEntorno([almacenado(null, { id: 'qa-1', objeto: 'Uno&#xD;dos' })],
     [{ tipo: TIPO_CARGA.CORRECCION, fecha: '2026-10-01', motivo: correccion(ID_LIMPIEZA).motivo, modificados: 1 }]);
 
   const simulacion = entorno.ejecutar([`--solo=${ID_LIMPIEZA}`]);

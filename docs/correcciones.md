@@ -77,6 +77,45 @@ Algunos anuncios publican el DNI de una persona física con un cero delante o ta
 
 Aplicada el 25-12-2026 sobre los datos de `develop`, iguales a los de `main`: 6 contratos (1 de 2024, 3 de 2025 y 2 de 2026), ninguno en los lotes. Después, `npm run resolve` quitó 6 claves de `data/processed/entities.json`.
 
+## Pendientes de aplicar
+
+Las cifras son las de la simulación sobre los datos publicados en `develop`.
+
+### 011-cpv-cero-inicial
+
+El parser XML convertía los códigos en números, así que los CPV de las divisiones 03 y 09 se guardaron con 7 cifras y con la descripción de otra división (o sin ella). Se completan a 8 cifras y la descripción pasa a ser la de su división: 1.037 contratos. Por la misma causa perdieron los ceros a la izquierda los expedientes numéricos y los identificadores de lote (ninguno de los 33.012 guardados los conserva: «01» quedó como «1»). La corrección no los repone, porque de los datos guardados no se sabe cuántos tenían; cada versión nueva de un contrato que se integre los traerá bien.
+
+### 012-expediente-ted
+
+Los contratos de TED cuyo anuncio no trae expediente se guardaban con la referencia en el DOUE de un anuncio anterior («2016/S 094-169487») como expediente. La referencia pasa a `ted_referencia_anuncio_anterior` y el expediente, a ser el número de publicación: 219 contratos.
+
+### 013-lotes-repetidos
+
+PLACSP publica a veces varias veces la misma adjudicación de un lote (mismo número de lote, empresa e importe; el NIF puede cambiar), y se sumaba cada vez en el importe del contrato. Las repeticiones se quitan de los lotes y del importe: 38 contratos, que pasan de 4.118,2 a 2.908,0 millones de euros (1.210,2 menos). El mayor, el 171/2019/00394 del Ayuntamiento de Madrid, pasa de 1.373,8 a 632,2 millones, que es el total de su [anuncio de adjudicación en TED](https://ted.europa.eu/es/notice/-/detail/314397-2020). `parse.js` ya no las suma.
+
+No se tocan las adjudicaciones repetidas sin número de lote, porque de ellas no se compara el lote: son de la 014.
+
+El 131/2021/06296 del Ayuntamiento de Madrid seguirá con el lote 2 dos veces (440,2 millones de más): es la misma UTE escrita como «UTE Recogida Madrid VAO» y con los nombres de sus socios, sin NIF en ninguna de las dos, así que ni el nombre ni el NIF permiten saber que es la misma.
+
+### 014-lotes-sin-numero
+
+Contratos sin lotes declarados en los que la misma adjudicación (empresa, importe y fecha) está repetida sin número de lote. Sin número pueden ser lotes o pedidos distintos, así que solo se quitan las repeticiones en dos casos:
+
+- No caben juntas en el valor estimado del contrato y una sola sí. `parse.js` aplica ya esta regla.
+- Caben, pero el anuncio de TED del contrato publica una sola: 10 contratos, anotados con su anuncio en `scripts/correcciones/014-lotes-sin-numero.json`. Al no estar en `parse.js`, una versión posterior de PLACSP podría volver a traer la repetición.
+
+Cambian 49 contratos, que pasan de 513,8 a 285,8 millones de euros (228,0 menos); en 9 de ellos el importe ya era el de una sola adjudicación y solo se quita el detalle repetido.
+
+Se dejan como están los pedidos de acuerdos marco, con importes distintos o que suman justo el valor estimado, y los repetidos que caben en él sin un anuncio que aclare cuántos son.
+
+### Contratos de compradores del Estado cargados desde TED
+
+El filtro de `scripts/lib/filtro-cam.js` solo evita que se carguen en adelante: los 178 contratos de la Administración del Estado y sus entidades que ya están publicados siguen en los datos. No es una corrección numerada; se retiran con `eliminar-contratos.js` cuando Paulo lo confirme. **Pendiente.** Incluyen el de la UNED; los del Consorcio Madroño, que la nombra, son de las universidades de la Comunidad de Madrid y se quedan. Con un fichero con sus ids, uno por línea:
+
+```bash
+node scripts/eliminar-contratos.js --archivo=ids.txt --motivo="Comprador del Estado, no de la Comunidad de Madrid" --confirmar=178
+```
+
 ## Otras correcciones
 
 Anteriores al sistema numerado o aplicadas de otra forma:

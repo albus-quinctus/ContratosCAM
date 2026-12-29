@@ -346,6 +346,9 @@ Los scripts `download:ted`, `parse:ted`, `etl:ted` y `descargar-paquetes-ted` se
 - `num_ofertas` — número de ofertas recibidas
 - `ted_publication_number` — referencia al anuncio en TED (con enlace directo)
 - `criterios_adjudicacion` — array con criterios y ponderaciones (precio vs. calidad)
+- `ted_referencia_anuncio_anterior` — referencia en el DOUE del anuncio anterior al que remite el aviso (`REF_NOTICE/NO_DOC_OJS`). No es el expediente: sin expediente en el formulario, se usa el número de publicación
+
+`parse-ted.js` descarta los anuncios de compradores del Estado, aunque se ejecuten en Madrid (lista en `scripts/lib/filtro-cam.js`).
 
 ---
 
@@ -417,7 +420,7 @@ Estos son los problemas más frecuentes que el script `scripts/transform.js` deb
 | Campos con saltos de línea dentro de comillas | Baja | Usar `relax_column_count: true` en csv-parse |
 | Importes negativos (correcciones) | Baja | Registrar como `null` con nota en logs |
 | Estado obsoleto (feed captura estado al descargar) | Alta | `derivarEstado()` infiere estado con lógica combinada; `update-estados.js` verifica contra web PLACSP |
-| NIF del adjudicatario ausente (~6 % de los adjudicados, dic-2026) | Baja | El NIF viene del feed; `scripts/enrich-nif.js` (manual, fuera de `etl:full`) no encontró ninguno en 142 consultas |
+| NIF del adjudicatario ausente (~6 % de los adjudicados, dic-2026) | Baja | El NIF viene del feed; `scripts/enrich-nif.js` (manual, fuera de `etl`) no encontró ninguno en 142 consultas |
 | `cpv` y `duracion_meses` ausentes en contratos antiguos | Media | Extraídos del XML CODICE cuando disponibles; null si no |
 | Duración guardada antes de leer la unidad (dic-2026) | Media | Los contratos ya guardados no tienen `duracion_valor` ni `duracion_unidad`, y sus `duracion_meses` pueden ser años leídos como meses hasta la recarga del histórico. La corrección `005` (`npm run corregir`) deja en `null` los 0 meses guardados, que eran plazos de menos de 15 días |
 

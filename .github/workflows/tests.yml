@@ -8,10 +8,17 @@ on:
 permissions:
   contents: read
 
+# En un PR, un commit nuevo cancela la ejecución anterior; en main y develop
+# cada commit tiene su grupo y se comprueba entero
+concurrency:
+  group: tests-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   tests:
     name: Tests del pipeline de datos
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - name: Checkout del repositorio
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -31,6 +38,7 @@ jobs:
   web:
     name: Prueba de humo de la web
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - name: Checkout del repositorio
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1

@@ -32,7 +32,7 @@ const LOCALES_DIR = path.join(__dirname, '../src/web/locales');
  * y el valor con que se guarda en `estado_xml`.
  */
 const ESPERADO_POR_CODIGO_ESTADO = Object.freeze({
-  [CODIGO_ESTADO_XML.PRE]: { nombre: 'Anuncio Previo', estadoXml: ESTADO.PRE_ADJUDICADO },
+  [CODIGO_ESTADO_XML.PRE]: { nombre: 'Anuncio Previo', estadoXml: ESTADO.ANUNCIO_PREVIO },
   [CODIGO_ESTADO_XML.PUB]: { nombre: 'EN PLAZO', estadoXml: ESTADO_LEGACY.PUBLICADO },
   [CODIGO_ESTADO_XML.EV]: { nombre: 'PENDIENTE DE ADJUDICACION', estadoXml: ESTADO.EN_EVALUACION },
   [CODIGO_ESTADO_XML.ADJ]: { nombre: 'Adjudicada', estadoXml: ESTADO.ADJUDICADO },
@@ -137,7 +137,9 @@ for (const [nombre, valores] of Object.entries(CONJUNTOS)) {
   assertDeep(`Todo valor de ${nombre} está en ESTADOS_VALIDOS`, invalidos, []);
 }
 assert('ESTADOS_VALIDOS no contiene pre_adjudicacion', ESTADOS_VALIDOS.includes(ESTADO_PRE_ADJUDICACION_OBSOLETO), false);
-assert('ESTADOS_XML[PRE] es pre_adjudicado', ESTADOS_XML[CODIGO_ESTADO_XML.PRE], ESTADO.PRE_ADJUDICADO);
+assert('ESTADOS_XML[PRE] es el anuncio previo', ESTADOS_XML[CODIGO_ESTADO_XML.PRE], ESTADO.ANUNCIO_PREVIO);
+assert('El texto «anuncio previo» de la ficha es el mismo estado que el código PRE',
+  ESTADOS_HTML['anuncio previo'], ESTADOS_XML[CODIGO_ESTADO_XML.PRE]);
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Tests: derivarEstado
@@ -156,7 +158,7 @@ const CASOS_DERIVAR = Object.freeze([
   { caso: 'fecha de formalización → formalizado', datos: { fechaFormalizacion: HOY }, esperado: ESTADO.FORMALIZADO },
   { caso: 'adjudicatario y fecha de adjudicación → adjudicado', datos: { adjudicatario: 'Empresa SL', fechaAdjudicacion: HOY }, esperado: ESTADO.ADJUDICADO },
   { caso: 'ADJ → adjudicado', datos: { estadoXml: CODIGO_ESTADO_XML.ADJ }, esperado: ESTADO.ADJUDICADO },
-  { caso: 'PRE → pre_adjudicado', datos: { estadoXml: CODIGO_ESTADO_XML.PRE }, esperado: ESTADO.PRE_ADJUDICADO },
+  { caso: 'PRE → anuncio previo', datos: { estadoXml: CODIGO_ESTADO_XML.PRE }, esperado: ESTADO.ANUNCIO_PREVIO },
   { caso: 'EV → en_evaluacion', datos: { estadoXml: CODIGO_ESTADO_XML.EV }, esperado: ESTADO.EN_EVALUACION },
   { caso: 'PUB publicado hoy → en_licitacion', datos: { estadoXml: CODIGO_ESTADO_XML.PUB, fechaPublicacion: HOY }, esperado: ESTADO.EN_LICITACION },
   { caso: 'PUB publicado hace años → posiblemente_resuelto', datos: { estadoXml: CODIGO_ESTADO_XML.PUB, fechaPublicacion: FECHA_ANTIGUA }, esperado: ESTADO.POSIBLEMENTE_RESUELTO },

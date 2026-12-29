@@ -2,30 +2,44 @@
  * scripts/_qa-datos-web.js
  *
  * Suite de tests de los datos que publica la web (scripts/lib/datos-web.js):
- * reparto de cada año en listado y trozos de detalle, formato compactado,
- * índice, resumen de la portada, completitud, avisos de fecha, y que la web no usa ningún campo que se haya
+ * reparto de cada año en listado por columnas, objetos y trozos de detalle,
+ * formato compactado, índice, resúmenes de la portada y del ranking, completitud, avisos de fecha, y que la web no usa ningún campo que se haya
  * quedado fuera.
  *
  * Uso: node scripts/_qa-datos-web.js
  */
 
 import fs from 'fs';
+import os from 'os';
 import path from 'path';
+import vm from 'vm';
 import { fileURLToPath } from 'url';
 import {
   RUTA_DATOS_WEB, CAMPOS_LISTADO, DERIVADOS_LISTADO, CAMPOS_DETALLE, DERIVADOS_DETALLE,
-  compactar, nombreTrozo, datosWebDeArchivo, indiceWeb, repartoLotes,
+  compactar, nombreTrozo, datosWebDeArchivo, indiceWeb, repartoLotes, primeraFechaMenor,
   ANIOS_POR_DEFECTO, ARCHIVO_RESUMEN, VERSION_RESUMEN, resumenPortada,
   ARCHIVO_COMPLETITUD, VERSION_COMPLETITUD, completitudWeb, AVISO_FECHA, avisosFecha,
   CAMPOS_TABLA_COMPLETITUD, CAMPOS_PENDIENTES_RECARGA,
+  CAMPOS_APARTE, COLUMNAS_CON_DICCIONARIO, VERSION_LISTADO, columnar, rutaObjeto,
+  ARCHIVO_RESUMEN_RANKING, VERSION_RESUMEN_RANKING, resumenRankingWeb,
+  DIR_ORGANISMOS, ARCHIVO_INDICE_ORGANISMOS, VERSION_ORGANISMOS,
+  DIR_AYUNTAMIENTOS, ARCHIVO_INDICE_AYUNTAMIENTOS, VERSION_AYUNTAMIENTOS,
+  RUTA_DESCARGAS, ARCHIVO_INDICE_DESCARGAS, VERSION_DESCARGAS, csvDeArchivo, indiceDescargas,
+  anotarEmpresasDeLotes, DIR_CSV_ORGANISMOS, DIR_CSV_AYUNTAMIENTOS,
 } from './lib/datos-web.js';
-import { CalculosCAM } from './lib/calculos-web.js';
+import { EntityResolver } from './lib/entity-resolver.js';
+import { UNIDAD_DURACION } from './lib/duracion.js';
+import { RUTA_FEEDS, DIR_FEEDS_ORGANISMOS, DIR_FEEDS_EMPRESAS, DIR_FEEDS_AYUNTAMIENTOS, ARCHIVO_INDICE_FEEDS, VERSION_FEEDS } from './lib/feeds-web.js';
+import { CalculosCAM, RankingCAM, Comun } from './lib/calculos-web.js';
+import { buscarNifsEnCarpeta } from './lib/privacidad.js';
+import { nifsSinEnmascarar } from './lib/enmascarar-nif.js';
 import { claveEmpresa } from './lib/entity-resolver.js';
 import { sumarImportes } from './lib/importes.js';
 import { AVISO_IMPORTE } from './lib/marcas-importe.js';
 import { CASO_DUPLICADO, CASOS_DUPLICADO } from './lib/duplicados.js';
-import { PROCEDIMIENTOS_VALIDOS } from './lib/procedimientos.js';
+import { PROCEDIMIENTO, PROCEDIMIENTOS_VALIDOS } from './lib/procedimientos.js';
 import { TIPOS_VALIDOS } from './lib/tipos.js';
+import { ESTADOS_VALIDOS } from './lib/estados.js';
 import { ARCHIVO_SIN_FECHA } from './lib/almacen-contratos.js';
 import { calcularCompletitud, calcularAdjudicadosSinNif } from './lib/completitud.js';
 import { ORIGEN_FECHA_PUBLICACION } from './lib/origen-campos.js';
@@ -121,6 +135,15 @@ function contrato(n, cambios = {}) {
 const contratos = n => Array.from({ length: n }, (_, i) => contrato(i + 1));
 const fichero = (resultado, ruta) => resultado.ficheros.find(f => f.ruta === ruta);
 
+/** Los contratos del listado tal como los reconstruye la web, con su objeto. */
+function leerListado(resultado) {
+  const [listado, objetos] = [resultado.entradaIndice.archivo, resultado.entradaIndice.objeto]
+    .map(ruta => fichero(resultado, ruta).contenido);
+  // Como llegan al navegador: de un JSON
+  const copia = datos => JSON.parse(JSON.stringify(datos));
+  return CalculosCAM.completarFilas(CalculosCAM.filasDeColumnas(copia(listado)), copia(objetos));
+}
+
 // ─────────────────────────────────────────────────────────────────────────────
 // Tests: reparto en listado y trozos
 // ─────────────────────────────────────────────────────────────────────────────
@@ -130,7 +153,7 @@ console.log('\n📋 Tests: reparto de un año en listado y trozos de detalle');
 {
   const lote = contratos(7);
   const resultado = datosWebDeArchivo(ENTRADA_2026, lote, TROZO_PRUEBA);
-  const listado = fichero(resultado, resultado.entradaIndice.archivo).contenido;
+  const listado = leerListado(resultado);
   const trozos = resultado.entradaIndice.detalle.map(ruta => fichero(resultado, ruta).contenido);
 
   assertDeep('El listado tiene cada id una vez y en el orden original',
@@ -143,16 +166,47 @@ console.log('\n📋 Tests: reparto de un año en listado y trozos de detalle');
 
   console.log('\n📋 Tests: índice');
   assertDeep('Las rutas del índice son las de los ficheros generados',
-    [resultado.entradaIndice.archivo, ...resultado.entradaIndice.detalle],
+    [resultado.entradaIndice.archivo, resultado.entradaIndice.objeto, ...resultado.entradaIndice.detalle],
     resultado.ficheros.map(f => f.ruta));
   assert('La entrada del índice cuenta los contratos', resultado.entradaIndice.total, 7);
   assert('La entrada del índice conserva el año', resultado.entradaIndice.anio, '2026');
+  assert('Los objetos tienen su ruta', resultado.entradaIndice.objeto, rutaObjeto('2026.json'));
 
   const otro = datosWebDeArchivo({ anio: '2025', archivo: '2025.json' }, contratos(2), TROZO_PRUEBA);
   const indice = indiceWeb([resultado.entradaIndice, otro.entradaIndice], TROZO_PRUEBA);
   assert('El índice suma los totales', indice.total, 9);
   assert('El índice indica el tamaño de trozo', indice.tamanoTrozo, TROZO_PRUEBA);
   assertDeep('El índice conserva el orden de los años', indice.archivos.map(a => a.anio), ['2026', '2025']);
+}
+
+console.log('\n📋 Tests: listado por columnas y objetos aparte');
+
+{
+  const lote = [contrato(1), contrato(2, { organismo: 'Otro', tipo: null }), contrato(3)];
+  const resultado = datosWebDeArchivo(ENTRADA_2026, lote, TROZO_PRUEBA);
+  const listado = fichero(resultado, resultado.entradaIndice.archivo).contenido;
+  const objetos = fichero(resultado, resultado.entradaIndice.objeto).contenido;
+
+  assertDeep('Los dos ficheros llevan versión, marca y total', [listado, objetos].map(d => [d.version, d.marca, d.total]),
+    Array(2).fill([VERSION_LISTADO, resultado.entradaIndice.marca, lote.length]));
+  assertDeep('Los campos aparte no van en el listado',
+    CAMPOS_APARTE.filter(campo => campo in listado.columnas), []);
+  assertDeep('El fichero de objetos solo lleva los campos aparte', Object.keys(objetos.columnas), [...CAMPOS_APARTE]);
+  assertDeep('Los campos con diccionario tienen el suyo',
+    Object.keys(listado.diccionarios).sort(), [...COLUMNAS_CON_DICCIONARIO].sort());
+  assertDeep('Una columna con diccionario lleva posiciones, y null si no consta',
+    [listado.columnas.organismo, listado.diccionarios.organismo, listado.columnas.tipo],
+    [[0, 1, 0], ['Consejería de Prueba', 'Otro'], [0, null, 0]]);
+  // El objeto llega después, así que el orden de las claves no es el mismo
+  const conClavesEnOrden = filas => filas.map(fila => Object.entries(fila).sort(([a], [b]) => a.localeCompare(b)));
+  assertDeep('La web reconstruye los contratos del listado, sin los campos que no constan',
+    conClavesEnOrden(leerListado(resultado)), conClavesEnOrden(resultado.filas));
+  assert('Un campo null no se pone en el contrato reconstruido', 'tipo' in leerListado(resultado)[1], false);
+  assert('Si cambia un objeto, cambia la marca',
+    datosWebDeArchivo(ENTRADA_2026, [contrato(1, { objeto: 'Otro objeto' })]).entradaIndice.marca
+      === datosWebDeArchivo(ENTRADA_2026, [contrato(1)]).entradaIndice.marca, false);
+  assert('Los NIF de persona física se siguen detectando en las columnas',
+    nifsSinEnmascarar(columnar([{ nif_adjudicatario: '12345678Z' }], ['nif_adjudicatario'])).length, 1);
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -197,8 +251,8 @@ console.log('\n📋 Tests: resumen de la portada');
   }));
   const listadoDe = lista => lista.map(c => compactar(c, CAMPOS_LISTADO, DERIVADOS_LISTADO));
   const listados = [
-    { archivo: 'listado/2026.json', contratos: listadoDe([propio, marco, futuro]) },
-    { archivo: 'listado/2025.json', contratos: listadoDe([antiguo, ...relleno]) },
+    { archivo: 'listado/2026.json', marca: 'm2026', contratos: listadoDe([propio, marco, futuro]) },
+    { archivo: 'listado/2025.json', marca: 'm2025', contratos: listadoDe([antiguo, ...relleno]) },
   ];
   const todos = listados.flatMap(l => l.contratos);
   const resumen = resumenPortada(listados, GENERADO_EN, CalculosCAM);
@@ -206,10 +260,11 @@ console.log('\n📋 Tests: resumen de la portada');
 
   assert('Lleva la versión del formato', resumen.version, VERSION_RESUMEN);
   assertDeep('Lleva los listados que resume', resumen.archivos, ['listado/2026.json', 'listado/2025.json']);
+  assertDeep('Lleva la marca de cada uno', resumen.marcas, ['m2026', 'm2025']);
   assertDeep('Cifras: total, importes, organismos y adjudicatarios', resumen.cifras, {
     total,
     importes: {
-      adjudicado: 800, techo: 9000, acuerdosMarco: 1,
+      adjudicado: 800, pendiente: 0, techo: 9000, acuerdosMarco: 1, anulados: 0,
       sinImporte: 1 + relleno.length, fueraDeTotales: 0, duplicados: 0,
     },
     organismos: 2,
@@ -232,7 +287,9 @@ console.log('\n📋 Tests: resumen de la portada');
   assertDeep('Ordenar no cambia los listados', listados[0].contratos.map(c => c.id), ['id-1', 'id-2', 'id-4']);
   assertDeep('El resumen coincide con el cálculo directo de CalculosCAM', resumen, {
     version: VERSION_RESUMEN,
+    generadoEn: GENERADO_EN,
     archivos: listados.map(l => l.archivo),
+    marcas: listados.map(l => l.marca),
     cifras: CalculosCAM.cifrasPortada(todos),
     periodo: CalculosCAM.periodoReciente(todos, GENERADO_EN),
     concentracion: CalculosCAM.concentracionAdjudicado(todos),
@@ -240,9 +297,43 @@ console.log('\n📋 Tests: resumen de la portada');
     primeraPagina: CalculosCAM.primeraPagina(todos),
   });
 
-  const ascendente = [...todos].sort(CalculosCAM.compararContratos('importe', 'asc'));
-  assertDeep('compararContratos ordena los importes como números, con los ausentes primero',
-    ascendente.slice(-3).map(c => c.importe), [300, 500, 9000]);
+  const conAusentes = [{ importe: 300 }, {}, { importe: 9000 }, { importe: null }, { importe: 500 }];
+  const importesOrdenados = dir =>
+    CalculosCAM.ordenarContratos(conAusentes, 'importe', dir).map(c => c.importe ?? null);
+  assertDeep('ordenarContratos ordena los importes como números, con los ausentes al final',
+    importesOrdenados(CalculosCAM.DIRECCION_ASCENDENTE), [300, 500, 9000, null, null]);
+  assertDeep('Los ausentes siguen al final de mayor a menor',
+    importesOrdenados(CalculosCAM.DIRECCION_DESCENDENTE), [9000, 500, 300, null, null]);
+  const nombres = ['Zeta', 'Ábaco', '', 'Árbol'].map(organismo => ({ organismo }));
+  assertDeep('Los textos se ordenan en español, con los vacíos al final',
+    CalculosCAM.ordenarContratos(nombres, 'organismo', CalculosCAM.DIRECCION_ASCENDENTE).map(c => c.organismo),
+    ['Ábaco', 'Árbol', 'Zeta', '']);
+  const repetidos = ['B', 'A', 'B', 'A'].map((organismo, i) => ({ organismo, i }));
+  assertDeep('Con el mismo texto se conserva el orden de partida, en las dos direcciones',
+    [CalculosCAM.DIRECCION_ASCENDENTE, CalculosCAM.DIRECCION_DESCENDENTE]
+      .map(dir => CalculosCAM.ordenarContratos(repetidos, 'organismo', dir).map(c => c.i)),
+    [[1, 3, 0, 2], [0, 2, 1, 3]]);
+
+  console.log('\n📋 Tests: resumen del ranking');
+  const ranking = resumenRankingWeb(listados, GENERADO_EN, RankingCAM);
+  assert('Lleva la versión del formato del ranking', ranking.version, VERSION_RESUMEN_RANKING);
+  assertDeep('Lleva los listados, sus marcas y la fecha de los datos',
+    [ranking.archivos, ranking.marcas, ranking.generadoEn], [resumen.archivos, resumen.marcas, GENERADO_EN]);
+  assertDeep('Cifras de la vista por defecto, sin los acuerdos marco',
+    ranking.totales, { adjudicatarios: 1, contratos: 2, importe: 800, primero: 'Alfa' });
+  assert('Cuenta aparte los acuerdos marco', ranking.nota.acuerdosMarcoAparte, 1);
+  assertDeep('La fila de cada empresa lleva lo que pinta la tabla', ranking.filas, [{
+    nombre: 'Alfa', nif: 'A00000001', esUte: true, numUtes: 0, numContratos: 2, importeTotal: 800,
+    importeMedio: 400, tipos: ['Obras', 'Servicios'],
+  }]);
+  const muchas = Array.from({ length: RankingCAM.TAMANO_PAGINA + 1 }, (_, i) => contrato(i + 1, {
+    adjudicatario: `Empresa ${i}`, entity_id: `e${i}`, importe: i + 1,
+  }));
+  const paginado = resumenRankingWeb(
+    [{ archivo: 'listado/2026.json', marca: 'm', contratos: listadoDe(muchas) }], GENERADO_EN, RankingCAM);
+  assertDeep('Lleva solo la primera página, de más a menos importe',
+    [paginado.filas.length, paginado.filas[0].nombre, paginado.totales.adjudicatarios],
+    [RankingCAM.TAMANO_PAGINA, `Empresa ${RankingCAM.TAMANO_PAGINA}`, RankingCAM.TAMANO_PAGINA + 1]);
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -399,11 +490,25 @@ console.log('\n📋 Tests: reparto de los lotes entre empresas');
 console.log('\n📋 Tests: la normalización de nombres del ranking es la de claveEmpresa');
 
 {
-  // ranking.js (código de navegador) no puede importar el módulo: se evalúa su función
-  const declaracion = leerJsWeb('ranking.js').match(/function claveNombre\(nombre\) \{[\s\S]*?\n\}/);
-  assert('Se encuentra claveNombre en ranking.js', declaracion !== null, true);
-  const claveNombre = new Function(`${declaracion[0]}; return claveNombre;`)();
-  for (const nombre of ['RECIO, S.L.', 'Recio S.L.', 'Ñandú  Médica; S.A.', '  UTE  Alfa-Beta ', 'Acción.Verde']) {
+  // comun.js (código de navegador) no puede importar el módulo: se ejecuta en
+  // un contexto aparte, con lo mínimo de window.I18n que usa al cargarse
+  const contexto = { window: { I18n: { locale: 'es-ES' } }, Intl };
+  vm.runInNewContext(leerJsWeb('comun.js'), contexto);
+  const { claveNombre, terminosDe, contieneTerminos, normalizarTexto } = contexto.window.Comun;
+  for (const [nombre, clave] of [['RECIO, S. L.', 'recio sl'], ['RECIO - S.L.', 'recio sl'], ['Alfa S L U', 'alfa slu'], ['Alfa-Beta', 'alfa-beta']]) {
+    assert(`claveNombre junta siglas y quita guiones sueltos en «${nombre}»`, claveNombre(nombre), clave);
+  }
+  assert('Buscar sin tildes encuentra el texto con ellas',
+    contieneTerminos(normalizarTexto('Consejería de Educación'), terminosDe('educacion CONSEJERIA')), true);
+  assert('Deben aparecer todos los términos',
+    contieneTerminos(normalizarTexto('Consejería de Educación'), terminosDe('educacion sanidad')), false);
+  assert('Buscar «ano» no encuentra «año»',
+    contieneTerminos(normalizarTexto('Contrato del año'), terminosDe('ano')), false);
+  assert('Buscar «AÑO» encuentra «año», también descompuesto',
+    contieneTerminos(normalizarTexto('Contrato del an\u0303o'), terminosDe('AÑO')), true);
+  assert('La diéresis no hace falta al buscar',
+    contieneTerminos(normalizarTexto('Lingüística'), terminosDe('linguistica')), true);
+  for (const nombre of ['RECIO, S. L.', 'RECIO - S.L.', 'RECIO, S.L.', 'Recio S.L.', 'Ñandú  Médica; S.A.', '  UTE  Alfa-Beta ', 'Acción.Verde']) {
     assert(`claveNombre y claveEmpresa coinciden con «${nombre}»`, claveNombre(nombre), claveEmpresa(nombre));
   }
 }
@@ -433,6 +538,38 @@ console.log('\n📋 Tests: marcas de importe del listado');
 // ─────────────────────────────────────────────────────────────────────────────
 // Tests: sin fecha y datos incorrectos
 // ─────────────────────────────────────────────────────────────────────────────
+
+console.log('\n📋 Tests: adjudicado, sin adjudicar y anulados');
+
+{
+  const sinAdjudicar = { adjudicatario: null, nif_adjudicatario: null };
+  const anulado = contrato(3, { estado: 'anulado', importe: 400 });
+  const resumen = CalculosCAM.resumenImportes([
+    contrato(1, { importe: 100 }),
+    contrato(2, { ...sinAdjudicar, estado: 'en_licitacion', importe: 200 }),
+    anulado,
+    contrato(4, { ...sinAdjudicar, estado: 'anulado', importe: 800 }),
+    contrato(5, { estado: 'anulado', acuerdo_marco: true, importe: 1600 }),
+    contrato(6, { ...sinAdjudicar, fuera_de_totales: true, importe: 3200 }),
+    contrato(7, { ...sinAdjudicar, duplicado_de: 'id-2', fuera_de_totales: true, importe: 200 }),
+  ]);
+  assertDeep('Lo que no tiene adjudicatario va aparte y lo anulado no entra en ninguna suma', resumen, {
+    adjudicado: 100, pendiente: 200, techo: 0, acuerdosMarco: 0, anulados: 3,
+    sinImporte: 0, fueraDeTotales: 1, duplicados: 1,
+  });
+  assertDeep('Un anulado no atribuye importe a su adjudicatario',
+    CalculosCAM.participaciones(anulado).map(p => p.importe), [0]);
+}
+
+console.log('\n📋 Tests: desde cuándo hay contratos menores');
+
+{
+  const menor = fecha => contrato(1, { procedimiento: PROCEDIMIENTO.MENOR, fecha_publicacion: fecha });
+  assert('Es la primera fecha de publicación de un menor', primeraFechaMenor([
+    contrato(1, { fecha_publicacion: '2020-01-01' }), menor('2026-11-03'), menor(null), menor('2026-09-25'),
+  ]), '2026-09-25');
+  assert('Sin menores no hay fecha', primeraFechaMenor(contratos(2)), null);
+}
 
 console.log('\n📋 Tests: copias de otra publicación');
 
@@ -488,7 +625,7 @@ console.log('\n📋 Tests: ningún campo que use la web se queda fuera');
   // En el código de la web, el contrato siempre se llama `c`
   const CAMPO_DE_CONTRATO = /\bc\.([a-z_]+)/g;
 
-  for (const nombre of ['app.js', 'ranking.js', 'calculos.js']) {
+  for (const nombre of ['app.js', 'ranking.js', 'ranking-calculos.js', 'calculos.js']) {
     const usados = new Set([...leerJsWeb(nombre).matchAll(CAMPO_DE_CONTRATO)].map(m => m[1]));
     assert(`${nombre}: se encuentran campos de contrato (el test no pasa en vacío)`,
       CAMPOS_LISTADO.some(campo => usados.has(campo)), true);
@@ -503,18 +640,22 @@ console.log('\n📋 Tests: ningún campo que use la web se queda fuera');
   assertDeep('datos.js: todos los campos que leen las utilidades de importes se publican',
     [...usadosEnImportes].filter(campo => !publicados.has(campo)), []);
 
-  const usadosEnTotal = new Set(['app.js', 'ranking.js']
+  const usadosEnTotal = new Set(['app.js', 'ranking.js', 'ranking-calculos.js']
     .flatMap(nombre => [...leerJsWeb(nombre).matchAll(CAMPO_DE_CONTRATO)].map(m => m[1])));
   assert('Se encuentran campos del detalle en la web', CAMPOS_DETALLE.some(campo => usadosEnTotal.has(campo)), true);
 
-  const columnasCsv = leerJsWeb('app.js').match(/const CAMPOS_CSV = Object\.freeze\(\[([^\]]*)\]\)/);
-  assert('Se encuentran las columnas del CSV en app.js', columnasCsv !== null, true);
+  assert('El CSV tiene columnas', Comun.CAMPOS_CSV.length > 0, true);
   assertDeep('Todas las columnas del CSV se publican',
-    [...columnasCsv[1].matchAll(/'([a-z_]+)'/g)].map(m => m[1]).filter(campo => !publicados.has(campo)), []);
+    Comun.CAMPOS_CSV.filter(campo => !publicados.has(campo)), []);
+  for (const idioma of ['es', 'en']) {
+    const locale = JSON.parse(fs.readFileSync(path.join(LOCALES_DIR, `${idioma}.json`), 'utf-8'));
+    assertDeep(`locales/${idioma}.json: cada columna del CSV, y ninguna más, tiene descripción`,
+      Object.keys(locale.datos.columnas), [...Comun.CAMPOS_CSV]);
+  }
 
   const completo = contrato(1);
   const resultado = datosWebDeArchivo(ENTRADA_2026, [completo], TROZO_PRUEBA);
-  const [listado] = fichero(resultado, resultado.entradaIndice.archivo).contenido;
+  const [listado] = leerListado(resultado);
   const detalle = fichero(resultado, resultado.entradaIndice.detalle[0]).contenido[completo.id];
   const fusionado = { ...listado, ...detalle };
   assertDeep('Listado y detalle fusionados devuelven los valores del contrato',
@@ -601,11 +742,42 @@ assert('ARCHIVO_RESUMEN de datos.js coincide con el de scripts/lib/datos-web.js'
   valorConstante(leerJsWeb('datos.js'), 'ARCHIVO_RESUMEN'), ARCHIVO_RESUMEN);
 assert('VERSION_RESUMEN de datos.js coincide con la de scripts/lib/datos-web.js',
   numeroConstante(leerJsWeb('datos.js'), 'VERSION_RESUMEN'), VERSION_RESUMEN);
+assert('ARCHIVO_RESUMEN_RANKING de datos.js coincide con el de scripts/lib/datos-web.js',
+  valorConstante(leerJsWeb('datos.js'), 'ARCHIVO_RESUMEN_RANKING'), ARCHIVO_RESUMEN_RANKING);
+assert('VERSION_RESUMEN_RANKING de datos.js coincide con la de scripts/lib/datos-web.js',
+  numeroConstante(leerJsWeb('datos.js'), 'VERSION_RESUMEN_RANKING'), VERSION_RESUMEN_RANKING);
+assert('VERSION_LISTADO de datos.js coincide con la de scripts/lib/datos-web.js',
+  numeroConstante(leerJsWeb('datos.js'), 'VERSION_LISTADO'), VERSION_LISTADO);
 
 assert('ARCHIVO_COMPLETITUD de datos.js coincide con el de scripts/lib/datos-web.js',
   valorConstante(leerJsWeb('datos.js'), 'ARCHIVO_COMPLETITUD'), ARCHIVO_COMPLETITUD);
 assert('VERSION_COMPLETITUD de datos.js coincide con la de scripts/lib/datos-web.js',
   numeroConstante(leerJsWeb('datos.js'), 'VERSION_COMPLETITUD'), VERSION_COMPLETITUD);
+assert('DIR_ORGANISMOS de datos.js coincide con el de scripts/lib/datos-web.js',
+  valorConstante(leerJsWeb('datos.js'), 'DIR_ORGANISMOS'), DIR_ORGANISMOS);
+assert('ARCHIVO_INDICE_ORGANISMOS de datos.js coincide con el de scripts/lib/datos-web.js',
+  valorConstante(leerJsWeb('datos.js'), 'ARCHIVO_INDICE_ORGANISMOS'), ARCHIVO_INDICE_ORGANISMOS);
+assert('VERSION_ORGANISMOS de datos.js coincide con la de scripts/lib/datos-web.js',
+  numeroConstante(leerJsWeb('datos.js'), 'VERSION_ORGANISMOS'), VERSION_ORGANISMOS);
+assert('DIR_AYUNTAMIENTOS de datos.js coincide con el de scripts/lib/datos-web.js',
+  valorConstante(leerJsWeb('datos.js'), 'DIR_AYUNTAMIENTOS'), DIR_AYUNTAMIENTOS);
+assert('ARCHIVO_INDICE_AYUNTAMIENTOS de datos.js coincide con el de scripts/lib/datos-web.js',
+  valorConstante(leerJsWeb('datos.js'), 'ARCHIVO_INDICE_AYUNTAMIENTOS'), ARCHIVO_INDICE_AYUNTAMIENTOS);
+assert('VERSION_AYUNTAMIENTOS de datos.js coincide con la de scripts/lib/datos-web.js',
+  numeroConstante(leerJsWeb('datos.js'), 'VERSION_AYUNTAMIENTOS'), VERSION_AYUNTAMIENTOS);
+
+assert('RUTA_FEEDS de datos.js coincide con la de scripts/lib/feeds-web.js',
+  valorConstante(leerJsWeb('datos.js'), 'RUTA_FEEDS'), `${RUTA_FEEDS}/`);
+assert('DIR_FEEDS_ORGANISMOS de datos.js coincide con el de scripts/lib/feeds-web.js',
+  valorConstante(leerJsWeb('datos.js'), 'DIR_FEEDS_ORGANISMOS'), DIR_FEEDS_ORGANISMOS);
+assert('DIR_FEEDS_EMPRESAS de datos.js coincide con el de scripts/lib/feeds-web.js',
+  valorConstante(leerJsWeb('datos.js'), 'DIR_FEEDS_EMPRESAS'), DIR_FEEDS_EMPRESAS);
+assert('DIR_FEEDS_AYUNTAMIENTOS de datos.js coincide con el de scripts/lib/feeds-web.js',
+  valorConstante(leerJsWeb('datos.js'), 'DIR_FEEDS_AYUNTAMIENTOS'), DIR_FEEDS_AYUNTAMIENTOS);
+assert('ARCHIVO_INDICE_FEEDS de datos.js coincide con el de scripts/lib/feeds-web.js',
+  valorConstante(leerJsWeb('datos.js'), 'ARCHIVO_INDICE_FEEDS'), ARCHIVO_INDICE_FEEDS);
+assert('VERSION_FEEDS de datos.js coincide con la de scripts/lib/feeds-web.js',
+  numeroConstante(leerJsWeb('datos.js'), 'VERSION_FEEDS'), VERSION_FEEDS);
 
 console.log('\n📋 Tests: etiquetas de tipo y procedimiento (src/web/locales)');
 
@@ -615,6 +787,55 @@ for (const idioma of ['es', 'en']) {
     Object.keys(locale.tipos).sort(), [...TIPOS_VALIDOS].sort());
   assertDeep(`locales/${idioma}.json: procedimientos == PROCEDIMIENTO de lib/procedimientos.js`,
     Object.keys(locale.procedimientos).sort(), [...PROCEDIMIENTOS_VALIDOS].sort());
+}
+
+console.log('\n📋 Tests: búsqueda en singular y plural');
+
+{
+  const { terminosDe, contieneTerminos, normalizarTexto, variantesTermino } = Comun;
+  const encuentra = (texto, busqueda) => contieneTerminos(normalizarTexto(texto), terminosDe(busqueda));
+  const PARES = [
+    ['comedor', 'comedores'], ['ambulancia', 'ambulancias'], ['hospital', 'hospitales'],
+    ['licitación', 'licitaciones'], ['autobús', 'autobuses'], ['luz', 'luces'], ['cruz', 'cruces'], ['cruce', 'cruces'],
+  ];
+  for (const [singular, plural] of PARES) {
+    assert(`«${plural}» encuentra «${singular}»`, encuentra(`Servicio de ${singular}.`, plural), true);
+    assert(`«${singular}» encuentra «${plural}»`, encuentra(`Servicio de ${plural}.`, singular), true);
+  }
+  assert('El orden de las palabras sigue sin importar',
+    encuentra('Comedor del colegio público', 'colegios comedores'), true);
+  assert('Siguen haciendo falta todos los términos', encuentra('Comedor escolar', 'comedores hospitales'), false);
+  assert('Un término con cifras no tiene variantes', variantesTermino('a0000000s').length, 1);
+  assert('Una palabra corta no se recorta («gas»)', variantesTermino('gas').length, 1);
+  assertDeep('«torres» no se recorta a «torr»', variantesTermino('torres'), ['torres', 'torre']);
+  assert('El término tal cual va el primero', variantesTermino('comedores')[0], 'comedores');
+}
+
+console.log('\n📋 Tests: temas del CPV y ayudas de la ficha (src/web/locales)');
+
+{
+  // Divisiones del CPV 2008 (Reglamento (CE) 213/2008)
+  const DIVISIONES_CPV = ('03 09 14 15 16 18 19 22 24 30 31 32 33 34 35 37 38 39 41 42 43 44 45 48 50 51 55 '
+    + '60 63 64 65 66 70 71 72 73 75 76 77 79 80 85 90 92 98').split(' ');
+  assertDeep('Cada división del CPV está en un tema, y solo en uno',
+    Comun.TEMAS.flatMap(tema => tema.divisiones).sort(), [...DIVISIONES_CPV].sort());
+  const divisionDe = cpv => DERIVADOS_LISTADO.cpv_division(contrato(1, { cpv }));
+  assert('La división son las dos primeras cifras del CPV', divisionDe('55523100'), '55');
+  assert('Un CPV sin su cero inicial conserva su división', divisionDe('9134000'), '09');
+  assert('Sin CPV no hay división', divisionDe(null), null);
+  assert('La división 55 es de alimentación', Comun.temaDeDivision('55'), 'alimentacion');
+  assert('Sin división no hay tema', Comun.temaDeDivision(undefined), null);
+
+  const temas = Comun.TEMAS.map(tema => tema.id).sort();
+  const PROCEDIMIENTOS_CON_AYUDA = PROCEDIMIENTOS_VALIDOS.filter(p => p !== PROCEDIMIENTO.OTROS);
+  for (const idioma of ['es', 'en']) {
+    const locale = JSON.parse(fs.readFileSync(path.join(LOCALES_DIR, `${idioma}.json`), 'utf-8'));
+    assertDeep(`locales/${idioma}.json: temas == TEMAS de comun.js`, Object.keys(locale.temas).sort(), temas);
+    assertDeep(`locales/${idioma}.json: cada estado tiene su ayuda`,
+      Object.keys(locale.ayudas.textos.estado).sort(), [...ESTADOS_VALIDOS].sort());
+    assertDeep(`locales/${idioma}.json: cada procedimiento concreto tiene su ayuda`,
+      Object.keys(locale.ayudas.textos.procedimiento).sort(), [...PROCEDIMIENTOS_CON_AYUDA].sort());
+  }
 }
 
 console.log('\n📋 Tests: marcas de importe en la web (locales y sobre.html)');
@@ -649,6 +870,158 @@ console.log('\n📋 Tests: marcas de importe en la web (locales y sobre.html)');
     [valorConstante(datosJs, 'ANCLA_COMO_LEER_CIFRAS'), valorConstante(datosJs, 'ANCLA_ACUERDO_MARCO'),
       valorConstante(datosJs, 'ANCLA_DUPLICADOS'),
       ...AVISOS.map(aviso => prefijo + aviso)].filter(ancla => !anclas.has(ancla)), []);
+}
+
+console.log('\n📋 Tests: descargas anuales (CSV e índice)');
+
+{
+  const PERSONA_ENMASCARADA = '***4567**';
+  const lote = [
+    contrato(1, { objeto: 'Obra "A"; fase 1\nsegunda línea' }),
+    contrato(2, { adjudicatario: 'Persona Física', nif_adjudicatario: PERSONA_ENMASCARADA, importe: null }),
+  ];
+  const { nombre, contenido } = csvDeArchivo(ENTRADA_2026.archivo, lote, Comun);
+  const [cabecera, ...resto] = contenido.split('\r\n');
+
+  assert('El CSV se llama como su año', nombre, 'contratos-2026.csv');
+  assert('El de los contratos sin fecha lo dice',
+    csvDeArchivo(ARCHIVO_SIN_FECHA, [], Comun).nombre, 'contratos-sin-fecha.csv');
+  assert('Lleva BOM y la cabecera son las columnas del CSV', cabecera, `\uFEFF${Comun.CAMPOS_CSV.join(';')}`);
+  assert('Tiene una fila por contrato', resto.length, lote.length);
+  assert('Escapa comillas, separadores y saltos de línea',
+    resto[0].includes(';"Obra ""A""; fase 1\nsegunda línea";'), true);
+  assert('La persona física va enmascarada', resto[1].includes(`;Persona Física;${PERSONA_ENMASCARADA};`), true);
+  assert('Es el mismo texto que genera la web con el contrato completo',
+    contenido, Comun.textoCsv(Comun.CAMPOS_CSV, Comun.filasContratosCsv(lote)));
+
+  const valorDe = (texto, campo) => texto.split('\r\n')[1].split(';')[Comun.CAMPOS_CSV.indexOf(campo)];
+  const conLotes = contrato(3, {
+    objeto: 'Lotes', cpv: '50313000', importe: 140,
+    lotes: [
+      { lote: '1', adjudicatario: 'Empresa 3', nif_adjudicatario: 'A00000003', importe: 100 },
+      { lote: '2', adjudicatario: 'Otra, S.L.', nif_adjudicatario: 'B11111111', importe: 40 },
+      { lote: '3', adjudicatario: 'Tercera', importe: null },
+    ],
+  });
+  const csvLotes = csvDeArchivo(ENTRADA_2026.archivo, [conLotes], Comun).contenido;
+  assertDeep('Lleva el estado, la categoría del organismo y el CPV',
+    ['estado', 'categoria_organismo', 'cpv'].map(campo => valorDe(csvLotes, campo)),
+    ['adjudicado', 'consejeria', '50313000']);
+  assert('El reparto de lotes dice lo de cada empresa, sin el importe que no consta',
+    csvLotes.includes(';Empresa 3 (A00000003): 100 | Otra, S.L. (B11111111): 40 | Tercera;'), true);
+  assert('Sin reparto la columna va vacía', valorDe(csvDeArchivo(ENTRADA_2026.archivo, [contrato(1)], Comun).contenido,
+    'reparto_lotes'), '');
+
+  const carpeta = fs.mkdtempSync(path.join(os.tmpdir(), 'descargas-'));
+  try {
+    fs.writeFileSync(path.join(carpeta, nombre), contenido);
+    assert('El CSV enmascarado pasa la comprobación de privacidad', buscarNifsEnCarpeta(carpeta).hallazgos.length, 0);
+    fs.writeFileSync(path.join(carpeta, nombre),
+      csvDeArchivo(ENTRADA_2026.archivo, [contrato(1, { nif_adjudicatario: '12345678Z' })], Comun).contenido);
+    assert('La comprobación de privacidad detecta un NIF sin enmascarar en un CSV',
+      buscarNifsEnCarpeta(carpeta).hallazgos.length, 1);
+  } finally {
+    fs.rmSync(carpeta, { recursive: true, force: true });
+  }
+
+  assertDeep('El índice lleva versión, fecha de los datos y archivos',
+    indiceDescargas([], '2026-12-21T16:00:00.000Z'),
+    { version: VERSION_DESCARGAS, generado_en: '2026-12-21T16:00:00.000Z', archivos: [] });
+  const datosJs = leerJsWeb('datos.js');
+  assertDeep('datos.js usa la carpeta, el índice y la versión de las descargas',
+    [valorConstante(datosJs, 'RUTA_DESCARGAS'), valorConstante(datosJs, 'ARCHIVO_INDICE_DESCARGAS'),
+      numeroConstante(datosJs, 'VERSION_DESCARGAS')],
+    [`${RUTA_DESCARGAS}/`, ARCHIVO_INDICE_DESCARGAS, VERSION_DESCARGAS]);
+}
+
+console.log('\n📋 Tests: adjudicatarios genéricos («Varios adjudicatarios»)');
+
+{
+  const listadoDe = cambios => compactar(contrato(1, cambios), CAMPOS_LISTADO, DERIVADOS_LISTADO);
+  const generico = listadoDe({ adjudicatario: 'Varios adjudicatarios', entity_id: null });
+  const normal = listadoDe({ id: 'id-2', adjudicatario: 'Alfa, S.L.', entity_id: 'alfa' });
+
+  assert('El listado marca el genérico', generico.adjudicatario_generico, true);
+  assert('…y no marca una empresa', 'adjudicatario_generico' in normal, false);
+  assert('Se reconoce por el nombre de la fuente, aunque se haya sustituido',
+    listadoDe({ adjudicatario: 'Alfa, S.L.', adjudicatario_original: 'VARIOS' }).adjudicatario_generico, true);
+  assertDeep('No se atribuye a nadie', CalculosCAM.participaciones(generico), []);
+  assertDeep('No forma fila en el ranking',
+    RankingCAM.rankingDeVista([generico, normal], CalculosCAM.VISTAS_IMPORTE[0]).ranking.map(e => e.nombre), ['Alfa, S.L.']);
+  assert('La nota del ranking los cuenta',
+    RankingCAM.rankingDeVista([generico, normal], CalculosCAM.VISTAS_IMPORTE[0]).notaVista.genericos, 1);
+  assert('No cuenta como adjudicatario en las cifras', CalculosCAM.cifrasPortada([generico, normal]).adjudicatarios, 1);
+  assert('Su importe sigue siendo adjudicado', CalculosCAM.resumenImportes([generico]).adjudicado, 1000);
+
+  const lotes = [
+    { lote: '1', adjudicatario: 'Beta, S.L.', nif_adjudicatario: 'B22222222', importe: 600 },
+    { lote: '2', adjudicatario: 'Varios adjudicatarios', importe: 400 },
+  ];
+  const conLotes = listadoDe({ adjudicatario: 'Varios adjudicatarios', entity_id: null, lotes });
+  assertDeep('Con lotes, solo cuentan sus empresas (no el genérico)',
+    CalculosCAM.participaciones(conLotes).map(p => [p.empresa.adjudicatario, p.importe]), [['Beta, S.L.', 600]]);
+}
+
+console.log('\n📋 Tests: una empresa no sale partida por sus lotes');
+
+{
+  const resolver = new EntityResolver({
+    empresas: {
+      A82009812: { nombre_canonico: 'Orange Espagne, S.A.', aliases: [] },
+      B82009812: { nombre_canonico: 'Orange Espagne, S.A.', aliases: [] },
+    },
+    aliases_sin_nif: {},
+    organismos: {},
+    nifs_equivalentes: { B82009812: 'A82009812' },
+  });
+  const orange = (lote, nif, importe) => ({ lote, adjudicatario: 'Orange Espagne, S.A.', nif_adjudicatario: nif, importe });
+  const original = contrato(1, {
+    adjudicatario: 'Otra, S.L.', nif_adjudicatario: 'B11111111', entity_id: 'B11111111',
+    lotes: [
+      { lote: '0', adjudicatario: 'Otra, S.L.', nif_adjudicatario: 'B11111111', importe: 1 },
+      orange('1', 'A82009812', 10), orange('2', 'B82009812', 20), orange('3', null, 30),
+      orange('4', '***0981**', 40),
+    ],
+  });
+  const anotado = anotarEmpresasDeLotes(original, resolver);
+  const fila = compactar(anotado, CAMPOS_LISTADO, DERIVADOS_LISTADO);
+
+  assertDeep('El NIF equivalente, el lote sin NIF y la sociedad con el NIF enmascarado son la misma empresa',
+    fila.reparto_lotes.otros.map(e => [CalculosCAM.claveEntidad(e), e.importe]), [['A82009812', 100]]);
+  assert('No modifica el contrato original', 'entity_id' in original.lotes[1], false);
+  assert('Sin lotes no cambia nada', anotarEmpresasDeLotes(contrato(1), resolver).lotes, undefined);
+  const propio = anotarEmpresasDeLotes(contrato(1, {
+    adjudicatario: 'Orange Espagne, S.A.', nif_adjudicatario: 'A82009812', entity_id: 'A82009812',
+    lotes: [orange('1', 'B82009812', 5), { lote: '2', adjudicatario: 'Otra, S.L.', importe: 3 }],
+  }), resolver);
+  assert('El lote con el NIF equivalente es de la empresa del contrato', repartoLotes(propio).importe_propio, 5);
+}
+
+console.log('\n📋 Tests: licitaciones abiertas y duración');
+
+{
+  const listadoDe = cambios => compactar(contrato(1, cambios), CAMPOS_LISTADO, DERIVADOS_LISTADO);
+  const licitacion = listadoDe({ estado: 'en_licitacion', fecha_fin_plazo: '2026-12-29' });
+
+  assert('El listado trae el fin de plazo de lo que está en licitación', licitacion.fin_plazo, '2026-12-29');
+  assert('…y no el de lo adjudicado',
+    'fin_plazo' in listadoDe({ estado: 'adjudicado', fecha_fin_plazo: '2027-01-01' }), false);
+  assertDeep('Abierta hasta el día límite incluido',
+    ['2026-12-28', '2026-12-29', '2026-12-30'].map(hoy => CalculosCAM.plazoAbierto(licitacion, hoy)), [true, true, false]);
+  assert('Sin fecha límite no consta abierta', CalculosCAM.plazoAbierto(listadoDe({ estado: 'en_licitacion' }), '2026-01-01'), false);
+  assert('El día es el local', CalculosCAM.diaLocal(new Date(2027, 0, 5, 23, 30)), '2027-01-05');
+  assertDeep('Se ordenan de la fecha límite más próxima a la más lejana, con las que no la tienen al final',
+    CalculosCAM.ordenarContratos([{ id: 'a' }, { id: 'b', fin_plazo: '2027-02-01' }, { id: 'c', fin_plazo: '2027-01-01' }],
+      CalculosCAM.COLUMNA_PLAZO, CalculosCAM.DIRECCION_ASCENDENTE).map(c => c.id), ['c', 'b', 'a']);
+  assertDeep('El detalle lleva la duración como la publica la fuente',
+    ['duracion_valor', 'duracion_unidad', 'duracion_meses'].filter(campo => !CAMPOS_DETALLE.includes(campo)), []);
+  const appJs = leerJsWeb('app.js');
+  const unidades = appJs.match(/const TEXTOS_UNIDAD_DURACION = Object\.freeze\(\{([^}]*)\}\)/)[1];
+  assertDeep('app.js tiene un texto para cada unidad de duración',
+    [...unidades.matchAll(/^\s*(\w+):/gm)].map(m => m[1]).sort(), Object.values(UNIDAD_DURACION).sort());
+  assertDeep('datos.js usa las carpetas de los CSV de las fichas',
+    [valorConstante(leerJsWeb('datos.js'), 'DIR_CSV_ORGANISMOS'), valorConstante(leerJsWeb('datos.js'), 'DIR_CSV_AYUNTAMIENTOS')],
+    [DIR_CSV_ORGANISMOS, DIR_CSV_AYUNTAMIENTOS]);
 }
 
 console.log('\n📋 Tests: la plantilla de «Avisar de un error» (src/web/js/comun.js)');

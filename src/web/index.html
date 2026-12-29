@@ -26,12 +26,21 @@
   <meta http-equiv="X-Content-Type-Options" content="nosniff" />
   <meta name="referrer" content="no-referrer" />
 
+  <!-- Contratos nuevos (ver scripts/lib/feeds-web.js) -->
+  <link rel="alternate" type="application/atom+xml" title="ContratosCAM (Atom)" href="data/feeds/contratos.xml" />
+
   <!-- Favicon -->
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' fill='%23faf8f3'/><text x='16' y='25' font-family='Georgia,serif' font-size='26' font-weight='700' text-anchor='middle' fill='%23c8102e'>C</text></svg>" />
 
+  <!-- Los datos se piden ya, sin esperar a los scripts (ver js/datos.js). El
+       build adapta la ruta a cada idioma (ver scripts/build-web.js) -->
+  <link rel="preload" as="fetch" crossorigin href="data/web/indice.json" />
+  <link rel="preload" as="fetch" crossorigin href="data/web/resumen.json" />
+  <!-- preload:listados -->
+
   <!-- i18next + detector de idioma, servidos desde el propio sitio: sin ellos
        la página no arranca, así que no deben depender de un CDN externo -->
-  <script src="js/vendor/i18next-26.4.2/i18next.min.js"></script>
+  <script src="js/vendor/i18next-26.4.2/i18next.min.js" defer></script>
   <script src="js/vendor/i18next-browser-languagedetector-8.2.1/i18nextBrowserLanguageDetector.min.js"></script>
   <!-- Síncrono: redirige a /en/ antes de pintar si el idioma preferido es inglés -->
   <script src="js/i18n.js"></script>
@@ -60,6 +69,7 @@
       <nav class="header-nav" aria-label="Navegación principal" data-i18n-aria-label="nav.aria">
         <a href="#buscador" class="nav-link" aria-current="page" data-i18n="nav.contratos">Contratos</a>
         <a href="ranking.html" class="nav-link" data-i18n="nav.ranking">Ranking</a>
+        <a href="datos.html" class="nav-link" data-i18n="nav.datos">Datos</a>
         <button id="btn-sobre-datos" class="nav-link nav-link--btn" type="button" data-i18n="nav.sobreDatos">Sobre los datos</button>
         <a href="sobre.html" class="nav-link" data-i18n="nav.sobreProyecto">Sobre el proyecto</a>
         <a href="https://github.com/albus-quinctus/ContratosCAM" class="nav-link nav-link--github" target="_blank" rel="noopener noreferrer">
@@ -85,15 +95,19 @@
         <p class="entradilla-cifras" id="entradilla-cifras" aria-live="polite" hidden></p>
       </div>
 
-      <div class="stats-bar" id="stats-bar" role="group" aria-label="Resumen de datos" data-i18n-aria-label="indice.statsAria">
-        <div class="stat-card">
-          <span class="stat-number" id="stat-total">—</span>
-          <span class="stat-label" id="stat-total-etiqueta" data-i18n="comun.contratos">Contratos</span>
-        </div>
+      <div class="stats-bar stats-bar--portada" id="stats-bar" role="group" aria-label="Resumen de datos" data-i18n-aria-label="indice.statsAria">
         <div class="stat-card">
           <span class="stat-number" id="stat-importe">—</span>
           <span class="stat-label"><span data-i18n="indice.statImporte">importe adjudicado</span><sup class="llamada"><a href="#nota-importe">1</a></sup></span>
           <span class="stat-extra" id="stat-techo" hidden></span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-number" id="stat-pendiente">—</span>
+          <span class="stat-label" data-i18n="indice.statPendiente">en licitación o sin adjudicar</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-number" id="stat-total">—</span>
+          <span class="stat-label" id="stat-total-etiqueta" data-i18n="comun.contratos">Contratos</span>
         </div>
         <div class="stat-card">
           <span class="stat-number" id="stat-organismos">—</span>
@@ -103,8 +117,17 @@
           <span class="stat-number" id="stat-adjudicatarios">—</span>
           <span class="stat-label" data-i18n="indice.statAdjudicatarios">adjudicatarios distintos</span>
         </div>
+        <p class="cobertura"><span id="cobertura-texto"></span> <a href="sobre.html#cobertura" data-i18n="cobertura.enlace">Qué falta en estos datos</a></p>
       </div>
     </section>
+
+    <form class="buscador-ayuntamiento" id="form-ayuntamiento" role="search">
+      <label for="input-ayuntamiento" data-i18n="ayuntamiento.buscar">Busca tu ayuntamiento</label>
+      <input type="search" id="input-ayuntamiento" class="filter-input" list="lista-municipios" autocomplete="off" placeholder="Nombre del municipio" data-i18n-placeholder="ayuntamiento.buscarPlaceholder" />
+      <datalist id="lista-municipios"></datalist>
+      <button type="submit" class="btn btn--secondary" data-i18n="ayuntamiento.ver">Ver su ficha</button>
+      <p class="buscador-ayuntamiento-resultado" id="resultado-ayuntamiento" role="status"></p>
+    </form>
 
     <!-- ═══════════════════════════════════════════════════════════ BUSCADOR -->
     <section class="search-section" id="buscador" aria-label="Búsqueda y filtros" data-i18n-aria-label="indice.busquedaAria">
@@ -137,12 +160,23 @@
         <button id="btn-todos-anios" class="btn btn--secondary btn--sm" type="button" data-i18n="anios.todos">Todos</button>
       </div>
 
+      <p class="vistas-rapidas">
+        <button id="btn-abiertas" class="btn btn--secondary btn--sm" type="button" aria-pressed="false" data-i18n="indice.abiertas">Licitaciones abiertas ahora</button>
+      </p>
+
       <!-- Filtros: plegados tras el botón "Filtros" (ver alternarPanelFiltros en js/app.js) -->
       <div class="filters" id="panel-filtros" role="group" aria-label="Filtros de búsqueda" data-i18n-aria-label="filtros.panelAria" hidden>
         <div class="filter-group">
           <label class="filter-label" for="filtro-tipo" data-i18n="comun.tipo">Tipo</label>
           <select id="filtro-tipo" class="filter-select">
             <option value="" data-i18n="filtros.todosTipos">Todos los tipos</option>
+          </select>
+        </div>
+
+        <div class="filter-group">
+          <label class="filter-label" for="filtro-tema" data-i18n="filtros.tema">¿En qué?</label>
+          <select id="filtro-tema" class="filter-select">
+            <option value="" data-i18n="filtros.todosTemas">Todos los temas</option>
           </select>
         </div>
 
@@ -179,6 +213,11 @@
           <select id="filtro-ute" class="filter-select"></select>
         </div>
 
+        <div class="filter-group">
+          <label class="filter-label" for="filtro-plazo" data-i18n="filtros.plazo">Plazo de ofertas</label>
+          <select id="filtro-plazo" class="filter-select"></select>
+        </div>
+
         <div class="filter-group filter-group--range">
           <label class="filter-label" for="filtro-importe-min" data-i18n="filtros.importe">Importe (€)</label>
           <div class="range-inputs">
@@ -210,6 +249,12 @@
         <div class="results-actions">
           <button id="btn-exportar" class="btn btn--enlace" type="button" data-i18n="comun.exportarCsv">Descargar CSV</button>
         </div>
+      </div>
+
+      <!-- En móvil la cabecera de la tabla se oculta: se ordena desde aquí (ver COLUMNAS_ORDEN en js/app.js) -->
+      <div class="orden-movil">
+        <label class="filter-label" for="orden-movil" data-i18n="filtros.ordenarPor">Ordenar por</label>
+        <select id="orden-movil" class="filter-select"></select>
       </div>
 
       <!-- Tabla de contratos -->
@@ -246,8 +291,8 @@
 
       <!-- Notas al pie de la tabla, como en un informe -->
       <footer class="notas">
-        <p data-i18n-html="notas.fuente"><strong>Fuente:</strong> Plataforma de Contratación del Sector Público y Portal de Transparencia de la Comunidad de Madrid. Elaboración propia.</p>
-        <p id="nota-importe"><sup>1</sup> <span data-i18n="indice.notaImporte">Suma de los importes sin IVA de los contratos que cumplen la búsqueda y los filtros, en los años seleccionados, tal como los publica la fuente. El techo de gasto de los acuerdos marco se suma aparte.</span></p>
+        <p data-i18n-html="notas.fuente"><strong>Fuente:</strong> Plataforma de Contratación del Sector Público (PLACSP) y, para 2016 y 2017, TED (Diario Oficial de la Unión Europea). Elaboración propia.</p>
+        <p id="nota-importe"><sup>1</sup> <span data-i18n="indice.notaImporte">Suma de los importes sin IVA de los contratos con adjudicatario que cumplen la búsqueda y los filtros, en los años seleccionados, tal como los publica la fuente. Los que aún no tienen adjudicatario y el techo de gasto de los acuerdos marco se suman aparte; los anulados no se suman.</span></p>
         <p id="nota-cifras" hidden></p>
       </footer>
     </section>
@@ -294,10 +339,10 @@
     <div class="container">
       <div class="footer-content">
         <p class="footer-text" data-i18n-html="footer.fuentes">
-          Datos procedentes del
-          <a href="https://contrataciondelestado.es" target="_blank" rel="noopener noreferrer">Portal de Contratación del Estado</a>
-          y del
-          <a href="https://www.comunidad.madrid/transparencia" target="_blank" rel="noopener noreferrer">Portal de Transparencia de la CAM</a>.
+          Datos procedentes de la
+          <a href="https://contrataciondelestado.es" target="_blank" rel="noopener noreferrer">Plataforma de Contratación del Sector Público (PLACSP)</a>
+          y, para 2016 y 2017, de
+          <a href="https://ted.europa.eu" target="_blank" rel="noopener noreferrer">TED (Diario Oficial de la Unión Europea)</a>.
           Reutilización amparada por la
           <a href="https://www.boe.es/buscar/act.php?id=BOE-A-2007-19814" target="_blank" rel="noopener noreferrer">Ley 37/2007</a>.
         </p>
@@ -329,6 +374,7 @@
         <a href="https://contrataciondelestado.es" target="_blank" rel="noopener noreferrer">Plataforma de Contratación del Sector Público (PLACSP)</a>,
         el portal oficial del Ministerio de Hacienda donde todos los organismos públicos están obligados a publicar sus licitaciones
         desde la entrada en vigor de la <strong>Ley 9/2017 de Contratos del Sector Público</strong>.
+        Los contratos de 2016 y 2017 proceden de TED, el Diario Oficial de la Unión Europea.
       </p>
       <h3 data-i18n="sobre.procesoTitulo">¿Cómo se procesan?</h3>
       <p data-i18n-html="sobre.procesoTexto">
@@ -373,6 +419,7 @@
   <script src="js/presentacion.js" defer></script>
   <script src="js/comun.js" defer></script>
   <script src="js/estado-url.js" defer></script>
+  <script src="js/buscador-ayuntamiento.js" defer></script>
   <script src="js/app.js" defer></script>
 </body>
 </html>

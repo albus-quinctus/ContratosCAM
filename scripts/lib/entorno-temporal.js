@@ -10,6 +10,7 @@ import fs from 'fs';
 import os from 'os';
 import path from 'path';
 import { spawnSync } from 'child_process';
+import { pathToFileURL } from 'url';
 import { RAIZ } from './comprobaciones.js';
 
 /** Prefijo de las carpetas temporales de los tests */
@@ -66,4 +67,34 @@ export function rutaEnEntorno(raiz, ruta) {
 export function ejecutarEnEntorno(raiz, script, args = [], opciones = {}) {
   return spawnSync(process.execPath, [path.join(raiz, 'scripts', script), ...args],
     { cwd: raiz, encoding: 'utf-8', maxBuffer: MAX_SALIDA, ...opciones });
+}
+
+/**
+ * Ejecuta un script de la copia temporal y junta su salida.
+ * @param {string} raiz
+ * @param {string} script - Nombre del fichero en scripts/
+ * @param {string[]} [args]
+ * @returns {{ codigo: number|null, salida: string }}
+ */
+export function ejecutarConSalida(raiz, script, args = []) {
+  const r = ejecutarEnEntorno(raiz, script, args);
+  return { codigo: r.status, salida: r.stdout + r.stderr };
+}
+
+/**
+ * Deja unos contratos como publicados en la copia temporal, en lugar de lo que
+ * hubiera y sin copia de trabajo. Los escribe el almacén de esa copia, así que
+ * tienen el formato de producción: un fichero por año de publicación.
+ * @param {string} raiz
+ * @param {object[]} contratos
+ * @param {object[]} [cargas] - Registro de cargas de partida
+ */
+export async function publicarEnEntorno(raiz, contratos, cargas = []) {
+  const almacen = await import(pathToFileURL(path.join(raiz, 'scripts/lib/almacen-contratos.js')));
+  for (const dir of [almacen.TRABAJO_DIR, almacen.PUBLICADO_DIR]) fs.rmSync(dir, { recursive: true, force: true });
+  almacen.guardarContratos(contratos);
+  // El almacén añade una carga por escritura a las de la anterior
+  for (const carga of cargas) almacen.guardarContratos(contratos, carga);
+  fs.mkdirSync(path.dirname(almacen.PUBLICADO_DIR), { recursive: true });
+  fs.renameSync(almacen.TRABAJO_DIR, almacen.PUBLICADO_DIR);
 }

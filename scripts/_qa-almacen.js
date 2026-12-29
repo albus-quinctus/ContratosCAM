@@ -10,7 +10,7 @@
  * Uso: node scripts/_qa-almacen.js
  */
 
-import { integrarLote, fusionarContrato, ordenarContratos, idDeContrato, esVacio, normalizarFechaVersion, CAMPO_ORIGEN, CAMPOS_ADJUDICACION, CAMPOS_DURACION, BLOQUES } from './lib/integrar-lote.js';
+import { integrarLote, fusionarContrato, ordenarContratos, idDeContrato, esVacio, normalizarFechaVersion, CAMPO_FECHA_ALTA, CAMPO_ORIGEN, CAMPOS_ADJUDICACION, CAMPOS_DURACION, BLOQUES } from './lib/integrar-lote.js';
 import { claveContrato } from './lib/clave-contrato.js';
 import { FUENTE } from './lib/fuentes.js';
 import { TIPO } from './lib/tipos.js';
@@ -736,6 +736,36 @@ console.log('\n📋 Tests: fechas imposibles');
   const { contratos: nuevos } = integrarLote([], [contrato(2, { fecha_publicacion: FECHA_ANIO_IMPOSIBLE, fecha_adjudicacion: FECHA_ADJUDICACION_IMPOSIBLE })]);
   assertDeep('un contrato nuevo con fechas imposibles no las almacena',
     [nuevos[0].fecha_publicacion, nuevos[0].fecha_adjudicacion], [null, null]);
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Tests: fecha de alta
+// ─────────────────────────────────────────────────────────────────────────────
+
+console.log('\n📋 Tests: fecha de alta');
+
+{
+  const PRIMERA_CARGA = '2026-06-01T08:00:00.000Z';
+  const SEGUNDA_CARGA = '2026-06-08T08:00:00.000Z';
+  const sinFecha = integrarLote([], [contrato(1)]).contratos;
+  assert('sin fecha de la carga no se anota', CAMPO_FECHA_ALTA in sinFecha[0], false);
+
+  const posterior = contrato(1, { objeto: 'Objeto 1 corregido', fecha_actualizacion: '2026-06-07T00:00:00Z' });
+  const { contratos, resumen } = integrarLote(sinFecha, [posterior, contrato(2)], SEGUNDA_CARGA);
+  const [viejo, nuevo] = contratos;
+  assert('un contrato nuevo lleva la fecha de la carga', nuevo[CAMPO_FECHA_ALTA], SEGUNDA_CARGA);
+  assert('uno que ya estaba sin ella sigue sin tenerla, aunque cambie', CAMPO_FECHA_ALTA in viejo, false);
+  assertDeep('…y el resumen no cambia', [resumen.anadidos, resumen.modificados], [1, 1]);
+
+  const almacen = integrarLote([], [contrato(3)], PRIMERA_CARGA).contratos;
+  const otraVersion = contrato(3, { objeto: 'Objeto 3 corregido', fecha_actualizacion: '2026-06-07T00:00:00Z' });
+  const [fusionado] = integrarLote(almacen, [otraVersion], SEGUNDA_CARGA).contratos;
+  assert('al fusionar se conserva la fecha de alta almacenada', fusionado[CAMPO_FECHA_ALTA], PRIMERA_CARGA);
+  assert('…que no se anota como origen de campos', fusionado[CAMPO_ORIGEN]?.[CAMPO_FECHA_ALTA], undefined);
+  assertDeep('repetir la carga otro día no cambia nada',
+    integrarLote(almacen, [contrato(3)], SEGUNDA_CARGA).resumen, { recibidos: 1, anadidos: 0, modificados: 0, sin_cambios: 1 });
+  assert('dos veces el mismo contrato nuevo en un lote lleva la fecha de la carga',
+    integrarLote([], [contrato(4), otraVersion, contrato(4)], PRIMERA_CARGA).contratos[0][CAMPO_FECHA_ALTA], PRIMERA_CARGA);
 }
 
 // ─────────────────────────────────────────────────────────────────────────────

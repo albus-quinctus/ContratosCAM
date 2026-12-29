@@ -4,15 +4,17 @@
  * Suite de tests de los identificadores de fuente (scripts/lib/fuentes.js).
  *
  * Comprueba que cada feed de PLACSP tiene su prioridad y sus periodos del
- * histórico, y que meta.json, que escribe import-db.js, lista las fuentes que
- * hay en los contratos. Ejecuta import-db de verdad sobre una copia de los
- * scripts en una carpeta temporal, con datos de prueba.
+ * histórico, que meta.json, que se escribe al publicar, lista las fuentes que
+ * hay en los contratos y que import-db.js lleva todos los contratos a SQLite.
+ * Ejecuta import-db de verdad sobre una copia de los scripts en una carpeta
+ * temporal, con datos de prueba.
  *
  * Uso: node scripts/_qa-fuentes.js
  */
 
 import fs from 'fs';
 import path from 'path';
+import initSqlJs from 'sql.js';
 import { FUENTE, prioridadDe } from './lib/fuentes.js';
 import { FEEDS_HISTORICO, feedPorClave, periodosDeFeed, primerAnioDeFeed } from './lib/feeds-placsp.js';
 import { assert, assertDeep, terminar } from './lib/qa.js';
@@ -41,29 +43,47 @@ console.log('\n📋 Tests: feeds de PLACSP (prioridad y periodos del histórico)
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
-// Tests: fuentes en meta.json
+// Tests: meta.json y base de datos
 // ─────────────────────────────────────────────────────────────────────────────
 
-console.log('\n📋 Tests: fuentes en meta.json (import-db.js)');
+console.log('\n📋 Tests: fuentes en meta.json y base de datos (import-db.js)');
 
 {
   const RAIZ = crearEntornoTemporal();
-  // En el repositorio data/processed/ existe siempre: ahí se publica meta.json
-  fs.mkdirSync(path.join(RAIZ, 'data/processed'), { recursive: true });
 
-  // Un contrato solo de PLACSP, otro que aportan PLACSP y TED y un menor
-  const { guardarContratos } = await import(path.join(RAIZ, 'scripts/lib/almacen-contratos.js'));
-  guardarContratos([
-    { expediente: 'QA-1', objeto: 'Solo PLACSP', fecha_publicacion: '2026-09-01', fuente: FUENTE.PLACSP, fuentes: [FUENTE.PLACSP] },
-    { expediente: 'QA-2', objeto: 'PLACSP y TED', fecha_publicacion: '2026-09-02', fuente: FUENTE.PLACSP, fuentes: [FUENTE.PLACSP, FUENTE.TED] },
-    { expediente: 'QA-3', objeto: 'Menor', fecha_publicacion: '2026-09-03', fuente: FUENTE.PLACSP_MENORES, fuentes: [FUENTE.PLACSP_MENORES] },
+  // Un contrato solo de PLACSP, otro que aportan PLACSP y TED y un menor; dos comparten expediente
+  const almacen = await import(path.join(RAIZ, 'scripts/lib/almacen-contratos.js'));
+  const contrato = (id, expediente, fuentes) => ({
+    id, expediente, objeto: `Contrato ${id}`, fecha_publicacion: '2026-09-01', fuente: fuentes[0], fuentes,
+  });
+  almacen.guardarContratos([
+    contrato('a', 'QA-1', [FUENTE.PLACSP]),
+    contrato('b', 'QA-2', [FUENTE.PLACSP, FUENTE.TED]),
+    contrato('c', 'QA-1', [FUENTE.PLACSP_MENORES]),
   ]);
 
-  const importacion = ejecutarEnEntorno(RAIZ, 'import-db.js');
-  assert('import-db termina sin errores', importacion.status, 0);
+  /** Filas de una consulta sobre la base de datos generada */
+  const SQL = await initSqlJs();
+  const consultar = sql => {
+    const db = new SQL.Database(fs.readFileSync(path.join(RAIZ, 'data/db/contratos.db')));
+    const filas = db.exec(sql)[0]?.values ?? [];
+    db.close();
+    return filas;
+  };
+  const ids = () => consultar('SELECT id FROM contratos ORDER BY id').flat();
 
+  assert('import-db termina sin errores', ejecutarEnEntorno(RAIZ, 'import-db.js').status, 0);
+  assertDeep('la base de datos conserva los contratos que comparten expediente', ids(), ['a', 'b', 'c']);
+  assert('…y import-db no escribe meta.json', fs.existsSync(path.join(RAIZ, 'data/processed/meta.json')), false);
+
+  almacen.marcarTrabajoValidado();
+  almacen.publicarTrabajo();
   const meta = JSON.parse(fs.readFileSync(path.join(RAIZ, 'data/processed/meta.json'), 'utf-8'));
   assertDeep('meta.json lista cada fuente una vez y ordenadas', meta.fuentes, [FUENTE.PLACSP, FUENTE.PLACSP_MENORES, FUENTE.TED].sort());
+
+  almacen.guardarContratos([contrato('d', 'QA-4', [FUENTE.PLACSP])]);
+  assert('una segunda importación termina sin errores', ejecutarEnEntorno(RAIZ, 'import-db.js').status, 0);
+  assertDeep('…y la base de datos se crea de cero', ids(), ['d']);
 }
 
 terminar();

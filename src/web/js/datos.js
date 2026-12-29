@@ -5,9 +5,10 @@
  * (app.js) y ranking.html (ranking.js). Los contratos se cargan por años:
  * al abrir la página, los más recientes, y el resto al marcarlos en el
  * selector de años. De cada año se carga el listado (lo que necesitan la
- * tabla, los filtros y el ranking); el resto de campos de un contrato
- * (detalle) se pide en trozos solo cuando hace falta: al abrir su ficha o
- * exportar el CSV.
+ * tabla, los filtros y el ranking), que viene por columnas y sin el objeto de
+ * los contratos; los objetos son un fichero aparte, que se pide cuando hacen
+ * falta (ver cargarObjetos). El resto de campos de un contrato (detalle) se
+ * pide en trozos solo al abrir su ficha o exportar el CSV.
  *
  * Los cálculos sobre los contratos (importes, periodo, concentración) están en
  * js/calculos.js, que la página carga antes que este archivo.
@@ -22,6 +23,7 @@
 // Cálculos que se exponen también en DatosCAM
 const {
   importeSumable, resumenImportes, claveEntidad, participaciones, concentracionAdjudicado, periodoReciente,
+  filasDeColumnas, completarFilas, VISTAS_IMPORTE, plazoAbierto,
 } = window.CalculosCAM;
 
 // Rutas posibles a cada JSON (se prueban en orden)
@@ -38,16 +40,64 @@ const DATOS_WEB_DIRS = Object.freeze([
   '/' + RUTA_DATOS_WEB,
 ]);
 const INDICE_ARCHIVO = 'indice.json';
-// Resumen de la portada, junto al índice. Nombre y versión deben coincidir con
-// ARCHIVO_RESUMEN y VERSION_RESUMEN de scripts/lib/datos-web.js (lo comprueba
-// scripts/_qa-datos-web.js).
+// Versión del formato de los listados y sus objetos, y resúmenes de la portada
+// y del ranking, junto al índice. Nombres y versiones deben coincidir con los de
+// scripts/lib/datos-web.js (lo comprueba scripts/_qa-datos-web.js).
+const VERSION_LISTADO = 2;
 const ARCHIVO_RESUMEN = 'resumen.json';
-const VERSION_RESUMEN = 1;
+const VERSION_RESUMEN = 3;
+const ARCHIVO_RESUMEN_RANKING = 'resumen-ranking.json';
+const VERSION_RESUMEN_RANKING = 2;
 // Completitud de los datos, junto al índice. Nombre y versión deben coincidir
 // con ARCHIVO_COMPLETITUD y VERSION_COMPLETITUD de scripts/lib/datos-web.js (lo
 // comprueba scripts/_qa-datos-web.js).
 const ARCHIVO_COMPLETITUD = 'completitud.json';
 const VERSION_COMPLETITUD = 1;
+// Fichas de los organismos, en su carpeta junto al índice. Carpeta, índice y
+// versión deben coincidir con DIR_ORGANISMOS, ARCHIVO_INDICE_ORGANISMOS y
+// VERSION_ORGANISMOS de scripts/lib/datos-web.js (lo comprueba
+// scripts/_qa-datos-web.js).
+const DIR_ORGANISMOS = 'organismos/';
+const ARCHIVO_INDICE_ORGANISMOS = 'indice.json';
+const VERSION_ORGANISMOS = 6;
+// Fichas de los ayuntamientos, como las de los organismos (mismas constantes en
+// scripts/lib/datos-web.js)
+const DIR_AYUNTAMIENTOS = 'ayuntamientos/';
+const ARCHIVO_INDICE_AYUNTAMIENTOS = 'indice.json';
+const VERSION_AYUNTAMIENTOS = 2;
+// Descargas de la página de datos, fuera de la carpeta de los datos de la web.
+// Carpeta, índice y versión deben coincidir con RUTA_DESCARGAS,
+// ARCHIVO_INDICE_DESCARGAS y VERSION_DESCARGAS de scripts/lib/datos-web.js (lo
+// comprueba scripts/_qa-datos-web.js).
+const RUTA_DESCARGAS = 'data/descargas/';
+const ARCHIVO_INDICE_DESCARGAS = 'indice.json';
+const VERSION_DESCARGAS = 1;
+const INDICE_DESCARGAS_URLS = Object.freeze([
+  window.I18n.urlRaiz + RUTA_DESCARGAS + ARCHIVO_INDICE_DESCARGAS,
+  '/' + RUTA_DESCARGAS + ARCHIVO_INDICE_DESCARGAS,
+]);
+// Carpetas, dentro de la de descargas, de los CSV de cada ficha. Las mismas que
+// DIR_CSV_ORGANISMOS y DIR_CSV_AYUNTAMIENTOS de scripts/lib/datos-web.js (lo
+// comprueba scripts/_qa-datos-web.js)
+const DIR_CSV_ORGANISMOS = 'organismos/';
+const DIR_CSV_AYUNTAMIENTOS = 'ayuntamientos/';
+const EXTENSION_CSV = '.csv';
+// Feeds Atom de los contratos nuevos. Carpeta, ficheros, índice y versión deben
+// coincidir con los de scripts/lib/feeds-web.js (lo comprueba
+// scripts/_qa-datos-web.js).
+const RUTA_FEEDS = 'data/feeds/';
+const DIR_FEEDS_ORGANISMOS = 'organismos/';
+const DIR_FEEDS_EMPRESAS = 'empresas/';
+const DIR_FEEDS_AYUNTAMIENTOS = 'ayuntamientos/';
+const ARCHIVO_INDICE_FEEDS = 'indice.json';
+const VERSION_FEEDS = 1;
+const INDICE_FEEDS_URLS = Object.freeze([
+  window.I18n.urlRaiz + RUTA_FEEDS + ARCHIVO_INDICE_FEEDS,
+  '/' + RUTA_FEEDS + ARCHIVO_INDICE_FEEDS,
+]);
+// El id de un organismo es el nombre de su fichero de cifras, sin la extensión
+const EXTENSION_DATOS = /\.json$/;
+const EXTENSION_FEED = '.xml';
 const META_URLS = Object.freeze([
   window.I18n.urlRaiz + 'data/processed/meta.json',
   '/data/processed/meta.json',
@@ -83,6 +133,14 @@ const peticionesPorArchivo = new Map();
 // posición en el listado de ese año (ver cargarDetalle)
 const ubicaciones = new WeakMap();
 
+// Marca de cada listado cargado y listados cuyos contratos ya tienen objeto,
+// por la ruta del listado
+const marcas = new Map();
+const conObjetos = new Set();
+
+// Contratos completos a los que les falta el objeto porque no se ha podido cargar
+const completosSinObjeto = new WeakSet();
+
 /**
  * Busca el índice de los datos de la web en las rutas posibles.
  * @returns {Promise<{dir: string, indice: object}>} Carpeta donde está y su contenido
@@ -114,11 +172,14 @@ function archivosPorDefecto(indice) {
 }
 
 /**
- * Carga el resumen de la portada: lo que se pinta para los años por defecto
+ * Carga un resumen precalculado: lo que se pinta para los años por defecto
  * sin filtros, antes de bajar sus listados.
+ * @param {string} archivo
+ * @param {number} version
+ * @param {(json: object) => boolean} completo - Si trae lo que se va a pintar
  * @returns {Promise<object|null>} null si no está disponible o no tiene el formato esperado
  */
-async function cargarResumen() {
+async function cargarResumenDe(archivo, version, completo) {
   let dir;
   try {
     ({ dir } = await cargarIndice());
@@ -126,10 +187,120 @@ async function cargarResumen() {
     // Sin índice no hay resumen; el error lo muestra la carga de los contratos
     return null;
   }
-  const encontrado = await cargarPrimeraUrl([dir + ARCHIVO_RESUMEN],
-    json => Boolean(json) && json.version === VERSION_RESUMEN
-      && Boolean(json.cifras && json.graficas) && Array.isArray(json.primeraPagina));
+  const encontrado = await cargarPrimeraUrl([dir + archivo],
+    json => Boolean(json) && json.version === version && Array.isArray(json.marcas) && completo(json));
   return encontrado && encontrado.json;
+}
+
+/** @returns {Promise<object|null>} Resumen de la portada */
+function cargarResumen() {
+  return cargarResumenDe(ARCHIVO_RESUMEN, VERSION_RESUMEN,
+    json => Boolean(json.cifras && json.graficas) && Array.isArray(json.primeraPagina));
+}
+
+/** @returns {Promise<object|null>} Resumen del ranking */
+function cargarResumenRanking() {
+  return cargarResumenDe(ARCHIVO_RESUMEN_RANKING, VERSION_RESUMEN_RANKING,
+    json => Boolean(json.totales && json.nota) && Array.isArray(json.filas));
+}
+
+// Dónde están las fichas de cada clase, sus feeds y su índice (`lista` es la
+// clave del índice con sus nombres)
+const FICHAS = Object.freeze({
+  organismo: Object.freeze({
+    dir: DIR_ORGANISMOS, indice: ARCHIVO_INDICE_ORGANISMOS, version: VERSION_ORGANISMOS,
+    lista: 'organismos', dirFeeds: DIR_FEEDS_ORGANISMOS, dirCsv: DIR_CSV_ORGANISMOS,
+  }),
+  ayuntamiento: Object.freeze({
+    dir: DIR_AYUNTAMIENTOS, indice: ARCHIVO_INDICE_AYUNTAMIENTOS, version: VERSION_AYUNTAMIENTOS,
+    lista: 'ayuntamientos', dirFeeds: DIR_FEEDS_AYUNTAMIENTOS, dirCsv: DIR_CSV_AYUNTAMIENTOS,
+  }),
+});
+
+/**
+ * @param {(typeof FICHAS)[keyof typeof FICHAS]} clase
+ * @param {string} archivo
+ * @param {(json: object) => boolean} completo - Si trae lo que se va a pintar
+ * @returns {Promise<object>}
+ * @throws {Error} Si no se puede cargar o no tiene el formato esperado
+ */
+async function pedirFicha(clase, archivo, completo) {
+  const { dir } = await cargarIndice();
+  const encontrado = await cargarPrimeraUrl([dir + clase.dir + archivo],
+    json => Boolean(json) && json.version === clase.version && completo(json));
+  if (!encontrado) throw new Error(`No se pudieron cargar las cifras de ${clase.lista}`);
+  return encontrado.json;
+}
+
+/**
+ * @param {(typeof FICHAS)[keyof typeof FICHAS]} clase
+ * @returns {Promise<Array<{ nombre: string, archivo: string }>>} Las fichas que hay
+ */
+async function cargarIndiceFichas(clase) {
+  const indice = await pedirFicha(clase, clase.indice, json => Array.isArray(json[clase.lista]));
+  return indice[clase.lista];
+}
+
+/**
+ * Carga las cifras de una ficha (ver resumenOrganismosWeb y
+ * resumenAyuntamientosWeb en scripts/lib/datos-web.js): busca su fichero en el
+ * índice.
+ * @param {(typeof FICHAS)[keyof typeof FICHAS]} clase
+ * @param {string} nombre
+ * @returns {Promise<object|null>} Sus cifras, con la URL de su feed en `feed` y
+ *   la de su CSV en `csv`; null si no hay ninguna con ese nombre
+ * @throws {Error} Si no se puede cargar o no tiene el formato esperado
+ */
+async function cargarFicha(clase, nombre) {
+  const entrada = (await cargarIndiceFichas(clase)).find(e => e.nombre === nombre);
+  if (!entrada) return null;
+  const cifras = await pedirFicha(clase, entrada.archivo, json => Boolean(json.importes));
+  const feed = entrada.archivo.replace(EXTENSION_DATOS, EXTENSION_FEED);
+  const csv = entrada.archivo.replace(EXTENSION_DATOS, EXTENSION_CSV);
+  return {
+    ...cifras,
+    feed: window.I18n.urlRaiz + RUTA_FEEDS + clase.dirFeeds + feed,
+    csv: window.I18n.urlRaiz + RUTA_DESCARGAS + clase.dirCsv + csv,
+  };
+}
+
+/** Ver cargarFicha */
+const cargarOrganismo = nombre => cargarFicha(FICHAS.organismo, nombre);
+/** Ver cargarFicha */
+const cargarAyuntamiento = municipio => cargarFicha(FICHAS.ayuntamiento, municipio);
+
+/** @returns {Promise<string[]>} Los municipios con ficha, por orden alfabético */
+async function cargarMunicipios() {
+  return (await cargarIndiceFichas(FICHAS.ayuntamiento)).map(entrada => entrada.nombre);
+}
+
+// Índice de los feeds de empresa ya pedido (una sola vez por página)
+let indiceFeedsPedido = null;
+
+/**
+ * @param {string} clave - La de la empresa en el ranking
+ * @returns {Promise<string|null>} URL de su feed; null si no tiene o no se puede saber
+ */
+async function cargarFeedEmpresa(clave) {
+  indiceFeedsPedido ??= cargarPrimeraUrl(INDICE_FEEDS_URLS,
+    json => Boolean(json) && json.version === VERSION_FEEDS && Boolean(json.empresas));
+  const encontrado = await indiceFeedsPedido;
+  if (!encontrado || !Object.hasOwn(encontrado.json.empresas, clave)) return null;
+  return window.I18n.urlRaiz + RUTA_FEEDS + DIR_FEEDS_EMPRESAS + encontrado.json.empresas[clave];
+}
+
+/**
+ * @param {{archivos: string[], marcas: string[], generadoEn: string|null}} resumen
+ * @param {Array<{archivo: string, marca: string}>} marcadas - Entradas del índice marcadas
+ * @param {string} [generadoEn] - meta.generado_en; sin él no se compara la fecha
+ * @returns {boolean} true si resume justo esos listados (los cargados o, si aún
+ *   no han llegado, los del índice) con la misma fecha de datos
+ */
+function resumeListados(resumen, marcadas, generadoEn) {
+  return (!generadoEn || resumen.generadoEn === generadoEn)
+    && resumen.archivos.length === marcadas.length
+    && marcadas.every((entrada, i) => entrada.archivo === resumen.archivos[i]
+      && (marcaDe(entrada) ?? entrada.marca) === resumen.marcas[i]);
 }
 
 /**
@@ -151,6 +322,29 @@ async function cargarCompletitud() {
 }
 
 /**
+ * Carga el índice de las descargas (ver indiceDescargas en
+ * scripts/lib/datos-web.js).
+ * @returns {Promise<object|null>} null si no está disponible o no tiene el formato esperado
+ */
+async function cargarDescargas() {
+  const encontrado = await cargarPrimeraUrl(INDICE_DESCARGAS_URLS,
+    json => Boolean(json) && json.version === VERSION_DESCARGAS && Array.isArray(json.archivos));
+  return encontrado && encontrado.json;
+}
+
+/**
+ * @param {string} url
+ * @param {RequestInit} [opciones]
+ * @returns {Promise<*>} El JSON
+ * @throws {Error} Si falla la descarga
+ */
+async function descargarJson(url, opciones) {
+  const res = await fetch(url, opciones);
+  if (!res.ok) throw new Error(`No se pudo cargar ${url}: HTTP ${res.status}`);
+  return res.json();
+}
+
+/**
  * Pide un fichero de datos. Cada fichero se pide una sola vez: se guarda su
  * promesa, así que pedirlo de nuevo (o a la vez) no lo descarga otra vez.
  * @param {string} dir - Carpeta de los datos (la del índice)
@@ -161,10 +355,7 @@ async function cargarCompletitud() {
  */
 function pedirArchivo(dir, archivo, alLlegar = json => json) {
   if (!peticionesPorArchivo.has(archivo)) {
-    const pedido = fetch(dir + archivo).then(res => {
-      if (!res.ok) throw new Error(`No se pudo cargar ${archivo}: HTTP ${res.status}`);
-      return res.json();
-    }).then(alLlegar);
+    const pedido = descargarJson(dir + archivo).then(alLlegar);
     // Si falla, se podrá volver a pedir
     pedido.catch(() => peticionesPorArchivo.delete(archivo));
     peticionesPorArchivo.set(archivo, pedido);
@@ -173,26 +364,108 @@ function pedirArchivo(dir, archivo, alLlegar = json => json) {
 }
 
 /**
- * Carga los listados de contratos de los ficheros del índice indicados, y
- * anota de dónde sale cada contrato para poder pedir luego su detalle.
+ * @param {object} datos - Fichero del listado o de sus objetos
+ * @param {string} archivo
+ * @throws {Error} Si no tiene el formato esperado
+ */
+function comprobarFormato(datos, archivo) {
+  if (datos.version !== VERSION_LISTADO) throw new Error(`${archivo}: formato no esperado`);
+}
+
+/**
+ * Un fichero de otra publicación que la esperada puede ser una copia anterior
+ * que guarda el navegador: se vuelve a pedir una vez sin usarla.
+ * @param {string} url
+ * @param {{marca: string}} recibidos
+ * @param {string} marca - La esperada
+ * @returns {Promise<object>} Lo recibido o lo que responda la nueva petición
+ */
+async function deLaPublicacion(url, recibidos, marca) {
+  return recibidos.marca === marca ? recibidos : descargarJson(url, { cache: 'reload' });
+}
+
+/**
+ * Carga el listado de un año y anota de dónde sale cada contrato para poder
+ * pedir luego su objeto y su detalle. Si no es de la publicación del índice, se
+ * vuelve a pedir: con una copia anterior no casaría con sus objetos. Vale lo que
+ * responda, porque el anticuado puede ser el índice.
+ * @param {{archivo: string, marca: string}} entrada - Entrada del índice
+ * @returns {Promise<object[]>}
+ */
+async function cargarListado(entrada) {
+  const { dir } = await cargarIndice();
+  return pedirArchivo(dir, entrada.archivo, async recibidos => {
+    const datos = await deLaPublicacion(dir + entrada.archivo, recibidos, entrada.marca);
+    comprobarFormato(datos, entrada.archivo);
+    const filas = filasDeColumnas(datos);
+    filas.forEach((contrato, posicion) => ubicaciones.set(contrato, { entrada, posicion }));
+    marcas.set(entrada.archivo, datos.marca);
+    return filas;
+  });
+}
+
+/**
+ * Carga los listados de contratos de los ficheros del índice indicados.
  * @param {Array<{archivo: string}>} archivos - Entradas del índice
  * @returns {Promise<Array>}
  * @throws {Error} Si falla algún fichero
  */
 async function cargarContratos(archivos) {
-  const { dir } = await cargarIndice();
-  const porArchivo = await Promise.all(archivos.map(entrada =>
-    pedirArchivo(dir, entrada.archivo, listado => {
-      listado.forEach((contrato, posicion) => ubicaciones.set(contrato, { entrada, posicion }));
-      return listado;
-    })));
+  const porArchivo = await Promise.all(archivos.map(cargarListado));
   return porArchivo.flat();
 }
 
 /**
- * Carga el contrato completo: su listado más los campos del detalle, que se
- * piden en el trozo donde está (un trozo se pide una sola vez aunque lo
- * necesiten varios contratos).
+ * @param {{archivo: string}} entrada - Entrada del índice
+ * @returns {string|undefined} Marca del listado cargado
+ */
+function marcaDe(entrada) {
+  return marcas.get(entrada.archivo);
+}
+
+/**
+ * Pone el objeto a los contratos del listado de un año. Las posiciones de los
+ * dos ficheros solo se corresponden si son de la misma publicación (la misma
+ * marca); si el navegador tiene guardado uno anterior, se vuelve a pedir.
+ * @param {{archivo: string, objeto: string}} entrada - Entrada del índice
+ * @returns {Promise<void>}
+ */
+async function cargarObjetosDe(entrada) {
+  const filas = await cargarListado(entrada);
+  const { dir } = await cargarIndice();
+  await pedirArchivo(dir, entrada.objeto, async recibidos => {
+    const datos = await deLaPublicacion(dir + entrada.objeto, recibidos, marcaDe(entrada));
+    comprobarFormato(datos, entrada.objeto);
+    if (datos.marca !== marcaDe(entrada)) throw new Error(`${entrada.objeto} no es de la misma publicación que su listado`);
+    completarFilas(filas, datos);
+    conObjetos.add(entrada.archivo);
+  });
+}
+
+/**
+ * Pone el objeto (contrato.objeto) a los contratos de unos años. Se pide una
+ * sola vez por año.
+ * @param {Array<{archivo: string, objeto: string}>} archivos - Entradas del índice
+ * @returns {Promise<void>}
+ * @throws {Error} Si falla algún fichero
+ */
+async function cargarObjetos(archivos) {
+  await Promise.all(archivos.map(cargarObjetosDe));
+}
+
+/**
+ * @param {Array<{archivo: string}>} archivos - Entradas del índice
+ * @returns {boolean} Si los contratos de esos años ya tienen su objeto
+ */
+function hayObjetos(archivos) {
+  return archivos.every(entrada => conObjetos.has(entrada.archivo));
+}
+
+/**
+ * Carga el contrato completo: su listado, su objeto y los campos del detalle,
+ * que se piden en el trozo donde está (un trozo se pide una sola vez aunque lo
+ * necesiten varios contratos). Si solo falla el objeto, el contrato llega sin
+ * él (ver faltaObjeto).
  * @param {object} contrato - Contrato del listado devuelto por cargarSeleccion
  * @returns {Promise<object>}
  * @throws {Error} Si el contrato no viene del listado, o no se puede cargar su trozo o no está en él
@@ -203,9 +476,24 @@ async function cargarDetalle(contrato) {
   const { dir, indice } = await cargarIndice();
   const trozo = ubicacion.entrada.detalle[Math.floor(ubicacion.posicion / indice.tamanoTrozo)];
   if (!trozo) throw new Error(`No hay trozo de detalle para ${contrato.id} en ${ubicacion.entrada.archivo}`);
-  const detalles = await pedirArchivo(dir, trozo);
+  const [detalle, objetos] = await Promise.allSettled(
+    [pedirArchivo(dir, trozo), cargarObjetos([ubicacion.entrada])]);
+  if (detalle.status === 'rejected') throw detalle.reason;
+  const detalles = detalle.value;
   if (!Object.hasOwn(detalles, contrato.id)) throw new Error(`${trozo} no tiene el contrato ${contrato.id}`);
-  return { ...contrato, ...detalles[contrato.id] };
+  const completo = { ...contrato, ...detalles[contrato.id] };
+  if (objetos.status === 'fulfilled') return completo;
+  console.error(objetos.reason);
+  completosSinObjeto.add(completo);
+  return completo;
+}
+
+/**
+ * @param {object} completo - Contrato devuelto por cargarDetalle
+ * @returns {boolean} Si su objeto no se ha podido cargar
+ */
+function faltaObjeto(completo) {
+  return completosSinObjeto.has(completo);
 }
 
 /**
@@ -241,6 +529,18 @@ async function cargarSeleccion(archivos) {
   const seleccion = ++ultimaSeleccion;
   const contratos = await cargarContratos(archivos);
   return seleccion === ultimaSeleccion ? contratos : null;
+}
+
+/**
+ * Pide los listados en cuanto llega el índice, sin esperar al resto de la
+ * página; cargarSeleccion reutiliza después esas peticiones.
+ * @param {(indice: object) => Array<{archivo: string}>} elegir - Entradas del índice que se van a cargar
+ */
+function adelantarListados(elegir) {
+  cargarIndice()
+    .then(({ indice }) => cargarContratos(elegir(indice)))
+    // El error lo muestra cargarSeleccion, que vuelve a pedir lo que haya fallado
+    .catch(() => {});
 }
 
 /**
@@ -354,6 +654,61 @@ function mostrarPeriodo(indice) {
   el.textContent = window.I18n.t('sobre.periodo', { desde: anios[0], hasta: anios[anios.length - 1] });
 }
 
+// Primer año desde el que la Comunidad (consejerías y SERMAS) tiene una
+// presencia comparable en los datos; antes casi no aparece
+const ANIO_COBERTURA_COMUNIDAD = 2024;
+
+// Hasta cuántos años se enumeran en un texto; con más, se indica el intervalo
+const MAX_ANIOS_ENUMERADOS = 3;
+
+// Textos del periodo al que se refieren unas cifras (ver textoAnios)
+const CLAVES_PERIODO = Object.freeze({
+  sinAnio: 'cobertura.periodoSinFecha',
+  lista: 'cobertura.periodo',
+  intervalo: 'cobertura.periodoIntervalo',
+});
+
+/**
+ * Texto sobre los años de unas cifras, con los años enumerados o, si son
+ * muchos, como intervalo.
+ * @param {Array<string|null>} anios - null: contratos sin fecha, que no se nombran
+ * @param {{ sinAnio: string, lista: string, intervalo: string }} claves - Textos de cada caso
+ * @returns {string}
+ */
+function textoAnios(anios, claves) {
+  const conAnio = anios.filter(Boolean).sort();
+  if (conAnio.length === 0) return window.I18n.t(claves.sinAnio);
+  if (conAnio.length > MAX_ANIOS_ENUMERADOS) {
+    return window.I18n.t(claves.intervalo, { desde: conAnio[0], hasta: conAnio[conAnio.length - 1] });
+  }
+  const lista = new Intl.ListFormat(window.I18n.locale, { type: 'conjunction' }).format(conAnio);
+  return window.I18n.t(claves.lista, { anios: lista });
+}
+
+/**
+ * Aviso de lo que casi no está en los datos.
+ * @param {string|null} menoresDesde - Del índice: primera fecha de un contrato menor
+ * @returns {string}
+ */
+function textoAvisoCobertura(menoresDesde) {
+  const anio = ANIO_COBERTURA_COMUNIDAD;
+  if (!menoresDesde) return window.I18n.t('cobertura.avisoSinMenores', { anio });
+  const mes = new Intl.DateTimeFormat(window.I18n.locale, { month: 'long', year: 'numeric' })
+    .format(new Date(menoresDesde + 'T00:00:00'));
+  return window.I18n.t('cobertura.aviso', { anio, mes });
+}
+
+/**
+ * Escribe, junto a unas cifras, el periodo al que se refieren y el aviso de
+ * cobertura.
+ * @param {Array<string|null>} anios - Los de las cifras
+ * @param {string|null} menoresDesde - Ver textoAvisoCobertura
+ */
+function mostrarCobertura(anios, menoresDesde) {
+  document.getElementById('cobertura-texto').textContent =
+    textoAnios(anios, CLAVES_PERIODO) + ' ' + textoAvisoCobertura(menoresDesde);
+}
+
 /**
  * Opciones del filtro de UTEs, compartidas por index.html y ranking.html. La
  * primera es la de por defecto; el valor '' significa "sin filtrar", como en
@@ -368,6 +723,29 @@ const OPCIONES_FILTRO_UTE = Object.freeze([
 
 // Valor del filtro de UTEs cuando no se ha elegido nada
 const FILTRO_UTE_POR_DEFECTO = OPCIONES_FILTRO_UTE[0].valor;
+
+/**
+ * Opciones del filtro por plazo de presentación de ofertas (portada). La
+ * primera es la de por defecto, sin filtrar.
+ * @type {ReadonlyArray<{ valor: string, clave: string, admite: (c: object, hoy: string) => boolean }>}
+ */
+const OPCIONES_FILTRO_PLAZO = Object.freeze([
+  { valor: '', clave: 'filtros.plazoTodos', admite: () => true },
+  { valor: 'abierto', clave: 'filtros.plazoAbierto', admite: plazoAbierto },
+]);
+
+// Valor del filtro que deja las licitaciones abiertas
+const FILTRO_PLAZO_ABIERTO = OPCIONES_FILTRO_PLAZO[1].valor;
+
+/**
+ * @param {string} valor - Valor elegido en el selector
+ * @param {object} c - Contrato del listado
+ * @param {string} hoy - AAAA-MM-DD
+ * @returns {boolean} Si el contrato pasa el filtro por plazo
+ */
+function admiteFiltroPlazo(valor, c, hoy) {
+  return OPCIONES_FILTRO_PLAZO.find(opcion => opcion.valor === valor).admite(c, hoy);
+}
 
 /**
  * Rellena un selector con unas opciones traducidas.
@@ -395,13 +773,21 @@ function poblarFiltroUte(id) {
 }
 
 /**
+ * Rellena el selector del filtro por plazo con sus opciones traducidas.
+ * @param {string} id - Id del <select>
+ */
+function poblarFiltroPlazo(id) {
+  poblarOpciones(id, OPCIONES_FILTRO_PLAZO);
+}
+
+/**
  * Indica si una entrada pasa el filtro de UTEs.
  * @param {string} valor - Valor elegido en el selector
  * @param {boolean} esUte - Si la entrada es una UTE
  * @returns {boolean}
  */
 function admiteFiltroUte(valor, esUte) {
-  return OPCIONES_FILTRO_UTE.find(opcion => opcion.valor === valor).admite(!!esUte);
+  return OPCIONES_FILTRO_UTE.find(opcion => opcion.valor === valor).admite(Boolean(esUte));
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -423,16 +809,19 @@ const PREFIJO_CLAVE_AVISO = 'avisosImporte.';
 const ANCLA_FECHA_PUBLICACION = 'fecha-publicacion';
 const PREFIJO_CLAVE_AVISO_FECHA = 'avisosFecha.';
 
+// Textos de cada vista de importes del ranking (ver CalculosCAM.VISTAS_IMPORTE).
+// `etiqueta`: cómo se llama su suma
+const TEXTOS_VISTA_IMPORTE = Object.freeze({
+  adjudicado: { clave: 'filtros.vistaAdjudicado', etiqueta: 'comun.importeAdjudicado' },
+  techo: { clave: 'filtros.vistaTecho', etiqueta: 'comun.techoAcuerdosMarco' },
+});
+
 /**
- * Importes que puede sumar el ranking: lo adjudicado o el techo de gasto de
- * los acuerdos marco, que no es gasto y no se mezcla con lo adjudicado. La
- * primera es la de por defecto. `etiqueta`: cómo se llama su suma.
+ * Importes que puede sumar el ranking, con sus textos.
  * @type {ReadonlyArray<{ valor: string, clave: string, etiqueta: string, admite: (c: object) => boolean }>}
  */
-const OPCIONES_VISTA_IMPORTE = Object.freeze([
-  { valor: 'adjudicado', clave: 'filtros.vistaAdjudicado', etiqueta: 'comun.importeAdjudicado', admite: c => !c.acuerdo_marco },
-  { valor: 'techo', clave: 'filtros.vistaTecho', etiqueta: 'comun.techoAcuerdosMarco', admite: c => Boolean(c.acuerdo_marco) },
-]);
+const OPCIONES_VISTA_IMPORTE = Object.freeze(
+  VISTAS_IMPORTE.map(vista => Object.freeze({ ...vista, ...TEXTOS_VISTA_IMPORTE[vista.valor] })));
 
 // Vista de importes cuando no se ha elegido nada
 const VISTA_IMPORTE_POR_DEFECTO = OPCIONES_VISTA_IMPORTE[0].valor;
@@ -452,6 +841,14 @@ function poblarVistaImporte(id) {
  */
 function vistaImporte(valor) {
   return OPCIONES_VISTA_IMPORTE.find(opcion => opcion.valor === valor);
+}
+
+/**
+ * @param {string} ancla
+ * @returns {string} Enlace a un apartado de sobre.html
+ */
+function urlSobre(ancla) {
+  return PAGINA_CIFRAS + '#' + ancla;
 }
 
 /**
@@ -522,15 +919,29 @@ function restaurarValores(valores) {
 
 window.DatosCAM = Object.freeze({
   cargarIndice,
+  adelantarListados,
   cargarSeleccion,
   cargarDetalle,
   cargarDetalles,
+  faltaObjeto,
+  cargarObjetos,
+  hayObjetos,
   entradaDe,
   cargarMeta,
   cargarResumen,
+  cargarResumenRanking,
+  resumeListados,
   cargarCompletitud,
+  cargarOrganismo,
+  cargarAyuntamiento,
+  cargarMunicipios,
+  cargarFeedEmpresa,
+  cargarDescargas,
   montarSelectorAnios,
   mostrarPeriodo,
+  textoAnios,
+  textoAvisoCobertura,
+  mostrarCobertura,
   periodoReciente,
   columnasTabla,
   mostrarErrorCarga,
@@ -538,8 +949,12 @@ window.DatosCAM = Object.freeze({
   restaurarValores,
   FILTRO_UTE_POR_DEFECTO,
   poblarFiltroUte,
+  FILTRO_PLAZO_ABIERTO,
+  poblarFiltroPlazo,
+  admiteFiltroPlazo,
   admiteFiltroUte,
   URL_COMO_LEER_CIFRAS,
+  urlSobre,
   VISTA_IMPORTE_POR_DEFECTO,
   poblarVistaImporte,
   vistaImporte,

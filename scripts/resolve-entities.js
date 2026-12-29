@@ -27,7 +27,8 @@
  *                                                           revisión (con NIF; los de persona física, enmascarados)
  *                                                           sin escribir nada
  *   node scripts/resolve-entities.js --listado=RUTA.json  → además guarda { cambios, revision } en ese fichero
- *                                                           (no puede estar dentro de data/)
+ *                                                           (no puede estar dentro de data/), también con
+ *                                                           --dry-run: es lo único que escribe entonces
  *
  * Entrada:  data/trabajo/contratos/ si hay cambios sin publicar, si no data/processed/contratos/
  * Salida:   data/trabajo/contratos/ (se publica con npm run validate && npm run publicar)
@@ -51,7 +52,7 @@ import {
 } from './lib/entity-resolver.js';
 import { dirVigente, leerContratos, guardarContratos, tamanoContratosKb, TRABAJO_DIR, PUBLICADO_DIR } from './lib/almacen-contratos.js';
 import { ORGANISMOS_CONOCIDOS } from './lib/organismos-conocidos.js';
-import { enmascararDatos, enmascararNif } from './lib/enmascarar-nif.js';
+import { enmascararDatos, nifsSinEnmascarar } from './lib/enmascarar-nif.js';
 import { opcion } from './lib/argumentos.js';
 import { RAIZ } from './lib/comprobaciones.js';
 
@@ -173,7 +174,7 @@ async function main() {
   if (rutaListado !== null) validarRutaListado(rutaListado);
 
   console.log('🏷️  ContratosCAM — Resolución de entidades');
-  if (dryRun) console.log(`🔍 Simulación (${FLAG_DRY_RUN}): no se escribe nada`);
+  if (dryRun) console.log(`🔍 Simulación (${FLAG_DRY_RUN}): no se escribe nada en data/`);
   console.log('═'.repeat(60));
 
   // 1. Cargar contratos
@@ -245,11 +246,8 @@ async function main() {
   imprimirRecuento('Por motivo', revision, 'motivo', Object.values(MOTIVO_REVISION));
 
   // El informe se muestra y se guarda sin NIF de persona física completos
-  // (entity_id_antes puede ser un DNI de antes del enmascarado)
-  const informe = enmascararDatos({
-    cambios: cambios.map(c => ({ ...c, entity_id_antes: enmascararNif(c.entity_id_antes) })),
-    revision,
-  });
+  // (entity_id_antes puede llevar un DNI de antes del enmascarado)
+  const informe = enmascararDatos({ cambios, revision });
   if (rutaListado !== null) {
     fs.writeFileSync(rutaListado, JSON.stringify(informe, null, 2), 'utf-8');
     console.log(`   Listado guardado en ${rutaListado}`);
@@ -290,11 +288,11 @@ async function main() {
   console.log('\n🙈 Paso 2d: Enmascarar NIF de personas físicas...');
   const conSuNif = resueltos.map((c, i) => ({ ...c, nif_adjudicatario: contratos[i].nif_adjudicatario }));
   const publicables = conSuNif.map(enmascararDatos);
-  const numEnmascarados = publicables.filter((c, i) => JSON.stringify(c) !== JSON.stringify(conSuNif[i])).length;
+  const numEnmascarados = conSuNif.filter(c => nifsSinEnmascarar(c).length > 0).length;
   console.log(`   ${numEnmascarados} contratos con algún NIF de persona física enmascarado`);
 
   if (dryRun) {
-    console.log('\n✅ Simulación completada: no se ha escrito nada.');
+    console.log('\n✅ Simulación completada: no se ha escrito nada en data/.');
     return;
   }
 

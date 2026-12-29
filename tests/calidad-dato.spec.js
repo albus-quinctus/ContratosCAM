@@ -8,11 +8,10 @@
  * Uso: npm run test:web
  */
 
-import fs from 'fs';
 import { test, expect } from '@playwright/test';
+import { RUTA_DATOS } from './listados.js';
+import { ARCHIVOS_CHART, leerTraducciones } from './utilidades.js';
 
-const RUTA_DATOS = '/data/web/';
-const ARCHIVOS_CHART = '**/js/vendor/chart.js-4.4.0/**';
 const AVISO_OTRO_ANIO = 'otro_anio_adjudicacion';
 const SELECTOR_ANIO = '#anio-completitud';
 const FILAS = '#tabla-completitud tbody tr';
@@ -20,10 +19,6 @@ const PAGINAS_SOBRE = [
   { ruta: '/sobre.html', idioma: 'es', locale: 'es-ES' },
   { ruta: '/en/sobre.html', idioma: 'en', locale: 'en-GB' },
 ];
-
-function leerTraducciones(idioma) {
-  return JSON.parse(fs.readFileSync(`src/web/locales/${idioma}.json`, 'utf8'));
-}
 
 async function pedirJson(request, ruta) {
   return (await request.get(RUTA_DATOS + ruta)).json();
@@ -74,7 +69,9 @@ async function contratoConAviso(request, aviso) {
 }
 
 test('la ficha avisa de que la publicación y la adjudicación son de años distintos', async ({ page, request }) => {
-  const { id, anio } = await contratoConAviso(request, AVISO_OTRO_ANIO);
+  const contrato = await contratoConAviso(request, AVISO_OTRO_ANIO);
+  expect(contrato, `Ningún contrato publicado tiene el aviso «${AVISO_OTRO_ANIO}»`).not.toBeNull();
+  const { id, anio } = contrato;
   await page.route(ARCHIVOS_CHART, cortar => cortar.abort());
   await page.goto(`/?contrato=${encodeURIComponent(id)}&anio=${anio}`);
   const aviso = page.locator('#modal-content a[href="sobre.html#fecha-publicacion"]');

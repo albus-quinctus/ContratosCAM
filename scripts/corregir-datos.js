@@ -15,6 +15,8 @@
  * (0 si las pendientes no cambian ninguno y solo hay que anotarlas).
  * Las correcciones quedan en la copia de trabajo y en el registro de cargas,
  * una carga por corrección; se publican con npm run validate && npm run publicar.
+ * Si alguna de las que modifican contratos declara `requiereResolver`, antes
+ * hay que ejecutar npm run resolve.
  *
  * Uso:
  *   node scripts/corregir-datos.js
@@ -22,14 +24,29 @@
  *   node scripts/corregir-datos.js --solo=ID [--confirmar=N]
  *
  * Opciones:
- *   --solo=ID       Solo la corrección con ese id (nombre de su fichero sin .js)
+ *   --solo=ID       Solo la corrección con ese id (nombre de su fichero sin .js).
+ *                   Se rechaza si quedan pendientes otras de número menor
  *   --confirmar=N   Corrige de verdad; N debe coincidir con los contratos a modificar
  *   --dry-run       Solo muestra qué se corregiría (es lo que se hace sin --confirmar)
  */
 
+import { fileURLToPath } from 'url';
 import { leerContratos, guardarContratos, dirVigente, leerIndice, TIPO_CARGA } from './lib/almacen-contratos.js';
 import { opcion, leerConfirmacion, CONFIRMACION } from './lib/argumentos.js';
 import { CORRECCIONES, CAMPO_ID, idsAplicados, aplicarCorreccion } from './correcciones/index.js';
+
+/** Comienzo de la línea de la simulación que leen otros scripts (ver confirmacionPedida) */
+const MARCA_CONFIRMACION = '🔑 Confirmación requerida: ';
+
+/**
+ * Opción con la que hay que repetir la orden, según la salida de una simulación.
+ * @param {string} salida - Salida de este script sin --confirmar
+ * @returns {string|null} "--confirmar=N", o null si no hay nada que confirmar
+ */
+export function confirmacionPedida(salida) {
+  const linea = salida.split('\n').find(l => l.startsWith(MARCA_CONFIRMACION));
+  return linea ? linea.slice(MARCA_CONFIRMACION.length).trim() : null;
+}
 
 /**
  * Muestra la cabecera de una corrección en el resumen.
@@ -63,6 +80,15 @@ function main() {
   if (solo !== null && aplicadas.has(solo)) {
     console.log(`✅ La corrección ${solo} ya se aplicó el ${aplicadas.get(solo)}; no se repite.`);
     return;
+  }
+  // Cada corrección parte de lo que dejan las anteriores
+  const anterioresPendientes = solo === null ? [] : CORRECCIONES
+    .slice(0, CORRECCIONES.findIndex(c => c.id === solo))
+    .filter(c => !aplicadas.has(c.id))
+    .map(c => c.id);
+  if (anterioresPendientes.length > 0) {
+    console.error(`❌ Antes de --solo=${solo} hay que aplicar: ${anterioresPendientes.join(', ')}`);
+    process.exit(1);
   }
 
   const almacenados = leerContratos();
@@ -99,6 +125,7 @@ function main() {
       ? `Para corregir ${distintos} contratos`
       : `Las correcciones pendientes (${pendientes}) no modifican ningún contrato. Para anotarlas como aplicadas`;
     console.log(`\n🔍 Sin cambios (simulación). ${siguiente}, repite con --confirmar=${distintos}`);
+    console.log(`${MARCA_CONFIRMACION}--confirmar=${distintos}`);
     return;
   }
   if (confirmacion === CONFIRMACION.NO_COINCIDE) {
@@ -122,7 +149,20 @@ function main() {
     ? `Corregidos ${distintos} contratos en la copia de trabajo.`
     : `Anotadas como aplicadas en la copia de trabajo, sin modificar contratos: ${pendientes}.`;
   console.log(`\n✅ ${resultado}`);
-  console.log('💡 Para publicarlo: npm run validate && npm run publicar');
+
+  const conResolver = pasos.filter(p => p.correccion.requiereResolver && p.modificados > 0).map(p => p.correccion.id);
+  if (conResolver.length > 0) {
+    console.log(`⚠️  Hay que volver a resolver las entidades (npm run resolve) por: ${conResolver.join(', ')}`);
+  }
+  const ordenes = [...(conResolver.length > 0 ? ['npm run resolve'] : []), 'npm run validate', 'npm run publicar'];
+  console.log(`💡 Para publicarlo: ${ordenes.join(' && ')}`);
 }
 
-main();
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  try {
+    main();
+  } catch (err) {
+    console.error(`❌ ${err.message}`);
+    process.exit(1);
+  }
+}

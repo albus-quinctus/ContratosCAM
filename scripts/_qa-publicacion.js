@@ -10,6 +10,8 @@
  * perdidos o a medias: validación obligatoria antes de publicar, confirmación
  * con el número exacto, detección de borrados sin autorizar y de caídas del
  * total, errores de integridad y que una carga sin cambios deja lo publicado igual.
+ * También que un corte al escribir o al publicar no mezcla ni pierde datos, y
+ * qué meta.json acompaña a lo publicado.
  *
  * Uso: node scripts/_qa-publicacion.js
  */
@@ -19,7 +21,7 @@ import path from 'path';
 import { ARCHIVO_SIN_FECHA } from './lib/almacen-contratos.js';
 import { LONGITUD_DIA, ANIO_MINIMO_FECHA, ANIO_MAXIMO_FECHA } from './lib/fechas.js';
 import { assert, assertDeep, terminar } from './lib/qa.js';
-import { crearEntornoTemporal, ejecutarEnEntorno } from './lib/entorno-temporal.js';
+import { crearEntornoTemporal, ejecutarConSalida } from './lib/entorno-temporal.js';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Entorno de prueba
@@ -30,6 +32,7 @@ fs.mkdirSync(path.join(RAIZ, 'data/raw'), { recursive: true });
 
 const PUBLICADO = path.join(RAIZ, 'data/processed/contratos');
 const TRABAJO = path.join(RAIZ, 'data/trabajo/contratos');
+const META = path.join(RAIZ, 'data/processed/meta.json');
 const ENTRADA_PLACSP = path.join(RAIZ, 'data/raw/parsed-licitaciones.json');
 
 /** Fragmento del error de validate.js cuando el total cae más de lo permitido */
@@ -37,16 +40,7 @@ const MENSAJE_CAIDA = '% respecto a lo publicado';
 /** Contratos nuevos que se publican para probar la caída del total */
 const NUEVOS_CAIDA = 100;
 
-/**
- * Ejecuta un script del pipeline en la copia temporal.
- * @param {string} script - Nombre del fichero en scripts/
- * @param {string[]} [args]
- * @returns {{ codigo: number, salida: string }}
- */
-function ejecutar(script, args = []) {
-  const r = ejecutarEnEntorno(RAIZ, script, args);
-  return { codigo: r.status, salida: r.stdout + r.stderr };
-}
+const ejecutar = (script, args) => ejecutarConSalida(RAIZ, script, args);
 
 /**
  * Contrato tal como lo deja parse.js a partir del feed de PLACSP.
@@ -169,9 +163,14 @@ console.log('\n📋 Tests: cargas sin cambios');
 
 {
   const antes = contenido(PUBLICADO);
+  const metaAntes = fs.readFileSync(META, 'utf-8');
+  const { generado_en: fechaDatos, total_contratos: totalMeta } = JSON.parse(metaAntes);
+  assertDeep('meta.json lleva la fecha de la última carga y el total publicado',
+    [fechaDatos, totalMeta], [indice(PUBLICADO).cargas.at(-1).fecha, indice(PUBLICADO).total]);
   assert('Repetir la misma carga se publica sin errores', cargarYPublicar().codigo, 0);
   assert('…y deja lo publicado igual byte a byte', contenido(PUBLICADO), antes);
   assert('…sin añadir otra entrada al registro de cargas', indice(PUBLICADO).cargas.length, 1);
+  assert('…y meta.json tampoco cambia', fs.readFileSync(META, 'utf-8'), metaAntes);
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -243,6 +242,9 @@ console.log('\n📋 Tests: eliminar contratos');
   assert('validate acepta el borrado autorizado', ejecutar('validate.js').codigo, 0);
   assert('…y se publica', ejecutar('publicar-datos.js', ['--confirmar=1']).codigo, 0);
   assert('…con un contrato menos', indice(PUBLICADO).total, 1);
+  const meta = JSON.parse(fs.readFileSync(META, 'utf-8'));
+  assertDeep('meta.json lleva el total nuevo y una eliminación no cambia la fecha de los datos',
+    [meta.total_contratos, meta.generado_en], [1, indice(PUBLICADO).cargas[0].fecha]);
 
   prepararEntrada([crudo(1), crudo(2)]);
   cargarYPublicar();
@@ -373,6 +375,79 @@ console.log('\n📋 Tests: caída del total');
   assert('Autorizados más uno perdido: no hay caída', mezcla.salida.includes(MENSAJE_CAIDA), false);
   assert('…pero se detecta el borrado sin autorizar', mezcla.salida.includes('sin autorización'), true);
   descartarCopia();
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Tests: cortes a mitad de una escritura
+// ─────────────────────────────────────────────────────────────────────────────
+
+console.log('\n📋 Tests: cortes a mitad de una escritura');
+
+{
+  const almacen = await import(path.join(RAIZ, 'scripts/lib/almacen-contratos.js'));
+  descartarCopia();
+  ejecutar('transform.js');
+  const antes = contenido(TRABAJO);
+
+  // El disco falla al escribir el segundo fichero
+  const escribir = fs.writeFileSync;
+  let escrituras = 0;
+  fs.writeFileSync = (...args) => {
+    if (++escrituras === 2) throw new Error('disco lleno');
+    return escribir(...args);
+  };
+  let fallo = null;
+  try {
+    almacen.guardarContratos([{ id: 'x', fecha_publicacion: '2020-01-01' }, { id: 'y', fecha_publicacion: '2019-01-01' }]);
+  } catch (err) {
+    fallo = err.message;
+  } finally {
+    fs.writeFileSync = escribir;
+  }
+  assert('guardar falla si no se puede escribir un fichero', fallo, 'disco lleno');
+  assert('…y la copia de trabajo queda como estaba', contenido(TRABAJO), antes);
+
+  // Corte entre los dos renombrados al publicar: solo queda la versión anterior
+  const publicado = contenido(PUBLICADO);
+  fs.renameSync(PUBLICADO, `${PUBLICADO}.anterior`);
+  assert('el siguiente arranque recupera lo publicado', almacen.hayContratosEn(PUBLICADO), true);
+  assert('…tal como estaba', contenido(PUBLICADO), publicado);
+
+  fs.renameSync(PUBLICADO, `${PUBLICADO}.anterior`);
+  ejecutar('validate.js');
+  assert('publicar tras el corte termina sin errores',
+    ejecutar('publicar-datos.js', [`--confirmar=${indice(TRABAJO).total}`]).codigo, 0);
+  assert('…sin dejar la carpeta anterior', fs.existsSync(`${PUBLICADO}.anterior`), false);
+
+  // Corte al publicar tras sustituir los contratos y antes de escribir meta.json,
+  // con una versión anterior de la copia de trabajo todavía en disco
+  prepararEntrada([crudo(900)]);
+  ejecutar('transform.js');
+  fs.cpSync(TRABAJO, `${TRABAJO}.anterior`, { recursive: true });
+  ejecutar('validate.js');
+  const metaViejo = fs.readFileSync(META, 'utf-8');
+  const totalNuevo = indice(TRABAJO).total;
+  fs.writeFileSync = (ruta, ...args) => {
+    if (String(ruta).startsWith(META)) throw new Error('corte');
+    return escribir(ruta, ...args);
+  };
+  let corte = null;
+  try {
+    almacen.publicarTrabajo();
+  } catch (err) {
+    corte = err.message;
+  } finally {
+    fs.writeFileSync = escribir;
+  }
+  assert('el corte deja los contratos publicados', [corte, indice(PUBLICADO).total].join(), ['corte', totalNuevo].join());
+  assert('…con meta.json sin actualizar', fs.readFileSync(META, 'utf-8'), metaViejo);
+  assert('…y sin resucitar la versión anterior de la copia de trabajo', almacen.hayContratosEn(TRABAJO), false);
+
+  const simulada = ejecutar('publicar-datos.js', ['--dry-run']);
+  assert('publicar --dry-run avisa de que meta.json no corresponde', simulada.salida.includes('meta.json no corresponde'), true);
+  assert('…sin escribirlo', fs.readFileSync(META, 'utf-8'), metaViejo);
+  assert('publicar sin copia pendiente termina bien', ejecutar('publicar-datos.js').codigo, 0);
+  assert('…y regenera meta.json', JSON.parse(fs.readFileSync(META, 'utf-8')).total_contratos, totalNuevo);
 }
 
 // ─────────────────────────────────────────────────────────────────────────────

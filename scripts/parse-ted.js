@@ -17,6 +17,12 @@
  * contrato adjudicado; el importe es el total del anuncio o, si no lo da, la
  * suma de todos los contratos adjudicados.
  *
+ * Los anuncios de compradores del Estado (lib/filtro-cam.js) se descartan
+ * aunque se ejecuten en Madrid.
+ *
+ * Los errores de lectura se muestran con su fichero y número de publicación
+ * (hasta MAX_ERRORES_MOSTRADOS, en lib/xml.js). Con algún error se guarda lo leído, pero termina con código 1.
+ *
  * Uso: node scripts/parse-ted.js
  */
 
@@ -25,7 +31,8 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 import { XMLParser } from 'fast-xml-parser';
 import { FUENTE } from './lib/fuentes.js';
-import { entero, texto } from './lib/xml.js';
+import { compradorDelEstado } from './lib/filtro-cam.js';
+import { avisarErrorLectura, avisarErroresNoMostrados, entero, get, numero, texto } from './lib/xml.js';
 import { CODIGO_ESTADO_XML, ESTADOS_TED } from './lib/estados.js';
 import { FECHA_SOLO_DIA, esFechaImposible } from './lib/fechas.js';
 import { sumarImportes } from './lib/importes.js';
@@ -38,36 +45,53 @@ const OUTPUT_FILE = path.join(__dirname, '../data/raw/parsed-ted.json');
 // Configuración del parser XML
 // ─────────────────────────────────────────────────────────────────────────────
 
+/** Elementos que pueden repetirse: se leen siempre como array */
+const ELEMENTOS_REPETIBLES = new Set([
+  'ORIGINAL_CPV',
+  'ORIGINAL_NUTS',
+  'CA_CE_NUTS',
+  'TENDERER_NUTS',
+  'OBJECT_CONTRACT',
+  'AWARD_CONTRACT',
+  'AWARDED_CONTRACT',
+  'CONTRACTOR',
+  'ADDRESS_CONTRACTOR',
+  'NO_DOC_OJS',
+  'VALUES',
+  'VALUE',
+  'OBJECT_DESCR',
+  'SHORT_DESCR',
+  'P',
+  'AC_QUALITY',
+  'AC_COST',
+]);
+
 const parser = new XMLParser({
   ignoreAttributes: false,
   attributeNamePrefix: '@_',
   removeNSPrefix: false,
-  isArray: (name) => {
-    const arrayElements = [
-      'ORIGINAL_CPV',
-      'ORIGINAL_NUTS',
-      'CA_CE_NUTS',
-      'TENDERER_NUTS',
-      'OBJECT_CONTRACT',
-      'AWARD_CONTRACT',
-      'AWARDED_CONTRACT',
-      'CONTRACTOR',
-      'ADDRESS_CONTRACTOR',
-      'NO_DOC_OJS',
-      'VALUES',
-      'VALUE',
-      'OBJECT_DESCR',
-      'SHORT_DESCR',
-      'P',
-      'AC_QUALITY',
-      'AC_COST',
-    ];
-    return arrayElements.includes(name);
-  },
+  isArray: name => ELEMENTOS_REPETIBLES.has(name),
   textNodeName: '#text',
-  parseTagValue: true,
+  parseTagValue: false,
   trimValues: true,
 });
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Filtros y valores de CODED_DATA_SECTION
+// ─────────────────────────────────────────────────────────────────────────────
+
+const PAIS_ESPANA = 'ES';
+/** Los códigos NUTS de la Comunidad de Madrid (ES30, ES300) empiezan así */
+const PREFIJO_NUTS_MADRID = 'ES30';
+const MONEDA_EURO = 'EUR';
+/** Tipos de VALUE que dan el importe total del anuncio */
+const TIPOS_VALOR_TOTAL = new Set(['PROCUREMENT_TOTAL', 'CONTRACT_TOTAL']);
+
+/**
+ * Elementos del formulario con el número de expediente del comprador, en orden
+ * de preferencia: el de R2.0.9 y el de R2.0.8.
+ */
+const ELEMENTOS_EXPEDIENTE = Object.freeze(['REFERENCE_NUMBER', 'FILE_REFERENCE_NUMBER']);
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Mapeo de códigos de criterio de adjudicación (AC_AWARD_CRIT en CODIF_DATA)
@@ -145,18 +169,6 @@ const FORMATOS_ADJUDICACION = Object.freeze([
 // ─────────────────────────────────────────────────────────────────────────────
 // Funciones de extracción
 // ─────────────────────────────────────────────────────────────────────────────
-
-/**
- * Extrae de forma segura un valor anidado de un objeto.
- */
-function get(obj, ...keys) {
-  let current = obj;
-  for (const key of keys) {
-    if (current == null || typeof current !== 'object') return undefined;
-    current = current[key];
-  }
-  return current;
-}
 
 /**
  * Nodos que hay al final de una ruta, recorriendo todos los repetidos.
@@ -273,6 +285,15 @@ function textoParrafos(node) {
 }
 
 /**
+ * Ponderación de un criterio. Si es un número, sin los ceros decimales que
+ * trae el anuncio («40.00» → «40»).
+ * @returns {string|number|null}
+ */
+function ponderacion(nodo) {
+  return numero(nodo) ?? texto(nodo);
+}
+
+/**
  * Extrae los criterios de adjudicación del formulario TED.
  *
  * Los criterios pueden estar en:
@@ -312,9 +333,9 @@ function extraerCriteriosAdjudicacion(form, codifData) {
         const qualityArr = Array.isArray(acQuality) ? acQuality : [acQuality];
         for (const q of qualityArr) {
           const criterio = texto(get(q, 'AC_CRITERION'));
-          const peso = texto(get(q, 'AC_WEIGHTING'));
+          const peso = ponderacion(get(q, 'AC_WEIGHTING'));
           if (criterio) {
-            criterios.push(peso ? `${criterio} (${peso}%)` : criterio);
+            criterios.push(peso != null ? `${criterio} (${peso}%)` : criterio);
           }
         }
       }
@@ -325,9 +346,9 @@ function extraerCriteriosAdjudicacion(form, codifData) {
         const costArr = Array.isArray(acCost) ? acCost : [acCost];
         for (const c of costArr) {
           const criterio = texto(get(c, 'AC_CRITERION'));
-          const peso = texto(get(c, 'AC_WEIGHTING'));
+          const peso = ponderacion(get(c, 'AC_WEIGHTING'));
           if (criterio) {
-            criterios.push(peso ? `${criterio} (${peso}%)` : criterio);
+            criterios.push(peso != null ? `${criterio} (${peso}%)` : criterio);
           }
         }
       }
@@ -369,9 +390,9 @@ function extraerContratoTED(parsed, publicationNumber) {
 
   // Verificar que es de España
   const country = get(noticeData, 'ISO_COUNTRY', '@_VALUE');
-  if (country !== 'ES') return null;
+  if (country !== PAIS_ESPANA) return null;
 
-  // Verificar NUTS — filtrar por ES300 (Madrid) o ES30
+  // Verificar NUTS: solo la Comunidad de Madrid
   const nutsNodes = get(noticeData, 'ORIGINAL_NUTS') || [];
   const caNuts = get(noticeData, 'CA_CE_NUTS') || [];
   const allNuts = [...(Array.isArray(nutsNodes) ? nutsNodes : [nutsNodes]),
@@ -381,9 +402,7 @@ function extraerContratoTED(parsed, publicationNumber) {
     .map(n => n?.['@_CODE'] || texto(n))
     .filter(Boolean);
 
-  const esMadrid = nutsCodes.some(code =>
-    code === 'ES300' || code === 'ES30' || code?.startsWith('ES30')
-  );
+  const esMadrid = nutsCodes.some(code => code.startsWith(PREFIJO_NUTS_MADRID));
 
   if (!esMadrid) return null;
 
@@ -406,8 +425,8 @@ function extraerContratoTED(parsed, publicationNumber) {
         const type = val?.['@_TYPE'];
         const currency = val?.['@_CURRENCY'];
         const amount = parseFloat(texto(val));
-        if (!isNaN(amount) && currency === 'EUR') {
-          if (type === 'PROCUREMENT_TOTAL' || type === 'CONTRACT_TOTAL') {
+        if (!isNaN(amount) && currency === MONEDA_EURO) {
+          if (TIPOS_VALOR_TOTAL.has(type)) {
             importeTotal = amount;
           }
         }
@@ -428,6 +447,7 @@ function extraerContratoTED(parsed, publicationNumber) {
   let objeto = null;
   let adjudicacion = null;
   let criteriosAdjudicacion = null;
+  let expediente = null;
 
   if (formSection) {
     // Buscar el formulario principal (puede ser F02, F03, F06, CONTRACT_AWARD, etc.)
@@ -463,6 +483,10 @@ function extraerContratoTED(parsed, publicationNumber) {
         }
       }
 
+      expediente = ELEMENTOS_EXPEDIENTE
+        .map(elemento => buscarPrimero(form, elemento, textoTitulo))
+        .find(Boolean) ?? null;
+
       // En R2.0.8 el objeto va en TITLE_CONTRACT, en una ruta distinta en cada formulario
       objeto ??= buscarPrimero(form, 'TITLE_CONTRACT', textoTitulo);
 
@@ -478,14 +502,8 @@ function extraerContratoTED(parsed, publicationNumber) {
   // URL del notice en TED
   const urlOrigen = `https://ted.europa.eu/es/notice/${publicationNumber}/html`;
 
-  // Referencia al expediente nacional (si existe)
-  const refNotice = get(noticeData, 'REF_NOTICE', 'NO_DOC_OJS');
-  const expedienteRef = refNotice
-    ? (Array.isArray(refNotice) ? texto(refNotice[0]) : texto(refNotice))
-    : null;
-
   return {
-    expediente: expedienteRef || publicationNumber,
+    expediente: expediente ?? publicationNumber,
     objeto: objeto || `Contrato TED ${publicationNumber}`,
     tipo_code: ncCode,
     procedimiento_code: prCode,
@@ -497,11 +515,13 @@ function extraerContratoTED(parsed, publicationNumber) {
     adjudicatario: adjudicacion?.adjudicatario ?? null,
     fecha_publicacion: fechaPublicacion,
     fecha_adjudicacion: adjudicacion?.fechaAdjudicacion ?? null,
-    nuts_code: nutsCodes[0] || 'ES300',
+    nuts_code: nutsCodes[0],
     url_origen: urlOrigen,
     fuente: FUENTE.TED,
     // Campos enriquecidos exclusivos de TED
     ted_publication_number: publicationNumber,
+    // Referencia en el DOUE de un anuncio anterior: no es el expediente
+    ted_referencia_anuncio_anterior: texto(get(noticeData, 'REF_NOTICE', 'NO_DOC_OJS')?.[0]),
     num_ofertas: adjudicacion?.numOfertas ?? null,
     criterios_adjudicacion: criteriosAdjudicacion,
     tipo_documento_ted: tdCode,
@@ -651,6 +671,7 @@ async function main() {
   const contratos = [];
   let parseados = 0;
   let filtrados = 0; // No son de Madrid
+  const delEstado = {}; // Descartados por comprador del Estado
   let errores = 0;
 
   for (const archivo of archivos) {
@@ -662,19 +683,22 @@ async function main() {
       const parsed = parser.parse(contenido);
       const contrato = extraerContratoTED(parsed, pubNumber);
 
-      if (contrato) {
+      const comprador = compradorDelEstado(contrato?.organismo);
+      if (!contrato) {
+        filtrados++;
+      } else if (comprador) {
+        delEstado[comprador] = (delEstado[comprador] ?? 0) + 1;
+      } else {
         contratos.push(contrato);
         parseados++;
-      } else {
-        filtrados++;
       }
     } catch (err) {
       errores++;
-      if (errores <= 5) {
-        console.error(`  ❌ Error parseando ${archivo}: ${err.message}`);
-      }
+      avisarErrorLectura(errores, archivo, pubNumber, err);
     }
   }
+
+  avisarErroresNoMostrados(errores);
 
   // Resumen
   console.log('\n' + '═'.repeat(60));
@@ -683,6 +707,9 @@ async function main() {
   console.log(`  📄 Archivos procesados: ${archivos.length}`);
   console.log(`  ✅ Contratos de Madrid parseados: ${parseados}`);
   console.log(`  🚫 Filtrados (no Madrid): ${filtrados}`);
+  console.log(`  🏛️  Filtrados (comprador del Estado): ${Object.values(delEstado).reduce((a, b) => a + b, 0)}`);
+  Object.entries(delEstado).sort(([, a], [, b]) => b - a)
+    .forEach(([comprador, total]) => console.log(`     • ${comprador}: ${total}`));
   console.log(`  ❌ Errores: ${errores}`);
   console.log('─'.repeat(60));
 
@@ -705,6 +732,11 @@ async function main() {
     console.log(`   Con criterios_adjudicacion: ${conCriterios} (${(conCriterios / contratos.length * 100).toFixed(0)}%)`);
   }
 
+  if (errores > 0) {
+    console.error(`\n❌ Parseo TED con ${errores} errores de lectura: revisa los avisos antes de seguir.`);
+    process.exitCode = 1;
+    return;
+  }
   console.log('\n✅ Parseo TED completado.');
   console.log('💡 Siguiente paso: npm run transform');
 }

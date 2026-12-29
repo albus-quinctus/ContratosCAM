@@ -10,6 +10,80 @@
 'use strict';
 
 const { t, locale, formatearNumero } = window.I18n;
+const { INDICADOR, cumpleCriterio } = window.CalculosCAM;
+
+// Prefijo del ancla de cada indicador en la metodología de sobre.html
+const PREFIJO_ANCLA_INDICADOR = 'indicador-';
+// Prefijo de los textos de cada indicador (locales: indicadores)
+const PREFIJO_CLAVE_INDICADOR = 'indicadores.';
+
+/**
+ * @param {string} clave - De INDICADOR
+ * @returns {string} Ancla de su metodología en sobre.html
+ */
+const anclaIndicador = clave => PREFIJO_ANCLA_INDICADOR + clave;
+
+/**
+ * @param {string} clave - De INDICADOR
+ * @param {string} texto - Cuál de sus textos (nombre, fórmula…)
+ * @returns {string} Clave de traducción
+ */
+const claveTextoIndicador = (clave, texto) => PREFIJO_CLAVE_INDICADOR + clave + '.' + texto;
+
+/**
+ * Marcas «Para revisar» de la ficha de un contrato, con los criterios de los
+ * indicadores (ver CalculosCAM.CRITERIOS_CONTRATO).
+ * @type {ReadonlyArray<{ clave: string, aplica: (contrato: object) => boolean,
+ *   claveEtiqueta: string, claveExplicacion: string, ancla: string }>}
+ */
+const MARCAS_REVISION = Object.freeze(
+  [INDICADOR.NO_COMPETITIVOS, INDICADOR.OFERTA_UNICA].map(clave => Object.freeze({
+    clave,
+    aplica: contrato => cumpleCriterio(clave, contrato),
+    claveEtiqueta: claveTextoIndicador(clave, 'marca'),
+    claveExplicacion: claveTextoIndicador(clave, 'explicacion'),
+    ancla: anclaIndicador(clave),
+  })));
+
+// Ancla del glosario en sobre.html
+const ANCLA_GLOSARIO = 'glosario';
+
+/**
+ * Ayudas de la ficha de un contrato: qué texto (locales: ayudas.textos) explica
+ * cada término en ese contrato; null si ahí no hace falta.
+ * @type {Readonly<Record<string, (c: object) => string|null>>}
+ */
+const AYUDAS = Object.freeze({
+  importe: () => 'importe',
+  valorEstimado: () => 'valorEstimado',
+  adjudicatario: () => 'adjudicatario',
+  ute: c => (c.es_ute ? 'ute' : null),
+  acuerdoMarco: c => (c.acuerdo_marco ? 'acuerdoMarco' : null),
+  estado: c => (c.estado ? 'estado.' + c.estado : null),
+  procedimiento: c => (c.procedimiento ? 'procedimiento.' + c.procedimiento : null),
+});
+
+/**
+ * Botón «?» junto a un término que despliega su explicación.
+ * @param {string} ayuda - De AYUDAS
+ * @param {object} c - Contrato completo
+ * @param {string} claveTermino - Traducción del nombre del término, para el botón
+ * @param {(texto: string) => string} esc - Escapa texto para HTML
+ * @returns {string} Vacío si no hay explicación para ese contrato
+ */
+function htmlAyuda(ayuda, c, claveTermino, esc) {
+  const clave = AYUDAS[ayuda](c);
+  const texto = clave ? t('ayudas.textos.' + clave, { defaultValue: '' }) : '';
+  if (!texto) return '';
+  return ' <details class="ayuda"><summary aria-label="' +
+    esc(t('ayudas.boton', { termino: t(claveTermino) })) + '">?</summary>' +
+    '<p>' + esc(texto) + ' <a href="' + esc(DatosCAM.urlSobre(ANCLA_GLOSARIO)) + '">' +
+    esc(t('ayudas.glosario')) + '</a></p></details>';
+}
+
+// Los porcentajes de los indicadores vienen sobre 100; Intl los espera sobre 1
+const BASE_PORCENTAJE = 100;
+const OPCIONES_PORCENTAJE_INDICADOR = Object.freeze({ style: 'percent', maximumFractionDigits: 1 });
 
 // A partir de este importe las cifras destacadas se muestran en millones
 const UN_MILLON = 1e6;
@@ -29,7 +103,7 @@ const OPCIONES_PORCENTAJE = Object.freeze({ style: 'percent', maximumFractionDig
 
 // Entradilla con cifras
 const CLAVE_ENTRADILLA = 'indice.entradillaCifras';
-const OPCIONES_FECHA_CORTE = Object.freeze({ day: 'numeric', month: 'long' });
+const formatoFechaCorte = new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'long' });
 
 // Pie de cada gráfica: sufijo de su id y textos con y sin fecha de los datos
 const SUFIJO_PIE_GRAFICA = '-pie';
@@ -161,6 +235,33 @@ function htmlMarcasImporte(c, esc, { conEnlace = false } = {}) {
 }
 
 /**
+ * @param {number} pct - De 0 a 100, como en los indicadores
+ * @returns {string} Con un decimal como mucho, en el idioma de la página
+ */
+function formatearPorcentajeIndicador(pct) {
+  return formatearNumero(pct / BASE_PORCENTAJE, OPCIONES_PORCENTAJE_INDICADOR);
+}
+
+/**
+ * Bloque «Para revisar» de la ficha de un contrato: cada marca que aplica, con
+ * su explicación y el enlace a su metodología, y el aviso de que no es una
+ * irregularidad.
+ * @param {object} c - Contrato completo
+ * @param {(texto: string) => string} esc - Escapa texto para HTML
+ * @returns {string} Vacío si no aplica ninguna
+ */
+function htmlParaRevisar(c, esc) {
+  const marcas = MARCAS_REVISION.filter(marca => marca.aplica(c));
+  if (marcas.length === 0) return '';
+  return '<div class="modal-field revisar"><div class="modal-field-label">' + esc(t('indicadores.paraRevisar')) + '</div>' +
+    '<div class="modal-field-value"><ul class="revisar-lista">' +
+    marcas.map(({ claveEtiqueta, claveExplicacion, ancla }) =>
+      '<li><strong>' + esc(t(claveEtiqueta)) + '</strong>. ' + esc(t(claveExplicacion)) +
+      ' <a href="' + esc(DatosCAM.urlSobre(ancla)) + '">' + esc(t('indicadores.comoSeCalcula')) + '</a></li>').join('') +
+    '</ul><p class="revisar-aviso">' + esc(t('indicadores.aviso')) + '</p></div></div>';
+}
+
+/**
  * Partes de la nota que dice qué no está sumado en las cifras de una
  * selección, en orden. `cuenta` y `importe` leen el resumen (ver
  * DatosCAM.resumenImportes; el ranking añade lo que queda sin repartir y los
@@ -169,9 +270,11 @@ function htmlMarcasImporte(c, esc, { conEnlace = false } = {}) {
  */
 const PARTES_NOTA_CIFRAS = Object.freeze([
   { clave: 'notas.techo', cuenta: r => r.acuerdosMarco, importe: r => r.techo },
+  { clave: 'notas.anulados', cuenta: r => r.anulados },
   { clave: 'notas.fueraDeTotales', cuenta: r => r.fueraDeTotales },
   { clave: 'notas.duplicados', cuenta: r => r.duplicados || 0 },
   { clave: 'notas.sinImporte', cuenta: r => r.sinImporte },
+  { clave: 'notas.genericos', cuenta: r => r.genericos || 0 },
   { clave: 'notas.sinRepartir', cuenta: r => r.sinRepartir || 0, importe: r => r.importeSinRepartir },
   { clave: 'notas.acuerdosMarcoAparte', cuenta: r => r.acuerdosMarcoAparte || 0 },
 ]);
@@ -287,7 +390,7 @@ function mostrarEntradillaPeriodo(el, periodo, clave = CLAVE_ENTRADILLA) {
   el.textContent = t(clave, {
     anio: periodo.anio,
     count: periodo.actual,
-    fecha: new Date(periodo.corte + 'T00:00:00').toLocaleDateString(locale, OPCIONES_FECHA_CORTE),
+    fecha: formatoFechaCorte.format(new Date(periodo.corte + 'T00:00:00')),
   });
 }
 
@@ -378,6 +481,49 @@ function cargarGraficas(seccion) {
       }));
   }
   return cargasPorSeccion.get(seccion);
+}
+
+// Última configuración pedida para cada canvas cuya gráfica aún no se ha creado
+const graficasPorCrear = new WeakMap();
+
+/**
+ * Crea la gráfica cuando su sección está en pantalla y Chart.js disponible
+ * (ver cargarGraficas), con la última configuración pedida hasta entonces.
+ * @param {HTMLCanvasElement} canvas
+ */
+function crearAlVerse(canvas) {
+  const seccion = canvas.closest('section');
+  cargarGraficas(seccion).then(disponibles => {
+    if (!disponibles) return;
+    esperarEnPantalla(seccion).then(() => {
+      aplicarEstiloGraficas();
+      new Chart(canvas, graficasPorCrear.get(canvas));
+      graficasPorCrear.delete(canvas);
+    });
+  });
+}
+
+/**
+ * Pide la gráfica de un canvas. La primera vez se crea cuando se ve; si ya
+ * existe, se le cambian los datos al momento y sin animación.
+ * @param {HTMLCanvasElement} canvas
+ * @param {object} configuracion - La de Chart.js. Las opciones solo se usan al
+ *   crearla: lo que cambie después deben leerlo sus funciones
+ */
+function crearOActualizarGrafica(canvas, configuracion) {
+  const grafica = chartCargado() ? Chart.getChart(canvas) : undefined;
+  if (!grafica) {
+    const enEspera = graficasPorCrear.has(canvas);
+    graficasPorCrear.set(canvas, configuracion);
+    if (!enEspera) crearAlVerse(canvas);
+    return;
+  }
+  // Lo ocultado en la leyenda va por posición: con otros datos sería otra cosa
+  grafica.data.labels.forEach((_, i) => {
+    if (!grafica.getDataVisibility(i)) grafica.toggleDataVisibility(i);
+  });
+  grafica.data = configuracion.data;
+  grafica.update('none');
 }
 
 /**
@@ -481,9 +627,16 @@ window.Presentacion = Object.freeze({
   COLOR_PRINCIPAL,
   COLOR_RELLENO,
   COLOR_FONDO,
+  formatearPorcentaje,
   mostrarImporteDestacado,
   mostrarTecho,
   htmlMarcasImporte,
+  MARCAS_REVISION,
+  anclaIndicador,
+  claveTextoIndicador,
+  htmlParaRevisar,
+  htmlAyuda,
+  formatearPorcentajeIndicador,
   mostrarNotaCifras,
   mostrarRecuentoResultados,
   elegirTitular,
@@ -493,8 +646,7 @@ window.Presentacion = Object.freeze({
   mostrarEntradillaPeriodo,
   mostrarPieGrafica,
   tituloGrafica,
-  cargarGraficas,
-  aplicarEstiloGraficas,
+  crearOActualizarGrafica,
   animacionGraficas,
   subirAlInicio,
   describirGrafica,
