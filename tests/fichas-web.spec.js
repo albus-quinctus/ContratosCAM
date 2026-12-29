@@ -161,7 +161,7 @@ test('la ficha de un organismo muestra cada indicador con su cobertura, fórmula
   }
 });
 
-test('un indicador sin cobertura suficiente dice que no hay datos', async ({ page, request }) => {
+test('un indicador que no se puede publicar dice que no hay datos', async ({ page, request }) => {
   const { porOrganismo } = await (await request.get(RUTA_INDICADORES)).json();
   const [nombre, clave] = Object.entries(porOrganismo)
     .flatMap(([organismo, resultados]) => Object.entries(resultados)
@@ -210,5 +210,7 @@ for (const idioma of IDIOMAS) {
     }
     await expect(page.locator('#umbral-indicadores')).toContainText(
       new RegExp(`${CalculosCAM.COBERTURA_MINIMA_PCT}\\s?%`));
+    await expect(page.locator('#umbral-indicadores'))
+      .toContainText(new RegExp(`\\b${CalculosCAM.MINIMO_CONTRATOS_EVALUABLES}\\b`));
   });
 }

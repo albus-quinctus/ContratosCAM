@@ -13,7 +13,7 @@
 import fs from 'fs';
 import vm from 'vm';
 import {
-  calcularIndicadores, REGLAS_INDICADORES, INDICADOR, COBERTURA_MINIMA_PCT,
+  calcularIndicadores, REGLAS_INDICADORES, INDICADOR, COBERTURA_MINIMA_PCT, MINIMO_CONTRATOS_EVALUABLES,
 } from './lib/indicadores.js';
 import { ETIQUETA_SIN_FECHA } from './lib/almacen-contratos.js';
 import { CalculosCAM } from './lib/calculos-web.js';
@@ -97,6 +97,9 @@ console.log('\n📋 Tests: concentración');
   const resultado = totalDe(contratos, INDICADOR.CONCENTRACION);
   // Adjudicado: 7800 de las doce más 1000 y 2000 de los lotes; las diez mayores: 9800
   assertDeep('Diez mayores sobre el adjudicado, con el reparto de lotes', cifras(resultado), [9800, 10800, 13, 15]);
+  const conSinAdjudicar = [...contratos, contrato({ importe: 1200, adjudicatario: null, nif_adjudicatario: null })];
+  assertDeep('El denominador suma también lo que aún no tiene adjudicatario',
+    cifras(totalDe(conSinAdjudicar, INDICADOR.CONCENTRACION)), [9800, 12000, 13, 15]);
   assert('Cuántos adjudicatarios se cuentan', resultado.numero, 10);
   assert('Coincide con la cuota de la web', resultado.pct,
     Math.round(1000 * resultado.numerador / resultado.denominador) / 10);
@@ -112,6 +115,12 @@ console.log('\n📋 Tests: cobertura y publicable');
     INDICADOR.OFERTA_UNICA);
   assert('Con la cobertura mínima es publicable', conCobertura(COBERTURA_MINIMA_PCT * 10).publicable, true);
   assert('Por debajo no lo es', conCobertura(COBERTURA_MINIMA_PCT * 10 - 1).publicable, false);
+  const conUniverso = universo => totalDe(
+    Array.from({ length: universo }, () => contrato()), INDICADOR.NO_COMPETITIVOS);
+  assert('El mínimo de contratos evaluables es 20', MINIMO_CONTRATOS_EVALUABLES, 20);
+  assert('Con 19 contratos evaluables no es publicable', conUniverso(19).publicable, false);
+  assert('Con 20 sí', conUniverso(20).publicable, true);
+  assert('El JSON lleva el mínimo', calcular([]).minimo_contratos, MINIMO_CONTRATOS_EVALUABLES);
   const vacio = totalDe([], INDICADOR.NO_COMPETITIVOS);
   assertDeep('Universo vacío: ceros', [vacio.pct, vacio.cobertura.pct, vacio.publicable], [0, 0, false]);
 }

@@ -1573,28 +1573,7 @@ body:has(dialog.modal[open]) { overflow: hidden; }
 .organismo-seccion .tabla-grafica thead th:nth-child(2),
 .organismo-seccion .tabla-grafica td { padding-left: .75rem; text-align: right; }
 
-/* Barras de cuota: una etiqueta con su porcentaje sobre el filete */
-.cuota { margin-bottom: .75rem; }
-
-.cuota-texto {
-  display: flex;
-  justify-content: space-between;
-  gap: 1rem;
-  font-size: .9rem;
-}
-
-.cuota-texto strong { font-family: var(--font-serif); font-size: 1.15rem; }
-
-.cuota-pista {
-  height: 8px;
-  background: var(--color-border);
-}
-
-.cuota-barra {
-  height: 100%;
-  background: var(--color-primary);
-}
-
+/* Nota al pie de una sección de la ficha de un organismo */
 .cuota-nota { font-size: .8rem; color: var(--color-text-muted); }
 
 /* Indicadores para revisar: uno por fila, con su cifra, cobertura y fórmula */

@@ -476,11 +476,7 @@
     "irContratos": "Ir a los contratos",
     "cifrasAria": "Cifras del organismo",
     "verContratos": "Ver todos sus contratos",
-    "concentracion": "A quién adjudica",
-    "cuotaPrimero": "Primer adjudicatario",
-    "cuotaPrimeros_one": "El primero",
-    "cuotaPrimeros_other": "Los {{count, number}} primeros",
-    "sobreAdjudicado": "Parte de lo adjudicado, sin acuerdos marco.",
+    "adjudicatarios": "Adjudicatarios que más suman",
     "sinAdjudicatarios": "No consta importe adjudicado a ningún adjudicatario.",
     "procedimientos": "Por procedimiento",
     "recientes": "Contratos recientes",
@@ -545,7 +541,7 @@
     "formula": "Fórmula: {{formula}}.",
     "alcance": "Calculados con los contratos de todos los años publicados, sin copias de otra publicación.",
     "intro": "La web muestra tres indicadores de competencia, cada uno por separado: no se combinan en una nota ni puntuación. Un indicador de riesgo no es una irregularidad: solo señala algo que puede convenir mirar, y puede tener una explicación legal. Ninguno cuenta las copias de otra publicación. En la ficha de un organismo se calculan con sus contratos de todos los años publicados. La cobertura es el porcentaje de contratos evaluables en los que consta el dato.",
-    "umbral": "Un indicador solo se publica si el dato consta en al menos el {{umbral}} de los contratos evaluables; por debajo se indica que no hay datos suficientes. Es un umbral provisional.",
+    "umbral": "Un indicador solo se publica si cumple dos condiciones: el dato consta en al menos el {{umbral}} de los contratos evaluables y hay como mínimo {{minimo}} contratos evaluables. Si falta alguna, se indica que no hay datos suficientes. Son umbrales provisionales.",
     "limitacionesTitulo": "Limitaciones comunes",
     "limitaciones": "Los datos son los que publica la fuente y pueden tener errores u omisiones. La fecha de un contrato es la de publicación, no la de adjudicación. El número de ofertas falta en muchos contratos. Todavía no se miden los plazos de presentación ni el posible fraccionamiento en contratos menores.",
     "no_competitivos": {
@@ -569,7 +565,7 @@
       "formula": "importe de los adjudicatarios que más suman (como máximo diez) / importe adjudicado",
       "cifras_one": "{{numerador}} de {{denominador}} adjudicados, del único adjudicatario",
       "cifras_other": "{{numerador}} de {{denominador}} adjudicados, de los {{count, number}} adjudicatarios que más suman",
-      "metodologia": "<strong>Qué mide:</strong> qué parte del importe adjudicado reúnen los adjudicatarios que más suman. <strong>Fórmula:</strong> importe de los diez adjudicatarios que más suman (o de todos, si son menos) entre el importe adjudicado. <strong>Universo:</strong> los contratos con adjudicatario que no son acuerdos marco. <strong>Cuentan:</strong> los que informan el importe y entran en las sumas (ver «Cómo leer las cifras»); con lotes, cada empresa suma su parte. <strong>Limitaciones:</strong> con diez adjudicatarios o menos el resultado es del 100 % o casi, y en organismos con pocos contratos es alto por construcción. La cobertura se mide en número de contratos, no en importe."
+      "metodologia": "<strong>Qué mide:</strong> qué parte del importe adjudicado reúnen los adjudicatarios que más suman. <strong>Fórmula:</strong> importe de los diez adjudicatarios que más suman (o de todos, si son menos) entre el importe adjudicado. <strong>Universo:</strong> los contratos con adjudicatario que no son acuerdos marco; sobre ellos se miden la cobertura y el mínimo de contratos. <strong>Cuentan:</strong> los que informan el importe y entran en las sumas (ver «Cómo leer las cifras»); con lotes, cada empresa suma su parte. El importe adjudicado es el mismo de las cifras de la portada y de las fichas, que incluye los contratos con importe que todavía no informan adjudicatario. <strong>Limitaciones:</strong> esos contratos sin adjudicatario rebajan el porcentaje, y en organismos con pocos adjudicatarios es alto por construcción. La cobertura se mide en número de contratos, no en importe."
     }
   }
 }
