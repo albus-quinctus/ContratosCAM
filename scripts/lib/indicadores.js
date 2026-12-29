@@ -157,6 +157,30 @@ function evaluarPorGrupo(contratos, grupoDe, calculos) {
     [...grupos].map(([grupo, delGrupo]) => [grupo, evaluarTodas(delGrupo, calculos)]));
 }
 
+/** @returns {object[]} Los contratos que cuentan para los indicadores, sin copias */
+function vistaIndicadores(contratos) {
+  return contratos
+    .filter(c => !c.duplicado_de)
+    .map(c => compactar(c, CAMPOS_INDICADORES, DERIVADOS_LISTADO));
+}
+
+/** @returns {Object<string, object>} Indicadores de cada grupo, sin los contratos sin clave */
+function porGrupoConClave(vista, claveDe, calculos) {
+  return evaluarPorGrupo(vista.filter(c => claveDe(c)), claveDe, calculos);
+}
+
+/**
+ * Indicadores de los contratos agrupados de otra forma que por organismo, con
+ * los mismos mínimos y coberturas.
+ * @param {object[]} contratos - Contratos del listado
+ * @param {(contrato: object) => string|null} claveDe - null: no cuenta
+ * @param {object} calculos - CalculosCAM
+ * @returns {Object<string, object>} Indicadores de cada clave
+ */
+export function indicadoresPorGrupo(contratos, claveDe, calculos) {
+  return porGrupoConClave(vistaIndicadores(contratos), claveDe, calculos);
+}
+
 /**
  * Indicadores del total, de cada año de publicación y de cada organismo (los
  * contratos sin organismo solo cuentan en el total y en su año).
@@ -168,9 +192,7 @@ function evaluarPorGrupo(contratos, grupoDe, calculos) {
  *   minimo_contratos: number, indicadores: object[], total: object, porAnio: object, porOrganismo: object }}
  */
 export function calcularIndicadores(contratos, generadoEn, calculos) {
-  const vista = contratos
-    .filter(c => !c.duplicado_de)
-    .map(c => compactar(c, CAMPOS_INDICADORES, DERIVADOS_LISTADO));
+  const vista = vistaIndicadores(contratos);
   return {
     version: VERSION_INDICADORES,
     generado_en: generadoEn,
@@ -179,6 +201,6 @@ export function calcularIndicadores(contratos, generadoEn, calculos) {
     indicadores: REGLAS_INDICADORES.map(({ clave, referencia, medida }) => ({ clave, referencia, medida })),
     total: evaluarTodas(vista, calculos),
     porAnio: evaluarPorGrupo(vista, c => anioDe(c) ?? ETIQUETA_SIN_FECHA, calculos),
-    porOrganismo: evaluarPorGrupo(vista.filter(c => c.organismo), c => c.organismo, calculos),
+    porOrganismo: porGrupoConClave(vista, c => c.organismo, calculos),
   };
 }

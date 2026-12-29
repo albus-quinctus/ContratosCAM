@@ -1750,3 +1750,21 @@ body:has(dialog.modal[open]) { overflow: hidden; }
     transition-duration: .01ms !important;
   }
 }
+
+/* ── Ayuntamientos ───────────────────────────────────────────────────────── */
+.buscador-ayuntamiento {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .5rem .75rem;
+  margin: 1.25rem 0;
+}
+.buscador-ayuntamiento label { font-weight: 700; }
+.buscador-ayuntamiento .filter-input { flex: 1 1 14rem; max-width: 22rem; min-height: 2.4rem; }
+.buscador-ayuntamiento-resultado { flex-basis: 100%; font-size: .9rem; }
+.buscador-ayuntamiento-resultado:empty { margin: -.25rem 0; }
+.buscador-ayuntamiento-resultado a { display: inline-block; margin-right: .75rem; padding: .2rem 0; }
+
+/* Órganos y entes de un ayuntamiento: nombres largos a la izquierda */
+.tabla-organismos tbody th { text-align: left; padding-right: .5rem; overflow-wrap: anywhere; }
+.tabla-organismos tbody td { white-space: nowrap; }

@@ -85,13 +85,21 @@
 
   <main id="contenido" class="container pagina-organismo" tabindex="-1">
 
-    <p class="antetitulo" data-i18n="organismo.antetitulo">Ficha de organismo</p>
+    <form class="buscador-ayuntamiento" id="form-ayuntamiento" role="search">
+      <label for="input-ayuntamiento" data-i18n="ayuntamiento.buscar">Busca tu ayuntamiento</label>
+      <input type="search" id="input-ayuntamiento" class="filter-input" list="lista-municipios" autocomplete="off" placeholder="Nombre del municipio" data-i18n-placeholder="ayuntamiento.buscarPlaceholder" />
+      <datalist id="lista-municipios"></datalist>
+      <button type="submit" class="btn btn--secondary" data-i18n="ayuntamiento.ver">Ver su ficha</button>
+      <p class="buscador-ayuntamiento-resultado" id="resultado-ayuntamiento" role="status"></p>
+    </form>
+
+    <p class="antetitulo" id="organismo-antetitulo" data-i18n="organismo.antetitulo">Ficha de organismo</p>
     <h2 class="apertura-titular" id="organismo-nombre" data-i18n="organismo.cargando">Cargando organismo…</h2>
     <p class="entradilla" id="organismo-categoria" hidden></p>
     <p class="organismo-mensaje" id="organismo-mensaje" role="status" hidden></p>
 
     <div id="organismo-ficha" hidden>
-      <div class="stats-bar stats-bar--organismo" role="group" aria-label="Cifras del organismo" data-i18n-aria-label="organismo.cifrasAria">
+      <div class="stats-bar stats-bar--organismo" id="cifras-ficha" role="group" aria-label="Cifras del organismo" data-i18n-aria-label="organismo.cifrasAria">
         <div class="stat-card">
           <span class="stat-number" id="stat-contratos">—</span>
           <span class="stat-label" data-i18n="comun.contratos">Contratos</span>
@@ -112,9 +120,46 @@
       </div>
       <div class="notas"><p id="nota-cifras" hidden></p></div>
       <p class="organismo-acciones">
-        <a id="enlace-contratos" data-i18n="organismo.verContratos">Ver todos sus contratos</a> ·
+        <span id="accion-contratos" hidden><a id="enlace-contratos" data-i18n="organismo.verContratos">Ver todos sus contratos</a> ·</span>
         <a id="enlace-feed" data-i18n="comun.suscribirseAtom">Suscribirse (Atom)</a>
       </p>
+      <p class="organismo-acciones" hidden><a id="enlace-ayuntamiento"></a></p>
+
+      <section class="organismo-seccion" id="seccion-organos" aria-labelledby="titulo-seccion-organos" hidden>
+        <h2 class="section-title" id="titulo-seccion-organos" data-i18n="ayuntamiento.organos">Sus órganos de contratación</h2>
+        <p class="cuota-nota" data-i18n="ayuntamiento.organosNota">Las cifras de esta ficha son la suma de estos órganos.</p>
+        <div class="tabla-grafica">
+          <table class="tabla-organismos">
+            <caption class="sr-only" data-i18n="ayuntamiento.organos">Sus órganos de contratación</caption>
+            <thead>
+              <tr>
+                <th scope="col" data-i18n="comun.organismo">Organismo</th>
+                <th scope="col" data-i18n="comun.contratos">Contratos</th>
+                <th scope="col" data-i18n="comun.importeAdjudicado">Importe adjudicado</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="organismo-seccion" id="seccion-entes" aria-labelledby="titulo-seccion-entes" hidden>
+        <h2 class="section-title" id="titulo-seccion-entes" data-i18n="ayuntamiento.entes">Entes vinculados</h2>
+        <p class="cuota-nota" data-i18n="ayuntamiento.entesNota">Empresas y organismos municipales que contratan por su cuenta. No se suman en las cifras de esta ficha, y puede que no estén todos.</p>
+        <div class="tabla-grafica">
+          <table class="tabla-organismos">
+            <caption class="sr-only" data-i18n="ayuntamiento.entes">Entes vinculados</caption>
+            <thead>
+              <tr>
+                <th scope="col" data-i18n="comun.organismo">Organismo</th>
+                <th scope="col" data-i18n="comun.contratos">Contratos</th>
+                <th scope="col" data-i18n="comun.importeAdjudicado">Importe adjudicado</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </section>
 
       <section class="organismo-seccion" aria-labelledby="titulo-adjudicatarios">
         <h2 class="section-title" id="titulo-adjudicatarios" data-i18n="organismo.adjudicatarios">Adjudicatarios que más suman</h2>
@@ -246,6 +291,7 @@
   <script src="js/presentacion.js" defer></script>
   <script src="js/comun.js" defer></script>
   <script src="js/estado-url.js" defer></script>
+  <script src="js/buscador-ayuntamiento.js" defer></script>
   <script src="js/organismo.js" defer></script>
 </body>
 </html>

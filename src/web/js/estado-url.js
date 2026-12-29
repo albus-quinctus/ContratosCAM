@@ -21,6 +21,8 @@ const PAGINA = Object.freeze({
 
 // Parámetro del organismo: su filtro en la portada y el ranking, y su ficha
 const PARAMETRO_ORGANISMO = 'organismo';
+// Parámetro de la ficha de un ayuntamiento, que es la misma página
+const PARAMETRO_AYUNTAMIENTO = 'ayuntamiento';
 
 // Controles de las páginas cuyo valor va en la URL (cada página tiene algunos)
 const PARAMETROS_URL = Object.freeze([
@@ -52,6 +54,7 @@ const PARAMETRO = Object.freeze({
   ANIO_CONTRATO: 'anio',
   EMPRESA: 'empresa',
   ORGANISMO: PARAMETRO_ORGANISMO,
+  AYUNTAMIENTO: PARAMETRO_AYUNTAMIENTO,
 });
 
 // Parámetros de cada tipo de ficha abierta, por el que la identifica
@@ -251,6 +254,14 @@ function urlOrganismo(nombre) {
 }
 
 /**
+ * @param {string} municipio
+ * @returns {string} Enlace a la ficha de su ayuntamiento
+ */
+function urlAyuntamiento(municipio) {
+  return urlPagina(PAGINA.ORGANISMO, { [PARAMETRO.AYUNTAMIENTO]: municipio });
+}
+
+/**
  * Enlace a una ficha, sin los filtros que haya puestos.
  * @param {string} param - El que la identifica (PARAMETRO.CONTRATO o PARAMETRO.EMPRESA)
  * @param {string} valor
@@ -312,6 +323,7 @@ window.EstadoUrl = Object.freeze({
   listaAnios,
   urlPagina,
   urlOrganismo,
+  urlAyuntamiento,
   escribir,
   urlFicha,
   abrirEnUrl,

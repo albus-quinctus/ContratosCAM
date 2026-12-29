@@ -59,7 +59,12 @@ const VERSION_COMPLETITUD = 1;
 // scripts/_qa-datos-web.js).
 const DIR_ORGANISMOS = 'organismos/';
 const ARCHIVO_INDICE_ORGANISMOS = 'indice.json';
-const VERSION_ORGANISMOS = 4;
+const VERSION_ORGANISMOS = 5;
+// Fichas de los ayuntamientos, como las de los organismos (mismas constantes en
+// scripts/lib/datos-web.js)
+const DIR_AYUNTAMIENTOS = 'ayuntamientos/';
+const ARCHIVO_INDICE_AYUNTAMIENTOS = 'indice.json';
+const VERSION_AYUNTAMIENTOS = 1;
 // Descargas de la página de datos, fuera de la carpeta de los datos de la web.
 // Carpeta, índice y versión deben coincidir con RUTA_DESCARGAS,
 // ARCHIVO_INDICE_DESCARGAS y VERSION_DESCARGAS de scripts/lib/datos-web.js (lo
@@ -77,6 +82,7 @@ const INDICE_DESCARGAS_URLS = Object.freeze([
 const RUTA_FEEDS = 'data/feeds/';
 const DIR_FEEDS_ORGANISMOS = 'organismos/';
 const DIR_FEEDS_EMPRESAS = 'empresas/';
+const DIR_FEEDS_AYUNTAMIENTOS = 'ayuntamientos/';
 const ARCHIVO_INDICE_FEEDS = 'indice.json';
 const VERSION_FEEDS = 1;
 const INDICE_FEEDS_URLS = Object.freeze([
@@ -192,28 +198,69 @@ function cargarResumenRanking() {
     json => Boolean(json.totales && json.nota) && Array.isArray(json.filas));
 }
 
+// Dónde están las fichas de cada clase, sus feeds y su índice (`lista` es la
+// clave del índice con sus nombres)
+const FICHAS = Object.freeze({
+  organismo: Object.freeze({
+    dir: DIR_ORGANISMOS, indice: ARCHIVO_INDICE_ORGANISMOS, version: VERSION_ORGANISMOS,
+    lista: 'organismos', dirFeeds: DIR_FEEDS_ORGANISMOS,
+  }),
+  ayuntamiento: Object.freeze({
+    dir: DIR_AYUNTAMIENTOS, indice: ARCHIVO_INDICE_AYUNTAMIENTOS, version: VERSION_AYUNTAMIENTOS,
+    lista: 'ayuntamientos', dirFeeds: DIR_FEEDS_AYUNTAMIENTOS,
+  }),
+});
+
 /**
- * Carga las cifras de un organismo (ver resumenOrganismosWeb en
- * scripts/lib/datos-web.js): busca su fichero en el índice de organismos.
- * @param {string} nombre
- * @returns {Promise<object|null>} Sus cifras, con la URL de su feed en `feed`;
- *   null si no hay ningún organismo con ese nombre
+ * @param {(typeof FICHAS)[keyof typeof FICHAS]} clase
+ * @param {string} archivo
+ * @param {(json: object) => boolean} completo - Si trae lo que se va a pintar
+ * @returns {Promise<object>}
  * @throws {Error} Si no se puede cargar o no tiene el formato esperado
  */
-async function cargarOrganismo(nombre) {
+async function pedirFicha(clase, archivo, completo) {
   const { dir } = await cargarIndice();
-  const pedir = async (archivo, completo) => {
-    const encontrado = await cargarPrimeraUrl([dir + DIR_ORGANISMOS + archivo],
-      json => Boolean(json) && json.version === VERSION_ORGANISMOS && completo(json));
-    if (!encontrado) throw new Error('No se pudieron cargar las cifras de los organismos');
-    return encontrado.json;
-  };
-  const { organismos } = await pedir(ARCHIVO_INDICE_ORGANISMOS, json => Array.isArray(json.organismos));
-  const entrada = organismos.find(o => o.nombre === nombre);
+  const encontrado = await cargarPrimeraUrl([dir + clase.dir + archivo],
+    json => Boolean(json) && json.version === clase.version && completo(json));
+  if (!encontrado) throw new Error(`No se pudieron cargar las cifras de ${clase.lista}`);
+  return encontrado.json;
+}
+
+/**
+ * @param {(typeof FICHAS)[keyof typeof FICHAS]} clase
+ * @returns {Promise<Array<{ nombre: string, archivo: string }>>} Las fichas que hay
+ */
+async function cargarIndiceFichas(clase) {
+  const indice = await pedirFicha(clase, clase.indice, json => Array.isArray(json[clase.lista]));
+  return indice[clase.lista];
+}
+
+/**
+ * Carga las cifras de una ficha (ver resumenOrganismosWeb y
+ * resumenAyuntamientosWeb en scripts/lib/datos-web.js): busca su fichero en el
+ * índice.
+ * @param {(typeof FICHAS)[keyof typeof FICHAS]} clase
+ * @param {string} nombre
+ * @returns {Promise<object|null>} Sus cifras, con la URL de su feed en `feed`;
+ *   null si no hay ninguna con ese nombre
+ * @throws {Error} Si no se puede cargar o no tiene el formato esperado
+ */
+async function cargarFicha(clase, nombre) {
+  const entrada = (await cargarIndiceFichas(clase)).find(e => e.nombre === nombre);
   if (!entrada) return null;
-  const cifras = await pedir(entrada.archivo, json => Boolean(json.importes));
+  const cifras = await pedirFicha(clase, entrada.archivo, json => Boolean(json.importes));
   const feed = entrada.archivo.replace(EXTENSION_DATOS, EXTENSION_FEED);
-  return { ...cifras, feed: window.I18n.urlRaiz + RUTA_FEEDS + DIR_FEEDS_ORGANISMOS + feed };
+  return { ...cifras, feed: window.I18n.urlRaiz + RUTA_FEEDS + clase.dirFeeds + feed };
+}
+
+/** Ver cargarFicha */
+const cargarOrganismo = nombre => cargarFicha(FICHAS.organismo, nombre);
+/** Ver cargarFicha */
+const cargarAyuntamiento = municipio => cargarFicha(FICHAS.ayuntamiento, municipio);
+
+/** @returns {Promise<string[]>} Los municipios con ficha, por orden alfabético */
+async function cargarMunicipios() {
+  return (await cargarIndiceFichas(FICHAS.ayuntamiento)).map(entrada => entrada.nombre);
 }
 
 // Índice de los feeds de empresa ya pedido (una sola vez por página)
@@ -844,6 +891,8 @@ window.DatosCAM = Object.freeze({
   resumeListados,
   cargarCompletitud,
   cargarOrganismo,
+  cargarAyuntamiento,
+  cargarMunicipios,
   cargarFeedEmpresa,
   cargarDescargas,
   montarSelectorAnios,

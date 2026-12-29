@@ -11,9 +11,9 @@
 import { XMLParser, XMLValidator } from 'fast-xml-parser';
 import {
   ARCHIVO_FEED_GLOBAL, DIR_FEEDS_EMPRESAS, DIR_FEEDS_ORGANISMOS, MAX_ENTRADAS_FEED, MIN_CONTRATOS_FEED_EMPRESA,
-  feedsWeb,
+  feedsWeb, DIR_FEEDS_AYUNTAMIENTOS,
 } from './lib/feeds-web.js';
-import { CAMPOS_LISTADO, DERIVADOS_LISTADO, archivosOrganismos, compactar } from './lib/datos-web.js';
+import { CAMPOS_LISTADO, DERIVADOS_LISTADO, archivosOrganismos, archivosPorNombre, compactar } from './lib/datos-web.js';
 import { PREFIJO_ID_PERSONA } from './lib/entity-resolver.js';
 import { enmascararNif } from './lib/enmascarar-nif.js';
 import { assert, assertDeep, terminar } from './lib/qa.js';
@@ -94,6 +94,19 @@ const vacio = leer(rutaOrganismo('Organismo sin altas'));
 assert('un organismo sin altas tiene un feed vacío', vacio.entry, undefined);
 assert('…con la fecha de los datos', vacio.updated, CONTEXTO.generadoEn);
 assert('cada organismo tiene el fichero de su ficha', porRuta.has(rutaOrganismo(ORGANISMO)), true);
+
+const DE_GETAFE = ['Junta de Gobierno del Ayuntamiento de Getafe', 'Alcaldía del Ayuntamiento de Getafe'];
+const municipales = feedsWeb([...DE_GETAFE, 'Consejería Delegada de Getafe Iniciativas, S.A.']
+  .map((organismo, i) => ({ ...filas[0], id: `muni-${i}`, organismo })),
+new Map([0, 1, 2].map(i => [`muni-${i}`, ALTA_ANTIGUA])), CONTEXTO).ficheros
+  .filter(f => f.ruta.startsWith(DIR_FEEDS_AYUNTAMIENTOS));
+const rutaGetafe = DIR_FEEDS_AYUNTAMIENTOS
+  + archivosPorNombre(['Getafe'], 'ayuntamientos').get('Getafe').replace('.json', '.xml');
+assertDeep('un feed por ayuntamiento, con el fichero de su ficha', municipales.map(f => f.ruta), [rutaGetafe]);
+const deGetafe = parser.parse(municipales[0].contenido).feed;
+assert('…titulado con su nombre', deGetafe.title, 'ContratosCAM — Ayuntamiento de Getafe');
+assertDeep('…con los contratos de sus órganos y no los de sus entes',
+  deGetafe.entry.map(e => e.id.slice(-6)), ['muni-0', 'muni-1']);
 
 assertDeep('dos generaciones con los mismos datos son idénticas',
   feedsWeb([...filas], new Map(fechasAlta), CONTEXTO), { ficheros, indice });

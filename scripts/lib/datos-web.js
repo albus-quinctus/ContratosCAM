@@ -13,6 +13,8 @@
  *   data/web/completitud.json             ← cuántos contratos traen cada dato, en total y por año
  *   data/web/organismos/indice.json       ← nombre de cada organismo y de su fichero
  *   data/web/organismos/<id>.json         ← cifras de un organismo (su ficha, organismo.html)
+ *   data/web/ayuntamientos/indice.json    ← nombre de cada municipio y de su fichero
+ *   data/web/ayuntamientos/<id>.json      ← cifras de un ayuntamiento: la suma de sus órganos (ver lib/municipios.js)
  *   data/web/listado/<año>.json           ← lo que necesitan la tabla, los filtros y el ranking
  *   data/web/objeto/<año>.json            ← los campos de CAMPOS_APARTE de esos mismos contratos
  *   data/web/detalle/<año>-<kkk>.json     ← el resto de campos, en trozos de TAMANO_TROZO contratos
@@ -65,6 +67,7 @@ import { sumarImportes } from './importes.js';
 import { anioDe } from './almacen-contratos.js';
 import { CAMPOS_COMPLETITUD, calcularCompletitud, calcularAdjudicadosSinNif } from './completitud.js';
 import { ORIGEN_FECHA_PUBLICACION } from './origen-campos.js';
+import { VINCULO, ayuntamientoDeOrgano, vinculoMunicipal } from './municipios.js';
 import { esAcuerdoMarco, avisosImporte, fueraDeTotales, sumaSuperaImporte } from './marcas-importe.js';
 
 /** Carpeta de los datos de la web dentro del sitio (también la usa src/web/js/datos.js) */
@@ -110,7 +113,15 @@ export const VERSION_COMPLETITUD = 1;
  */
 export const DIR_ORGANISMOS = 'organismos/';
 export const ARCHIVO_INDICE_ORGANISMOS = 'indice.json';
-export const VERSION_ORGANISMOS = 4;
+export const VERSION_ORGANISMOS = 5;
+
+/**
+ * Carpeta de las fichas de los ayuntamientos (un fichero por municipio más su
+ * índice) y versión de su formato (también los usa src/web/js/datos.js)
+ */
+export const DIR_AYUNTAMIENTOS = 'ayuntamientos/';
+export const ARCHIVO_INDICE_AYUNTAMIENTOS = 'indice.json';
+export const VERSION_AYUNTAMIENTOS = 1;
 
 /**
  * Carpeta de las descargas dentro del sitio, su índice y versión de su formato
@@ -692,6 +703,24 @@ export function archivosPorNombre(nombres, colectivo, largo = LARGO_ID_ORGANISMO
 }
 
 /**
+ * Lo que muestra una ficha (la de un organismo o la de un ayuntamiento) de sus
+ * contratos.
+ * @param {object[]} contratos - Contratos del listado
+ * @param {{ CalculosCAM: object, RankingCAM: object, Comun: object }} web - Ver lib/calculos-web.js
+ * @returns {object}
+ */
+function cifrasDeContratos(contratos, web) {
+  const { CalculosCAM } = web;
+  return {
+    contratos: contratos.length,
+    importes: CalculosCAM.resumenImportes(contratos),
+    primeros: primerosAdjudicatarios(contratos, web),
+    aniosConContratos: [...new Set(contratos.map(anioDe))],
+    procedimientos: repartoProcedimientos(contratos, CalculosCAM),
+  };
+}
+
+/**
  * Cifras de cada organismo para su ficha (organismo.html), con los mismos
  * cálculos que la portada y el ranking. Como en la portada, el número de
  * contratos cuenta todas las publicaciones y los importes no suman las copias.
@@ -703,24 +732,19 @@ export function archivosPorNombre(nombres, colectivo, largo = LARGO_ID_ORGANISMO
  *   calcularIndicadores (ver lib/indicadores.js)
  * @returns {{ indice: object, fichas: Array<{ ruta: string, contenido: object }> }}
  *   `indice.organismos` y `fichas` van de más a menos importe adjudicado.
- *   `aniosConContratos` (null, sin fecha) sirve para enlazar a todos sus contratos
+ *   `aniosConContratos` (null, sin fecha) sirve para enlazar a todos sus
+ *   contratos; `ayuntamiento`, solo en los órganos municipales, a la ficha del
+ *   ayuntamiento
  */
 export function resumenOrganismosWeb(contratos, generadoEn, web, indicadoresPorOrganismo) {
-  const { CalculosCAM } = web;
   const organismos = [...agrupar(contratos.filter(c => c.organismo), c => c.organismo)]
-    .map(([nombre, suyos]) => {
-      const importes = CalculosCAM.resumenImportes(suyos);
-      return {
-        nombre,
-        categoria: categoriaMayoritaria(suyos),
-        contratos: suyos.length,
-        importes,
-        primeros: primerosAdjudicatarios(suyos, web),
-        aniosConContratos: [...new Set(suyos.map(anioDe))],
-        procedimientos: repartoProcedimientos(suyos, CalculosCAM),
-        indicadores: indicadoresPorOrganismo[nombre],
-      };
-    })
+    .map(([nombre, suyos]) => ({
+      nombre,
+      categoria: categoriaMayoritaria(suyos),
+      ayuntamiento: ayuntamientoDeOrgano(nombre) ?? undefined,
+      ...cifrasDeContratos(suyos, web),
+      indicadores: indicadoresPorOrganismo[nombre],
+    }))
     .sort((a, b) => b.importes.adjudicado - a.importes.adjudicado);
   const archivos = archivosOrganismos(organismos.map(o => o.nombre));
   return {
@@ -732,6 +756,72 @@ export function resumenOrganismosWeb(contratos, generadoEn, web, indicadoresPorO
     fichas: organismos.map(organismo => ({
       ruta: DIR_ORGANISMOS + archivos.get(organismo.nombre),
       contenido: { version: VERSION_ORGANISMOS, ...organismo },
+    })),
+  };
+}
+
+/**
+ * @param {Array<[string, object[]]>} organismos - Nombre y contratos de cada uno
+ * @param {object} calculos - CalculosCAM
+ * @returns {Array<{ nombre: string, contratos: number, adjudicado: number }>}
+ *   De más a menos importe adjudicado y, a igualdad, contratos y nombre
+ */
+function listaOrganismos(organismos, calculos) {
+  return organismos
+    .map(([nombre, suyos]) => ({
+      nombre, contratos: suyos.length, adjudicado: calculos.resumenImportes(suyos).adjudicado,
+    }))
+    .sort((a, b) => b.adjudicado - a.adjudicado || b.contratos - a.contratos
+      || calculos.compararTextos(a.nombre, b.nombre));
+}
+
+/**
+ * Cifras de cada ayuntamiento para su ficha: la suma de los contratos de sus
+ * órganos (ver lib/municipios.js). Sus entes vinculados solo se listan, sin
+ * sumarse. Solo tienen ficha los municipios con algún órgano. Función pura: no
+ * escribe nada.
+ * @param {object[]} contratos - Contratos del listado de todos los años
+ * @param {string|null} generadoEn - meta.generado_en
+ * @param {{ CalculosCAM: object, RankingCAM: object, Comun: object }} web - Ver lib/calculos-web.js
+ * @param {(municipioDe: (contrato: object) => string|null) => Object<string, object>} indicadoresPor -
+ *   Indicadores de los contratos agrupados por lo que devuelva `municipioDe`
+ *   (ver indicadoresPorGrupo en lib/indicadores.js)
+ * @returns {{ indice: object, fichas: Array<{ ruta: string, contenido: object }> }}
+ *   `indice.ayuntamientos` y `fichas` van por nombre de municipio
+ */
+export function resumenAyuntamientosWeb(contratos, generadoEn, web, indicadoresPor) {
+  const { CalculosCAM } = web;
+  const porOrganismo = agrupar(contratos.filter(c => c.organismo), c => c.organismo);
+  const vinculos = new Map([...porOrganismo.keys()].map(nombre => [nombre, vinculoMunicipal(nombre)]));
+  const porMunicipio = agrupar(
+    [...porOrganismo].filter(([nombre]) => vinculos.get(nombre)),
+    ([nombre]) => vinculos.get(nombre).municipio);
+  const indicadores = indicadoresPor(c => ayuntamientoDeOrgano(c.organismo ?? ''));
+
+  const ayuntamientos = [...porMunicipio.keys()].sort(CalculosCAM.compararTextos).flatMap(municipio => {
+    const deClase = clase => porMunicipio.get(municipio)
+      .filter(([nombre]) => vinculos.get(nombre).vinculo === clase);
+    const organos = deClase(VINCULO.ORGANO);
+    if (organos.length === 0) return [];
+    return [{
+      nombre: municipio,
+      ...cifrasDeContratos(organos.flatMap(([, suyos]) => suyos), web),
+      indicadores: indicadores[municipio],
+      organos: listaOrganismos(organos, CalculosCAM),
+      entes: listaOrganismos(deClase(VINCULO.ENTE), CalculosCAM),
+    }];
+  });
+
+  const archivos = archivosPorNombre(ayuntamientos.map(a => a.nombre), 'ayuntamientos');
+  return {
+    indice: {
+      version: VERSION_AYUNTAMIENTOS,
+      generadoEn,
+      ayuntamientos: ayuntamientos.map(({ nombre }) => ({ nombre, archivo: archivos.get(nombre) })),
+    },
+    fichas: ayuntamientos.map(ayuntamiento => ({
+      ruta: DIR_AYUNTAMIENTOS + archivos.get(ayuntamiento.nombre),
+      contenido: { version: VERSION_AYUNTAMIENTOS, ...ayuntamiento },
     })),
   };
 }
