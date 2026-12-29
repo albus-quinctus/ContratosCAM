@@ -518,7 +518,12 @@ const revisionDe = (revision, id) => revision.find(fila => fila.id === id);
 }
 
 // F8: dos adjudicatarios distintos con el mismo NIF de relleno o enmascarado
-for (const nif of ['A00000000', '***4567**']) {
+// Con un NIF enmascarado, una sociedad se identifica solo por su nombre: una
+// clave que empiece por el NIF la web la trata como persona física
+for (const [nif, idDe] of [
+  ['A00000000', nombre => `A00000000|${nombre}`],
+  ['***4567**', nombre => nombre],
+]) {
   const { registro, contratos: resueltos } = resolverTodo([
     contratoPrueba('f8-1', 'ALFA SL', nif),
     contratoPrueba('f8-2', 'ALFA SL', nif),
@@ -527,7 +532,7 @@ for (const nif of ['A00000000', '***4567**']) {
   assert(`F8 ${nif}: cada uno conserva su nombre`, porId(resueltos, 'f8-3').adjudicatario, 'BETA SA');
   assert(`F8 ${nif}: …sin nombre original`, 'adjudicatario_original' in porId(resueltos, 'f8-3'), false);
   assertDeep(`F8 ${nif}: son entidades distintas`,
-    resueltos.map(c => c.entity_id), [`${nif}|alfa sl`, `${nif}|alfa sl`, `${nif}|beta sa`]);
+    resueltos.map(c => c.entity_id), ['alfa sl', 'alfa sl', 'beta sa'].map(idDe));
   assert(`F8 ${nif}: el NIF no entra en el registro`, nif in registro.empresas, false);
 
   // Con una entrada heredada de una ejecución anterior tampoco se toma su nombre
