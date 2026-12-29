@@ -35,6 +35,7 @@ import { AVISO_IMPORTE } from './lib/marcas-importe.js';
 import { CASO_DUPLICADO, CASOS_DUPLICADO } from './lib/duplicados.js';
 import { PROCEDIMIENTO, PROCEDIMIENTOS_VALIDOS } from './lib/procedimientos.js';
 import { TIPOS_VALIDOS } from './lib/tipos.js';
+import { ESTADOS_VALIDOS } from './lib/estados.js';
 import { ARCHIVO_SIN_FECHA } from './lib/almacen-contratos.js';
 import { calcularCompletitud, calcularAdjudicadosSinNif } from './lib/completitud.js';
 import { ORIGEN_FECHA_PUBLICACION } from './lib/origen-campos.js';
@@ -774,6 +775,55 @@ for (const idioma of ['es', 'en']) {
     Object.keys(locale.tipos).sort(), [...TIPOS_VALIDOS].sort());
   assertDeep(`locales/${idioma}.json: procedimientos == PROCEDIMIENTO de lib/procedimientos.js`,
     Object.keys(locale.procedimientos).sort(), [...PROCEDIMIENTOS_VALIDOS].sort());
+}
+
+console.log('\n📋 Tests: búsqueda en singular y plural');
+
+{
+  const { terminosDe, contieneTerminos, normalizarTexto, variantesTermino } = Comun;
+  const encuentra = (texto, busqueda) => contieneTerminos(normalizarTexto(texto), terminosDe(busqueda));
+  const PARES = [
+    ['comedor', 'comedores'], ['ambulancia', 'ambulancias'], ['hospital', 'hospitales'],
+    ['licitación', 'licitaciones'], ['autobús', 'autobuses'], ['luz', 'luces'], ['cruz', 'cruces'], ['cruce', 'cruces'],
+  ];
+  for (const [singular, plural] of PARES) {
+    assert(`«${plural}» encuentra «${singular}»`, encuentra(`Servicio de ${singular}.`, plural), true);
+    assert(`«${singular}» encuentra «${plural}»`, encuentra(`Servicio de ${plural}.`, singular), true);
+  }
+  assert('El orden de las palabras sigue sin importar',
+    encuentra('Comedor del colegio público', 'colegios comedores'), true);
+  assert('Siguen haciendo falta todos los términos', encuentra('Comedor escolar', 'comedores hospitales'), false);
+  assert('Un término con cifras no tiene variantes', variantesTermino('a0000000s').length, 1);
+  assert('Una palabra corta no se recorta («gas»)', variantesTermino('gas').length, 1);
+  assertDeep('«torres» no se recorta a «torr»', variantesTermino('torres'), ['torres', 'torre']);
+  assert('El término tal cual va el primero', variantesTermino('comedores')[0], 'comedores');
+}
+
+console.log('\n📋 Tests: temas del CPV y ayudas de la ficha (src/web/locales)');
+
+{
+  // Divisiones del CPV 2008 (Reglamento (CE) 213/2008)
+  const DIVISIONES_CPV = ('03 09 14 15 16 18 19 22 24 30 31 32 33 34 35 37 38 39 41 42 43 44 45 48 50 51 55 '
+    + '60 63 64 65 66 70 71 72 73 75 76 77 79 80 85 90 92 98').split(' ');
+  assertDeep('Cada división del CPV está en un tema, y solo en uno',
+    Comun.TEMAS.flatMap(tema => tema.divisiones).sort(), [...DIVISIONES_CPV].sort());
+  const divisionDe = cpv => DERIVADOS_LISTADO.cpv_division(contrato(1, { cpv }));
+  assert('La división son las dos primeras cifras del CPV', divisionDe('55523100'), '55');
+  assert('Un CPV sin su cero inicial conserva su división', divisionDe('9134000'), '09');
+  assert('Sin CPV no hay división', divisionDe(null), null);
+  assert('La división 55 es de alimentación', Comun.temaDeDivision('55'), 'alimentacion');
+  assert('Sin división no hay tema', Comun.temaDeDivision(undefined), null);
+
+  const temas = Comun.TEMAS.map(tema => tema.id).sort();
+  const PROCEDIMIENTOS_CON_AYUDA = PROCEDIMIENTOS_VALIDOS.filter(p => p !== PROCEDIMIENTO.OTROS);
+  for (const idioma of ['es', 'en']) {
+    const locale = JSON.parse(fs.readFileSync(path.join(LOCALES_DIR, `${idioma}.json`), 'utf-8'));
+    assertDeep(`locales/${idioma}.json: temas == TEMAS de comun.js`, Object.keys(locale.temas).sort(), temas);
+    assertDeep(`locales/${idioma}.json: cada estado tiene su ayuda`,
+      Object.keys(locale.ayudas.textos.estado).sort(), [...ESTADOS_VALIDOS].sort());
+    assertDeep(`locales/${idioma}.json: cada procedimiento concreto tiene su ayuda`,
+      Object.keys(locale.ayudas.textos.procedimiento).sort(), [...PROCEDIMIENTOS_CON_AYUDA].sort());
+  }
 }
 
 console.log('\n📋 Tests: marcas de importe en la web (locales y sobre.html)');

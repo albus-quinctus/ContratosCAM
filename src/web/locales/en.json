@@ -126,7 +126,9 @@
     "ordenNombre": "Name (A-Z)",
     "vistaImporte": "Amount",
     "vistaAdjudicado": "Awarded",
-    "vistaTecho": "Framework agreement ceilings"
+    "vistaTecho": "Framework agreement ceilings",
+    "tema": "What for?",
+    "todosTemas": "All topics"
   },
   "anios": {
     "titulo": "Years",
@@ -279,6 +281,24 @@
     "entradillaCifras_other": "From 1 January to {{fecha}} {{anio}}, there are {{count, number}} contracts with a publication date in that year.",
     "titulares": {
       "concentracion": "{{numero}} contractors account for {{porcentaje}} of the awarded amount"
+    },
+    "orden": {
+      "fecha_publicacion": {
+        "desc": "Newest",
+        "asc": "Oldest"
+      },
+      "importe": {
+        "desc": "Highest amount",
+        "asc": "Lowest amount"
+      },
+      "organismo": {
+        "asc": "Public body (A-Z)",
+        "desc": "Public body (Z-A)"
+      },
+      "objeto": {
+        "asc": "Subject (A-Z)",
+        "desc": "Subject (Z-A)"
+      }
     }
   },
   "ranking": {
@@ -589,5 +609,65 @@
       "cifras_other": "{{numerador}} of {{denominador}} awarded, to the {{count, number}} largest suppliers",
       "metodologia": "<strong>What it measures:</strong> the share of the awarded amount that goes to the largest suppliers. <strong>Formula:</strong> amount of the ten largest suppliers (or all of them, if fewer) out of the awarded amount. <strong>Universe:</strong> contracts with a supplier that are not framework agreements; coverage and the minimum number of contracts are measured on them. <strong>Counted:</strong> those reporting an amount that is added up in totals (see “How to read the figures”); with lots, each company adds its own part. The awarded amount is the same as in the figures on the home page and body profiles, which includes contracts with an amount that do not report a supplier yet. <strong>Limitations:</strong> those contracts without a supplier lower the percentage, and bodies with few suppliers score high by construction. Coverage is measured in number of contracts, not in amount."
     }
+  },
+  "temas": {
+    "obras": "Works and construction",
+    "sanidad": "Health and social services",
+    "limpieza": "Cleaning, gardening and environment",
+    "transporte": "Transport and vehicles",
+    "informatica": "IT, telecoms and post",
+    "educacion": "Education, culture and sport",
+    "alimentacion": "Food, school meals and catering",
+    "energia": "Energy and water",
+    "seguridad": "Security and emergency equipment",
+    "mantenimiento": "Repair, maintenance and installation",
+    "consultoria": "Consultancy, engineering and business services (incl. guarding)",
+    "suministros": "Furniture, clothing, machinery and other supplies",
+    "finanzas": "Insurance, finance and property",
+    "otros": "Other public services"
+  },
+  "ayudas": {
+    "boton": "What does it mean: {{termino}}",
+    "glosario": "See the glossary",
+    "siglasUte": "UTE",
+    "textos": {
+      "importe": "Contract price without VAT. While there is no successful bidder, it is usually the budget the tender was launched with.",
+      "valorEstimado": "Advance calculation of everything the contract could end up costing, without VAT, including possible extensions and changes. That is why it is usually higher than the amount.",
+      "adjudicatario": "The company or person chosen to carry out the contract.",
+      "ute": "UTE (temporary joint venture): several companies teaming up to carry out a contract.",
+      "acuerdoMarco": "A framework agreement sets the conditions and a spending cap for several years. It is not spending in itself: spending comes with the contracts based on it.",
+      "estado": {
+        "en_licitacion": "The tender is published and, according to the latest information on this site, still accepts bids or has not moved to another stage.",
+        "en_evaluacion": "The deadline for bids has passed and the award is pending.",
+        "pre_adjudicado": "The source publishes this status as “Prior notice”: it announces a contract expected to be put out to tender. Despite the label “Provisionally awarded”, there is no winner yet.",
+        "adjudicado": "The company that will carry out the contract has been chosen.",
+        "formalizado": "The contract has been signed: its signature date is recorded.",
+        "resuelto": "“Resuelta” (resolved) is the status with which the Spanish Public Sector Procurement Platform closes a tender: the process to award the contract has ended. It does not mean the contract was terminated or cancelled, nor that the work is done or paid for. If no successful bidder is shown, either the source does not publish it or the tender ended without an award.",
+        "anulado": "The source reports it as cancelled. It is shown but not added to any total.",
+        "posiblemente_resuelto": "Worked out by this site, not by the source: the notice was still open for bids and was published more than six months ago, so it has probably ended.",
+        "publicado": "The tender was published; the source showed it as open when it was collected."
+      },
+      "procedimiento": {
+        "abierto": "Any company that meets the requirements may submit a bid.",
+        "abierto_simplificado": "Open to any company, with less paperwork and shorter deadlines. Used for lower-value contracts.",
+        "abierto_simplificado_abreviado": "The fastest version of the simplified open procedure, for small contracts.",
+        "restringido": "Any company may ask to take part, but only those shortlisted submit a bid.",
+        "negociado": "The administration negotiates the terms with one or more companies. This value does not say whether it was advertised first.",
+        "negociado_sin_publicidad": "The administration negotiates directly with one or more companies without advertising the tender first. The law only allows it in specific cases.",
+        "negociado_con_publicidad": "The tender is advertised and the administration negotiates the terms with the shortlisted companies.",
+        "licitacion_con_negociacion": "The tender is advertised, companies are shortlisted and their bids are negotiated with them.",
+        "dialogo_competitivo": "The administration holds talks with several companies to define the solution before asking for final bids.",
+        "asociacion_innovacion": "To develop and then buy a product or service that is not yet on the market.",
+        "derivado_asociacion_innovacion": "Purchase of what was developed earlier under an innovation partnership.",
+        "basado_acuerdo_marco": "A specific order under a framework agreement that had already set the terms and the companies.",
+        "sistema_dinamico": "Purchase among the companies already admitted to an electronic system that stays open to newcomers.",
+        "concurso_proyectos": "A jury picks the best project or design, for example in architecture.",
+        "menor": "Low-value contract (under €40,000 for works and €15,000 for services and supplies) that may be awarded directly.",
+        "normas_internas": "Awarded under the entity’s own internal contracting rules."
+      }
+    }
+  },
+  "glosario": {
+    "titulo": "Glossary"
   }
 }

@@ -45,6 +45,42 @@ const MARCAS_REVISION = Object.freeze(
     ancla: anclaIndicador(clave),
   })));
 
+// Ancla del glosario en sobre.html
+const ANCLA_GLOSARIO = 'glosario';
+
+/**
+ * Ayudas de la ficha de un contrato: qué texto (locales: ayudas.textos) explica
+ * cada término en ese contrato; null si ahí no hace falta.
+ * @type {Readonly<Record<string, (c: object) => string|null>>}
+ */
+const AYUDAS = Object.freeze({
+  importe: () => 'importe',
+  valorEstimado: () => 'valorEstimado',
+  adjudicatario: () => 'adjudicatario',
+  ute: c => (c.es_ute ? 'ute' : null),
+  acuerdoMarco: c => (c.acuerdo_marco ? 'acuerdoMarco' : null),
+  estado: c => (c.estado ? 'estado.' + c.estado : null),
+  procedimiento: c => (c.procedimiento ? 'procedimiento.' + c.procedimiento : null),
+});
+
+/**
+ * Botón «?» junto a un término que despliega su explicación.
+ * @param {string} ayuda - De AYUDAS
+ * @param {object} c - Contrato completo
+ * @param {string} claveTermino - Traducción del nombre del término, para el botón
+ * @param {(texto: string) => string} esc - Escapa texto para HTML
+ * @returns {string} Vacío si no hay explicación para ese contrato
+ */
+function htmlAyuda(ayuda, c, claveTermino, esc) {
+  const clave = AYUDAS[ayuda](c);
+  const texto = clave ? t('ayudas.textos.' + clave, { defaultValue: '' }) : '';
+  if (!texto) return '';
+  return ' <details class="ayuda"><summary aria-label="' +
+    esc(t('ayudas.boton', { termino: t(claveTermino) })) + '">?</summary>' +
+    '<p>' + esc(texto) + ' <a href="' + esc(DatosCAM.urlSobre(ANCLA_GLOSARIO)) + '">' +
+    esc(t('ayudas.glosario')) + '</a></p></details>';
+}
+
 // Los porcentajes de los indicadores vienen sobre 100; Intl los espera sobre 1
 const BASE_PORCENTAJE = 100;
 const OPCIONES_PORCENTAJE_INDICADOR = Object.freeze({ style: 'percent', maximumFractionDigits: 1 });
@@ -598,6 +634,7 @@ window.Presentacion = Object.freeze({
   anclaIndicador,
   claveTextoIndicador,
   htmlParaRevisar,
+  htmlAyuda,
   formatearPorcentajeIndicador,
   mostrarNotaCifras,
   mostrarRecuentoResultados,

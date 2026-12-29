@@ -76,7 +76,12 @@ export const CARPETA_DETALLE = 'detalle';
 export const CARPETA_OBJETO = 'objeto';
 
 /** Versión del formato de los listados y los objetos (también la usa src/web/js/datos.js) */
-export const VERSION_LISTADO = 1;
+export const VERSION_LISTADO = 2;
+
+// Cifras de un código CPV (los guardados sin su cero inicial tienen una menos,
+// ver correcciones/011-cpv-cero-inicial.js) y de ellas las que dicen su división
+const CIFRAS_CPV = 8;
+const CIFRAS_DIVISION_CPV = 2;
 
 /** Caracteres de la marca de una publicación */
 const LARGO_MARCA = 12;
@@ -145,7 +150,7 @@ export const CAMPOS_APARTE = Object.freeze(['objeto']);
 /** Campos con pocos valores distintos, que van con diccionario */
 export const COLUMNAS_CON_DICCIONARIO = Object.freeze([
   'tipo', 'procedimiento', 'estado', 'organismo', 'categoria_organismo',
-  'adjudicatario', 'nif_adjudicatario', 'entity_id',
+  'adjudicatario', 'nif_adjudicatario', 'entity_id', 'cpv_division',
 ]);
 
 /** Campos de cada empresa de `reparto_lotes.otros`, con los nombres que tienen en el contrato */
@@ -279,6 +284,10 @@ export const DERIVADOS_LISTADO = Object.freeze({
   ),
   // Reparto de los lotes entre empresas (solo si hay más de una)
   reparto_lotes: repartoLotes,
+  // División del CPV, de la que sale el tema por el que filtra la portada
+  cpv_division: contrato => (contrato.cpv
+    ? contrato.cpv.padStart(CIFRAS_CPV, '0').slice(0, CIFRAS_DIVISION_CPV)
+    : null),
   // Su importe es un techo de gasto: la web lo suma aparte
   acuerdo_marco: esAcuerdoMarco,
   // Avisos sobre el importe (claves de AVISO_IMPORTE)
