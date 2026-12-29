@@ -1,35 +1,35 @@
 {
-  "total": 67605,
+  "total": 68384,
   "archivos": [
     {
       "anio": "2026",
       "archivo": "2026.json",
-      "total": 20877
+      "total": 21606
     },
     {
       "anio": "2025",
       "archivo": "2025.json",
-      "total": 15872
+      "total": 15885
     },
     {
       "anio": "2024",
       "archivo": "2024.json",
-      "total": 14531
+      "total": 14551
     },
     {
       "anio": "2023",
       "archivo": "2023.json",
-      "total": 9274
+      "total": 9285
     },
     {
       "anio": "2022",
       "archivo": "2022.json",
-      "total": 3199
+      "total": 3205
     },
     {
       "anio": "2021",
       "archivo": "2021.json",
-      "total": 1049
+      "total": 1052
     },
     {
       "anio": "2020",
@@ -39,7 +39,7 @@
     {
       "anio": "2019",
       "archivo": "2019.json",
-      "total": 862
+      "total": 863
     },
     {
       "anio": "2018",
@@ -55,11 +55,6 @@
       "anio": "2016",
       "archivo": "2016.json",
       "total": 617
-    },
-    {
-      "anio": null,
-      "archivo": "sin-fecha.json",
-      "total": 4
     }
   ],
   "cargas": [
@@ -904,6 +899,22 @@
           "total": 3
         }
       ]
+    },
+    {
+      "tipo": "integracion",
+      "fecha": "2026-12-28T16:40:55.296Z",
+      "lote": {
+        "placsp": 3973,
+        "ted_ue": 0
+      },
+      "periodo_origen": {
+        "desde": "2026-11-27T12:27:35.232Z",
+        "hasta": "2026-12-27T13:56:34.328Z"
+      },
+      "recibidos": 3973,
+      "anadidos": 779,
+      "modificados": 2305,
+      "sin_cambios": 65300
     }
   ]
 }
