@@ -15,6 +15,7 @@ import fs from 'fs';
 import { test, expect } from '@playwright/test';
 import { ANIOS_POR_DEFECTO, CAMPOS_APARTE, CAMPOS_LISTADO, VERSION_LISTADO, columnar } from '../scripts/lib/datos-web.js';
 import { CalculosCAM } from '../scripts/lib/calculos-web.js';
+import { ESTADO } from '../scripts/lib/estados.js';
 import { listadosPorDefecto, pedirListado, RUTA_DATOS } from './listados.js';
 import { ARCHIVOS_CHART, CARPETA_CHART, RUTA_INDICE, leerTraducciones } from './utilidades.js';
 
@@ -52,7 +53,7 @@ const ENLACE_ANUNCIO = '#modal-content a[href^="http"]';
 const CELDA_ENLACE_RANKING = 'td.modal-contrato-link';
 // Columnas del CSV exportado, tal como se publican (se escriben aquí a propósito:
 // el test avisa si cambian)
-const CABECERA_CSV = 'id;expediente;objeto;tipo;procedimiento;organismo;importe;importe_iva;valor_estimado;acuerdo_marco;avisos_importe;duplicado_de;fuera_de_totales;adjudicatario;nif_adjudicatario;fecha_publicacion;fecha_adjudicacion;url_origen';
+const CABECERA_CSV = 'id;expediente;objeto;tipo;procedimiento;estado;organismo;categoria_organismo;cpv;importe;importe_iva;valor_estimado;acuerdo_marco;avisos_importe;duplicado_de;fuera_de_totales;adjudicatario;nif_adjudicatario;reparto_lotes;fecha_publicacion;fecha_adjudicacion;url_origen';
 // Una fila del CSV con la URL del anuncio al final (campo url_origen)
 const FILA_CSV_CON_URL = /;https?:\/\/[^;\r\n]+\r?$/m;
 const BOM = '\uFEFF';
@@ -551,16 +552,25 @@ function formatear(valor, idioma) {
   return valor.toLocaleString(LOCALE_INTL[idioma], FORMATO_IMPORTE);
 }
 
+/** @returns {boolean} Si el importe de un contrato entra en las sumas */
+function esSumable(c) {
+  return !c.fuera_de_totales && c.estado !== ESTADO.ANULADO;
+}
+
 for (const pagina of PAGINAS_INDICE) {
-  test(`${pagina.ruta}: el importe adjudicado no suma el techo de los acuerdos marco`, async ({ page, request }) => {
+  test(`${pagina.ruta}: el importe adjudicado no suma el techo de los acuerdos marco ni lo sin adjudicar`, async ({ page, request }) => {
     const contratos = await listadosPorDefecto(request);
-    const suma = lista => lista.filter(c => !c.fuera_de_totales).reduce((s, c) => s + (c.importe || 0), 0);
+    const suma = lista => lista.filter(esSumable).reduce((s, c) => s + (c.importe || 0), 0);
     const acuerdosMarco = contratos.filter(c => c.acuerdo_marco);
     expect(acuerdosMarco.length).toBeGreaterThan(0);
     const errores = await abrirSinGraficas(page, pagina.ruta);
     await comprobarDatosCargados(page, pagina);
     await expect(page.locator('#stat-importe')).toHaveAttribute('title',
-      formatear(suma(contratos.filter(c => !c.acuerdo_marco)), pagina.idioma));
+      formatear(suma(contratos.filter(c => !c.acuerdo_marco && c.adjudicatario)), pagina.idioma));
+    await expect(page.locator('#stat-pendiente')).toHaveAttribute('title',
+      formatear(suma(contratos.filter(c => !c.acuerdo_marco && !c.adjudicatario)), pagina.idioma));
+    await expect(page.locator('#cobertura-texto')).toContainText(
+      leerTraducciones(pagina.idioma).cobertura.periodo.split('{{')[0]);
     await expect(page.locator('#stat-techo')).toHaveAttribute('title', formatear(suma(acuerdosMarco), pagina.idioma));
     await expect(page.locator(`${NOTA_CIFRAS} a`)).toHaveAttribute('href', ENLACE_COMO_LEER);
     expect(errores).toEqual([]);
@@ -587,14 +597,14 @@ for (const pagina of PAGINAS_INDICE) {
 /**
  * Lo que suma el ranking de unos contratos: a cada empresa, su parte del
  * importe (con lotes repartidos, la de sus lotes; un lote sin importe no
- * suma), salvo los errores evidentes de la fuente.
+ * suma), salvo los anulados y los errores evidentes de la fuente.
  */
 function sumaDelRanking(contratos) {
   const partes = c => (c.reparto_lotes
     ? [c.reparto_lotes.importe_propio, ...c.reparto_lotes.otros.map(e => e.importe)]
     : [c.importe]);
   return contratos
-    .filter(c => c.adjudicatario && !c.fuera_de_totales)
+    .filter(c => c.adjudicatario && esSumable(c))
     .flatMap(partes)
     .reduce((s, importe) => s + (importe || 0), 0);
 }
@@ -1024,8 +1034,8 @@ for (const pagina of PAGINAS_INDICE) {
 
 // Cifras de la portada, su etiqueta de años y la entradilla
 const CIFRAS_PORTADA = Object.freeze([
-  '#stat-total', '#stat-total-etiqueta', '#stat-importe', '#stat-techo', '#stat-organismos', '#stat-adjudicatarios',
-  '#entradilla-cifras',
+  '#stat-total', '#stat-total-etiqueta', '#stat-importe', '#stat-pendiente', '#stat-techo', '#stat-organismos',
+  '#stat-adjudicatarios', '#entradilla-cifras', '#cobertura-texto',
 ]);
 // Controles que necesitan los listados; en la primera página, «Anteriores»
 // sigue desactivado cuando llegan

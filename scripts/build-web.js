@@ -44,7 +44,7 @@ import { fileURLToPath } from 'url';
 import { PUBLICADO_DIR, INDICE_ARCHIVO, leerIndice, leerArchivoContratos } from './lib/almacen-contratos.js';
 import {
   RUTA_DATOS_WEB, ARCHIVO_RESUMEN, ARCHIVO_RESUMEN_RANKING, ARCHIVO_COMPLETITUD, datosWebDeArchivo, indiceWeb,
-  resumenPortada, resumenRankingWeb, completitudWeb,
+  resumenPortada, resumenRankingWeb, completitudWeb, primeraFechaMenor,
   DIR_ORGANISMOS, ARCHIVO_INDICE_ORGANISMOS, resumenOrganismosWeb,
   RUTA_DESCARGAS, ARCHIVO_INDICE_DESCARGAS, csvDeArchivo, indiceDescargas,
 } from './lib/datos-web.js';
@@ -198,7 +198,7 @@ function generarDatosWeb() {
     entradasIndice.push(entradaIndice);
   }
 
-  const indice = indiceWeb(entradasIndice);
+  const indice = { ...indiceWeb(entradasIndice), menoresDesde: primeraFechaMenor(todos) };
   bytes += escribirJson(path.join(SALIDA_DATOS_WEB_DIR, INDICE_ARCHIVO), indice);
   const generadoEn = leerGeneradoEn();
   const porDefecto = indice.porDefecto.map(archivo => listados.get(archivo));

@@ -101,9 +101,14 @@
           <span class="stat-label" data-i18n="comun.importeAdjudicado">Importe adjudicado</span>
         </div>
         <div class="stat-card">
+          <span class="stat-number" id="stat-pendiente">—</span>
+          <span class="stat-label" data-i18n="comun.sinAdjudicar">En licitación o sin adjudicar</span>
+        </div>
+        <div class="stat-card">
           <span class="stat-number" id="stat-techo">—</span>
           <span class="stat-label" data-i18n="comun.techoAcuerdosMarco">Techo en acuerdos marco</span>
         </div>
+        <p class="cobertura"><span id="cobertura-texto"></span> <a href="sobre.html#cobertura" data-i18n="cobertura.enlace">Qué falta en estos datos</a></p>
       </div>
       <div class="notas"><p id="nota-cifras" hidden></p></div>
       <p class="organismo-acciones">
@@ -168,10 +173,10 @@
     <div class="container">
       <div class="footer-content">
         <p class="footer-text" data-i18n-html="footer.fuentes">
-          Datos procedentes del
-          <a href="https://contrataciondelestado.es" target="_blank" rel="noopener noreferrer">Portal de Contratación del Estado</a>
-          y del
-          <a href="https://www.comunidad.madrid/transparencia" target="_blank" rel="noopener noreferrer">Portal de Transparencia de la CAM</a>.
+          Datos procedentes de la
+          <a href="https://contrataciondelestado.es" target="_blank" rel="noopener noreferrer">Plataforma de Contratación del Sector Público (PLACSP)</a>
+          y, para 2016 y 2017, de
+          <a href="https://ted.europa.eu" target="_blank" rel="noopener noreferrer">TED (Diario Oficial de la Unión Europea)</a>.
           Reutilización amparada por la
           <a href="https://www.boe.es/buscar/act.php?id=BOE-A-2007-19814" target="_blank" rel="noopener noreferrer">Ley 37/2007</a>.
         </p>
@@ -196,6 +201,7 @@
         <a href="https://contrataciondelestado.es" target="_blank" rel="noopener noreferrer">Plataforma de Contratación del Sector Público (PLACSP)</a>,
         el portal oficial del Ministerio de Hacienda donde todos los organismos públicos están obligados a publicar sus licitaciones
         desde la entrada en vigor de la <strong>Ley 9/2017 de Contratos del Sector Público</strong>.
+        Los contratos de 2016 y 2017 proceden de TED, el Diario Oficial de la Unión Europea.
       </p>
       <h3 data-i18n="sobre.procesoTitulo">¿Cómo se procesan?</h3>
       <p data-i18n-html="sobre.procesoTexto">

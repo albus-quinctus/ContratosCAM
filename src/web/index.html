@@ -95,15 +95,19 @@
         <p class="entradilla-cifras" id="entradilla-cifras" aria-live="polite" hidden></p>
       </div>
 
-      <div class="stats-bar" id="stats-bar" role="group" aria-label="Resumen de datos" data-i18n-aria-label="indice.statsAria">
-        <div class="stat-card">
-          <span class="stat-number" id="stat-total">—</span>
-          <span class="stat-label" id="stat-total-etiqueta" data-i18n="comun.contratos">Contratos</span>
-        </div>
+      <div class="stats-bar stats-bar--portada" id="stats-bar" role="group" aria-label="Resumen de datos" data-i18n-aria-label="indice.statsAria">
         <div class="stat-card">
           <span class="stat-number" id="stat-importe">—</span>
           <span class="stat-label"><span data-i18n="indice.statImporte">importe adjudicado</span><sup class="llamada"><a href="#nota-importe">1</a></sup></span>
           <span class="stat-extra" id="stat-techo" hidden></span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-number" id="stat-pendiente">—</span>
+          <span class="stat-label" data-i18n="indice.statPendiente">en licitación o sin adjudicar</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-number" id="stat-total">—</span>
+          <span class="stat-label" id="stat-total-etiqueta" data-i18n="comun.contratos">Contratos</span>
         </div>
         <div class="stat-card">
           <span class="stat-number" id="stat-organismos">—</span>
@@ -113,6 +117,7 @@
           <span class="stat-number" id="stat-adjudicatarios">—</span>
           <span class="stat-label" data-i18n="indice.statAdjudicatarios">adjudicatarios distintos</span>
         </div>
+        <p class="cobertura"><span id="cobertura-texto"></span> <a href="sobre.html#cobertura" data-i18n="cobertura.enlace">Qué falta en estos datos</a></p>
       </div>
     </section>
 
@@ -256,8 +261,8 @@
 
       <!-- Notas al pie de la tabla, como en un informe -->
       <footer class="notas">
-        <p data-i18n-html="notas.fuente"><strong>Fuente:</strong> Plataforma de Contratación del Sector Público y Portal de Transparencia de la Comunidad de Madrid. Elaboración propia.</p>
-        <p id="nota-importe"><sup>1</sup> <span data-i18n="indice.notaImporte">Suma de los importes sin IVA de los contratos que cumplen la búsqueda y los filtros, en los años seleccionados, tal como los publica la fuente. El techo de gasto de los acuerdos marco se suma aparte.</span></p>
+        <p data-i18n-html="notas.fuente"><strong>Fuente:</strong> Plataforma de Contratación del Sector Público (PLACSP) y, para 2016 y 2017, TED (Diario Oficial de la Unión Europea). Elaboración propia.</p>
+        <p id="nota-importe"><sup>1</sup> <span data-i18n="indice.notaImporte">Suma de los importes sin IVA de los contratos con adjudicatario que cumplen la búsqueda y los filtros, en los años seleccionados, tal como los publica la fuente. Los que aún no tienen adjudicatario y el techo de gasto de los acuerdos marco se suman aparte; los anulados no se suman.</span></p>
         <p id="nota-cifras" hidden></p>
       </footer>
     </section>
@@ -304,10 +309,10 @@
     <div class="container">
       <div class="footer-content">
         <p class="footer-text" data-i18n-html="footer.fuentes">
-          Datos procedentes del
-          <a href="https://contrataciondelestado.es" target="_blank" rel="noopener noreferrer">Portal de Contratación del Estado</a>
-          y del
-          <a href="https://www.comunidad.madrid/transparencia" target="_blank" rel="noopener noreferrer">Portal de Transparencia de la CAM</a>.
+          Datos procedentes de la
+          <a href="https://contrataciondelestado.es" target="_blank" rel="noopener noreferrer">Plataforma de Contratación del Sector Público (PLACSP)</a>
+          y, para 2016 y 2017, de
+          <a href="https://ted.europa.eu" target="_blank" rel="noopener noreferrer">TED (Diario Oficial de la Unión Europea)</a>.
           Reutilización amparada por la
           <a href="https://www.boe.es/buscar/act.php?id=BOE-A-2007-19814" target="_blank" rel="noopener noreferrer">Ley 37/2007</a>.
         </p>
@@ -339,6 +344,7 @@
         <a href="https://contrataciondelestado.es" target="_blank" rel="noopener noreferrer">Plataforma de Contratación del Sector Público (PLACSP)</a>,
         el portal oficial del Ministerio de Hacienda donde todos los organismos públicos están obligados a publicar sus licitaciones
         desde la entrada en vigor de la <strong>Ley 9/2017 de Contratos del Sector Público</strong>.
+        Los contratos de 2016 y 2017 proceden de TED, el Diario Oficial de la Unión Europea.
       </p>
       <h3 data-i18n="sobre.procesoTitulo">¿Cómo se procesan?</h3>
       <p data-i18n-html="sobre.procesoTexto">

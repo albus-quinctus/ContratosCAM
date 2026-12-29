@@ -14,7 +14,7 @@
 'use strict';
 
 const {
-  VISTAS_IMPORTE, participaciones, claveEntidad, resumenImportes, compararTextos, concentracionAdjudicado,
+  VISTAS_IMPORTE, participaciones, claveEntidad, importeSumable, resumenImportes, compararTextos, concentracionAdjudicado,
   periodoReciente,
 } = window.CalculosCAM;
 const { normalizarTexto, claveNombre } = window.Comun;
@@ -47,7 +47,7 @@ const ORDENADORES = Object.freeze({
  * @returns {boolean}
  */
 function quedaSinRepartir(c) {
-  return Boolean(c.reparto_lotes) && c.importe > 0
+  return Boolean(c.reparto_lotes) && importeSumable(c, c.importe) > 0
     && c.reparto_lotes.importe_propio == null
     && c.reparto_lotes.otros.every(empresa => empresa.importe == null);
 }
@@ -279,6 +279,7 @@ function totalesRanking(entradas, contratos) {
 function notaRanking(notaVista, { resumen, sinRepartir, importeSinRepartir }) {
   return {
     ...notaVista,
+    anulados: resumen.anulados,
     fueraDeTotales: resumen.fueraDeTotales,
     sinImporte: resumen.sinImporte,
     sinRepartir,

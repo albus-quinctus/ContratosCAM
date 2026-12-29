@@ -6,7 +6,8 @@
  * procese menos en cada visita. Fuente única de su formato: la web no repite
  * campos, tamaños ni rutas, los lee del índice que se genera aquí.
  *
- *   data/web/indice.json                  ← años, ficheros de cada año, los de por defecto y tamaño de trozo
+ *   data/web/indice.json                  ← años, ficheros de cada año, los de por defecto, tamaño de trozo y
+ *                                           desde cuándo hay contratos menores
  *   data/web/resumen.json                 ← lo que pinta la portada para los años por defecto, sin filtros
  *   data/web/resumen-ranking.json         ← lo mismo para la página del ranking
  *   data/web/completitud.json             ← cuántos contratos traen cada dato, en total y por año
@@ -58,6 +59,7 @@
 import crypto from 'crypto';
 import path from 'path';
 import { FUENTE } from './fuentes.js';
+import { PROCEDIMIENTO } from './procedimientos.js';
 import { claveAdjudicatario, claveEmpresa, detectarUTE } from './entity-resolver.js';
 import { sumarImportes } from './importes.js';
 import { anioDe } from './almacen-contratos.js';
@@ -87,11 +89,11 @@ export const ANIOS_POR_DEFECTO = 2;
 
 /** Resumen de la portada y versión de su formato (también los usa src/web/js/datos.js) */
 export const ARCHIVO_RESUMEN = 'resumen.json';
-export const VERSION_RESUMEN = 2;
+export const VERSION_RESUMEN = 3;
 
 /** Resumen del ranking y versión de su formato (también los usa src/web/js/datos.js) */
 export const ARCHIVO_RESUMEN_RANKING = 'resumen-ranking.json';
-export const VERSION_RESUMEN_RANKING = 1;
+export const VERSION_RESUMEN_RANKING = 2;
 
 /** Completitud de los datos y versión de su formato (también los usa src/web/js/datos.js) */
 export const ARCHIVO_COMPLETITUD = 'completitud.json';
@@ -103,7 +105,7 @@ export const VERSION_COMPLETITUD = 1;
  */
 export const DIR_ORGANISMOS = 'organismos/';
 export const ARCHIVO_INDICE_ORGANISMOS = 'indice.json';
-export const VERSION_ORGANISMOS = 3;
+export const VERSION_ORGANISMOS = 4;
 
 /**
  * Carpeta de las descargas dentro del sitio, su índice y versión de su formato
@@ -291,7 +293,7 @@ export const DERIVADOS_LISTADO = Object.freeze({
 
 /** Campos de cada contrato que solo se piden al abrir su ficha o al exportar el CSV */
 export const CAMPOS_DETALLE = Object.freeze([
-  'importe_iva', 'valor_estimado', 'estado_xml', 'fecha_adjudicacion', 'fecha_formalizacion',
+  'cpv', 'importe_iva', 'valor_estimado', 'estado_xml', 'fecha_adjudicacion', 'fecha_formalizacion',
   'url_origen', 'fuente', 'num_ofertas', 'ted_publication_number', 'criterios_adjudicacion',
 ]);
 
@@ -481,6 +483,17 @@ export function indiceWeb(entradasIndice, tamanoTrozo = TAMANO_TROZO) {
       .map(entrada => entrada.archivo),
     archivos: entradasIndice,
   };
+}
+
+/**
+ * Desde cuándo hay contratos menores, para el aviso de cobertura de la web.
+ * @param {object[]} contratos
+ * @returns {string|null} La primera fecha de publicación de un menor; null si no hay
+ */
+export function primeraFechaMenor(contratos) {
+  return contratos.filter(c => c.procedimiento === PROCEDIMIENTO.MENOR && c.fecha_publicacion)
+    .map(c => c.fecha_publicacion)
+    .sort()[0] ?? null;
 }
 
 /**

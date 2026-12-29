@@ -79,8 +79,19 @@ function mostrarUmbrales() {
   });
 }
 
+/** Escribe el aviso de cobertura; sin índice se queda el texto general. */
+async function mostrarAvisoCobertura() {
+  try {
+    const [{ indice }] = await Promise.all([DatosCAM.cargarIndice(), window.I18n.listo]);
+    document.getElementById('aviso-cobertura').textContent = DatosCAM.textoAvisoCobertura(indice.menoresDesde);
+  } catch (err) {
+    console.error(err);
+  }
+}
+
 async function init() {
   window.I18n.listo.then(mostrarUmbrales);
+  mostrarAvisoCobertura();
   const [datos] = await Promise.all([DatosCAM.cargarCompletitud(), window.I18n.listo]);
   if (datos) montar(datos);
   else document.getElementById('nif-completitud').textContent = t('completitud.errorCarga');

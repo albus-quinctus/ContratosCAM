@@ -130,26 +130,31 @@ function filasDeColumnas(datos) {
 
 /**
  * Importe de un contrato (o de su parte) que entra en las sumas: el
- * publicado, salvo el de un contrato fuera de las sumas (error evidente de la
- * fuente, importe que no es gasto o copia de otra publicación), que se muestra
- * pero no se suma.
+ * publicado, salvo el de un contrato anulado o fuera de las sumas (error
+ * evidente de la fuente, importe que no es gasto o copia de otra publicación),
+ * que se muestra pero no se suma.
  * @param {object} c - Contrato del listado
  * @param {number|null|undefined} importe - El del contrato o el de su parte (sin importe: 0)
  * @returns {number}
  */
 function importeSumable(c, importe) {
-  return c.fuera_de_totales ? 0 : (importe || 0);
+  return c.fuera_de_totales || c.estado === ESTADO_ANULADO ? 0 : (importe || 0);
 }
 
 /**
- * Resumen de los importes de unos contratos: lo adjudicado y el techo de los
- * acuerdos marco por separado, y cuántos no suman. Las copias de otra
- * publicación solo se cuentan en `duplicados`.
+ * Resumen de los importes de unos contratos: por separado, lo adjudicado (con
+ * adjudicatario), lo que aún no lo tiene (`pendiente`: en licitación o sin
+ * adjudicar) y el techo de los acuerdos marco; y cuántos no suman. Las copias
+ * de otra publicación solo se cuentan en `duplicados` y los anulados no entran
+ * en ninguna suma.
  * @param {object[]} contratos - Contratos del listado
- * @returns {{ adjudicado: number, techo: number, acuerdosMarco: number, sinImporte: number, fueraDeTotales: number, duplicados: number }}
+ * @returns {{ adjudicado: number, pendiente: number, techo: number, acuerdosMarco: number, anulados: number,
+ *   sinImporte: number, fueraDeTotales: number, duplicados: number }}
  */
 function resumenImportes(contratos) {
-  const resumen = { adjudicado: 0, techo: 0, acuerdosMarco: 0, sinImporte: 0, fueraDeTotales: 0, duplicados: 0 };
+  const resumen = {
+    adjudicado: 0, pendiente: 0, techo: 0, acuerdosMarco: 0, anulados: 0, sinImporte: 0, fueraDeTotales: 0, duplicados: 0,
+  };
   for (const c of contratos) {
     if (c.duplicado_de) {
       resumen.duplicados++;
@@ -157,11 +162,17 @@ function resumenImportes(contratos) {
     }
     if (c.importe == null) resumen.sinImporte++;
     if (c.fuera_de_totales) resumen.fueraDeTotales++;
+    if (c.estado === ESTADO_ANULADO) {
+      resumen.anulados++;
+      continue;
+    }
     if (c.acuerdo_marco) {
       resumen.techo += importeSumable(c, c.importe);
       resumen.acuerdosMarco++;
-    } else {
+    } else if (c.adjudicatario) {
       resumen.adjudicado += importeSumable(c, c.importe);
+    } else {
+      resumen.pendiente += importeSumable(c, c.importe);
     }
   }
   return resumen;
