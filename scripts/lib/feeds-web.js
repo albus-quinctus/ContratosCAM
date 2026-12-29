@@ -95,7 +95,7 @@ const PARTES_RESUMEN = Object.freeze([
  * @param {string} texto
  * @returns {string}
  */
-function escaparXml(texto) {
+export function escaparXml(texto) {
   // &apos; es la entidad de XML; la de Comun.esc es una referencia numérica,
   // que no todos los lectores traducen
   return Comun.esc(String(texto ?? '').replace(PATRON_NO_XML, '')).replaceAll(APOSTROFO_HTML, APOSTROFO_XML);

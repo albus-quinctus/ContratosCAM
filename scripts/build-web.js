@@ -29,6 +29,8 @@
  *   su og:url, og:locale y los enlaces hreflang a cada idioma. La URL pública
  *   del sitio es la og:url de src/web/index.html. Los textos se traducen en el
  *   navegador (src/web/js/i18n.js + src/web/locales/).
+ *   Todas menos la ficha de organismo llevan además su <link rel="canonical">.
+ * - Genera sitemap.xml, robots.txt y 404.html (ver scripts/lib/buscadores-web.js).
  * - Comprueba que el sitio no lleva ningún NIF de persona física sin
  *   enmascarar (lib/privacidad.js). Si encuentra alguno, falla.
  *
@@ -48,12 +50,16 @@ import {
   DIR_ORGANISMOS, ARCHIVO_INDICE_ORGANISMOS, resumenOrganismosWeb,
   RUTA_DESCARGAS, ARCHIVO_INDICE_DESCARGAS, csvDeArchivo, indiceDescargas,
 } from './lib/datos-web.js';
-import { CalculosCAM, RankingCAM, Comun } from './lib/calculos-web.js';
+import { CalculosCAM, RankingCAM, Comun, EstadoUrl } from './lib/calculos-web.js';
 import { anotarDuplicados } from './lib/duplicados.js';
 import { RUTA_FEEDS, ARCHIVO_INDICE_FEEDS, feedsWeb } from './lib/feeds-web.js';
 import { CAMPO_FECHA_ALTA } from './lib/origen-campos.js';
 import { ARCHIVO_INDICADORES, calcularIndicadores } from './lib/indicadores.js';
 import { buscarNifsEnCarpeta } from './lib/privacidad.js';
+import {
+  ARCHIVO_SITEMAP, ARCHIVO_ROBOTS, PAGINA_ERROR, PAGINA_INDICE,
+  urlPagina, alternativas, sitemapWeb, robotsWeb, paginaError,
+} from './lib/buscadores-web.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const RAIZ = path.join(__dirname, '..');
@@ -91,10 +97,9 @@ const IDIOMAS = [
 ];
 const IDIOMA_ORIGEN = IDIOMAS[0];
 
-// Página que se publica con la URL de su directorio
-const PAGINA_INDICE = 'index.html';
-// hreflang de la página para quien no tiene versión en su idioma
-const HREFLANG_DEFECTO = 'x-default';
+// Páginas sin <link rel="canonical">: la ficha de organismo cambia con su
+// parámetro, y la URL sin él daría por copias todas las fichas
+const PAGINAS_SIN_CANONICAL = Object.freeze([EstadoUrl.PAGINA.ORGANISMO]);
 // Comentario de las páginas que se sustituye por el preload de los listados por
 // defecto. Con prioridad baja: no deben retrasar lo que pinta la página. El HTML
 // es estático: con ?anios= de otros años, los de por defecto se bajan igual
@@ -169,7 +174,7 @@ function leerGeneradoEn() {
  * año, más su índice, los resúmenes de la portada y del ranking, los
  * indicadores y la completitud) a partir de los contratos publicados. Las copias de un
  * contrato pueden estar en años distintos, así que se leen todos antes.
- * @returns {{ generadoEn: string|null, porAnio: Array<{ entrada: object, contratos: object[] }>, filas: object[], porDefecto: string[], numListados: number, numTrozos: number, bytes: number, bytesResumen: number, bytesResumenRanking: number, bytesIndicadores: number, bytesCompletitud: number, numOrganismos: number, bytesIndiceOrganismos: number, bytesMayorOrganismo: number }}
+ * @returns {{ generadoEn: string|null, porAnio: Array<{ entrada: object, contratos: object[] }>, filas: object[], porDefecto: string[], organismos: string[], numListados: number, numTrozos: number, bytes: number, bytesResumen: number, bytesResumenRanking: number, bytesIndicadores: number, bytesCompletitud: number, numOrganismos: number, bytesIndiceOrganismos: number, bytesMayorOrganismo: number }}
  */
 function generarDatosWeb() {
   let bytes = 0;
@@ -229,6 +234,7 @@ function generarDatosWeb() {
     generadoEn, porAnio: porAnioAnotado, filas: filasTodas,
     porDefecto: indice.porDefecto, numListados: entradasIndice.length, numTrozos, bytes,
     bytesResumen, bytesResumenRanking, bytesIndicadores, bytesCompletitud,
+    organismos: organismos.indice.organismos.map(o => o.nombre),
     numOrganismos: organismos.fichas.length, bytesIndiceOrganismos, bytesMayorOrganismo,
   };
 }
@@ -298,25 +304,20 @@ function leerUrlSitio() {
   return url.replace(/\/*$/, '/');
 }
 
-/** URL pública de una página en un idioma. */
-function urlPagina(urlSitio, idioma, pagina) {
-  return urlSitio + idioma.ruta + (pagina === PAGINA_INDICE ? '' : pagina);
-}
-
 /** Locale con el formato de Open Graph (p. ej. es_ES). */
 const localeOg = idioma => idioma.locale.replace('-', '_');
 
 /** Etiquetas de la cabecera que dependen del idioma de la página. */
 function etiquetasIdioma(urlSitio, idioma, pagina) {
-  const enlaceAlternativo = (hreflang, alternativo) =>
-    `<link rel="alternate" hreflang="${hreflang}" href="${urlPagina(urlSitio, alternativo, pagina)}" />`;
+  const urlEn = otro => urlPagina(urlSitio, otro, pagina);
   return [
     `<meta property="og:url" content="${urlPagina(urlSitio, idioma, pagina)}" />`,
     `<meta property="og:locale" content="${localeOg(idioma)}" />`,
     ...IDIOMAS.filter(otro => otro !== idioma)
       .map(otro => `<meta property="og:locale:alternate" content="${localeOg(otro)}" />`),
-    ...IDIOMAS.map(alternativo => enlaceAlternativo(alternativo.codigo, alternativo)),
-    enlaceAlternativo(HREFLANG_DEFECTO, IDIOMA_ORIGEN),
+    ...(PAGINAS_SIN_CANONICAL.includes(pagina) ? [] : [`<link rel="canonical" href="${urlEn(idioma)}" />`]),
+    ...alternativas(IDIOMAS, urlEn)
+      .map(({ hreflang, url }) => `<link rel="alternate" hreflang="${hreflang}" href="${url}" />`),
   ];
 }
 
@@ -337,7 +338,8 @@ function generarPagina(html, idioma, nombrePagina, urlSitio, preloadListados) {
 /** @param {string[]} porDefecto - Listados que se cargan al abrir la página */
 function generarIdiomas(porDefecto) {
   const preloadListados = porDefecto.map(etiquetaPreload).join('\n  ');
-  const paginas = fs.readdirSync(WEB_DIR).filter(f => f.endsWith('.html'));
+  // La de error no tiene versión por idioma (ver generarBuscadores)
+  const paginas = fs.readdirSync(WEB_DIR).filter(f => f.endsWith('.html') && f !== PAGINA_ERROR);
   const urlSitio = leerUrlSitio();
   for (const idioma of IDIOMAS) {
     const dirIdioma = path.join(SALIDA_DIR, idioma.ruta);
@@ -348,6 +350,22 @@ function generarIdiomas(porDefecto) {
     }
   }
   return paginas;
+}
+
+/**
+ * Escribe en _site/ el sitemap, robots.txt y la página de error.
+ * @param {string[]} paginas - Ficheros .html de cada idioma
+ * @param {ReturnType<typeof generarDatosWeb>} datosWeb
+ * @returns {{ numUrls: number, bytes: number }} Del sitemap
+ */
+function generarBuscadores(paginas, { organismos, generadoEn }) {
+  const urlSitio = leerUrlSitio();
+  const { contenido, numUrls, bytes } = sitemapWeb({ urlSitio, idiomas: IDIOMAS, paginas, organismos, generadoEn });
+  fs.writeFileSync(path.join(SALIDA_DIR, ARCHIVO_SITEMAP), contenido);
+  fs.writeFileSync(path.join(SALIDA_DIR, ARCHIVO_ROBOTS), robotsWeb(urlSitio));
+  const plantillaError = fs.readFileSync(path.join(WEB_DIR, PAGINA_ERROR), 'utf8');
+  fs.writeFileSync(path.join(SALIDA_DIR, PAGINA_ERROR), paginaError(plantillaError, urlSitio));
+  return { numUrls, bytes };
 }
 
 /**
@@ -371,6 +389,7 @@ function main() {
   const descargas = generarDescargas(datosWeb.porAnio, datosWeb.generadoEn);
   const feeds = generarFeeds(datosWeb);
   const paginas = generarIdiomas(datosWeb.porDefecto);
+  const sitemap = generarBuscadores(paginas, datosWeb);
   const numRevisados = comprobarPrivacidad();
 
   console.log(`✅ Sitio generado en ${path.relative(RAIZ, SALIDA_DIR)}/`);
@@ -388,6 +407,7 @@ function main() {
   for (const idioma of IDIOMAS) {
     console.log(`   /${idioma.ruta}: ${paginas.join(', ')}`);
   }
+  console.log(`   Sitemap: ${sitemap.numUrls} URLs, ${(sitemap.bytes / BYTES_POR_KB).toFixed(1)} KB; robots.txt y 404.html`);
   console.log(`   Privacidad: ningún NIF de persona física sin enmascarar en ${numRevisados} ficheros`);
 }
 
