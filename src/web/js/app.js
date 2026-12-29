@@ -69,12 +69,26 @@ const CONTROLES_CON_LISTADOS = Object.freeze([
   '#btn-anterior',
   '#btn-siguiente',
   '#btn-exportar',
+  '#orden-movil',
 ]);
+
+// Columnas por las que se ordena la tabla, con las direcciones en el orden en
+// que las ofrece el selector «Ordenar por» del móvil (la cabecera, que es su
+// control en el escritorio, se oculta ahí). Sus textos, en locales (indice.orden)
+const COLUMNAS_ORDEN = Object.freeze([
+  { col: 'fecha_publicacion', direcciones: [DIRECCION_DESCENDENTE, DIRECCION_ASCENDENTE] },
+  { col: 'importe',           direcciones: [DIRECCION_DESCENDENTE, DIRECCION_ASCENDENTE] },
+  { col: 'organismo',         direcciones: [DIRECCION_ASCENDENTE, DIRECCION_DESCENDENTE] },
+  { col: 'objeto',            direcciones: [DIRECCION_ASCENDENTE, DIRECCION_DESCENDENTE] },
+]);
+const ID_SELECTOR_ORDEN = 'orden-movil';
+const SEPARADOR_ORDEN = ':';
+const valorOrden = (col, dir) => col + SEPARADOR_ORDEN + dir;
 
 // Caracteres del nombre de un organismo en la etiqueta de su barra
 const LARGO_ETIQUETA_ORGANISMO = 35;
 
-const { COLORES, COLOR_PRINCIPAL, COLOR_RELLENO, COLOR_FONDO } = window.Presentacion;
+const { COLORES, COLOR_PRINCIPAL, COLOR_RELLENO, COLOR_FONDO, htmlAyuda } = window.Presentacion;
 const { Filtros, EstadoUrl } = window;
 const {
   SIN_DATO, CLASE_BADGE_DEFECTO,
@@ -82,7 +96,8 @@ const {
   textoFechaDatos, mostrarFechaActualizacion, CAMPOS_CSV, filasContratosCsv, descargarCsv, inicializarModalSobre,
   prepararDialogoDetalle,
   urlAvisarError, mostrarEstadoModal,
-  normalizarTexto, contieneTerminos, prepararPorTandas, alPulsarFila, habilitarControles,
+  normalizarTexto, contieneTerminos, variantesTermino, TEMAS, temaDeDivision,
+  prepararPorTandas, alPulsarFila, habilitarControles,
 } = window.Comun;
 
 // Cómo se calcula cada gráfica (se indica en su pie), por id de su canvas
@@ -144,6 +159,7 @@ const VALORES_POR_DEFECTO = Object.freeze({
 // Campos del panel de filtros (el buscador queda fuera: siempre está a la vista)
 const CAMPOS_FILTRO = Object.freeze([
   ...SELECTS_FILTRO,
+  'filtro-tema',
   'filtro-ute',
   ...IDS_IMPORTE, 'filtro-fecha-desde', 'filtro-fecha-hasta',
 ]);
@@ -224,7 +240,7 @@ function resaltar(str) {
  */
 function patronDeTerminos(terminos) {
   if (terminos.length === 0) return null;
-  const escapados = terminos.map(termino => termino.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
+  const escapados = terminos.flatMap(variantesTermino).map(termino => termino.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
   return new RegExp(escapados.join('|'), 'g');
 }
 
@@ -282,6 +298,7 @@ function obtenerFiltros() {
   return {
     busqueda: document.getElementById('input-busqueda').value.trim().toLowerCase(),
     tipo: document.getElementById('filtro-tipo').value,
+    tema: document.getElementById('filtro-tema').value,
     categoria: document.getElementById('filtro-categoria').value,
     organismo: document.getElementById('filtro-organismo').value,
     procedimiento: document.getElementById('filtro-procedimiento').value,
@@ -462,6 +479,7 @@ function aplicarFiltros() {
   estado.coincidentes = estado.datos.filter(c => {
     if (buscados.length > 0 && !contieneTerminos(textoBusqueda(c), buscados)) return false;
     if (f.tipo && c.tipo !== f.tipo) return false;
+    if (f.tema && temaDeDivision(c.cpv_division) !== f.tema) return false;
     if (f.categoria && c.categoria_organismo !== f.categoria) return false;
     if (f.organismo && c.organismo !== f.organismo) return false;
     if (f.procedimiento && c.procedimiento !== f.procedimiento) return false;
@@ -600,7 +618,8 @@ function htmlTipoFila(c) {
 function htmlMarcasFicha(c) {
   const marcas = Presentacion.htmlMarcasImporte(c, esc, { conEnlace: true });
   return marcas
-    ? '<div class="modal-field"><div class="modal-field-label">' + esc(t('indice.detalle.marcasImporte')) + '</div>' +
+    ? '<div class="modal-field"><div class="modal-field-label">' + esc(t('indice.detalle.marcasImporte')) +
+        htmlAyuda('acuerdoMarco', c, 'comun.acuerdoMarco', esc) + '</div>' +
       '<div class="modal-field-value marcas-importe">' + marcas + '</div></div>'
     : '';
 }
@@ -771,6 +790,7 @@ let abrirDialogoDetalle;
  * @returns {string}
  */
 function htmlFicha(c, urlFicha) {
+  const estadoBadge = badgeEstado(c.estado);
   return (
     '<div class="modal-field">' +
     '<div class="modal-field-label">' + esc(t('indice.colObjeto')) + '</div>' +
@@ -779,14 +799,16 @@ function htmlFicha(c, urlFicha) {
     '</div>' +
     '<hr class="modal-divider" />' +
     '<div class="modal-grid">' +
-    '<div class="modal-field"><div class="modal-field-label">' + esc(t('indice.detalle.importeSinIva')) + '</div>' +
+    '<div class="modal-field"><div class="modal-field-label">' + esc(t('indice.detalle.importeSinIva')) +
+    htmlAyuda('importe', c, 'comun.importe', esc) + '</div>' +
     '<div class="modal-field-value modal-field-value--importe">' + formatearImporte(c.importe) + '</div></div>' +
     (c.importe_iva
       ? '<div class="modal-field"><div class="modal-field-label">' + esc(t('indice.detalle.importeConIva')) + '</div>' +
         '<div class="modal-field-value modal-field-value--importe">' + formatearImporte(c.importe_iva) + '</div></div>'
       : '') +
     (c.valor_estimado
-      ? '<div class="modal-field"><div class="modal-field-label">' + esc(t('indice.detalle.valorEstimado')) + '</div>' +
+      ? '<div class="modal-field"><div class="modal-field-label">' + esc(t('indice.detalle.valorEstimado')) +
+        htmlAyuda('valorEstimado', c, 'indice.detalle.valorEstimado', esc) + '</div>' +
         '<div class="modal-field-value modal-field-value--importe">' + formatearImporte(c.valor_estimado) + '</div></div>'
       : '') +
     '</div>' +
@@ -801,16 +823,19 @@ function htmlFicha(c, urlFicha) {
     '</div></div>' +
     '<div class="modal-field"><div class="modal-field-label">' + esc(t('comun.tipo')) + '</div>' +
     '<div class="modal-field-value"><span class="badge ' + badgeClass(c.tipo) + '">' + (esc(c.tipo && Filtros.etiquetaValor('tipo', c.tipo)) || '—') + '</span></div></div>' +
-    '<div class="modal-field"><div class="modal-field-label">' + esc(t('comun.estado')) + '</div>' +
-    (function() { const est = badgeEstado(c.estado); return '<div class="modal-field-value"><span class="badge ' + est.cls + '">' + esc(est.label) + '</span>' + (c.estado_xml && c.estado_xml !== c.estado ? ' <span class="modal-estado-xml">(XML: ' + esc(c.estado_xml) + ')</span>' : '') + '</div></div>'; })() +
-    '<div class="modal-field"><div class="modal-field-label">' + esc(t('comun.procedimiento')) + '</div>' +
+    '<div class="modal-field"><div class="modal-field-label">' + esc(t('comun.estado')) +
+    htmlAyuda('estado', c, 'comun.estado', esc) + '</div>' +
+    '<div class="modal-field-value"><span class="badge ' + estadoBadge.cls + '">' + esc(estadoBadge.label) + '</span></div></div>' +
+    '<div class="modal-field"><div class="modal-field-label">' + esc(t('comun.procedimiento')) +
+    htmlAyuda('procedimiento', c, 'comun.procedimiento', esc) + '</div>' +
     '<div class="modal-field-value">' + (esc(c.procedimiento && Filtros.etiquetaValor('procedimiento', c.procedimiento)) || '—') + '</div></div>' +
     '<div class="modal-field"><div class="modal-field-label">' + esc(t('indice.detalle.expediente')) + '</div>' +
     '<div class="modal-field-value">' + (esc(c.expediente) || '—') + '</div></div>' +
     '</div>' +
     '<hr class="modal-divider" />' +
     '<div class="modal-grid">' +
-    '<div class="modal-field"><div class="modal-field-label">' + esc(t('comun.adjudicatario')) + '</div>' +
+    '<div class="modal-field"><div class="modal-field-label">' + esc(t('comun.adjudicatario')) +
+    htmlAyuda('adjudicatario', c, 'comun.adjudicatario', esc) + htmlAyuda('ute', c, 'ayudas.siglasUte', esc) + '</div>' +
     '<div class="modal-field-value">' + (esc(c.adjudicatario) || '—') + (c.es_ute ? ' <span class="badge badge--ute">UTE</span>' : '') + '</div></div>' +
     '<div class="modal-field"><div class="modal-field-label">' + esc(t('comun.nif')) + '</div>' +
     '<div class="modal-field-value">' + (esc(c.nif_adjudicatario) || '—') + '</div></div>' +
@@ -1156,8 +1181,18 @@ function mostrarAnios(datos, marcadas) {
   pedirObjetos();
 }
 
-/** Marca con aria-sort la cabecera de la columna por la que se ordena. */
+/** Rellena el selector de orden con cada columna y dirección; el de por defecto, primero. */
+function poblarSelectorOrden() {
+  const porDefecto = valorOrden(ORDEN_POR_DEFECTO.col, ORDEN_POR_DEFECTO.dir);
+  const opciones = COLUMNAS_ORDEN.flatMap(({ col, direcciones }) => direcciones.map(
+    dir => new Option(t('indice.orden.' + col + '.' + dir), valorOrden(col, dir))));
+  opciones.sort((a, b) => Number(b.value === porDefecto) - Number(a.value === porDefecto));
+  document.getElementById(ID_SELECTOR_ORDEN).replaceChildren(...opciones);
+}
+
+/** Marca el orden de la tabla en el selector y, con aria-sort, en la cabecera. */
 function marcarOrden() {
+  document.getElementById(ID_SELECTOR_ORDEN).value = valorOrden(estado.ordenCol, estado.ordenDir);
   document.querySelectorAll(SELECTOR_CABECERAS_ORDEN).forEach(th => {
     if (th.dataset.col === estado.ordenCol) th.setAttribute('aria-sort', ARIA_SORT[estado.ordenDir]);
     else th.removeAttribute('aria-sort');
@@ -1168,13 +1203,18 @@ function marcarOrden() {
 function restaurarOrden(parametros) {
   const col = parametros.get(EstadoUrl.PARAMETRO.COLUMNA);
   const dir = parametros.get(EstadoUrl.PARAMETRO.DIRECCION);
-  const columnas = [...document.querySelectorAll(SELECTOR_CABECERAS_ORDEN)].map(th => th.dataset.col);
-  if (!columnas.includes(col) || !Object.hasOwn(ARIA_SORT, dir)) return;
+  if (!COLUMNAS_ORDEN.some(columna => columna.col === col) || !Object.hasOwn(ARIA_SORT, dir)) return;
   estado.ordenCol = col;
   estado.ordenDir = dir;
 }
 
 function inicializarOrdenacion() {
+  const selector = document.getElementById(ID_SELECTOR_ORDEN);
+  selector.addEventListener('change', () => {
+    [estado.ordenCol, estado.ordenDir] = selector.value.split(SEPARADOR_ORDEN);
+    marcarOrden();
+    ordenarYPintar();
+  });
   document.querySelectorAll(SELECTOR_CABECERAS_ORDEN).forEach(th => {
     th.querySelector('button').addEventListener('click', () => {
       const col = th.dataset.col;
@@ -1262,6 +1302,8 @@ async function init() {
     estado.menoresDesde = encontrado.indice.menoresDesde;
     DatosCAM.montarSelectorAnios(encontrado.indice, mostrarAnios);
     DatosCAM.poblarFiltroUte('filtro-ute');
+    Filtros.poblarSelect('filtro-tema', TEMAS.map(tema => tema.id), id => t('temas.' + id));
+    poblarSelectorOrden();
     EstadoUrl.preparar();
     estado.anios = EstadoUrl.restaurarAnios(parametros, encontrado.indice);
     // Los diálogos sirven ya con la portada del resumen
@@ -1305,6 +1347,7 @@ async function init() {
   const debouncedFiltrar = debounce(aplicarFiltros, CONFIG.DEBOUNCE_MS);
   document.getElementById('input-busqueda').addEventListener('input', debouncedFiltrar);
   document.getElementById('filtro-tipo').addEventListener('change', aplicarFiltros);
+  document.getElementById('filtro-tema').addEventListener('change', aplicarFiltros);
   document.getElementById('filtro-categoria').addEventListener('change', () => {
     const cat = document.getElementById('filtro-categoria').value;
     Filtros.filtrarOrganismosPorCategoria(estado.datos, cat);

@@ -26,6 +26,7 @@ const PARAMETRO_ORGANISMO = 'organismo';
 const PARAMETROS_URL = Object.freeze([
   { nombre: 'q',             id: 'input-busqueda' },
   { nombre: 'tipo',          id: 'filtro-tipo' },
+  { nombre: 'tema',          id: 'filtro-tema' },
   { nombre: 'categoria',     id: 'filtro-categoria' },
   { nombre: PARAMETRO_ORGANISMO, id: 'filtro-organismo' },
   { nombre: 'procedimiento', id: 'filtro-procedimiento' },

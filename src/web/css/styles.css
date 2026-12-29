@@ -746,8 +746,42 @@ a.badge--marca { text-decoration: underline dotted; text-underline-offset: .15em
 .badge--estado-anulado     { color: var(--color-primary-dark); text-decoration: line-through; }
 .badge--estado-posible     { color: var(--color-text-muted); }               /* Posiblemente resuelto */
 
-/* Texto secundario del estado XML en el modal */
-.modal-estado-xml { font-size: 0.75rem; color: var(--color-text-muted); margin-left: 0.4em; }
+/* Ayuda plegable junto a un término: un «?» que despliega su explicación */
+.ayuda {
+  display: inline;
+  text-transform: none;
+  letter-spacing: 0;
+}
+.ayuda summary {
+  display: inline-block;
+  width: 24px;
+  height: 24px;
+  line-height: 22px;
+  text-align: center;
+  vertical-align: middle;
+  list-style: none;
+  cursor: pointer;
+  color: var(--color-primary);
+  border: 1px solid var(--color-border-strong);
+}
+.ayuda summary::-webkit-details-marker { display: none; }
+.ayuda[open] summary { background: var(--color-highlight); }
+.ayuda p {
+  margin: .35rem 0;
+  padding-left: .6rem;
+  border-left: 3px solid var(--color-primary);
+  font-size: .85rem;
+  font-weight: 400;
+  line-height: 1.5;
+  color: var(--color-text-soft);
+}
+.ayuda p a { text-decoration: underline; text-underline-offset: 3px; }
+
+/* Glosario de sobre.html */
+.glosario dt { font-weight: 700; margin-top: .7rem; }
+
+/* Selector de orden: solo donde la cabecera de la tabla se oculta */
+.orden-movil { display: none; }
 
 /* ── Loading / Empty ─────────────────────────────────────────────────────── */
 .loading-cell {
@@ -1060,6 +1094,8 @@ body:has(dialog.modal[open]) { overflow: hidden; }
 
   /* Tabla de contratos: cada fila pasa a ser una ficha */
   .contratos-table:not(.ranking-table) thead { display: none; }
+  .orden-movil { display: flex; align-items: center; gap: .6rem; padding-bottom: .5rem; }
+  .orden-movil .filter-select { flex: 1; min-width: 0; }
   .contratos-table:not(.ranking-table) tbody tr {
     display: grid;
     grid-template-columns: auto auto minmax(0, 1fr) auto;

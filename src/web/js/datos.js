@@ -43,7 +43,7 @@ const INDICE_ARCHIVO = 'indice.json';
 // Versión del formato de los listados y sus objetos, y resúmenes de la portada
 // y del ranking, junto al índice. Nombres y versiones deben coincidir con los de
 // scripts/lib/datos-web.js (lo comprueba scripts/_qa-datos-web.js).
-const VERSION_LISTADO = 1;
+const VERSION_LISTADO = 2;
 const ARCHIVO_RESUMEN = 'resumen.json';
 const VERSION_RESUMEN = 3;
 const ARCHIVO_RESUMEN_RANKING = 'resumen-ranking.json';

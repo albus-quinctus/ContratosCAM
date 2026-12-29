@@ -85,6 +85,39 @@ const SEPARADOR_LISTA_CSV = ' | ';
 const BOM = '\uFEFF';
 
 /**
+ * Temas por los que filtra la portada, cada uno con las divisiones del CPV 2008
+ * (las dos primeras cifras del código, Reglamento (CE) 213/2008) que agrupa.
+ * Cada división está en un solo tema; sus nombres, en locales (temas)
+ */
+const TEMAS = Object.freeze([
+  { id: 'obras',         divisiones: ['14', '43', '44', '45'] },
+  { id: 'sanidad',       divisiones: ['33', '85'] },
+  { id: 'limpieza',      divisiones: ['77', '90'] },
+  { id: 'transporte',    divisiones: ['34', '60', '63'] },
+  { id: 'informatica',   divisiones: ['30', '32', '48', '64', '72'] },
+  { id: 'educacion',     divisiones: ['22', '37', '80', '92'] },
+  { id: 'alimentacion',  divisiones: ['03', '15', '55'] },
+  { id: 'energia',       divisiones: ['09', '31', '41', '65', '76'] },
+  { id: 'seguridad',     divisiones: ['35'] },
+  { id: 'mantenimiento', divisiones: ['50', '51'] },
+  { id: 'consultoria',   divisiones: ['71', '73', '79'] },
+  { id: 'suministros',   divisiones: ['16', '18', '19', '24', '38', '39', '42'] },
+  { id: 'finanzas',      divisiones: ['66', '70'] },
+  { id: 'otros',         divisiones: ['75', '98'] },
+].map(tema => Object.freeze({ ...tema, divisiones: Object.freeze(tema.divisiones) })));
+
+const TEMA_POR_DIVISION = new Map(TEMAS.flatMap(({ id, divisiones }) =>
+  divisiones.map(division => [division, id])));
+
+/**
+ * @param {string|undefined} division - División del CPV de un contrato
+ * @returns {string|null} El id de su tema, o null si no consta
+ */
+function temaDeDivision(division) {
+  return TEMA_POR_DIVISION.get(division) ?? null;
+}
+
+/**
  * Columnas del CSV de contratos, en orden (también son las claves de cada
  * contrato). Cada una tiene su descripción en los locales.
  */
@@ -197,13 +230,42 @@ function terminosDe(busqueda) {
 }
 
 /**
- * Criterio de búsqueda de la web: deben aparecer todos los términos (AND).
+ * Cómo pasar de un término al otro número (singular y plural españoles). Cada
+ * patrón exige una raíz mínima para que no quede un trozo que esté en
+ * cualquier palabra. Del singular al plural en -s o -es no hace falta regla:
+ * el plural ya contiene al singular
+ */
+const VARIANTES_NUMERO = Object.freeze([
+  // ambulancias → ambulancia
+  { patron: /^([a-zñ]{3,}[aeiou])s$/, reemplazo: '$1' },
+  // comedores → comedor, hospitales → hospital
+  { patron: /^([a-zñ]{2,}[aeiou][lnrdj])es$/, reemplazo: '$1' },
+  // autobuses → autobus, intereses → interes
+  { patron: /^([a-zñ]{3,}[aeiou]s)es$/, reemplazo: '$1' },
+  // luces → luz
+  { patron: /^([a-zñ]*[aeiou])ces$/, reemplazo: '$1z' },
+  // luz → luces
+  { patron: /^([a-zñ]+[aeiou])z$/, reemplazo: '$1ces' },
+]);
+
+/**
+ * @param {string} termino - Ya normalizado (ver normalizarTexto)
+ * @returns {string[]} El término, primero, y las formas en que también se busca
+ */
+function variantesTermino(termino) {
+  return [termino, ...VARIANTES_NUMERO.filter(({ patron }) => patron.test(termino))
+    .map(({ patron, reemplazo }) => termino.replace(patron, reemplazo))];
+}
+
+/**
+ * Criterio de búsqueda de la web: deben aparecer todos los términos (AND), en
+ * singular o en plural.
  * @param {string} texto - Ya normalizado (ver normalizarTexto)
  * @param {string[]} terminos - Ver terminosDe
  * @returns {boolean}
  */
 function contieneTerminos(texto, terminos) {
-  return terminos.every(termino => texto.includes(termino));
+  return terminos.every(termino => variantesTermino(termino).some(variante => texto.includes(variante)));
 }
 
 /**
@@ -492,6 +554,9 @@ window.Comun = Object.freeze({
   normalizarTexto,
   terminosDe,
   contieneTerminos,
+  variantesTermino,
+  TEMAS,
+  temaDeDivision,
   claveNombre,
   PREFIJO_ID_PERSONA,
   CARACTER_OCULTO,

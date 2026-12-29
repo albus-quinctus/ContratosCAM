@@ -126,7 +126,9 @@
     "ordenNombre": "Nombre (A-Z)",
     "vistaImporte": "Importe",
     "vistaAdjudicado": "Adjudicado",
-    "vistaTecho": "Techo en acuerdos marco"
+    "vistaTecho": "Techo en acuerdos marco",
+    "tema": "¿En qué?",
+    "todosTemas": "Todos los temas"
   },
   "anios": {
     "titulo": "Años",
@@ -279,6 +281,24 @@
     "entradillaCifras_other": "Del 1 de enero al {{fecha}} de {{anio}} constan {{count, number}} contratos con fecha de publicación en ese año.",
     "titulares": {
       "concentracion": "{{numero}} adjudicatarios reúnen el {{porcentaje}} del importe adjudicado"
+    },
+    "orden": {
+      "fecha_publicacion": {
+        "desc": "Más recientes",
+        "asc": "Más antiguos"
+      },
+      "importe": {
+        "desc": "Mayor importe",
+        "asc": "Menor importe"
+      },
+      "organismo": {
+        "asc": "Organismo (A-Z)",
+        "desc": "Organismo (Z-A)"
+      },
+      "objeto": {
+        "asc": "Objeto (A-Z)",
+        "desc": "Objeto (Z-A)"
+      }
     }
   },
   "ranking": {
@@ -589,5 +609,65 @@
       "cifras_other": "{{numerador}} de {{denominador}} adjudicados, de los {{count, number}} adjudicatarios que más suman",
       "metodologia": "<strong>Qué mide:</strong> qué parte del importe adjudicado reúnen los adjudicatarios que más suman. <strong>Fórmula:</strong> importe de los diez adjudicatarios que más suman (o de todos, si son menos) entre el importe adjudicado. <strong>Universo:</strong> los contratos con adjudicatario que no son acuerdos marco; sobre ellos se miden la cobertura y el mínimo de contratos. <strong>Cuentan:</strong> los que informan el importe y entran en las sumas (ver «Cómo leer las cifras»); con lotes, cada empresa suma su parte. El importe adjudicado es el mismo de las cifras de la portada y de las fichas, que incluye los contratos con importe que todavía no informan adjudicatario. <strong>Limitaciones:</strong> esos contratos sin adjudicatario rebajan el porcentaje, y en organismos con pocos adjudicatarios es alto por construcción. La cobertura se mide en número de contratos, no en importe."
     }
+  },
+  "temas": {
+    "obras": "Obras y construcción",
+    "sanidad": "Sanidad y servicios sociales",
+    "limpieza": "Limpieza, jardines y medio ambiente",
+    "transporte": "Transporte y vehículos",
+    "informatica": "Informática, telecomunicaciones y correo",
+    "educacion": "Educación, cultura y deporte",
+    "alimentacion": "Alimentación, comedores y hostelería",
+    "energia": "Energía y agua",
+    "seguridad": "Equipos de seguridad y emergencias",
+    "mantenimiento": "Reparación, mantenimiento e instalaciones",
+    "consultoria": "Consultoría, ingeniería y servicios a empresas (incluye vigilancia)",
+    "suministros": "Mobiliario, ropa, maquinaria y otros suministros",
+    "finanzas": "Seguros, finanzas e inmuebles",
+    "otros": "Otros servicios públicos"
+  },
+  "ayudas": {
+    "boton": "Qué significa: {{termino}}",
+    "glosario": "Ver el glosario",
+    "siglasUte": "UTE",
+    "textos": {
+      "importe": "Precio sin IVA del contrato. Mientras no hay adjudicatario, suele ser el presupuesto con el que se saca a licitación.",
+      "valorEstimado": "Cálculo previo de todo lo que el contrato podría llegar a costar, sin IVA, incluidas las posibles prórrogas y modificaciones. Por eso suele ser mayor que el importe.",
+      "adjudicatario": "La empresa o persona elegida para hacer el contrato.",
+      "ute": "Unión Temporal de Empresas: varias empresas que se juntan para hacer un contrato.",
+      "acuerdoMarco": "Un acuerdo marco fija las condiciones y un techo de gasto para varios años. No es un gasto en sí: el gasto llega con los contratos que se basan en él.",
+      "estado": {
+        "en_licitacion": "La licitación está publicada y, según lo último que recoge esta web, todavía admite ofertas o no ha pasado a otra fase.",
+        "en_evaluacion": "El plazo para presentar ofertas ha terminado y está pendiente de adjudicar.",
+        "pre_adjudicado": "La fuente publica este estado como «Anuncio previo»: avisa de un contrato que se prevé licitar. Aunque el nombre diga «Pre-adjudicado», no hay todavía un ganador.",
+        "adjudicado": "Ya se ha elegido quién hará el contrato.",
+        "formalizado": "El contrato ya está firmado: consta su fecha de formalización.",
+        "resuelto": "«Resuelta» es el estado con el que la Plataforma de Contratación cierra una licitación: el procedimiento para contratar ha terminado. No quiere decir que el contrato se haya roto o rescindido, ni que el trabajo esté hecho o pagado. Si no aparece adjudicatario, la fuente no lo publica o la licitación acabó sin adjudicarse.",
+        "anulado": "La fuente lo da por anulado. Se muestra, pero no se suma en ninguna cifra.",
+        "posiblemente_resuelto": "Lo calcula esta web, no la fuente: el anuncio figuraba en plazo y se publicó hace más de seis meses, así que probablemente ya haya terminado.",
+        "publicado": "La licitación se publicó; la fuente la daba en plazo cuando se recogió."
+      },
+      "procedimiento": {
+        "abierto": "Cualquier empresa que cumpla los requisitos puede presentar una oferta.",
+        "abierto_simplificado": "Abierto a cualquier empresa, con menos trámites y plazos más cortos. Se usa en contratos de menor cuantía.",
+        "abierto_simplificado_abreviado": "La versión más rápida del abierto simplificado, para contratos pequeños.",
+        "restringido": "Cualquier empresa puede pedir participar, pero solo las seleccionadas presentan oferta.",
+        "negociado": "La Administración negocia las condiciones con una o varias empresas. Este dato no dice si antes se anunció.",
+        "negociado_sin_publicidad": "La Administración negocia directamente con una o varias empresas sin anunciar antes la licitación. La ley solo lo permite en casos concretos.",
+        "negociado_con_publicidad": "Se anuncia la licitación y la Administración negocia las condiciones con las empresas seleccionadas.",
+        "licitacion_con_negociacion": "Se anuncia la licitación, se seleccionan empresas y se negocian con ellas sus ofertas.",
+        "dialogo_competitivo": "La Administración dialoga con varias empresas para definir la solución antes de pedirles la oferta final.",
+        "asociacion_innovacion": "Para desarrollar y después comprar un producto o servicio que todavía no existe en el mercado.",
+        "derivado_asociacion_innovacion": "Compra de lo desarrollado antes en una asociación para la innovación.",
+        "basado_acuerdo_marco": "Es un encargo concreto dentro de un acuerdo marco que ya había fijado las condiciones y las empresas.",
+        "sistema_dinamico": "Compra entre las empresas ya admitidas en un sistema electrónico abierto a nuevas incorporaciones.",
+        "concurso_proyectos": "Un jurado elige el mejor proyecto o diseño, por ejemplo de arquitectura.",
+        "menor": "Contrato de poca cuantía (menos de 40.000 € en obras y de 15.000 € en servicios y suministros) que puede adjudicarse directamente.",
+        "normas_internas": "Se adjudica siguiendo las normas internas de contratación de la entidad."
+      }
+    }
+  },
+  "glosario": {
+    "titulo": "Glosario"
   }
 }
