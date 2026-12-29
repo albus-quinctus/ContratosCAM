@@ -25,7 +25,10 @@ import {
   DIR_ORGANISMOS, ARCHIVO_INDICE_ORGANISMOS, VERSION_ORGANISMOS,
   DIR_AYUNTAMIENTOS, ARCHIVO_INDICE_AYUNTAMIENTOS, VERSION_AYUNTAMIENTOS,
   RUTA_DESCARGAS, ARCHIVO_INDICE_DESCARGAS, VERSION_DESCARGAS, csvDeArchivo, indiceDescargas,
+  anotarEmpresasDeLotes, DIR_CSV_ORGANISMOS, DIR_CSV_AYUNTAMIENTOS,
 } from './lib/datos-web.js';
+import { EntityResolver } from './lib/entity-resolver.js';
+import { UNIDAD_DURACION } from './lib/duracion.js';
 import { RUTA_FEEDS, DIR_FEEDS_ORGANISMOS, DIR_FEEDS_EMPRESAS, DIR_FEEDS_AYUNTAMIENTOS, ARCHIVO_INDICE_FEEDS, VERSION_FEEDS } from './lib/feeds-web.js';
 import { CalculosCAM, RankingCAM, Comun } from './lib/calculos-web.js';
 import { buscarNifsEnCarpeta } from './lib/privacidad.js';
@@ -929,6 +932,96 @@ console.log('\n📋 Tests: descargas anuales (CSV e índice)');
     [valorConstante(datosJs, 'RUTA_DESCARGAS'), valorConstante(datosJs, 'ARCHIVO_INDICE_DESCARGAS'),
       numeroConstante(datosJs, 'VERSION_DESCARGAS')],
     [`${RUTA_DESCARGAS}/`, ARCHIVO_INDICE_DESCARGAS, VERSION_DESCARGAS]);
+}
+
+console.log('\n📋 Tests: adjudicatarios genéricos («Varios adjudicatarios»)');
+
+{
+  const listadoDe = cambios => compactar(contrato(1, cambios), CAMPOS_LISTADO, DERIVADOS_LISTADO);
+  const generico = listadoDe({ adjudicatario: 'Varios adjudicatarios', entity_id: null });
+  const normal = listadoDe({ id: 'id-2', adjudicatario: 'Alfa, S.L.', entity_id: 'alfa' });
+
+  assert('El listado marca el genérico', generico.adjudicatario_generico, true);
+  assert('…y no marca una empresa', 'adjudicatario_generico' in normal, false);
+  assert('Se reconoce por el nombre de la fuente, aunque se haya sustituido',
+    listadoDe({ adjudicatario: 'Alfa, S.L.', adjudicatario_original: 'VARIOS' }).adjudicatario_generico, true);
+  assertDeep('No se atribuye a nadie', CalculosCAM.participaciones(generico), []);
+  assertDeep('No forma fila en el ranking',
+    RankingCAM.rankingDeVista([generico, normal], CalculosCAM.VISTAS_IMPORTE[0]).ranking.map(e => e.nombre), ['Alfa, S.L.']);
+  assert('La nota del ranking los cuenta',
+    RankingCAM.rankingDeVista([generico, normal], CalculosCAM.VISTAS_IMPORTE[0]).notaVista.genericos, 1);
+  assert('No cuenta como adjudicatario en las cifras', CalculosCAM.cifrasPortada([generico, normal]).adjudicatarios, 1);
+  assert('Su importe sigue siendo adjudicado', CalculosCAM.resumenImportes([generico]).adjudicado, 1000);
+
+  const lotes = [
+    { lote: '1', adjudicatario: 'Beta, S.L.', nif_adjudicatario: 'B22222222', importe: 600 },
+    { lote: '2', adjudicatario: 'Varios adjudicatarios', importe: 400 },
+  ];
+  const conLotes = listadoDe({ adjudicatario: 'Varios adjudicatarios', entity_id: null, lotes });
+  assertDeep('Con lotes, solo cuentan sus empresas (no el genérico)',
+    CalculosCAM.participaciones(conLotes).map(p => [p.empresa.adjudicatario, p.importe]), [['Beta, S.L.', 600]]);
+}
+
+console.log('\n📋 Tests: una empresa no sale partida por sus lotes');
+
+{
+  const resolver = new EntityResolver({
+    empresas: {
+      A82009812: { nombre_canonico: 'Orange Espagne, S.A.', aliases: [] },
+      B82009812: { nombre_canonico: 'Orange Espagne, S.A.', aliases: [] },
+    },
+    aliases_sin_nif: {},
+    organismos: {},
+    nifs_equivalentes: { B82009812: 'A82009812' },
+  });
+  const orange = (lote, nif, importe) => ({ lote, adjudicatario: 'Orange Espagne, S.A.', nif_adjudicatario: nif, importe });
+  const original = contrato(1, {
+    adjudicatario: 'Otra, S.L.', nif_adjudicatario: 'B11111111', entity_id: 'B11111111',
+    lotes: [
+      { lote: '0', adjudicatario: 'Otra, S.L.', nif_adjudicatario: 'B11111111', importe: 1 },
+      orange('1', 'A82009812', 10), orange('2', 'B82009812', 20), orange('3', null, 30),
+      orange('4', '***0981**', 40),
+    ],
+  });
+  const anotado = anotarEmpresasDeLotes(original, resolver);
+  const fila = compactar(anotado, CAMPOS_LISTADO, DERIVADOS_LISTADO);
+
+  assertDeep('El NIF equivalente, el lote sin NIF y la sociedad con el NIF enmascarado son la misma empresa',
+    fila.reparto_lotes.otros.map(e => [CalculosCAM.claveEntidad(e), e.importe]), [['A82009812', 100]]);
+  assert('No modifica el contrato original', 'entity_id' in original.lotes[1], false);
+  assert('Sin lotes no cambia nada', anotarEmpresasDeLotes(contrato(1), resolver).lotes, undefined);
+  const propio = anotarEmpresasDeLotes(contrato(1, {
+    adjudicatario: 'Orange Espagne, S.A.', nif_adjudicatario: 'A82009812', entity_id: 'A82009812',
+    lotes: [orange('1', 'B82009812', 5), { lote: '2', adjudicatario: 'Otra, S.L.', importe: 3 }],
+  }), resolver);
+  assert('El lote con el NIF equivalente es de la empresa del contrato', repartoLotes(propio).importe_propio, 5);
+}
+
+console.log('\n📋 Tests: licitaciones abiertas y duración');
+
+{
+  const listadoDe = cambios => compactar(contrato(1, cambios), CAMPOS_LISTADO, DERIVADOS_LISTADO);
+  const licitacion = listadoDe({ estado: 'en_licitacion', fecha_fin_plazo: '2026-12-29' });
+
+  assert('El listado trae el fin de plazo de lo que está en licitación', licitacion.fin_plazo, '2026-12-29');
+  assert('…y no el de lo adjudicado',
+    'fin_plazo' in listadoDe({ estado: 'adjudicado', fecha_fin_plazo: '2027-01-01' }), false);
+  assertDeep('Abierta hasta el día límite incluido',
+    ['2026-12-28', '2026-12-29', '2026-12-30'].map(hoy => CalculosCAM.plazoAbierto(licitacion, hoy)), [true, true, false]);
+  assert('Sin fecha límite no consta abierta', CalculosCAM.plazoAbierto(listadoDe({ estado: 'en_licitacion' }), '2026-01-01'), false);
+  assert('El día es el local', CalculosCAM.diaLocal(new Date(2027, 0, 5, 23, 30)), '2027-01-05');
+  assertDeep('Se ordenan de la fecha límite más próxima a la más lejana, con las que no la tienen al final',
+    CalculosCAM.ordenarContratos([{ id: 'a' }, { id: 'b', fin_plazo: '2027-02-01' }, { id: 'c', fin_plazo: '2027-01-01' }],
+      CalculosCAM.COLUMNA_PLAZO, CalculosCAM.DIRECCION_ASCENDENTE).map(c => c.id), ['c', 'b', 'a']);
+  assertDeep('El detalle lleva la duración como la publica la fuente',
+    ['duracion_valor', 'duracion_unidad', 'duracion_meses'].filter(campo => !CAMPOS_DETALLE.includes(campo)), []);
+  const appJs = leerJsWeb('app.js');
+  const unidades = appJs.match(/const TEXTOS_UNIDAD_DURACION = Object\.freeze\(\{([^}]*)\}\)/)[1];
+  assertDeep('app.js tiene un texto para cada unidad de duración',
+    [...unidades.matchAll(/^\s*(\w+):/gm)].map(m => m[1]).sort(), Object.values(UNIDAD_DURACION).sort());
+  assertDeep('datos.js usa las carpetas de los CSV de las fichas',
+    [valorConstante(leerJsWeb('datos.js'), 'DIR_CSV_ORGANISMOS'), valorConstante(leerJsWeb('datos.js'), 'DIR_CSV_AYUNTAMIENTOS')],
+    [DIR_CSV_ORGANISMOS, DIR_CSV_AYUNTAMIENTOS]);
 }
 
 console.log('\n📋 Tests: la plantilla de «Avisar de un error» (src/web/js/comun.js)');

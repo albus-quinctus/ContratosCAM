@@ -121,8 +121,10 @@
       <div class="notas"><p id="nota-cifras" hidden></p></div>
       <p class="organismo-acciones">
         <span id="accion-contratos" hidden><a id="enlace-contratos" data-i18n="organismo.verContratos">Ver todos sus contratos</a> ·</span>
-        <a id="enlace-feed" data-i18n="comun.suscribirseAtom">Suscribirse (Atom)</a>
+        <a id="enlace-feed" data-i18n="comun.suscribirseAtom">Suscribirse (Atom)</a> ·
+        <a id="enlace-csv" download data-i18n="organismo.descargarCsv">Descargar sus contratos (CSV)</a>
       </p>
+      <p class="feed-ayuda" data-i18n="comun.feedAyuda">Atom es un aviso de novedades: pega la dirección de «Suscribirse» en un lector de noticias (Feedly, Thunderbird…) y recibirás los contratos nuevos.</p>
       <p class="organismo-acciones" hidden><a id="enlace-ayuntamiento"></a></p>
 
       <section class="organismo-seccion" id="seccion-organos" aria-labelledby="titulo-seccion-organos" hidden>
@@ -174,6 +176,24 @@
         <p class="cuota-nota" data-i18n="indicadores.alcance">Calculados con los contratos de todos los años publicados, sin copias de otra publicación.</p>
       </section>
 
+      <section class="organismo-seccion" aria-labelledby="titulo-temas">
+        <h2 class="section-title" id="titulo-temas" data-i18n="organismo.temas">En qué gasta</h2>
+        <p class="cuota-nota" data-i18n="organismo.temasNota">Por tema, según el código CPV de cada contrato; todos los años publicados.</p>
+        <div class="tabla-grafica">
+          <table id="tabla-temas">
+            <caption class="sr-only" data-i18n="organismo.temas">En qué gasta</caption>
+            <thead>
+              <tr>
+                <th scope="col" data-i18n="organismo.tema">Tema</th>
+                <th scope="col" data-i18n="comun.contratos">Contratos</th>
+                <th scope="col" data-i18n="comun.importeAdjudicado">Importe adjudicado</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </section>
+
       <section class="organismo-seccion" aria-labelledby="titulo-procedimientos">
         <h2 class="section-title" id="titulo-procedimientos" data-i18n="organismo.procedimientos">Por procedimiento</h2>
         <div class="tabla-grafica">
@@ -193,8 +213,7 @@
 
       <section class="organismo-seccion" aria-labelledby="titulo-recientes">
         <h2 class="section-title" id="titulo-recientes" data-i18n="organismo.recientes">Contratos recientes</h2>
-        <p id="estado-recientes" role="status" data-i18n="comun.cargandoDatos">Cargando datos...</p>
-        <div class="table-wrapper" id="recientes" hidden>
+        <div class="table-wrapper" id="recientes">
           <table class="contratos-table">
             <caption class="sr-only" data-i18n="organismo.recientes">Contratos recientes</caption>
             <thead>

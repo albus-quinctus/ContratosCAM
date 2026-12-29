@@ -10,7 +10,7 @@
 
 import {
   CAMPOS_LISTADO, DERIVADOS_LISTADO, VERSION_ORGANISMOS, DIR_ORGANISMOS,
-  compactar, resumenOrganismosWeb, archivosOrganismos,
+  compactar, resumenOrganismosWeb, archivosOrganismos, MAX_RECIENTES,
 } from './lib/datos-web.js';
 import { CalculosCAM, RankingCAM, Comun } from './lib/calculos-web.js';
 import { calcularIndicadores, INDICADOR } from './lib/indicadores.js';
@@ -145,6 +145,28 @@ console.log('\n📋 Tests: fichero de cada organismo');
 }
 
 console.log('\n📋 Tests: personas físicas');
+
+console.log('\n📋 Tests: contratos recientes y reparto por tema de la ficha');
+
+{
+  const lote = [
+    ...Array.from({ length: MAX_RECIENTES + 5 }, (_, i) => contrato(i + 1, {
+      fecha_publicacion: `2025-01-${String(i + 1).padStart(2, '0')}`, cpv: '45000000', importe: 10,
+    })),
+    contrato(90, { fecha_publicacion: null, cpv: '33000000', importe: 5000 }),
+    contrato(91, { cpv: null, importe: 9000, fecha_publicacion: '2024-01-01' }),
+  ];
+  const [ficha] = fichas(lote);
+
+  assert('Trae como máximo MAX_RECIENTES', ficha.recientes.length, MAX_RECIENTES);
+  assertDeep('Los publicados más recientemente primero', ficha.recientes.slice(0, 2).map(c => c.id), ['id-25', 'id-24']);
+  assertDeep('Cada uno con lo que pinta la ficha y su año', ficha.recientes[0], {
+    id: 'id-25', objeto: 'Objeto 25', importe: 10, fecha_publicacion: '2025-01-25', adjudicatario: 'Empresa 25', anio: '2025',
+  });
+  assertDeep('El reparto por tema va de más a menos adjudicado, con lo que no tiene tema al final',
+    ficha.temas.map(t => [t.tema, t.contratos, t.adjudicado]),
+    [['sanidad', 1, 5000], ['obras', MAX_RECIENTES + 5, (MAX_RECIENTES + 5) * 10], [null, 1, 9000]]);
+}
 
 assert('El prefijo de la web es el del ETL', Comun.PREFIJO_ID_PERSONA, PREFIJO_ID_PERSONA);
 assert('Reconoce a una persona física', Comun.esPersonaFisica(PERSONA), true);

@@ -247,6 +247,8 @@ function rankingDeVista(contratos, vista) {
     notaVista: {
       // Las copias no entran en el ranking: se cuentan las de la vista
       duplicados: resumenImportes(admitidos.filter(c => c.adjudicatario)).duplicados,
+      // Adjudicados a un genérico («Varios adjudicatarios») sin lotes que digan a quién
+      genericos: admitidos.filter(c => c.adjudicatario_generico && !c.duplicado_de && !c.reparto_lotes).length,
       // En la vista por defecto, los acuerdos marco que se ven en la otra
       acuerdosMarcoAparte: vista.valor === VISTA_POR_DEFECTO.valor
         ? contratos.filter(c => c.acuerdo_marco && c.adjudicatario && !c.duplicado_de).length

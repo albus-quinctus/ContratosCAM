@@ -34,6 +34,7 @@ const PARAMETROS_URL = Object.freeze([
   { nombre: 'procedimiento', id: 'filtro-procedimiento' },
   { nombre: 'estado',        id: 'filtro-estado' },
   { nombre: 'ute',           id: 'filtro-ute' },
+  { nombre: 'plazo',         id: 'filtro-plazo' },
   { nombre: 'importe_min',   id: 'filtro-importe-min' },
   { nombre: 'importe_max',   id: 'filtro-importe-max' },
   { nombre: 'desde',         id: 'filtro-fecha-desde' },

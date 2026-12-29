@@ -23,6 +23,8 @@
  *
  *   data/descargas/indice.json            ← filas y tamaño de las descargas de cada año y fecha de los datos
  *   data/descargas/contratos-<año>.csv    ← los contratos de un año, con las columnas del CSV de la web
+ *   data/descargas/organismos/<id>.csv    ← los de un organismo (se enlaza desde su ficha)
+ *   data/descargas/ayuntamientos/<id>.csv ← los de los órganos de un ayuntamiento
  *
  * El listado y los objetos de un año van por columnas y tienen los contratos en
  * el mismo orden que su fichero completo:
@@ -61,8 +63,11 @@
 import crypto from 'crypto';
 import path from 'path';
 import { FUENTE } from './fuentes.js';
+import { ESTADO } from './estados.js';
 import { PROCEDIMIENTO } from './procedimientos.js';
-import { claveAdjudicatario, claveEmpresa, detectarUTE } from './entity-resolver.js';
+import {
+  claveAdjudicatario, claveEmpresa, detectarUTE, esAdjudicatarioGenerico, nombreDeFuente,
+} from './entity-resolver.js';
 import { sumarImportes } from './importes.js';
 import { anioDe } from './almacen-contratos.js';
 import { CAMPOS_COMPLETITUD, calcularCompletitud, calcularAdjudicadosSinNif } from './completitud.js';
@@ -113,7 +118,7 @@ export const VERSION_COMPLETITUD = 1;
  */
 export const DIR_ORGANISMOS = 'organismos/';
 export const ARCHIVO_INDICE_ORGANISMOS = 'indice.json';
-export const VERSION_ORGANISMOS = 5;
+export const VERSION_ORGANISMOS = 6;
 
 /**
  * Carpeta de las fichas de los ayuntamientos (un fichero por municipio más su
@@ -121,7 +126,7 @@ export const VERSION_ORGANISMOS = 5;
  */
 export const DIR_AYUNTAMIENTOS = 'ayuntamientos/';
 export const ARCHIVO_INDICE_AYUNTAMIENTOS = 'indice.json';
-export const VERSION_AYUNTAMIENTOS = 1;
+export const VERSION_AYUNTAMIENTOS = 2;
 
 /**
  * Carpeta de las descargas dentro del sitio, su índice y versión de su formato
@@ -130,6 +135,18 @@ export const VERSION_AYUNTAMIENTOS = 1;
 export const RUTA_DESCARGAS = 'data/descargas';
 export const ARCHIVO_INDICE_DESCARGAS = 'indice.json';
 export const VERSION_DESCARGAS = 1;
+
+/** Contratos recientes que trae la ficha de un organismo o de un ayuntamiento */
+export const MAX_RECIENTES = 20;
+
+/** Lo que pinta la ficha de cada contrato reciente, además de su año */
+export const CAMPOS_RECIENTE = Object.freeze([
+  'id', 'objeto', 'importe', 'fecha_publicacion', 'adjudicatario', 'acuerdo_marco', 'avisos_importe', 'duplicado_de',
+]);
+
+/** Carpetas, dentro de la de descargas, de los CSV de cada ficha */
+export const DIR_CSV_ORGANISMOS = 'organismos/';
+export const DIR_CSV_AYUNTAMIENTOS = 'ayuntamientos/';
 
 // Comienzo y extensión del nombre del CSV de cada año
 const PREFIJO_DESCARGA = 'contratos-';
@@ -166,8 +183,46 @@ export const COLUMNAS_CON_DICCIONARIO = Object.freeze([
 
 /** Campos de cada empresa de `reparto_lotes.otros`, con los nombres que tienen en el contrato */
 export const CAMPOS_EMPRESA_LOTE = Object.freeze([
-  'adjudicatario', 'nif_adjudicatario', 'importe', 'es_ute', 'miembros_ute',
+  'adjudicatario', 'nif_adjudicatario', 'entity_id', 'importe', 'es_ute', 'miembros_ute',
 ]);
+
+/**
+ * Pone a cada lote con adjudicatario la identidad de su empresa (`entity_id`),
+ * resuelta como la de los contratos (NIF equivalentes, sociedades con el NIF
+ * mal escrito o enmascarado…), para que una empresa no salga partida por sus
+ * lotes. Los adjudicatarios genéricos no son una empresa y quedan sin ella.
+ * @param {object} contrato
+ * @param {import('./entity-resolver.js').EntityResolver} resolver
+ * @returns {object} El contrato, o una copia con sus lotes anotados
+ */
+export function anotarEmpresasDeLotes(contrato, resolver) {
+  if (!contrato.lotes) return contrato;
+  const lotes = contrato.lotes.map(lote => {
+    if (!lote.adjudicatario || esAdjudicatarioGenerico(lote.adjudicatario)) return lote;
+    const { entityId } = resolver.resolverEmpresa(lote.adjudicatario, lote.nif_adjudicatario);
+    return { ...lote, entity_id: entityId ?? claveEmpresa(lote.adjudicatario) };
+  });
+  return { ...contrato, lotes };
+}
+
+/** @returns {string} Clave de la empresa de un lote: la resuelta o, sin anotar, su NIF o su nombre */
+function claveDeLote(lote) {
+  return lote.entity_id ?? claveAdjudicatario(lote);
+}
+
+/**
+ * @param {object} lote
+ * @returns {string|undefined} Su identidad resuelta, si la web no la deduce ya
+ *   del NIF o del nombre (ver claveEntidad en src/web/js/calculos.js)
+ */
+function identidadAPublicar({ entity_id: id, nif_adjudicatario: nif, adjudicatario }) {
+  return id === (nif || claveEmpresa(adjudicatario)) ? undefined : id;
+}
+
+/** @returns {boolean} Si el contrato publica como adjudicatario un genérico («Varios adjudicatarios») */
+function adjudicatarioGenerico(contrato) {
+  return esAdjudicatarioGenerico(nombreDeFuente(contrato));
+}
 
 /**
  * Lotes con adjudicatario, sin las repeticiones exactas (mismo número de
@@ -178,9 +233,9 @@ export const CAMPOS_EMPRESA_LOTE = Object.freeze([
 function lotesAdjudicados(lotes) {
   const vistos = new Set();
   return lotes.filter(lote => {
-    if (!lote.adjudicatario) return false;
+    if (!lote.adjudicatario || esAdjudicatarioGenerico(lote.adjudicatario)) return false;
     if (lote.lote == null) return true;
-    const huella = [lote.lote, claveAdjudicatario(lote), lote.importe].join('|');
+    const huella = [lote.lote, claveDeLote(lote), lote.importe].join('|');
     if (vistos.has(huella)) return false;
     vistos.add(huella);
     return true;
@@ -208,34 +263,38 @@ const MOTIVOS_SIN_REPARTO = Object.freeze([
 
 /**
  * Reparto de un contrato con lotes entre las empresas que se los adjudican.
- * Se empareja cada lote con la empresa del contrato por NIF o por nombre
- * normalizado (el primer lote no siempre es el de la empresa del contrato).
+ * Se empareja cada lote con la empresa del contrato por identidad resuelta
+ * (ver anotarEmpresasDeLotes), NIF o nombre normalizado (el primer lote no
+ * siempre es el de la empresa del contrato). Si el contrato publica un genérico
+ * («Varios adjudicatarios»), todas las empresas de sus lotes van en `otros`.
  *
  * @param {object} contrato - Contrato completo
  * @returns {{ importe_propio?: number, otros: object[] }|null} `importe_propio`
  *   es lo que suman los lotes de la empresa del contrato y `otros` las demás
  *   empresas, por orden de primera aparición, con la suma de sus lotes. Los
  *   importes que no constan se omiten. null si el contrato no tiene lotes, si
- *   todos son de la misma empresa, si ninguno es de la empresa del contrato o
- *   si ningún lote tiene número y se da alguno de MOTIVOS_SIN_REPARTO.
+ *   todos son de la misma empresa, si ninguno es de la empresa del contrato (sin
+ *   genérico) o si ningún lote tiene número y se da alguno de MOTIVOS_SIN_REPARTO.
  */
 export function repartoLotes(contrato) {
   if (!contrato.adjudicatario || !contrato.lotes) return null;
 
+  const generico = adjudicatarioGenerico(contrato);
   const lotes = lotesAdjudicados(contrato.lotes);
-  if (new Set(lotes.map(claveAdjudicatario)).size < 2) return null;
+  if (new Set(lotes.map(claveDeLote)).size < (generico ? 1 : 2)) return null;
   if (lotes.every(lote => lote.lote == null)
     && MOTIVOS_SIN_REPARTO.some(({ aplica }) => aplica(contrato, lotes))) return null;
 
-  const esPropio = lote =>
-    (Boolean(lote.nif_adjudicatario) && lote.nif_adjudicatario === contrato.nif_adjudicatario)
-    || claveEmpresa(lote.adjudicatario) === claveEmpresa(contrato.adjudicatario);
+  const esPropio = lote => !generico
+    && ((Boolean(lote.entity_id) && lote.entity_id === contrato.entity_id)
+      || (Boolean(lote.nif_adjudicatario) && lote.nif_adjudicatario === contrato.nif_adjudicatario)
+      || claveEmpresa(lote.adjudicatario) === claveEmpresa(contrato.adjudicatario));
   const propios = lotes.filter(esPropio);
-  if (propios.length === 0) return null;
+  if (!generico && propios.length === 0) return null;
 
   const lotesPorEmpresa = new Map();
   for (const lote of lotes.filter(l => !esPropio(l))) {
-    const clave = claveAdjudicatario(lote);
+    const clave = claveDeLote(lote);
     lotesPorEmpresa.set(clave, [...(lotesPorEmpresa.get(clave) || []), lote]);
   }
 
@@ -245,6 +304,7 @@ export function repartoLotes(contrato) {
     return compactar({
       adjudicatario,
       nif_adjudicatario,
+      entity_id: identidadAPublicar(deLaEmpresa[0]),
       importe: sumarImportes(deLaEmpresa.map(l => l.importe)),
       es_ute: esUte,
       miembros_ute: miembros,
@@ -293,8 +353,14 @@ export const DERIVADOS_LISTADO = Object.freeze({
   adjudicatario_original: contrato => (
     contrato.adjudicatario_original !== contrato.adjudicatario ? contrato.adjudicatario_original : null
   ),
-  // Reparto de los lotes entre empresas (solo si hay más de una)
+  // Reparto de los lotes entre empresas (solo si hay más de una, o si el
+  // contrato publica un genérico)
   reparto_lotes: repartoLotes,
+  // Su adjudicatario no es una empresa («Varios adjudicatarios»): no cuenta
+  // como tal en el ranking ni en las cifras de adjudicatarios
+  adjudicatario_generico: adjudicatarioGenerico,
+  // Fin del plazo de presentación de ofertas de lo que sigue en licitación
+  fin_plazo: contrato => (contrato.estado === ESTADO.EN_LICITACION ? contrato.fecha_fin_plazo : null),
   // División del CPV, de la que sale el tema por el que filtra la portada
   cpv_division: contrato => (contrato.cpv
     ? contrato.cpv.padStart(CIFRAS_CPV, '0').slice(0, CIFRAS_DIVISION_CPV)
@@ -315,6 +381,7 @@ export const DERIVADOS_LISTADO = Object.freeze({
 export const CAMPOS_DETALLE = Object.freeze([
   'cpv', 'importe_iva', 'valor_estimado', 'estado_xml', 'fecha_adjudicacion', 'fecha_formalizacion',
   'url_origen', 'fuente', 'num_ofertas', 'ted_publication_number', 'criterios_adjudicacion',
+  'duracion_valor', 'duracion_unidad', 'duracion_meses',
 ]);
 
 /** Campos del detalle que no son del contrato guardado, sino calculados al generar la web */
@@ -670,6 +737,36 @@ function repartoProcedimientos(contratos, calculos) {
 }
 
 /**
+ * @param {object[]} contratos - Contratos del listado
+ * @param {{ CalculosCAM: object, Comun: object }} web - Ver lib/calculos-web.js
+ * @returns {Array<{ tema: string|null, contratos: number, adjudicado: number }>} En qué gasta:
+ *   de más a menos importe adjudicado, con los contratos sin tema (null) al final
+ */
+function repartoTemas(contratos, { CalculosCAM, Comun }) {
+  return [...agrupar(contratos, c => Comun.temaDeDivision(c.cpv_division))]
+    .map(([tema, suyos]) => ({
+      tema,
+      contratos: suyos.length,
+      adjudicado: CalculosCAM.resumenImportes(suyos).adjudicado,
+    }))
+    .sort((a, b) => (a.tema === null) - (b.tema === null)
+      || b.adjudicado - a.adjudicado || b.contratos - a.contratos);
+}
+
+/**
+ * @param {object[]} contratos - Contratos del listado
+ * @param {object} calculos - CalculosCAM
+ * @returns {object[]} Los publicados más recientemente, con lo que pinta la ficha
+ *   y su año, para enlazar a cada uno
+ */
+function contratosRecientes(contratos, calculos) {
+  const { col, dir } = calculos.ORDEN_POR_DEFECTO;
+  return calculos.ordenarContratos(contratos, col, dir)
+    .slice(0, MAX_RECIENTES)
+    .map(c => compactar(c, CAMPOS_RECIENTE, { anio: anioDe }));
+}
+
+/**
  * Fichero de cada organismo (ver archivosPorNombre).
  * @param {string[]} nombres - Sin repetidos
  * @param {number} [largo] - Caracteres del hash
@@ -717,6 +814,8 @@ function cifrasDeContratos(contratos, web) {
     primeros: primerosAdjudicatarios(contratos, web),
     aniosConContratos: [...new Set(contratos.map(anioDe))],
     procedimientos: repartoProcedimientos(contratos, CalculosCAM),
+    temas: repartoTemas(contratos, web),
+    recientes: contratosRecientes(contratos, CalculosCAM),
   };
 }
 
@@ -836,14 +935,31 @@ export function resumenAyuntamientosWeb(contratos, generadoEn, web, indicadoresP
  * @returns {{ nombre: string, contenido: string }}
  */
 export function csvDeArchivo(archivo, contratos, comun) {
+  return {
+    nombre: PREFIJO_DESCARGA + baseDe(archivo) + EXTENSION_CSV,
+    contenido: csvDeContratos(contratos, comun),
+  };
+}
+
+/**
+ * @param {string} archivo - Fichero de una ficha (p. ej. "a1b2.json")
+ * @returns {string} Nombre de su CSV
+ */
+export function nombreCsvFicha(archivo) {
+  return baseDe(archivo) + EXTENSION_CSV;
+}
+
+/**
+ * @param {object[]} contratos - Contratos completos
+ * @param {object} comun - Comun (ver lib/calculos-web.js)
+ * @returns {string} Su CSV, como el que se exporta desde la portada
+ */
+export function csvDeContratos(contratos, comun) {
   const completos = contratos.map(c => ({
     ...compactar(c, CAMPOS_LISTADO, DERIVADOS_LISTADO),
     ...compactar(c, CAMPOS_DETALLE, DERIVADOS_DETALLE),
   }));
-  return {
-    nombre: PREFIJO_DESCARGA + baseDe(archivo) + EXTENSION_CSV,
-    contenido: comun.textoCsv(comun.CAMPOS_CSV, comun.filasContratosCsv(completos)),
-  };
+  return comun.textoCsv(comun.CAMPOS_CSV, comun.filasContratosCsv(completos));
 }
 
 /**

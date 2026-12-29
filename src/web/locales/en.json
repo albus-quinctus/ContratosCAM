@@ -88,7 +88,8 @@
     "resultados_one": "· {{count, number}} result",
     "resultados_other": "· {{count, number}} results",
     "pieGrafica": "Source: PLACSP and TED (2016 and 2017) · Data as of {{fecha}} · {{calculo}}",
-    "pieGraficaSinFecha": "Source: PLACSP and TED (2016 and 2017) · {{calculo}}"
+    "pieGraficaSinFecha": "Source: PLACSP and TED (2016 and 2017) · {{calculo}}",
+    "feedAyuda": "Atom is a news feed: paste the address of the “Subscribe” link into a feed reader (Feedly, Thunderbird…) to get new contracts."
   },
   "filtros": {
     "quitados_one": "A filter was removed because the selected years have no contracts with that value: {{lista}}",
@@ -128,7 +129,10 @@
     "vistaAdjudicado": "Awarded",
     "vistaTecho": "Framework agreement ceilings",
     "tema": "What for?",
-    "todosTemas": "All topics"
+    "todosTemas": "All topics",
+    "plazo": "Bidding deadline",
+    "plazoTodos": "Any",
+    "plazoAbierto": "Open today"
   },
   "anios": {
     "titulo": "Years",
@@ -146,7 +150,7 @@
   "estados": {
     "en_licitacion": "Open for tender",
     "en_evaluacion": "Under evaluation",
-    "pre_adjudicado": "Provisionally awarded",
+    "pre_adjudicado": "Prior notice",
     "adjudicado": "Awarded",
     "formalizado": "Signed",
     "resuelto": "Resolved",
@@ -266,7 +270,9 @@
       "marcasImporte": "About this amount",
       "copiaDe": "Copy of",
       "publicadoTambienComo": "Also published as",
-      "sobreLaFecha": "About the date"
+      "sobreLaFecha": "About the date",
+      "duracion": "Duration",
+      "finPlazo": "Bidding deadline"
     },
     "statContratos": "contracts in {{anios}}",
     "statContratosRango": "contracts from {{desde}} to {{hasta}}",
@@ -298,8 +304,15 @@
       "objeto": {
         "asc": "Subject (A-Z)",
         "desc": "Subject (Z-A)"
+      },
+      "fin_plazo": {
+        "asc": "Closest deadline"
       }
-    }
+    },
+    "abiertas": "Tenders open now",
+    "abiertasBoton": "Tenders open now ({{total}})",
+    "plazoHasta": "Deadline: {{fecha}}",
+    "tituloAbiertas": "Tenders open now"
   },
   "ranking": {
     "medalla": "Top {{puesto}}",
@@ -387,6 +400,8 @@
     "duplicados_other": "{{count, number}} copies of other publications are not added up",
     "sinImporte_one": "{{count, number}} contract publishes no amount",
     "sinImporte_other": "{{count, number}} contracts publish no amount",
+    "genericos_one": "{{count, number}} contract is listed as awarded to “several” without naming them: it counts for no company",
+    "genericos_other": "{{count, number}} contracts are listed as awarded to “several” without naming them: they count for no company",
     "sinRepartir_one": "{{count, number}} contract with lots for several companies does not say how much goes to each ({{importe}})",
     "sinRepartir_other": "{{count, number}} contracts with lots for several companies do not say how much goes to each ({{importe}})",
     "acuerdosMarcoAparte_one": "{{count, number}} framework agreement from these years is in the «Framework agreement ceilings» view",
@@ -490,6 +505,7 @@
       "importe_iva": "Amount (incl. VAT)",
       "valor_estimado": "Estimated value",
       "cpv": "CPV code",
+      "duracion_meses": "Duration",
       "adjudicatario": "Contractor",
       "nif_adjudicatario": "Contractor tax ID (NIF)",
       "fecha_publicacion": "Publication date",
@@ -517,7 +533,10 @@
     "sinAdjudicatarios": "No awarded amount is recorded for any contractor.",
     "procedimientos": "By procedure",
     "recientes": "Recent contracts",
-    "sinRecientes": "It has no contracts in the most recent years. Use «See all its contracts»."
+    "descargarCsv": "Download its contracts (CSV)",
+    "temas": "What it spends on",
+    "tema": "Topic",
+    "temasNota": "By topic, from each contract’s CPV code; all published years."
   },
   "datos": {
     "antetitulo": "Open data",
@@ -639,7 +658,7 @@
       "estado": {
         "en_licitacion": "The tender is published and, according to the latest information on this site, still accepts bids or has not moved to another stage.",
         "en_evaluacion": "The deadline for bids has passed and the award is pending.",
-        "pre_adjudicado": "The source publishes this status as “Prior notice”: it announces a contract expected to be put out to tender. Despite the label “Provisionally awarded”, there is no winner yet.",
+        "pre_adjudicado": "Notice of a contract expected to be put out to tender. Bids cannot be submitted yet and there is no winner.",
         "adjudicado": "The company that will carry out the contract has been chosen.",
         "formalizado": "The contract has been signed: its signature date is recorded.",
         "resuelto": "“Resuelta” (resolved) is the status with which the Spanish Public Sector Procurement Platform closes a tender: the process to award the contract has ended. It does not mean the contract was terminated or cancelled, nor that the work is done or paid for. If no successful bidder is shown, either the source does not publish it or the tender ended without an award.",
@@ -689,5 +708,13 @@
     "varios": "Several municipalities match that name:",
     "ninguno": "There is no town council page with that name.",
     "error": "The list of town councils could not be loaded."
+  },
+  "duracion": {
+    "anios_one": "{{count, number}} year",
+    "anios_other": "{{count, number}} years",
+    "meses_one": "{{count, number}} month",
+    "meses_other": "{{count, number}} months",
+    "dias_one": "{{count, number}} day",
+    "dias_other": "{{count, number}} days"
   }
 }

@@ -21,6 +21,8 @@
  *   más su índice), que muestra organismo.html.
  * - Genera las cifras de cada ayuntamiento (ayuntamientos/, igual), sumando sus
  *   órganos (ver scripts/lib/municipios.js). También las muestra organismo.html.
+ * - Genera el CSV de los contratos de cada organismo y ayuntamiento
+ *   (_site/data/descargas/organismos/ y ayuntamientos/), que enlaza su ficha.
  * - Genera los feeds Atom de los contratos nuevos (_site/data/feeds/, ver
  *   scripts/lib/feeds-web.js).
  * - Genera las descargas de datos.html (_site/data/descargas/): un CSV por año
@@ -50,11 +52,14 @@ import {
   RUTA_DATOS_WEB, ARCHIVO_RESUMEN, ARCHIVO_RESUMEN_RANKING, ARCHIVO_COMPLETITUD, datosWebDeArchivo, indiceWeb,
   resumenPortada, resumenRankingWeb, completitudWeb, primeraFechaMenor,
   DIR_ORGANISMOS, ARCHIVO_INDICE_ORGANISMOS, resumenOrganismosWeb,
-  ARCHIVO_INDICE_AYUNTAMIENTOS, DIR_AYUNTAMIENTOS, resumenAyuntamientosWeb,
+  ARCHIVO_INDICE_AYUNTAMIENTOS, DIR_AYUNTAMIENTOS, resumenAyuntamientosWeb, anotarEmpresasDeLotes,
   RUTA_DESCARGAS, ARCHIVO_INDICE_DESCARGAS, csvDeArchivo, indiceDescargas,
+  DIR_CSV_ORGANISMOS, DIR_CSV_AYUNTAMIENTOS, csvDeContratos, nombreCsvFicha,
 } from './lib/datos-web.js';
+import { ayuntamientoDeOrgano } from './lib/municipios.js';
 import { CalculosCAM, RankingCAM, Comun, EstadoUrl } from './lib/calculos-web.js';
 import { anotarDuplicados } from './lib/duplicados.js';
+import { EntityResolver } from './lib/entity-resolver.js';
 import { RUTA_FEEDS, ARCHIVO_INDICE_FEEDS, feedsWeb } from './lib/feeds-web.js';
 import { CAMPO_FECHA_ALTA } from './lib/origen-campos.js';
 import { ARCHIVO_INDICADORES, calcularIndicadores, indicadoresPorGrupo } from './lib/indicadores.js';
@@ -83,6 +88,9 @@ const rutaEnSitio = fichero => path.relative(SALIDA_DIR, fichero).split(path.sep
 
 // Metadatos de la última actualización, dentro de data/processed/
 const ARCHIVO_META = 'meta.json';
+
+// Registro de empresas de resolve-entities.js, dentro de data/processed/
+const ARCHIVO_ENTIDADES = 'entities.json';
 
 // Ficheros de data/processed/ que no lee la web y no se publican en el sitio
 const FICHEROS_NO_PUBLICADOS = ['nif-cache.json'];
@@ -189,12 +197,18 @@ function leerGeneradoEn() {
   return JSON.parse(fs.readFileSync(ruta, 'utf8')).generado_en ?? null;
 }
 
+/** @returns {object|undefined} Registro maestro de empresas; sin él, los lotes se agrupan por NIF o nombre */
+function leerRegistroEmpresas() {
+  const ruta = path.join(DATA_DIR, ARCHIVO_ENTIDADES);
+  return fs.existsSync(ruta) ? JSON.parse(fs.readFileSync(ruta, 'utf8')) : undefined;
+}
+
 /**
  * Genera en _site/ los datos de la web (listados y trozos de detalle de cada
  * año, más su índice, los resúmenes de la portada y del ranking, los
  * indicadores y la completitud) a partir de los contratos publicados. Las copias de un
  * contrato pueden estar en años distintos, así que se leen todos antes.
- * @returns {{ generadoEn: string|null, porAnio: Array<{ entrada: object, contratos: object[] }>, filas: object[], porDefecto: string[], organismos: string[], numListados: number, numTrozos: number, bytes: number, bytesResumen: number, bytesResumenRanking: number, bytesIndicadores: number, bytesCompletitud: number, numOrganismos: number, bytesIndiceOrganismos: number, bytesMayorOrganismo: number, ayuntamientos: string[], bytesAyuntamientos: number, bytesMayorAyuntamiento: number }}
+ * @returns {{ generadoEn: string|null, fichasOrganismos: object[], fichasAyuntamientos: object[], porAnio: Array<{ entrada: object, contratos: object[] }>, filas: object[], porDefecto: string[], organismos: string[], numListados: number, numTrozos: number, bytes: number, bytesResumen: number, bytesResumenRanking: number, bytesIndicadores: number, bytesCompletitud: number, numOrganismos: number, bytesIndiceOrganismos: number, bytesMayorOrganismo: number, ayuntamientos: string[], bytesAyuntamientos: number, bytesMayorAyuntamiento: number }}
  */
 function generarDatosWeb() {
   let bytes = 0;
@@ -208,9 +222,10 @@ function generarDatosWeb() {
   const porAnio = leerIndice(PUBLICADO_DIR).archivos
     .map(entrada => ({ entrada, contratos: leerArchivoContratos(PUBLICADO_DIR, entrada.archivo) }));
   const anotaciones = anotarDuplicados(porAnio.flatMap(({ contratos }) => contratos));
+  const resolver = new EntityResolver(leerRegistroEmpresas());
 
   for (const { entrada, contratos } of porAnio) {
-    const anotados = contratos.map(c => ({ ...c, ...anotaciones.get(c.id) }));
+    const anotados = contratos.map(c => anotarEmpresasDeLotes({ ...c, ...anotaciones.get(c.id) }, resolver));
     todos.push(...anotados);
     porAnioAnotado.push({ entrada, contratos: anotados });
     const { entradaIndice, ficheros, filas } = datosWebDeArchivo(entrada, anotados);
@@ -251,6 +266,8 @@ function generarDatosWeb() {
     generadoEn, porAnio: porAnioAnotado, filas: filasTodas,
     porDefecto: indice.porDefecto, numListados: entradasIndice.length, numTrozos, bytes,
     bytesResumen, bytesResumenRanking, bytesIndicadores, bytesCompletitud,
+    fichasOrganismos: organismos.indice.organismos,
+    fichasAyuntamientos: ayuntamientos.indice.ayuntamientos,
     organismos: organismos.indice.organismos.map(o => o.nombre),
     numOrganismos: organismos.fichas.length,
     bytesIndiceOrganismos: fichasOrganismos.bytesIndice, bytesMayorOrganismo: fichasOrganismos.bytesMayor,
@@ -286,6 +303,26 @@ function generarDescargas(porAnio, generadoEn) {
   });
   bytes += escribirJson(path.join(SALIDA_DESCARGAS_DIR, ARCHIVO_INDICE_DESCARGAS), indiceDescargas(archivos, generadoEn));
   return { numCsv: archivos.length, bytes };
+}
+
+/**
+ * Escribe en _site/ el CSV de cada ficha: el de sus contratos.
+ * @param {ReadonlyArray<{ nombre: string, archivo: string }>} fichas - Del índice de las fichas
+ * @param {string} carpeta - Dentro de la de descargas
+ * @param {object[]} contratos - Contratos completos anotados
+ * @param {(contrato: object) => string|null|undefined} fichaDe - Nombre de la ficha de cada contrato
+ * @returns {number} Bytes escritos
+ */
+function generarCsvDeFichas(fichas, carpeta, contratos, fichaDe) {
+  const porFicha = new Map(fichas.map(({ nombre }) => [nombre, []]));
+  for (const contrato of contratos) porFicha.get(fichaDe(contrato))?.push(contrato);
+  const destino = path.join(SALIDA_DESCARGAS_DIR, carpeta);
+  fs.mkdirSync(destino, { recursive: true });
+  return fichas.reduce((bytes, { nombre, archivo }) => {
+    const contenido = csvDeContratos(porFicha.get(nombre), Comun);
+    fs.writeFileSync(path.join(destino, nombreCsvFicha(archivo)), contenido);
+    return bytes + Buffer.byteLength(contenido);
+  }, 0);
 }
 
 /**
@@ -409,6 +446,11 @@ function main() {
   const numJsons = copiarWebYDatos();
   const datosWeb = generarDatosWeb();
   const descargas = generarDescargas(datosWeb.porAnio, datosWeb.generadoEn);
+  const contratos = datosWeb.porAnio.flatMap(anio => anio.contratos);
+  const bytesCsvFichas =
+    generarCsvDeFichas(datosWeb.fichasOrganismos, DIR_CSV_ORGANISMOS, contratos, c => c.organismo)
+    + generarCsvDeFichas(datosWeb.fichasAyuntamientos, DIR_CSV_AYUNTAMIENTOS, contratos,
+      c => ayuntamientoDeOrgano(c.organismo ?? ''));
   const feeds = generarFeeds(datosWeb);
   const paginas = generarIdiomas(datosWeb.porDefecto);
   const sitemap = generarBuscadores(paginas, datosWeb);
@@ -426,6 +468,7 @@ function main() {
   console.log(`   Ayuntamientos: ${datosWeb.ayuntamientos.length} fichas, ` +
     `${(datosWeb.bytesAyuntamientos / BYTES_POR_KB).toFixed(1)} KB; la mayor ${(datosWeb.bytesMayorAyuntamiento / BYTES_POR_KB).toFixed(1)} KB`);
   console.log(`   Descargas: ${descargas.numCsv} CSV y su índice, ${(descargas.bytes / BYTES_POR_MB).toFixed(1)} MB añadidos`);
+  console.log(`   CSV de cada ficha: ${(bytesCsvFichas / BYTES_POR_MB).toFixed(1)} MB`);
   console.log(`   Feeds Atom: ${feeds.numFeeds} (${feeds.numEmpresas} de empresa), ` +
     `${(feeds.bytes / BYTES_POR_MB).toFixed(1)} MB; índice ${(feeds.bytesIndice / BYTES_POR_KB).toFixed(1)} KB`);
   for (const idioma of IDIOMAS) {
