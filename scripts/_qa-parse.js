@@ -312,6 +312,19 @@ function ficheroSemanal(feedPlacsp) {
   return `${feedPlacsp.prefijoSemanal}-2026-10-05-p01.atom`;
 }
 
+const EXPEDIENTE_LOTES_REPETIDOS = 'CAM-LOTES-REPETIDOS';
+const ADJUDICACION_LOTE_A = Object.freeze({ lote: '3', empresa: 'Empresa Repetida SL', nif: 'B66666666', importe: 500 });
+const RESULTADOS_REPETIDOS = Object.freeze([
+  ADJUDICACION_LOTE_A,
+  ADJUDICACION_LOTE_A,
+  // La misma adjudicación con otro NIF
+  { ...ADJUDICACION_LOTE_A, nif: 'B77777777' },
+  // Otro lote, o el mismo lote con otro importe u otra empresa: son distintas
+  { ...ADJUDICACION_LOTE_A, lote: '4' },
+  { ...ADJUDICACION_LOTE_A, importe: 200 },
+  { ...ADJUDICACION_LOTE_A, empresa: 'Empresa Otra SL' },
+]);
+
 // Feed semanal de perfiles: un contrato de la CAM con dos lotes y otro de fuera de la CAM
 fs.writeFileSync(path.join(RAIZ, 'data/raw', ficheroSemanal(FEED_PERFILES)), feed([
   entrada({
@@ -328,6 +341,12 @@ fs.writeFileSync(path.join(RAIZ, 'data/raw', ficheroSemanal(FEED_PERFILES)), fee
       { tipo: 'DOC_CAN_ADJ', fechas: ['2026-09-02'] },
       { tipo: 'DOC_CN', fechas: ['2025-12-12', '2025-12-10'] },
     ],
+  }),
+  // PLACSP repite resultados de un lote: solo cuentan una vez
+  entrada({
+    expediente: EXPEDIENTE_LOTES_REPETIDOS,
+    jerarquia: JERARQUIA_CAM,
+    resultados: RESULTADOS_REPETIDOS,
   }),
   // Desierto: 0 ofertas y sin formalizar
   entrada({
@@ -778,6 +797,11 @@ console.log('\n📋 Tests: parseo del feed semanal');
     [[OFERTAS_LOTE_1, FORMALIZACION_LOTE_1], [OFERTAS_LOTE_2, FORMALIZACION_LOTE_2]]);
   assert('las ofertas del contrato son el máximo de los lotes', conLotes.num_ofertas, OFERTAS_LOTE_2);
   assert('la formalización del contrato es la fecha más antigua de los lotes', conLotes.fecha_formalizacion, FORMALIZACION_LOTE_2);
+  const repetidos = contratos[EXPEDIENTE_LOTES_REPETIDOS];
+  assertDeep('no repite la adjudicación publicada varias veces',
+    repetidos.adjudicaciones.map(a => [a.lote, a.adjudicatario, a.importe_adjudicacion]),
+    [['3', 'Empresa Repetida SL', 500], ['4', 'Empresa Repetida SL', 500], ['3', 'Empresa Repetida SL', 200], ['3', 'Empresa Otra SL', 500]]);
+  assert('…ni la suma en el importe', repetidos.importe_adjudicacion, 1700);
   assert('un contrato desierto tiene 0 ofertas', contratos['CAM-DESIERTO'].num_ofertas, OFERTAS_DESIERTO);
   assert('…y ninguna formalización', contratos['CAM-DESIERTO'].fecha_formalizacion, null);
   assert('sin resultados no hay ofertas', contratos['CAM-SEMANAL-AGREGADAS'].num_ofertas, null);
@@ -811,6 +835,13 @@ console.log('\n📋 Tests: parseo de TED');
     ['Consejería de Sanidad', 'Junta Central de Compras', 'Universidad Autónoma de Madrid',
       'Agencia X (antes Ministerio de Fomento)', null].map(compradorDelEstado),
     [null, null, null, null, null]);
+  assertDeep('reconoce al resto de compradores del Estado que quedaban en los datos',
+    ['Universidad Internacional Menéndez Pelayo', 'Rectorado de la Universidad Nacional de Educación a Distancia',
+      'Secretaría General de la Agencia Estatal Consejo Superior de Investigaciones Científicas (CSIC)',
+      'Tesorería General de la Seguridad Social', 'Adif, Alta Velocidad', 'Congreso de los Diputados'].map(compradorDelEstado),
+    ['UIMP', 'UNED', 'CSIC', 'Tesorería General de la Seguridad Social', 'Adif', 'Congreso de los Diputados']);
+  assert('no descarta el consorcio de universidades de Madrid que nombra a la UNED', compradorDelEstado(
+    'Consorcio Madroño, Consorcio de Universidades de la Comunidad de Madrid y de la UNED para la Cooperación Bibliotecaria'), null);
   assert('sin expediente en el formulario usa el número de publicación, no la referencia del DOUE',
     contratos[TED_CON_REFERENCIA].expediente, TED_CON_REFERENCIA);
   assert('guarda la referencia del anuncio anterior en su campo',

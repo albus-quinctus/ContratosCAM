@@ -28,6 +28,7 @@ import { atomsDeZip, leerDeZip } from './lib/zip.js';
 import { avisarErrorLectura, avisarErroresNoMostrados, entero, get, texto } from './lib/xml.js';
 import { esFechaImposible } from './lib/fechas.js';
 import { sumarImportes } from './lib/importes.js';
+import { sinAdjudicacionesRepetidas } from './lib/lotes.js';
 import { avisarUnidadesDesconocidas, duracionDe } from './lib/duracion.js';
 import { ESQUEMA_NIF, nifDeIdentificadores } from './lib/nif-adjudicatario.js';
 import { OPCION_HISTORICO } from './lib/argumentos.js';
@@ -321,7 +322,8 @@ function extraerContrato(entry, fuente) {
 
   // Resultados de adjudicación (uno por lote adjudicado, si existen)
   const tenderResults = get(contractFolder, 'cac:TenderResult') || [];
-  const adjudicaciones = tenderResults.map(extraerAdjudicacion);
+  // PLACSP repite a veces el mismo resultado: contaría dos veces en el importe
+  const adjudicaciones = sinAdjudicacionesRepetidas(tenderResults.map(extraerAdjudicacion), 'importe_adjudicacion');
 
   // Datos generales del contrato: el adjudicatario y la fecha del primer
   // resultado, y como importe la suma de todos los lotes adjudicados

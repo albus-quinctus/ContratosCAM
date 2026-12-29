@@ -89,9 +89,15 @@ El parser XML convertía los códigos en números, así que los CPV de las divis
 
 Los contratos de TED cuyo anuncio no trae expediente se guardaban con la referencia en el DOUE de un anuncio anterior («2016/S 094-169487») como expediente. La referencia pasa a `ted_referencia_anuncio_anterior` y el expediente, a ser el número de publicación: 219 contratos.
 
+### 013-lotes-repetidos
+
+PLACSP publica a veces varias veces la misma adjudicación de un lote (mismo número de lote, empresa e importe; el NIF puede cambiar), y se sumaba cada vez en el importe del contrato. Las repeticiones se quitan de los lotes y del importe: 38 contratos, que pasan de 4.118,2 a 2.908,0 millones de euros (1.210,2 menos). El mayor, el 171/2019/00394 del Ayuntamiento de Madrid, pasa de 1.373,8 a 632,2 millones, que es el total de su [anuncio de adjudicación en TED](https://ted.europa.eu/es/notice/-/detail/314397-2020). `parse.js` ya no las suma.
+
+No se tocan las adjudicaciones repetidas sin número de lote, porque de ellas no se compara el lote.
+
 ### Contratos de compradores del Estado cargados desde TED
 
-El filtro de `scripts/lib/filtro-cam.js` solo evita que se carguen en adelante: los 178 contratos de la Administración del Estado y sus entidades que ya están publicados siguen en los datos. No es una corrección numerada; se retiran con `eliminar-contratos.js` cuando Paulo lo confirme. **Pendiente.** Con un fichero con sus ids, uno por línea:
+El filtro de `scripts/lib/filtro-cam.js` solo evita que se carguen en adelante: los 178 contratos de la Administración del Estado y sus entidades que ya están publicados siguen en los datos. No es una corrección numerada; se retiran con `eliminar-contratos.js` cuando Paulo lo confirme. **Pendiente.** Incluyen el de la UNED; los del Consorcio Madroño, que la nombra, son de las universidades de la Comunidad de Madrid y se quedan. Con un fichero con sus ids, uno por línea:
 
 ```bash
 node scripts/eliminar-contratos.js --archivo=ids.txt --motivo="Comprador del Estado, no de la Comunidad de Madrid" --confirmar=178
