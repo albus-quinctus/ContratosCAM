@@ -19,7 +19,9 @@
  *
  * Salida:  data/trabajo/contratos/ (un fichero por año, ver lib/almacen-contratos.js)
  *
- * Uso: node scripts/transform.js
+ * Uso: node scripts/transform.js [--historico]
+ *   Con --historico (carga histórica) no anota fecha_alta en los contratos nuevos,
+ *   para que no salgan como altas en los feeds Atom.
  */
 
 import fs from 'fs';
@@ -27,6 +29,7 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 import { dirVigente, leerContratos, guardarContratos, tamanoContratosKb, idsEliminados, TRABAJO_DIR, TIPO_CARGA } from './lib/almacen-contratos.js';
 import { integrarLote, ordenarContratos, idDeContrato, normalizarFechaVersion } from './lib/integrar-lote.js';
+import { OPCION_HISTORICO } from './lib/argumentos.js';
 import { FUENTE } from './lib/fuentes.js';
 import { esFechaImposible } from './lib/fechas.js';
 import { ESTADOS_XML, ESTADOS_TED, derivarEstado } from './lib/estados.js';
@@ -523,7 +526,9 @@ async function main() {
     console.log(`   🚫 Omitidos ${todosLosContratos.length - lote.length} contratos eliminados anteriormente`);
   }
 
-  const { contratos, resumen } = integrarLote(almacenados, lote);
+  const fechaCarga = new Date().toISOString();
+  const esCargaHistorica = process.argv.includes(OPCION_HISTORICO);
+  const { contratos, resumen } = integrarLote(almacenados, lote, esCargaHistorica ? undefined : fechaCarga);
   console.log(`   ➕ Añadidos: ${resumen.anadidos}`);
   console.log(`   ✏️  Modificados: ${resumen.modificados}`);
   console.log(`   = Sin cambios: ${resumen.sin_cambios}`);
@@ -545,7 +550,7 @@ async function main() {
   const fechasOrigen = todosLosContratos.map(c => c.fecha_actualizacion).filter(Boolean).sort();
   const carga = hayCambios ? {
     tipo: TIPO_CARGA.INTEGRACION,
-    fecha: new Date().toISOString(),
+    fecha: fechaCarga,
     lote: { [FUENTE.PLACSP]: contratosNormalizados.length, [FUENTE.TED]: contratosTED.length },
     periodo_origen: { desde: fechasOrigen[0] || null, hasta: fechasOrigen[fechasOrigen.length - 1] || null },
     ...resumen,

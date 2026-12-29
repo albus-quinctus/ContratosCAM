@@ -19,6 +19,8 @@
  *   sobre.html.
  * - Genera las cifras de cada organismo (organismos/, un fichero por organismo
  *   más su índice), que muestra organismo.html.
+ * - Genera los feeds Atom de los contratos nuevos (_site/data/feeds/, ver
+ *   scripts/lib/feeds-web.js).
  * - Genera las descargas de datos.html (_site/data/descargas/): un CSV por año
  *   y su índice. Los JSON de cada año son los ya copiados.
  * - Genera las páginas de cada idioma (la raíz y p. ej. _site/en/) a partir de
@@ -48,6 +50,8 @@ import {
 } from './lib/datos-web.js';
 import { CalculosCAM, RankingCAM, Comun } from './lib/calculos-web.js';
 import { anotarDuplicados } from './lib/duplicados.js';
+import { RUTA_FEEDS, ARCHIVO_INDICE_FEEDS, feedsWeb } from './lib/feeds-web.js';
+import { CAMPO_FECHA_ALTA } from './lib/origen-campos.js';
 import { ARCHIVO_INDICADORES, calcularIndicadores } from './lib/indicadores.js';
 import { buscarNifsEnCarpeta } from './lib/privacidad.js';
 
@@ -59,6 +63,7 @@ const SALIDA_DIR = path.join(RAIZ, '_site');
 const SALIDA_DATA_DIR = path.join(SALIDA_DIR, 'data/processed');
 const SALIDA_DATOS_WEB_DIR = path.join(SALIDA_DIR, RUTA_DATOS_WEB);
 const SALIDA_DESCARGAS_DIR = path.join(SALIDA_DIR, RUTA_DESCARGAS);
+const SALIDA_FEEDS_DIR = path.join(SALIDA_DIR, RUTA_FEEDS);
 const SALIDA_CONTRATOS_DIR = path.join(SALIDA_DATA_DIR, path.relative(DATA_DIR, PUBLICADO_DIR));
 
 const BYTES_POR_KB = 1024;
@@ -164,7 +169,7 @@ function leerGeneradoEn() {
  * año, más su índice, los resúmenes de la portada y del ranking, los
  * indicadores y la completitud) a partir de los contratos publicados. Las copias de un
  * contrato pueden estar en años distintos, así que se leen todos antes.
- * @returns {{ generadoEn: string|null, porAnio: Array<{ entrada: object, contratos: object[] }>, porDefecto: string[], numListados: number, numTrozos: number, bytes: number, bytesResumen: number, bytesResumenRanking: number, bytesIndicadores: number, bytesCompletitud: number, numOrganismos: number, bytesIndiceOrganismos: number, bytesMayorOrganismo: number }}
+ * @returns {{ generadoEn: string|null, porAnio: Array<{ entrada: object, contratos: object[] }>, filas: object[], porDefecto: string[], numListados: number, numTrozos: number, bytes: number, bytesResumen: number, bytesResumenRanking: number, bytesIndicadores: number, bytesCompletitud: number, numOrganismos: number, bytesIndiceOrganismos: number, bytesMayorOrganismo: number }}
  */
 function generarDatosWeb() {
   let bytes = 0;
@@ -221,7 +226,7 @@ function generarDatosWeb() {
     bytes += bytesFicha;
   }
   return {
-    generadoEn, porAnio: porAnioAnotado,
+    generadoEn, porAnio: porAnioAnotado, filas: filasTodas,
     porDefecto: indice.porDefecto, numListados: entradasIndice.length, numTrozos, bytes,
     bytesResumen, bytesResumenRanking, bytesIndicadores, bytesCompletitud,
     numOrganismos: organismos.fichas.length, bytesIndiceOrganismos, bytesMayorOrganismo,
@@ -255,6 +260,25 @@ function generarDescargas(porAnio, generadoEn) {
   });
   bytes += escribirJson(path.join(SALIDA_DESCARGAS_DIR, ARCHIVO_INDICE_DESCARGAS), indiceDescargas(archivos, generadoEn));
   return { numCsv: archivos.length, bytes };
+}
+
+/**
+ * Escribe en _site/ los feeds Atom y el índice de los de empresa.
+ * @param {ReturnType<typeof generarDatosWeb>} datosWeb
+ * @returns {{ numFeeds: number, numEmpresas: number, bytes: number, bytesIndice: number }}
+ */
+function generarFeeds({ filas, porAnio, generadoEn }) {
+  const fechasAlta = new Map(porAnio.flatMap(({ contratos }) => contratos).map(c => [c.id, c[CAMPO_FECHA_ALTA]]));
+  const { ficheros, indice } = feedsWeb(filas, fechasAlta, { urlSitio: leerUrlSitio(), generadoEn });
+  let bytes = 0;
+  for (const { ruta, contenido } of ficheros) {
+    const destino = path.join(SALIDA_FEEDS_DIR, ruta);
+    fs.mkdirSync(path.dirname(destino), { recursive: true });
+    fs.writeFileSync(destino, contenido);
+    bytes += Buffer.byteLength(contenido);
+  }
+  const bytesIndice = escribirJson(path.join(SALIDA_FEEDS_DIR, ARCHIVO_INDICE_FEEDS), indice);
+  return { numFeeds: ficheros.length, numEmpresas: Object.keys(indice.empresas).length, bytes, bytesIndice };
 }
 
 /**
@@ -345,6 +369,7 @@ function main() {
   const numJsons = copiarWebYDatos();
   const datosWeb = generarDatosWeb();
   const descargas = generarDescargas(datosWeb.porAnio, datosWeb.generadoEn);
+  const feeds = generarFeeds(datosWeb);
   const paginas = generarIdiomas(datosWeb.porDefecto);
   const numRevisados = comprobarPrivacidad();
 
@@ -358,6 +383,8 @@ function main() {
   console.log(`   Organismos: ${datosWeb.numOrganismos} fichas; índice ${(datosWeb.bytesIndiceOrganismos / BYTES_POR_KB).toFixed(1)} KB, ` +
     `la mayor ${(datosWeb.bytesMayorOrganismo / BYTES_POR_KB).toFixed(1)} KB`);
   console.log(`   Descargas: ${descargas.numCsv} CSV y su índice, ${(descargas.bytes / BYTES_POR_MB).toFixed(1)} MB añadidos`);
+  console.log(`   Feeds Atom: ${feeds.numFeeds} (${feeds.numEmpresas} de empresa), ` +
+    `${(feeds.bytes / BYTES_POR_MB).toFixed(1)} MB; índice ${(feeds.bytesIndice / BYTES_POR_KB).toFixed(1)} KB`);
   for (const idioma of IDIOMAS) {
     console.log(`   /${idioma.ruta}: ${paginas.join(', ')}`);
   }

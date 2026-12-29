@@ -13,6 +13,7 @@ import fs from 'fs';
 import path from 'path';
 import crypto from 'crypto';
 import { crearEntorno, ejecutarScript, camposDistintos } from './simular-etl.js';
+import { CAMPO_FECHA_ALTA } from './lib/origen-campos.js';
 import { ejecutarEnEntorno, rutaEnEntorno } from './lib/entorno-temporal.js';
 import { DIR_FIXTURES } from './recortar-fixtures.js';
 import { FEEDS_HISTORICO, EXTENSION_ATOM } from './lib/feeds-placsp.js';
@@ -183,7 +184,9 @@ console.log('\n📋 Desde cero');
   const { codigo, informe } = simular(['--desde-cero', `--informe=${rutaInforme}`]);
   assert('termina sin errores', codigo, 0);
   assertDeep('sigue añadido el quitado de la base', informe.muestra.anadidos, [c.id]);
-  assertDeep('siguen cambiando los otros dos campos', recuento(informe.muestra.campos), [['estado_xml', 1], ['objeto', 1]]);
+  // Desde cero todos entran de nuevo: los que ya estaban, sin fecha de alta, la estrenan
+  assertDeep('siguen cambiando los otros dos campos, y se anota la fecha de alta', recuento(informe.muestra.campos),
+    [['estado_xml', 1], [CAMPO_FECHA_ALTA, esperado.length - 1], ['objeto', 1]]);
   assert('no compara el resto', informe.resto, null);
   comprobarSinRastro();
 }

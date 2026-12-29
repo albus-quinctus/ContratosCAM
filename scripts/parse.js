@@ -30,6 +30,7 @@ import { esFechaImposible } from './lib/fechas.js';
 import { sumarImportes } from './lib/importes.js';
 import { avisarUnidadesDesconocidas, duracionDe } from './lib/duracion.js';
 import { ESQUEMA_NIF, nifDeIdentificadores } from './lib/nif-adjudicatario.js';
+import { OPCION_HISTORICO } from './lib/argumentos.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const RAW_DIR = path.join(__dirname, '../data/raw');
@@ -438,7 +439,7 @@ function listarFicheros(conHistorico) {
 }
 
 async function main() {
-  const conHistorico = process.argv.includes('--historico');
+  const conHistorico = process.argv.includes(OPCION_HISTORICO);
 
   console.log('📄 ContratosCAM — Parseo de feeds Atom');
   console.log('═'.repeat(60));

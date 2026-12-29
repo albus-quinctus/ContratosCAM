@@ -635,6 +635,7 @@ function abrirModal(entrada, disparador) {
         (entrada.esUte ? ' <span class="badge badge--ute">UTE</span>' : '') +
       '</div>' +
       (entrada.nif ? '<div class="modal-empresa-nif">' + esc(t('comun.nif')) + ': ' + esc(entrada.nif) + '</div>' : '') +
+      '<p class="modal-empresa-feed" hidden><a>' + esc(t('comun.suscribirseAtom')) + '</a></p>' +
     '</div>' +
     uteHtml +
     '<hr class="modal-divider" />' +
@@ -687,6 +688,20 @@ function abrirModal(entrada, disparador) {
 
   abrirDialogoDetalle(disparador);
   rellenarDetalle(contratosModal, peticion);
+  mostrarFeed(entrada.clave, peticion);
+}
+
+/**
+ * Muestra el enlace al feed de la empresa del modal, si tiene.
+ * @param {string} clave
+ * @param {number} peticion - Número del modal que lo pide (ver ultimoModal)
+ */
+async function mostrarFeed(clave, peticion) {
+  const url = await DatosCAM.cargarFeedEmpresa(clave);
+  if (!url || peticion !== ultimoModal) return;
+  const parrafo = document.querySelector('#modal-content .modal-empresa-feed');
+  parrafo.querySelector('a').href = url;
+  parrafo.hidden = false;
 }
 
 /** Al cerrar el diálogo, los enlaces que se estén cargando dejan de valer. */

@@ -1258,6 +1258,11 @@ body:has(dialog.modal[open]) { overflow: hidden; }
   margin-top: .2rem;
 }
 
+.modal-empresa-feed {
+  font-size: .8rem;
+  margin-top: .2rem;
+}
+
 /* Métricas en el modal: como los datos clave de la apertura */
 .modal-metricas {
   display: grid;
