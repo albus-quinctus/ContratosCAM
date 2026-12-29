@@ -7,6 +7,8 @@ on:
       - 'src/web/**'
       - 'data/processed/**'
       - 'scripts/build-web.js'
+      # build-web.js usa los módulos de scripts/lib (cálculos, fichas, feeds, sitemap)
+      - 'scripts/lib/**'
 
   # Lo reutiliza carga-historica.yml después de subir los datos. Los commits
   # hechos con GITHUB_TOKEN no disparan el push, así que hay que llamarlo.
