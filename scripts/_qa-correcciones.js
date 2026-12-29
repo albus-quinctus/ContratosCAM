@@ -15,6 +15,7 @@ import {
   CORRECCIONES, PATRON_CORRECCION, CAMPO_ID, ID_POR_MOTIVO_ANTERIOR, idsAplicados, aplicarCorreccion,
 } from './correcciones/index.js';
 import { FICHERO_DATOS } from './correcciones/009-relectura-ted.js';
+import { FICHERO_CONTRASTADOS } from './correcciones/014-lotes-sin-numero.js';
 import { PROCEDIMIENTO } from './lib/procedimientos.js';
 import { CODIGO_ESTADO_XML, ESTADOS_XML } from './lib/estados.js';
 import { FUENTE } from './lib/fuentes.js';
@@ -44,6 +45,8 @@ const ID_CPV = '011-cpv-cero-inicial';
 const ID_EXPEDIENTE_TED = '012-expediente-ted';
 /** Los contratos de corregir-datos.js no llevan lotes: la 013 no modifica ninguno */
 const ID_LOTES_REPETIDOS = '013-lotes-repetidos';
+/** Los contratos de corregir-datos.js no llevan lotes: la 014 no modifica ninguno */
+const ID_LOTES_SIN_NUMERO = '014-lotes-sin-numero';
 
 /** Valor de estado_xml que corrige la 003 */
 const ESTADO_XML_PRE_ANTIGUO = 'pre_adjudicacion';
@@ -395,6 +398,43 @@ console.log('\n📋 Tests: corrección de los lotes repetidos');
   }
 }
 
+console.log('\n📋 Tests: corrección de las adjudicaciones repetidas sin número de lote');
+
+{
+  const sinNumero = correccion(ID_LOTES_SIN_NUMERO);
+  const adjudicacion = (cambios = {}) => (
+    { lote: null, adjudicatario: 'Empresa SL', importe: 100, importe_iva: 121, fecha_adjudicacion: '2026-09-01', ...cambios });
+  const repetido = (cambios = {}, lotes = [adjudicacion(), adjudicacion({ adjudicatario: 'EMPRESA, S.L.' })]) => (
+    almacenado(null, { importe: 200, importe_iva: 242, valor_estimado: 150, num_lotes: null, lotes, ...cambios }));
+
+  const corregido = sinNumero.corregir(repetido());
+  assertDeep('si no caben en el valor estimado, queda una, también con IVA',
+    [corregido.lotes, corregido.importe, corregido.importe_iva], [null, 100, 121]);
+  assert('una segunda pasada no cambia nada', sinNumero.corregir(corregido), null);
+  assert('describe la fila', sinNumero.describir(sinNumero.cambio(repetido())),
+    'placsp: se quitan las adjudicaciones repetidas; el importe pasa a la suma sin repeticiones');
+
+  for (const [caso, contrato] of [
+    ['cuya suma cabe en el valor estimado', repetido({ valor_estimado: 200 })],
+    ['cuya adjudicación sola no cabe en el valor estimado', repetido({ valor_estimado: 50 })],
+    ['sin valor estimado', repetido({ valor_estimado: null })],
+    ['con lotes declarados', repetido({ num_lotes: 2 })],
+    ['con número de lote', repetido({}, [adjudicacion({ lote: '1' }), adjudicacion({ lote: '1' })])],
+    ['con otra fecha', repetido({}, [adjudicacion(), adjudicacion({ fecha_adjudicacion: '2026-09-02' })])],
+    ['con alguna adjudicación distinta', repetido({}, [adjudicacion(), adjudicacion(), adjudicacion({ importe: 90 })])],
+  ]) {
+    assert(`no cambia un contrato ${caso}`, sinNumero.corregir(contrato), null);
+  }
+
+  const [contrastado] = JSON.parse(fs.readFileSync(FICHERO_CONTRASTADOS, 'utf8'));
+  const lotesContrastados = [adjudicacion({ importe: contrastado.importe }), adjudicacion({ importe: contrastado.importe })];
+  const enTed = id => repetido({ id, valor_estimado: null }, lotesContrastados);
+  assert('quita la repetida de un contrato contrastado en TED', sinNumero.corregir(enTed(contrastado.id)).lotes, null);
+  assert('…pero no de otro con las mismas adjudicaciones', sinNumero.corregir(enTed('qa-otro')), null);
+  assert('…ni de él si su importe ya no es el contrastado',
+    sinNumero.corregir(repetido({ id: contrastado.id, valor_estimado: null })), null);
+}
+
 console.log('\n📋 Tests: corrección de la limpieza de textos');
 
 {
@@ -507,7 +547,7 @@ console.log('\n📋 Tests: corregir-datos.js con todas las pendientes');
 
   assert('con el número de contratos distintos termina sin errores', ejecutar(['--confirmar=4']).status, 0);
   assertDeep('anota una carga por corrección, en orden',
-    entorno.cargas().map(c => [c[CAMPO_ID], c.modificados]), [[ID_PLACSP, 2], [ID_TED, 1], [ID_ESTADO_XML, 2], [ID_TIPOS, 0], [ID_DURACION, 0], [ID_LIMPIEZA, 0], [ID_SUMA_LOTES, 0], [ID_IVA, 0], [ID_RELECTURA, 0], [ID_NIF_PERSONA, 0], [ID_CPV, 0], [ID_EXPEDIENTE_TED, 0], [ID_LOTES_REPETIDOS, 0]]);
+    entorno.cargas().map(c => [c[CAMPO_ID], c.modificados]), [[ID_PLACSP, 2], [ID_TED, 1], [ID_ESTADO_XML, 2], [ID_TIPOS, 0], [ID_DURACION, 0], [ID_LIMPIEZA, 0], [ID_SUMA_LOTES, 0], [ID_IVA, 0], [ID_RELECTURA, 0], [ID_NIF_PERSONA, 0], [ID_CPV, 0], [ID_EXPEDIENTE_TED, 0], [ID_LOTES_REPETIDOS, 0], [ID_LOTES_SIN_NUMERO, 0]]);
   assertDeep('aplica todas a los contratos',
     entorno.corregidos().map(c => [c.procedimiento, c.estado_xml ?? null]), [
       [PROCEDIMIENTO.ABIERTO_SIMPLIFICADO, ESTADO_XML_PRE],
@@ -529,7 +569,7 @@ console.log('\n📋 Tests: corregir-datos.js con una pendiente que no modifica n
   assert('se confirma con el número de las que sí modifican', entorno.ejecutar(['--confirmar=1']).status, 0);
   assertDeep('…y se anota también',
     entorno.cargas().map(c => [c[CAMPO_ID], c.modificados, c.cambios.length]),
-    [[ID_PLACSP, 1, 1], [ID_TED, 0, 0], [ID_ESTADO_XML, 0, 0], [ID_TIPOS, 0, 0], [ID_DURACION, 0, 0], [ID_LIMPIEZA, 0, 0], [ID_SUMA_LOTES, 0, 0], [ID_IVA, 0, 0], [ID_RELECTURA, 0, 0], [ID_NIF_PERSONA, 0, 0], [ID_CPV, 0, 0], [ID_EXPEDIENTE_TED, 0, 0], [ID_LOTES_REPETIDOS, 0, 0]]);
+    [[ID_PLACSP, 1, 1], [ID_TED, 0, 0], [ID_ESTADO_XML, 0, 0], [ID_TIPOS, 0, 0], [ID_DURACION, 0, 0], [ID_LIMPIEZA, 0, 0], [ID_SUMA_LOTES, 0, 0], [ID_IVA, 0, 0], [ID_RELECTURA, 0, 0], [ID_NIF_PERSONA, 0, 0], [ID_CPV, 0, 0], [ID_EXPEDIENTE_TED, 0, 0], [ID_LOTES_REPETIDOS, 0, 0], [ID_LOTES_SIN_NUMERO, 0, 0]]);
 }
 
 console.log('\n📋 Tests: corregir-datos.js cuando ninguna pendiente modifica contratos');
@@ -578,7 +618,7 @@ console.log('\n📋 Tests: corregir-datos.js con la carga anterior de PLACSP');
   assert('aplica las demás', entorno.ejecutar(['--confirmar=2']).status, 0);
   assertDeep('…sin tocar las etiquetas de PLACSP',
     entorno.corregidos().map(c => [c.procedimiento, c.estado_xml ?? null]), [['negociado', ESTADO_XML_PRE], [null, null]]);
-  assertDeep('…y anota solo las que aplica', entorno.cargas().slice(1).map(c => c[CAMPO_ID]), [ID_TED, ID_ESTADO_XML, ID_TIPOS, ID_DURACION, ID_LIMPIEZA, ID_SUMA_LOTES, ID_IVA, ID_RELECTURA, ID_NIF_PERSONA, ID_CPV, ID_EXPEDIENTE_TED, ID_LOTES_REPETIDOS]);
+  assertDeep('…y anota solo las que aplica', entorno.cargas().slice(1).map(c => c[CAMPO_ID]), [ID_TED, ID_ESTADO_XML, ID_TIPOS, ID_DURACION, ID_LIMPIEZA, ID_SUMA_LOTES, ID_IVA, ID_RELECTURA, ID_NIF_PERSONA, ID_CPV, ID_EXPEDIENTE_TED, ID_LOTES_REPETIDOS, ID_LOTES_SIN_NUMERO]);
 }
 
 console.log('\n📋 Tests: corregir-datos.js con la carga anterior de la limpieza de textos');

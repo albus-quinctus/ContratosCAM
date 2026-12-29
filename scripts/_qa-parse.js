@@ -105,7 +105,7 @@ const etiqueta = (nombre, valor) => (valor === undefined ? '' : `
  * Resultado de adjudicación de un lote.
  * Las ofertas y la formalización son opcionales: si no se indican, no se emiten
  * sus etiquetas (el resultado queda sin esos datos).
- * @param {{lote: string, empresa: string, nif: string, importe: number, ofertas?: number, formalizacion?: string, adjudicacion?: string,
+ * @param {{lote?: string, empresa: string, nif: string, importe: number, ofertas?: number, formalizacion?: string, adjudicacion?: string,
  *   pyme?: boolean, ofertaMinima?: number, ofertaMaxima?: number}} datos
  * @returns {string}
  */
@@ -120,7 +120,7 @@ function resultado({ lote, empresa, nif, importe, ofertas, formalizacion, adjudi
           <cac:PartyName><cbc:Name>${empresa}</cbc:Name></cac:PartyName>
         </cac:WinningParty>
         <cac:AwardedTenderedProject>
-          <cbc:ProcurementProjectLotID>${lote}</cbc:ProcurementProjectLotID>
+${etiqueta('cbc:ProcurementProjectLotID', lote)}
           <cac:LegalMonetaryTotal>
             <cbc:TaxExclusiveAmount currencyID="EUR">${importe}</cbc:TaxExclusiveAmount>
             <cbc:PayableAmount currencyID="EUR">${importe * 1.21}</cbc:PayableAmount>
@@ -158,10 +158,10 @@ const TIPO_POR_DEFECTO = '2';
  * Entrada de un feed Atom de PLACSP.
  * El código de procedimiento es opcional: si no se indica, no se emite.
  * La duración también es opcional, y su unidad puede faltar; también el CPV.
- * @param {{expediente: string, jerarquia: string[], identificadores?: {esquema: string, id: string}[], resultados?: object[], anuncios?: object[], procedimiento?: string, tipo?: string, duracion?: {valor: number|string, unidad?: string}, tramitacion?: string, finPlazo?: string, cpv?: string}} datos
+ * @param {{expediente: string, jerarquia: string[], identificadores?: {esquema: string, id: string}[], resultados?: object[], anuncios?: object[], procedimiento?: string, tipo?: string, duracion?: {valor: number|string, unidad?: string}, tramitacion?: string, finPlazo?: string, cpv?: string, valorEstimado?: number}} datos
  * @returns {string}
  */
-function entrada({ expediente, jerarquia, identificadores = [], resultados = [], anuncios = [], procedimiento, tipo = TIPO_POR_DEFECTO, duracion, tramitacion, finPlazo, cpv }) {
+function entrada({ expediente, jerarquia, identificadores = [], resultados = [], anuncios = [], procedimiento, tipo = TIPO_POR_DEFECTO, duracion, tramitacion, finPlazo, cpv, valorEstimado }) {
   // La jerarquía se anida de abajo arriba: el primer padre es el más cercano
   const padres = [...jerarquia].reverse().reduce((interior, nombre) => `
         <cac-place-ext:ParentLocatedParty>
@@ -191,7 +191,7 @@ ${identificadores.map(({ esquema, id }) => `
           <cbc:ItemClassificationCode>${cpv}</cbc:ItemClassificationCode>
         </cac:RequiredCommodityClassification>`}
         <cac:BudgetAmount>
-          <cbc:TaxExclusiveAmount currencyID="EUR">5000</cbc:TaxExclusiveAmount>
+          <cbc:TaxExclusiveAmount currencyID="EUR">5000</cbc:TaxExclusiveAmount>${etiqueta('cbc:EstimatedOverallContractAmount', valorEstimado)}
         </cac:BudgetAmount>${duracion === undefined ? '' : `
         <cac:PlannedPeriod>
           <cbc:DurationMeasure${duracion.unidad === undefined ? '' : ` unitCode="${duracion.unidad}"`}>${duracion.valor}</cbc:DurationMeasure>
@@ -325,6 +325,13 @@ const RESULTADOS_REPETIDOS = Object.freeze([
   { ...ADJUDICACION_LOTE_A, empresa: 'Empresa Otra SL' },
 ]);
 
+/** La misma adjudicación sin número de lote, con un valor estimado en el que caben o no las dos */
+const ADJUDICACION_SIN_LOTE = Object.freeze({ empresa: 'Empresa Repetida SL', nif: 'B66666666', importe: 500 });
+const SIN_NUMERO = Object.freeze([
+  { expediente: 'CAM-SIN-LOTE-NO-CABEN', caso: 'una sola si las dos no caben en el valor estimado', valorEstimado: 700, esperada: [1, 500] },
+  { expediente: 'CAM-SIN-LOTE-CABEN', caso: 'las dos si caben en el valor estimado', valorEstimado: 1000, esperada: [2, 1000] },
+]);
+
 // Feed semanal de perfiles: un contrato de la CAM con dos lotes y otro de fuera de la CAM
 fs.writeFileSync(path.join(RAIZ, 'data/raw', ficheroSemanal(FEED_PERFILES)), feed([
   entrada({
@@ -348,6 +355,12 @@ fs.writeFileSync(path.join(RAIZ, 'data/raw', ficheroSemanal(FEED_PERFILES)), fee
     jerarquia: JERARQUIA_CAM,
     resultados: RESULTADOS_REPETIDOS,
   }),
+  ...SIN_NUMERO.map(({ expediente, valorEstimado }) => entrada({
+    expediente,
+    jerarquia: JERARQUIA_CAM,
+    valorEstimado,
+    resultados: [ADJUDICACION_SIN_LOTE, ADJUDICACION_SIN_LOTE],
+  })),
   // Desierto: 0 ofertas y sin formalizar
   entrada({
     expediente: 'CAM-DESIERTO',
@@ -802,6 +815,10 @@ console.log('\n📋 Tests: parseo del feed semanal');
     repetidos.adjudicaciones.map(a => [a.lote, a.adjudicatario, a.importe_adjudicacion]),
     [['3', 'Empresa Repetida SL', 500], ['4', 'Empresa Repetida SL', 500], ['3', 'Empresa Repetida SL', 200], ['3', 'Empresa Otra SL', 500]]);
   assert('…ni la suma en el importe', repetidos.importe_adjudicacion, 1700);
+  for (const { expediente, caso, esperada } of SIN_NUMERO) {
+    assertDeep(`sin número de lote, ${caso}`,
+      [contratos[expediente].adjudicaciones.length, contratos[expediente].importe_adjudicacion], esperada);
+  }
   assert('un contrato desierto tiene 0 ofertas', contratos['CAM-DESIERTO'].num_ofertas, OFERTAS_DESIERTO);
   assert('…y ninguna formalización', contratos['CAM-DESIERTO'].fecha_formalizacion, null);
   assert('sin resultados no hay ofertas', contratos['CAM-SEMANAL-AGREGADAS'].num_ofertas, null);
