@@ -1814,7 +1814,7 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": "A78951993",
-    "categoria_organismo": "otros"
+    "categoria_organismo": "entes_cam"
   },
   {
     "id": "84f7e78a4be4",
@@ -1931,7 +1931,7 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": "B82140658",
-    "categoria_organismo": "consejerias"
+    "categoria_organismo": "empresas_municipales"
   },
   {
     "id": "8e8e936aa75c",
@@ -2513,7 +2513,7 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": "B81480352",
-    "categoria_organismo": "otros"
+    "categoria_organismo": "entes_cam"
   },
   {
     "id": "ed918a444add",
@@ -2623,7 +2623,7 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": "B86022738",
-    "categoria_organismo": "otros"
+    "categoria_organismo": "entes_cam"
   },
   {
     "id": "ffbca10f720c",
@@ -3244,7 +3244,7 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": "B87335253",
-    "categoria_organismo": "otros"
+    "categoria_organismo": "entes_cam"
   },
   {
     "id": "3ae2094381ce",
@@ -3881,7 +3881,7 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": "A28021350",
-    "categoria_organismo": "otros"
+    "categoria_organismo": "entes_cam"
   },
   {
     "id": "6145e4ae267d",
@@ -4086,7 +4086,7 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": "B20947610",
-    "categoria_organismo": "otros"
+    "categoria_organismo": "entes_cam"
   },
   {
     "id": "7a21996eb8e3",
@@ -4308,7 +4308,7 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": "pf-00558",
-    "categoria_organismo": "otros"
+    "categoria_organismo": "entes_cam"
   },
   {
     "id": "85b3984739cb",
@@ -5152,7 +5152,7 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": "B65060493",
-    "categoria_organismo": "otros"
+    "categoria_organismo": "entes_cam"
   },
   {
     "id": "f788c1a1d76c",
@@ -5260,7 +5260,7 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": null,
-    "categoria_organismo": "otros"
+    "categoria_organismo": "entes_cam"
   },
   {
     "id": "0a1f2036410f",
@@ -5297,7 +5297,7 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": null,
-    "categoria_organismo": "otros"
+    "categoria_organismo": "entes_cam"
   },
   {
     "id": "1587fe97d251",
@@ -5697,7 +5697,7 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": null,
-    "categoria_organismo": "otros"
+    "categoria_organismo": "salud"
   },
   {
     "id": "2dbf71ecef35",
@@ -5868,7 +5868,7 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": "B86260882",
-    "categoria_organismo": "empresas_municipales"
+    "categoria_organismo": "entes_cam"
   },
   {
     "id": "4256304eff9f",
@@ -6889,7 +6889,7 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": "pf-00859",
-    "categoria_organismo": "otros"
+    "categoria_organismo": "entes_cam"
   },
   {
     "id": "e22ce1fcdd7c",
@@ -6962,7 +6962,7 @@
     "fecha_actualizacion": "2023-12-27T11:03:05.628Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": "ute licuas - coarsa",
+    "entity_id": "ute licuas coarsa",
     "categoria_organismo": "aytos_junta",
     "es_ute": true,
     "miembros_ute": [
@@ -8431,7 +8431,7 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": "B88615331",
-    "categoria_organismo": "otros"
+    "categoria_organismo": "salud"
   },
   {
     "id": "9aeadaa23a8a",
@@ -8505,7 +8505,7 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": "A59432179",
-    "categoria_organismo": "otros"
+    "categoria_organismo": "salud"
   },
   {
     "id": "9d3df184b0ab",
@@ -8653,7 +8653,7 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": "A79427241",
-    "categoria_organismo": "otros"
+    "categoria_organismo": "entes_cam"
   },
   {
     "id": "a6b471abe4da",
@@ -9170,7 +9170,7 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": "A86895075",
-    "categoria_organismo": "otros"
+    "categoria_organismo": "entes_cam"
   },
   {
     "id": "f171a4ebed20",
@@ -9324,8 +9324,8 @@
     "importe": 840000,
     "importe_iva": 1016400,
     "valor_estimado": 924000,
-    "cpv": "9310000",
-    "cpv_descripcion": null,
+    "cpv": "09310000",
+    "cpv_descripcion": "Productos petrolíferos y combustibles",
     "duracion_meses": 12,
     "num_lotes": null,
     "lotes": null,
@@ -9380,7 +9380,7 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": null,
-    "categoria_organismo": "otros"
+    "categoria_organismo": "entes_cam"
   },
   {
     "id": "fa7c22a17b25",
@@ -9750,7 +9750,7 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": "pf-00105",
-    "categoria_organismo": "otros"
+    "categoria_organismo": "entes_cam"
   },
   {
     "id": "13838c82a376",
@@ -11027,7 +11027,7 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": "A08015646",
-    "categoria_organismo": "otros"
+    "categoria_organismo": "salud"
   },
   {
     "id": "8dfa05f7fee4",
@@ -11321,8 +11321,8 @@
     "importe": 47304115,
     "importe_iva": null,
     "valor_estimado": 52242875,
-    "cpv": "9123000",
-    "cpv_descripcion": null,
+    "cpv": "09123000",
+    "cpv_descripcion": "Productos petrolíferos y combustibles",
     "duracion_meses": 15,
     "num_lotes": null,
     "lotes": null,
@@ -11340,7 +11340,7 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": "A61797536",
-    "categoria_organismo": "otros"
+    "categoria_organismo": "entes_cam"
   },
   {
     "id": "b1b53cfa60e8",
@@ -11968,8 +11968,8 @@
     "importe": 139471.56,
     "importe_iva": null,
     "valor_estimado": 154220,
-    "cpv": "9211000",
-    "cpv_descripcion": "Servicios recreativos y culturales",
+    "cpv": "09211000",
+    "cpv_descripcion": "Productos petrolíferos y combustibles",
     "duracion_meses": 30,
     "num_lotes": null,
     "lotes": null,
@@ -11987,7 +11987,7 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": "D60295417",
-    "categoria_organismo": "otros"
+    "categoria_organismo": "entes_cam"
   },
   {
     "id": "0cbbc61f5167",
@@ -12399,7 +12399,7 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": null,
-    "categoria_organismo": "otros"
+    "categoria_organismo": "entes_cam"
   },
   {
     "id": "44c0fc9c1153",
@@ -12436,7 +12436,7 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": "G28639383",
-    "categoria_organismo": "otros"
+    "categoria_organismo": "entes_cam"
   },
   {
     "id": "4518700693af",
@@ -12952,8 +12952,8 @@
     "importe": 26447.01,
     "importe_iva": 32000.88,
     "valor_estimado": 33618.27,
-    "cpv": "9332000",
-    "cpv_descripcion": null,
+    "cpv": "09332000",
+    "cpv_descripcion": "Productos petrolíferos y combustibles",
     "duracion_meses": 6,
     "num_lotes": null,
     "lotes": null,
@@ -13536,7 +13536,7 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": "B05234703",
-    "categoria_organismo": "otros"
+    "categoria_organismo": "entes_cam"
   },
   {
     "id": "b25915119832",
@@ -15201,7 +15201,7 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": null,
-    "categoria_organismo": "otros"
+    "categoria_organismo": "entes_cam"
   },
   {
     "id": "c18b3e3db794",
@@ -17279,8 +17279,8 @@
     "importe": 29697.66,
     "importe_iva": null,
     "valor_estimado": 41580,
-    "cpv": "9211640",
-    "cpv_descripcion": "Servicios recreativos y culturales",
+    "cpv": "09211640",
+    "cpv_descripcion": "Productos petrolíferos y combustibles",
     "duracion_meses": 30,
     "num_lotes": null,
     "lotes": null,
@@ -17298,7 +17298,7 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": "B83103283",
-    "categoria_organismo": "otros"
+    "categoria_organismo": "entes_cam"
   },
   {
     "id": "5496c910eed8",
@@ -17989,7 +17989,7 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": "A28017895",
-    "categoria_organismo": "otros"
+    "categoria_organismo": "entes_cam"
   },
   {
     "id": "d38258e55bb8",
@@ -18125,7 +18125,7 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": "B87919882",
-    "categoria_organismo": "otros"
+    "categoria_organismo": "entes_cam"
   },
   {
     "id": "e486cacf44fb",
@@ -20072,7 +20072,7 @@
     "fecha_actualizacion": "2023-12-19T08:45:24.206Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": "wavecom - solucoes radio sa",
+    "entity_id": "wavecom solucoes radio sa",
     "categoria_organismo": "aytos_pleno"
   },
   {
@@ -20183,7 +20183,7 @@
     "fecha_actualizacion": "2023-12-18T13:54:21.810Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": "E87596276",
+    "entity_id": "B87596276",
     "categoria_organismo": "distritos_madrid"
   },
   {
@@ -20702,7 +20702,7 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": "A16954893",
-    "categoria_organismo": "otros"
+    "categoria_organismo": "entes_cam"
   },
   {
     "id": "34c1b5ac674b",
@@ -21016,8 +21016,8 @@
     "importe": 576033.06,
     "importe_iva": 697000,
     "valor_estimado": 1152066.12,
-    "cpv": "9123000",
-    "cpv_descripcion": null,
+    "cpv": "09123000",
+    "cpv_descripcion": "Productos petrolíferos y combustibles",
     "duracion_meses": 1,
     "num_lotes": 2,
     "lotes": [
@@ -21728,8 +21728,8 @@
     "importe": 35000,
     "importe_iva": 42350,
     "valor_estimado": 70000,
-    "cpv": "9123000",
-    "cpv_descripcion": null,
+    "cpv": "09123000",
+    "cpv_descripcion": "Productos petrolíferos y combustibles",
     "duracion_meses": 1,
     "num_lotes": null,
     "lotes": null,
@@ -23862,7 +23862,7 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": "circa contemporary circus",
-    "categoria_organismo": "otros"
+    "categoria_organismo": "entes_cam"
   },
   {
     "id": "c5c347425430",
@@ -27702,8 +27702,8 @@
     "importe": 13040.7,
     "importe_iva": 14344.77,
     "valor_estimado": 19108,
-    "cpv": "3451300",
-    "cpv_descripcion": "Vehículos y equipos de transporte",
+    "cpv": "03451300",
+    "cpv_descripcion": "Productos agrícolas y ganaderos",
     "duracion_meses": null,
     "num_lotes": 1,
     "lotes": null,
@@ -28475,7 +28475,7 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": "B88071915",
-    "categoria_organismo": "ayto_madrid"
+    "categoria_organismo": "entes_cam"
   },
   {
     "id": "2a7fc7b576ea",
@@ -30492,7 +30492,7 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": "B47042262",
-    "categoria_organismo": "ayto_madrid"
+    "categoria_organismo": "entes_cam"
   },
   {
     "id": "83543a18a80a",
@@ -33464,8 +33464,8 @@
     "importe": 717908.2,
     "importe_iva": 868668.92,
     "valor_estimado": 4971636.91,
-    "cpv": "9310000",
-    "cpv_descripcion": null,
+    "cpv": "09310000",
+    "cpv_descripcion": "Productos petrolíferos y combustibles",
     "duracion_meses": 1,
     "num_lotes": null,
     "lotes": null,
@@ -33772,8 +33772,8 @@
     "importe": 55328.77,
     "importe_iva": 60861.65,
     "valor_estimado": 59988.55,
-    "cpv": "3451100",
-    "cpv_descripcion": "Vehículos y equipos de transporte",
+    "cpv": "03451100",
+    "cpv_descripcion": "Productos agrícolas y ganaderos",
     "duracion_meses": null,
     "num_lotes": null,
     "lotes": null,
@@ -36698,8 +36698,8 @@
     "importe": 53180,
     "importe_iva": 55839,
     "valor_estimado": 55840,
-    "cpv": "9111400",
-    "cpv_descripcion": null,
+    "cpv": "09111400",
+    "cpv_descripcion": "Productos petrolíferos y combustibles",
     "duracion_meses": 1,
     "num_lotes": null,
     "lotes": null,
@@ -37676,7 +37676,7 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": "A28843159",
-    "categoria_organismo": "consejerias"
+    "categoria_organismo": "empresas_municipales"
   },
   {
     "id": "536b5abfb68c",
@@ -42106,7 +42106,7 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": "B86431541",
-    "categoria_organismo": "ayto_madrid"
+    "categoria_organismo": "entes_cam"
   },
   {
     "id": "3bb463c7e8bd",
@@ -44005,8 +44005,8 @@
     "importe": 650000,
     "importe_iva": 786500,
     "valor_estimado": 1300000,
-    "cpv": "9123000",
-    "cpv_descripcion": null,
+    "cpv": "09123000",
+    "cpv_descripcion": "Productos petrolíferos y combustibles",
     "duracion_meses": 12,
     "num_lotes": null,
     "lotes": null,
@@ -45075,8 +45075,8 @@
     "importe": 2232.53,
     "importe_iva": 2455.78,
     "valor_estimado": 2232.53,
-    "cpv": "3451000",
-    "cpv_descripcion": "Vehículos y equipos de transporte",
+    "cpv": "03451000",
+    "cpv_descripcion": "Productos agrícolas y ganaderos",
     "duracion_meses": 1,
     "num_lotes": null,
     "lotes": null,
@@ -45247,7 +45247,7 @@
     "fecha_actualizacion": "2023-11-23T16:26:24.840Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": "ute cota cero estudios urbanos y territoriales slp - ingenieria y estudios mediterraneo slp",
+    "entity_id": "ute cota cero estudios urbanos y territoriales slp ingenieria y estudios mediterraneo slp",
     "categoria_organismo": "ayto_madrid",
     "es_ute": true,
     "miembros_ute": [
@@ -45455,7 +45455,7 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": "A48743207",
-    "categoria_organismo": "consejerias"
+    "categoria_organismo": "empresas_municipales"
   },
   {
     "id": "4a2a1fb4757b",
@@ -46155,7 +46155,7 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": "B83054072",
-    "categoria_organismo": "consejerias"
+    "categoria_organismo": "empresas_municipales"
   },
   {
     "id": "c06d64ad5fd9",
@@ -48083,7 +48083,7 @@
     "fecha_actualizacion": "2023-11-21T09:19:30.980Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": "ute cota cero estudios urbanos y territoriales slp - ingenieria y estudios mediterraneo slp",
+    "entity_id": "ute cota cero estudios urbanos y territoriales slp ingenieria y estudios mediterraneo slp",
     "categoria_organismo": "ayto_madrid",
     "es_ute": true,
     "miembros_ute": [
@@ -48813,7 +48813,7 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": "A15168156",
-    "categoria_organismo": "otros"
+    "categoria_organismo": "entes_cam"
   },
   {
     "id": "819d9907839e",
@@ -49562,7 +49562,7 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": null,
-    "categoria_organismo": "empresas_municipales"
+    "categoria_organismo": "entes_cam"
   },
   {
     "id": "e6b19fd758ea",
@@ -49986,8 +49986,8 @@
     "importe": 743801.65,
     "importe_iva": 900000,
     "valor_estimado": 2008264.48,
-    "cpv": "9100000",
-    "cpv_descripcion": null,
+    "cpv": "09100000",
+    "cpv_descripcion": "Productos petrolíferos y combustibles",
     "duracion_meses": 2,
     "num_lotes": null,
     "lotes": null,
@@ -52357,8 +52357,8 @@
     "importe": 3238095.24,
     "importe_iva": 3400000,
     "valor_estimado": 7771428.57,
-    "cpv": "9123000",
-    "cpv_descripcion": null,
+    "cpv": "09123000",
+    "cpv_descripcion": "Productos petrolíferos y combustibles",
     "duracion_meses": 1,
     "num_lotes": null,
     "lotes": null,
@@ -53395,7 +53395,7 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": "B83804989",
-    "categoria_organismo": "otros"
+    "categoria_organismo": "entes_cam"
   },
   {
     "id": "d85a857bec6b",
@@ -60337,8 +60337,8 @@
     "importe": 34000,
     "importe_iva": 37400,
     "valor_estimado": 136000,
-    "cpv": "3321000",
-    "cpv_descripcion": "Equipamiento médico y farmacéutico",
+    "cpv": "03321000",
+    "cpv_descripcion": "Productos agrícolas y ganaderos",
     "duracion_meses": 1,
     "num_lotes": null,
     "lotes": null,
@@ -60411,8 +60411,8 @@
     "importe": 110000,
     "importe_iva": 133100,
     "valor_estimado": 220000,
-    "cpv": "9134000",
-    "cpv_descripcion": null,
+    "cpv": "09134000",
+    "cpv_descripcion": "Productos petrolíferos y combustibles",
     "duracion_meses": 2,
     "num_lotes": null,
     "lotes": null,
@@ -61467,7 +61467,7 @@
     "fecha_actualizacion": "2023-11-13T11:29:10.495Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": "eulen sa - inllama sa",
+    "entity_id": "eulen sa inllama sa",
     "categoria_organismo": "distritos_madrid"
   },
   {
@@ -62458,7 +62458,7 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": "A28122125",
-    "categoria_organismo": "ayto_madrid"
+    "categoria_organismo": "entes_cam"
   },
   {
     "id": "078a2f5ce5ac",
@@ -62789,8 +62789,8 @@
     "importe": 19680,
     "importe_iva": 19680,
     "valor_estimado": 11355.37,
-    "cpv": "3000000",
-    "cpv_descripcion": "Equipos informáticos y suministros",
+    "cpv": "03000000",
+    "cpv_descripcion": "Productos agrícolas y ganaderos",
     "duracion_meses": 5,
     "num_lotes": null,
     "lotes": null,
@@ -65524,8 +65524,8 @@
     "importe": 31500,
     "importe_iva": 33075,
     "valor_estimado": 126000,
-    "cpv": "9111400",
-    "cpv_descripcion": null,
+    "cpv": "09111400",
+    "cpv_descripcion": "Productos petrolíferos y combustibles",
     "duracion_meses": 1,
     "num_lotes": null,
     "lotes": null,
@@ -69271,7 +69271,7 @@
     "fecha_actualizacion": "2023-11-06T09:56:17.646Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": "valoriza servicios medioambientales sa- constructora san jose sa-el ejidillo viveros integrales sl",
+    "entity_id": "valoriza servicios medioambientales sa constructora san jose sa-el ejidillo viveros integrales sl",
     "categoria_organismo": "ayto_madrid"
   },
   {
@@ -69790,7 +69790,7 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": null,
-    "categoria_organismo": "ayto_madrid"
+    "categoria_organismo": "entes_cam"
   },
   {
     "id": "5fc8fe6dad6e",
@@ -70030,8 +70030,8 @@
     "importe": 19500,
     "importe_iva": 23595,
     "valor_estimado": 19500,
-    "cpv": "3321000",
-    "cpv_descripcion": "Equipamiento médico y farmacéutico",
+    "cpv": "03321000",
+    "cpv_descripcion": "Productos agrícolas y ganaderos",
     "duracion_meses": null,
     "num_lotes": null,
     "lotes": null,
@@ -70365,31 +70365,14 @@
     "estado_xml": "resuelto",
     "estado_verificado_en": null,
     "organismo": "Área de Gobierno de Políticas de Vivienda del Ayuntamiento de Madrid",
-    "importe": 80336.9,
-    "importe_iva": 97199.3,
+    "importe": 40168.45,
+    "importe_iva": 48599.65,
     "valor_estimado": 40168.45,
     "cpv": "71000000",
     "cpv_descripcion": "Servicios de arquitectura e ingeniería",
     "duracion_meses": 12,
     "num_lotes": null,
-    "lotes": [
-      {
-        "lote": null,
-        "adjudicatario": "DIEGO MARTÍN SÁNCHEZ Y NOEMÍ GÓMEZ LOBO, UNIÓN TEMPORAL DE EMPRESARIOS, LEY 18/1982 DE 26 DE MAYO",
-        "nif_adjudicatario": "***5767**",
-        "importe": 40168.45,
-        "importe_iva": 48599.65,
-        "fecha_adjudicacion": "2023-10-11"
-      },
-      {
-        "lote": null,
-        "adjudicatario": "DIEGO MARTÍN SÁNCHEZ Y NOEMÍ GÓMEZ LOBO, UNIÓN TEMPORAL DE EMPRESARIOS, LEY 18/1982 DE 26 DE MAYO",
-        "nif_adjudicatario": "U13809447",
-        "importe": 40168.45,
-        "importe_iva": 48599.65,
-        "fecha_adjudicacion": "2023-10-11"
-      }
-    ],
+    "lotes": null,
     "adjudicatario": "DIEGO MARTÍN SÁNCHEZ Y NOEMÍ GÓMEZ LOBO, UNIÓN TEMPORAL DE EMPRESARIOS, LEY 18/1982 DE 26 DE MAYO",
     "nif_adjudicatario": "***5767**",
     "fecha_publicacion": "2023-11-06",
@@ -70663,7 +70646,7 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": "A78363496",
-    "categoria_organismo": "ayto_madrid"
+    "categoria_organismo": "entes_cam"
   },
   {
     "id": "e1e87dca88d1",
@@ -72132,8 +72115,8 @@
     "importe": 25000,
     "importe_iva": 30250,
     "valor_estimado": 30000,
-    "cpv": "9111400",
-    "cpv_descripcion": null,
+    "cpv": "09111400",
+    "cpv_descripcion": "Productos petrolíferos y combustibles",
     "duracion_meses": 1,
     "num_lotes": null,
     "lotes": null,
@@ -73305,8 +73288,8 @@
     "importe": 55000,
     "importe_iva": 66550,
     "valor_estimado": 55000,
-    "cpv": "9211000",
-    "cpv_descripcion": "Servicios recreativos y culturales",
+    "cpv": "09211000",
+    "cpv_descripcion": "Productos petrolíferos y combustibles",
     "duracion_meses": 1,
     "num_lotes": null,
     "lotes": null,
@@ -75706,7 +75689,7 @@
     "duracion_meses": 2,
     "num_lotes": null,
     "lotes": null,
-    "adjudicatario": "UTE COTA CERO ESTUDIOS URBANOS Y TERRITORIALES SLP - INGENIERÍA Y ESTUDIOS MEDITERRÁNEOS SLP",
+    "adjudicatario": "UTE COTA CERO ESTUDIOS URBANOS Y TERRITORIALES, S.L.P.- INGENIERIA Y ESTUDIOS MEDITERRÁNEOS, S.L.P.",
     "nif_adjudicatario": null,
     "fecha_publicacion": "2023-10-31",
     "fecha_adjudicacion": "2023-10-27",
@@ -75719,13 +75702,14 @@
     "fecha_actualizacion": "2023-10-31T10:51:33.427Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": "ute cota cero estudios urbanos y territoriales slp - ingenieria y estudios mediterraneos slp",
+    "entity_id": "U16753147",
     "categoria_organismo": "ayto_madrid",
     "es_ute": true,
     "miembros_ute": [
-      "COTA CERO ESTUDIOS URBANOS Y TERRITORIALES SLP",
-      "INGENIERÍA Y ESTUDIOS MEDITERRÁNEOS SLP"
-    ]
+      "COTA CERO ESTUDIOS URBANOS Y TERRITORIALES, S.L.P.",
+      "INGENIERIA Y ESTUDIOS MEDITERRÁNEOS, S.L.P."
+    ],
+    "adjudicatario_original": "UTE COTA CERO ESTUDIOS URBANOS Y TERRITORIALES SLP - INGENIERÍA Y ESTUDIOS MEDITERRÁNEOS SLP"
   },
   {
     "id": "5edc626a152a",
@@ -76232,8 +76216,8 @@
     "importe": 52847.69,
     "importe_iva": 63945.71,
     "valor_estimado": 112453.86,
-    "cpv": "9134000",
-    "cpv_descripcion": null,
+    "cpv": "09134000",
+    "cpv_descripcion": "Productos petrolíferos y combustibles",
     "duracion_meses": 1,
     "num_lotes": null,
     "lotes": null,
@@ -76434,7 +76418,7 @@
     "fecha_actualizacion": "2023-10-31T08:32:11.565Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": "ute eulen sa- andriala sl",
+    "entity_id": "ute eulen sa andriala sl",
     "categoria_organismo": "ayto_madrid",
     "es_ute": true,
     "miembros_ute": [
@@ -77861,7 +77845,7 @@
     "fecha_actualizacion": "2023-10-30T12:39:56.778Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": "ute gestion y ejecucion obra civil sa - eja instalaciones sa",
+    "entity_id": "ute gestion y ejecucion obra civil sa eja instalaciones sa",
     "categoria_organismo": "aytos_alcaldia",
     "es_ute": true,
     "miembros_ute": [
@@ -79366,8 +79350,8 @@
     "importe": 294586.98,
     "importe_iva": 345252.65,
     "valor_estimado": 824918.46,
-    "cpv": "9310000",
-    "cpv_descripcion": null,
+    "cpv": "09310000",
+    "cpv_descripcion": "Productos petrolíferos y combustibles",
     "duracion_meses": 1,
     "num_lotes": null,
     "lotes": null,
@@ -79790,8 +79774,8 @@
     "importe": 53690.25,
     "importe_iva": 64965.2,
     "valor_estimado": 64965.2,
-    "cpv": "3419000",
-    "cpv_descripcion": "Vehículos y equipos de transporte",
+    "cpv": "03419000",
+    "cpv_descripcion": "Productos agrícolas y ganaderos",
     "duracion_meses": 2,
     "num_lotes": null,
     "lotes": null,
@@ -83840,7 +83824,7 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": null,
-    "categoria_organismo": "consejerias"
+    "categoria_organismo": "empresas_municipales"
   },
   {
     "id": "8955cbdcc65f",
@@ -85217,8 +85201,8 @@
     "importe": 113272.48,
     "importe_iva": 137059.7,
     "valor_estimado": 129011.94,
-    "cpv": "9132100",
-    "cpv_descripcion": null,
+    "cpv": "09132100",
+    "cpv_descripcion": "Productos petrolíferos y combustibles",
     "duracion_meses": 2,
     "num_lotes": null,
     "lotes": null,
@@ -86162,8 +86146,8 @@
     "importe": 1494324.58,
     "importe_iva": 1808132.74,
     "valor_estimado": 3586379,
-    "cpv": "9310000",
-    "cpv_descripcion": null,
+    "cpv": "09310000",
+    "cpv_descripcion": "Productos petrolíferos y combustibles",
     "duracion_meses": 24,
     "num_lotes": null,
     "lotes": null,
@@ -86495,8 +86479,8 @@
     "importe": 3369146.78,
     "importe_iva": 4076667.62,
     "valor_estimado": 8085952.28,
-    "cpv": "9310000",
-    "cpv_descripcion": null,
+    "cpv": "09310000",
+    "cpv_descripcion": "Productos petrolíferos y combustibles",
     "duracion_meses": 24,
     "num_lotes": null,
     "lotes": null,
@@ -86754,8 +86738,8 @@
     "importe": 3500000,
     "importe_iva": 4235000,
     "valor_estimado": 7000000,
-    "cpv": "9310000",
-    "cpv_descripcion": null,
+    "cpv": "09310000",
+    "cpv_descripcion": "Productos petrolíferos y combustibles",
     "duracion_meses": 12,
     "num_lotes": null,
     "lotes": null,
@@ -87614,8 +87598,8 @@
     "importe": 751702.46,
     "importe_iva": 826872.72,
     "valor_estimado": 1804085.9,
-    "cpv": "9310000",
-    "cpv_descripcion": null,
+    "cpv": "09310000",
+    "cpv_descripcion": "Productos petrolíferos y combustibles",
     "duracion_meses": 24,
     "num_lotes": null,
     "lotes": null,
@@ -87651,8 +87635,8 @@
     "importe": 30000,
     "importe_iva": 36300,
     "valor_estimado": 90000,
-    "cpv": "3321000",
-    "cpv_descripcion": "Equipamiento médico y farmacéutico",
+    "cpv": "03321000",
+    "cpv_descripcion": "Productos agrícolas y ganaderos",
     "duracion_meses": null,
     "num_lotes": null,
     "lotes": null,
@@ -88322,7 +88306,7 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": null,
-    "categoria_organismo": "ayto_madrid"
+    "categoria_organismo": "entes_cam"
   },
   {
     "id": "5196ebc3c121",
@@ -89292,7 +89276,7 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": "B78487899",
-    "categoria_organismo": "ayto_madrid"
+    "categoria_organismo": "entes_cam"
   },
   {
     "id": "eace7632489e",
@@ -92055,7 +92039,7 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": "A28122125",
-    "categoria_organismo": "consejerias"
+    "categoria_organismo": "empresas_municipales"
   },
   {
     "id": "5dc640caed0e",
@@ -94094,7 +94078,7 @@
     "fecha_actualizacion": "2023-10-13T10:40:30.133Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": "eulen sa - inllama sa",
+    "entity_id": "eulen sa inllama sa",
     "categoria_organismo": "distritos_madrid"
   },
   {
@@ -94537,8 +94521,8 @@
     "importe": 29555282.45,
     "importe_iva": 35761891.76,
     "valor_estimado": 91686872.34,
-    "cpv": "9123000",
-    "cpv_descripcion": null,
+    "cpv": "09123000",
+    "cpv_descripcion": "Productos petrolíferos y combustibles",
     "duracion_meses": 2,
     "num_lotes": null,
     "lotes": null,
@@ -107110,8 +107094,8 @@
     "importe": 16500,
     "importe_iva": 19965,
     "valor_estimado": 16500,
-    "cpv": "3321000",
-    "cpv_descripcion": "Equipamiento médico y farmacéutico",
+    "cpv": "03321000",
+    "cpv_descripcion": "Productos agrícolas y ganaderos",
     "duracion_meses": null,
     "num_lotes": null,
     "lotes": null,
@@ -109058,8 +109042,8 @@
     "estado_xml": "resuelto",
     "estado_verificado_en": null,
     "organismo": "Distrito de Latina",
-    "importe": 34710743.79,
-    "importe_iva": 42000000,
+    "importe": 23140495.86,
+    "importe_iva": 28000000,
     "valor_estimado": 23140495.87,
     "cpv": "45112700",
     "cpv_descripcion": "Trabajos de construcción",
@@ -109094,14 +109078,6 @@
         "lote": "4",
         "adjudicatario": "UTE OBRAS Y SERVICIOS TAGA, S.A. - GESTION Y EJECUCION DE OBRA CIVIL, S.A.U.",
         "nif_adjudicatario": "U00000000",
-        "importe": 11570247.93,
-        "importe_iva": 14000000,
-        "fecha_adjudicacion": "2023-01-31"
-      },
-      {
-        "lote": "4",
-        "adjudicatario": "UTE OBRAS Y SERVICIOS TAGA, S.A. - GESTION Y EJECUCION DE OBRA CIVIL, S.A.U.",
-        "nif_adjudicatario": "U72988306",
         "importe": 11570247.93,
         "importe_iva": 14000000,
         "fecha_adjudicacion": "2023-01-31"
@@ -109361,8 +109337,8 @@
     "importe": 84700,
     "importe_iva": 102487,
     "valor_estimado": 203280,
-    "cpv": "9111400",
-    "cpv_descripcion": null,
+    "cpv": "09111400",
+    "cpv_descripcion": "Productos petrolíferos y combustibles",
     "duracion_meses": 1,
     "num_lotes": null,
     "lotes": null,
@@ -109731,8 +109707,8 @@
     "importe": 79833.71,
     "importe_iva": 96598.79,
     "valor_estimado": 95800.45,
-    "cpv": "9310000",
-    "cpv_descripcion": null,
+    "cpv": "09310000",
+    "cpv_descripcion": "Productos petrolíferos y combustibles",
     "duracion_meses": 1,
     "num_lotes": null,
     "lotes": null,
@@ -109768,8 +109744,8 @@
     "importe": 24037.5,
     "importe_iva": 26441.25,
     "valor_estimado": 55999,
-    "cpv": "3121100",
-    "cpv_descripcion": "Maquinaria y aparatos eléctricos",
+    "cpv": "03121100",
+    "cpv_descripcion": "Productos agrícolas y ganaderos",
     "duracion_meses": 1,
     "num_lotes": null,
     "lotes": null,
@@ -110412,7 +110388,7 @@
     "fecha_actualizacion": "2023-09-29T09:55:45.685Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": "eulen sa - inllama sa",
+    "entity_id": "eulen sa inllama sa",
     "categoria_organismo": "distritos_madrid"
   },
   {
@@ -110638,7 +110614,7 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": "G80096449",
-    "categoria_organismo": "ayto_madrid"
+    "categoria_organismo": "entes_cam"
   },
   {
     "id": "b36bf79119f3",
@@ -111420,7 +111396,7 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": null,
-    "categoria_organismo": "consejerias"
+    "categoria_organismo": "empresas_municipales"
   },
   {
     "id": "32ea062a81c6",
@@ -114486,7 +114462,7 @@
     "fecha_actualizacion": "2023-09-26T08:25:39.176Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": "compania internacional de construccion y diseno sau - ortiz construcciones y proyectos sa",
+    "entity_id": "compania internacional de construccion y diseno sau ortiz construcciones y proyectos sa",
     "categoria_organismo": "ayto_madrid"
   },
   {
@@ -114653,8 +114629,8 @@
     "importe": 375819.69,
     "importe_iva": 454741.82,
     "valor_estimado": 470455.02,
-    "cpv": "9000000",
-    "cpv_descripcion": "Servicios medioambientales",
+    "cpv": "09000000",
+    "cpv_descripcion": "Productos petrolíferos y combustibles",
     "duracion_meses": 4,
     "num_lotes": null,
     "lotes": null,
@@ -116553,8 +116529,8 @@
     "importe": 450845.69,
     "importe_iva": 545523.29,
     "valor_estimado": 479338.85,
-    "cpv": "9332000",
-    "cpv_descripcion": null,
+    "cpv": "09332000",
+    "cpv_descripcion": "Productos petrolíferos y combustibles",
     "duracion_meses": 3,
     "num_lotes": 5,
     "lotes": [
@@ -117431,8 +117407,8 @@
     "importe": 0.1,
     "importe_iva": 0.1,
     "valor_estimado": 8207.1,
-    "cpv": "9211600",
-    "cpv_descripcion": "Servicios recreativos y culturales",
+    "cpv": "09211600",
+    "cpv_descripcion": "Productos petrolíferos y combustibles",
     "duracion_meses": 24,
     "num_lotes": null,
     "lotes": null,
@@ -119908,8 +119884,8 @@
     "importe": 31720.09,
     "importe_iva": 34096.85,
     "valor_estimado": 87427.84,
-    "cpv": "3000000",
-    "cpv_descripcion": "Equipos informáticos y suministros",
+    "cpv": "03000000",
+    "cpv_descripcion": "Productos agrícolas y ganaderos",
     "duracion_meses": null,
     "num_lotes": 5,
     "lotes": [
@@ -119986,8 +119962,8 @@
     "importe": 189549.76,
     "importe_iva": 229355.21,
     "valor_estimado": 377367.3,
-    "cpv": "9132000",
-    "cpv_descripcion": null,
+    "cpv": "09132000",
+    "cpv_descripcion": "Productos petrolíferos y combustibles",
     "duracion_meses": 2,
     "num_lotes": 2,
     "lotes": [
@@ -120751,7 +120727,7 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": null,
-    "categoria_organismo": "ayto_madrid"
+    "categoria_organismo": "entes_cam"
   },
   {
     "id": "969d4fd601e4",
@@ -122003,7 +121979,7 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": null,
-    "categoria_organismo": "ayto_madrid"
+    "categoria_organismo": "entes_cam"
   },
   {
     "id": "697f26dc0b6e",
@@ -122604,7 +122580,7 @@
     "fecha_actualizacion": "2023-09-20T08:58:45.272Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": "eulen sa - inllama sa",
+    "entity_id": "eulen sa inllama sa",
     "categoria_organismo": "distritos_madrid"
   },
   {
@@ -123104,8 +123080,8 @@
     "importe": 3939.8,
     "importe_iva": 4766.19,
     "valor_estimado": 3939.8,
-    "cpv": "3411000",
-    "cpv_descripcion": "Vehículos y equipos de transporte",
+    "cpv": "03411000",
+    "cpv_descripcion": "Productos agrícolas y ganaderos",
     "duracion_meses": 1,
     "num_lotes": null,
     "lotes": null,
@@ -123761,8 +123737,8 @@
     "importe": 13411040.1,
     "importe_iva": 16227358.5,
     "valor_estimado": 13411040.1,
-    "cpv": "9300000",
-    "cpv_descripcion": null,
+    "cpv": "09300000",
+    "cpv_descripcion": "Productos petrolíferos y combustibles",
     "duracion_meses": 15,
     "num_lotes": null,
     "lotes": null,
@@ -124663,7 +124639,7 @@
     "num_ofertas": 7,
     "ted_publication_number": null,
     "entity_id": "A58465774",
-    "categoria_organismo": "otros",
+    "categoria_organismo": "entes_cam",
     "tramitacion": "ordinaria",
     "tramitacion_codigo": "1",
     "estado_codigo": null,
@@ -125978,7 +125954,7 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": "B87612560",
-    "categoria_organismo": "consejerias"
+    "categoria_organismo": "empresas_municipales"
   },
   {
     "id": "15afff9ae140",
@@ -126291,8 +126267,8 @@
     "importe": 6505.78,
     "importe_iva": 7872,
     "valor_estimado": 7872,
-    "cpv": "3411000",
-    "cpv_descripcion": "Vehículos y equipos de transporte",
+    "cpv": "03411000",
+    "cpv_descripcion": "Productos agrícolas y ganaderos",
     "duracion_meses": 1,
     "num_lotes": null,
     "lotes": null,
@@ -127162,7 +127138,7 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": "F66899055",
-    "categoria_organismo": "consejerias"
+    "categoria_organismo": "empresas_municipales"
   },
   {
     "id": "f7a3810cc41c",
@@ -127383,7 +127359,7 @@
     "fecha_actualizacion": "2023-09-14T08:26:21.087Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": "eulen sa - inllama sa",
+    "entity_id": "eulen sa inllama sa",
     "categoria_organismo": "distritos_madrid"
   },
   {
@@ -127531,7 +127507,7 @@
     "fecha_actualizacion": "2023-09-14T10:11:15.846Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": "valoriza servicios medioambientales sa- constructora san jose sa-el ejidillo viveros integrales sl",
+    "entity_id": "valoriza servicios medioambientales sa constructora san jose sa-el ejidillo viveros integrales sl",
     "categoria_organismo": "ayto_madrid"
   },
   {
@@ -131676,7 +131652,7 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": "B83054072",
-    "categoria_organismo": "consejerias"
+    "categoria_organismo": "empresas_municipales"
   },
   {
     "id": "0803d38da6a1",
@@ -134698,8 +134674,8 @@
     "importe": 11230347.64,
     "importe_iva": 13423346.16,
     "valor_estimado": 13476417.18,
-    "cpv": "9310000",
-    "cpv_descripcion": null,
+    "cpv": "09310000",
+    "cpv_descripcion": "Productos petrolíferos y combustibles",
     "duracion_meses": 2,
     "num_lotes": 3,
     "lotes": [
@@ -136166,8 +136142,8 @@
     "importe": 14159.08,
     "importe_iva": 17132.49,
     "valor_estimado": 29840,
-    "cpv": "9123000",
-    "cpv_descripcion": null,
+    "cpv": "09123000",
+    "cpv_descripcion": "Productos petrolíferos y combustibles",
     "duracion_meses": 2,
     "num_lotes": null,
     "lotes": null,
@@ -136351,8 +136327,8 @@
     "importe": 84320,
     "importe_iva": 102027.2,
     "valor_estimado": 202368,
-    "cpv": "9132100",
-    "cpv_descripcion": null,
+    "cpv": "09132100",
+    "cpv_descripcion": "Productos petrolíferos y combustibles",
     "duracion_meses": 24,
     "num_lotes": null,
     "lotes": null,
@@ -137108,8 +137084,8 @@
     "importe": 5615173.82,
     "importe_iva": 6711673.08,
     "valor_estimado": 13476417.18,
-    "cpv": "9310000",
-    "cpv_descripcion": null,
+    "cpv": "09310000",
+    "cpv_descripcion": "Productos petrolíferos y combustibles",
     "duracion_meses": 24,
     "num_lotes": 3,
     "lotes": null,
@@ -137145,8 +137121,8 @@
     "importe": 242294,
     "importe_iva": 293175.74,
     "valor_estimado": 326400.25,
-    "cpv": "9331000",
-    "cpv_descripcion": null,
+    "cpv": "09331000",
+    "cpv_descripcion": "Productos petrolíferos y combustibles",
     "duracion_meses": 5,
     "num_lotes": 2,
     "lotes": [
@@ -137882,8 +137858,8 @@
     "importe": 36000,
     "importe_iva": 43560,
     "valor_estimado": 72000,
-    "cpv": "9134000",
-    "cpv_descripcion": null,
+    "cpv": "09134000",
+    "cpv_descripcion": "Productos petrolíferos y combustibles",
     "duracion_meses": 24,
     "num_lotes": null,
     "lotes": null,
@@ -138925,8 +138901,8 @@
     "importe": 2110997.63,
     "importe_iva": 2554307.12,
     "valor_estimado": 2852163.21,
-    "cpv": "9310000",
-    "cpv_descripcion": null,
+    "cpv": "09310000",
+    "cpv_descripcion": "Productos petrolíferos y combustibles",
     "duracion_meses": 12,
     "num_lotes": null,
     "lotes": null,
@@ -139298,8 +139274,8 @@
     "importe": 3228645.29,
     "importe_iva": 3906660.81,
     "valor_estimado": 4360623.83,
-    "cpv": "9310000",
-    "cpv_descripcion": null,
+    "cpv": "09310000",
+    "cpv_descripcion": "Productos petrolíferos y combustibles",
     "duracion_meses": 12,
     "num_lotes": null,
     "lotes": null,
@@ -139689,8 +139665,8 @@
     "importe": 781117.35,
     "importe_iva": 945152,
     "valor_estimado": 781117.35,
-    "cpv": "9123000",
-    "cpv_descripcion": null,
+    "cpv": "09123000",
+    "cpv_descripcion": "Productos petrolíferos y combustibles",
     "duracion_meses": 3,
     "num_lotes": null,
     "lotes": null,
@@ -140237,7 +140213,7 @@
     "fecha_actualizacion": "2023-09-01T09:46:10.085Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": "constructora san jose sa - el ejidillo viveros integrales sl",
+    "entity_id": "constructora san jose sa el ejidillo viveros integrales sl",
     "categoria_organismo": "aytos_junta"
   },
   {
@@ -141590,8 +141566,8 @@
     "importe": 99000,
     "importe_iva": 119790,
     "valor_estimado": 99000,
-    "cpv": "3321000",
-    "cpv_descripcion": "Equipamiento médico y farmacéutico",
+    "cpv": "03321000",
+    "cpv_descripcion": "Productos agrícolas y ganaderos",
     "duracion_meses": null,
     "num_lotes": null,
     "lotes": null,
@@ -142287,7 +142263,7 @@
     "fecha_actualizacion": "2023-08-31T10:29:01.063Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": "eulen sa - inllama sa",
+    "entity_id": "eulen sa inllama sa",
     "categoria_organismo": "distritos_madrid"
   },
   {
@@ -143027,7 +143003,7 @@
     "fecha_actualizacion": "2023-08-30T12:31:43.898Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": "eulen sa - inllama sa",
+    "entity_id": "eulen sa inllama sa",
     "categoria_organismo": "distritos_madrid"
   },
   {
@@ -143762,8 +143738,8 @@
     "importe": 413223.14,
     "importe_iva": 500000,
     "valor_estimado": null,
-    "cpv": "9310000",
-    "cpv_descripcion": null,
+    "cpv": "09310000",
+    "cpv_descripcion": "Productos petrolíferos y combustibles",
     "duracion_meses": 12,
     "num_lotes": null,
     "lotes": null,
@@ -143985,8 +143961,8 @@
     "importe": 4800,
     "importe_iva": 5808,
     "valor_estimado": 4800,
-    "cpv": "3114200",
-    "cpv_descripcion": "Maquinaria y aparatos eléctricos",
+    "cpv": "03114200",
+    "cpv_descripcion": "Productos agrícolas y ganaderos",
     "duracion_meses": null,
     "num_lotes": null,
     "lotes": null,
@@ -145433,7 +145409,7 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": "B63809560",
-    "categoria_organismo": "ayto_madrid"
+    "categoria_organismo": "entes_cam"
   },
   {
     "id": "ace101fe905e",
@@ -145451,8 +145427,8 @@
     "importe": 97200,
     "importe_iva": 106920,
     "valor_estimado": 360000,
-    "cpv": "3111000",
-    "cpv_descripcion": "Maquinaria y aparatos eléctricos",
+    "cpv": "03111000",
+    "cpv_descripcion": "Productos agrícolas y ganaderos",
     "duracion_meses": 1,
     "num_lotes": null,
     "lotes": null,
@@ -146005,7 +145981,7 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": "A78315850",
-    "categoria_organismo": "consejerias"
+    "categoria_organismo": "empresas_municipales"
   },
   {
     "id": "13173a24d322",
@@ -149926,8 +149902,8 @@
     "importe": 46200,
     "importe_iva": 55902,
     "valor_estimado": 46200,
-    "cpv": "3321000",
-    "cpv_descripcion": "Equipamiento médico y farmacéutico",
+    "cpv": "03321000",
+    "cpv_descripcion": "Productos agrícolas y ganaderos",
     "duracion_meses": 2,
     "num_lotes": 3,
     "lotes": [
@@ -150006,7 +149982,7 @@
     "fecha_actualizacion": "2023-08-23T10:29:00.787Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": "ute eulen sa- andriala sl",
+    "entity_id": "ute eulen sa andriala sl",
     "categoria_organismo": "ayto_madrid",
     "es_ute": true,
     "miembros_ute": [
@@ -150064,8 +150040,8 @@
     "estado_xml": "resuelto",
     "estado_verificado_en": null,
     "organismo": "Empresa Municipal de Transportes de Madrid, S.A.",
-    "importe": 10696000,
-    "importe_iva": 12942160,
+    "importe": 10635000,
+    "importe_iva": 12868350,
     "valor_estimado": 23669800,
     "cpv": "34300000",
     "cpv_descripcion": "Vehículos y equipos de transporte",
@@ -150230,14 +150206,6 @@
         "nif_adjudicatario": "B80713191",
         "importe": 182000,
         "importe_iva": 220220,
-        "fecha_adjudicacion": "2022-07-29"
-      },
-      {
-        "lote": "7",
-        "adjudicatario": "Irizar emobility",
-        "nif_adjudicatario": "B75103515",
-        "importe": 61000,
-        "importe_iva": 73810,
         "fecha_adjudicacion": "2022-07-29"
       },
       {
@@ -154525,7 +154493,7 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": "B83995175",
-    "categoria_organismo": "consejerias"
+    "categoria_organismo": "empresas_municipales"
   },
   {
     "id": "480863408991",
@@ -154654,8 +154622,8 @@
     "importe": 1.18,
     "importe_iva": 1.42,
     "valor_estimado": null,
-    "cpv": "9134000",
-    "cpv_descripcion": null,
+    "cpv": "09134000",
+    "cpv_descripcion": "Productos petrolíferos y combustibles",
     "duracion_meses": null,
     "num_lotes": null,
     "lotes": null,
@@ -155209,8 +155177,8 @@
     "importe": 1.01,
     "importe_iva": 1.22,
     "valor_estimado": null,
-    "cpv": "9134000",
-    "cpv_descripcion": null,
+    "cpv": "09134000",
+    "cpv_descripcion": "Productos petrolíferos y combustibles",
     "duracion_meses": null,
     "num_lotes": null,
     "lotes": null,
@@ -155585,8 +155553,8 @@
     "importe": 1.05,
     "importe_iva": 1.27,
     "valor_estimado": null,
-    "cpv": "9134000",
-    "cpv_descripcion": null,
+    "cpv": "09134000",
+    "cpv_descripcion": "Productos petrolíferos y combustibles",
     "duracion_meses": null,
     "num_lotes": null,
     "lotes": null,
@@ -155622,8 +155590,8 @@
     "importe": 1.03,
     "importe_iva": 1.24,
     "valor_estimado": null,
-    "cpv": "9134000",
-    "cpv_descripcion": null,
+    "cpv": "09134000",
+    "cpv_descripcion": "Productos petrolíferos y combustibles",
     "duracion_meses": null,
     "num_lotes": null,
     "lotes": null,
@@ -155659,8 +155627,8 @@
     "importe": 1.04,
     "importe_iva": 1.26,
     "valor_estimado": null,
-    "cpv": "9134000",
-    "cpv_descripcion": null,
+    "cpv": "09134000",
+    "cpv_descripcion": "Productos petrolíferos y combustibles",
     "duracion_meses": null,
     "num_lotes": null,
     "lotes": null,
@@ -155696,8 +155664,8 @@
     "importe": 1.06,
     "importe_iva": 1.29,
     "valor_estimado": null,
-    "cpv": "9134000",
-    "cpv_descripcion": null,
+    "cpv": "09134000",
+    "cpv_descripcion": "Productos petrolíferos y combustibles",
     "duracion_meses": null,
     "num_lotes": null,
     "lotes": null,
@@ -155751,7 +155719,7 @@
     "fecha_actualizacion": "2023-08-16T10:09:35.843Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": "ute eulen sa- construcciones y estructuras tamar sa",
+    "entity_id": "ute eulen sa construcciones y estructuras tamar sa",
     "categoria_organismo": "distritos_madrid",
     "es_ute": true,
     "miembros_ute": [
@@ -155868,7 +155836,7 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": "B28751584",
-    "categoria_organismo": "ayto_madrid"
+    "categoria_organismo": "entes_cam"
   },
   {
     "id": "ca2e62c50718",
@@ -156051,8 +156019,8 @@
     "importe": 1.02,
     "importe_iva": 1.23,
     "valor_estimado": null,
-    "cpv": "9134000",
-    "cpv_descripcion": null,
+    "cpv": "09134000",
+    "cpv_descripcion": "Productos petrolíferos y combustibles",
     "duracion_meses": null,
     "num_lotes": null,
     "lotes": null,
@@ -157126,7 +157094,7 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": "A28128247",
-    "categoria_organismo": "ayto_madrid"
+    "categoria_organismo": "entes_cam"
   },
   {
     "id": "f5e4634561cd",
@@ -157384,8 +157352,8 @@
     "importe": 35598.5,
     "importe_iva": 43074.18,
     "valor_estimado": 36325,
-    "cpv": "3321000",
-    "cpv_descripcion": "Equipamiento médico y farmacéutico",
+    "cpv": "03321000",
+    "cpv_descripcion": "Productos agrícolas y ganaderos",
     "duracion_meses": 2,
     "num_lotes": null,
     "lotes": null,
@@ -157495,8 +157463,8 @@
     "importe": 465449.38,
     "importe_iva": 563193.75,
     "valor_estimado": 12000000,
-    "cpv": "9310000",
-    "cpv_descripcion": null,
+    "cpv": "09310000",
+    "cpv_descripcion": "Productos petrolíferos y combustibles",
     "duracion_meses": 12,
     "num_lotes": null,
     "lotes": null,
@@ -160076,7 +160044,7 @@
     "fecha_actualizacion": "2023-08-09T12:00:56.299Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": "cyopsa-sisocia sa - corporacion edifintel sa",
+    "entity_id": "cyopsa-sisocia sa corporacion edifintel sa",
     "categoria_organismo": "ayto_madrid"
   },
   {
@@ -160183,8 +160151,8 @@
     "estado_xml": "resuelto",
     "estado_verificado_en": null,
     "organismo": "Área de Gobierno de Cultura, Turismo y Deporte",
-    "importe": 7466665.66,
-    "importe_iva": 7466665.66,
+    "importe": 6666665.66,
+    "importe_iva": 6666665.66,
     "valor_estimado": 6000000,
     "cpv": "22110000",
     "cpv_descripcion": "Material impreso y productos relacionados",
@@ -160265,14 +160233,6 @@
       },
       {
         "lote": "3",
-        "adjudicatario": "UTE CARATEREALPUNTOCOM",
-        "nif_adjudicatario": "U67882977",
-        "importe": 240000,
-        "importe_iva": 240000,
-        "fecha_adjudicacion": "2022-02-08"
-      },
-      {
-        "lote": "3",
         "adjudicatario": "FRAGUA LIBROS, S.L.",
         "nif_adjudicatario": null,
         "importe": 240000,
@@ -160305,14 +160265,6 @@
       },
       {
         "lote": "4",
-        "adjudicatario": "UTE CARATEREALPUNTOCOM",
-        "nif_adjudicatario": "U67882977",
-        "importe": 320000,
-        "importe_iva": 320000,
-        "fecha_adjudicacion": "2022-02-08"
-      },
-      {
-        "lote": "4",
         "adjudicatario": "S.A. DE DISTRIBUCIÓN, EDICIÓN Y LIBRERÍAS (DELSA)",
         "nif_adjudicatario": "A28057230",
         "importe": 320000,
@@ -160339,14 +160291,6 @@
         "lote": "5",
         "adjudicatario": "FRAGUA LIBROS, S.L.",
         "nif_adjudicatario": null,
-        "importe": 240000,
-        "importe_iva": 240000,
-        "fecha_adjudicacion": "2022-02-07"
-      },
-      {
-        "lote": "5",
-        "adjudicatario": "UTE DES-GNO-COL",
-        "nif_adjudicatario": "U67936203",
         "importe": 240000,
         "importe_iva": 240000,
         "fecha_adjudicacion": "2022-02-07"
@@ -160969,7 +160913,7 @@
     "fecha_actualizacion": "2023-08-08T08:13:02.706Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": "ute eulen sa- construcciones y estructuras tamar sa",
+    "entity_id": "ute eulen sa construcciones y estructuras tamar sa",
     "categoria_organismo": "distritos_madrid",
     "es_ute": true,
     "miembros_ute": [
@@ -161147,8 +161091,8 @@
     "importe": 23271476.6,
     "importe_iva": 28158486.69,
     "valor_estimado": 25598624.26,
-    "cpv": "9310000",
-    "cpv_descripcion": null,
+    "cpv": "09310000",
+    "cpv_descripcion": "Productos petrolíferos y combustibles",
     "duracion_meses": 1,
     "num_lotes": null,
     "lotes": null,
@@ -161907,7 +161851,7 @@
     "fecha_actualizacion": "2023-08-07T07:26:22.941Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": "ute cota cero - ingemed",
+    "entity_id": "ute cota cero ingemed",
     "categoria_organismo": "ayto_madrid",
     "es_ute": true,
     "miembros_ute": [
@@ -162042,8 +161986,8 @@
     "importe": 40909.99,
     "importe_iva": 45000,
     "valor_estimado": 40909.09,
-    "cpv": "3321100",
-    "cpv_descripcion": "Equipamiento médico y farmacéutico",
+    "cpv": "03321100",
+    "cpv_descripcion": "Productos agrícolas y ganaderos",
     "duracion_meses": null,
     "num_lotes": null,
     "lotes": null,
@@ -162301,8 +162245,8 @@
     "importe": null,
     "importe_iva": null,
     "valor_estimado": null,
-    "cpv": "9134000",
-    "cpv_descripcion": null,
+    "cpv": "09134000",
+    "cpv_descripcion": "Productos petrolíferos y combustibles",
     "duracion_meses": 12,
     "num_lotes": null,
     "lotes": null,
@@ -162430,7 +162374,7 @@
     "fecha_actualizacion": "2023-08-07T06:09:42.612Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": "ute eulen sa- construcciones y estructuras tamar sa",
+    "entity_id": "ute eulen sa construcciones y estructuras tamar sa",
     "categoria_organismo": "distritos_madrid",
     "es_ute": true,
     "miembros_ute": [
@@ -162565,8 +162509,8 @@
     "importe": 153014.78,
     "importe_iva": 185147.88,
     "valor_estimado": 306029.56,
-    "cpv": "9120000",
-    "cpv_descripcion": null,
+    "cpv": "09120000",
+    "cpv_descripcion": "Productos petrolíferos y combustibles",
     "duracion_meses": 1,
     "num_lotes": null,
     "lotes": null,
@@ -163716,7 +163660,7 @@
     "fecha_actualizacion": "2023-08-03T08:26:06.977Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": "compania internacional de construccion y diseno sau - ortiz construcciones y proyectos sa",
+    "entity_id": "compania internacional de construccion y diseno sau ortiz construcciones y proyectos sa",
     "categoria_organismo": "distritos_madrid"
   },
   {
@@ -163889,8 +163833,8 @@
     "importe": 605774.15,
     "importe_iva": 691916.3,
     "valor_estimado": 696640.27,
-    "cpv": "9123000",
-    "cpv_descripcion": null,
+    "cpv": "09123000",
+    "cpv_descripcion": "Productos petrolíferos y combustibles",
     "duracion_meses": 17,
     "num_lotes": null,
     "lotes": null,
@@ -167120,7 +167064,7 @@
     "fecha_actualizacion": "2023-07-31T10:29:54.367Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": "ute contratas y obras san gregorio sa - obras y servicios rehabitec sl",
+    "entity_id": "ute contratas y obras san gregorio sa obras y servicios rehabitec sl",
     "categoria_organismo": "universidades",
     "es_ute": true,
     "miembros_ute": [
@@ -168679,7 +168623,7 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": "B86229077",
-    "categoria_organismo": "consejerias"
+    "categoria_organismo": "empresas_municipales"
   },
   {
     "id": "13441e6f2c97",
@@ -168753,7 +168697,7 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": "B86229077",
-    "categoria_organismo": "consejerias"
+    "categoria_organismo": "empresas_municipales"
   },
   {
     "id": "3b16d418fe3c",
@@ -168813,7 +168757,7 @@
     "duracion_meses": 6,
     "num_lotes": null,
     "lotes": null,
-    "adjudicatario": "UTE ORTIZ CONSTRUCCIONES Y PROYECTOS, S.A.- ASFALTOS VICÁLVARO, S.L.",
+    "adjudicatario": "UTE ORTIZ CONSTRUCCIONES Y PROYECTOS, S.A. - ASFALTOS VICALVARO, S.L.",
     "nif_adjudicatario": null,
     "fecha_publicacion": "2023-07-28",
     "fecha_adjudicacion": "2023-07-25",
@@ -168826,13 +168770,14 @@
     "fecha_actualizacion": "2023-07-28T11:25:16.968Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": "ute ortiz construcciones y proyectos sa- asfaltos vicalvaro sl",
+    "entity_id": "U02937373",
     "categoria_organismo": "ayto_madrid",
     "es_ute": true,
     "miembros_ute": [
       "ORTIZ CONSTRUCCIONES Y PROYECTOS, S.A.",
-      "ASFALTOS VICÁLVARO, S.L."
-    ]
+      "ASFALTOS VICALVARO, S.L."
+    ],
+    "adjudicatario_original": "UTE ORTIZ CONSTRUCCIONES Y PROYECTOS, S.A.- ASFALTOS VICÁLVARO, S.L."
   },
   {
     "id": "44b44c8070df",
@@ -170188,8 +170133,8 @@
     "estado_xml": "resuelto",
     "estado_verificado_en": null,
     "organismo": "Empresa Municipal de la Vivienda y Suelo de Madrid, S.A.",
-    "importe": 19800104.98,
-    "importe_iva": 23958127,
+    "importe": 16700104.99,
+    "importe_iva": 20207127.02,
     "valor_estimado": 28390178.45,
     "cpv": "50700000",
     "cpv_descripcion": "Servicios de reparación y mantenimiento",
@@ -170217,14 +170162,6 @@
         "nif_adjudicatario": "A27178789",
         "importe": 11600105.01,
         "importe_iva": 14036127.06,
-        "fecha_adjudicacion": "2023-10-17"
-      },
-      {
-        "lote": "2",
-        "adjudicatario": "UTE CENTRALIA 5",
-        "nif_adjudicatario": null,
-        "importe": 3099999.99,
-        "importe_iva": 3750999.98,
         "fecha_adjudicacion": "2023-10-17"
       },
       {
@@ -170433,7 +170370,7 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": "B84168327",
-    "categoria_organismo": "consejerias"
+    "categoria_organismo": "empresas_municipales"
   },
   {
     "id": "4ef9514862e5",
@@ -172165,7 +172102,7 @@
     "num_ofertas": 2,
     "ted_publication_number": null,
     "entity_id": "A80241789",
-    "categoria_organismo": "otros",
+    "categoria_organismo": "entes_cam",
     "tramitacion": "ordinaria",
     "tramitacion_codigo": "1",
     "estado_codigo": null,
@@ -172854,8 +172791,8 @@
     "importe": 1205438.6,
     "importe_iva": 1458580.71,
     "valor_estimado": 2505246,
-    "cpv": "9310000",
-    "cpv_descripcion": null,
+    "cpv": "09310000",
+    "cpv_descripcion": "Productos petrolíferos y combustibles",
     "duracion_meses": 9,
     "num_lotes": null,
     "lotes": null,
@@ -173353,8 +173290,8 @@
     "importe": 1878669.97,
     "importe_iva": 2273190.66,
     "valor_estimado": 2273190.66,
-    "cpv": "9310000",
-    "cpv_descripcion": null,
+    "cpv": "09310000",
+    "cpv_descripcion": "Productos petrolíferos y combustibles",
     "duracion_meses": 1,
     "num_lotes": null,
     "lotes": null,
@@ -173507,8 +173444,8 @@
     "importe": 11406.39,
     "importe_iva": 11406.39,
     "valor_estimado": null,
-    "cpv": "3111000",
-    "cpv_descripcion": "Maquinaria y aparatos eléctricos",
+    "cpv": "03111000",
+    "cpv_descripcion": "Productos agrícolas y ganaderos",
     "duracion_meses": 1,
     "num_lotes": 1,
     "lotes": null,
@@ -174028,7 +173965,7 @@
     "fecha_actualizacion": "2023-07-25T07:04:56.477Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": "ute academic software- software one",
+    "entity_id": "ute academic software software one",
     "categoria_organismo": "universidades",
     "es_ute": true
   },
@@ -175032,8 +174969,8 @@
     "importe": 18644.7,
     "importe_iva": 18644.7,
     "valor_estimado": 18644.7,
-    "cpv": "3400000",
-    "cpv_descripcion": "Vehículos y equipos de transporte",
+    "cpv": "03400000",
+    "cpv_descripcion": "Productos agrícolas y ganaderos",
     "duracion_meses": 5,
     "num_lotes": 2,
     "lotes": [
@@ -176950,8 +176887,8 @@
     "importe": 20275.89,
     "importe_iva": 21086.93,
     "valor_estimado": 27034.52,
-    "cpv": "3210000",
-    "cpv_descripcion": "Equipos de telecomunicaciones",
+    "cpv": "03210000",
+    "cpv_descripcion": "Productos agrícolas y ganaderos",
     "duracion_meses": null,
     "num_lotes": null,
     "lotes": null,
@@ -177182,7 +177119,7 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": "U01885961",
-    "categoria_organismo": "ayto_madrid",
+    "categoria_organismo": "entes_cam",
     "es_ute": true,
     "miembros_ute": [
       "Factoria , Gestión Consultoría S.L.",
@@ -177223,7 +177160,7 @@
     "fecha_actualizacion": "2023-07-20T06:34:48.238Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": "ute imesapi sa - ingenieria obras y tecnologia europea sl",
+    "entity_id": "ute imesapi sa ingenieria obras y tecnologia europea sl",
     "categoria_organismo": "distritos_madrid",
     "es_ute": true,
     "miembros_ute": [
@@ -177420,7 +177357,7 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": "B84975143",
-    "categoria_organismo": "consejerias"
+    "categoria_organismo": "empresas_municipales"
   },
   {
     "id": "e5864665f572",
@@ -180508,7 +180445,7 @@
     "num_ofertas": 1,
     "ted_publication_number": null,
     "entity_id": "A22819833",
-    "categoria_organismo": "otros",
+    "categoria_organismo": "entes_cam",
     "tramitacion": "ordinaria",
     "tramitacion_codigo": "1",
     "estado_codigo": "RES",
@@ -182074,7 +182011,7 @@
     "fecha_actualizacion": "2023-07-14T09:50:40.135Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": "ute eulen sa- construcciones y estructuras tamar sa",
+    "entity_id": "ute eulen sa construcciones y estructuras tamar sa",
     "categoria_organismo": "distritos_madrid",
     "es_ute": true,
     "miembros_ute": [
@@ -182536,7 +182473,7 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": "A78029774",
-    "categoria_organismo": "ayto_madrid"
+    "categoria_organismo": "entes_cam"
   },
   {
     "id": "950c865465a3",
@@ -185241,7 +185178,7 @@
     "fecha_actualizacion": "2023-07-13T21:39:31.222Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": "compania internacional de construccion y diseno sau - ortiz construcciones y proyectos sa",
+    "entity_id": "compania internacional de construccion y diseno sau ortiz construcciones y proyectos sa",
     "categoria_organismo": "distritos_madrid"
   },
   {
@@ -185974,8 +185911,8 @@
     "importe": 96442,
     "importe_iva": 106086.2,
     "valor_estimado": 96442,
-    "cpv": "3121100",
-    "cpv_descripcion": "Maquinaria y aparatos eléctricos",
+    "cpv": "03121100",
+    "cpv_descripcion": "Productos agrícolas y ganaderos",
     "duracion_meses": 2,
     "num_lotes": 2,
     "lotes": [
@@ -188030,7 +187967,7 @@
     "num_ofertas": 3,
     "ted_publication_number": null,
     "entity_id": "A28166007",
-    "categoria_organismo": "otros",
+    "categoria_organismo": "entes_cam",
     "tramitacion": "ordinaria",
     "tramitacion_codigo": "1",
     "estado_codigo": "RES",
@@ -188459,7 +188396,7 @@
     "fecha_actualizacion": "2023-07-10T13:46:03.457Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": "eulen sa - inllama sa",
+    "entity_id": "eulen sa inllama sa",
     "categoria_organismo": "distritos_madrid"
   },
   {
@@ -190150,7 +190087,7 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": null,
-    "categoria_organismo": "consejerias"
+    "categoria_organismo": "empresas_municipales"
   },
   {
     "id": "c97f6b5fe04c",
@@ -190205,8 +190142,8 @@
     "importe": 90154.99,
     "importe_iva": 109087.54,
     "valor_estimado": 90154.99,
-    "cpv": "9130000",
-    "cpv_descripcion": null,
+    "cpv": "09130000",
+    "cpv_descripcion": "Productos petrolíferos y combustibles",
     "duracion_meses": 2,
     "num_lotes": null,
     "lotes": null,
@@ -190279,8 +190216,8 @@
     "importe": 193146.79,
     "importe_iva": 233707.62,
     "valor_estimado": 214578.51,
-    "cpv": "9310000",
-    "cpv_descripcion": null,
+    "cpv": "09310000",
+    "cpv_descripcion": "Productos petrolíferos y combustibles",
     "duracion_meses": 1,
     "num_lotes": null,
     "lotes": null,
@@ -191131,7 +191068,7 @@
     "duracion_meses": 5,
     "num_lotes": null,
     "lotes": null,
-    "adjudicatario": "UTE ORTIZ CONSTRUCCIONES Y PROYECTOS, S.A.- ASFALTOS VICÁLVARO, S.L.",
+    "adjudicatario": "UTE ORTIZ CONSTRUCCIONES Y PROYECTOS, S.A. - ASFALTOS VICALVARO, S.L.",
     "nif_adjudicatario": null,
     "fecha_publicacion": "2023-07-06",
     "fecha_adjudicacion": "2023-07-05",
@@ -191144,13 +191081,14 @@
     "fecha_actualizacion": "2023-07-06T10:22:08.095Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": "ute ortiz construcciones y proyectos sa- asfaltos vicalvaro sl",
+    "entity_id": "U02937373",
     "categoria_organismo": "ayto_madrid",
     "es_ute": true,
     "miembros_ute": [
       "ORTIZ CONSTRUCCIONES Y PROYECTOS, S.A.",
-      "ASFALTOS VICÁLVARO, S.L."
-    ]
+      "ASFALTOS VICALVARO, S.L."
+    ],
+    "adjudicatario_original": "UTE ORTIZ CONSTRUCCIONES Y PROYECTOS, S.A.- ASFALTOS VICÁLVARO, S.L."
   },
   {
     "id": "73971752808d",
@@ -192383,7 +192321,7 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": "B78841210",
-    "categoria_organismo": "ayto_madrid"
+    "categoria_organismo": "entes_cam"
   },
   {
     "id": "b4311e150f5f",
@@ -192825,8 +192763,8 @@
     "importe": 10.95,
     "importe_iva": 10.95,
     "valor_estimado": 452628.1,
-    "cpv": "9100000",
-    "cpv_descripcion": null,
+    "cpv": "09100000",
+    "cpv_descripcion": "Productos petrolíferos y combustibles",
     "duracion_meses": 1,
     "num_lotes": 2,
     "lotes": null,
@@ -194273,7 +194211,7 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": null,
-    "categoria_organismo": "consejerias"
+    "categoria_organismo": "empresas_municipales"
   },
   {
     "id": "97abd07a78c7",
@@ -195214,7 +195152,7 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": "B84168327",
-    "categoria_organismo": "consejerias"
+    "categoria_organismo": "empresas_municipales"
   },
   {
     "id": "1b50a4a58663",
@@ -198290,7 +198228,7 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": "B22183370",
-    "categoria_organismo": "ayto_madrid"
+    "categoria_organismo": "entes_cam"
   },
   {
     "id": "aaac9635618a",
@@ -198344,7 +198282,7 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": "A61397212",
-    "categoria_organismo": "consejerias"
+    "categoria_organismo": "empresas_municipales"
   },
   {
     "id": "b324362a3e18",
@@ -198618,7 +198556,7 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": null,
-    "categoria_organismo": "consejerias"
+    "categoria_organismo": "empresas_municipales"
   },
   {
     "id": "2172016352ba",
@@ -198754,7 +198692,7 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": "pf-00215",
-    "categoria_organismo": "consejerias"
+    "categoria_organismo": "empresas_municipales"
   },
   {
     "id": "2e38e9449472",
@@ -199288,8 +199226,8 @@
     "importe": 11950,
     "importe_iva": 13145,
     "valor_estimado": 43173.9,
-    "cpv": "3121210",
-    "cpv_descripcion": "Maquinaria y aparatos eléctricos",
+    "cpv": "03121210",
+    "cpv_descripcion": "Productos agrícolas y ganaderos",
     "duracion_meses": 1,
     "num_lotes": null,
     "lotes": null,
@@ -201029,8 +200967,8 @@
     "importe": 481652.89,
     "importe_iva": 607000,
     "valor_estimado": 1234066.12,
-    "cpv": "9123000",
-    "cpv_descripcion": null,
+    "cpv": "09123000",
+    "cpv_descripcion": "Productos petrolíferos y combustibles",
     "duracion_meses": 1,
     "num_lotes": 2,
     "lotes": [
@@ -201895,7 +201833,7 @@
     "fecha_actualizacion": "2023-06-22T06:18:12.586Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": "eulen sa - inllama sa",
+    "entity_id": "eulen sa inllama sa",
     "categoria_organismo": "distritos_madrid"
   },
   {
@@ -202454,7 +202392,7 @@
     "fecha_actualizacion": "2023-06-22T12:15:49.851Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": "redes 2 promotora -inversiones 2018 iv slu (culmia)",
+    "entity_id": "redes 2 promotora inversiones 2018 iv slu (culmia)",
     "categoria_organismo": "ayto_madrid"
   },
   {
@@ -203881,7 +203819,7 @@
     "num_ofertas": 1,
     "ted_publication_number": null,
     "entity_id": "A58768946",
-    "categoria_organismo": "otros",
+    "categoria_organismo": "entes_cam",
     "tramitacion": "ordinaria",
     "tramitacion_codigo": "1",
     "estado_codigo": null,
@@ -206615,31 +206553,14 @@
     "estado_xml": "resuelto",
     "estado_verificado_en": null,
     "organismo": "Área de Gobierno de Economía, Innovación y Empleo",
-    "importe": 1081382.6,
-    "importe_iva": 1308472.94,
+    "importe": 540691.3,
+    "importe_iva": 654236.47,
     "valor_estimado": 1141475.64,
     "cpv": "79411000",
     "cpv_descripcion": "Servicios empresariales y consultoría",
     "duracion_meses": 24,
     "num_lotes": null,
-    "lotes": [
-      {
-        "lote": null,
-        "adjudicatario": "SCIENCE & INNOVATION LINK OFFICE, S.L. Y NOVADAYS S.L. UTE",
-        "nif_adjudicatario": "B86407319",
-        "importe": 540691.3,
-        "importe_iva": 654236.47,
-        "fecha_adjudicacion": "2022-05-06"
-      },
-      {
-        "lote": null,
-        "adjudicatario": "SCIENCE & INNOVATION LINK OFFICE, S.L. Y NOVADAYS S.L. UTE",
-        "nif_adjudicatario": "U10598829",
-        "importe": 540691.3,
-        "importe_iva": 654236.47,
-        "fecha_adjudicacion": "2022-05-06"
-      }
-    ],
+    "lotes": null,
     "adjudicatario": "SCIENCE & INNOVATION LINK OFFICE, S.L. Y NOVADAYS S.L. UTE",
     "nif_adjudicatario": "B86407319",
     "fecha_publicacion": "2023-06-19",
@@ -207083,7 +207004,7 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": "B81511503",
-    "categoria_organismo": "consejerias"
+    "categoria_organismo": "empresas_municipales"
   },
   {
     "id": "174f0fd2f44c",
@@ -207754,7 +207675,7 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": "B85873016",
-    "categoria_organismo": "consejerias"
+    "categoria_organismo": "empresas_municipales"
   },
   {
     "id": "52fc7dc79143",
@@ -208300,7 +208221,7 @@
     "fecha_actualizacion": "2023-06-16T15:00:23.530Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": "compania internacional de construccion y diseno sau - ortiz construcciones y proyectos sa",
+    "entity_id": "compania internacional de construccion y diseno sau ortiz construcciones y proyectos sa",
     "categoria_organismo": "distritos_madrid"
   },
   {
@@ -208582,7 +208503,7 @@
     "fecha_actualizacion": "2023-06-16T07:33:48.550Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": "ute ayuntamiento de valdemoro hispapost sa – servinform sa",
+    "entity_id": "ute ayuntamiento de valdemoro hispapost sa servinform sa",
     "categoria_organismo": "aytos_junta",
     "es_ute": true,
     "miembros_ute": [
@@ -210137,7 +210058,7 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": "A28745495",
-    "categoria_organismo": "ayto_madrid"
+    "categoria_organismo": "entes_cam"
   },
   {
     "id": "6f222f6f1fb6",
@@ -210284,7 +210205,7 @@
     "fecha_actualizacion": "2023-06-15T11:00:11.480Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": "compania internacional de construccion y diseno sau - ortiz construcciones y proyectos sa",
+    "entity_id": "compania internacional de construccion y diseno sau ortiz construcciones y proyectos sa",
     "categoria_organismo": "distritos_madrid"
   },
   {
@@ -211110,7 +211031,7 @@
     "fecha_actualizacion": "2023-06-15T07:28:12.000Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": "compania internacional de construccion y diseno sau - ortiz construcciones y proyectos sa",
+    "entity_id": "compania internacional de construccion y diseno sau ortiz construcciones y proyectos sa",
     "categoria_organismo": "distritos_madrid"
   },
   {
@@ -213522,7 +213443,7 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": "G83169524",
-    "categoria_organismo": "ayto_madrid"
+    "categoria_organismo": "entes_cam"
   },
   {
     "id": "3913a6726e4a",
@@ -216216,7 +216137,7 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": "G73038457",
-    "categoria_organismo": "ayto_madrid"
+    "categoria_organismo": "entes_cam"
   },
   {
     "id": "cdc25bcf3dae",
@@ -217080,7 +217001,7 @@
     "num_ofertas": 2,
     "ted_publication_number": null,
     "entity_id": "B96315577",
-    "categoria_organismo": "otros",
+    "categoria_organismo": "entes_cam",
     "tramitacion": "ordinaria",
     "tramitacion_codigo": "1",
     "estado_codigo": null,
@@ -219223,7 +219144,7 @@
     "fecha_actualizacion": "2023-06-08T08:35:09.457Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": "ute imesapi sa - drace geocisa sa - m y j gruas sa",
+    "entity_id": "ute imesapi sa drace geocisa sa m y j gruas sa",
     "categoria_organismo": "ayto_madrid",
     "es_ute": true,
     "miembros_ute": [
@@ -220187,7 +220108,7 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": "B86229077",
-    "categoria_organismo": "consejerias"
+    "categoria_organismo": "empresas_municipales"
   },
   {
     "id": "d727d0ae29c1",
@@ -220335,7 +220256,7 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": "B59437178",
-    "categoria_organismo": "ayto_madrid"
+    "categoria_organismo": "entes_cam"
   },
   {
     "id": "ea56ec1cc49e",
@@ -223818,8 +223739,8 @@
     "importe": 551852.01,
     "importe_iva": 667740.93,
     "valor_estimado": 2207408.04,
-    "cpv": "9310000",
-    "cpv_descripcion": null,
+    "cpv": "09310000",
+    "cpv_descripcion": "Productos petrolíferos y combustibles",
     "duracion_meses": 1,
     "num_lotes": null,
     "lotes": null,
@@ -224476,8 +224397,8 @@
     "importe": 586776.86,
     "importe_iva": 710000,
     "valor_estimado": null,
-    "cpv": "9123000",
-    "cpv_descripcion": null,
+    "cpv": "09123000",
+    "cpv_descripcion": "Productos petrolíferos y combustibles",
     "duracion_meses": 1,
     "num_lotes": null,
     "lotes": null,
@@ -228132,7 +228053,7 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": "B48145155",
-    "categoria_organismo": "ayto_madrid"
+    "categoria_organismo": "entes_cam"
   },
   {
     "id": "0d72eaf75a14",
@@ -228909,7 +228830,7 @@
     "fecha_actualizacion": "2023-05-30T11:06:59.284Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": "acciona medio ambiente - acciona construccion",
+    "entity_id": "acciona medio ambiente acciona construccion",
     "categoria_organismo": "distritos_madrid"
   },
   {
@@ -229091,7 +229012,7 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": "B82511759",
-    "categoria_organismo": "consejerias"
+    "categoria_organismo": "empresas_municipales"
   },
   {
     "id": "c5d1f910529e",
@@ -230413,7 +230334,7 @@
     "num_ofertas": 1,
     "ted_publication_number": null,
     "entity_id": "B81745812",
-    "categoria_organismo": "otros",
+    "categoria_organismo": "entes_cam",
     "tramitacion": "ordinaria",
     "tramitacion_codigo": "1",
     "estado_codigo": null,
@@ -231257,7 +231178,7 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": "B83054072",
-    "categoria_organismo": "consejerias"
+    "categoria_organismo": "empresas_municipales"
   },
   {
     "id": "35381e1ddc06",
@@ -231934,8 +231855,8 @@
     "importe": 10725,
     "importe_iva": 12977.25,
     "valor_estimado": 53625,
-    "cpv": "3400000",
-    "cpv_descripcion": "Vehículos y equipos de transporte",
+    "cpv": "03400000",
+    "cpv_descripcion": "Productos agrícolas y ganaderos",
     "duracion_meses": 1,
     "num_lotes": null,
     "lotes": null,
@@ -234148,7 +234069,7 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": "B83054072",
-    "categoria_organismo": "consejerias"
+    "categoria_organismo": "empresas_municipales"
   },
   {
     "id": "cea4595519ea",
@@ -235524,8 +235445,8 @@
     "importe": 266811.04,
     "importe_iva": 322841.36,
     "valor_estimado": 266811.04,
-    "cpv": "3419000",
-    "cpv_descripcion": "Vehículos y equipos de transporte",
+    "cpv": "03419000",
+    "cpv_descripcion": "Productos agrícolas y ganaderos",
     "duracion_meses": 2,
     "num_lotes": null,
     "lotes": null,
@@ -236633,8 +236554,8 @@
     "importe": 1.01,
     "importe_iva": 1.22,
     "valor_estimado": null,
-    "cpv": "9134000",
-    "cpv_descripcion": null,
+    "cpv": "09134000",
+    "cpv_descripcion": "Productos petrolíferos y combustibles",
     "duracion_meses": null,
     "num_lotes": null,
     "lotes": null,
@@ -236953,7 +236874,7 @@
     "fecha_actualizacion": "2023-05-23T10:33:19.896Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": "acciona medio ambiente - acciona construccion",
+    "entity_id": "acciona medio ambiente acciona construccion",
     "categoria_organismo": "distritos_madrid"
   },
   {
@@ -236972,8 +236893,8 @@
     "importe": 1547.6,
     "importe_iva": 1547.6,
     "valor_estimado": null,
-    "cpv": "3111000",
-    "cpv_descripcion": "Maquinaria y aparatos eléctricos",
+    "cpv": "03111000",
+    "cpv_descripcion": "Productos agrícolas y ganaderos",
     "duracion_meses": null,
     "num_lotes": 1,
     "lotes": null,
@@ -237653,7 +237574,7 @@
     "fecha_actualizacion": "2023-05-23T11:05:47.577Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": "acciona medio ambiente - acciona construccion",
+    "entity_id": "acciona medio ambiente acciona construccion",
     "categoria_organismo": "distritos_madrid"
   },
   {
@@ -237768,7 +237689,7 @@
     "duracion_meses": 3,
     "num_lotes": null,
     "lotes": null,
-    "adjudicatario": "PADECASA OBRAS Y SERVICIOS, S.A.- ASFALTOS VICÁLVARO, S.L.",
+    "adjudicatario": "PADECASA OBRAS Y SERVICIOS, S.A. - ASFALTOS VICALVARO, S.L.",
     "nif_adjudicatario": null,
     "fecha_publicacion": "2023-05-23",
     "fecha_adjudicacion": "2023-05-19",
@@ -237781,8 +237702,9 @@
     "fecha_actualizacion": "2023-05-23T12:24:27.494Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": "padecasa obras y servicios sa- asfaltos vicalvaro sl",
-    "categoria_organismo": "aytos_junta"
+    "entity_id": "U02786572",
+    "categoria_organismo": "aytos_junta",
+    "adjudicatario_original": "PADECASA OBRAS Y SERVICIOS, S.A.- ASFALTOS VICÁLVARO, S.L."
   },
   {
     "id": "8ebd3cad9f98",
@@ -238256,8 +238178,8 @@
     "importe": 0.98,
     "importe_iva": 1.19,
     "valor_estimado": null,
-    "cpv": "9134000",
-    "cpv_descripcion": null,
+    "cpv": "09134000",
+    "cpv_descripcion": "Productos petrolíferos y combustibles",
     "duracion_meses": null,
     "num_lotes": null,
     "lotes": null,
@@ -239554,7 +239476,7 @@
     "num_ofertas": 7,
     "ted_publication_number": null,
     "entity_id": "A78424900",
-    "categoria_organismo": "otros",
+    "categoria_organismo": "entes_cam",
     "tramitacion": "ordinaria",
     "tramitacion_codigo": "1",
     "estado_codigo": null,
@@ -240998,7 +240920,7 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": null,
-    "categoria_organismo": "ayto_madrid"
+    "categoria_organismo": "entes_cam"
   },
   {
     "id": "a0bf13d3a281",
@@ -241331,7 +241253,7 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": null,
-    "categoria_organismo": "ayto_madrid"
+    "categoria_organismo": "entes_cam"
   },
   {
     "id": "cc0a2c591f0b",
@@ -241386,8 +241308,8 @@
     "importe": 141.95,
     "importe_iva": 171.76,
     "valor_estimado": 2647254.23,
-    "cpv": "9331200",
-    "cpv_descripcion": null,
+    "cpv": "09331200",
+    "cpv_descripcion": "Productos petrolíferos y combustibles",
     "duracion_meses": 18,
     "num_lotes": null,
     "lotes": null,
@@ -241762,8 +241684,8 @@
     "importe": 11,
     "importe_iva": 11,
     "valor_estimado": 59999,
-    "cpv": "3451300",
-    "cpv_descripcion": "Vehículos y equipos de transporte",
+    "cpv": "03451300",
+    "cpv_descripcion": "Productos agrícolas y ganaderos",
     "duracion_meses": 8,
     "num_lotes": null,
     "lotes": null,
@@ -242420,8 +242342,8 @@
     "importe": 16487.6,
     "importe_iva": 19950,
     "valor_estimado": 16487.6,
-    "cpv": "9122100",
-    "cpv_descripcion": null,
+    "cpv": "09122100",
+    "cpv_descripcion": "Productos petrolíferos y combustibles",
     "duracion_meses": 1,
     "num_lotes": null,
     "lotes": null,
@@ -242881,8 +242803,8 @@
     "importe": null,
     "importe_iva": null,
     "valor_estimado": 1200000,
-    "cpv": "3450000",
-    "cpv_descripcion": "Vehículos y equipos de transporte",
+    "cpv": "03450000",
+    "cpv_descripcion": "Productos agrícolas y ganaderos",
     "duracion_meses": 4,
     "num_lotes": null,
     "lotes": null,
@@ -245603,8 +245525,8 @@
     "importe": 80000,
     "importe_iva": 96800,
     "valor_estimado": 480000,
-    "cpv": "9100000",
-    "cpv_descripcion": null,
+    "cpv": "09100000",
+    "cpv_descripcion": "Productos petrolíferos y combustibles",
     "duracion_meses": 3,
     "num_lotes": null,
     "lotes": null,
@@ -246590,8 +246512,8 @@
     "importe": 82000,
     "importe_iva": 99220,
     "valor_estimado": 82000,
-    "cpv": "3321100",
-    "cpv_descripcion": "Equipamiento médico y farmacéutico",
+    "cpv": "03321100",
+    "cpv_descripcion": "Productos agrícolas y ganaderos",
     "duracion_meses": null,
     "num_lotes": null,
     "lotes": null,
@@ -247010,8 +246932,8 @@
     "importe": null,
     "importe_iva": null,
     "valor_estimado": null,
-    "cpv": "9310000",
-    "cpv_descripcion": null,
+    "cpv": "09310000",
+    "cpv_descripcion": "Productos petrolíferos y combustibles",
     "duracion_meses": 1,
     "num_lotes": null,
     "lotes": null,
@@ -247905,7 +247827,7 @@
     "fecha_actualizacion": "2023-05-12T10:06:23.713Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": "V80154453",
+    "entity_id": "G80154453",
     "categoria_organismo": "aytos_alcaldia"
   },
   {
@@ -249682,7 +249604,7 @@
     "fecha_actualizacion": "2023-05-11T14:06:31.525Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": "ortiz construcciones y proyectos sa - gestion y ejecucion de obra civil sau",
+    "entity_id": "ortiz construcciones y proyectos sa gestion y ejecucion de obra civil sau",
     "categoria_organismo": "ayto_madrid"
   },
   {
@@ -250625,8 +250547,8 @@
     "importe": 105631.07,
     "importe_iva": 127813.6,
     "valor_estimado": 105631.07,
-    "cpv": "9123000",
-    "cpv_descripcion": null,
+    "cpv": "09123000",
+    "cpv_descripcion": "Productos petrolíferos y combustibles",
     "duracion_meses": 8,
     "num_lotes": null,
     "lotes": null,
@@ -250940,7 +250862,7 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": "B73955668",
-    "categoria_organismo": "consejerias"
+    "categoria_organismo": "empresas_municipales"
   },
   {
     "id": "5bff13dfd57d",
@@ -251255,8 +251177,8 @@
     "importe": 983955.6,
     "importe_iva": 1190586.27,
     "valor_estimado": 1171130.4,
-    "cpv": "9211100",
-    "cpv_descripcion": "Servicios recreativos y culturales",
+    "cpv": "09211100",
+    "cpv_descripcion": "Productos petrolíferos y combustibles",
     "duracion_meses": 24,
     "num_lotes": null,
     "lotes": null,
@@ -252896,8 +252818,8 @@
     "importe": 69400.8,
     "importe_iva": 83974.97,
     "valor_estimado": 104101.2,
-    "cpv": "9134000",
-    "cpv_descripcion": null,
+    "cpv": "09134000",
+    "cpv_descripcion": "Productos petrolíferos y combustibles",
     "duracion_meses": 2,
     "num_lotes": null,
     "lotes": null,
@@ -254077,8 +253999,8 @@
     "importe": 247685.95,
     "importe_iva": 299700,
     "valor_estimado": 247933.88,
-    "cpv": "9331200",
-    "cpv_descripcion": null,
+    "cpv": "09331200",
+    "cpv_descripcion": "Productos petrolíferos y combustibles",
     "duracion_meses": 6,
     "num_lotes": null,
     "lotes": null,
@@ -254673,8 +254595,8 @@
     "importe": 1.09,
     "importe_iva": 1.32,
     "valor_estimado": null,
-    "cpv": "9134000",
-    "cpv_descripcion": null,
+    "cpv": "09134000",
+    "cpv_descripcion": "Productos petrolíferos y combustibles",
     "duracion_meses": null,
     "num_lotes": null,
     "lotes": null,
@@ -255184,8 +255106,8 @@
     "importe": 1.05,
     "importe_iva": 1.26,
     "valor_estimado": null,
-    "cpv": "9134000",
-    "cpv_descripcion": null,
+    "cpv": "09134000",
+    "cpv_descripcion": "Productos petrolíferos y combustibles",
     "duracion_meses": null,
     "num_lotes": null,
     "lotes": null,
@@ -255405,7 +255327,7 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": "A63069660",
-    "categoria_organismo": "consejerias"
+    "categoria_organismo": "empresas_municipales"
   },
   {
     "id": "d1e400cfd633",
@@ -257049,7 +256971,7 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": "W0371455G",
-    "categoria_organismo": "ayto_madrid"
+    "categoria_organismo": "entes_cam"
   },
   {
     "id": "10bcfa36dbe5",
@@ -257067,8 +256989,8 @@
     "importe": 30722.77,
     "importe_iva": 37174.55,
     "valor_estimado": 96056.67,
-    "cpv": "9123000",
-    "cpv_descripcion": null,
+    "cpv": "09123000",
+    "cpv_descripcion": "Productos petrolíferos y combustibles",
     "duracion_meses": 1,
     "num_lotes": null,
     "lotes": null,
@@ -257438,8 +257360,8 @@
     "importe": 7.5,
     "importe_iva": 7.8,
     "valor_estimado": 40200,
-    "cpv": "3220000",
-    "cpv_descripcion": "Equipos de telecomunicaciones",
+    "cpv": "03220000",
+    "cpv_descripcion": "Productos agrícolas y ganaderos",
     "duracion_meses": 3,
     "num_lotes": null,
     "lotes": null,
@@ -258100,8 +258022,8 @@
     "importe": 11176.7,
     "importe_iva": 13523.81,
     "valor_estimado": 11176.7,
-    "cpv": "3110000",
-    "cpv_descripcion": "Maquinaria y aparatos eléctricos",
+    "cpv": "03110000",
+    "cpv_descripcion": "Productos agrícolas y ganaderos",
     "duracion_meses": null,
     "num_lotes": null,
     "lotes": null,
@@ -259332,8 +259254,8 @@
     "importe": 7294050.02,
     "importe_iva": 8825800.52,
     "valor_estimado": 25581142.43,
-    "cpv": "9123000",
-    "cpv_descripcion": null,
+    "cpv": "09123000",
+    "cpv_descripcion": "Productos petrolíferos y combustibles",
     "duracion_meses": 24,
     "num_lotes": null,
     "lotes": null,
@@ -260545,7 +260467,7 @@
     "num_ofertas": 2,
     "ted_publication_number": null,
     "entity_id": "B82268327",
-    "categoria_organismo": "otros",
+    "categoria_organismo": "entes_cam",
     "tramitacion": "ordinaria",
     "tramitacion_codigo": "1",
     "estado_codigo": null,
@@ -260593,7 +260515,7 @@
     "fecha_actualizacion": "2023-04-28T11:34:40.711Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": "serveo servicios sau- sanivida sl",
+    "entity_id": "serveo servicios sau sanivida sl",
     "categoria_organismo": "mancomunidades"
   },
   {
@@ -261024,8 +260946,8 @@
     "importe": 43292.01,
     "importe_iva": 52383.33,
     "valor_estimado": 43292.01,
-    "cpv": "9132000",
-    "cpv_descripcion": null,
+    "cpv": "09132000",
+    "cpv_descripcion": "Productos petrolíferos y combustibles",
     "duracion_meses": 14,
     "num_lotes": null,
     "lotes": null,
@@ -262650,7 +262572,7 @@
     "estado_xml": "resuelto",
     "estado_verificado_en": null,
     "organismo": "Hospital Universitario La Paz",
-    "importe": 17717.04,
+    "importe": 13152.98,
     "importe_iva": null,
     "valor_estimado": 1486609.15,
     "cpv": "33140000",
@@ -262683,30 +262605,6 @@
         "fecha_adjudicacion": null
       },
       {
-        "lote": "2",
-        "adjudicatario": "Getinge Group Spain, S.L.U.",
-        "nif_adjudicatario": "B82736471",
-        "importe": 450,
-        "importe_iva": null,
-        "fecha_adjudicacion": null
-      },
-      {
-        "lote": "2",
-        "adjudicatario": "Getinge Group Spain, S.L.U.",
-        "nif_adjudicatario": "B82736471",
-        "importe": 450,
-        "importe_iva": null,
-        "fecha_adjudicacion": null
-      },
-      {
-        "lote": "2",
-        "adjudicatario": "Getinge Group Spain, S.L.U.",
-        "nif_adjudicatario": "B82736471",
-        "importe": 450,
-        "importe_iva": null,
-        "fecha_adjudicacion": null
-      },
-      {
         "lote": "3",
         "adjudicatario": "Medtronic Ibérica, S.A.",
         "nif_adjudicatario": "A28389484",
@@ -262719,22 +262617,6 @@
         "adjudicatario": "Getinge Group Spain, S.L.U.",
         "nif_adjudicatario": "B82736471",
         "importe": 450,
-        "importe_iva": null,
-        "fecha_adjudicacion": null
-      },
-      {
-        "lote": "3",
-        "adjudicatario": "Getinge Group Spain, S.L.U.",
-        "nif_adjudicatario": "B82736471",
-        "importe": 450,
-        "importe_iva": null,
-        "fecha_adjudicacion": null
-      },
-      {
-        "lote": "3",
-        "adjudicatario": "Medtronic Ibérica, S.A.",
-        "nif_adjudicatario": "A28389484",
-        "importe": 438.02,
         "importe_iva": null,
         "fecha_adjudicacion": null
       },
@@ -262747,56 +262629,8 @@
         "fecha_adjudicacion": null
       },
       {
-        "lote": "3",
-        "adjudicatario": "Getinge Group Spain, S.L.U.",
-        "nif_adjudicatario": "B82736471",
-        "importe": 450,
-        "importe_iva": null,
-        "fecha_adjudicacion": null
-      },
-      {
-        "lote": "3",
-        "adjudicatario": "Getinge Group Spain, S.L.U.",
-        "nif_adjudicatario": "B82736471",
-        "importe": 450,
-        "importe_iva": null,
-        "fecha_adjudicacion": null
-      },
-      {
-        "lote": "3",
-        "adjudicatario": "Medtronic Ibérica, S.A.",
-        "nif_adjudicatario": "A28389484",
-        "importe": 438.02,
-        "importe_iva": null,
-        "fecha_adjudicacion": null
-      },
-      {
-        "lote": "3",
-        "adjudicatario": "Medtronic Ibérica, S.A.",
-        "nif_adjudicatario": "A28389484",
-        "importe": 438.02,
-        "importe_iva": null,
-        "fecha_adjudicacion": null
-      },
-      {
-        "lote": "3",
-        "adjudicatario": "Getinge Group Spain, S.L.U.",
-        "nif_adjudicatario": "B82736471",
-        "importe": 450,
-        "importe_iva": null,
-        "fecha_adjudicacion": null
-      },
-      {
         "lote": "4",
         "adjudicatario": "Getinge Group Spain, s.L.U.",
-        "nif_adjudicatario": "B82736471",
-        "importe": 100,
-        "importe_iva": null,
-        "fecha_adjudicacion": null
-      },
-      {
-        "lote": "4",
-        "adjudicatario": "Getinge Group Spain, S.L.U.",
         "nif_adjudicatario": "B82736471",
         "importe": 100,
         "importe_iva": null,
@@ -263313,8 +263147,8 @@
     "importe": null,
     "importe_iva": null,
     "valor_estimado": null,
-    "cpv": "9310000",
-    "cpv_descripcion": null,
+    "cpv": "09310000",
+    "cpv_descripcion": "Productos petrolíferos y combustibles",
     "duracion_meses": 1,
     "num_lotes": null,
     "lotes": null,
@@ -266812,7 +266646,7 @@
     "fecha_actualizacion": "2023-04-25T07:58:28.438Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": "oracle iberica srl",
+    "entity_id": "B78361482",
     "categoria_organismo": "entes_cam"
   },
   {
@@ -267588,7 +267422,7 @@
     "duracion_meses": 2,
     "num_lotes": null,
     "lotes": null,
-    "adjudicatario": "ARALAB – EQUIPAMENTOS DE LABORATÓRIO E ELECTROMECANICA GERAL, LDA.",
+    "adjudicatario": "Aralab Equipamentos de Laboratorio e Electromecanica Geral Lda.",
     "nif_adjudicatario": null,
     "fecha_publicacion": "2023-04-24",
     "fecha_adjudicacion": "2021-06-08",
@@ -267601,8 +267435,9 @@
     "fecha_actualizacion": "2023-04-24T16:45:59.131Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": "aralab – equipamentos de laboratorio e electromecanica geral lda",
-    "categoria_organismo": "universidades"
+    "entity_id": "N0105549J",
+    "categoria_organismo": "universidades",
+    "adjudicatario_original": "ARALAB – EQUIPAMENTOS DE LABORATÓRIO E ELECTROMECANICA GERAL, LDA."
   },
   {
     "id": "49b3c7674c9c",
@@ -268303,8 +268138,8 @@
     "importe": 0.17,
     "importe_iva": 0.17,
     "valor_estimado": 154545.46,
-    "cpv": "9310000",
-    "cpv_descripcion": null,
+    "cpv": "09310000",
+    "cpv_descripcion": "Productos petrolíferos y combustibles",
     "duracion_meses": 2,
     "num_lotes": null,
     "lotes": null,
@@ -269163,8 +268998,8 @@
     "importe": 71580,
     "importe_iva": 86611.8,
     "valor_estimado": 58642.99,
-    "cpv": "3400000",
-    "cpv_descripcion": "Vehículos y equipos de transporte",
+    "cpv": "03400000",
+    "cpv_descripcion": "Productos agrícolas y ganaderos",
     "duracion_meses": 2,
     "num_lotes": null,
     "lotes": null,
@@ -269955,7 +269790,7 @@
     "fecha_actualizacion": "2023-04-21T07:38:24.500Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": "asispa - asispa servicios para la atencion a personas en situacion de dependencia y vulnerabilidad sl",
+    "entity_id": "asispa asispa servicios para la atencion a personas en situacion de dependencia y vulnerabilidad sl",
     "categoria_organismo": "ayto_madrid"
   },
   {
@@ -271682,8 +271517,8 @@
     "importe": 283363.38,
     "importe_iva": 342869.69,
     "valor_estimado": 295638,
-    "cpv": "9310000",
-    "cpv_descripcion": null,
+    "cpv": "09310000",
+    "cpv_descripcion": "Productos petrolíferos y combustibles",
     "duracion_meses": 3,
     "num_lotes": null,
     "lotes": null,
@@ -274159,8 +273994,8 @@
     "importe": 502229.33,
     "importe_iva": 607697.49,
     "valor_estimado": 889669.33,
-    "cpv": "9331200",
-    "cpv_descripcion": null,
+    "cpv": "09331200",
+    "cpv_descripcion": "Productos petrolíferos y combustibles",
     "duracion_meses": 6,
     "num_lotes": null,
     "lotes": null,
@@ -274654,31 +274489,14 @@
     "estado_xml": "resuelto",
     "estado_verificado_en": null,
     "organismo": "Área de Gobierno de Medio Ambiente y Movilidad",
-    "importe": 2803968,
-    "importe_iva": 3392801.28,
+    "importe": 1401984,
+    "importe_iva": 1696400.64,
     "valor_estimado": 2477043.1,
     "cpv": "72310000",
     "cpv_descripcion": "Servicios informáticos y TI",
     "duracion_meses": 24,
     "num_lotes": null,
-    "lotes": [
-      {
-        "lote": null,
-        "adjudicatario": "PW Advisory & Capital Services, S.L.- Tecnigral, SL",
-        "nif_adjudicatario": "U72436926",
-        "importe": 1401984,
-        "importe_iva": 1696400.64,
-        "fecha_adjudicacion": "2022-07-14"
-      },
-      {
-        "lote": null,
-        "adjudicatario": "PW Advisory & Capital Services, S.L.- Tecnigral, SL",
-        "nif_adjudicatario": "B86834256",
-        "importe": 1401984,
-        "importe_iva": 1696400.64,
-        "fecha_adjudicacion": "2022-07-14"
-      }
-    ],
+    "lotes": null,
     "adjudicatario": "PW Advisory & Capital Services, S.L.- Tecnigral, SL",
     "nif_adjudicatario": "U72436926",
     "fecha_publicacion": "2023-04-18",
@@ -274790,8 +274608,8 @@
     "importe": 15721.68,
     "importe_iva": 15721.68,
     "valor_estimado": 15721.68,
-    "cpv": "3400000",
-    "cpv_descripcion": "Vehículos y equipos de transporte",
+    "cpv": "03400000",
+    "cpv_descripcion": "Productos agrícolas y ganaderos",
     "duracion_meses": 3,
     "num_lotes": 3,
     "lotes": [
@@ -276041,8 +275859,8 @@
     "importe": 234100,
     "importe_iva": 283261,
     "valor_estimado": 250000,
-    "cpv": "9123000",
-    "cpv_descripcion": null,
+    "cpv": "09123000",
+    "cpv_descripcion": "Productos petrolíferos y combustibles",
     "duracion_meses": 1,
     "num_lotes": 2,
     "lotes": [
@@ -276986,7 +276804,7 @@
     "num_ofertas": 1,
     "ted_publication_number": null,
     "entity_id": "B86466448",
-    "categoria_organismo": "otros",
+    "categoria_organismo": "entes_cam",
     "tramitacion": "ordinaria",
     "tramitacion_codigo": "1",
     "estado_codigo": null,
@@ -277408,8 +277226,8 @@
     "importe": 5480165.29,
     "importe_iva": 6631000,
     "valor_estimado": 12056363.64,
-    "cpv": "9310000",
-    "cpv_descripcion": null,
+    "cpv": "09310000",
+    "cpv_descripcion": "Productos petrolíferos y combustibles",
     "duracion_meses": 1,
     "num_lotes": null,
     "lotes": null,
@@ -279212,7 +279030,7 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": "B84382761",
-    "categoria_organismo": "ayto_madrid"
+    "categoria_organismo": "entes_cam"
   },
   {
     "id": "56766de0e15b",
@@ -284515,7 +284333,7 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": "B83887125",
-    "categoria_organismo": "ayto_madrid"
+    "categoria_organismo": "entes_cam"
   },
   {
     "id": "5beaaf827369",
@@ -285143,8 +284961,8 @@
     "importe": 1.11,
     "importe_iva": 1.34,
     "valor_estimado": null,
-    "cpv": "9134000",
-    "cpv_descripcion": null,
+    "cpv": "09134000",
+    "cpv_descripcion": "Productos petrolíferos y combustibles",
     "duracion_meses": null,
     "num_lotes": null,
     "lotes": null,
@@ -285309,7 +285127,7 @@
     "fecha_actualizacion": "2023-04-03T07:35:26.631Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": "aceinsa movilidad sa- asfaltos vicalavaro sl",
+    "entity_id": "aceinsa movilidad sa asfaltos vicalavaro sl",
     "categoria_organismo": "aytos_junta"
   },
   {
@@ -285365,8 +285183,8 @@
     "importe": 1.13,
     "importe_iva": 1.37,
     "valor_estimado": null,
-    "cpv": "9134000",
-    "cpv_descripcion": null,
+    "cpv": "09134000",
+    "cpv_descripcion": "Productos petrolíferos y combustibles",
     "duracion_meses": null,
     "num_lotes": null,
     "lotes": null,
@@ -286100,7 +285918,7 @@
     "fecha_actualizacion": "2023-04-03T10:21:11.365Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": "constructora san jose sa - el ejidillo viveros integrales sl",
+    "entity_id": "constructora san jose sa el ejidillo viveros integrales sl",
     "categoria_organismo": "aytos_pleno"
   },
   {
@@ -286443,8 +286261,8 @@
     "importe": 173323,
     "importe_iva": 190655.3,
     "valor_estimado": 392800,
-    "cpv": "3114200",
-    "cpv_descripcion": "Maquinaria y aparatos eléctricos",
+    "cpv": "03114200",
+    "cpv_descripcion": "Productos agrícolas y ganaderos",
     "duracion_meses": 1,
     "num_lotes": null,
     "lotes": null,
@@ -287257,7 +287075,7 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": "B81246308",
-    "categoria_organismo": "otros"
+    "categoria_organismo": "entes_cam"
   },
   {
     "id": "7280f21d925e",
@@ -287645,8 +287463,8 @@
     "importe": 8000,
     "importe_iva": 9680,
     "valor_estimado": 8000,
-    "cpv": "9135000",
-    "cpv_descripcion": null,
+    "cpv": "09135000",
+    "cpv_descripcion": "Productos petrolíferos y combustibles",
     "duracion_meses": 12,
     "num_lotes": null,
     "lotes": null,
@@ -288439,8 +288257,8 @@
     "importe": 1.5,
     "importe_iva": 1.82,
     "valor_estimado": null,
-    "cpv": "9134000",
-    "cpv_descripcion": null,
+    "cpv": "09134000",
+    "cpv_descripcion": "Productos petrolíferos y combustibles",
     "duracion_meses": null,
     "num_lotes": null,
     "lotes": null,
@@ -288593,7 +288411,7 @@
     "fecha_actualizacion": "2023-03-30T08:10:54.240Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": "A00000000",
+    "entity_id": "A00000000|ute obras y servicios taga sa gestion y ejecucion de obra civil sau",
     "categoria_organismo": "aytos_junta",
     "es_ute": true,
     "miembros_ute": [
@@ -290074,8 +289892,8 @@
     "importe": 1.17,
     "importe_iva": 1.42,
     "valor_estimado": null,
-    "cpv": "9134000",
-    "cpv_descripcion": null,
+    "cpv": "09134000",
+    "cpv_descripcion": "Productos petrolíferos y combustibles",
     "duracion_meses": null,
     "num_lotes": null,
     "lotes": null,
@@ -290407,8 +290225,8 @@
     "importe": 135000,
     "importe_iva": 163350,
     "valor_estimado": 162000,
-    "cpv": "9134000",
-    "cpv_descripcion": null,
+    "cpv": "09134000",
+    "cpv_descripcion": "Productos petrolíferos y combustibles",
     "duracion_meses": 12,
     "num_lotes": null,
     "lotes": null,
@@ -290609,8 +290427,8 @@
     "importe": 1.14,
     "importe_iva": 1.38,
     "valor_estimado": null,
-    "cpv": "9134000",
-    "cpv_descripcion": null,
+    "cpv": "09134000",
+    "cpv_descripcion": "Productos petrolíferos y combustibles",
     "duracion_meses": null,
     "num_lotes": null,
     "lotes": null,
@@ -290702,7 +290520,7 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": "B87249306",
-    "categoria_organismo": "consejerias"
+    "categoria_organismo": "empresas_municipales"
   },
   {
     "id": "7cc20a130daf",
@@ -296005,7 +295823,7 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": null,
-    "categoria_organismo": "consejerias"
+    "categoria_organismo": "empresas_municipales"
   },
   {
     "id": "580f880947c1",
@@ -296731,7 +296549,7 @@
     "fecha_actualizacion": "2023-03-23T09:23:23.880Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": "cps infraestructuras movilidad y medio ambiente sl - santatecla arquitectos slpu",
+    "entity_id": "cps infraestructuras movilidad y medio ambiente sl santatecla arquitectos slpu",
     "categoria_organismo": "universidades"
   },
   {
@@ -298519,8 +298337,8 @@
     "importe": 67492.98,
     "importe_iva": 81666.51,
     "valor_estimado": 67492.98,
-    "cpv": "3400000",
-    "cpv_descripcion": "Vehículos y equipos de transporte",
+    "cpv": "03400000",
+    "cpv_descripcion": "Productos agrícolas y ganaderos",
     "duracion_meses": null,
     "num_lotes": null,
     "lotes": null,
@@ -300020,7 +299838,7 @@
     "fecha_actualizacion": "2023-03-20T08:34:15.569Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": "ute becsa sa - metalicas estrumar sa",
+    "entity_id": "ute becsa sa metalicas estrumar sa",
     "categoria_organismo": "aytos_junta",
     "es_ute": true,
     "miembros_ute": [
@@ -301055,7 +300873,7 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": "B84382761",
-    "categoria_organismo": "ayto_madrid"
+    "categoria_organismo": "entes_cam"
   },
   {
     "id": "2265ec9c685b",
@@ -301830,8 +301648,8 @@
     "importe": 30420,
     "importe_iva": 36808.2,
     "valor_estimado": 34000,
-    "cpv": "3121100",
-    "cpv_descripcion": "Maquinaria y aparatos eléctricos",
+    "cpv": "03121100",
+    "cpv_descripcion": "Productos agrícolas y ganaderos",
     "duracion_meses": 4,
     "num_lotes": null,
     "lotes": null,
@@ -302034,7 +301852,7 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": "B79863148",
-    "categoria_organismo": "consejerias"
+    "categoria_organismo": "empresas_municipales"
   },
   {
     "id": "faade8a53c2b",
@@ -303652,8 +303470,8 @@
     "importe": 11488933.03,
     "importe_iva": 13901608.95,
     "valor_estimado": 69026988.74,
-    "cpv": "9123000",
-    "cpv_descripcion": null,
+    "cpv": "09123000",
+    "cpv_descripcion": "Productos petrolíferos y combustibles",
     "duracion_meses": 12,
     "num_lotes": 4,
     "lotes": [
@@ -303856,7 +303674,7 @@
     "num_ofertas": 3,
     "ted_publication_number": null,
     "entity_id": "B28447597",
-    "categoria_organismo": "otros",
+    "categoria_organismo": "entes_cam",
     "tramitacion": "ordinaria",
     "tramitacion_codigo": "1",
     "estado_codigo": null,
@@ -305318,8 +305136,8 @@
     "importe": 8000,
     "importe_iva": 8000,
     "valor_estimado": 8000,
-    "cpv": "3000000",
-    "cpv_descripcion": "Equipos informáticos y suministros",
+    "cpv": "03000000",
+    "cpv_descripcion": "Productos agrícolas y ganaderos",
     "duracion_meses": null,
     "num_lotes": null,
     "lotes": null,
@@ -309940,39 +309758,14 @@
     "estado_xml": "resuelto",
     "estado_verificado_en": null,
     "organismo": "Distrito Centro",
-    "importe": 2774790,
-    "importe_iva": 3052269,
+    "importe": 924930,
+    "importe_iva": 1017423,
     "valor_estimado": 1922019.6,
     "cpv": "85312000",
     "cpv_descripcion": "Servicios sanitarios y sociales",
     "duracion_meses": 24,
     "num_lotes": null,
-    "lotes": [
-      {
-        "lote": null,
-        "adjudicatario": "HARTFORD,S.L.",
-        "nif_adjudicatario": "B59416479",
-        "importe": 924930,
-        "importe_iva": 1017423,
-        "fecha_adjudicacion": "2020-02-21"
-      },
-      {
-        "lote": null,
-        "adjudicatario": "HARTFORD,S.L.",
-        "nif_adjudicatario": "B59416479",
-        "importe": 924930,
-        "importe_iva": 1017423,
-        "fecha_adjudicacion": "2020-02-21"
-      },
-      {
-        "lote": null,
-        "adjudicatario": "HARTFORD,S.L.",
-        "nif_adjudicatario": "B59416479",
-        "importe": 924930,
-        "importe_iva": 1017423,
-        "fecha_adjudicacion": "2020-02-21"
-      }
-    ],
+    "lotes": null,
     "adjudicatario": "HARTFORD,S.L.",
     "nif_adjudicatario": "B59416479",
     "fecha_publicacion": "2023-03-10",
@@ -310172,7 +309965,7 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": "B85913713",
-    "categoria_organismo": "consejerias"
+    "categoria_organismo": "empresas_municipales"
   },
   {
     "id": "0683084f7423",
@@ -310762,8 +310555,8 @@
     "importe": 1.22,
     "importe_iva": 1.48,
     "valor_estimado": null,
-    "cpv": "9134000",
-    "cpv_descripcion": null,
+    "cpv": "09134000",
+    "cpv_descripcion": "Productos petrolíferos y combustibles",
     "duracion_meses": null,
     "num_lotes": null,
     "lotes": null,
@@ -311021,8 +310814,8 @@
     "importe": 1.27,
     "importe_iva": 1.53,
     "valor_estimado": null,
-    "cpv": "9134000",
-    "cpv_descripcion": null,
+    "cpv": "09134000",
+    "cpv_descripcion": "Productos petrolíferos y combustibles",
     "duracion_meses": null,
     "num_lotes": null,
     "lotes": null,
@@ -312042,8 +311835,8 @@
     "importe": 6419713.21,
     "importe_iva": 8165000.01,
     "valor_estimado": 7703655.85,
-    "cpv": "9310000",
-    "cpv_descripcion": null,
+    "cpv": "09310000",
+    "cpv_descripcion": "Productos petrolíferos y combustibles",
     "duracion_meses": 1,
     "num_lotes": 2,
     "lotes": [
@@ -315611,7 +315404,7 @@
     "fecha_actualizacion": "2023-03-07T08:38:47.046Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": "ute cota cero - ingemed",
+    "entity_id": "ute cota cero ingemed",
     "categoria_organismo": "ayto_madrid",
     "es_ute": true,
     "miembros_ute": [
@@ -315764,7 +315557,7 @@
     "fecha_actualizacion": "2023-03-07T08:53:11.347Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": "ute fulton barrionuevo - arquitectura ua",
+    "entity_id": "ute fulton barrionuevo arquitectura ua",
     "categoria_organismo": "universidades",
     "es_ute": true,
     "miembros_ute": [
@@ -316028,8 +315821,8 @@
     "fecha_actualizacion": "2023-03-07T16:10:42.173Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": "varios adjudicatarios",
-    "categoria_organismo": "ayto_madrid"
+    "entity_id": null,
+    "categoria_organismo": "entes_cam"
   },
   {
     "id": "e0bdfa938a3f",
@@ -317023,8 +316816,8 @@
     "importe": 5216306.49,
     "importe_iva": 6311730.85,
     "valor_estimado": 12519135.58,
-    "cpv": "9310000",
-    "cpv_descripcion": null,
+    "cpv": "09310000",
+    "cpv_descripcion": "Productos petrolíferos y combustibles",
     "duracion_meses": 1,
     "num_lotes": null,
     "lotes": null,
@@ -317323,7 +317116,7 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": "B87031472",
-    "categoria_organismo": "ayto_madrid"
+    "categoria_organismo": "entes_cam"
   },
   {
     "id": "6f24bb392ed5",
@@ -318585,7 +318378,7 @@
     "num_ofertas": 2,
     "ted_publication_number": null,
     "entity_id": "A08807596",
-    "categoria_organismo": "otros",
+    "categoria_organismo": "entes_cam",
     "procedimiento_codigo": "999",
     "tramitacion": "ordinaria",
     "tramitacion_codigo": "1",
@@ -319496,8 +319289,8 @@
     "estado_xml": "resuelto",
     "estado_verificado_en": null,
     "organismo": "Área de Gobierno de Economía, Innovación y Empleo",
-    "importe": 2934131.38,
-    "importe_iva": 3550298.96,
+    "importe": 1969310.4,
+    "importe_iva": 2382865.57,
     "valor_estimado": 2873691.35,
     "cpv": "79342200",
     "cpv_descripcion": "Servicios empresariales y consultoría",
@@ -319508,14 +319301,6 @@
         "lote": "1",
         "adjudicatario": "UTE INNOVA NEXT SLU - UPM",
         "nif_adjudicatario": "U09880931",
-        "importe": 964820.98,
-        "importe_iva": 1167433.39,
-        "fecha_adjudicacion": "2022-02-19"
-      },
-      {
-        "lote": "1",
-        "adjudicatario": "UTE INNOVA NEXT SLU - UPM",
-        "nif_adjudicatario": "B86413689",
         "importe": 964820.98,
         "importe_iva": 1167433.39,
         "fecha_adjudicacion": "2022-02-19"
@@ -320673,7 +320458,7 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": null,
-    "categoria_organismo": "ayto_madrid"
+    "categoria_organismo": "entes_cam"
   },
   {
     "id": "54030bd71942",
@@ -321234,7 +321019,7 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": "multimos sa",
-    "categoria_organismo": "consejerias"
+    "categoria_organismo": "empresas_municipales"
   },
   {
     "id": "b9b9b335c4cc",
@@ -321418,7 +321203,7 @@
     "fecha_actualizacion": "2023-03-02T08:51:56.124Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": "A00000000",
+    "entity_id": "A00000000|ute obras y servicios taga sa gestion y ejecucion de obra civil sau",
     "categoria_organismo": "aytos_junta",
     "es_ute": true,
     "miembros_ute": [
@@ -321793,7 +321578,7 @@
     "fecha_actualizacion": "2023-03-01T08:33:10.737Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": "ortiz construcciones y proyectos sa - compania internacional de construccion y diseno sau",
+    "entity_id": "ortiz construcciones y proyectos sa compania internacional de construccion y diseno sau",
     "categoria_organismo": "ayto_madrid"
   },
   {
@@ -322215,8 +322000,8 @@
     "importe": 3,
     "importe_iva": 3.64,
     "valor_estimado": 214500,
-    "cpv": "9100000",
-    "cpv_descripcion": null,
+    "cpv": "09100000",
+    "cpv_descripcion": "Productos petrolíferos y combustibles",
     "duracion_meses": 12,
     "num_lotes": null,
     "lotes": [
@@ -324030,8 +323815,8 @@
     "importe": 95000,
     "importe_iva": 114950,
     "valor_estimado": 209000,
-    "cpv": "9123000",
-    "cpv_descripcion": null,
+    "cpv": "09123000",
+    "cpv_descripcion": "Productos petrolíferos y combustibles",
     "duracion_meses": 12,
     "num_lotes": null,
     "lotes": null,
@@ -325121,8 +324906,8 @@
     "importe": 5160325.48,
     "importe_iva": 6243993.83,
     "valor_estimado": 5160325.48,
-    "cpv": "9310000",
-    "cpv_descripcion": null,
+    "cpv": "09310000",
+    "cpv_descripcion": "Productos petrolíferos y combustibles",
     "duracion_meses": 2,
     "num_lotes": null,
     "lotes": null,
@@ -326115,8 +325900,8 @@
     "importe": 83636.36,
     "importe_iva": 92000,
     "valor_estimado": 181818.2,
-    "cpv": "3121100",
-    "cpv_descripcion": "Maquinaria y aparatos eléctricos",
+    "cpv": "03121100",
+    "cpv_descripcion": "Productos agrícolas y ganaderos",
     "duracion_meses": 1,
     "num_lotes": null,
     "lotes": null,
@@ -327082,8 +326867,8 @@
     "importe": 25000,
     "importe_iva": 30250,
     "valor_estimado": 25000,
-    "cpv": "9211100",
-    "cpv_descripcion": "Servicios recreativos y culturales",
+    "cpv": "09211100",
+    "cpv_descripcion": "Productos petrolíferos y combustibles",
     "duracion_meses": 60,
     "num_lotes": null,
     "lotes": null,
@@ -327419,8 +327204,8 @@
     "importe": 88500,
     "importe_iva": 107085,
     "valor_estimado": 88500,
-    "cpv": "9134000",
-    "cpv_descripcion": null,
+    "cpv": "09134000",
+    "cpv_descripcion": "Productos petrolíferos y combustibles",
     "duracion_meses": 1,
     "num_lotes": null,
     "lotes": null,
@@ -327661,7 +327446,7 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": null,
-    "categoria_organismo": "consejerias"
+    "categoria_organismo": "empresas_municipales"
   },
   {
     "id": "412e470b3cdb",
@@ -330976,8 +330761,8 @@
     "importe": 174595,
     "importe_iva": 211259.95,
     "valor_estimado": 192054.5,
-    "cpv": "9000000",
-    "cpv_descripcion": "Servicios medioambientales",
+    "cpv": "09000000",
+    "cpv_descripcion": "Productos petrolíferos y combustibles",
     "duracion_meses": 3,
     "num_lotes": 2,
     "lotes": [
@@ -334688,8 +334473,8 @@
     "importe": 1164753.55,
     "importe_iva": 1409351.8,
     "valor_estimado": 2562457.8,
-    "cpv": "9310000",
-    "cpv_descripcion": null,
+    "cpv": "09310000",
+    "cpv_descripcion": "Productos petrolíferos y combustibles",
     "duracion_meses": 1,
     "num_lotes": null,
     "lotes": null,
@@ -336772,31 +336557,14 @@
     "estado_xml": "resuelto",
     "estado_verificado_en": null,
     "organismo": "Rector de la Universidad Carlos III de Madrid",
-    "importe": 1475000,
-    "importe_iva": 1784750,
+    "importe": 737500,
+    "importe_iva": 892375,
     "valor_estimado": 737500,
     "cpv": "73100000",
     "cpv_descripcion": "Servicios de investigación y desarrollo",
     "duracion_meses": 28,
     "num_lotes": null,
-    "lotes": [
-      {
-        "lote": null,
-        "adjudicatario": "UTE NEC SORUS",
-        "nif_adjudicatario": null,
-        "importe": 737500,
-        "importe_iva": 892375,
-        "fecha_adjudicacion": "2022-10-05"
-      },
-      {
-        "lote": null,
-        "adjudicatario": "UTE NEC SORUS",
-        "nif_adjudicatario": null,
-        "importe": 737500,
-        "importe_iva": 892375,
-        "fecha_adjudicacion": "2022-10-05"
-      }
-    ],
+    "lotes": null,
     "adjudicatario": "UTE NEC SORUS",
     "nif_adjudicatario": null,
     "fecha_publicacion": "2023-02-17",
@@ -338594,8 +338362,8 @@
     "importe": 460464,
     "importe_iva": 557161.44,
     "valor_estimado": 538310.4,
-    "cpv": "9211100",
-    "cpv_descripcion": "Servicios recreativos y culturales",
+    "cpv": "09211100",
+    "cpv_descripcion": "Productos petrolíferos y combustibles",
     "duracion_meses": 12,
     "num_lotes": null,
     "lotes": null,
@@ -339406,7 +339174,7 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": "A11029279",
-    "categoria_organismo": "consejerias"
+    "categoria_organismo": "empresas_municipales"
   },
   {
     "id": "a31121be6c91",
@@ -343410,8 +343178,8 @@
     "importe": 4657669.4,
     "importe_iva": 5635779.97,
     "valor_estimado": 14902542.08,
-    "cpv": "9310000",
-    "cpv_descripcion": null,
+    "cpv": "09310000",
+    "cpv_descripcion": "Productos petrolíferos y combustibles",
     "duracion_meses": 12,
     "num_lotes": null,
     "lotes": null,
@@ -345440,8 +345208,8 @@
     "importe": 2305785.12,
     "importe_iva": 2790000,
     "valor_estimado": 5533884.29,
-    "cpv": "9310000",
-    "cpv_descripcion": null,
+    "cpv": "09310000",
+    "cpv_descripcion": "Productos petrolíferos y combustibles",
     "duracion_meses": 6,
     "num_lotes": null,
     "lotes": null,
@@ -346861,7 +346629,7 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": "A81828410",
-    "categoria_organismo": "ayto_madrid"
+    "categoria_organismo": "entes_cam"
   },
   {
     "id": "e774d96fe395",
@@ -347027,8 +346795,8 @@
     "importe": 20855.63,
     "importe_iva": 21689.85,
     "valor_estimado": 27807.5,
-    "cpv": "3210000",
-    "cpv_descripcion": "Equipos de telecomunicaciones",
+    "cpv": "03210000",
+    "cpv_descripcion": "Productos agrícolas y ganaderos",
     "duracion_meses": null,
     "num_lotes": null,
     "lotes": null,
@@ -347064,8 +346832,8 @@
     "importe": 135000,
     "importe_iva": 163350,
     "valor_estimado": 162000,
-    "cpv": "9134000",
-    "cpv_descripcion": null,
+    "cpv": "09134000",
+    "cpv_descripcion": "Productos petrolíferos y combustibles",
     "duracion_meses": 12,
     "num_lotes": null,
     "lotes": null,
@@ -347424,8 +347192,8 @@
     "importe": 682000,
     "importe_iva": 825220,
     "valor_estimado": 1364000,
-    "cpv": "9310000",
-    "cpv_descripcion": null,
+    "cpv": "09310000",
+    "cpv_descripcion": "Productos petrolíferos y combustibles",
     "duracion_meses": 1,
     "num_lotes": null,
     "lotes": null,
@@ -347886,7 +347654,7 @@
     "fecha_actualizacion": "2023-02-08T12:09:46.250Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": "ute seg - serynco",
+    "entity_id": "ute seg serynco",
     "categoria_organismo": "ayto_madrid",
     "es_ute": true,
     "miembros_ute": [
@@ -348289,7 +348057,7 @@
     "fecha_actualizacion": "2023-02-08T09:11:46.655Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": "pf-00794",
+    "entity_id": "centro de salud comunitaria metaphora sl",
     "categoria_organismo": "aytos_otros"
   },
   {
@@ -349136,8 +348904,8 @@
     "importe": 254,
     "importe_iva": 254,
     "valor_estimado": 252000,
-    "cpv": "3325000",
-    "cpv_descripcion": "Equipamiento médico y farmacéutico",
+    "cpv": "03325000",
+    "cpv_descripcion": "Productos agrícolas y ganaderos",
     "duracion_meses": 2,
     "num_lotes": null,
     "lotes": [
@@ -353550,31 +353318,14 @@
     "estado_xml": "resuelto",
     "estado_verificado_en": null,
     "organismo": "Presidencia del Patronato Municipal de Cultura de Fuenlabrada",
-    "importe": 77.04,
-    "importe_iva": 93.22,
+    "importe": 38.52,
+    "importe_iva": 46.61,
     "valor_estimado": 1150413.22,
     "cpv": "92000000",
     "cpv_descripcion": "Servicios recreativos y culturales",
     "duracion_meses": 2,
     "num_lotes": null,
-    "lotes": [
-      {
-        "lote": null,
-        "adjudicatario": "Montajes Escénicos Globales S.L.",
-        "nif_adjudicatario": null,
-        "importe": 38.52,
-        "importe_iva": 46.61,
-        "fecha_adjudicacion": "2019-11-19"
-      },
-      {
-        "lote": null,
-        "adjudicatario": "Montajes Escénicos Globales S.L.",
-        "nif_adjudicatario": null,
-        "importe": 38.52,
-        "importe_iva": 46.61,
-        "fecha_adjudicacion": "2019-11-19"
-      }
-    ],
+    "lotes": null,
     "adjudicatario": "Montajes Escénicos Globales S.L.",
     "nif_adjudicatario": null,
     "fecha_publicacion": "2023-02-03",
@@ -354087,8 +353838,8 @@
     "importe": 183264.77,
     "importe_iva": 221750.36,
     "valor_estimado": 13836302.4,
-    "cpv": "9310000",
-    "cpv_descripcion": null,
+    "cpv": "09310000",
+    "cpv_descripcion": "Productos petrolíferos y combustibles",
     "duracion_meses": 12,
     "num_lotes": 6,
     "lotes": [
@@ -354819,8 +354570,8 @@
     "importe": 2801569,
     "importe_iva": 3382977.11,
     "valor_estimado": 6163451.8,
-    "cpv": "9310000",
-    "cpv_descripcion": null,
+    "cpv": "09310000",
+    "cpv_descripcion": "Productos petrolíferos y combustibles",
     "duracion_meses": 1,
     "num_lotes": null,
     "lotes": null,
@@ -356458,7 +356209,7 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": null,
-    "categoria_organismo": "ayto_madrid"
+    "categoria_organismo": "entes_cam"
   },
   {
     "id": "a2db17c7532f",
@@ -356550,8 +356301,8 @@
     "importe": 805800,
     "importe_iva": 975018,
     "valor_estimado": 1093950,
-    "cpv": "9211100",
-    "cpv_descripcion": "Servicios recreativos y culturales",
+    "cpv": "09211100",
+    "cpv_descripcion": "Productos petrolíferos y combustibles",
     "duracion_meses": 24,
     "num_lotes": null,
     "lotes": null,
@@ -356754,7 +356505,7 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": null,
-    "categoria_organismo": "ayto_madrid"
+    "categoria_organismo": "entes_cam"
   },
   {
     "id": "df8915ce273a",
@@ -357317,8 +357068,8 @@
     "importe": 1,
     "importe_iva": 1,
     "valor_estimado": 11157.02,
-    "cpv": "9100000",
-    "cpv_descripcion": null,
+    "cpv": "09100000",
+    "cpv_descripcion": "Productos petrolíferos y combustibles",
     "duracion_meses": 1,
     "num_lotes": null,
     "lotes": null,
@@ -357884,7 +357635,7 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": "B82080177",
-    "categoria_organismo": "ayto_madrid"
+    "categoria_organismo": "entes_cam"
   },
   {
     "id": "bde1bfcfd048",
@@ -359085,8 +358836,8 @@
     "estado_xml": "resuelto",
     "estado_verificado_en": null,
     "organismo": "Área de Gobierno de Obras y Equipamientos",
-    "importe": 1376151.89,
-    "importe_iva": 1665143.79,
+    "importe": 823539.47,
+    "importe_iva": 996482.76,
     "valor_estimado": 823539.47,
     "cpv": "71300000",
     "cpv_descripcion": "Servicios de arquitectura e ingeniería",
@@ -359099,22 +358850,6 @@
         "nif_adjudicatario": null,
         "importe": 263047.76,
         "importe_iva": 318287.79,
-        "fecha_adjudicacion": "2022-12-27"
-      },
-      {
-        "lote": "1",
-        "adjudicatario": "UTE COTESA – PREDIF ACCESIBILIDAD PLAZAS ESTACIONAMIENTO",
-        "nif_adjudicatario": null,
-        "importe": 263047.76,
-        "importe_iva": 318287.79,
-        "fecha_adjudicacion": "2022-12-27"
-      },
-      {
-        "lote": "2",
-        "adjudicatario": "UTE COTESA – PREDIF ACCESIBILIDAD PLAZAS ESTACIONAMIENTO",
-        "nif_adjudicatario": null,
-        "importe": 289564.66,
-        "importe_iva": 350373.24,
         "fecha_adjudicacion": "2022-12-27"
       },
       {
@@ -360226,8 +359961,8 @@
     "importe": 59000,
     "importe_iva": 64900,
     "valor_estimado": 59000,
-    "cpv": "3121100",
-    "cpv_descripcion": "Maquinaria y aparatos eléctricos",
+    "cpv": "03121100",
+    "cpv_descripcion": "Productos agrícolas y ganaderos",
     "duracion_meses": 2,
     "num_lotes": null,
     "lotes": null,
@@ -360947,8 +360682,8 @@
     "importe": 660240,
     "importe_iva": 798890.4,
     "valor_estimado": 933800,
-    "cpv": "9211100",
-    "cpv_descripcion": "Servicios recreativos y culturales",
+    "cpv": "09211100",
+    "cpv_descripcion": "Productos petrolíferos y combustibles",
     "duracion_meses": 24,
     "num_lotes": null,
     "lotes": null,
@@ -364617,7 +364352,7 @@
     "fecha_actualizacion": "2023-01-24T09:11:38.153Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": "ute gestion integral del suelo sl - omicron amepro sa - consultora de ingenieria y empresa sl",
+    "entity_id": "ute gestion integral del suelo sl omicron amepro sa consultora de ingenieria y empresa sl",
     "categoria_organismo": "ayto_madrid",
     "es_ute": true,
     "miembros_ute": [
@@ -365638,8 +365373,8 @@
     "importe": 634260,
     "importe_iva": 767454.6,
     "valor_estimado": 1268520,
-    "cpv": "9123000",
-    "cpv_descripcion": null,
+    "cpv": "09123000",
+    "cpv_descripcion": "Productos petrolíferos y combustibles",
     "duracion_meses": 1,
     "num_lotes": null,
     "lotes": null,
@@ -365746,8 +365481,8 @@
     "estado_xml": "resuelto",
     "estado_verificado_en": null,
     "organismo": "Área de Gobierno de Obras y Equipamientos",
-    "importe": 12750750,
-    "importe_iva": 15428407.5,
+    "importe": 8500500,
+    "importe_iva": 10285605,
     "valor_estimado": 14167500,
     "cpv": "71300000",
     "cpv_descripcion": "Servicios de arquitectura e ingeniería",
@@ -365766,14 +365501,6 @@
         "lote": "2",
         "adjudicatario": "UTE EUROCONSULT-GRUSAMAR INGENIERIA Y CONSULTING",
         "nif_adjudicatario": "U72996515",
-        "importe": 4250250,
-        "importe_iva": 5142802.5,
-        "fecha_adjudicacion": "2022-12-12"
-      },
-      {
-        "lote": "2",
-        "adjudicatario": "UTE EUROCONSULT-GRUSAMAR INGENIERIA Y CONSULTING",
-        "nif_adjudicatario": "A28217735",
         "importe": 4250250,
         "importe_iva": 5142802.5,
         "fecha_adjudicacion": "2022-12-12"
@@ -366852,8 +366579,8 @@
     "importe": 1.46,
     "importe_iva": 1.77,
     "valor_estimado": null,
-    "cpv": "9134000",
-    "cpv_descripcion": null,
+    "cpv": "09134000",
+    "cpv_descripcion": "Productos petrolíferos y combustibles",
     "duracion_meses": null,
     "num_lotes": null,
     "lotes": null,
@@ -366889,8 +366616,8 @@
     "importe": 1.28,
     "importe_iva": 1.55,
     "valor_estimado": null,
-    "cpv": "9134000",
-    "cpv_descripcion": null,
+    "cpv": "09134000",
+    "cpv_descripcion": "Productos petrolíferos y combustibles",
     "duracion_meses": null,
     "num_lotes": null,
     "lotes": null,
@@ -366963,8 +366690,8 @@
     "importe": 1.6,
     "importe_iva": 1.94,
     "valor_estimado": null,
-    "cpv": "9134000",
-    "cpv_descripcion": null,
+    "cpv": "09134000",
+    "cpv_descripcion": "Productos petrolíferos y combustibles",
     "duracion_meses": null,
     "num_lotes": null,
     "lotes": null,
@@ -367074,8 +366801,8 @@
     "importe": 1.39,
     "importe_iva": 1.68,
     "valor_estimado": null,
-    "cpv": "9134000",
-    "cpv_descripcion": null,
+    "cpv": "09134000",
+    "cpv_descripcion": "Productos petrolíferos y combustibles",
     "duracion_meses": null,
     "num_lotes": null,
     "lotes": null,
@@ -367222,8 +366949,8 @@
     "importe": 1.55,
     "importe_iva": 1.87,
     "valor_estimado": null,
-    "cpv": "9134000",
-    "cpv_descripcion": null,
+    "cpv": "09134000",
+    "cpv_descripcion": "Productos petrolíferos y combustibles",
     "duracion_meses": null,
     "num_lotes": null,
     "lotes": null,
@@ -367313,8 +367040,8 @@
     "importe": 1.33,
     "importe_iva": 1.61,
     "valor_estimado": null,
-    "cpv": "9134000",
-    "cpv_descripcion": null,
+    "cpv": "09134000",
+    "cpv_descripcion": "Productos petrolíferos y combustibles",
     "duracion_meses": null,
     "num_lotes": null,
     "lotes": null,
@@ -367420,8 +367147,8 @@
     "importe": 1.43,
     "importe_iva": 1.73,
     "valor_estimado": null,
-    "cpv": "9134000",
-    "cpv_descripcion": null,
+    "cpv": "09134000",
+    "cpv_descripcion": "Productos petrolíferos y combustibles",
     "duracion_meses": null,
     "num_lotes": null,
     "lotes": null,
@@ -367457,8 +367184,8 @@
     "importe": 1.31,
     "importe_iva": 1.59,
     "valor_estimado": null,
-    "cpv": "9134000",
-    "cpv_descripcion": null,
+    "cpv": "09134000",
+    "cpv_descripcion": "Productos petrolíferos y combustibles",
     "duracion_meses": null,
     "num_lotes": null,
     "lotes": null,
@@ -367660,8 +367387,8 @@
     "importe": 1.49,
     "importe_iva": 1.81,
     "valor_estimado": null,
-    "cpv": "9134000",
-    "cpv_descripcion": null,
+    "cpv": "09134000",
+    "cpv_descripcion": "Productos petrolíferos y combustibles",
     "duracion_meses": null,
     "num_lotes": null,
     "lotes": null,
@@ -367697,8 +367424,8 @@
     "importe": 1.36,
     "importe_iva": 1.64,
     "valor_estimado": null,
-    "cpv": "9134000",
-    "cpv_descripcion": null,
+    "cpv": "09134000",
+    "cpv_descripcion": "Productos petrolíferos y combustibles",
     "duracion_meses": null,
     "num_lotes": null,
     "lotes": null,
@@ -367734,8 +367461,8 @@
     "importe": 1.5,
     "importe_iva": 1.82,
     "valor_estimado": null,
-    "cpv": "9134000",
-    "cpv_descripcion": null,
+    "cpv": "09134000",
+    "cpv_descripcion": "Productos petrolíferos y combustibles",
     "duracion_meses": null,
     "num_lotes": null,
     "lotes": null,
@@ -367771,8 +367498,8 @@
     "importe": 1.34,
     "importe_iva": 1.62,
     "valor_estimado": null,
-    "cpv": "9134000",
-    "cpv_descripcion": null,
+    "cpv": "09134000",
+    "cpv_descripcion": "Productos petrolíferos y combustibles",
     "duracion_meses": null,
     "num_lotes": null,
     "lotes": null,
@@ -367882,8 +367609,8 @@
     "importe": 1.42,
     "importe_iva": 1.72,
     "valor_estimado": null,
-    "cpv": "9134000",
-    "cpv_descripcion": null,
+    "cpv": "09134000",
+    "cpv_descripcion": "Productos petrolíferos y combustibles",
     "duracion_meses": null,
     "num_lotes": null,
     "lotes": null,
@@ -368104,8 +367831,8 @@
     "importe": 1.23,
     "importe_iva": 1.49,
     "valor_estimado": null,
-    "cpv": "9134000",
-    "cpv_descripcion": null,
+    "cpv": "09134000",
+    "cpv_descripcion": "Productos petrolíferos y combustibles",
     "duracion_meses": null,
     "num_lotes": null,
     "lotes": null,
@@ -368141,8 +367868,8 @@
     "importe": 1.44,
     "importe_iva": 1.74,
     "valor_estimado": null,
-    "cpv": "9134000",
-    "cpv_descripcion": null,
+    "cpv": "09134000",
+    "cpv_descripcion": "Productos petrolíferos y combustibles",
     "duracion_meses": null,
     "num_lotes": null,
     "lotes": null,
@@ -368289,8 +368016,8 @@
     "importe": 1.57,
     "importe_iva": 1.9,
     "valor_estimado": null,
-    "cpv": "9134000",
-    "cpv_descripcion": null,
+    "cpv": "09134000",
+    "cpv_descripcion": "Productos petrolíferos y combustibles",
     "duracion_meses": null,
     "num_lotes": null,
     "lotes": null,
@@ -368572,8 +368299,8 @@
     "importe": 4135327.05,
     "importe_iva": 5003745.73,
     "valor_estimado": 18705594.03,
-    "cpv": "9123000",
-    "cpv_descripcion": null,
+    "cpv": "09123000",
+    "cpv_descripcion": "Productos petrolíferos y combustibles",
     "duracion_meses": 12,
     "num_lotes": 5,
     "lotes": [
@@ -371624,8 +371351,8 @@
     "importe": 59936.31,
     "importe_iva": 65929.94,
     "valor_estimado": 59954.3,
-    "cpv": "3451300",
-    "cpv_descripcion": "Vehículos y equipos de transporte",
+    "cpv": "03451300",
+    "cpv_descripcion": "Productos agrícolas y ganaderos",
     "duracion_meses": null,
     "num_lotes": null,
     "lotes": null,
@@ -372697,8 +372424,8 @@
     "importe": 4221.82,
     "importe_iva": 5108.4,
     "valor_estimado": 4221.82,
-    "cpv": "3410000",
-    "cpv_descripcion": "Vehículos y equipos de transporte",
+    "cpv": "03410000",
+    "cpv_descripcion": "Productos agrícolas y ganaderos",
     "duracion_meses": 1,
     "num_lotes": null,
     "lotes": null,
@@ -372932,8 +372659,8 @@
     "importe": 200000,
     "importe_iva": 242000,
     "valor_estimado": 200000,
-    "cpv": "9134000",
-    "cpv_descripcion": null,
+    "cpv": "09134000",
+    "cpv_descripcion": "Productos petrolíferos y combustibles",
     "duracion_meses": 24,
     "num_lotes": null,
     "lotes": null,
@@ -373738,8 +373465,8 @@
     "importe": 34125.75,
     "importe_iva": 41292.15,
     "valor_estimado": 79395.62,
-    "cpv": "9134000",
-    "cpv_descripcion": null,
+    "cpv": "09134000",
+    "cpv_descripcion": "Productos petrolíferos y combustibles",
     "duracion_meses": 24,
     "num_lotes": null,
     "lotes": null,
@@ -374442,8 +374169,8 @@
     "importe": 143638.46,
     "importe_iva": 173802.54,
     "valor_estimado": 214385.77,
-    "cpv": "9330000",
-    "cpv_descripcion": null,
+    "cpv": "09330000",
+    "cpv_descripcion": "Productos petrolíferos y combustibles",
     "duracion_meses": 1,
     "num_lotes": null,
     "lotes": null,
@@ -374835,7 +374562,7 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": null,
-    "categoria_organismo": "consejerias"
+    "categoria_organismo": "empresas_municipales"
   },
   {
     "id": "cdffec0e7de9",
@@ -375986,7 +375713,7 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": "A78198017",
-    "categoria_organismo": "ayto_madrid"
+    "categoria_organismo": "entes_cam"
   },
   {
     "id": "cf13b980c4d5",
@@ -379541,7 +379268,7 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": null,
-    "categoria_organismo": "otros",
+    "categoria_organismo": "entes_cam",
     "tramitacion": "ordinaria",
     "tramitacion_codigo": "1",
     "estado_codigo": "EV",
@@ -380208,8 +379935,8 @@
     "importe": 7678323.58,
     "importe_iva": 9290771.53,
     "valor_estimado": 85123468.27,
-    "cpv": "9310000",
-    "cpv_descripcion": null,
+    "cpv": "09310000",
+    "cpv_descripcion": "Productos petrolíferos y combustibles",
     "duracion_meses": 2,
     "num_lotes": 3,
     "lotes": [
@@ -382912,8 +382639,8 @@
     "importe": 25309,
     "importe_iva": 30623.89,
     "valor_estimado": 33320,
-    "cpv": "9331000",
-    "cpv_descripcion": null,
+    "cpv": "09331000",
+    "cpv_descripcion": "Productos petrolíferos y combustibles",
     "duracion_meses": 2,
     "num_lotes": null,
     "lotes": null,
@@ -382985,7 +382712,7 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": "U13995303",
-    "categoria_organismo": "otros",
+    "categoria_organismo": "entes_cam",
     "es_ute": true,
     "miembros_ute": [
       "OMICRON-AMEPRO, S.A.",
@@ -383250,7 +382977,7 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": "A84465749",
-    "categoria_organismo": "ayto_madrid"
+    "categoria_organismo": "entes_cam"
   },
   {
     "id": "e4776caf9d0a",
@@ -383413,7 +383140,7 @@
     "estado_xml": "resuelto",
     "estado_verificado_en": null,
     "organismo": "Hospital Universitario La Paz",
-    "importe": 305454.68,
+    "importe": 291114.18,
     "importe_iva": null,
     "valor_estimado": 11305454.29,
     "cpv": "33184100",
@@ -383458,14 +383185,6 @@
         "adjudicatario": "BIOTRONIK SPAIN, S.A.",
         "nif_adjudicatario": "A28985034",
         "importe": 13778.02,
-        "importe_iva": null,
-        "fecha_adjudicacion": null
-      },
-      {
-        "lote": "3",
-        "adjudicatario": "MEDTRONIC IBERICA, S.A.",
-        "nif_adjudicatario": "A28389484",
-        "importe": 14340.5,
         "importe_iva": null,
         "fecha_adjudicacion": null
       },

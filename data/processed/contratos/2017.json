@@ -34,7 +34,7 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": "A28010023",
-    "categoria_organismo": "ayto_madrid"
+    "categoria_organismo": "entes_cam"
   },
   {
     "id": "f115628bbbf4",
@@ -71,7 +71,7 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": "B80825615",
-    "categoria_organismo": "ayto_madrid"
+    "categoria_organismo": "entes_cam"
   },
   {
     "id": "e062a8c2bbf1",
@@ -145,7 +145,7 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": "B28751584",
-    "categoria_organismo": "ayto_madrid"
+    "categoria_organismo": "entes_cam"
   },
   {
     "id": "43cc3280fe58",
@@ -182,7 +182,7 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": "B81470841",
-    "categoria_organismo": "ayto_madrid"
+    "categoria_organismo": "entes_cam"
   },
   {
     "id": "00b5f88dac5c",
@@ -404,7 +404,7 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": "U87908034",
-    "categoria_organismo": "ayto_madrid",
+    "categoria_organismo": "entes_cam",
     "es_ute": true,
     "miembros_ute": [
       "SAGLAS OBRAS Y SERVICIOS S.A.",
@@ -594,7 +594,7 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": null,
-    "categoria_organismo": "ayto_madrid"
+    "categoria_organismo": "entes_cam"
   },
   {
     "id": "1ff1def92890",
@@ -631,7 +631,7 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": "A80644347",
-    "categoria_organismo": "ayto_madrid"
+    "categoria_organismo": "entes_cam"
   },
   {
     "id": "47d67d048b21",
@@ -668,7 +668,7 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": "B83665513",
-    "categoria_organismo": "ayto_madrid"
+    "categoria_organismo": "entes_cam"
   },
   {
     "id": "88e22f5fac24",
@@ -1290,7 +1290,7 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": null,
-    "categoria_organismo": "ayto_madrid"
+    "categoria_organismo": "entes_cam"
   },
   {
     "id": "24796ae2b7bb",
@@ -1806,8 +1806,8 @@
     "importe": 23122.2,
     "importe_iva": 27977.86,
     "valor_estimado": 30876.32,
-    "cpv": "9211000",
-    "cpv_descripcion": "Servicios recreativos y culturales",
+    "cpv": "09211000",
+    "cpv_descripcion": "Productos petrolíferos y combustibles",
     "duracion_meses": 2,
     "num_lotes": null,
     "lotes": null,
@@ -1940,7 +1940,7 @@
   },
   {
     "id": "922a2430f6d6",
-    "expediente": "2016/S 094-169487",
+    "expediente": "4142-2017",
     "objeto": "Acogimiento residencial de menores extranjeros no acompañados. 27 plazas (3 lotes).",
     "tipo": "servicios",
     "tipo_codigo": "4",
@@ -1976,7 +1976,8 @@
     "procedimiento_codigo": null,
     "estado_codigo": null,
     "adjudicatario_original": null,
-    "origen_fecha_publicacion": "anuncio"
+    "origen_fecha_publicacion": "anuncio",
+    "ted_referencia_anuncio_anterior": "2016/S 094-169487"
   },
   {
     "id": "b727070ec601",
