@@ -59,7 +59,7 @@ const VERSION_COMPLETITUD = 1;
 // scripts/_qa-datos-web.js).
 const DIR_ORGANISMOS = 'organismos/';
 const ARCHIVO_INDICE_ORGANISMOS = 'indice.json';
-const VERSION_ORGANISMOS = 2;
+const VERSION_ORGANISMOS = 3;
 // Descargas de la página de datos, fuera de la carpeta de los datos de la web.
 // Carpeta, índice y versión deben coincidir con RUTA_DESCARGAS,
 // ARCHIVO_INDICE_DESCARGAS y VERSION_DESCARGAS de scripts/lib/datos-web.js (lo

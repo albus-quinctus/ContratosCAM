@@ -24,15 +24,6 @@ const {
 const TIPO_ATOM = 'application/atom+xml';
 // Contratos que se listan, los publicados más recientemente
 const MAX_RECIENTES = 20;
-// Barras de cuota: la del primero y la de todos los que se listan
-const BARRAS_CUOTA = Object.freeze([
-  Object.freeze({ campo: 'cuotaPrimero', etiqueta: () => t('organismo.cuotaPrimero') }),
-  Object.freeze({
-    campo: 'cuotaPrimeros',
-    etiqueta: organismo => t('organismo.cuotaPrimeros', { count: organismo.primeros.length }),
-  }),
-]);
-
 // Indicadores de la ficha, en orden, y cómo se escriben sus cifras
 const INDICADORES_FICHA = Object.freeze([
   Object.freeze({ clave: INDICADOR.NO_COMPETITIVOS, formatear: formatearNumero }),
@@ -117,22 +108,8 @@ function htmlAdjudicatario(primero, aniosPorDefecto) {
  * @param {object} organismo
  * @param {Set<string>} aniosPorDefecto
  */
-function pintarConcentracion(organismo, aniosPorDefecto) {
-  const barras = document.getElementById('barras-cuota');
-  if (organismo.primeros.length === 0) {
-    barras.textContent = t('organismo.sinAdjudicatarios');
-    return;
-  }
-  barras.innerHTML = BARRAS_CUOTA.map(({ campo, etiqueta }) => {
-    const parte = organismo[campo];
-    const porcentaje = Presentacion.formatearPorcentaje(parte);
-    return '<div class="cuota">' +
-      '<div class="cuota-texto"><span>' + esc(etiqueta(organismo)) + '</span><strong>' + esc(porcentaje) + '</strong></div>' +
-      '<div class="cuota-pista" aria-hidden="true"><div class="cuota-barra" style="width:' +
-        (parte * 100).toFixed(1) + '%"></div></div>' +
-      '</div>';
-  }).join('') + '<p class="cuota-nota">' + esc(t('organismo.sobreAdjudicado')) + '</p>';
-
+function pintarAdjudicatarios(organismo, aniosPorDefecto) {
+  document.getElementById('sin-adjudicatarios').hidden = organismo.primeros.length > 0;
   document.getElementById('lista-adjudicatarios').innerHTML = organismo.primeros.map(primero =>
     '<li><div class="organismo-adjudicatario">' + htmlAdjudicatario(primero, aniosPorDefecto) +
     '<span>' + formatearImporte(primero.importe) + '</span></div></li>').join('');
@@ -270,7 +247,7 @@ async function init() {
   document.getElementById('organismo-ficha').hidden = false;
   pintarCifras(organismo, indice.archivos);
   pintarFeed(organismo);
-  pintarConcentracion(organismo, aniosPorDefecto);
+  pintarAdjudicatarios(organismo, aniosPorDefecto);
   pintarIndicadores(organismo);
   pintarProcedimientos(organismo);
   await pintarRecientes(nombre, indice);
