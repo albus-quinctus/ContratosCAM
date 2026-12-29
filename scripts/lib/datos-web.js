@@ -103,7 +103,7 @@ export const VERSION_COMPLETITUD = 1;
  */
 export const DIR_ORGANISMOS = 'organismos/';
 export const ARCHIVO_INDICE_ORGANISMOS = 'indice.json';
-export const VERSION_ORGANISMOS = 1;
+export const VERSION_ORGANISMOS = 2;
 
 /**
  * Carpeta de las descargas dentro del sitio, su índice y versión de su formato
@@ -668,12 +668,14 @@ export function archivosOrganismos(nombres, largo = LARGO_ID_ORGANISMO) {
  * @param {object[]} contratos - Contratos del listado de todos los años
  * @param {string|null} generadoEn - meta.generado_en
  * @param {{ CalculosCAM: object, RankingCAM: object, Comun: object }} web - Ver lib/calculos-web.js
+ * @param {Object<string, object>} indicadoresPorOrganismo - `porOrganismo` de
+ *   calcularIndicadores (ver lib/indicadores.js)
  * @returns {{ indice: object, fichas: Array<{ ruta: string, contenido: object }> }}
  *   `indice.organismos` y `fichas` van de más a menos importe adjudicado.
  *   `cuotaPrimero` y `cuotaPrimeros` van de 0 a 1 sobre lo adjudicado, y
  *   `aniosConContratos` (null, sin fecha) sirve para enlazar a todos sus contratos
  */
-export function resumenOrganismosWeb(contratos, generadoEn, web) {
+export function resumenOrganismosWeb(contratos, generadoEn, web, indicadoresPorOrganismo) {
   const { CalculosCAM } = web;
   const organismos = [...agrupar(contratos.filter(c => c.organismo), c => c.organismo)]
     .map(([nombre, suyos]) => {
@@ -693,6 +695,7 @@ export function resumenOrganismosWeb(contratos, generadoEn, web) {
         primeros,
         aniosConContratos: [...new Set(suyos.map(anioDe))],
         procedimientos: repartoProcedimientos(suyos, CalculosCAM),
+        indicadores: indicadoresPorOrganismo[nombre],
       };
     })
     .sort((a, b) => b.importes.adjudicado - a.importes.adjudicado);

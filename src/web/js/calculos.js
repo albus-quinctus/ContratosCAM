@@ -2,7 +2,8 @@
  * src/web/js/calculos.js
  *
  * Cálculos sobre los contratos del listado: importes, periodo, concentración,
- * cifras, series de las gráficas, orden y primera página de la tabla. Y la
+ * cifras, series de las gráficas, orden y primera página de la tabla, criterios
+ * de los indicadores que se miran contrato a contrato. Y la
  * lectura de los ficheros por columnas en que se publica el listado.
  *
  * Fuente única para el navegador y para Node: el build lo ejecuta (ver
@@ -44,6 +45,58 @@ const VISTAS_IMPORTE = Object.freeze([
   Object.freeze({ valor: 'adjudicado', admite: c => !c.acuerdo_marco }),
   Object.freeze({ valor: 'techo', admite: c => Boolean(c.acuerdo_marco) }),
 ]);
+
+/** Claves de los indicadores de competencia (ver scripts/lib/indicadores.js) */
+const INDICADOR = Object.freeze({
+  NO_COMPETITIVOS: 'no_competitivos',
+  OFERTA_UNICA: 'oferta_unica',
+  CONCENTRACION: 'concentracion',
+});
+
+/** Cobertura por debajo de la cual un indicador no se publica (umbral provisional) */
+const COBERTURA_MINIMA_PCT = 50;
+
+// Valores de `estado` y `procedimiento` que miran los criterios. Deben coincidir
+// con scripts/lib/estados.js y procedimientos.js (lo comprueba
+// scripts/_qa-indicadores.js)
+const ESTADO_ANULADO = 'anulado';
+// Procedimientos que adjudican sin anunciar la licitación
+const PROCEDIMIENTOS_NO_COMPETITIVOS = Object.freeze(['negociado_sin_publicidad']);
+// Procedimientos de los que no se sabe si hubo publicidad
+const PROCEDIMIENTOS_SIN_DATO_PUBLICIDAD = Object.freeze(['negociado']);
+// Procedimientos en los que cualquier empresa puede presentar oferta o pedir participar
+const PROCEDIMIENTOS_CON_CONCURRENCIA = Object.freeze([
+  'abierto', 'abierto_simplificado', 'abierto_simplificado_abreviado', 'restringido',
+]);
+// Número de ofertas de una adjudicación sin competencia
+const OFERTAS_UNICA = 1;
+
+/**
+ * Criterios de los indicadores que cuentan contratos: qué contratos son su
+ * universo, de cuáles consta el dato y cuáles cuentan.
+ */
+const CRITERIOS_CONTRATO = Object.freeze({
+  [INDICADOR.NO_COMPETITIVOS]: Object.freeze({
+    enUniverso: c => c.estado !== ESTADO_ANULADO && !c.acuerdo_marco,
+    tieneDato: c => c.procedimiento != null && !PROCEDIMIENTOS_SIN_DATO_PUBLICIDAD.includes(c.procedimiento),
+    cumple: c => PROCEDIMIENTOS_NO_COMPETITIVOS.includes(c.procedimiento),
+  }),
+  [INDICADOR.OFERTA_UNICA]: Object.freeze({
+    enUniverso: c => PROCEDIMIENTOS_CON_CONCURRENCIA.includes(c.procedimiento) && Boolean(c.adjudicatario),
+    tieneDato: c => c.num_ofertas != null,
+    cumple: c => c.num_ofertas === OFERTAS_UNICA,
+  }),
+});
+
+/**
+ * @param {string} clave - Indicador de CRITERIOS_CONTRATO
+ * @param {object} c - Contrato completo
+ * @returns {boolean} Si el contrato cuenta en ese indicador
+ */
+function cumpleCriterio(clave, c) {
+  const { enUniverso, tieneDato, cumple } = CRITERIOS_CONTRATO[clave];
+  return enUniverso(c) && tieneDato(c) && cumple(c);
+}
 
 /**
  * Pone en unas filas las columnas de un fichero del listado (formato en
@@ -326,6 +379,10 @@ function seriesGraficas(contratos) {
 
 globalThis.CalculosCAM = Object.freeze({
   VISTAS_IMPORTE,
+  INDICADOR,
+  COBERTURA_MINIMA_PCT,
+  CRITERIOS_CONTRATO,
+  cumpleCriterio,
   completarFilas,
   filasDeColumnas,
   importeSumable,

@@ -3,7 +3,8 @@
  *
  * Tabla de completitud de sobre.html: en cuántos contratos consta cada dato,
  * en total o en un año, y cuántos adjudicados no tienen NIF. Las cifras las
- * genera scripts/build-web.js (completitud.json).
+ * genera scripts/build-web.js (completitud.json). Y el umbral de cobertura de
+ * los indicadores en su metodología.
  */
 
 ;(function () {
@@ -11,10 +12,12 @@
 
 const { t, formatearNumero } = window.I18n;
 const DatosCAM = window.DatosCAM;
+const { COBERTURA_MINIMA_PCT } = window.CalculosCAM;
 
 const FORMATO_PORCENTAJE = Object.freeze({ style: 'percent', minimumFractionDigits: 1, maximumFractionDigits: 1 });
 // completitud.json da los porcentajes sobre 100; Intl los espera sobre 1
 const BASE_PORCENTAJE = 100;
+const FORMATO_UMBRAL = Object.freeze({ style: 'percent', maximumFractionDigits: 0 });
 
 const textoPorcentaje = pct => formatearNumero(pct / BASE_PORCENTAJE, FORMATO_PORCENTAJE);
 
@@ -69,7 +72,14 @@ function montar(datos) {
   pintar(datos, ambitos[0]);
 }
 
+function mostrarUmbral() {
+  document.getElementById('umbral-indicadores').textContent = t('indicadores.umbral', {
+    umbral: formatearNumero(COBERTURA_MINIMA_PCT / BASE_PORCENTAJE, FORMATO_UMBRAL),
+  });
+}
+
 async function init() {
+  window.I18n.listo.then(mostrarUmbral);
   const [datos] = await Promise.all([DatosCAM.cargarCompletitud(), window.I18n.listo]);
   if (datos) montar(datos);
   else document.getElementById('nif-completitud').textContent = t('completitud.errorCarga');

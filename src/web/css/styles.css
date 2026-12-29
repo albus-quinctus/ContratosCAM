@@ -717,6 +717,11 @@ a.badge--marca { text-decoration: underline dotted; text-underline-offset: .15em
 .ute-miembros-list  { margin: 0.3em 0 0 1.2em; padding: 0; list-style: disc; }
 .ute-miembros-list li { margin-bottom: 0.15em; font-size: 0.92em; }
 
+/* Marcas «Para revisar» de la ficha de un contrato */
+.revisar-lista { margin: .2em 0 0 1.2em; padding: 0; list-style: disc; font-size: .9rem; }
+.revisar-lista li { margin-bottom: .25em; }
+.revisar-aviso { margin-top: .35rem; font-size: .8rem; color: var(--color-text-muted); }
+
 /* Estados del contrato */
 .badge--estado-licitacion  { font-style: italic; }                          /* En licitación / publicado */
 .badge--estado-evaluacion  { font-style: italic; color: var(--color-text-soft); } /* En evaluación / pre-adjudicado */
@@ -1591,6 +1596,28 @@ body:has(dialog.modal[open]) { overflow: hidden; }
 }
 
 .cuota-nota { font-size: .8rem; color: var(--color-text-muted); }
+
+/* Indicadores para revisar: uno por fila, con su cifra, cobertura y fórmula */
+.indicadores-aviso {
+  margin: .25rem 0 .25rem;
+  padding-left: .75rem;
+  border-left: 3px solid var(--color-primary);
+  font-size: .9rem;
+}
+
+.indicadores-lista { padding: 0; list-style: none; }
+
+.indicador {
+  padding: .75rem 0;
+  border-bottom: 1px solid var(--color-border);
+  font-size: .85rem;
+  color: var(--color-text-soft);
+}
+
+.indicador h3 { font-size: 1rem; color: var(--color-text); }
+.indicador-cifra { font-size: .9rem; color: var(--color-text); }
+.indicador-cifra strong { font-family: var(--font-serif); font-size: 1.5rem; margin-right: .25rem; }
+.indicador-cifra--sin-datos { font-style: italic; }
 
 .organismo-adjudicatarios { margin: 1rem 0 0 1.5rem; }
 

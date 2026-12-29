@@ -13,6 +13,7 @@ import {
   compactar, resumenOrganismosWeb, archivosOrganismos,
 } from './lib/datos-web.js';
 import { CalculosCAM, RankingCAM, Comun } from './lib/calculos-web.js';
+import { calcularIndicadores, INDICADOR } from './lib/indicadores.js';
 import { PREFIJO_ID_PERSONA } from './lib/entity-resolver.js';
 import { CARACTER_OCULTO, enmascararNif } from './lib/enmascarar-nif.js';
 import { assert, assertDeep, assertApprox, terminar } from './lib/qa.js';
@@ -24,7 +25,9 @@ const PERSONA = `${PREFIJO_ID_PERSONA}00001`;
 const NIF_ENMASCARADO = enmascararNif('00000000T');
 
 /** Las cifras de cada organismo, en el orden del índice. */
-const fichas = lote => resumenOrganismosWeb(lote, GENERADO_EN, WEB).fichas.map(ficha => ficha.contenido);
+const fichas = lote => resumenOrganismosWeb(lote, GENERADO_EN, WEB, indicadoresDe(lote))
+  .fichas.map(ficha => ficha.contenido);
+const indicadoresDe = lote => calcularIndicadores(lote, GENERADO_EN, CalculosCAM).porOrganismo;
 
 /** Contrato de prueba, tal como va en el listado. */
 function contrato(n, cambios = {}) {
@@ -56,7 +59,7 @@ console.log('\n📋 Tests: cifras de un organismo');
     contrato(7, { organismo: 'Organismo B', importe: 7 }),
     contrato(8, { organismo: null }),
   ];
-  const resumen = resumenOrganismosWeb(lote, GENERADO_EN, WEB);
+  const resumen = resumenOrganismosWeb(lote, GENERADO_EN, WEB, indicadoresDe(lote));
   const [a, b] = fichas(lote);
   const suyos = lote.filter(c => c.organismo === ORGANISMO);
 
@@ -86,6 +89,9 @@ console.log('\n📋 Tests: cifras de un organismo');
     { procedimiento: null, contratos: 1, adjudicado: 0 },
   ]);
   assert('El otro organismo tiene solo lo suyo', b.importes.adjudicado, 7);
+  assertDeep('La ficha lleva los indicadores de calcularIndicadores para su organismo',
+    a.indicadores, indicadoresDe(lote)[ORGANISMO]);
+  assertDeep('Los tres, por separado', Object.keys(a.indicadores), Object.values(INDICADOR));
 }
 
 console.log('\n📋 Tests: cuotas con muchos adjudicatarios y con lotes que suman de más');

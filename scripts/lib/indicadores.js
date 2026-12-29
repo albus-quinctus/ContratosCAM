@@ -17,25 +17,21 @@
  */
 
 import { anioDe, ETIQUETA_SIN_FECHA } from './almacen-contratos.js';
+import { CalculosCAM } from './calculos-web.js';
 import { porcentaje, CAMPO_ADJUDICACION } from './completitud.js';
 import { compactar, CAMPOS_LISTADO, DERIVADOS_LISTADO } from './datos-web.js';
-import { ESTADO } from './estados.js';
 import { sumarImportes } from './importes.js';
-import { PROCEDIMIENTO } from './procedimientos.js';
 
 /** Fichero de los indicadores dentro de los datos de la web, y versión de su formato */
 export const ARCHIVO_INDICADORES = 'indicadores.json';
 export const VERSION_INDICADORES = 1;
 
-/** Cobertura por debajo de la cual un indicador no se publica (umbral provisional) */
-export const COBERTURA_MINIMA_PCT = 50;
-
-/** Claves de los indicadores */
-export const INDICADOR = Object.freeze({
-  NO_COMPETITIVOS: 'no_competitivos',
-  OFERTA_UNICA: 'oferta_unica',
-  CONCENTRACION: 'concentracion',
-});
+/**
+ * Claves de los indicadores, umbral de cobertura y criterios de los que cuentan
+ * contratos: los comparte la web (ver src/web/js/calculos.js).
+ */
+export const { INDICADOR, COBERTURA_MINIMA_PCT } = CalculosCAM;
+const { CRITERIOS_CONTRATO } = CalculosCAM;
 
 /** Qué se cuenta en el numerador y el denominador */
 export const MEDIDA = Object.freeze({
@@ -45,23 +41,6 @@ export const MEDIDA = Object.freeze({
 
 /** Campos de cada contrato que leen las reglas, además de los derivados del listado */
 const CAMPOS_INDICADORES = Object.freeze([...CAMPOS_LISTADO, 'num_ofertas']);
-
-/** Procedimientos que adjudican sin anunciar la licitación */
-const PROCEDIMIENTOS_NO_COMPETITIVOS = Object.freeze([PROCEDIMIENTO.NEGOCIADO_SIN_PUBLICIDAD]);
-
-/** Procedimientos de los que no se sabe si hubo publicidad */
-const PROCEDIMIENTOS_SIN_DATO_PUBLICIDAD = Object.freeze([PROCEDIMIENTO.NEGOCIADO]);
-
-/** Procedimientos en los que cualquier empresa puede presentar oferta o pedir participar */
-const PROCEDIMIENTOS_CON_CONCURRENCIA = Object.freeze([
-  PROCEDIMIENTO.ABIERTO,
-  PROCEDIMIENTO.ABIERTO_SIMPLIFICADO,
-  PROCEDIMIENTO.ABIERTO_SIMPLIFICADO_ABREVIADO,
-  PROCEDIMIENTO.RESTRINGIDO,
-]);
-
-/** Número de ofertas de una adjudicación sin competencia */
-const OFERTAS_UNICA = 1;
 
 const conAdjudicatario = c => Boolean(c[CAMPO_ADJUDICACION.ADJUDICATARIO]);
 
@@ -94,28 +73,24 @@ function medirConcentracion(conDato, calculos) {
 }
 
 /**
+ * Regla de un indicador que cuenta contratos, con sus criterios.
+ * @param {string} clave
+ * @param {string|null} referencia
+ */
+const reglaDeContratos = (clave, referencia) => {
+  const { enUniverso, tieneDato, cumple } = CRITERIOS_CONTRATO[clave];
+  return { clave, referencia, medida: MEDIDA.CONTRATOS, enUniverso, tieneDato, medir: contarSi(cumple) };
+};
+
+/**
  * Reglas de los indicadores, en el orden en que se publican. `referencia`:
  * código de la bandera roja de Open Contracting, si la tiene. La oferta única
  * se mide por contrato, no por lote (el contrato guarda el máximo de sus
  * lotes), así que se queda corta en los contratos con varios lotes.
  */
 export const REGLAS_INDICADORES = Object.freeze([
-  {
-    clave: INDICADOR.NO_COMPETITIVOS,
-    referencia: null,
-    medida: MEDIDA.CONTRATOS,
-    enUniverso: c => c.estado !== ESTADO.ANULADO && !c.acuerdo_marco,
-    tieneDato: c => c.procedimiento != null && !PROCEDIMIENTOS_SIN_DATO_PUBLICIDAD.includes(c.procedimiento),
-    medir: contarSi(c => PROCEDIMIENTOS_NO_COMPETITIVOS.includes(c.procedimiento)),
-  },
-  {
-    clave: INDICADOR.OFERTA_UNICA,
-    referencia: 'R018',
-    medida: MEDIDA.CONTRATOS,
-    enUniverso: c => PROCEDIMIENTOS_CON_CONCURRENCIA.includes(c.procedimiento) && conAdjudicatario(c),
-    tieneDato: c => c.num_ofertas != null,
-    medir: contarSi(c => c.num_ofertas === OFERTAS_UNICA),
-  },
+  reglaDeContratos(INDICADOR.NO_COMPETITIVOS, null),
+  reglaDeContratos(INDICADOR.OFERTA_UNICA, 'R018'),
   {
     clave: INDICADOR.CONCENTRACION,
     referencia: null,

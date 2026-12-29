@@ -10,6 +10,44 @@
 'use strict';
 
 const { t, locale, formatearNumero } = window.I18n;
+const { INDICADOR, cumpleCriterio } = window.CalculosCAM;
+
+// Prefijo del ancla de cada indicador en la metodología de sobre.html
+const PREFIJO_ANCLA_INDICADOR = 'indicador-';
+// Prefijo de los textos de cada indicador (locales: indicadores)
+const PREFIJO_CLAVE_INDICADOR = 'indicadores.';
+
+/**
+ * @param {string} clave - De INDICADOR
+ * @returns {string} Ancla de su metodología en sobre.html
+ */
+const anclaIndicador = clave => PREFIJO_ANCLA_INDICADOR + clave;
+
+/**
+ * @param {string} clave - De INDICADOR
+ * @param {string} texto - Cuál de sus textos (nombre, fórmula…)
+ * @returns {string} Clave de traducción
+ */
+const claveTextoIndicador = (clave, texto) => PREFIJO_CLAVE_INDICADOR + clave + '.' + texto;
+
+/**
+ * Marcas «Para revisar» de la ficha de un contrato, con los criterios de los
+ * indicadores (ver CalculosCAM.CRITERIOS_CONTRATO).
+ * @type {ReadonlyArray<{ clave: string, aplica: (contrato: object) => boolean,
+ *   claveEtiqueta: string, claveExplicacion: string, ancla: string }>}
+ */
+const MARCAS_REVISION = Object.freeze(
+  [INDICADOR.NO_COMPETITIVOS, INDICADOR.OFERTA_UNICA].map(clave => Object.freeze({
+    clave,
+    aplica: contrato => cumpleCriterio(clave, contrato),
+    claveEtiqueta: claveTextoIndicador(clave, 'marca'),
+    claveExplicacion: claveTextoIndicador(clave, 'explicacion'),
+    ancla: anclaIndicador(clave),
+  })));
+
+// Los porcentajes de los indicadores vienen sobre 100; Intl los espera sobre 1
+const BASE_PORCENTAJE = 100;
+const OPCIONES_PORCENTAJE_INDICADOR = Object.freeze({ style: 'percent', maximumFractionDigits: 1 });
 
 // A partir de este importe las cifras destacadas se muestran en millones
 const UN_MILLON = 1e6;
@@ -158,6 +196,33 @@ function htmlMarcasImporte(c, esc, { conEnlace = false } = {}) {
     ? '<a class="badge badge--marca" href="' + esc(url) + '">' + esc(texto) + '</a>'
     : '<span class="badge badge--marca">' + esc(texto) + '</span>'
   )).join(' ');
+}
+
+/**
+ * @param {number} pct - De 0 a 100, como en los indicadores
+ * @returns {string} Con un decimal como mucho, en el idioma de la página
+ */
+function formatearPorcentajeIndicador(pct) {
+  return formatearNumero(pct / BASE_PORCENTAJE, OPCIONES_PORCENTAJE_INDICADOR);
+}
+
+/**
+ * Bloque «Para revisar» de la ficha de un contrato: cada marca que aplica, con
+ * su explicación y el enlace a su metodología, y el aviso de que no es una
+ * irregularidad.
+ * @param {object} c - Contrato completo
+ * @param {(texto: string) => string} esc - Escapa texto para HTML
+ * @returns {string} Vacío si no aplica ninguna
+ */
+function htmlParaRevisar(c, esc) {
+  const marcas = MARCAS_REVISION.filter(marca => marca.aplica(c));
+  if (marcas.length === 0) return '';
+  return '<div class="modal-field revisar"><div class="modal-field-label">' + esc(t('indicadores.paraRevisar')) + '</div>' +
+    '<div class="modal-field-value"><ul class="revisar-lista">' +
+    marcas.map(({ claveEtiqueta, claveExplicacion, ancla }) =>
+      '<li><strong>' + esc(t(claveEtiqueta)) + '</strong>. ' + esc(t(claveExplicacion)) +
+      ' <a href="' + esc(DatosCAM.urlSobre(ancla)) + '">' + esc(t('indicadores.comoSeCalcula')) + '</a></li>').join('') +
+    '</ul><p class="revisar-aviso">' + esc(t('indicadores.aviso')) + '</p></div></div>';
 }
 
 /**
@@ -528,6 +593,11 @@ window.Presentacion = Object.freeze({
   mostrarImporteDestacado,
   mostrarTecho,
   htmlMarcasImporte,
+  MARCAS_REVISION,
+  anclaIndicador,
+  claveTextoIndicador,
+  htmlParaRevisar,
+  formatearPorcentajeIndicador,
   mostrarNotaCifras,
   mostrarRecuentoResultados,
   elegirTitular,

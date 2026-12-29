@@ -180,6 +180,24 @@
       </div>
     </section>
 
+    <!-- ══════════════════════════════════════════ INDICADORES -->
+    <!-- Las marcas «Para revisar» y las fichas de organismo enlazan a estos apartados (ver js/presentacion.js) -->
+    <section aria-labelledby="indicadores">
+      <h2 class="section-title" id="indicadores" data-i18n="indicadores.titulo">Indicadores para revisar</h2>
+      <div class="modal-sobre-content">
+        <p data-i18n="indicadores.intro">La web muestra tres indicadores de competencia, cada uno por separado: no se combinan en una nota ni puntuación. Un indicador de riesgo no es una irregularidad: solo señala algo que puede convenir mirar, y puede tener una explicación legal. Ninguno cuenta las copias de otra publicación. En la ficha de un organismo se calculan con sus contratos de todos los años publicados. La cobertura es el porcentaje de contratos evaluables en los que consta el dato.</p>
+        <p id="umbral-indicadores"></p>
+        <h3 id="indicador-no_competitivos" data-i18n="indicadores.no_competitivos.nombre">Adjudicación sin publicidad</h3>
+        <p data-i18n-html="indicadores.no_competitivos.metodologia"><strong>Qué mide:</strong> qué parte de los contratos se adjudicó sin anunciar la licitación. <strong>Fórmula:</strong> contratos negociados sin publicidad entre los contratos evaluables con el procedimiento informado. <strong>Universo:</strong> los contratos no anulados que no son acuerdos marco. <strong>Cuentan:</strong> los de procedimiento «negociado sin publicidad»; los «negociado» de TED no dicen si hubo publicidad y se consideran sin dato. <strong>Limitaciones:</strong> los contratos menores y los basados en un acuerdo marco están en el universo, pero no se cuentan como adjudicados sin publicidad. La ley permite este procedimiento en supuestos concretos.</p>
+        <h3 id="indicador-oferta_unica" data-i18n="indicadores.oferta_unica.nombre">Oferta única</h3>
+        <p data-i18n-html="indicadores.oferta_unica.metodologia"><strong>Qué mide:</strong> qué parte de las adjudicaciones abiertas a la concurrencia recibió una sola oferta. <strong>Fórmula:</strong> contratos con una oferta entre los contratos evaluables con el número de ofertas informado. <strong>Universo:</strong> los contratos con adjudicatario por procedimiento abierto, abierto simplificado (también abreviado) o restringido. <strong>Cuentan:</strong> los que informan exactamente una oferta. <strong>Limitaciones:</strong> el número de ofertas falta en muchos contratos. En los contratos con lotes se toma el máximo de sus lotes, así que no se ven los lotes con una sola oferta de un contrato en el que otro recibió más.</p>
+        <h3 id="indicador-concentracion" data-i18n="indicadores.concentracion.nombre">Concentración del importe</h3>
+        <p data-i18n-html="indicadores.concentracion.metodologia"><strong>Qué mide:</strong> qué parte del importe adjudicado reúnen los adjudicatarios que más suman. <strong>Fórmula:</strong> importe de los diez adjudicatarios que más suman (o de todos, si son menos) entre el importe adjudicado. <strong>Universo:</strong> los contratos con adjudicatario que no son acuerdos marco. <strong>Cuentan:</strong> los que informan el importe y entran en las sumas (ver «Cómo leer las cifras»); con lotes, cada empresa suma su parte. <strong>Limitaciones:</strong> con diez adjudicatarios o menos el resultado es del 100 % o casi, y en organismos con pocos contratos es alto por construcción. La cobertura se mide en número de contratos, no en importe.</p>
+        <h3 data-i18n="indicadores.limitacionesTitulo">Limitaciones comunes</h3>
+        <p data-i18n="indicadores.limitaciones">Los datos son los que publica la fuente y pueden tener errores u omisiones. La fecha de un contrato es la de publicación, no la de adjudicación. El número de ofertas falta en muchos contratos. Todavía no se miden los plazos de presentación ni el posible fraccionamiento en contratos menores.</p>
+      </div>
+    </section>
+
     <!-- ══════════════════════════════════════════ CÓMO CONTRIBUIR -->
     <section aria-labelledby="sobre-contribuir">
       <h2 class="section-title" id="sobre-contribuir" data-i18n="proyecto.contribuirTitulo">Cómo contribuir</h2>

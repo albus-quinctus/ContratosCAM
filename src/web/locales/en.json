@@ -534,5 +534,42 @@
       "fecha_adjudicacion": "Award date (YYYY-MM-DD).",
       "url_origen": "Link to the official notice."
     }
+  },
+  "indicadores": {
+    "paraRevisar": "Worth checking",
+    "titulo": "Indicators worth checking",
+    "aviso": "A risk indicator is not an irregularity: it only points to something that may be worth a look.",
+    "comoSeCalcula": "How it is calculated",
+    "sinDatos": "Not enough data",
+    "cobertura": "Coverage: {{porcentaje}} (the figure is reported in {{conDato}} of {{universo}} eligible contracts).",
+    "formula": "Formula: {{formula}}.",
+    "alcance": "Calculated on the contracts of all published years, without copies of other publications.",
+    "intro": "The site shows three competition indicators, each on its own: they are not combined into a grade or score. A risk indicator is not an irregularity: it only points to something that may be worth a look, and it may have a lawful explanation. None of them counts copies of other publications. On a contracting body page they are calculated on its contracts of all published years. Coverage is the percentage of eligible contracts that report the figure.",
+    "umbral": "An indicator is only published if the figure is reported in at least {{umbral}} of the eligible contracts; below that, the site says there is not enough data. This threshold is provisional.",
+    "limitacionesTitulo": "Common limitations",
+    "limitaciones": "The data are those published by the source and may contain errors or omissions. The date of a contract is its publication date, not its award date. The number of bids is missing in many contracts. Submission deadlines and possible splitting into minor contracts are not measured yet.",
+    "no_competitivos": {
+      "nombre": "Award without publication",
+      "marca": "Procedure without publication",
+      "explicacion": "It was awarded through a negotiated procedure without publication: the tender was not announced.",
+      "formula": "contracts negotiated without publication / contracts reporting the procedure",
+      "cifras": "{{numerador}} of {{denominador}} contracts",
+      "metodologia": "<strong>What it measures:</strong> the share of contracts awarded without announcing the tender. <strong>Formula:</strong> contracts negotiated without publication out of the eligible contracts reporting the procedure. <strong>Universe:</strong> contracts that are not cancelled and are not framework agreements. <strong>Counted:</strong> those with a “negotiated without publication” procedure; TED “negotiated” contracts do not say whether there was publication and are treated as missing. <strong>Limitations:</strong> minor contracts and contracts based on a framework agreement are in the universe but are not counted as awarded without publication. The law allows this procedure in specific cases."
+    },
+    "oferta_unica": {
+      "nombre": "Single bid",
+      "marca": "Single bid",
+      "explicacion": "Only one bid is reported in a procedure open to competition.",
+      "formula": "contracts with a single bid / contracts reporting the number of bids",
+      "cifras": "{{numerador}} of {{denominador}} contracts",
+      "metodologia": "<strong>What it measures:</strong> the share of awards open to competition that received a single bid. <strong>Formula:</strong> contracts with one bid out of the eligible contracts reporting the number of bids. <strong>Universe:</strong> contracts with a supplier under an open, simplified open (including abridged) or restricted procedure. <strong>Counted:</strong> those reporting exactly one bid. <strong>Limitations:</strong> the number of bids is missing in many contracts. For contracts with lots the highest figure among lots is used, so single-bid lots are not seen when another lot of the same contract received more."
+    },
+    "concentracion": {
+      "nombre": "Concentration of the amount",
+      "formula": "amount of the largest suppliers (ten at most) / awarded amount",
+      "cifras_one": "{{numerador}} of {{denominador}} awarded, to the only supplier",
+      "cifras_other": "{{numerador}} of {{denominador}} awarded, to the {{count, number}} largest suppliers",
+      "metodologia": "<strong>What it measures:</strong> the share of the awarded amount that goes to the largest suppliers. <strong>Formula:</strong> amount of the ten largest suppliers (or all of them, if fewer) out of the awarded amount. <strong>Universe:</strong> contracts with a supplier that are not framework agreements. <strong>Counted:</strong> those reporting an amount that is added up in totals (see “How to read the figures”); with lots, each company adds its own part. <strong>Limitations:</strong> with ten suppliers or fewer the result is 100% or close to it, and bodies with few contracts score high by construction. Coverage is measured in number of contracts, not in amount."
+    }
   }
 }

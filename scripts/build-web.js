@@ -203,13 +203,14 @@ function generarDatosWeb() {
   const bytesResumenRanking = escribirJson(path.join(SALIDA_DATOS_WEB_DIR, ARCHIVO_RESUMEN_RANKING),
     resumenRankingWeb(porDefecto, generadoEn, RankingCAM));
   bytes += bytesResumenRanking;
-  const bytesIndicadores = escribirJson(path.join(SALIDA_DATOS_WEB_DIR, ARCHIVO_INDICADORES),
-    calcularIndicadores(todos, generadoEn, CalculosCAM));
+  const indicadores = calcularIndicadores(todos, generadoEn, CalculosCAM);
+  const bytesIndicadores = escribirJson(path.join(SALIDA_DATOS_WEB_DIR, ARCHIVO_INDICADORES), indicadores);
   bytes += bytesIndicadores;
   const bytesCompletitud = escribirJson(path.join(SALIDA_DATOS_WEB_DIR, ARCHIVO_COMPLETITUD),
     completitudWeb(porAnio.map(({ entrada, contratos }) => ({ anio: entrada.anio, contratos })), generadoEn));
   bytes += bytesCompletitud;
-  const organismos = resumenOrganismosWeb(filasTodas, generadoEn, { CalculosCAM, RankingCAM, Comun });
+  const organismos = resumenOrganismosWeb(filasTodas, generadoEn, { CalculosCAM, RankingCAM, Comun },
+    indicadores.porOrganismo);
   const bytesIndiceOrganismos = escribirJson(
     path.join(SALIDA_DATOS_WEB_DIR, DIR_ORGANISMOS, ARCHIVO_INDICE_ORGANISMOS), organismos.indice);
   bytes += bytesIndiceOrganismos;
