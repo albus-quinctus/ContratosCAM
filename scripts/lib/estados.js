@@ -10,7 +10,9 @@
 export const ESTADO = Object.freeze({
   EN_LICITACION: 'en_licitacion',
   EN_EVALUACION: 'en_evaluacion',
-  PRE_ADJUDICADO: 'pre_adjudicado',
+  // «Anuncio previo» de la fuente (código PRE): avisa de un contrato que se
+  // prevé licitar. El valor es el que ya tienen los datos publicados
+  ANUNCIO_PREVIO: 'pre_adjudicado',
   ADJUDICADO: 'adjudicado',
   FORMALIZADO: 'formalizado',
   RESUELTO: 'resuelto',
@@ -55,7 +57,7 @@ export const ESTADOS_XML = Object.freeze({
   [CODIGO_ESTADO_XML.ADJ]: ESTADO.ADJUDICADO,
   [CODIGO_ESTADO_XML.RES]: ESTADO.RESUELTO,
   [CODIGO_ESTADO_XML.ANUL]: ESTADO.ANULADO,
-  [CODIGO_ESTADO_XML.PRE]: ESTADO.PRE_ADJUDICADO,
+  [CODIGO_ESTADO_XML.PRE]: ESTADO.ANUNCIO_PREVIO,
 });
 
 /**
@@ -115,8 +117,9 @@ export const ESTADOS_HTML = Object.freeze({
   'admisión de solicitudes':  ESTADO.EN_LICITACION,
   'en evaluación':            ESTADO.EN_EVALUACION,
   'evaluación':               ESTADO.EN_EVALUACION,
-  'pre-adjudicada':           ESTADO.PRE_ADJUDICADO,
-  'pre adjudicada':           ESTADO.PRE_ADJUDICADO,
+  'anuncio previo':           ESTADO.ANUNCIO_PREVIO,
+  'pre-adjudicada':           ESTADO.EN_EVALUACION,
+  'pre adjudicada':           ESTADO.EN_EVALUACION,
   'adjudicada':               ESTADO.ADJUDICADO,
   'adjudicado':               ESTADO.ADJUDICADO,
   'formalizada':              ESTADO.FORMALIZADO,
@@ -133,7 +136,7 @@ export const ESTADOS_HTML = Object.freeze({
 export const ESTADOS_ACTIVOS = Object.freeze([
   ESTADO.EN_LICITACION,
   ESTADO.EN_EVALUACION,
-  ESTADO.PRE_ADJUDICADO,
+  ESTADO.ANUNCIO_PREVIO,
   ESTADO_LEGACY.PUBLICADO,
 ]);
 
@@ -163,7 +166,7 @@ export function derivarEstado({ estadoXml, adjudicatario, fechaAdjudicacion, fec
 
   // Prioridad 4: Estados intermedios del XML
   if (estadoXml === CODIGO_ESTADO_XML.ADJ) return ESTADO.ADJUDICADO;
-  if (estadoXml === CODIGO_ESTADO_XML.PRE) return ESTADO.PRE_ADJUDICADO;
+  if (estadoXml === CODIGO_ESTADO_XML.PRE) return ESTADO.ANUNCIO_PREVIO;
   if (estadoXml === CODIGO_ESTADO_XML.EV) return ESTADO.EN_EVALUACION;
 
   // Prioridad 5: Si es PUB (publicado) pero tiene mucha antigüedad → posiblemente resuelto

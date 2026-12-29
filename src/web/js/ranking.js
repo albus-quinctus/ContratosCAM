@@ -635,7 +635,8 @@ function abrirModal(entrada, disparador) {
         (entrada.esUte ? ' <span class="badge badge--ute">UTE</span>' : '') +
       '</div>' +
       (entrada.nif ? '<div class="modal-empresa-nif">' + esc(t('comun.nif')) + ': ' + esc(entrada.nif) + '</div>' : '') +
-      '<p class="modal-empresa-feed" hidden><a>' + esc(t('comun.suscribirseAtom')) + '</a></p>' +
+      '<div class="modal-empresa-feed" hidden><p><a>' + esc(t('comun.suscribirseAtom')) + '</a></p>' +
+      '<p class="feed-ayuda">' + esc(t('comun.feedAyuda')) + '</p></div>' +
     '</div>' +
     uteHtml +
     '<hr class="modal-divider" />' +

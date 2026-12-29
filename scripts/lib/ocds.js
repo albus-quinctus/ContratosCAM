@@ -44,7 +44,7 @@ const TIPO_INICIACION = 'tender';
 const ESQUEMA_CPV = 'CPV';
 const TIPO_DOCUMENTO = 'tenderNotice';
 
-export const ESTADO_TENDER = Object.freeze({ ACTIVE: 'active', COMPLETE: 'complete', CANCELLED: 'cancelled' });
+export const ESTADO_TENDER = Object.freeze({ PLANNED: 'planned', ACTIVE: 'active', COMPLETE: 'complete', CANCELLED: 'cancelled' });
 export const ESTADO_AWARD = Object.freeze({ PENDING: 'pending', ACTIVE: 'active', CANCELLED: 'cancelled' });
 export const ESTADO_CONTRACT = Object.freeze({ PENDING: 'pending', ACTIVE: 'active', CANCELLED: 'cancelled' });
 export const TAG = Object.freeze({
@@ -66,7 +66,7 @@ export const ESTADOS_OCDS = Object.freeze({
   [ESTADO.EN_LICITACION]: ANUNCIADO,
   [ESTADO_LEGACY.PUBLICADO]: ANUNCIADO,
   [ESTADO.EN_EVALUACION]: ANUNCIADO,
-  [ESTADO.PRE_ADJUDICADO]: Object.freeze({ ...ANUNCIADO, award: ESTADO_AWARD.PENDING }),
+  [ESTADO.ANUNCIO_PREVIO]: Object.freeze({ ...ANUNCIADO, tender: ESTADO_TENDER.PLANNED }),
   [ESTADO.ADJUDICADO]: Object.freeze({ ...EJECUTADO, contract: ESTADO_CONTRACT.PENDING }),
   [ESTADO.FORMALIZADO]: EJECUTADO,
   [ESTADO.RESUELTO]: EJECUTADO,

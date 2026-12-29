@@ -606,6 +606,9 @@ main[tabindex="-1"]:focus { outline: none; }
 .col-estado      { min-width: 110px; white-space: nowrap; }
 .col-importe     { min-width: 110px; text-align: right; white-space: nowrap; }
 .col-fecha       { min-width: 95px; white-space: nowrap; }
+.cell-plazo      { display: block; font-size: .8rem; font-weight: 700; color: var(--color-primary-dark); }
+.vistas-rapidas  { margin-top: .75rem; }
+.vistas-rapidas [aria-pressed="true"] { background: var(--color-text); border-color: var(--color-text); color: var(--color-bg); }
 .col-adjudicatario { min-width: 160px; max-width: 220px; }
 
 /* El objeto es el botón que abre la ficha, con aspecto de texto */
@@ -739,7 +742,7 @@ a.badge--marca { text-decoration: underline dotted; text-underline-offset: .15em
 
 /* Estados del contrato */
 .badge--estado-licitacion  { font-style: italic; }                          /* En licitación / publicado */
-.badge--estado-evaluacion  { font-style: italic; color: var(--color-text-soft); } /* En evaluación / pre-adjudicado */
+.badge--estado-evaluacion  { font-style: italic; color: var(--color-text-soft); } /* En evaluación / anuncio previo */
 .badge--estado-adjudicado,
 .badge--estado-formalizado,
 .badge--estado-resuelto    { color: var(--color-text); }
@@ -1618,6 +1621,9 @@ body:has(dialog.modal[open]) { overflow: hidden; }
 
 .organismo-mensaje { margin-top: .5rem; }
 .organismo-acciones { margin-top: .75rem; font-weight: 700; }
+.feed-ayuda { margin-top: .25rem; font-size: .8rem; color: var(--color-text-muted); }
+.barra-tema { display: block; height: .35rem; margin-top: .2rem; }
+.barra-tema span { display: block; height: 100%; background: var(--color-secondary); }
 
 .organismo-seccion {
   margin-top: 2rem;

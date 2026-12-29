@@ -23,7 +23,7 @@
 // Cálculos que se exponen también en DatosCAM
 const {
   importeSumable, resumenImportes, claveEntidad, participaciones, concentracionAdjudicado, periodoReciente,
-  filasDeColumnas, completarFilas, VISTAS_IMPORTE,
+  filasDeColumnas, completarFilas, VISTAS_IMPORTE, plazoAbierto,
 } = window.CalculosCAM;
 
 // Rutas posibles a cada JSON (se prueban en orden)
@@ -59,12 +59,12 @@ const VERSION_COMPLETITUD = 1;
 // scripts/_qa-datos-web.js).
 const DIR_ORGANISMOS = 'organismos/';
 const ARCHIVO_INDICE_ORGANISMOS = 'indice.json';
-const VERSION_ORGANISMOS = 5;
+const VERSION_ORGANISMOS = 6;
 // Fichas de los ayuntamientos, como las de los organismos (mismas constantes en
 // scripts/lib/datos-web.js)
 const DIR_AYUNTAMIENTOS = 'ayuntamientos/';
 const ARCHIVO_INDICE_AYUNTAMIENTOS = 'indice.json';
-const VERSION_AYUNTAMIENTOS = 1;
+const VERSION_AYUNTAMIENTOS = 2;
 // Descargas de la página de datos, fuera de la carpeta de los datos de la web.
 // Carpeta, índice y versión deben coincidir con RUTA_DESCARGAS,
 // ARCHIVO_INDICE_DESCARGAS y VERSION_DESCARGAS de scripts/lib/datos-web.js (lo
@@ -76,6 +76,12 @@ const INDICE_DESCARGAS_URLS = Object.freeze([
   window.I18n.urlRaiz + RUTA_DESCARGAS + ARCHIVO_INDICE_DESCARGAS,
   '/' + RUTA_DESCARGAS + ARCHIVO_INDICE_DESCARGAS,
 ]);
+// Carpetas, dentro de la de descargas, de los CSV de cada ficha. Las mismas que
+// DIR_CSV_ORGANISMOS y DIR_CSV_AYUNTAMIENTOS de scripts/lib/datos-web.js (lo
+// comprueba scripts/_qa-datos-web.js)
+const DIR_CSV_ORGANISMOS = 'organismos/';
+const DIR_CSV_AYUNTAMIENTOS = 'ayuntamientos/';
+const EXTENSION_CSV = '.csv';
 // Feeds Atom de los contratos nuevos. Carpeta, ficheros, índice y versión deben
 // coincidir con los de scripts/lib/feeds-web.js (lo comprueba
 // scripts/_qa-datos-web.js).
@@ -203,11 +209,11 @@ function cargarResumenRanking() {
 const FICHAS = Object.freeze({
   organismo: Object.freeze({
     dir: DIR_ORGANISMOS, indice: ARCHIVO_INDICE_ORGANISMOS, version: VERSION_ORGANISMOS,
-    lista: 'organismos', dirFeeds: DIR_FEEDS_ORGANISMOS,
+    lista: 'organismos', dirFeeds: DIR_FEEDS_ORGANISMOS, dirCsv: DIR_CSV_ORGANISMOS,
   }),
   ayuntamiento: Object.freeze({
     dir: DIR_AYUNTAMIENTOS, indice: ARCHIVO_INDICE_AYUNTAMIENTOS, version: VERSION_AYUNTAMIENTOS,
-    lista: 'ayuntamientos', dirFeeds: DIR_FEEDS_AYUNTAMIENTOS,
+    lista: 'ayuntamientos', dirFeeds: DIR_FEEDS_AYUNTAMIENTOS, dirCsv: DIR_CSV_AYUNTAMIENTOS,
   }),
 });
 
@@ -241,8 +247,8 @@ async function cargarIndiceFichas(clase) {
  * índice.
  * @param {(typeof FICHAS)[keyof typeof FICHAS]} clase
  * @param {string} nombre
- * @returns {Promise<object|null>} Sus cifras, con la URL de su feed en `feed`;
- *   null si no hay ninguna con ese nombre
+ * @returns {Promise<object|null>} Sus cifras, con la URL de su feed en `feed` y
+ *   la de su CSV en `csv`; null si no hay ninguna con ese nombre
  * @throws {Error} Si no se puede cargar o no tiene el formato esperado
  */
 async function cargarFicha(clase, nombre) {
@@ -250,7 +256,12 @@ async function cargarFicha(clase, nombre) {
   if (!entrada) return null;
   const cifras = await pedirFicha(clase, entrada.archivo, json => Boolean(json.importes));
   const feed = entrada.archivo.replace(EXTENSION_DATOS, EXTENSION_FEED);
-  return { ...cifras, feed: window.I18n.urlRaiz + RUTA_FEEDS + clase.dirFeeds + feed };
+  const csv = entrada.archivo.replace(EXTENSION_DATOS, EXTENSION_CSV);
+  return {
+    ...cifras,
+    feed: window.I18n.urlRaiz + RUTA_FEEDS + clase.dirFeeds + feed,
+    csv: window.I18n.urlRaiz + RUTA_DESCARGAS + clase.dirCsv + csv,
+  };
 }
 
 /** Ver cargarFicha */
@@ -714,6 +725,29 @@ const OPCIONES_FILTRO_UTE = Object.freeze([
 const FILTRO_UTE_POR_DEFECTO = OPCIONES_FILTRO_UTE[0].valor;
 
 /**
+ * Opciones del filtro por plazo de presentación de ofertas (portada). La
+ * primera es la de por defecto, sin filtrar.
+ * @type {ReadonlyArray<{ valor: string, clave: string, admite: (c: object, hoy: string) => boolean }>}
+ */
+const OPCIONES_FILTRO_PLAZO = Object.freeze([
+  { valor: '', clave: 'filtros.plazoTodos', admite: () => true },
+  { valor: 'abierto', clave: 'filtros.plazoAbierto', admite: plazoAbierto },
+]);
+
+// Valor del filtro que deja las licitaciones abiertas
+const FILTRO_PLAZO_ABIERTO = OPCIONES_FILTRO_PLAZO[1].valor;
+
+/**
+ * @param {string} valor - Valor elegido en el selector
+ * @param {object} c - Contrato del listado
+ * @param {string} hoy - AAAA-MM-DD
+ * @returns {boolean} Si el contrato pasa el filtro por plazo
+ */
+function admiteFiltroPlazo(valor, c, hoy) {
+  return OPCIONES_FILTRO_PLAZO.find(opcion => opcion.valor === valor).admite(c, hoy);
+}
+
+/**
  * Rellena un selector con unas opciones traducidas.
  * Requiere las traducciones cargadas (window.I18n.listo).
  * @param {string} id - Id del <select>
@@ -736,6 +770,14 @@ function poblarOpciones(id, opciones) {
  */
 function poblarFiltroUte(id) {
   poblarOpciones(id, OPCIONES_FILTRO_UTE);
+}
+
+/**
+ * Rellena el selector del filtro por plazo con sus opciones traducidas.
+ * @param {string} id - Id del <select>
+ */
+function poblarFiltroPlazo(id) {
+  poblarOpciones(id, OPCIONES_FILTRO_PLAZO);
 }
 
 /**
@@ -907,6 +949,9 @@ window.DatosCAM = Object.freeze({
   restaurarValores,
   FILTRO_UTE_POR_DEFECTO,
   poblarFiltroUte,
+  FILTRO_PLAZO_ABIERTO,
+  poblarFiltroPlazo,
+  admiteFiltroPlazo,
   admiteFiltroUte,
   URL_COMO_LEER_CIFRAS,
   urlSobre,

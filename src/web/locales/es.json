@@ -88,7 +88,8 @@
     "resultados_one": "· {{count, number}} resultado",
     "resultados_other": "· {{count, number}} resultados",
     "pieGrafica": "Fuente: PLACSP y TED (2016 y 2017) · Datos del {{fecha}} · {{calculo}}",
-    "pieGraficaSinFecha": "Fuente: PLACSP y TED (2016 y 2017) · {{calculo}}"
+    "pieGraficaSinFecha": "Fuente: PLACSP y TED (2016 y 2017) · {{calculo}}",
+    "feedAyuda": "Atom es un aviso de novedades: pega la dirección de «Suscribirse» en un lector de noticias (Feedly, Thunderbird…) y recibirás los contratos nuevos."
   },
   "filtros": {
     "quitados_one": "Se ha quitado un filtro porque los años elegidos no tienen contratos con ese valor: {{lista}}",
@@ -128,7 +129,10 @@
     "vistaAdjudicado": "Adjudicado",
     "vistaTecho": "Techo en acuerdos marco",
     "tema": "¿En qué?",
-    "todosTemas": "Todos los temas"
+    "todosTemas": "Todos los temas",
+    "plazo": "Plazo de ofertas",
+    "plazoTodos": "Cualquiera",
+    "plazoAbierto": "Abierto hoy"
   },
   "anios": {
     "titulo": "Años",
@@ -146,7 +150,7 @@
   "estados": {
     "en_licitacion": "En licitación",
     "en_evaluacion": "En evaluación",
-    "pre_adjudicado": "Pre-adjudicado",
+    "pre_adjudicado": "Anuncio previo",
     "adjudicado": "Adjudicado",
     "formalizado": "Formalizado",
     "resuelto": "Resuelto",
@@ -266,7 +270,9 @@
       "marcasImporte": "Sobre este importe",
       "copiaDe": "Copia de",
       "publicadoTambienComo": "Publicado también como",
-      "sobreLaFecha": "Sobre la fecha"
+      "sobreLaFecha": "Sobre la fecha",
+      "duracion": "Duración",
+      "finPlazo": "Fin del plazo de ofertas"
     },
     "statContratos": "contratos en {{anios}}",
     "statContratosRango": "contratos de {{desde}} a {{hasta}}",
@@ -298,8 +304,15 @@
       "objeto": {
         "asc": "Objeto (A-Z)",
         "desc": "Objeto (Z-A)"
+      },
+      "fin_plazo": {
+        "asc": "Plazo más próximo"
       }
-    }
+    },
+    "abiertas": "Licitaciones abiertas ahora",
+    "abiertasBoton": "Licitaciones abiertas ahora ({{total}})",
+    "plazoHasta": "Plazo: hasta {{fecha}}",
+    "tituloAbiertas": "Licitaciones abiertas ahora"
   },
   "ranking": {
     "medalla": "Entre los {{puesto}} primeros",
@@ -387,6 +400,8 @@
     "duplicados_other": "{{count, number}} copias de otras publicaciones no se suman",
     "sinImporte_one": "{{count, number}} contrato no publica importe",
     "sinImporte_other": "{{count, number}} contratos no publican importe",
+    "genericos_one": "{{count, number}} contrato figura adjudicado a «varios» sin decir a quiénes: no cuenta para ninguna empresa",
+    "genericos_other": "{{count, number}} contratos figuran adjudicados a «varios» sin decir a quiénes: no cuentan para ninguna empresa",
     "sinRepartir_one": "{{count, number}} contrato con lotes de varias empresas no dice cuánto es de cada una ({{importe}})",
     "sinRepartir_other": "{{count, number}} contratos con lotes de varias empresas no dicen cuánto es de cada una ({{importe}})",
     "acuerdosMarcoAparte_one": "{{count, number}} acuerdo marco de estos años está en la vista «Techo en acuerdos marco»",
@@ -490,6 +505,7 @@
       "importe_iva": "Importe (con IVA)",
       "valor_estimado": "Valor estimado",
       "cpv": "Código CPV",
+      "duracion_meses": "Duración",
       "adjudicatario": "Adjudicatario",
       "nif_adjudicatario": "NIF del adjudicatario",
       "fecha_publicacion": "Fecha de publicación",
@@ -517,7 +533,10 @@
     "sinAdjudicatarios": "No consta importe adjudicado a ningún adjudicatario.",
     "procedimientos": "Por procedimiento",
     "recientes": "Contratos recientes",
-    "sinRecientes": "No tiene contratos en los años más recientes. Usa «Ver todos sus contratos»."
+    "descargarCsv": "Descargar sus contratos (CSV)",
+    "temas": "En qué gasta",
+    "tema": "Tema",
+    "temasNota": "Por tema, según el código CPV de cada contrato; todos los años publicados."
   },
   "datos": {
     "antetitulo": "Datos abiertos",
@@ -639,7 +658,7 @@
       "estado": {
         "en_licitacion": "La licitación está publicada y, según lo último que recoge esta web, todavía admite ofertas o no ha pasado a otra fase.",
         "en_evaluacion": "El plazo para presentar ofertas ha terminado y está pendiente de adjudicar.",
-        "pre_adjudicado": "La fuente publica este estado como «Anuncio previo»: avisa de un contrato que se prevé licitar. Aunque el nombre diga «Pre-adjudicado», no hay todavía un ganador.",
+        "pre_adjudicado": "Aviso de un contrato que se prevé licitar. Todavía no se pueden presentar ofertas ni hay ganador.",
         "adjudicado": "Ya se ha elegido quién hará el contrato.",
         "formalizado": "El contrato ya está firmado: consta su fecha de formalización.",
         "resuelto": "«Resuelta» es el estado con el que la Plataforma de Contratación cierra una licitación: el procedimiento para contratar ha terminado. No quiere decir que el contrato se haya roto o rescindido, ni que el trabajo esté hecho o pagado. Si no aparece adjudicatario, la fuente no lo publica o la licitación acabó sin adjudicarse.",
@@ -689,5 +708,13 @@
     "varios": "Hay varios municipios con ese nombre:",
     "ninguno": "No hay ficha de ningún ayuntamiento con ese nombre.",
     "error": "No se ha podido cargar la lista de ayuntamientos."
+  },
+  "duracion": {
+    "anios_one": "{{count, number}} año",
+    "anios_other": "{{count, number}} años",
+    "meses_one": "{{count, number}} mes",
+    "meses_other": "{{count, number}} meses",
+    "dias_one": "{{count, number}} día",
+    "dias_other": "{{count, number}} días"
   }
 }

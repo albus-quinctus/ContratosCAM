@@ -5,17 +5,16 @@
  * ayuntamiento (organismo.html?ayuntamiento=<municipio>): sus cifras, a quién
  * adjudica, sus indicadores para revisar, el reparto por procedimiento y sus
  * contratos recientes. La de un ayuntamiento suma sus órganos de contratación
- * y los lista, con sus entes vinculados. Las cifras las genera
- * scripts/build-web.js (un fichero por ficha, en organismos/ y
- * ayuntamientos/); los contratos recientes salen de los listados de los años
- * que la web carga por defecto.
+ * y los lista, con sus entes vinculados. Todo lo que pinta, contratos recientes
+ * incluidos, lo genera scripts/build-web.js (un fichero por ficha, en
+ * organismos/ y ayuntamientos/): la ficha no descarga los listados.
  */
 
 ;(function () {
 'use strict';
 
 const { t } = window.I18n;
-const { ordenarContratos, ORDEN_POR_DEFECTO, INDICADOR } = window.CalculosCAM;
+const { INDICADOR } = window.CalculosCAM;
 const { Filtros, EstadoUrl, Presentacion, DatosCAM } = window;
 const {
   SIN_DATO, formatearNumero, formatearImporte, formatearFecha, esc, mostrarFechaActualizacion,
@@ -24,8 +23,8 @@ const {
 
 // Tipo de los feeds de contratos nuevos
 const TIPO_ATOM = 'application/atom+xml';
-// Contratos que se listan, los publicados más recientemente
-const MAX_RECIENTES = 20;
+// Ancho en % de la barra del tema que más suma
+const PORCENTAJE_TOTAL = 100;
 // Indicadores de la ficha, en orden, y cómo se escriben sus cifras
 const INDICADORES_FICHA = Object.freeze([
   Object.freeze({ clave: INDICADOR.NO_COMPETITIVOS, formatear: formatearNumero }),
@@ -47,7 +46,6 @@ const TIPOS_FICHA = Object.freeze([
     }),
     titulo: ficha => t('ayuntamiento.nombre', { municipio: ficha.nombre }),
     subtitulo: ficha => t('ayuntamiento.queSuma', { count: ficha.organos.length }),
-    organismos: ficha => ficha.organos.map(organo => organo.nombre),
     completar: pintarVinculados,
   }),
   Object.freeze({
@@ -59,7 +57,6 @@ const TIPOS_FICHA = Object.freeze([
     }),
     titulo: ficha => ficha.nombre,
     subtitulo: ficha => Filtros.etiquetaCategoria(ficha.categoria || Filtros.CATEGORIA_SIN_CLASIFICAR),
-    organismos: ficha => [ficha.nombre],
     completar: pintarEnlacesDeOrganismo,
   }),
 ]);
@@ -242,13 +239,13 @@ function pintarProcedimientos(organismo) {
 }
 
 /**
- * @param {object} c - Contrato del listado
+ * @param {object} c - Contrato reciente de la ficha
  * @returns {string} Fila de la tabla de contratos recientes
  */
 function htmlReciente(c) {
   const url = EstadoUrl.urlPagina(EstadoUrl.PAGINA.CONTRATOS, {
     [EstadoUrl.PARAMETRO.CONTRATO]: c.id,
-    [EstadoUrl.PARAMETRO.ANIO_CONTRATO]: EstadoUrl.anioDeEntrada(DatosCAM.entradaDe(c)),
+    [EstadoUrl.PARAMETRO.ANIO_CONTRATO]: EstadoUrl.anioDeEntrada(c),
   });
   const marcas = Presentacion.htmlMarcasImporte(c, esc, { conEnlace: true });
   return '<tr>' +
@@ -260,38 +257,23 @@ function htmlReciente(c) {
     '</tr>';
 }
 
-/**
- * Carga los listados de los años por defecto y pinta los contratos más
- * recientes de la ficha.
- * @param {Set<string>} nombres - De los organismos que suma
- * @param {object} indice
- */
-async function pintarRecientes(nombres, indice) {
-  const estado = document.getElementById('estado-recientes');
-  let recientes;
-  try {
-    const contratos = await DatosCAM.cargarSeleccion(
-      EstadoUrl.entradasPedidas(new URLSearchParams(), indice));
-    recientes = ordenarContratos(contratos.filter(c => nombres.has(c.organismo)),
-      ORDEN_POR_DEFECTO.col, ORDEN_POR_DEFECTO.dir).slice(0, MAX_RECIENTES);
-  } catch (err) {
-    console.error(err);
-    estado.textContent = t('comun.errorCargaDatos');
-    return;
-  }
-  if (recientes.length === 0) {
-    estado.textContent = t('organismo.sinRecientes');
-    return;
-  }
-  // Sin los objetos la tabla se muestra igual, avisándolo en cada fila
-  try {
-    await DatosCAM.cargarObjetos([...new Set(recientes.map(DatosCAM.entradaDe))]);
-  } catch (err) {
-    console.error(err);
-  }
+/** @param {object} organismo - Con sus contratos recientes (ver resumenOrganismosWeb) */
+function pintarRecientes({ recientes }) {
   document.getElementById('tabla-recientes').innerHTML = recientes.map(htmlReciente).join('');
-  document.getElementById('recientes').hidden = false;
-  estado.hidden = true;
+}
+
+/**
+ * En qué gasta: cada tema con sus contratos, su importe y una barra
+ * proporcional al del tema que más suma.
+ * @param {object} organismo
+ */
+function pintarTemas({ temas }) {
+  const mayor = Math.max(0, ...temas.map(tema => tema.adjudicado));
+  document.querySelector('#tabla-temas tbody').innerHTML = temas.map(({ tema, contratos, adjudicado }) =>
+    '<tr><th scope="row">' + esc(tema ? t('temas.' + tema) : t('comun.sinClasificar')) +
+    '<span class="barra-tema" aria-hidden="true"><span style="width:' +
+    (mayor > 0 ? (adjudicado / mayor) * PORCENTAJE_TOTAL : 0) + '%"></span></span></th>' +
+    '<td>' + formatearNumero(contratos) + '</td><td>' + formatearImporte(adjudicado) + '</td></tr>').join('');
 }
 
 async function init() {
@@ -330,11 +312,13 @@ async function init() {
   document.getElementById('organismo-ficha').hidden = false;
   pintarCifras(ficha, indice);
   pintarFeed({ nombre: tipo.titulo(ficha), feed: ficha.feed });
+  document.getElementById('enlace-csv').href = ficha.csv;
   tipo.completar(ficha, indice);
   pintarAdjudicatarios(ficha, aniosPorDefecto);
   pintarIndicadores(ficha);
+  pintarTemas(ficha);
   pintarProcedimientos(ficha);
-  await pintarRecientes(new Set(tipo.organismos(ficha)), indice);
+  pintarRecientes(ficha);
 }
 
 document.addEventListener('DOMContentLoaded', init);

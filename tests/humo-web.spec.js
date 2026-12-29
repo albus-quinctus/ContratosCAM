@@ -368,6 +368,9 @@ const IMPORTE_MINIMO_INVALIDO = '1000';
 const IMPORTE_MAXIMO_INVALIDO = '10';
 const SELECTOR_ANIOS = '#selector-anios-casillas';
 
+/** Contrato adjudicado a un genérico sin lotes que digan a quién: no está en el ranking. */
+const esGenericoSinLotes = c => Boolean(c.adjudicatario_generico) && !c.reparto_lotes;
+
 /** Categoría con más contratos y su recuento. */
 function categoriaMayoritaria(contratos) {
   const conteo = new Map();
@@ -385,7 +388,7 @@ for (const pagina of PAGINAS) {
     // El ranking solo incluye contratos con adjudicatario, y cada uno cuenta una
     // vez; por defecto suma lo adjudicado, sin los acuerdos marco
     const contados = PAGINAS_RANKING.includes(pagina)
-      ? contratos.filter(c => c.adjudicatario && !c.acuerdo_marco && !c.duplicado_de)
+      ? contratos.filter(c => c.adjudicatario && !c.acuerdo_marco && !c.duplicado_de && !esGenericoSinLotes(c))
       : contratos;
     const { categoria, total } = categoriaMayoritaria(contados);
     const errores = await abrirSinGraficas(page, pagina.ruta);
@@ -597,12 +600,13 @@ for (const pagina of PAGINAS_INDICE) {
 /**
  * Lo que suma el ranking de unos contratos: a cada empresa, su parte del
  * importe (con lotes repartidos, la de sus lotes; un lote sin importe no
- * suma), salvo los anulados y los errores evidentes de la fuente.
+ * suma), salvo los anulados y los errores evidentes de la fuente. Lo de un
+ * adjudicatario genérico («Varios adjudicatarios») no es de ninguna empresa.
  */
 function sumaDelRanking(contratos) {
   const partes = c => (c.reparto_lotes
     ? [c.reparto_lotes.importe_propio, ...c.reparto_lotes.otros.map(e => e.importe)]
-    : [c.importe]);
+    : [esGenericoSinLotes(c) ? 0 : c.importe]);
   return contratos
     .filter(c => c.adjudicatario && esSumable(c))
     .flatMap(partes)

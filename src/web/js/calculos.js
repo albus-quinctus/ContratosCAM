@@ -193,17 +193,17 @@ function claveEntidad(empresa, normalizarNombre = nombre => nombre) {
  * contrato sin reparto de lotes es de su adjudicatario por entero; con
  * reparto, cada empresa recibe solo lo que suman sus lotes (lo que no consta
  * no se atribuye a nadie). La copia de otra publicación no se atribuye: ya
- * cuenta en su principal.
+ * cuenta en su principal. Un adjudicatario genérico («Varios adjudicatarios»)
+ * no es una empresa: solo cuentan las de sus lotes, si constan.
  * @param {object} c - Contrato del listado
- * @returns {Array<{ empresa: object, importe: number }>} Vacío si no tiene adjudicatario o es una copia
+ * @returns {Array<{ empresa: object, importe: number }>} Vacío si no hay a quién atribuirlo o es una copia
  */
 function participaciones(c) {
   if (!c.adjudicatario || c.duplicado_de) return [];
-  if (!c.reparto_lotes) return [{ empresa: c, importe: importeSumable(c, c.importe) }];
-  return [
-    { empresa: c, importe: importeSumable(c, c.reparto_lotes.importe_propio) },
-    ...c.reparto_lotes.otros.map(empresa => ({ empresa, importe: importeSumable(c, empresa.importe) })),
-  ];
+  const importePropio = c.reparto_lotes ? c.reparto_lotes.importe_propio : c.importe;
+  const propia = c.adjudicatario_generico ? [] : [{ empresa: c, importe: importeSumable(c, importePropio) }];
+  const otras = c.reparto_lotes ? c.reparto_lotes.otros : [];
+  return propia.concat(otras.map(empresa => ({ empresa, importe: importeSumable(c, empresa.importe) })));
 }
 
 // Adjudicatarios que se miran para medir la concentración del importe
@@ -285,8 +285,30 @@ function compararDirecto(a, b) {
   return a > b ? 1 : 0;
 }
 
+// Columna del fin del plazo de presentación de ofertas (ver fin_plazo en
+// scripts/lib/datos-web.js)
+const COLUMNA_PLAZO = 'fin_plazo';
+
 // Columnas que no se comparan como texto
-const COLUMNAS_DIRECTAS = Object.freeze(new Set(['fecha_publicacion', 'importe']));
+const COLUMNAS_DIRECTAS = Object.freeze(new Set(['fecha_publicacion', 'importe', COLUMNA_PLAZO]));
+
+/**
+ * @param {Date} fecha
+ * @returns {string} Su día en la hora local, AAAA-MM-DD
+ */
+function diaLocal(fecha) {
+  return [fecha.getFullYear(), fecha.getMonth() + 1, fecha.getDate()]
+    .map(parte => String(parte).padStart(2, '0')).join('-');
+}
+
+/**
+ * @param {{ fin_plazo?: string }} c - Contrato del listado
+ * @param {string} hoy - AAAA-MM-DD
+ * @returns {boolean} Si está en licitación y aún admite ofertas ese día
+ */
+function plazoAbierto(c, hoy) {
+  return Boolean(c.fin_plazo) && c.fin_plazo >= hoy;
+}
 
 /** @returns {boolean} Si el contrato no trae ese valor */
 function sinValor(valor) {
@@ -367,7 +389,7 @@ function cifrasPortada(contratos) {
     total: contratos.length,
     importes: resumenImportes(contratos),
     organismos: contarDistintos(contratos, 'organismo'),
-    adjudicatarios: contarDistintos(contratos, 'adjudicatario'),
+    adjudicatarios: contarDistintos(contratos.filter(c => !c.adjudicatario_generico), 'adjudicatario'),
   };
 }
 
@@ -427,6 +449,9 @@ globalThis.CalculosCAM = Object.freeze({
   ORDEN_POR_DEFECTO,
   compararTextos,
   ordenarContratos,
+  COLUMNA_PLAZO,
+  diaLocal,
+  plazoAbierto,
   TAMANO_PAGINA,
   primeraPagina,
   cifrasPortada,

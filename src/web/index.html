@@ -160,6 +160,10 @@
         <button id="btn-todos-anios" class="btn btn--secondary btn--sm" type="button" data-i18n="anios.todos">Todos</button>
       </div>
 
+      <p class="vistas-rapidas">
+        <button id="btn-abiertas" class="btn btn--secondary btn--sm" type="button" aria-pressed="false" data-i18n="indice.abiertas">Licitaciones abiertas ahora</button>
+      </p>
+
       <!-- Filtros: plegados tras el botón "Filtros" (ver alternarPanelFiltros en js/app.js) -->
       <div class="filters" id="panel-filtros" role="group" aria-label="Filtros de búsqueda" data-i18n-aria-label="filtros.panelAria" hidden>
         <div class="filter-group">
@@ -207,6 +211,11 @@
         <div class="filter-group">
           <label class="filter-label" for="filtro-ute" data-i18n="filtros.ute">UTEs</label>
           <select id="filtro-ute" class="filter-select"></select>
+        </div>
+
+        <div class="filter-group">
+          <label class="filter-label" for="filtro-plazo" data-i18n="filtros.plazo">Plazo de ofertas</label>
+          <select id="filtro-plazo" class="filter-select"></select>
         </div>
 
         <div class="filter-group filter-group--range">
