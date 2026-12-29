@@ -27,7 +27,7 @@
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
-import { dirVigente, leerContratos, guardarContratos, tamanoContratosKb, idsEliminados, TRABAJO_DIR, TIPO_CARGA } from './lib/almacen-contratos.js';
+import { dirVigente, leerContratos, leerIndice, guardarContratos, tamanoContratosKb, idsEliminados, TRABAJO_DIR, TIPO_CARGA } from './lib/almacen-contratos.js';
 import { integrarLote, ordenarContratos, idDeContrato, normalizarFechaVersion } from './lib/integrar-lote.js';
 import { OPCION_HISTORICO } from './lib/argumentos.js';
 import { FUENTE } from './lib/fuentes.js';
@@ -41,6 +41,7 @@ import { TRAMITACIONES_PLACSP } from './lib/tramitacion.js';
 import { ORIGEN_FECHA_PUBLICACION } from './lib/origen-campos.js';
 import { traducirCodigo } from './lib/traducir-codigo.js';
 import { nifDeAdjudicacion } from './lib/nif-adjudicatario.js';
+import { AVISOS_LOTE_FILE, aportePorFuente, avisosDeLote } from './lib/salud-lote.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const INPUT_FILE = path.join(__dirname, '../data/raw/parsed-licitaciones.json');
@@ -543,6 +544,15 @@ async function main() {
     console.log(`     • ${fuente}: ${count}`);
   }
 
+  // La salud se mira solo en las cargas semanales: un lote histórico no es comparable
+  const aporte = esCargaHistorica ? undefined : aportePorFuente(almacenados, contratos, lote);
+  if (aporte) {
+    const vigente = dirVigente();
+    const avisos = avisosDeLote(vigente ? leerIndice(vigente).cargas ?? [] : [], aporte);
+    avisos.forEach(aviso => console.warn(`   ⚠️  ${aviso}`));
+    fs.writeFileSync(AVISOS_LOTE_FILE, avisos.map(aviso => `${aviso}\n`).join(''), 'utf-8');
+  }
+
   // Paso 4: Guardar en la copia de trabajo, con el registro de esta carga
   console.log('\n💾 Paso 4: Guardar en la copia de trabajo...');
   // Una carga que no cambia nada no se registra: lo publicado queda igual
@@ -554,6 +564,7 @@ async function main() {
     lote: { [FUENTE.PLACSP]: contratosNormalizados.length, [FUENTE.TED]: contratosTED.length },
     periodo_origen: { desde: fechasOrigen[0] || null, hasta: fechasOrigen[fechasOrigen.length - 1] || null },
     ...resumen,
+    ...(aporte && { por_fuente: aporte }),
   } : undefined;
   const indice = guardarContratos(ordenarContratos(contratos), carga);
   const tamano = tamanoContratosKb();
