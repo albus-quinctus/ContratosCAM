@@ -214,10 +214,10 @@ El pipeline de datos se ejecuta **automáticamente cada lunes a las 6:00 UTC** m
 
 1. Descarga los datos más recientes de PLACSP (TED-UE ya no se descarga: es una fuente histórica)
 2. Parsea, transforma y valida los datos, y publica la copia de trabajo solo si la validación es correcta
-3. Verifica que el JSON resultante tiene al menos 100 contratos (umbral de salud)
+3. Compara lo que aporta cada feed con las cargas anteriores y avisa en una issue (`pipeline-aviso`) si uno deja de llegar o cae de golpe
 4. Hace commit automático si los datos cambiaron
 5. Despliega la web actualizada en GitHub Pages
-6. Si algo falla, **crea un issue automático** con el diagnóstico
+6. Si algo falla, **crea un issue automático** con el diagnóstico, o comenta en el que siga abierto
 
 ### Lanzar el workflow manualmente
 
@@ -242,7 +242,9 @@ La copia validada se guarda 14 días. Los dos workflows de datos no se ejecutan 
 ### Monitorización
 
 - **Job Summary**: Cada ejecución publica un resumen con métricas (contratos totales, si hubo cambios)
-- **Issues automáticos**: Si el pipeline falla, se crea un issue con la etiqueta `pipeline-error`
+- **Issues automáticos**: Cada fallo del pipeline crea un issue con la etiqueta `pipeline-error` o comenta en el abierto
+- **Antigüedad de los datos**: `vigia-datos.yml` avisa (etiqueta `datos-antiguos`) si la última carga tiene más de 10 días
+- **Huecos en los feeds**: si las páginas semanales no llegan hasta lo ya publicado, la descarga sigue hasta enlazar (como mucho, cuatro veces las previstas) y, si no lo consigue, falla
 - **Logs**: Disponibles en la pestaña Actions → seleccionar la ejecución → ver logs de cada step
 
 ### Prevención de inactividad

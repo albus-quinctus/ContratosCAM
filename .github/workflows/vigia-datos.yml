@@ -1,0 +1,65 @@
+name: Vigilar la antigüedad de los datos
+
+# Avisa si la actualización semanal está deshabilitada o rota: su propio aviso
+# de error no salta cuando no llega a ejecutarse.
+
+on:
+  # Martes y viernes a las 18:00 UTC, con margen sobre el cron de los lunes
+  schedule:
+    - cron: '0 18 * * 2,5'
+
+  # Permitir ejecución manual desde GitHub
+  workflow_dispatch:
+
+# Permisos mínimos a nivel de workflow (principio de mínimo privilegio)
+permissions:
+  contents: read
+
+jobs:
+  vigilar:
+    name: Comprobar la fecha de la última carga
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      issues: write
+
+    steps:
+      # Siempre los datos publicados, aunque se lance desde otra rama
+      - name: Checkout del repositorio
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          persist-credentials: false
+
+      - name: Configurar Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: '.nvmrc'
+
+      - name: Comprobar la antigüedad
+        id: comprobar
+        run: node scripts/comprobar-antiguedad.js
+
+      - name: Abrir o comentar la issue
+        if: failure() && steps.comprobar.outcome == 'failure'
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
+        with:
+          script: |
+            const { avisarEnIssue } = await import(`${process.env.GITHUB_WORKSPACE}/scripts/lib/issues-github.js`);
+            await avisarEnIssue({
+              github,
+              context,
+              etiqueta: 'datos-antiguos',
+              titulo: '⏰ Datos sin actualizar',
+              cuerpo: `## La actualización semanal no está publicando datos
+
+            **Run:** [Ver logs](${context.serverUrl}/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId})
+
+            ### Acción requerida
+            1. Comprobar que el workflow «Actualizar datos de contratos» está habilitado
+            2. Revisar sus últimas ejecuciones y lanzarlo a mano desde \`main\`
+
+            ---
+            *Aviso creado automáticamente por GitHub Actions.*`,
+            });

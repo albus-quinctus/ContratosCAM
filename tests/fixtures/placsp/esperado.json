@@ -25,6 +25,20 @@
           "desde": "2016-08-03",
           "hasta": "2026-12-23T20:14:57.528Z"
         },
+        "por_fuente": {
+          "placsp": {
+            "novedades": 5,
+            "recibidos": 5
+          },
+          "placsp_agregadas": {
+            "novedades": 2,
+            "recibidos": 2
+          },
+          "placsp_menores": {
+            "novedades": 2,
+            "recibidos": 2
+          }
+        },
         "recibidos": 12,
         "sin_cambios": 0,
         "tipo": "integracion"
