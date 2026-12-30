@@ -165,21 +165,24 @@
       <!-- Filtros: plegados tras el botón "Filtros" (ver alternarPanelFiltros en js/app.js) -->
       <div class="filters" id="panel-filtros" role="group" aria-label="Filtros de búsqueda" data-i18n-aria-label="filtros.panelAria" hidden>
         <div class="filter-group">
-          <label class="filter-label" for="filtro-tipo" data-i18n="comun.tipo">Tipo</label>
+          <span class="filter-label"><button type="button" class="termino" data-termino="tipoContrato" aria-expanded="false" data-i18n="comun.tipo">Tipo</button></span>
+          <label class="sr-only" for="filtro-tipo" data-i18n="comun.tipo">Tipo</label>
           <select id="filtro-tipo" class="filter-select">
             <option value="" data-i18n="filtros.todosTipos">Todos los tipos</option>
           </select>
         </div>
 
         <div class="filter-group">
-          <label class="filter-label" for="filtro-tema" data-i18n="filtros.tema">¿En qué?</label>
+          <span class="filter-label"><button type="button" class="termino" data-termino="cpv" aria-expanded="false" data-i18n="filtros.tema">¿En qué?</button></span>
+          <label class="sr-only" for="filtro-tema" data-i18n="filtros.tema">¿En qué?</label>
           <select id="filtro-tema" class="filter-select">
             <option value="" data-i18n="filtros.todosTemas">Todos los temas</option>
           </select>
         </div>
 
         <div class="filter-group">
-          <label class="filter-label" for="filtro-categoria" data-i18n="filtros.categoria">Categoría de organismo</label>
+          <span class="filter-label"><button type="button" class="termino" data-termino="categoriaOrganismo" aria-expanded="false" data-i18n="filtros.categoria">Categoría de organismo</button></span>
+          <label class="sr-only" for="filtro-categoria" data-i18n="filtros.categoria">Categoría de organismo</label>
           <select id="filtro-categoria" class="filter-select">
             <option value="" data-i18n="filtros.todasCategorias">Todas las categorías</option>
           </select>
@@ -193,26 +196,30 @@
         </div>
 
         <div class="filter-group">
-          <label class="filter-label" for="filtro-procedimiento" data-i18n="comun.procedimiento">Procedimiento</label>
+          <span class="filter-label"><button type="button" class="termino" data-termino="procedimientoContrato" aria-expanded="false" data-i18n="comun.procedimiento">Procedimiento</button></span>
+          <label class="sr-only" for="filtro-procedimiento" data-i18n="comun.procedimiento">Procedimiento</label>
           <select id="filtro-procedimiento" class="filter-select">
             <option value="" data-i18n="filtros.todosProcedimientos">Todos los procedimientos</option>
           </select>
         </div>
 
         <div class="filter-group">
-          <label class="filter-label" for="filtro-estado" data-i18n="comun.estado">Estado</label>
+          <span class="filter-label"><button type="button" class="termino" data-termino="estadoContrato" aria-expanded="false" data-i18n="comun.estado">Estado</button></span>
+          <label class="sr-only" for="filtro-estado" data-i18n="comun.estado">Estado</label>
           <select id="filtro-estado" class="filter-select">
             <option value="" data-i18n="filtros.todosEstados">Todos los estados</option>
           </select>
         </div>
 
         <div class="filter-group">
-          <label class="filter-label" for="filtro-ute" data-i18n="filtros.ute">UTEs</label>
+          <span class="filter-label"><button type="button" class="termino" data-termino="ute" aria-expanded="false" data-i18n="filtros.ute">UTEs</button></span>
+          <label class="sr-only" for="filtro-ute" data-i18n="filtros.ute">UTEs</label>
           <select id="filtro-ute" class="filter-select"></select>
         </div>
 
         <div class="filter-group">
-          <label class="filter-label" for="filtro-plazo" data-i18n="filtros.plazo">Plazo de ofertas</label>
+          <span class="filter-label"><button type="button" class="termino" data-termino="plazoOfertas" aria-expanded="false" data-i18n="filtros.plazo">Plazo de ofertas</button></span>
+          <label class="sr-only" for="filtro-plazo" data-i18n="filtros.plazo">Plazo de ofertas</label>
           <select id="filtro-plazo" class="filter-select"></select>
         </div>
 
@@ -261,10 +268,10 @@
           <caption class="sr-only" data-i18n="indice.tablaCaption">Contratos que cumplen la búsqueda y los filtros</caption>
           <thead>
             <tr>
-              <th class="col-objeto sortable" data-col="objeto"><button type="button" class="boton-orden"><span data-i18n="indice.colObjeto">Objeto del contrato</span> <span class="sort-icon" aria-hidden="true">↕</span></button></th>
+              <th class="col-objeto sortable" data-col="objeto"><button type="button" class="boton-orden"><span data-i18n="indice.colObjeto">Qué se contrata</span> <span class="sort-icon" aria-hidden="true">↕</span></button></th>
               <th class="col-organismo sortable" data-col="organismo"><button type="button" class="boton-orden"><span data-i18n="comun.organismo">Organismo</span> <span class="sort-icon" aria-hidden="true">↕</span></button></th>
-              <th class="col-estado" data-i18n="comun.estado">Estado</th>
-              <th class="col-importe sortable" data-col="importe"><button type="button" class="boton-orden"><span data-i18n="comun.importe">Importe</span> <span class="sort-icon" aria-hidden="true">↕</span></button></th>
+              <th class="col-estado"><button type="button" class="termino" data-termino="estadoContrato" aria-expanded="false" data-i18n="comun.estado">Estado</button></th>
+              <th class="col-importe sortable" data-col="importe"><button type="button" class="boton-orden"><span data-i18n="comun.importe">Importe</span> <span class="sort-icon" aria-hidden="true">↕</span></button> <button type="button" class="termino" data-termino="sinIva" aria-expanded="false" data-i18n="ayudas.sinIva">sin IVA</button></th>
               <th class="col-fecha sortable" data-col="fecha_publicacion"><button type="button" class="boton-orden"><span data-i18n="comun.fecha">Fecha</span> <span class="sort-icon" aria-hidden="true">↕</span></button></th>
               <th class="col-adjudicatario" data-i18n="comun.adjudicatario">Adjudicatario</th>
             </tr>
@@ -290,7 +297,7 @@
       <!-- Notas al pie de la tabla, como en un informe -->
       <footer class="notas">
         <p data-i18n-html="notas.fuente"><strong>Fuente:</strong> Plataforma de Contratación del Sector Público (PLACSP) y, para 2016 y 2017, TED (Diario Oficial de la Unión Europea). Elaboración propia.</p>
-        <p id="nota-importe"><sup>1</sup> <span data-i18n="indice.notaImporte">Suma de los importes sin IVA de los contratos con adjudicatario que cumplen la búsqueda y los filtros, en los años seleccionados, tal como los publica la fuente. Los que aún no tienen adjudicatario y el techo de gasto de los acuerdos marco se suman aparte; los anulados no se suman.</span></p>
+        <p id="nota-importe"><sup>1</sup> <span data-i18n="indice.notaImporte">Suma de los importes sin IVA de los contratos con adjudicatario que cumplen la búsqueda y los filtros, en los años seleccionados, tal como los publica la fuente. Los que aún no tienen adjudicatario y el gasto máximo previsto en acuerdos marco se suman aparte; los anulados no se suman.</span></p>
         <p id="nota-cifras" hidden></p>
       </footer>
     </section>
@@ -364,6 +371,7 @@
   <script src="js/calculos.js" defer></script>
   <script src="js/datos.js" defer></script>
   <script src="js/filtros.js" defer></script>
+  <script src="js/terminos.js" defer></script>
   <script src="js/presentacion.js" defer></script>
   <script src="js/comun.js" defer></script>
   <script src="js/estado-url.js" defer></script>

@@ -825,36 +825,42 @@ a.badge--marca { text-decoration: underline dotted; text-underline-offset: .15em
 .badge--estado-anulado     { color: var(--color-primary-dark); text-decoration: line-through; }
 .badge--estado-posible     { color: var(--color-text-muted); }               /* Posiblemente resuelto */
 
-/* Ayuda plegable junto a un término: un «?» que despliega su explicación */
-.ayuda {
-  display: inline;
-  text-transform: none;
-  letter-spacing: 0;
+/* Términos explicados (ver js/terminos.js): la palabra con subrayado de puntos
+   y su definición, un popover colocado junto a ella */
+.termino {
+  padding: 0;
+  border: 0;
+  border-bottom: 1px dotted currentColor;
+  background: none;
+  font: inherit;
+  color: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+  text-align: inherit;
+  cursor: help;
 }
-.ayuda summary {
-  display: inline-block;
-  width: 24px;
-  height: 24px;
-  line-height: 22px;
-  text-align: center;
-  vertical-align: middle;
-  list-style: none;
-  cursor: pointer;
-  color: var(--color-primary);
-  border: 1px solid var(--color-border-strong);
-}
-.ayuda summary::-webkit-details-marker { display: none; }
-.ayuda[open] summary { background: var(--color-highlight); }
-.ayuda p {
-  margin: .35rem 0;
-  padding-left: .6rem;
-  border-left: 3px solid var(--color-primary);
+.termino-def {
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  width: max-content;
+  max-width: min(20rem, calc(100vw - 16px));
+  padding: .6rem .75rem;
+  border: 0;
+  background: var(--color-secondary);
+  color: var(--color-surface);
+  font-family: var(--font-sans);
   font-size: .85rem;
+  font-style: normal;
   font-weight: 400;
   line-height: 1.5;
-  color: var(--color-text-soft);
+  letter-spacing: 0;
+  text-align: left;
+  text-transform: none;
+  white-space: normal;
 }
-.ayuda p a { text-decoration: underline; text-underline-offset: 3px; }
+.termino-def a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
+.toggle-ute-grupo { display: inline-flex; flex-wrap: wrap; align-items: center; gap: .25rem .6rem; font-size: .85rem; }
 
 /* Glosario de datos.html */
 .glosario dt { font-weight: 700; margin-top: .7rem; }
@@ -1059,6 +1065,9 @@ body:has(dialog.modal[open]) { overflow: hidden; }
 }
 
 .modal-close:hover { color: var(--color-text); }
+
+/* Lo primero de la ficha deja sitio al botón de cerrar, que va encima */
+.modal-content > :first-child { padding-right: 2rem; }
 
 .modal-field { margin-bottom: 1rem; }
 
@@ -1881,6 +1890,11 @@ body:has(dialog.modal[open]) { overflow: hidden; }
 #tabla-descargas td { padding-left: .5rem; text-align: right; }
 #tabla-descargas td a { white-space: nowrap; }
 
+/* En las pantallas más estrechas, el tamaño del fichero baja a otra línea */
+@media (max-width: 360px) {
+  #tabla-descargas td a { white-space: normal; }
+}
+
 /* En pantallas estrechas, cada descripción va bajo el nombre de su columna */
 @media (max-width: 600px) {
   #tabla-diccionario thead th { display: none; }
@@ -2003,7 +2017,6 @@ body:has(dialog.modal[open]) { overflow: hidden; }
   font-size: .85rem;
   color: var(--color-text);
   padding: .55rem 0;
-  white-space: nowrap;
   -webkit-user-select: none;
   user-select: none;
 }

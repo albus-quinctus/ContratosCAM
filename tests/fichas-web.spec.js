@@ -108,7 +108,7 @@ test('de la ficha de un contrato se llega a la de su organismo', async ({ page }
   await page.route(ARCHIVOS_CHART, cortar => cortar.abort());
   await page.goto('/');
   await expect(page.locator('#results-count .results-count-num')).toBeVisible();
-  await page.locator('#tabla-body tr').first().click();
+  await page.locator('#tabla-body tr .col-organismo').first().click();
   const enlace = page.locator('#modal-content a.enlace-organismo');
   const nombre = await enlace.textContent();
   const destino = new URL(await enlace.getAttribute('href'));

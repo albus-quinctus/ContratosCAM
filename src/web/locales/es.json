@@ -69,12 +69,11 @@
     "cerrarDetalle": "Cerrar detalle",
     "sinClasificar": "Sin clasificar",
     "sinEspecificar": "Sin especificar",
-    "ute": "Unión Temporal de Empresas",
     "miembrosUte": "Empresas miembro de la UTE",
     "importeAdjudicado": "Importe adjudicado",
     "sinAdjudicar": "En licitación o sin adjudicar",
-    "techoAcuerdosMarco": "Techo en acuerdos marco",
-    "techoAparte": "Aparte: {{importe}} de techo en acuerdos marco",
+    "techoAcuerdosMarco": "Gasto máximo previsto en acuerdos marco",
+    "techoAparte": "Aparte: {{importe}} de gasto máximo previsto en acuerdos marco",
     "acuerdoMarco": "Acuerdo marco",
     "copiaPublicacion": "Copia de otra publicación",
     "resultados_zero": "· $t(comun.sinResultados)",
@@ -135,7 +134,7 @@
     "ordenNombre": "Nombre (A-Z)",
     "vistaImporte": "Importe",
     "vistaAdjudicado": "Adjudicado",
-    "vistaTecho": "Techo en acuerdos marco",
+    "vistaTecho": "Gasto máximo previsto en acuerdos marco",
     "tema": "¿En qué?",
     "todosTemas": "Todos los temas",
     "plazo": "Plazo de ofertas",
@@ -158,12 +157,12 @@
   "estados": {
     "en_licitacion": "En licitación",
     "en_evaluacion": "En evaluación",
-    "pre_adjudicado": "Anuncio previo",
+    "pre_adjudicado": "Aviso previo",
     "adjudicado": "Adjudicado",
     "formalizado": "Formalizado",
-    "resuelto": "Resuelto",
+    "resuelto": "Terminado",
     "anulado": "Anulado",
-    "posiblemente_resuelto": "Posib. resuelto",
+    "posiblemente_resuelto": "Probablemente terminado",
     "publicado": "Publicado"
   },
   "tipos": {
@@ -222,7 +221,7 @@
     "antetitulo": "Transparencia",
     "titular": "¿En qué gasta la Comunidad de Madrid?",
     "entradilla": "Los contratos públicos adjudicados por la Comunidad, sus organismos y los ayuntamientos de la región, reunidos a partir de fuentes oficiales y consultables en abierto.",
-    "notaImporte": "Suma de los importes sin IVA de los contratos con adjudicatario que cumplen la búsqueda y los filtros, en los años seleccionados, tal como los publica la fuente. Los que aún no tienen adjudicatario y el techo de gasto de los acuerdos marco se suman aparte; los anulados no se suman.",
+    "notaImporte": "Suma de los importes sin IVA de los contratos con adjudicatario que cumplen la búsqueda y los filtros, en los años seleccionados, tal como los publica la fuente. Los que aún no tienen adjudicatario y el gasto máximo previsto en acuerdos marco se suman aparte; los anulados no se suman.",
     "busquedaAria": "Búsqueda y filtros",
     "busquedaPlaceholder": "Buscar por objeto, organismo, adjudicatario, NIF o expediente...",
     "busquedaInputAria": "Buscar contratos",
@@ -237,8 +236,7 @@
     "errorObjetos": "No se han podido cargar los textos de los contratos, así que no se puede buscar en ellos.",
     "cargandoResto": "Cargando el resto de contratos…",
     "paginacionAria": "Paginación de resultados",
-    "colObjeto": "Objeto del contrato",
-    "tedTitulo": "Datos europeos (TED-UE)",
+    "colObjeto": "Qué se contrata",
     "graficas": {
       "mes": "Mes",
       "aria": "Estadísticas y gráficas",
@@ -310,8 +308,8 @@
         "desc": "Organismo (Z-A)"
       },
       "objeto": {
-        "asc": "Objeto (A-Z)",
-        "desc": "Objeto (Z-A)"
+        "asc": "Qué se contrata (A-Z)",
+        "desc": "Qué se contrata (Z-A)"
       },
       "fin_plazo": {
         "asc": "Plazo más próximo"
@@ -333,7 +331,7 @@
     "antetitulo": "Quién recibe los contratos",
     "titulo": "Ranking de adjudicatarios",
     "descripcion": "¿Qué empresas reciben más dinero público de la Comunidad de Madrid? Explora el ranking de adjudicatarios ordenado por importe total acumulado o por número de contratos.",
-    "notaImporte": "Suma de los importes sin IVA de los contratos de los adjudicatarios que cumplen los filtros, en los años seleccionados, tal como los publica la fuente. Lo adjudicado y el techo de gasto de los acuerdos marco se ven por separado: elígelo en «Importe». Los contratos anulados no se suman.",
+    "notaImporte": "Suma de los importes sin IVA de los contratos de los adjudicatarios que cumplen los filtros, en los años seleccionados, tal como los publica la fuente. Lo adjudicado y el gasto máximo previsto en acuerdos marco se ven por separado: elígelo en «Importe». Los contratos anulados no se suman.",
     "statsAria": "Resumen del ranking",
     "adjudicatariosUnicos": "Adjudicatarios únicos",
     "contratosAdjudicados": "Contratos adjudicados",
@@ -341,8 +339,7 @@
     "controlesAria": "Controles del ranking",
     "busquedaPlaceholder": "Buscar empresa o adjudicatario...",
     "busquedaInputAria": "Buscar adjudicatario",
-    "uteToggleTitulo": "Incluir importes estimados de participación en UTEs (dividido entre miembros)",
-    "uteToggle": "Estimación UTEs",
+    "uteToggle": "Repartir las UTE entre sus empresas",
     "graficaAria": "Gráfica top 10 adjudicatarios",
     "graficaTitulo": "Top 10 adjudicatarios por importe total",
     "graficaToggleAria": "Cambiar métrica de la gráfica",
@@ -377,7 +374,7 @@
       "uteTotal": "{{importe}} total",
       "uteEstimado": "~{{importe}} estimado (÷{{miembros}})",
       "contratosIndividuales": "Contratos individuales",
-      "colObjeto": "Objeto",
+      "colObjeto": "Qué se contrata",
       "colEnlace": "Enlace",
       "verAnuncioOficial": "Ver anuncio oficial",
       "masContratos": {
@@ -404,7 +401,12 @@
       "concentracion": "{{numero}} adjudicatarios reúnen el {{porcentaje}} del importe adjudicado"
     },
     "entradillaCifras_one": "Del 1 de enero al {{fecha}} de {{anio}} consta {{count, number}} contrato con fecha de publicación en ese año. El ranking suma los que ya tienen adjudicatario.",
-    "entradillaCifras_other": "Del 1 de enero al {{fecha}} de {{anio}} constan {{count, number}} contratos con fecha de publicación en ese año. El ranking suma los que ya tienen adjudicatario."
+    "entradillaCifras_other": "Del 1 de enero al {{fecha}} de {{anio}} constan {{count, number}} contratos con fecha de publicación en ese año. El ranking suma los que ya tienen adjudicatario.",
+    "puestos": {
+      "oro": "Puestos 1–3",
+      "plata": "Puestos 4–10",
+      "bronce": "Puestos 11–25"
+    }
   },
   "administraciones": {
     "titulo": "¿Quién firma los contratos públicos en Madrid?",
@@ -439,7 +441,7 @@
     "colAdjudicado": "Adjudicado",
     "tablaCaption": "{{nombre}}: contratos e importe adjudicado, {{criterio}}",
     "verMas": "Ver {{count, number}} más (de {{faltan}} que faltan)",
-    "nota": "Importe adjudicado sin IVA. No suma los contratos anulados, las copias de otra publicación ni el techo de los acuerdos marco.",
+    "nota": "Importe adjudicado sin IVA. No suma los contratos anulados, las copias de otra publicación ni el gasto máximo previsto en acuerdos marco.",
     "bloques": {
       "comunidad": {
         "nombre": "Comunidad de Madrid",
@@ -473,8 +475,8 @@
   },
   "notas": {
     "fuente": "<strong>Fuente:</strong> Plataforma de Contratación del Sector Público (PLACSP) y, para 2016 y 2017, TED (Diario Oficial de la Unión Europea). Elaboración propia.",
-    "techo_one": "{{count, number}} acuerdo marco suma aparte {{importe}} de techo",
-    "techo_other": "{{count, number}} acuerdos marco suman aparte {{importe}} de techo",
+    "techo_one": "{{count, number}} acuerdo marco suma aparte {{importe}} de gasto máximo previsto",
+    "techo_other": "{{count, number}} acuerdos marco suman aparte {{importe}} de gasto máximo previsto",
     "anulados_one": "{{count, number}} contrato anulado no se suma",
     "anulados_other": "{{count, number}} contratos anulados no se suman",
     "fueraDeTotales_one": "{{count, number}} contrato no se suma: error evidente de la fuente o importe que no es gasto",
@@ -487,8 +489,8 @@
     "genericos_other": "{{count, number}} contratos figuran adjudicados a «varios» sin decir a quiénes: no cuentan para ninguna empresa",
     "sinRepartir_one": "{{count, number}} contrato con lotes de varias empresas no dice cuánto es de cada una ({{importe}})",
     "sinRepartir_other": "{{count, number}} contratos con lotes de varias empresas no dicen cuánto es de cada una ({{importe}})",
-    "acuerdosMarcoAparte_one": "{{count, number}} acuerdo marco de estos años está en la vista «Techo en acuerdos marco»",
-    "acuerdosMarcoAparte_other": "{{count, number}} acuerdos marco de estos años están en la vista «Techo en acuerdos marco»",
+    "acuerdosMarcoAparte_one": "{{count, number}} acuerdo marco de estos años está en la vista «Gasto máximo previsto en acuerdos marco»",
+    "acuerdosMarcoAparte_other": "{{count, number}} acuerdos marco de estos años están en la vista «Gasto máximo previsto en acuerdos marco»",
     "comoLeer": "Cómo leer las cifras"
   },
   "cobertura": {
@@ -521,7 +523,7 @@
     "cifrasTitulo": "Cómo leer las cifras",
     "cifrasIntro": "Los importes se muestran tal como los publica la fuente oficial: sin IVA y sin corregir. No se ocultan ni se cambian, pero algunos se leen de otra manera y llevan una marca que enlaza a esta explicación. El CSV descargable trae las mismas marcas en las columnas <code>acuerdo_marco</code> y <code>avisos_importe</code>, y el estado de cada contrato en <code>estado</code>.",
     "adjudicadoTexto": "El <strong>importe adjudicado</strong> suma solo los contratos que tienen adjudicatario y no están anulados. Los que no lo tienen (en licitación, en evaluación o sin adjudicatario publicado) se suman aparte en «En licitación o sin adjudicar»: su importe, normalmente el presupuesto de licitación, puede no llegar a gastarse. Los anulados no se suman en ninguna cifra. Todos siguen en la tabla y en las descargas, con su estado.",
-    "acuerdoMarcoTexto": "Un acuerdo marco fija las condiciones y un <strong>techo de gasto</strong> durante varios años, pero no es un gasto en sí: el gasto real llega después, con los contratos basados en él, que se publican aparte. Sumar el techo y los contratos basados contaría dos veces el mismo dinero, así que el techo de los acuerdos marco se suma por separado («Techo en acuerdos marco») y no entra en el importe adjudicado. En el ranking puedes ver quién tiene los acuerdos marco de más techo eligiendo esa vista en «Importe». Se reconocen por su objeto («acuerdo marco para…»); los contratos basados o derivados de un acuerdo marco cuentan como adjudicado.",
+    "acuerdoMarcoTexto": "Un acuerdo marco fija las condiciones y un <strong>gasto máximo previsto</strong> durante varios años, pero no es un gasto en sí: el gasto real llega después, con los contratos basados en él, que se publican aparte. Sumar ese máximo y los contratos basados contaría dos veces el mismo dinero, así que el gasto máximo previsto en acuerdos marco se suma por separado y no entra en el importe adjudicado. En el ranking puedes ver quién tiene los acuerdos marco de mayor gasto máximo previsto eligiendo esa vista en «Importe». Se reconocen por su objeto («acuerdo marco para…»); los contratos basados o derivados de un acuerdo marco cuentan como adjudicado.",
     "duplicadosTitulo": "Contratos publicados más de una vez",
     "duplicadosTexto": "La fuente publica a veces el mismo contrato dos o más veces, con direcciones distintas. Se reconocen porque coinciden el organismo, el expediente y el objeto. Se toma como principal la publicación con adjudicatario, no anulada y más reciente; las demás que repiten su adjudicación, son de una fase anterior sin adjudicatario o llevan el mismo importe con otra empresa se marcan como «Copia de otra publicación». Siguen visibles, pero <strong>no se suman</strong> ni cuentan en el ranking. Si el importe es distinto, pueden ser adjudicaciones diferentes y se suman.",
     "notasTitulo": "Lo que no se suma",
@@ -632,7 +634,7 @@
     "errorCarga": "No se han podido cargar las descargas. Inténtalo de nuevo más tarde.",
     "fechaCorte": "Fecha de corte de los datos: {{fecha}}.",
     "fechaDesconocida": "Fecha de corte de los datos desconocida.",
-    "notaCopias": "Los ficheros incluyen todas las publicaciones, también las copias de un mismo contrato, y los acuerdos marco, cuyo importe es un techo de gasto. Para obtener el importe adjudicado como la web, suma solo las filas con adjudicatario que no sean acuerdos marco, no tengan estado «anulado» ni «fuera_de_totales», y lee antes <a href=\"#como-leer-cifras\">cómo leer las cifras</a>.",
+    "notaCopias": "Los ficheros incluyen todas las publicaciones, también las copias de un mismo contrato, y los acuerdos marco, cuyo importe es un gasto máximo previsto. Para obtener el importe adjudicado como la web, suma solo las filas con adjudicatario que no sean acuerdos marco, no tengan estado «anulado» ni «fuera_de_totales», y lee antes <a href=\"#como-leer-cifras\">cómo leer las cifras</a>.",
     "notaFormatos": "El CSV está en UTF-8, separado por punto y coma, y trae las columnas del diccionario. El JSON es el fichero tal como lo guarda el proyecto, con más campos.",
     "licenciaTitulo": "Licencia y marco legal",
     "licenciaCita": "Al reutilizar los datos, cita la fuente e indica la fecha de corte.",
@@ -658,7 +660,7 @@
       "importe": "Importe en euros, sin IVA, tal como lo publica la fuente. Si no hay adjudicatario no es un importe adjudicado (normalmente es el presupuesto de licitación).",
       "importe_iva": "Importe adjudicado en euros, con IVA.",
       "valor_estimado": "Valor estimado del contrato en euros.",
-      "acuerdo_marco": "«true» si es un acuerdo marco, cuyo importe es un techo de gasto; vacío si no.",
+      "acuerdo_marco": "«true» si es un acuerdo marco, cuyo importe es un gasto máximo previsto; vacío si no.",
       "avisos_importe": "Avisos sobre el importe, separados por « | » (ver «Cómo leer las cifras»).",
       "duplicado_de": "Si la publicación es una copia de otro contrato, el «id» de ese contrato; vacío si no.",
       "fuera_de_totales": "«true» si su importe no se suma en los totales de la web (copias y errores evidentes de la fuente); vacío si no.",
@@ -724,15 +726,14 @@
     "otros": "Otros servicios públicos"
   },
   "ayudas": {
-    "boton": "Qué significa: {{termino}}",
-    "glosario": "Ver el glosario",
+    "glosario": "Glosario",
     "siglasUte": "UTE",
     "textos": {
       "importe": "Precio sin IVA del contrato. Mientras no hay adjudicatario, suele ser el presupuesto con el que se saca a licitación.",
       "valorEstimado": "Cálculo previo de todo lo que el contrato podría llegar a costar, sin IVA, incluidas las posibles prórrogas y modificaciones. Por eso suele ser mayor que el importe.",
       "adjudicatario": "La empresa o persona elegida para hacer el contrato.",
       "ute": "Unión Temporal de Empresas: varias empresas que se juntan para hacer un contrato.",
-      "acuerdoMarco": "Un acuerdo marco fija las condiciones y un techo de gasto para varios años. No es un gasto en sí: el gasto llega con los contratos que se basan en él.",
+      "acuerdoMarco": "Un acuerdo marco fija las condiciones y un gasto máximo previsto para varios años. No es un gasto en sí: el gasto llega con los contratos que se basan en él.",
       "estado": {
         "en_licitacion": "La licitación está publicada y, según lo último que recoge esta web, todavía admite ofertas o no ha pasado a otra fase.",
         "en_evaluacion": "El plazo para presentar ofertas ha terminado y está pendiente de adjudicar.",
@@ -761,11 +762,66 @@
         "concurso_proyectos": "Un jurado elige el mejor proyecto o diseño, por ejemplo de arquitectura.",
         "menor": "Contrato de poca cuantía (menos de 40.000 € en obras y de 15.000 € en servicios y suministros) que puede adjudicarse directamente.",
         "normas_internas": "Se adjudica siguiendo las normas internas de contratación de la entidad."
+      },
+      "sinIva": "Las cifras son sin IVA, el impuesto que se añade al precio, tal como las publica la fuente.",
+      "conIva": "El precio del contrato sumando el IVA. No entra en las sumas de la web, que son sin IVA.",
+      "gastoMaximo": "El tope que se podría llegar a gastar con un acuerdo marco durante toda su vigencia. No es dinero ya gastado.",
+      "vistaImporte": "Lo adjudicado es lo que ya tiene ganador. El gasto máximo previsto en acuerdos marco es un tope y se ve aparte.",
+      "repartirUte": "Divide el importe de cada UTE a partes iguales entre sus empresas y lo suma a cada una. Es una estimación.",
+      "organoContratacion": "La persona o el grupo con poder para firmar contratos en una administración, como una consejería o una alcaldía.",
+      "organosMunicipales": "En un ayuntamiento pueden firmar contratos la Alcaldía (el alcalde o alcaldesa), la Junta de Gobierno (con algunos concejales) o el Pleno (con todos). Cuál lo hace depende del importe, la duración y el tipo de municipio.",
+      "expediente": "El número con el que el organismo identifica toda la documentación de un contrato.",
+      "nif": "Número de identificación fiscal de la empresa o persona. El de las personas físicas se muestra oculto en parte.",
+      "ted": "Diario de anuncios de contratos de la Unión Europea (Tenders Electronic Daily). Aquí indica datos que vienen de él.",
+      "cpv": "El tema sale del código CPV, la clasificación europea de lo que se compra.",
+      "lote": "Cada una de las partes en que se divide un contrato. Cada lote puede ganarlo una empresa distinta.",
+      "plazoOfertas": "La fecha límite para que las empresas presenten sus ofertas.",
+      "categoriaOrganismo": "Grupo en el que esta web reúne a los organismos parecidos: consejerías, hospitales, ayuntamientos…",
+      "tipoContrato": "Qué clase de cosa se contrata: una obra, un servicio, la compra de bienes…",
+      "procedimientoContrato": "La forma de elegir quién hará el contrato.",
+      "estadoContrato": "En qué punto está el contrato, según lo último que recoge esta web.",
+      "tipo": {
+        "servicios": "Trabajos que no son una obra ni la compra de bienes: limpieza, mantenimiento, consultoría…",
+        "suministros": "Compra o alquiler de cosas: material, equipos, programas informáticos…",
+        "obras": "Construir, reformar o reparar edificios, calles y otras infraestructuras.",
+        "administrativo_especial": "Contrato ligado a la actividad de la Administración que no encaja en los tipos habituales.",
+        "privado": "Contrato que se rige en parte por el derecho privado, por su objeto o por quién lo firma.",
+        "gestion_servicios_publicos": "Una empresa gestiona un servicio público. Figura de la ley anterior a la de 2017.",
+        "colaboracion_publico_privada": "Una empresa financia y realiza un proyecto a largo plazo. Figura de la ley anterior a la de 2017.",
+        "concesion_obras": "La empresa hace una obra y a cambio la explota durante unos años, asumiendo el riesgo.",
+        "concesion_servicios": "La empresa presta un servicio y cobra sobre todo de su explotación, asumiendo el riesgo.",
+        "patrimonial": "Venta, compra o alquiler de bienes de la Administración, como parcelas o locales. No se rige por la ley de contratos."
       }
-    }
+    },
+    "queEs": "¿Qué es esto?",
+    "cortas": {
+      "estado": {
+        "resuelto": "Terminó el proceso para contratar (la fuente dice «Resuelto»). No quiere decir que el trabajo esté hecho ni que se haya rescindido."
+      }
+    },
+    "sinIva": "sin IVA"
   },
   "glosario": {
-    "titulo": "Glosario"
+    "titulo": "Glosario",
+    "terminos": {
+      "sinIva": "Importe sin IVA",
+      "conIva": "Importe con IVA",
+      "gastoMaximo": "Gasto máximo previsto (acuerdo marco)",
+      "vistaImporte": "Lo adjudicado y el gasto máximo, por separado",
+      "organoContratacion": "Órgano de contratación (quién firma)",
+      "organosMunicipales": "Pleno, Junta de Gobierno y Alcaldía",
+      "expediente": "Expediente",
+      "nif": "NIF",
+      "ted": "TED",
+      "cpv": "CPV (¿en qué?)",
+      "lote": "Lote",
+      "plazoOfertas": "Plazo de ofertas",
+      "categoriaOrganismo": "Categoría de organismo"
+    },
+    "fuenteDice": {
+      "resuelto": "(la fuente dice «Resuelto»)",
+      "pre_adjudicado": "(la fuente dice «Anuncio previo»)"
+    }
   },
   "ayuntamiento": {
     "antetitulo": "Ficha de ayuntamiento",
@@ -776,8 +832,8 @@
     "noEncontrado": "Ayuntamiento no encontrado",
     "noEncontradoTexto": "No hay contratos de ningún órgano de un ayuntamiento con ese nombre.",
     "verTodo": "Ver todo el Ayuntamiento de {{municipio}}",
-    "organos": "Sus órganos de contratación",
-    "organosNota": "Las cifras de esta ficha son la suma de estos órganos.",
+    "organos": "Quién firma sus contratos",
+    "organosNota": "Las cifras de esta ficha son la suma de lo que firman estos órganos de contratación.",
     "entes": "Entes vinculados",
     "entesNota": "Empresas y organismos municipales que contratan por su cuenta. No se suman en las cifras de esta ficha, y puede que no estén todos.",
     "buscar": "Busca tu ayuntamiento",
