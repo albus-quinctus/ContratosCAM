@@ -164,14 +164,6 @@ main[tabindex="-1"]:focus { outline: none; }
 .nav-link:hover { color: var(--color-text); text-decoration: none; }
 .nav-link[aria-current] { color: var(--color-primary); }
 
-/* Botón de nav con apariencia de enlace (para <button> en la nav) */
-.nav-link--btn {
-  background: none;
-  border: none;
-  cursor: pointer;
-  font-family: inherit;
-}
-
 /* Línea de fecha bajo las secciones */
 .update-banner {
   display: flex;
@@ -547,13 +539,13 @@ main[tabindex="-1"]:focus { outline: none; }
   border-bottom: 1px solid var(--color-rule);
 }
 
-.contratos-table th.sortable {
+th.sortable {
   cursor: pointer;
   -webkit-user-select: none;
   user-select: none;
 }
 
-.contratos-table th.sortable:hover { color: var(--color-primary); }
+th.sortable:hover { color: var(--color-primary); }
 
 /* La cabecera que ordena es un botón con el aspecto del resto */
 .boton-orden {
@@ -572,17 +564,17 @@ main[tabindex="-1"]:focus { outline: none; }
 
 .boton-orden:disabled { opacity: .4; cursor: default; }
 
-.contratos-table th.sortable .sort-icon {
+th.sortable .sort-icon {
   opacity: .35;
   font-size: .7rem;
   margin-left: .15rem;
   transition: opacity var(--transition);
 }
 
-.contratos-table th[aria-sort="ascending"] .sort-icon::after { content: '▲'; font-size: .6rem; }
-.contratos-table th[aria-sort="descending"] .sort-icon::after { content: '▼'; font-size: .6rem; }
+th[aria-sort="ascending"] .sort-icon::after { content: '▲'; font-size: .6rem; }
+th[aria-sort="descending"] .sort-icon::after { content: '▼'; font-size: .6rem; }
 
-.contratos-table th[aria-sort] .sort-icon {
+th[aria-sort] .sort-icon {
   opacity: 1;
   font-size: 0; /* Oculta el ↕ original */
   color: var(--color-primary);
@@ -780,7 +772,7 @@ a.badge--marca { text-decoration: underline dotted; text-underline-offset: .15em
 }
 .ayuda p a { text-decoration: underline; text-underline-offset: 3px; }
 
-/* Glosario de sobre.html */
+/* Glosario de datos.html */
 .glosario dt { font-weight: 700; margin-top: .7rem; }
 
 /* Selector de orden: solo donde la cabecera de la tabla se oculta */
@@ -1504,23 +1496,7 @@ body:has(dialog.modal[open]) { overflow: hidden; }
   .ranking-table .col-importe-total { display: none; }
 }
 
-/* ── Modal "Sobre los datos" y página "Sobre este proyecto" ──────────────── */
-.modal--sobre {
-  max-width: 680px;
-  max-height: 85vh;
-  overflow-y: auto;
-  padding: 2rem 2.5rem;
-}
-
-.modal-sobre-title {
-  font-family: var(--font-serif);
-  font-size: 1.6rem;
-  font-weight: 700;
-  margin-bottom: 1.25rem;
-  padding-bottom: .6rem;
-  border-bottom: 1px solid var(--color-rule);
-}
-
+/* ── Páginas de texto (datos y metodología, 404) ─────────────────────────── */
 .modal-sobre-content h3 {
   font-family: var(--font-serif);
   font-size: 1.05rem;
@@ -1553,12 +1529,7 @@ body:has(dialog.modal[open]) { overflow: hidden; }
 
 .modal-sobre-content a:hover { color: var(--color-primary-dark); }
 
-@media (max-width: 600px) {
-  .modal--sobre { padding: 1.5rem 1.25rem; }
-}
-
-/* La página reutiliza .modal-sobre-content para el texto; solo cambia el ancho
-   (el relleno lateral lo sigue dando .container) */
+/* El relleno lateral lo sigue dando .container */
 .pagina-sobre {
   max-width: 680px;
   padding-top: 1.75rem;
@@ -1568,7 +1539,33 @@ body:has(dialog.modal[open]) { overflow: hidden; }
 .pagina-sobre section { margin-top: 2rem; }
 .pagina-sobre .modal-sobre-content p + p { margin-top: .6rem; }
 
-/* ── Página de datos ─────────────────────────────────────────────────────── */
+/* ── Página de datos y metodología ───────────────────────────────────────── */
+/* Índice de secciones, entre filetes como un sumario */
+.indice-pagina {
+  margin-top: 1.5rem;
+  padding: .7rem 0 .8rem;
+  border-top: 3px double var(--color-rule);
+  border-bottom: 1px solid var(--color-rule);
+}
+.indice-pagina-titulo {
+  font-size: .75rem;
+  font-weight: 700;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+}
+.indice-pagina ul {
+  columns: 2;
+  column-gap: 2rem;
+  list-style: none;
+  padding: 0;
+  margin-top: .4rem;
+  font-family: var(--font-serif);
+}
+.indice-pagina li { break-inside: avoid; }
+/* Alto suficiente para tocarlo con el dedo */
+.indice-pagina a { display: inline-block; padding: .2rem 0; color: var(--color-primary); }
+
 /* Más grande que la tabla de una gráfica: es el contenido de la página */
 .pagina-datos .tabla-grafica { margin-bottom: .75rem; font-size: .85rem; }
 .pagina-datos .tabla-grafica th,

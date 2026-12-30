@@ -75,7 +75,7 @@ for (const idioma of IDIOMAS) {
         { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 }));
     const anios = organismo.aniosConContratos.filter(Boolean).sort();
     await expect(page.locator('#cobertura-texto')).toContainText(anios[0]);
-    await expect(page.locator('.cobertura a')).toHaveAttribute('href', 'sobre.html#cobertura');
+    await expect(page.locator('.cobertura a')).toHaveAttribute('href', 'datos.html#cobertura');
     await expect(page.locator('#lista-adjudicatarios li')).toHaveCount(organismo.primeros.length);
     await expect(page.locator('#titulo-recientes'))
       .toHaveText(leerTraducciones(idioma.codigo).organismo.recientes);
@@ -178,7 +178,7 @@ test('la ficha de un organismo muestra cada indicador con su cobertura, fórmula
     const fila = page.locator(`#lista-indicadores li[data-indicador="${clave}"]`);
     await expect(fila).toContainText(textos[clave].formula);
     await expect(fila).toContainText('Cobertura:');
-    await expect(fila.locator(`a[href="sobre.html#indicador-${clave}"]`)).toBeVisible();
+    await expect(fila.locator(`a[href="datos.html#indicador-${clave}"]`)).toBeVisible();
   }
 });
 
@@ -209,7 +209,7 @@ test('la ficha de un contrato negociado sin publicidad lo marca para revisar', a
   const bloque = page.locator('#modal-content .revisar');
   await expect(bloque).toContainText(textos.no_competitivos.marca);
   await expect(bloque).toContainText(textos.aviso);
-  await bloque.locator(`a[href="sobre.html#indicador-${CalculosCAM.INDICADOR.NO_COMPETITIVOS}"]`).click();
+  await bloque.locator(`a[href="datos.html#indicador-${CalculosCAM.INDICADOR.NO_COMPETITIVOS}"]`).click();
   await expect(page.locator(`#indicador-${CalculosCAM.INDICADOR.NO_COMPETITIVOS}`)).toBeInViewport();
 });
 
@@ -223,8 +223,8 @@ test('la ficha de un contrato sin marcas no muestra el bloque', async ({ page, r
 });
 
 for (const idioma of IDIOMAS) {
-  test(`${idioma.ruta}sobre.html: explica cada indicador y el umbral de cobertura`, async ({ page }) => {
-    await page.goto(`${idioma.ruta}sobre.html`);
+  test(`${idioma.ruta}datos.html: explica cada indicador y el umbral de cobertura`, async ({ page }) => {
+    await page.goto(`${idioma.ruta}datos.html`);
     for (const clave of Object.values(CalculosCAM.INDICADOR)) {
       await expect(page.locator(`#indicador-${clave}`))
         .toHaveText(leerTraducciones(idioma.codigo).indicadores[clave].nombre);

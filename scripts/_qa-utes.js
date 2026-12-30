@@ -140,6 +140,67 @@ assertDeep('Nombre vacío devuelve []', extraerMiembrosUTE(''), []);
 assertDeep('Solo el prefijo UTE devuelve []', extraerMiembrosUTE('UTE'), []);
 
 // ─────────────────────────────────────────────────────────────────────────────
+// Adjudicaciones conjuntas sin la palabra «UTE»: dos o más empresas, cada una
+// con su forma jurídica. Nombres reales de los datos.
+// Cada caso: [descripción, nombre, miembros esperados; [] si no es una UTE]
+// ─────────────────────────────────────────────────────────────────────────────
+
+const CASOS_CONJUNTAS = [
+  ['Coma e «y» entre tres empresas',
+    'FERROVIAL CONSTRUCCIÓN, S.A., GESTION Y EJECUCIÓN DE OBRA CIVIL, S.A.U. y LICUAS, S.A.',
+    ['FERROVIAL CONSTRUCCIÓN, S.A.', 'GESTION Y EJECUCIÓN DE OBRA CIVIL, S.A.U.', 'LICUAS, S.A.']],
+  ['Guion pegado, con «Y» dentro de un nombre',
+    'FCC CONSTRUCCION, S.A.-PACSA SERVICIOS URBANOS Y DEL MEDIO NATURAL, S.L.-OBRAS Y SERVICIOS TAGA, S.A.',
+    ['FCC CONSTRUCCION, S.A.', 'PACSA SERVICIOS URBANOS Y DEL MEDIO NATURAL, S.L.', 'OBRAS Y SERVICIOS TAGA, S.A.']],
+  ['Guion con espacios',
+    'FERROVIAL SERVICIOS, S.A.U. - FCC INDUSTRIAL E INFRAESTRUCTURAS ENERGÉTICAS, S.A.U.',
+    ['FERROVIAL SERVICIOS, S.A.U.', 'FCC INDUSTRIAL E INFRAESTRUCTURAS ENERGÉTICAS, S.A.U.']],
+  ['Conjunción «Y»',
+    'FERROVIAL CONSTRUCCIÓN, S.A. Y FERROVIAL CONSERVACIÓN, S.A.',
+    ['FERROVIAL CONSTRUCCIÓN, S.A.', 'FERROVIAL CONSERVACIÓN, S.A.']],
+  ['Barra, siglas sin puntos',
+    'ACCIONA MEDIO AMBIENTE SA / ACCIONA CONSTRUCCION SA',
+    ['ACCIONA MEDIO AMBIENTE SA', 'ACCIONA CONSTRUCCION SA']],
+  ['Punto y coma',
+    'Desarrollos Técnicos Ardosan CS, S.L.; Espina Obras Hidráulicas, S.A.U.',
+    ['Desarrollos Técnicos Ardosan CS, S.L.', 'Espina Obras Hidráulicas, S.A.U.']],
+  ['Última sigla sin punto final',
+    'Telefónica de España, S.A.U. - Telefónica Móviles España, S.A.U',
+    ['Telefónica de España, S.A.U.', 'Telefónica Móviles España, S.A.U']],
+  ['El guion de un nombre no lo parte',
+    'VALORIZA SERVICIOS MEDIOAMBIENTALES, S.A.-OHL SERVICIOS-INGESAN, S.A.-ANDRIALA, S.L.',
+    ['VALORIZA SERVICIOS MEDIOAMBIENTALES, S.A.', 'OHL SERVICIOS-INGESAN, S.A.', 'ANDRIALA, S.L.']],
+  ['«Unipersonal» tras la forma no es parte de otra empresa',
+    'INTECSA-INARSA, S.A. Unipersonal/GRANDVI DIRECCIONES Y PROYECTOS, S.L.',
+    ['INTECSA-INARSA, S.A. Unipersonal', 'GRANDVI DIRECCIONES Y PROYECTOS, S.L.']],
+  ['Una empresa con guion', 'OHL Servicios-Ingesan, S.A.', []],
+  ['Su sigla entre paréntesis',
+    'Instituto Técnico de Materiales y Construcciones, S.A. (INTEMAC, S.A.)', []],
+  ['Su sigla entre paréntesis, sin puntos finales',
+    'CAJA DE SEGUROS REUNIDOS COMPAÑÍA DE SEGUROS Y REASEGUROS S.A (CASER SA)', []],
+  ['Su nombre anterior entre paréntesis',
+    'SERVEO SERVICIOS, S.A.U. (Anteriormente Ferrovial Servicios, S.A.U.)', []],
+  ['Su nombre anterior tras una coma', 'SERVEO SERVICIOS, S.A.U., antes Ferrovial Servicios, S.A.U.', []],
+  ['Sin separador entre las formas no se sabe si son dos', 'SANITAS S.A. DE HOSPITALES, S.A.', []],
+  ['Letras de una sigla que no es una forma jurídica',
+    'S.A.P. ESPAÑA, SISTEMAS APLICACIONES Y PRODUCTOS EN LA INFORMÁTICA S.A.', []],
+  ['Solo una de las dos lleva forma jurídica', 'EULEN, S.A.- INLLAMA', []],
+];
+
+console.log('\n📋 Tests: adjudicaciones conjuntas sin la palabra UTE');
+
+for (const [descripcion, nombre, miembros] of CASOS_CONJUNTAS) {
+  assertDeep(descripcion, detectarUTE(nombre, null), { esUte: miembros.length > 0, miembros });
+}
+
+// Con el NIF de un socio no es UTE: el ranking agrupa por NIF y arrastraría a toda la empresa
+const CONJUNTA_DOS_SOCIOS = 'COARSA, S.A.-LICUAS, S.A.';
+assertDeep('Con el NIF de un solo socio no es UTE',
+  detectarUTE(CONJUNTA_DOS_SOCIOS, 'A28467306'), { esUte: false, miembros: [] });
+assertDeep('La misma sin NIF sí lo es',
+  detectarUTE(CONJUNTA_DOS_SOCIOS, null), { esUte: true, miembros: ['COARSA, S.A.', 'LICUAS, S.A.'] });
+
+// ─────────────────────────────────────────────────────────────────────────────
 // Formatos ampliados: normalización, limpiezas, separadores "–" y "/",
 // paréntesis final y validación de miembros. Nombres reales de los datos.
 // Cada caso: [descripción, nombre, miembros esperados]
@@ -193,6 +254,9 @@ const CASOS_FORMATOS_AMPLIADOS = [
   ['Prefijo "(UTE)" y paréntesis que envuelven todo el nombre',
     'UTE (TICSMART S.L. – TECHHEROX MADRID 112, Ley 18/82 de 26 de mayo, Unión Temporal de Empresa)',
     ['TICSMART S.L.', 'TECHHEROX MADRID 112']],
+  ['Lista por formas jurídicas con comas',
+    'UTE ABALO ARQUITECTURA E INGENIERIA, S.L., PROGER SPAIN, S.L. y G. CABANILLAS ARQUITECTOS, S.L.',
+    ['ABALO ARQUITECTURA E INGENIERIA, S.L.', 'PROGER SPAIN, S.L.', 'G. CABANILLAS ARQUITECTOS, S.L.']],
   ['Alias final "(UTE ...)" se quita',
     'UTE AQUATEC, PROYECTOS PARA EL SECTOR DEL AGUA, S.A.U.- LABAQUA, S.A.U. (UTE VERTIDOS INDUSTRIALES 2022)',
     ['AQUATEC, PROYECTOS PARA EL SECTOR DEL AGUA, S.A.U.', 'LABAQUA, S.A.U.']],

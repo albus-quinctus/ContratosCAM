@@ -8,17 +8,13 @@
       "titulo": "Ranking de Adjudicatarios — ContratosCAM",
       "descripcion": "Ranking de empresas y adjudicatarios que más contratos públicos han recibido de la Comunidad de Madrid, ordenados por importe total."
     },
-    "sobre": {
-      "titulo": "Sobre este proyecto — ContratosCAM",
-      "descripcion": "Objetivo, metodología, cómo contribuir y marco legal de ContratosCAM, un proyecto de código abierto para auditar la contratación pública de la Comunidad de Madrid."
-    },
     "organismo": {
       "titulo": "Ficha de organismo — ContratosCAM",
       "descripcion": "Cuánto adjudica un organismo de la Comunidad de Madrid, a quién y con qué procedimientos."
     },
     "datos": {
-      "titulo": "Descargar los datos — ContratosCAM",
-      "descripcion": "Descarga los contratos públicos de la Comunidad de Madrid por año, en CSV y JSON, con su licencia, cómo citarlos y el diccionario de columnas."
+      "titulo": "Datos y metodología — ContratosCAM",
+      "descripcion": "Descarga los contratos públicos de la Comunidad de Madrid y consulta de dónde salen, cómo se leen las cifras, qué falta, el glosario y la licencia."
     }
   },
   "cabecera": {
@@ -30,11 +26,9 @@
     "aria": "Navegación principal",
     "contratos": "Contratos",
     "ranking": "Ranking",
-    "sobreDatos": "Sobre los datos",
     "github": "Código en GitHub",
     "idiomaAria": "Idioma",
-    "sobreProyecto": "Sobre el proyecto",
-    "datos": "Datos"
+    "datos": "Datos y metodología"
   },
   "actualizacion": {
     "cargando": "Cargando fecha de actualización…",
@@ -367,7 +361,16 @@
       "colObjeto": "Objeto",
       "colEnlace": "Enlace",
       "verAnuncioOficial": "Ver anuncio oficial",
-      "masContratos": "Mostrando los 20 contratos de mayor importe de un total de {{total, number}}.",
+      "masContratos": {
+        "importe": {
+          "desc": "Mostrando los {{max}} contratos de mayor importe de un total de {{total, number}}.",
+          "asc": "Mostrando los {{max}} contratos de menor importe de un total de {{total, number}}."
+        },
+        "fecha_publicacion": {
+          "desc": "Mostrando los {{max}} contratos más recientes de un total de {{total, number}}.",
+          "asc": "Mostrando los {{max}} contratos más antiguos de un total de {{total, number}}."
+        }
+      },
       "sociosUte": "Socios habituales en UTE",
       "colSocio": "Empresa",
       "colUtes": "UTE compartidas",
@@ -419,11 +422,10 @@
     "explicacion": "Las cifras de años distintos, o de tipos de organismo distintos, no son comparables sin más: una subida puede deberse a que hay más contratos publicados en los datos, no a que se gaste más. La mayoría de los contratos de las consejerías y del SERMAS llegan por las plataformas agregadas de PLACSP, que traen muy pocos en los primeros años. Los contratos menores solo están los de los organismos con perfil en PLACSP, como muchos ayuntamientos; los de la administración autonómica no."
   },
   "sobre": {
-    "titulo": "Sobre los datos",
     "origenTitulo": "¿De dónde vienen los datos?",
-    "origenTexto": "Los contratos provienen de la <a href=\"https://contrataciondelestado.es\" target=\"_blank\" rel=\"noopener noreferrer\">Plataforma de Contratación del Sector Público (PLACSP)</a>, el portal oficial del Ministerio de Hacienda donde todos los organismos públicos están obligados a publicar sus licitaciones desde la entrada en vigor de la <strong>Ley 9/2017 de Contratos del Sector Público</strong>. Los contratos de 2016 y 2017 proceden de TED, el Diario Oficial de la Unión Europea.",
+    "origenTexto": "Los contratos provienen de la <a href=\"https://contrataciondelestado.es\" target=\"_blank\" rel=\"noopener noreferrer\">Plataforma de Contratación del Sector Público (PLACSP)</a>, el portal oficial del Ministerio de Hacienda donde todos los organismos públicos están obligados a publicar sus licitaciones desde la entrada en vigor de la <strong>Ley 9/2017 de Contratos del Sector Público</strong>.",
     "procesoTitulo": "¿Cómo se procesan?",
-    "procesoTexto": "Un pipeline automatizado descarga semanalmente el feed Atom de PLACSP, filtra los contratos de la <strong>Comunidad de Madrid</strong>, normaliza los campos (fechas, importes, nombres de organismos), marca las copias y genera el archivo JSON que carga esta web. Todo el código es público y auditable en <a href=\"https://github.com/albus-quinctus/ContratosCAM\" target=\"_blank\" rel=\"noopener noreferrer\">GitHub</a>.",
+    "procesoTexto": "Un pipeline automatizado descarga el feed Atom de PLACSP, filtra los contratos de la <strong>Comunidad de Madrid</strong>, normaliza los campos (fechas, importes, nombres de organismos), marca las copias y genera el archivo JSON que carga esta web. Todo el código es público y auditable en <a href=\"https://github.com/albus-quinctus/ContratosCAM\" target=\"_blank\" rel=\"noopener noreferrer\">GitHub</a>.",
     "alcanceTitulo": "¿Qué contratos incluye?",
     "alcanceLista": "<li>Contratos publicados en PLACSP por organismos de la Comunidad de Madrid.</li><li>Todos los procedimientos que se publican en PLACSP: abierto, abierto simplificado, negociado, restringido, basado en acuerdo marco, etc.</li><li>Incluye licitaciones en curso (sin adjudicatario aún) y contratos adjudicados.</li><li><strong>Desde la actualización del 28 de diciembre de 2026 incluye los contratos menores</strong>, pero solo los de los organismos que tienen su perfil en PLACSP, como muchos ayuntamientos. Los de la administración autonómica no están porque PLACSP no los publica. Los menores anteriores a esa fecha llegarán con la recarga del histórico.</li>",
     "tedHistoricoTexto": "Los datos europeos de TED solo cubren 2016 y 2017: 619 contratos (617 de 2016 y 2 de 2017), que se conservan como fuente histórica. Desde diciembre de 2026 la actualización semanal ya no descarga TED; los contratos posteriores vienen de PLACSP.",
@@ -431,12 +433,11 @@
     "correccionProcedimientosTexto": "Los procedimientos se traducían con una tabla de códigos que no coincidía con la lista oficial de PLACSP (<a href=\"https://contrataciondelestado.es/codice/cl/2.13/SyndicationTenderingProcessCode-2.13.gc\" target=\"_blank\" rel=\"noopener noreferrer\">CODICE 2.13</a>), y se han corregido: unos 17.000 contratos que aparecían como «negociado sin publicidad» son en realidad <strong>abiertos simplificados</strong>; los que aparecían como «negociado» son negociados sin publicidad, y los pocos que aparecían como «contrato menor» eran concursos de proyectos. Si comparas con una descarga anterior, las cifras por procedimiento no coinciden por este motivo.",
     "periodo": "Periodo disponible: contratos publicados entre {{desde}} y {{hasta}}.",
     "frecuenciaTitulo": "¿Con qué frecuencia se actualiza?",
-    "frecuenciaTexto": "Los datos se actualizan automáticamente cada <strong>lunes</strong> mediante GitHub Actions. La fecha de la última actualización aparece en la cabecera de la página.",
-    "legalTitulo": "Marco legal",
+    "frecuenciaTexto": "Los datos se actualizan automáticamente cada <strong>lunes</strong> mediante GitHub Actions. La fecha de los datos aparece en la portada, en el ranking y junto a las descargas.",
     "legalTexto": "Los datos son de dominio público. Su reutilización está amparada por la <a href=\"https://www.boe.es/buscar/act.php?id=BOE-A-2007-19814\" target=\"_blank\" rel=\"noopener noreferrer\">Ley 37/2007</a> sobre reutilización de la información del sector público y la <a href=\"https://www.boe.es/buscar/act.php?id=BOE-A-2013-12887\" target=\"_blank\" rel=\"noopener noreferrer\">Ley 19/2013</a> de transparencia, acceso a la información pública y buen gobierno.",
     "privacidadTexto": "Cuando el adjudicatario es una persona física, su DNI o NIE se publica enmascarado, como recomienda la <a href=\"https://www.aepd.es/documento/orientaciones-da7.pdf\" target=\"_blank\" rel=\"noopener noreferrer\">Agencia Española de Protección de Datos</a>: solo se ven cuatro cifras (por ejemplo, ***4567**). El nombre se mantiene, como en los anuncios oficiales.",
     "erroresTitulo": "¿Encontraste un error?",
-    "erroresTexto": "Abre un <a href=\"https://github.com/albus-quinctus/ContratosCAM/issues\" target=\"_blank\" rel=\"noopener noreferrer\">issue en GitHub</a> o contacta con el autor. Los datos se muestran tal como los publica la fuente oficial; los errores en los datos originales no pueden corregirse desde este proyecto.",
+    "erroresTexto": "Abre un <a href=\"https://github.com/albus-quinctus/ContratosCAM/issues/new?template=error-en-datos.md\" target=\"_blank\" rel=\"noopener noreferrer\">issue en GitHub</a>. Los errores de lectura, traducción o limpieza de este proyecto se corrigen y quedan anotados en el <a href=\"https://github.com/albus-quinctus/ContratosCAM/blob/main/docs/correcciones.md\" target=\"_blank\" rel=\"noopener noreferrer\">registro de correcciones</a>. Los datos que ya vienen mal de la fuente solo puede corregirlos el organismo que los publicó.",
     "cifrasTitulo": "Cómo leer las cifras",
     "cifrasIntro": "Los importes se muestran tal como los publica la fuente oficial: sin IVA y sin corregir. No se ocultan ni se cambian, pero algunos se leen de otra manera y llevan una marca que enlaza a esta explicación. El CSV descargable trae las mismas marcas en las columnas <code>acuerdo_marco</code> y <code>avisos_importe</code>, y el estado de cada contrato en <code>estado</code>.",
     "adjudicadoTexto": "El <strong>importe adjudicado</strong> suma solo los contratos que tienen adjudicatario y no están anulados. Los que no lo tienen (en licitación, en evaluación o sin adjudicatario publicado) se suman aparte en «En licitación o sin adjudicar»: su importe, normalmente el presupuesto de licitación, puede no llegar a gastarse. Los anulados no se suman en ninguna cifra. Todos siguen en la tabla y en las descargas, con su estado.",
@@ -459,16 +460,13 @@
     "completitudTexto": "No todos los contratos publican todos los datos. Esta tabla dice en cuántos consta cada uno, contando todas las publicaciones, incluidas las copias. Que un dato falte no siempre es un error: un contrato aún sin adjudicar no tiene adjudicatario ni fecha de adjudicación."
   },
   "proyecto": {
-    "antetitulo": "Un proyecto cívico de código abierto",
-    "titulo": "Sobre este proyecto",
-    "entradilla": "ContratosCAM hace que la contratación pública de la Comunidad de Madrid sea auditable por cualquier persona, sin conocimientos técnicos ni instalar nada.",
     "objetivoTitulo": "Objetivo del proyecto",
     "objetivoTexto": "ContratosCAM nace con una misión clara: <strong>hacer que la contratación pública sea auditable por cualquier persona</strong>. El código es completamente abierto: cualquiera puede revisar cómo se descargan los datos, cómo se procesan y cómo se muestran. La metodología es transparente por diseño.",
     "objetivoLista": "<li><strong>Para ciudadanos:</strong> saber qué empresas reciben dinero público y por qué concepto.</li><li><strong>Para periodistas:</strong> detectar patrones, adjudicatarios recurrentes o contratos inusuales.</li><li><strong>Para investigadores:</strong> acceder a datos estructurados y exportables para análisis propios.</li><li><strong>Para desarrolladores:</strong> un proyecto open source reproducible que cualquiera puede auditar, replicar o adaptar a otra comunidad autónoma.</li>",
     "metodologiaTitulo": "Metodología",
     "metodologiaDocs": "Para más detalle, consulta la <a href=\"https://github.com/albus-quinctus/ContratosCAM/blob/main/docs/fuentes-datos.md\" target=\"_blank\" rel=\"noopener noreferrer\">guía de fuentes de datos</a> y la <a href=\"https://github.com/albus-quinctus/ContratosCAM/blob/main/plans/arquitectura.md\" target=\"_blank\" rel=\"noopener noreferrer\">arquitectura técnica</a> en GitHub.",
     "contribuirTitulo": "Cómo contribuir",
-    "contribuirLista": "<li><strong>Verificar URLs de descarga:</strong> las fuentes oficiales cambian con frecuencia.</li><li><strong>Mejorar el parseo:</strong> los formatos CSV/XML de las fuentes públicas son inconsistentes.</li><li><strong>Reportar errores en los datos:</strong> si encuentras un contrato mal procesado, abre un issue.</li><li><strong>Adaptar el proyecto:</strong> ¿quieres hacer lo mismo para otra comunidad autónoma? El código está diseñado para ser reutilizable.</li>",
+    "contribuirLista": "<li><strong>Verificar URLs de descarga:</strong> las fuentes oficiales cambian con frecuencia.</li><li><strong>Mejorar el parseo:</strong> los formatos CSV/XML de las fuentes públicas son inconsistentes.</li><li><strong>Adaptar el proyecto:</strong> ¿quieres hacer lo mismo para otra comunidad autónoma? El código está diseñado para ser reutilizable.</li>",
     "licenciaTexto": "El código se publica con licencia <strong>MIT</strong>."
   },
   "avisosImporte": {
@@ -540,8 +538,9 @@
   },
   "datos": {
     "antetitulo": "Datos abiertos",
-    "titulo": "Descargar los datos",
-    "entradilla": "Todos los contratos de la web, un fichero por año de publicación, para analizarlos por tu cuenta.",
+    "titulo": "Datos y metodología",
+    "entradilla": "Descarga los contratos por año y consulta de dónde salen, cómo se leen las cifras y qué falta en ellos.",
+    "indiceTitulo": "En esta página",
     "feedNota": "Los contratos nuevos, cada semana.",
     "descargasTitulo": "Descargas por año",
     "descargasCaption": "Ficheros de contratos por año",
@@ -554,9 +553,9 @@
     "errorCarga": "No se han podido cargar las descargas. Inténtalo de nuevo más tarde.",
     "fechaCorte": "Fecha de corte de los datos: {{fecha}}.",
     "fechaDesconocida": "Fecha de corte de los datos desconocida.",
-    "notaCopias": "Los ficheros incluyen todas las publicaciones, también las copias de un mismo contrato, y los acuerdos marco, cuyo importe es un techo de gasto. Para obtener el importe adjudicado como la web, suma solo las filas con adjudicatario que no sean acuerdos marco, no tengan estado «anulado» ni «fuera_de_totales», y lee antes <a href=\"sobre.html#como-leer-cifras\">cómo leer las cifras</a>.",
+    "notaCopias": "Los ficheros incluyen todas las publicaciones, también las copias de un mismo contrato, y los acuerdos marco, cuyo importe es un techo de gasto. Para obtener el importe adjudicado como la web, suma solo las filas con adjudicatario que no sean acuerdos marco, no tengan estado «anulado» ni «fuera_de_totales», y lee antes <a href=\"#como-leer-cifras\">cómo leer las cifras</a>.",
     "notaFormatos": "El CSV está en UTF-8, separado por punto y coma, y trae las columnas del diccionario. El JSON es el fichero tal como lo guarda el proyecto, con más campos.",
-    "licenciaTitulo": "Licencia y reutilización",
+    "licenciaTitulo": "Licencia y marco legal",
     "licenciaCita": "Al reutilizar los datos, cita la fuente e indica la fecha de corte.",
     "citaTitulo": "Cómo citar",
     "cita": "ContratosCAM. Contratación pública de la Comunidad de Madrid, datos a {{fecha}}. Fuentes: Plataforma de Contratación del Sector Público y, para 2016 y 2017, TED (Diario Oficial de la Unión Europea). {{url}}",

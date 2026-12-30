@@ -16,7 +16,7 @@
  * - Genera los indicadores de competencia (indicadores.json, ver
  *   scripts/lib/indicadores.js) junto a los datos de la web.
  * - Genera la completitud de los datos (completitud.json), que muestra
- *   sobre.html.
+ *   datos.html.
  * - Genera las cifras de cada organismo (organismos/, un fichero por organismo
  *   más su índice), que muestra organismo.html.
  * - Genera las cifras de cada ayuntamiento (ayuntamientos/, igual), sumando sus
@@ -34,6 +34,7 @@
  *   del sitio es la og:url de src/web/index.html. Los textos se traducen en el
  *   navegador (src/web/js/i18n.js + src/web/locales/).
  *   Todas menos la ficha de organismo llevan además su <link rel="canonical">.
+ *   Las que solo redirigen (PAGINAS_REDIRIGIDAS) tampoco: llevan noindex.
  * - Genera sitemap.xml, robots.txt y 404.html (ver scripts/lib/buscadores-web.js).
  * - Comprueba que el sitio no lleva ningún NIF de persona física sin
  *   enmascarar (lib/privacidad.js). Si encuentra alguno, falla.
@@ -66,7 +67,7 @@ import { ARCHIVO_INDICADORES, calcularIndicadores, indicadoresPorGrupo } from '.
 import { buscarNifsEnCarpeta } from './lib/privacidad.js';
 import {
   ARCHIVO_SITEMAP, ARCHIVO_ROBOTS, PAGINA_ERROR, PAGINA_INDICE,
-  urlPagina, alternativas, sitemapWeb, robotsWeb, paginaError,
+  PAGINAS_REDIRIGIDAS, urlPagina, alternativas, sitemapWeb, robotsWeb, paginaError,
 } from './lib/buscadores-web.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -128,12 +129,29 @@ const PATRON_OG_URL = /^([ \t]*)<meta property="og:url" content="([^"]+)"\s*\/?>
  */
 function transformaciones(idioma) {
   return [
-    { buscar: `<html lang="${IDIOMA_ORIGEN.codigo}">`, reemplazar: `<html lang="${idioma.codigo}">` },
-    { buscar: 'href="css/', reemplazar: `href="${idioma.raizRelativa}css/` },
-    { buscar: 'src="js/',   reemplazar: `src="${idioma.raizRelativa}js/` },
+    ...transformacionesComunes(idioma),
     // Datos que las páginas piden por adelantado (preload)
     { buscar: 'href="data/', reemplazar: `href="${idioma.raizRelativa}data/` },
   ];
+}
+
+/** Las que también necesitan las páginas que solo redirigen, que no piden datos. */
+function transformacionesComunes(idioma) {
+  return [
+    { buscar: `<html lang="${IDIOMA_ORIGEN.codigo}">`, reemplazar: `<html lang="${idioma.codigo}">` },
+    { buscar: 'href="css/', reemplazar: `href="${idioma.raizRelativa}css/` },
+    { buscar: 'src="js/',   reemplazar: `src="${idioma.raizRelativa}js/` },
+  ];
+}
+
+/** @throws {Error} Si la página no tiene alguno de los textos que hay que cambiar */
+function aplicarCambios(html, cambios, idioma, nombrePagina) {
+  return cambios.reduce((resultado, { buscar, reemplazar }) => {
+    if (!resultado.includes(buscar)) {
+      throw new Error(`${nombrePagina}: no se encontró "${buscar}" al generar /${idioma.ruta}`);
+    }
+    return resultado.replaceAll(buscar, reemplazar);
+  }, html);
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -380,16 +398,16 @@ function etiquetasIdioma(urlSitio, idioma, pagina) {
 
 function generarPagina(html, idioma, nombrePagina, urlSitio, preloadListados) {
   // Antes de las transformaciones, que adaptan su ruta a cada idioma
-  let resultado = html.replace(MARCA_PRELOAD_LISTADOS, preloadListados);
-  for (const { buscar, reemplazar } of transformaciones(idioma)) {
-    if (!resultado.includes(buscar)) {
-      throw new Error(`${nombrePagina}: no se encontró "${buscar}" al generar /${idioma.ruta}`);
-    }
-    resultado = resultado.replaceAll(buscar, reemplazar);
-  }
+  const resultado = aplicarCambios(html.replace(MARCA_PRELOAD_LISTADOS, preloadListados),
+    transformaciones(idioma), idioma, nombrePagina);
   const [lineaOgUrl, sangria] = buscarOgUrl(resultado, nombrePagina);
   const etiquetas = etiquetasIdioma(urlSitio, idioma, nombrePagina).map(etiqueta => sangria + etiqueta);
   return resultado.replace(lineaOgUrl, etiquetas.join('\n'));
+}
+
+/** Versión de un idioma de una página que solo redirige. */
+function generarRedireccion(html, idioma, nombrePagina) {
+  return aplicarCambios(html, transformacionesComunes(idioma), idioma, nombrePagina);
 }
 
 /** @param {string[]} porDefecto - Listados que se cargan al abrir la página */
@@ -403,7 +421,10 @@ function generarIdiomas(porDefecto) {
     fs.mkdirSync(dirIdioma, { recursive: true });
     for (const pagina of paginas) {
       const html = fs.readFileSync(path.join(WEB_DIR, pagina), 'utf8');
-      fs.writeFileSync(path.join(dirIdioma, pagina), generarPagina(html, idioma, pagina, urlSitio, preloadListados));
+      const generada = PAGINAS_REDIRIGIDAS.includes(pagina)
+        ? generarRedireccion(html, idioma, pagina)
+        : generarPagina(html, idioma, pagina, urlSitio, preloadListados);
+      fs.writeFileSync(path.join(dirIdioma, pagina), generada);
     }
   }
   return paginas;
