@@ -72,9 +72,11 @@ for (const idioma of IDIOMAS) {
   }
 
   test(`/${idioma.ruta}datos.html: no vuelve al ancla si el usuario ya se ha desplazado`, async ({ page }) => {
-    const datos = Promise.withResolvers();
+    // Se retiene la última tabla para desplazarse antes de que acabe la carga
+    let soltar;
+    const retenido = new Promise(resolver => { soltar = resolver; });
     await page.route(ARCHIVO_COMPLETITUD, async ruta => {
-      await datos.promise;
+      await retenido;
       await ruta.continue();
     });
     // Sin desplazamiento suave, una vuelta al ancla se ve en el acto
@@ -86,7 +88,7 @@ for (const idioma of IDIOMAS) {
       await page.mouse.wheel(0, -ALTO_DESPLAZAMIENTO);
       expect(await page.evaluate('window.scrollY')).toBe(0);
     }).toPass();
-    datos.resolve();
+    soltar();
     // La tabla retenida es lo último en llegar: con ella termina la carga
     await expect(page.locator('#anio-completitud')).toBeEnabled();
     await expect(page.locator('#sobre-legal')).not.toBeInViewport();
