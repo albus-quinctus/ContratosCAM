@@ -27,6 +27,12 @@ export const ARCHIVO_ROBOTS = 'robots.txt';
 /** Página de error, con el mismo nombre en src/web/ y en el sitio */
 export const PAGINA_ERROR = '404.html';
 
+/**
+ * Páginas que ya no existen y redirigen a otra para no romper los enlaces
+ * publicados. No van en el sitemap ni se indexan.
+ */
+export const PAGINAS_REDIRIGIDAS = Object.freeze(['sobre.html']);
+
 /** Página que se publica con la URL de su directorio */
 export const PAGINA_INDICE = 'index.html';
 /** hreflang de la página para quien no tiene versión en su idioma */
@@ -97,7 +103,8 @@ function entradasUrl(idiomas, urlEn, fecha) {
 export function sitemapWeb({ urlSitio, idiomas, paginas, organismos, ayuntamientos = [], generadoEn }) {
   const fecha = generadoEn?.slice(0, LARGO_FECHA);
   const contenidos = [
-    ...paginas.map(pagina => idioma => urlPagina(urlSitio, idioma, pagina)),
+    ...paginas.filter(pagina => !PAGINAS_REDIRIGIDAS.includes(pagina))
+      .map(pagina => idioma => urlPagina(urlSitio, idioma, pagina)),
     ...[
       [EstadoUrl.PARAMETRO.ORGANISMO, organismos],
       [EstadoUrl.PARAMETRO.AYUNTAMIENTO, ayuntamientos],

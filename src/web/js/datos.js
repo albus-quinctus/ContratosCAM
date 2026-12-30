@@ -643,7 +643,7 @@ function montarSelectorAnios(indice, alCargar) {
 }
 
 /**
- * Indica en "Sobre los datos" el periodo que cubren los datos publicados.
+ * Indica en la metodología el periodo que cubren los datos publicados.
  * Requiere las traducciones cargadas (window.I18n.listo).
  * @param {object} indice
  */
@@ -791,12 +791,12 @@ function admiteFiltroUte(valor, esUte) {
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
-// Importes: marcas y vista (ver scripts/lib/marcas-importe.js y sobre.html)
+// Importes: marcas y vista (ver scripts/lib/marcas-importe.js y datos.html)
 // ─────────────────────────────────────────────────────────────────────────────
 
-// Apartado de sobre.html que explica cómo leer las cifras, y prefijo del ancla
+// Apartado de datos.html que explica cómo leer las cifras, y prefijo del ancla
 // de cada aviso de importe dentro de él
-const PAGINA_CIFRAS = 'sobre.html';
+const PAGINA_CIFRAS = 'datos.html';
 const ANCLA_COMO_LEER_CIFRAS = 'como-leer-cifras';
 const URL_COMO_LEER_CIFRAS = PAGINA_CIFRAS + '#' + ANCLA_COMO_LEER_CIFRAS;
 const ANCLA_ACUERDO_MARCO = 'acuerdo-marco';
@@ -804,7 +804,7 @@ const PREFIJO_ANCLA_AVISO = 'aviso-';
 const ANCLA_DUPLICADOS = 'duplicados';
 // Prefijo de la traducción del nombre de cada aviso (locales: avisosImporte)
 const PREFIJO_CLAVE_AVISO = 'avisosImporte.';
-// Apartado de sobre.html sobre la fecha de publicación y prefijo de la
+// Apartado de datos.html sobre la fecha de publicación y prefijo de la
 // traducción de cada aviso de fecha (locales: avisosFecha)
 const ANCLA_FECHA_PUBLICACION = 'fecha-publicacion';
 const PREFIJO_CLAVE_AVISO_FECHA = 'avisosFecha.';
@@ -845,14 +845,14 @@ function vistaImporte(valor) {
 
 /**
  * @param {string} ancla
- * @returns {string} Enlace a un apartado de sobre.html
+ * @returns {string} Enlace a un apartado de datos.html
  */
 function urlSobre(ancla) {
   return PAGINA_CIFRAS + '#' + ancla;
 }
 
 /**
- * Marcas del importe de un contrato, con su texto y el ancla de sobre.html que
+ * Marcas del importe de un contrato, con su texto y el ancla de datos.html que
  * las explica: primero si es un acuerdo marco, después sus avisos y si es una
  * copia de otra publicación.
  * Requiere las traducciones cargadas (window.I18n.listo).
@@ -872,7 +872,7 @@ function marcasImporte(c) {
 }
 
 /**
- * Marcas de las fechas de un contrato, con su texto y el ancla de sobre.html
+ * Marcas de las fechas de un contrato, con su texto y el ancla de datos.html
  * que las explica.
  * Requiere las traducciones cargadas (window.I18n.listo).
  * @param {object} c - Contrato completo

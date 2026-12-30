@@ -20,7 +20,7 @@ const PAGINAS = [
   { ruta: '/en/datos.html', idioma: 'en' },
 ];
 // Páginas desde las que se llega con la navegación
-const PAGINAS_CON_NAV = ['/', '/ranking.html', '/sobre.html', '/organismo.html'];
+const PAGINAS_CON_NAV = ['/', '/ranking.html', '/organismo.html', '/datos.html'];
 const RUTA_INDICE_DESCARGAS = `/${RUTA_DESCARGAS}/${ARCHIVO_INDICE_DESCARGAS}`;
 const FILAS_DESCARGAS = '#tabla-descargas tbody tr';
 const COLUMNAS_DICCIONARIO = '#tabla-diccionario tbody th';

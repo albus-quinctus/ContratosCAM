@@ -12,7 +12,7 @@
 import fs from 'fs';
 import { XMLParser, XMLValidator } from 'fast-xml-parser';
 import {
-  MAX_URLS_SITEMAP, PAGINA_ERROR, paginaError, robotsWeb, sitemapWeb,
+  MAX_URLS_SITEMAP, PAGINA_ERROR, PAGINAS_REDIRIGIDAS, paginaError, robotsWeb, sitemapWeb,
 } from './lib/buscadores-web.js';
 import { assert, assertDeep, terminar } from './lib/qa.js';
 
@@ -50,6 +50,9 @@ assert('lastmod es la fecha de los datos', urls.every(u => u.lastmod === '2026-1
 assert('sin fecha de datos no hay lastmod',
   sitemapWeb({ ...SITIO, generadoEn: null }).contenido.includes('<lastmod>'), false);
 assert('dos generaciones son idénticas', sitemapWeb(SITIO).contenido, contenido);
+
+assert('las páginas que solo redirigen no van en el sitemap',
+  sitemapWeb({ ...SITIO, paginas: [...PAGINAS, ...PAGINAS_REDIRIGIDAS] }).contenido, contenido);
 
 const conAyuntamiento = sitemapWeb({ ...SITIO, ayuntamientos: ['Rivas-Vaciamadrid'] });
 assertDeep('cada ayuntamiento tiene además una URL por idioma, con su nombre',

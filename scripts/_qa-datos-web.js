@@ -49,7 +49,7 @@ import { assert, assertDeep, terminar } from './lib/qa.js';
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const JS_WEB_DIR = path.join(__dirname, '../src/web/js');
 const LOCALES_DIR = path.join(__dirname, '../src/web/locales');
-const SOBRE_HTML = path.join(__dirname, '../src/web/sobre.html');
+const METODOLOGIA_HTML = path.join(__dirname, '../src/web/datos.html');
 const PLANTILLAS_ISSUE_DIR = path.join(__dirname, '../.github/ISSUE_TEMPLATE');
 const leerJsWeb = nombre => fs.readFileSync(path.join(JS_WEB_DIR, nombre), 'utf-8');
 
@@ -711,20 +711,20 @@ console.log('\n📋 Tests: avisos de fecha');
   assertDeep('Los avisos van en el detalle', detalle['id-1'].avisos_fecha, [AVISO_FECHA.OTRO_ANIO_ADJUDICACION]);
   assert('Sin avisos no se publica el campo', 'avisos_fecha' in detalle['id-2'], false);
 
-  const sobre = fs.readFileSync(SOBRE_HTML, 'utf-8');
-  assert('sobre.html tiene el ancla a la que enlazan los avisos',
+  const sobre = fs.readFileSync(METODOLOGIA_HTML, 'utf-8');
+  assert('datos.html tiene el ancla a la que enlazan los avisos',
     sobre.includes(`id="${valorConstante(leerJsWeb('datos.js'), 'ANCLA_FECHA_PUBLICACION')}"`), true);
 
-  const clavesSobreJs = [...leerJsWeb('sobre.js').matchAll(/\bt\('([a-zA-Z.]*[a-zA-Z])'/g)].map(m => m[1]);
-  assert('Se encuentran las claves de traducción de sobre.js', clavesSobreJs.includes('completitud.nif'), true);
+  const clavesMetodologia = [...leerJsWeb('datos-pagina.js').matchAll(/\bt\('([a-zA-Z.]*[a-zA-Z])'/g)].map(m => m[1]);
+  assert('Se encuentran las claves de traducción de datos-pagina.js', clavesMetodologia.includes('completitud.nif'), true);
   for (const idioma of ['es', 'en']) {
     const locale = JSON.parse(fs.readFileSync(path.join(LOCALES_DIR, `${idioma}.json`), 'utf-8'));
     assertDeep(`locales/${idioma}.json: avisosFecha == AVISO_FECHA`,
       Object.keys(locale.avisosFecha).sort(), Object.values(AVISO_FECHA).sort());
     assertDeep(`locales/${idioma}.json: completitud.campos == filas de la tabla`,
       Object.keys(locale.completitud.campos), [...CAMPOS_TABLA_COMPLETITUD]);
-    assertDeep(`locales/${idioma}.json: existen las claves que usa sobre.js`,
-      clavesSobreJs.filter(clave => !textoDeClave(locale, clave)), []);
+    assertDeep(`locales/${idioma}.json: existen las claves que usa datos-pagina.js`,
+      clavesMetodologia.filter(clave => !textoDeClave(locale, clave)), []);
   }
 }
 
@@ -838,7 +838,7 @@ console.log('\n📋 Tests: temas del CPV y ayudas de la ficha (src/web/locales)'
   }
 }
 
-console.log('\n📋 Tests: marcas de importe en la web (locales y sobre.html)');
+console.log('\n📋 Tests: marcas de importe en la web (locales y datos.html)');
 
 {
   const AVISOS = Object.values(AVISO_IMPORTE);
@@ -860,13 +860,13 @@ console.log('\n📋 Tests: marcas de importe en la web (locales y sobre.html)');
       clavesUsadas.filter(clave => !textoDeClave(locale, clave)), []);
   }
 
-  // Cada marca enlaza a un ancla de sobre.html que la explica
+  // Cada marca enlaza a un ancla de datos.html que la explica
   const datosJs = leerJsWeb('datos.js');
-  const sobre = fs.readFileSync(SOBRE_HTML, 'utf-8');
+  const sobre = fs.readFileSync(METODOLOGIA_HTML, 'utf-8');
   const anclas = new Set([...sobre.matchAll(/\bid="([^"]+)"/g)].map(m => m[1]));
-  assert('datos.js enlaza a sobre.html', valorConstante(datosJs, 'PAGINA_CIFRAS'), 'sobre.html');
+  assert('datos.js enlaza a datos.html', valorConstante(datosJs, 'PAGINA_CIFRAS'), 'datos.html');
   const prefijo = valorConstante(datosJs, 'PREFIJO_ANCLA_AVISO');
-  assertDeep('sobre.html tiene el ancla de «Cómo leer las cifras», la de acuerdo marco, la de duplicados y una por aviso',
+  assertDeep('datos.html tiene el ancla de «Cómo leer las cifras», la de acuerdo marco, la de duplicados y una por aviso',
     [valorConstante(datosJs, 'ANCLA_COMO_LEER_CIFRAS'), valorConstante(datosJs, 'ANCLA_ACUERDO_MARCO'),
       valorConstante(datosJs, 'ANCLA_DUPLICADOS'),
       ...AVISOS.map(aviso => prefijo + aviso)].filter(ancla => !anclas.has(ancla)), []);

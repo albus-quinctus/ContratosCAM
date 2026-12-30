@@ -30,11 +30,11 @@ const PAGINAS = [
 
 // Páginas de contenido estático: sin datos que cargar, solo idioma y textos
 const PAGINAS_SIN_DATOS = [
-  { ruta: '/sobre.html', idioma: 'es' },
-  { ruta: '/en/sobre.html', idioma: 'en' },
+  { ruta: '/datos.html', idioma: 'es' },
+  { ruta: '/en/datos.html', idioma: 'en' },
 ];
 // Elemento de la página cuyo texto viene de locales/<idioma>.json
-const TITULO_SOBRE = '[data-i18n="proyecto.titulo"]';
+const TITULO_METODOLOGIA = '[data-i18n="datos.titulo"]';
 
 // Valor de las estadísticas antes de cargar los datos (ver src/web/*.html)
 const SIN_DATOS = '—';
@@ -126,7 +126,7 @@ for (const pagina of PAGINAS_SIN_DATOS) {
     const errores = vigilarErrores(page);
     await page.goto(pagina.ruta);
     await expect(page.locator('html')).toHaveAttribute('lang', pagina.idioma);
-    await expect(page.locator(TITULO_SOBRE)).toHaveText(leerTraducciones(pagina.idioma).proyecto.titulo);
+    await expect(page.locator(TITULO_METODOLOGIA)).toHaveText(leerTraducciones(pagina.idioma).datos.titulo);
     expect(errores).toEqual([]);
   });
 }
@@ -544,8 +544,8 @@ for (const pagina of PAGINAS_INDICE) {
 const VISTA_IMPORTE = '#vista-importe';
 const VISTA_TECHO = 'techo';
 const NOTA_CIFRAS = '#nota-cifras';
-const ENLACE_COMO_LEER = 'sobre.html#como-leer-cifras';
-const ENLACE_DUPLICADOS = 'sobre.html#duplicados';
+const ENLACE_COMO_LEER = 'datos.html#como-leer-cifras';
+const ENLACE_DUPLICADOS = 'datos.html#duplicados';
 
 // Locale de Intl de cada idioma, como en js/i18n.js
 const LOCALE_INTL = Object.freeze({ es: 'es-ES', en: 'en-GB' });
@@ -655,8 +655,6 @@ for (const pagina of PAGINAS_RANKING) {
 
 const DIALOGO_DETALLE = '#modal-detalle';
 const CERRAR_DETALLE = '#modal-close';
-const BOTON_SOBRE = '#btn-sobre-datos';
-const CERRAR_SOBRE = '#modal-sobre-close';
 const TABLA_GRAFICA = '.tabla-grafica';
 const SALTAR_CONTENIDO = '.saltar-contenido';
 const CONTENIDO = '#contenido';
@@ -737,16 +735,6 @@ for (const pagina of PAGINAS_ESPANOL) {
     expect(errores).toEqual([]);
   });
 }
-
-test('el modal «Sobre los datos» devuelve el foco a su botón', async ({ page }) => {
-  const errores = await abrirSinGraficas(page, PAGINAS[0].ruta);
-  await comprobarDatosCargados(page, PAGINAS[0]);
-  await page.locator(BOTON_SOBRE).click();
-  await expect(page.locator(CERRAR_SOBRE)).toBeFocused();
-  await page.keyboard.press('Escape');
-  await expect(page.locator(BOTON_SOBRE)).toBeFocused();
-  expect(errores).toEqual([]);
-});
 
 /** Indica, por cada gráfica de la página, su opción `animation`. */
 function animacionesDeGraficas(page, pagina) {

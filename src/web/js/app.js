@@ -108,7 +108,7 @@ const { Filtros, EstadoUrl } = window;
 const {
   SIN_DATO, CLASE_BADGE_DEFECTO,
   formatearNumero, formatearImporte, formatearFecha, esc, sanitizarUrl, debounce, badgeClass,
-  textoFechaDatos, mostrarFechaActualizacion, CAMPOS_CSV, filasContratosCsv, descargarCsv, inicializarModalSobre,
+  textoFechaDatos, mostrarFechaActualizacion, CAMPOS_CSV, filasContratosCsv, descargarCsv,
   prepararDialogoDetalle,
   urlAvisarError, mostrarEstadoModal,
   normalizarTexto, contieneTerminos, variantesTermino, TEMAS, temaDeDivision,
@@ -1116,7 +1116,7 @@ function pintarCifras(cifras, marcadas) {
   document.getElementById('stat-total').textContent = formatearNumero(cifras.total);
   document.getElementById('stat-total-etiqueta').textContent = etiquetaContratos(marcadas);
 
-  // Lo adjudicado y el techo de los acuerdos marco no se mezclan (ver sobre.html)
+  // Lo adjudicado y el techo de los acuerdos marco no se mezclan (ver datos.html)
   const { importes } = cifras;
   Presentacion.mostrarImporteDestacado(
     document.getElementById('stat-importe'), importes.adjudicado, formatearImporte(importes.adjudicado));
@@ -1401,7 +1401,6 @@ async function init() {
     [encontrado, estado.meta, resumen] = await Promise.all([
       DatosCAM.cargarIndice(), DatosCAM.cargarMeta(), DatosCAM.cargarResumen(), window.I18n.listo,
     ]);
-    DatosCAM.mostrarPeriodo(encontrado.indice);
     estado.menoresDesde = encontrado.indice.menoresDesde;
     DatosCAM.montarSelectorAnios(encontrado.indice, mostrarAnios);
     DatosCAM.poblarFiltroUte('filtro-ute');
@@ -1413,7 +1412,6 @@ async function init() {
     // Los diálogos sirven ya con la portada del resumen
     abrirDialogoDetalle = prepararDialogoDetalle(anularFicha);
     inicializarFilas();
-    inicializarModalSobre();
     const listados = DatosCAM.cargarSeleccion(estado.anios);
     conResumen = Boolean(resumen) && !EstadoUrl.hayFiltros(parametros)
       && DatosCAM.resumeListados(resumen, estado.anios, estado.meta?.generado_en);

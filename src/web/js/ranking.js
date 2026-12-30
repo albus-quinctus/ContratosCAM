@@ -63,7 +63,7 @@ const { Filtros, EstadoUrl } = window;
 const { DIRECCION_DESCENDENTE, ARIA_SORT, ordenarContratos, alternarOrden } = window.CalculosCAM;
 const {
   formatearNumero, formatearImporte, formatearFecha, esc, sanitizarUrl, debounce, badgeClass,
-  textoFechaDatos, mostrarFechaActualizacion, descargarCsv, inicializarModalSobre, prepararDialogoDetalle,
+  textoFechaDatos, mostrarFechaActualizacion, descargarCsv, prepararDialogoDetalle,
   mostrarEstadoModal,
   terminosDe, contieneTerminos, alPulsarFila, habilitarControles, esPersonaFisica, marcarCabecerasOrden,
 } = window.Comun;
@@ -938,7 +938,6 @@ async function init() {
     [encontrado, estado.meta, resumen] = await Promise.all([
       DatosCAM.cargarIndice(), DatosCAM.cargarMeta(), DatosCAM.cargarResumenRanking(), window.I18n.listo,
     ]);
-    DatosCAM.mostrarPeriodo(encontrado.indice);
     // Antes que los años: al cambiarlos, el ranking lee la vista de importes
     DatosCAM.poblarVistaImporte(ID_VISTA_IMPORTE);
     DatosCAM.poblarFiltroUte('filtro-ute');
@@ -1049,9 +1048,6 @@ async function init() {
   // 8. Modal de empresa
   abrirDialogoDetalle = prepararDialogoDetalle(anularModal);
   inicializarFilas();
-
-  // 9. Modal "Sobre los datos"
-  inicializarModalSobre();
 
   // 10. Toggle de métrica en la gráfica (sincroniza con la ordenación)
   document.querySelectorAll('.chart-toggle-btn').forEach(btn => {
