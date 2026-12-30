@@ -8845,7 +8845,12 @@
     "estado_codigo": null,
     "adjudicatario_original": "Oyasama, S.A. y Stryker Iberia, S.L.",
     "origen_fecha_publicacion": "anuncio",
-    "ted_referencia_anuncio_anterior": "2016/S 069-119953"
+    "ted_referencia_anuncio_anterior": "2016/S 069-119953",
+    "es_ute": true,
+    "miembros_ute": [
+      "Oyasama, S.A.",
+      "Stryker Iberia, S.L."
+    ]
   },
   {
     "id": "04f1c6c95c27",
@@ -12525,7 +12530,11 @@
     "adjudicatario_original": "Telefónica de España, S.A.U, telefónica Móviles de España, S.A.U., Unión temporal de empresas, ley 18/1982, de 26 de mayo y Ley 12/1991, de 29 de abril (abreviadamente UTE Tde-TME CDXC)",
     "origen_fecha_publicacion": "anuncio",
     "es_ute": true,
-    "ted_referencia_anuncio_anterior": "2016/S 056-094169"
+    "ted_referencia_anuncio_anterior": "2016/S 056-094169",
+    "miembros_ute": [
+      "Telefónica de España, S.A.U",
+      "telefónica Móviles de España, S.A.U."
+    ]
   },
   {
     "id": "f60b378370c6",

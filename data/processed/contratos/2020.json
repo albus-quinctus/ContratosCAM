@@ -6391,7 +6391,11 @@
     "ted_publication_number": null,
     "entity_id": "U16798878",
     "categoria_organismo": "entes_cam",
-    "es_ute": true
+    "es_ute": true,
+    "miembros_ute": [
+      "TEMA INGENIERÍA SL",
+      "IPLAN MOVILIDAD SL"
+    ]
   },
   {
     "id": "a1d61c4ee125",
@@ -12681,7 +12685,12 @@
     "ted_publication_number": null,
     "entity_id": "U70591896",
     "categoria_organismo": "ayto_madrid",
-    "es_ute": true
+    "es_ute": true,
+    "miembros_ute": [
+      "UNDOEZ, SL",
+      "AINE PRODUCCIONES S.L",
+      "OQUETEÑO MEDIA, SL"
+    ]
   },
   {
     "id": "cea8bac7887a",

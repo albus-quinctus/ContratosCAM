@@ -1177,6 +1177,25 @@
         "cc6b525b1eeb",
         "ff3b1e0ae658"
       ]
+    },
+    {
+      "tipo": "correccion",
+      "fecha": "2026-12-30T11:57:28.303Z",
+      "correccion": "015-ute-repetidas",
+      "motivo": "UTE repetidas: la misma adjudicación publicada con dos nombres se sumaba dos veces en el importe",
+      "modificados": 18,
+      "cambios": [
+        {
+          "fuente": "placsp",
+          "importe": "sin_repeticiones",
+          "total": 15
+        },
+        {
+          "fuente": "placsp",
+          "importe": "sin_cambios",
+          "total": 3
+        }
+      ]
     }
   ]
 }

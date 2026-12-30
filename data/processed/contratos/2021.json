@@ -32660,7 +32660,11 @@
     "ted_publication_number": null,
     "entity_id": "U27484153",
     "categoria_organismo": "empresas_municipales",
-    "es_ute": true
+    "es_ute": true,
+    "miembros_ute": [
+      "Empresa Monforte SA",
+      "Alcalá Bus SL"
+    ]
   },
   {
     "id": "666172d17398",
@@ -35353,7 +35357,11 @@
     "ted_publication_number": null,
     "entity_id": "ute navalservice auxtegra",
     "categoria_organismo": "aytos_junta",
-    "es_ute": true
+    "es_ute": true,
+    "miembros_ute": [
+      "NAVALSERVICE",
+      "AUXTEGRA"
+    ]
   },
   {
     "id": "cbf14ed8f973",
