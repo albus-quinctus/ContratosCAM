@@ -1070,9 +1070,10 @@ const NORMALIZACIONES_NOMBRE_UTE = Object.freeze([
  * @type {ReadonlyArray<{ descripcion: string, patron: RegExp, reemplazo?: string }>}
  */
 const LIMPIEZAS_NOMBRE_UTE = Object.freeze([
-  { descripcion: 'prefijo UTE, (UTE), UTE: o UTE -', patron: /^\(?U\.?T\.?E\.?\)?\s*[:.\-–]?\s*/i },
+  { descripcion: 'prefijo UTE, UTES, (UTE), UTE:, UTE_ o U. T. E.', patron: /^\(?U\.? ?T\.? ?E\.?S?\)?(?!\p{L})[\s:._\-–]*/iu },
   { descripcion: 'prefijo UNION TEMPORAL DE EMPRESAS', patron: /^UNI[OÓ]N TEMPORAL DE EMPRESAS\s*/i },
   { descripcion: 'paréntesis que envuelven todo el nombre', patron: /^\((.*)\)$/, reemplazo: '$1' },
+  { descripcion: 'coletilla final CONJUNTA Y SOLIDARIAMENTE', patron: /\s+(?:de forma )?conjunta y solidaria(?:mente)?$/i },
   { descripcion: 'alias final entre paréntesis con UTE', patron: /\s*\([^()]*\bU\.?T\.?E\b[^()]*\)\s*$/i },
   { descripcion: 'sufijo "(denominada / en denominación) abreviadamente ..."', patron: /,?\s*\(?\s*(?:en\s+)?(?:denominada|denominaci[oó]n)?\s*abrevia\w*\b.*$/i },
   { descripcion: 'sufijo UNION TEMPORAL DE EMPRESA(S)', patron: /,?\s*UNI[OÓ]N\s+TEMPORAL\s+DE\s+EMPRESAS?.*$/i },
@@ -1140,6 +1141,11 @@ const SEPARADORES_MIEMBROS_UTE = Object.freeze([
     detecta: [/\bS\.[AL]\.[UL]?\.?\s+[ye]\s+/],
     divide: /(?<=\bS\.[AL]\.[UL]?\.?)\s+[ye]\s+/,
   },
+  {
+    descripcion: 'guion pegado a una sola de las dos palabras ("A -B", "A- B")',
+    detecta: [/ -(?=\p{L})|(?<=\p{L})- /u],
+    divide: / -(?=\p{L})|(?<=\p{L})- /u,
+  },
 ]);
 
 /**
@@ -1178,7 +1184,98 @@ const VALIDACIONES_MIEMBRO_UTE = Object.freeze([
 ]);
 
 /**
- * Detecta si un adjudicatario es una UTE y extrae sus miembros cuando es posible.
+ * Formas jurídicas con las que termina el nombre de una empresa, abreviadas
+ * (con o sin puntos) o escritas. Las usa el reparto de un adjudicatario con
+ * varias empresas juntas.
+ * @type {ReadonlyArray<{ descripcion: string, patron: string }>}
+ */
+const FORMAS_JURIDICAS = Object.freeze([
+  { descripcion: 'S.A., S.A.U., S.A.L.', patron: 's[.,]? ?a(?:\\.? ?[ul])?' },
+  { descripcion: 'S.L., S.L.U., S.L.P., S.L.P.U., S.L.L., S.L.N.E.', patron: 's[.,]? ?l(?:\\.? ?(?:n\\.? ?e|p(?:\\.? ?u)?|u|l))?' },
+  { descripcion: 'S.R.L.', patron: 's\\.? ?r\\.? ?l' },
+  { descripcion: 'S. Coop.', patron: 's\\.? ?coop(?:\\.? ?(?:mad|and))?' },
+  { descripcion: 'sociedad escrita', patron: 'sociedad (?:an[oó]nima|limitada|cooperativa)(?: (?:laboral|profesional|unipersonal))?' },
+]);
+
+/** Cualquiera de las FORMAS_JURIDICAS como palabra entera, con su punto final si lo lleva */
+const PATRON_FORMA_JURIDICA = new RegExp(
+  `(?<![\\p{L}\\p{N}])(?:${FORMAS_JURIDICAS.map(({ patron }) => patron).join('|')})(?!\\.?[\\p{L}\\p{N}])\\.?`,
+  'giu');
+
+/**
+ * Lo que puede seguir a la forma jurídica sin ser todavía otra empresa:
+ * aclaraciones entre paréntesis (ya enmascaradas) y coletillas societarias.
+ */
+const PATRON_COLETILLAS = /^(?:[\s,]*(?:\([^()]*\)|unipersonal(?![\p{L}])|sociedad unipersonal(?![\p{L}])|s\.? ?m\.? ?e\.?(?![\p{L}])|m\.? ?p\.?(?![\p{L}])))*/iu;
+
+/**
+ * Lo que separa dos empresas: coma, punto y coma, guion, barra, «+», «_» o las
+ * conjunciones «y» / «e». Sin ninguno de ellos no se sabe si son dos.
+ */
+const PATRON_UNION_EMPRESAS = /^[\s.]*(?:(?:[,;+_/–-]+|(?<![\p{L}])[ye](?![\p{L}]))[\s.]*)+/iu;
+
+/** Lo único que puede quedar tras la forma jurídica de la última empresa */
+const PATRON_FIN_DE_LISTA = /^[\s.,;)-]*$/;
+
+/** Aclaración entre paréntesis */
+const PATRON_ACLARACION = /\([^()]*\)/g;
+
+/** Contenido de un paréntesis, cuyas formas jurídicas no cuentan */
+const PATRON_CONTENIDO_PARENTESIS = /(?<=\()[^()]*(?=\))/g;
+
+/**
+ * Aclaraciones que no forman parte del nombre de una empresa: las que llevan
+ * cifras (NIF, lote) o la palabra UTE. Las demás (su sigla) se conservan.
+ */
+const PATRON_ACLARACION_AJENA = /\s*\([^()]*(?:\d|\bU\.?T\.?E\b)[^()]*\)/gi;
+
+/**
+ * Condiciones que, además de VALIDACIONES_MIEMBRO_UTE, debe cumplir cada
+ * empresa de un reparto por formas jurídicas.
+ * @type {ReadonlyArray<{ descripcion: string, valida: (miembro: string) => boolean }>}
+ */
+const VALIDACIONES_EMPRESA_CONJUNTA = Object.freeze([
+  {
+    descripcion: `al menos ${MIN_LETRAS_MIEMBRO} letras además de la forma jurídica`,
+    valida: miembro => (miembro.replace(PATRON_FORMA_JURIDICA, '').match(/\p{L}/gu) || []).length >= MIN_LETRAS_MIEMBRO,
+  },
+  {
+    descripcion: 'sin un separador suelto dentro (señal de una empresa sin forma jurídica)',
+    valida: miembro => !/ [-–/] |;|\.-/.test(miembro),
+  },
+  {
+    descripcion: 'no es el nombre anterior o nuevo de la misma empresa',
+    valida: miembro => !/^(?:antes|anteriormente|actualmente|ahora|antigua|sucesora|en su d[ií]a)(?![\p{L}])/iu.test(miembro),
+  },
+]);
+
+/**
+ * @param {string} nombre
+ * @returns {boolean} Si el nombre dice que es una UTE (ver PATRONES_NOMBRE_UTE)
+ */
+export function nombraUte(nombre) {
+  const upper = nombre.toUpperCase().trim();
+  return PATRONES_NOMBRE_UTE.some(patron => patron.test(upper));
+}
+
+/**
+ * @param {string} socio - Nombre de una empresa miembro de una UTE
+ * @returns {string} Clave para compararlo escrito de distinta manera: sin
+ *   aclaraciones entre paréntesis, sin su forma jurídica (ver
+ *   FORMAS_JURIDICAS) ni lo que la siga («…, S.A. SOTERRAMIENTO A-5»)
+ */
+export function claveDeSocio(socio) {
+  const sinAclaraciones = socio.replace(PATRON_ACLARACION, ' ');
+  const [forma] = sinAclaraciones.matchAll(PATRON_FORMA_JURIDICA);
+  // Al principio es parte del nombre («S.A. de Obras y Servicios»)
+  return claveOrganismo(forma?.index > 0 ? sinAclaraciones.slice(0, forma.index) : sinAclaraciones);
+}
+
+/**
+ * Detecta si un adjudicatario es una UTE y extrae sus miembros cuando es
+ * posible. También cuenta como UTE (adjudicación conjunta) el que junta dos o
+ * más empresas con su forma jurídica sin decir «UTE» (ver repartirPorFormas),
+ * si no trae NIF o trae el de una UTE.
  *
  * @param {string|null} nombre - Nombre del adjudicatario
  * @param {string|null} nif - NIF del adjudicatario
@@ -1187,16 +1284,57 @@ const VALIDACIONES_MIEMBRO_UTE = Object.freeze([
 export function detectarUTE(nombre, nif) {
   if (!nombre) return { esUte: false, miembros: [] };
 
-  const upper = nombre.toUpperCase().trim();
-
   const nifEsUte = esNifDeUte(nif);
-  const nombreEsUte = PATRONES_NOMBRE_UTE.some(patron => patron.test(upper));
+  const nombreEsUte = nombraUte(nombre);
+  // Con el NIF de un solo socio, el ranking (que agrupa por NIF) daría por UTE todo lo suyo
+  const conjuntaSinNif = !nif && repartirPorFormas(limpiarNombreUte(nombre)).length > 0;
 
-  const esUte = nifEsUte || nombreEsUte;
-  if (!esUte) return { esUte: false, miembros: [] };
+  const esUte = nifEsUte || nombreEsUte || conjuntaSinNif;
+  return { esUte, miembros: esUte ? extraerMiembrosUTE(nombre) : [] };
+}
 
-  const miembros = extraerMiembrosUTE(nombre);
-  return { esUte, miembros };
+/**
+ * @param {string} miembro
+ * @returns {boolean} Si cumple todas las VALIDACIONES_MIEMBRO_UTE
+ */
+function esMiembroValido(miembro) {
+  return VALIDACIONES_MIEMBRO_UTE.every(({ valida }) => valida(miembro));
+}
+
+/**
+ * Reparte un texto formado por dos o más empresas, cada una terminada en su
+ * forma jurídica y unidas por PATRON_UNION_EMPRESAS. Cortar por las formas y
+ * no por los separadores conserva los guiones e «y» de cada nombre
+ * («OHL Servicios-Ingesan, S.A.»).
+ *
+ * @param {string} texto - Nombre ya normalizado y limpio
+ * @returns {string[]} Las empresas, o array vacío si el texto no es entero una
+ *   lista de al menos dos empresas distintas
+ */
+function repartirPorFormas(texto) {
+  const enmascarado = texto.replace(PATRON_CONTENIDO_PARENTESIS, contenido => '·'.repeat(contenido.length));
+  const miembros = [];
+  let inicio = 0;
+  let fin = 0;
+  for (const forma of enmascarado.matchAll(PATRON_FORMA_JURIDICA)) {
+    if (miembros.length > 0) {
+      const union = enmascarado.slice(fin).match(PATRON_UNION_EMPRESAS);
+      if (!union) return [];
+      inicio = fin + union[0].length;
+    }
+    // Una forma que empieza antes que el nombre es de la empresa anterior
+    if (forma.index <= inicio) return [];
+    const finForma = forma.index + forma[0].length;
+    fin = finForma + enmascarado.slice(finForma).match(PATRON_COLETILLAS)[0].length;
+    miembros.push(texto.slice(inicio, fin)
+      .replace(PATRON_ACLARACION_AJENA, '')
+      .replace(PATRON_RESTOS_MIEMBRO, '').trim());
+  }
+
+  const distintas = new Set(miembros.map(claveEmpresa)).size;
+  const validas = miembros.every(miembro => esMiembroValido(miembro)
+    && VALIDACIONES_EMPRESA_CONJUNTA.every(({ valida }) => valida(miembro)));
+  return distintas >= 2 && validas && PATRON_FIN_DE_LISTA.test(enmascarado.slice(fin)) ? miembros : [];
 }
 
 /**
@@ -1215,18 +1353,33 @@ function repartirMiembros(texto) {
       .map(parte => parte.replace(PATRON_RESTOS_MIEMBRO, '').trim())
       .filter(Boolean);
 
-    const repartoValido = miembros.length >= 2 && miembros.every(
-      miembro => VALIDACIONES_MIEMBRO_UTE.every(({ valida }) => valida(miembro))
-    );
+    const repartoValido = miembros.length >= 2 && miembros.every(esMiembroValido);
     if (repartoValido) return miembros;
   }
   return [];
 }
 
+/** Formas de repartir un nombre en miembros, en orden de preferencia */
+const REPARTOS_MIEMBROS = Object.freeze([repartirPorFormas, repartirMiembros]);
+
+/**
+ * @param {string} nombre
+ * @returns {string} El nombre tras NORMALIZACIONES_NOMBRE_UTE y LIMPIEZAS_NOMBRE_UTE
+ */
+function limpiarNombreUte(nombre) {
+  const normalizado = NORMALIZACIONES_NOMBRE_UTE
+    .reduce((acc, { patron, reemplazo }) => acc.replace(patron, reemplazo), nombre)
+    .trim();
+  return LIMPIEZAS_NOMBRE_UTE
+    .reduce((acc, { patron, reemplazo = '' }) => acc.replace(patron, reemplazo).trim(), normalizado);
+}
+
 /**
  * Intenta extraer los nombres de las empresas miembro de una UTE a partir
- * de su nombre: normaliza, limpia y reparte primero el texto completo y,
- * si no sale un reparto válido, el contenido de su paréntesis final.
+ * de su nombre: normaliza, limpia y reparte primero el texto completo (por las
+ * formas jurídicas de cada empresa o, si no todas la llevan, por los
+ * separadores) y, si no sale un reparto válido, el contenido de su paréntesis
+ * final.
  * Devuelve array vacío si no se pueden identificar con seguridad.
  *
  * @param {string} nombre - Nombre completo de la UTE
@@ -1235,19 +1388,17 @@ function repartirMiembros(texto) {
 export function extraerMiembrosUTE(nombre) {
   if (!nombre) return [];
 
-  const normalizado = NORMALIZACIONES_NOMBRE_UTE
-    .reduce((acc, { patron, reemplazo }) => acc.replace(patron, reemplazo), nombre)
-    .trim();
-  const texto = LIMPIEZAS_NOMBRE_UTE
-    .reduce((acc, { patron, reemplazo = '' }) => acc.replace(patron, reemplazo).trim(), normalizado);
+  const texto = limpiarNombreUte(nombre);
   if (!texto) return [];
 
   const parentesisFinal = texto.match(PATRON_PARENTESIS_FINAL);
   const candidatos = parentesisFinal ? [texto, parentesisFinal[1]] : [texto];
 
   for (const candidato of candidatos) {
-    const miembros = repartirMiembros(candidato);
-    if (miembros.length > 0) return miembros;
+    for (const repartir of REPARTOS_MIEMBROS) {
+      const miembros = repartir(candidato);
+      if (miembros.length > 0) return miembros;
+    }
   }
   return [];
 }
