@@ -5,8 +5,7 @@
  * formato de importes y fechas, escapado de HTML y URLs, normalización de
  * textos para buscar y agrupar, clase del badge de tipo, filas de tabla, fecha
  * de actualización, columnas y formato del CSV (que también usa el build, ver
- * scripts/lib/calculos-web.js), su descarga y diálogos (ficha de detalle y
- * "Sobre los datos").
+ * scripts/lib/calculos-web.js), su descarga y el diálogo de la ficha de detalle.
  */
 
 ;(function () {
@@ -138,13 +137,6 @@ const PREFIJO_CLAVE_COLUMNA = 'datos.columnas.';
 const URL_REPOSITORIO = 'https://github.com/albus-quinctus/ContratosCAM';
 const PLANTILLA_ERROR = 'error-en-datos.md';
 const TITULO_ERROR = 'Error en los datos: ';
-
-// Elementos del modal "Sobre los datos"
-const IDS_MODAL_SOBRE = Object.freeze({
-  boton: 'btn-sobre-datos',
-  dialogo: 'modal-sobre',
-  cerrar: 'modal-sobre-close',
-});
 
 // Elementos del diálogo de detalle (contrato en la portada, empresa en el ranking)
 const IDS_DIALOGO_DETALLE = Object.freeze({
@@ -343,6 +335,19 @@ function alPulsarFila(tbody, alPulsar) {
 }
 
 /**
+ * Marca con aria-sort la cabecera que ordena una tabla y se lo quita a las demás.
+ * @param {Iterable<HTMLElement>} cabeceras - Con su columna en data-col
+ * @param {string} col - Columna que ordena
+ * @param {string} ariaSort - Ver CalculosCAM.ARIA_SORT
+ */
+function marcarCabecerasOrden(cabeceras, col, ariaSort) {
+  for (const th of cabeceras) {
+    if (th.dataset.col === col) th.setAttribute('aria-sort', ariaSort);
+    else th.removeAttribute('aria-sort');
+  }
+}
+
+/**
  * Clase CSS del badge de tipo de contrato (ver CLASES_TIPO).
  * @param {string|null} tipo
  * @returns {string}
@@ -528,20 +533,6 @@ function prepararDialogoDetalle(alCerrar) {
   );
 }
 
-/**
- * Abre el modal "Sobre los datos" con su botón. No hace nada si la página no
- * lo tiene.
- */
-function inicializarModalSobre() {
-  const boton = document.getElementById(IDS_MODAL_SOBRE.boton);
-  const dialogo = document.getElementById(IDS_MODAL_SOBRE.dialogo);
-  const cerrar = document.getElementById(IDS_MODAL_SOBRE.cerrar);
-  if (!boton || !dialogo || !cerrar) return;
-
-  const abrir = prepararDialogo(dialogo, cerrar);
-  boton.addEventListener('click', () => abrir(boton));
-}
-
 window.Comun = Object.freeze({
   SIN_DATO,
   CLASE_BADGE_DEFECTO,
@@ -564,6 +555,7 @@ window.Comun = Object.freeze({
   prepararPorTandas,
   habilitarControles,
   alPulsarFila,
+  marcarCabecerasOrden,
   badgeClass,
   textoFechaDatos,
   mostrarFechaActualizacion,
@@ -576,7 +568,6 @@ window.Comun = Object.freeze({
   mostrarEstadoModal,
   prepararDialogo,
   prepararDialogoDetalle,
-  inicializarModalSobre,
 });
 
 })();

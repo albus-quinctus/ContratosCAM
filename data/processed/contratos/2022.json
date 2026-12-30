@@ -1467,7 +1467,12 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": "valoriza servicios medioambientales sa valoriza centro especial de empleo sl",
-    "categoria_organismo": "aytos_alcaldia"
+    "categoria_organismo": "aytos_alcaldia",
+    "es_ute": true,
+    "miembros_ute": [
+      "VALORIZA SERVICIOS MEDIOAMBIENTALES, S.A.",
+      "VALORIZA CENTRO ESPECIAL DE EMPLEO, S.L."
+    ]
   },
   {
     "id": "53aa3dfcf39c",
@@ -4299,7 +4304,12 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": "ohl servicios-ingesan sa y obrascon huarte lain sa",
-    "categoria_organismo": "distritos_madrid"
+    "categoria_organismo": "distritos_madrid",
+    "es_ute": true,
+    "miembros_ute": [
+      "OHL Servicios-Ingesan, S.A.",
+      "Obrascón Huarte Lain, S.A."
+    ]
   },
   {
     "id": "7d73fc086a58",
@@ -4591,7 +4601,12 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": "ohl servicios-ingesan sa y obrascon huarte lain sa",
-    "categoria_organismo": "distritos_madrid"
+    "categoria_organismo": "distritos_madrid",
+    "es_ute": true,
+    "miembros_ute": [
+      "OHL Servicios-Ingesan, S.A.",
+      "Obrascón Huarte Lain, S.A."
+    ]
   },
   {
     "id": "a030520de1b9",
@@ -6225,7 +6240,11 @@
     "ted_publication_number": null,
     "entity_id": "U42787754",
     "categoria_organismo": "ayto_madrid",
-    "es_ute": true
+    "es_ute": true,
+    "miembros_ute": [
+      "DELFOS",
+      "TORROJA INGENIERIA"
+    ]
   },
   {
     "id": "d69e4aae9f94",
@@ -6262,7 +6281,12 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": "intecsa-inarsa sa unipersonal/grandvi direcciones y proyectos sl",
-    "categoria_organismo": "aytos_otros"
+    "categoria_organismo": "aytos_otros",
+    "es_ute": true,
+    "miembros_ute": [
+      "INTECSA-INARSA, S.A. Unipersonal",
+      "GRANDVI DIRECCIONES Y PROYECTOS, S.L."
+    ]
   },
   {
     "id": "dfce8a3fb7f8",
@@ -15060,7 +15084,13 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": "eulen sa-construcciones y estructuras tamar sa inllama sa",
-    "categoria_organismo": "distritos_madrid"
+    "categoria_organismo": "distritos_madrid",
+    "es_ute": true,
+    "miembros_ute": [
+      "EULEN, S.A.",
+      "CONSTRUCCIONES Y ESTRUCTURAS TAMAR, S.A.",
+      "INLLAMA, S.A."
+    ]
   },
   {
     "id": "a99760b14d6c",
@@ -16779,7 +16809,12 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": "U02786572",
-    "categoria_organismo": "ayto_madrid"
+    "categoria_organismo": "ayto_madrid",
+    "es_ute": true,
+    "miembros_ute": [
+      "PADECASA OBRAS Y SERVICIOS, S.A.",
+      "ASFALTOS VICALVARO, S.L."
+    ]
   },
   {
     "id": "aec5c685eeb1",
@@ -24316,7 +24351,8 @@
     "es_ute": true,
     "miembros_ute": [
       "STAD42 ESPACIO TECNICO, S.L.U.",
-      "URBINGES AMBIENTAL, S.L. – INCOPE CONSULTORES, S.L."
+      "URBINGES AMBIENTAL, S.L.",
+      "INCOPE CONSULTORES, S.L."
     ]
   },
   {
@@ -28795,31 +28831,14 @@
     "estado_xml": "resuelto",
     "estado_verificado_en": null,
     "organismo": "Área de Gobierno de Obras y Equipamientos",
-    "importe": 73498741.98,
-    "importe_iva": 88933477.8,
+    "importe": 36749370.99,
+    "importe_iva": 44466738.9,
     "valor_estimado": 61248951.65,
     "cpv": "63712320",
     "cpv_descripcion": "Servicios auxiliares de transporte",
     "duracion_meses": 36,
     "num_lotes": null,
-    "lotes": [
-      {
-        "lote": null,
-        "adjudicatario": "UTE SOCIEDAD IBÉRICA DE CONSTRUCCIONES ELÉCTRICAS - API MOVILIDAD",
-        "nif_adjudicatario": null,
-        "importe": 36749370.99,
-        "importe_iva": 44466738.9,
-        "fecha_adjudicacion": "2022-04-12"
-      },
-      {
-        "lote": null,
-        "adjudicatario": "SOCIEDAD IBÉRICA DE CONSTRUCCIONES ELÉCTRICAS, S.A. (SICE) Y API MOVILIDAD, S.A.",
-        "nif_adjudicatario": null,
-        "importe": 36749370.99,
-        "importe_iva": 44466738.9,
-        "fecha_adjudicacion": "2022-04-12"
-      }
-    ],
+    "lotes": null,
     "adjudicatario": "UTE SOCIEDAD IBÉRICA DE CONSTRUCCIONES ELÉCTRICAS - API MOVILIDAD",
     "nif_adjudicatario": null,
     "fecha_publicacion": "2022-12-04",
@@ -30960,7 +30979,12 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": "ortiz construcciones y proyectos sa gestion y ejecucion de obra civil sau",
-    "categoria_organismo": "ayto_madrid"
+    "categoria_organismo": "ayto_madrid",
+    "es_ute": true,
+    "miembros_ute": [
+      "ORTIZ CONSTRUCCIONES Y PROYECTOS SA",
+      "GESTION Y EJECUCION DE OBRA CIVIL, S.A.U."
+    ]
   },
   {
     "id": "2e10e8a70e4b",
@@ -33286,7 +33310,12 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": "ferrovial construccion sa y ferrovial conservacion sa",
-    "categoria_organismo": "distritos_madrid"
+    "categoria_organismo": "distritos_madrid",
+    "es_ute": true,
+    "miembros_ute": [
+      "FERROVIAL CONSTRUCCIÓN, S.A.",
+      "FERROVIAL CONSERVACIÓN, S.A."
+    ]
   },
   {
     "id": "a308199fcc6c",
@@ -34673,7 +34702,12 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": "ferrovial construccion sa y ferrovial conservacion sa",
-    "categoria_organismo": "distritos_madrid"
+    "categoria_organismo": "distritos_madrid",
+    "es_ute": true,
+    "miembros_ute": [
+      "FERROVIAL CONSTRUCCIÓN, S.A.",
+      "FERROVIAL CONSERVACIÓN, S.A."
+    ]
   },
   {
     "id": "8af738d9ef7e",
@@ -47350,7 +47384,12 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": "cps infraestructuras movilidad y medio ambiente sl santatecla arquitectos slpu",
-    "categoria_organismo": "universidades"
+    "categoria_organismo": "universidades",
+    "es_ute": true,
+    "miembros_ute": [
+      "CPS INFRAESTRUCTURAS MOVILIDAD Y MEDIO AMBIENTE, S.L.",
+      "SANTATECLA ARQUITECTOS, S.L.P.U."
+    ]
   },
   {
     "id": "f4e42ee0de95",
@@ -47683,7 +47722,12 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": "U02786572",
-    "categoria_organismo": "ayto_madrid"
+    "categoria_organismo": "ayto_madrid",
+    "es_ute": true,
+    "miembros_ute": [
+      "PADECASA OBRAS Y SERVICIOS, S.A.",
+      "ASFALTOS VICALVARO, S.L."
+    ]
   },
   {
     "id": "1b045a773d7d",
@@ -48661,7 +48705,12 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": "ferrovial construccion sa y ferrovial conservacion sa",
-    "categoria_organismo": "distritos_madrid"
+    "categoria_organismo": "distritos_madrid",
+    "es_ute": true,
+    "miembros_ute": [
+      "FERROVIAL CONSTRUCCIÓN, S.A.",
+      "FERROVIAL CONSERVACIÓN, S.A."
+    ]
   },
   {
     "id": "c8052d8f6967",
@@ -56534,7 +56583,12 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": "ferrovial servicios sau-obras y servicios taga sa",
-    "categoria_organismo": "distritos_madrid"
+    "categoria_organismo": "distritos_madrid",
+    "es_ute": true,
+    "miembros_ute": [
+      "FERROVIAL SERVICIOS, SAU",
+      "OBRAS Y SERVICIOS TAGA, SA"
+    ]
   },
   {
     "id": "e9a1aed75a71",
@@ -56700,7 +56754,11 @@
     "ted_publication_number": null,
     "entity_id": "ute afs ebone cdm fernandez ochoa",
     "categoria_organismo": "distritos_madrid",
-    "es_ute": true
+    "es_ute": true,
+    "miembros_ute": [
+      "AFS",
+      "EBONE CDM FERNANDEZ OCHOA"
+    ]
   },
   {
     "id": "fed60c0c8114",
@@ -67138,7 +67196,13 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": "eulen sa-construcciones y estructuras tamar sa inllama sa",
-    "categoria_organismo": "distritos_madrid"
+    "categoria_organismo": "distritos_madrid",
+    "es_ute": true,
+    "miembros_ute": [
+      "EULEN, S.A.",
+      "CONSTRUCCIONES Y ESTRUCTURAS TAMAR, S.A.",
+      "INLLAMA, S.A."
+    ]
   },
   {
     "id": "7f5a690be083",
@@ -82500,7 +82564,13 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": "eulen sa-construcciones y estructuras tamar sa inllama sa",
-    "categoria_organismo": "distritos_madrid"
+    "categoria_organismo": "distritos_madrid",
+    "es_ute": true,
+    "miembros_ute": [
+      "EULEN, S.A.",
+      "CONSTRUCCIONES Y ESTRUCTURAS TAMAR, S.A.",
+      "INLLAMA, S.A."
+    ]
   },
   {
     "id": "1ca3aae5c512",
@@ -83372,7 +83442,13 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": "eulen sa-construcciones y estructuras tamar sa inllama sa",
-    "categoria_organismo": "distritos_madrid"
+    "categoria_organismo": "distritos_madrid",
+    "es_ute": true,
+    "miembros_ute": [
+      "EULEN, S.A.",
+      "CONSTRUCCIONES Y ESTRUCTURAS TAMAR, S.A.",
+      "INLLAMA, S.A."
+    ]
   },
   {
     "id": "75bbbe09edfc",
@@ -85403,7 +85479,12 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": "ferrovial construccion sa y ferrovial conservacion sa",
-    "categoria_organismo": "distritos_madrid"
+    "categoria_organismo": "distritos_madrid",
+    "es_ute": true,
+    "miembros_ute": [
+      "FERROVIAL CONSTRUCCIÓN, S.A.",
+      "FERROVIAL CONSERVACIÓN, S.A."
+    ]
   },
   {
     "id": "6697d484be4f",
@@ -86131,7 +86212,11 @@
     "ted_publication_number": null,
     "entity_id": "U16827370",
     "categoria_organismo": "ayto_madrid",
-    "es_ute": true
+    "es_ute": true,
+    "miembros_ute": [
+      "TEC-CUATRO, S.A",
+      "EPTISA SERVICIOS DE INGENIERIA S.L."
+    ]
   },
   {
     "id": "c79a35f09640",
@@ -90312,7 +90397,12 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": "constructora san jose sa el ejidillo viveros integrales sl",
-    "categoria_organismo": "aytos_junta"
+    "categoria_organismo": "aytos_junta",
+    "es_ute": true,
+    "miembros_ute": [
+      "CONSTRUCTORA SAN JOSE, S.A",
+      "EL EJIDILLO VIVEROS INTEGRALES, S.L."
+    ]
   },
   {
     "id": "ed06ce084258",
@@ -106673,7 +106763,11 @@
     "ted_publication_number": null,
     "entity_id": "ute mazars auditores slp-science&innovation link office sl",
     "categoria_organismo": "consejerias",
-    "es_ute": true
+    "es_ute": true,
+    "miembros_ute": [
+      "Mazars Auditores s.l.p",
+      "Science&Innovation Link Office s.l."
+    ]
   },
   {
     "id": "bdcb5f26ddca",
@@ -112445,7 +112539,11 @@
     "ted_publication_number": null,
     "entity_id": "U06906663",
     "categoria_organismo": "ayto_madrid",
-    "es_ute": true
+    "es_ute": true,
+    "miembros_ute": [
+      "ANDANZA EMPLEA, S.L",
+      "CORE MKT, S.L."
+    ]
   },
   {
     "id": "3b59d310ebd2",
@@ -131028,7 +131126,12 @@
     "ted_publication_number": null,
     "entity_id": "U06952956",
     "categoria_organismo": "entes_cam",
-    "es_ute": true
+    "es_ute": true,
+    "miembros_ute": [
+      "Estudio Dmdv Arquitectos S.L.P.",
+      "Velázquez Mingarro S.L.P.",
+      "Plenum Ingenieros S.L."
+    ]
   },
   {
     "id": "84beef8c185f",

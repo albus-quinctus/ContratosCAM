@@ -47,6 +47,8 @@ const ID_EXPEDIENTE_TED = '012-expediente-ted';
 const ID_LOTES_REPETIDOS = '013-lotes-repetidos';
 /** Los contratos de corregir-datos.js no llevan lotes: la 014 no modifica ninguno */
 const ID_LOTES_SIN_NUMERO = '014-lotes-sin-numero';
+/** Los contratos de corregir-datos.js no llevan lotes: la 015 no modifica ninguno */
+const ID_UTE_REPETIDAS = '015-ute-repetidas';
 
 /** Valor de estado_xml que corrige la 003 */
 const ESTADO_XML_PRE_ANTIGUO = 'pre_adjudicacion';
@@ -435,6 +437,68 @@ console.log('\n📋 Tests: corrección de las adjudicaciones repetidas sin núme
     sinNumero.corregir(repetido({ id: contrastado.id, valor_estimado: null })), null);
 }
 
+console.log('\n📋 Tests: corrección de las UTE publicadas dos veces');
+
+{
+  const utes = correccion(ID_UTE_REPETIDAS);
+  // Nombres reales: 132/2024/00205, 300/2023/00719 y 300/2022/00034
+  const SUELTA = 'FERROVIAL CONSTRUCCIÓN, S.A. y FCC CONSTRUCCION, S.A.';
+  const FORMAL = 'FCC CONSTRUCCION S.A. Y FERROVIAL CONSTRUCCION S.A., UNIÓN TEMPORAL DE EMPRESAS, abreviadamente UTE PASEO VERDE DEL SUROESTE LOTE 1';
+  const adjudicacion = (adjudicatario, cambios = {}) => (
+    { lote: null, adjudicatario, nif_adjudicatario: null, importe: 100, importe_iva: 121, ...cambios });
+  const conLotes = (lotes, cambios = {}) => almacenado(null, {
+    adjudicatario: lotes[0].adjudicatario, importe: 100 * lotes.length, importe_iva: 121 * lotes.length,
+    num_lotes: null, lotes, ...cambios,
+  });
+
+  const repetido = conLotes([adjudicacion(SUELTA), adjudicacion(FORMAL)]);
+  const corregido = utes.corregir(repetido);
+  assertDeep('queda la formal, también como adjudicatario, y se suma una vez',
+    [corregido.adjudicatario, corregido.lotes, corregido.importe, corregido.importe_iva], [FORMAL, null, 100, 121]);
+  assert('no modifica el contrato que recibe', repetido.adjudicatario, SUELTA);
+  assert('una segunda pasada no cambia nada', utes.corregir(corregido), null);
+
+  const porLote = utes.corregir(conLotes([
+    adjudicacion('MATINSA - INDITEC', { lote: '6' }),
+    adjudicacion('UTE MATINSA -INDITEC (UTE PARQUES MADRID LOTE 6)', { lote: '6' }),
+    adjudicacion('GRUPORAGA, S.A.', { lote: '7' }),
+  ], { num_lotes: 7 }));
+  assertDeep('con número de lote, aunque el contrato declare lotes',
+    [porLote.lotes.map(l => l.lote), porLote.importe], [['6', '7'], 200]);
+
+  const [deLaUte, conY, conGuion] = ['UTE ACME - BETA', 'ACME, S.A. y BETA, S.L.', 'ACME, S.A. - BETA, S.L.'];
+  assert('de tres copias sin lote queda la formal',
+    utes.corregir(conLotes([deLaUte, conY, conGuion].map(nombre => adjudicacion(nombre)))).adjudicatario, deLaUte);
+  assertDeep('…y sola',
+    utes.corregir(conLotes([conY, conGuion, deLaUte].map(nombre => adjudicacion(nombre)))).importe, 100);
+
+  // Reales: 644f961f15d0 (lote 2) y c2b93257dbf3 (lote 1)
+  for (const [caso, formal, suelta] of [
+    ['con texto tras la forma jurídica', 'UTE DRAGADOS SA- ACCIONA CONSTRUCCION SA SOTERRAMIENTO A-5',
+      'DRAGADOS, S.A. Y ACCIONA CONSTRUCCIÓN, S.A., UNIÓN TEMPORAL DE EMPRESAS, abreviadamente UTE SOTERRAMIENTO A-5 LOTE 2'],
+    ['con «conjunta y solidariamente»', 'UTE PREZERO - GYOCIVIL - TEDAGUA (UTE JARDINES DEL RETIRO)',
+      'UTE PREZERO - GYOCIVIL - TEDAGUA CONJUNTA Y SOLIDARIAMENTE'],
+  ]) {
+    assert(`reconoce a los mismos socios ${caso}`,
+      utes.corregir(conLotes([formal, suelta].map(nombre => adjudicacion(nombre, { lote: '1' })))).importe, 100);
+  }
+
+  for (const [caso, contrato] of [
+    ['con un socio más en la UTE', conLotes([adjudicacion('UTE ACME, S.A. - BETA, S.L. - GAMMA, S.L.'), adjudicacion(conY)])],
+    ['con empresas que solo comparten palabras', conLotes([
+      adjudicacion('UTE OBRAS Y SERVICIOS TAGA, S.A. - MADRID OBRAS, S.L.'), adjudicacion('OBRAS, S.A. y MADRID, S.L.')])],
+    ['con otro importe', conLotes([adjudicacion(SUELTA), adjudicacion(FORMAL, { importe: 90 })])],
+    ['en lotes distintos', conLotes([adjudicacion(SUELTA, { lote: '1' }), adjudicacion(FORMAL, { lote: '2' })])],
+    ['sin número y con lotes declarados', conLotes([adjudicacion(SUELTA), adjudicacion(FORMAL)], { num_lotes: 2 })],
+    ['sin número y con el mismo nombre', conLotes([adjudicacion(FORMAL), adjudicacion(FORMAL)])],
+    ['sin que ningún nombre diga UTE', conLotes([adjudicacion(SUELTA), adjudicacion('FCC CONSTRUCCION SA - FERROVIAL CONSTRUCCION SA')])],
+    ['de empresas distintas', conLotes([adjudicacion(SUELTA), adjudicacion('UTE DRAGADOS, S.A. - ACCIONA CONSTRUCCIÓN, S.A.')])],
+    ['con un apodo que no nombra a las empresas', conLotes([adjudicacion(SUELTA), adjudicacion('UTE PUENTE VENTAS')])],
+  ]) {
+    assert(`no cambia un contrato ${caso}`, utes.corregir(contrato), null);
+  }
+}
+
 console.log('\n📋 Tests: corrección de la limpieza de textos');
 
 {
@@ -547,7 +611,7 @@ console.log('\n📋 Tests: corregir-datos.js con todas las pendientes');
 
   assert('con el número de contratos distintos termina sin errores', ejecutar(['--confirmar=4']).status, 0);
   assertDeep('anota una carga por corrección, en orden',
-    entorno.cargas().map(c => [c[CAMPO_ID], c.modificados]), [[ID_PLACSP, 2], [ID_TED, 1], [ID_ESTADO_XML, 2], [ID_TIPOS, 0], [ID_DURACION, 0], [ID_LIMPIEZA, 0], [ID_SUMA_LOTES, 0], [ID_IVA, 0], [ID_RELECTURA, 0], [ID_NIF_PERSONA, 0], [ID_CPV, 0], [ID_EXPEDIENTE_TED, 0], [ID_LOTES_REPETIDOS, 0], [ID_LOTES_SIN_NUMERO, 0]]);
+    entorno.cargas().map(c => [c[CAMPO_ID], c.modificados]), [[ID_PLACSP, 2], [ID_TED, 1], [ID_ESTADO_XML, 2], [ID_TIPOS, 0], [ID_DURACION, 0], [ID_LIMPIEZA, 0], [ID_SUMA_LOTES, 0], [ID_IVA, 0], [ID_RELECTURA, 0], [ID_NIF_PERSONA, 0], [ID_CPV, 0], [ID_EXPEDIENTE_TED, 0], [ID_LOTES_REPETIDOS, 0], [ID_LOTES_SIN_NUMERO, 0], [ID_UTE_REPETIDAS, 0]]);
   assertDeep('aplica todas a los contratos',
     entorno.corregidos().map(c => [c.procedimiento, c.estado_xml ?? null]), [
       [PROCEDIMIENTO.ABIERTO_SIMPLIFICADO, ESTADO_XML_PRE],
@@ -569,7 +633,7 @@ console.log('\n📋 Tests: corregir-datos.js con una pendiente que no modifica n
   assert('se confirma con el número de las que sí modifican', entorno.ejecutar(['--confirmar=1']).status, 0);
   assertDeep('…y se anota también',
     entorno.cargas().map(c => [c[CAMPO_ID], c.modificados, c.cambios.length]),
-    [[ID_PLACSP, 1, 1], [ID_TED, 0, 0], [ID_ESTADO_XML, 0, 0], [ID_TIPOS, 0, 0], [ID_DURACION, 0, 0], [ID_LIMPIEZA, 0, 0], [ID_SUMA_LOTES, 0, 0], [ID_IVA, 0, 0], [ID_RELECTURA, 0, 0], [ID_NIF_PERSONA, 0, 0], [ID_CPV, 0, 0], [ID_EXPEDIENTE_TED, 0, 0], [ID_LOTES_REPETIDOS, 0, 0], [ID_LOTES_SIN_NUMERO, 0, 0]]);
+    [[ID_PLACSP, 1, 1], [ID_TED, 0, 0], [ID_ESTADO_XML, 0, 0], [ID_TIPOS, 0, 0], [ID_DURACION, 0, 0], [ID_LIMPIEZA, 0, 0], [ID_SUMA_LOTES, 0, 0], [ID_IVA, 0, 0], [ID_RELECTURA, 0, 0], [ID_NIF_PERSONA, 0, 0], [ID_CPV, 0, 0], [ID_EXPEDIENTE_TED, 0, 0], [ID_LOTES_REPETIDOS, 0, 0], [ID_LOTES_SIN_NUMERO, 0, 0], [ID_UTE_REPETIDAS, 0, 0]]);
 }
 
 console.log('\n📋 Tests: corregir-datos.js cuando ninguna pendiente modifica contratos');
@@ -618,7 +682,7 @@ console.log('\n📋 Tests: corregir-datos.js con la carga anterior de PLACSP');
   assert('aplica las demás', entorno.ejecutar(['--confirmar=2']).status, 0);
   assertDeep('…sin tocar las etiquetas de PLACSP',
     entorno.corregidos().map(c => [c.procedimiento, c.estado_xml ?? null]), [['negociado', ESTADO_XML_PRE], [null, null]]);
-  assertDeep('…y anota solo las que aplica', entorno.cargas().slice(1).map(c => c[CAMPO_ID]), [ID_TED, ID_ESTADO_XML, ID_TIPOS, ID_DURACION, ID_LIMPIEZA, ID_SUMA_LOTES, ID_IVA, ID_RELECTURA, ID_NIF_PERSONA, ID_CPV, ID_EXPEDIENTE_TED, ID_LOTES_REPETIDOS, ID_LOTES_SIN_NUMERO]);
+  assertDeep('…y anota solo las que aplica', entorno.cargas().slice(1).map(c => c[CAMPO_ID]), [ID_TED, ID_ESTADO_XML, ID_TIPOS, ID_DURACION, ID_LIMPIEZA, ID_SUMA_LOTES, ID_IVA, ID_RELECTURA, ID_NIF_PERSONA, ID_CPV, ID_EXPEDIENTE_TED, ID_LOTES_REPETIDOS, ID_LOTES_SIN_NUMERO, ID_UTE_REPETIDAS]);
 }
 
 console.log('\n📋 Tests: corregir-datos.js con la carga anterior de la limpieza de textos');

@@ -10543,7 +10543,11 @@
     "ted_publication_number": null,
     "entity_id": "B86082179",
     "categoria_organismo": "empresas_municipales",
-    "es_ute": true
+    "es_ute": true,
+    "miembros_ute": [
+      "MOODYS SERVICES & SOLUTIONS SL",
+      "PICUADRADO SL"
+    ]
   },
   {
     "id": "28343dbc609e",
@@ -25604,7 +25608,11 @@
     "ted_publication_number": null,
     "entity_id": "U88244280",
     "categoria_organismo": "aytos_junta",
-    "es_ute": true
+    "es_ute": true,
+    "miembros_ute": [
+      "Academia Líder System SL",
+      "Trainek Formación y Consultoría SLU"
+    ]
   },
   {
     "id": "69c57bfc1d47",

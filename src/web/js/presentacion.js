@@ -12,14 +12,14 @@
 const { t, locale, formatearNumero } = window.I18n;
 const { INDICADOR, cumpleCriterio } = window.CalculosCAM;
 
-// Prefijo del ancla de cada indicador en la metodología de sobre.html
+// Prefijo del ancla de cada indicador en la metodología de datos.html
 const PREFIJO_ANCLA_INDICADOR = 'indicador-';
 // Prefijo de los textos de cada indicador (locales: indicadores)
 const PREFIJO_CLAVE_INDICADOR = 'indicadores.';
 
 /**
  * @param {string} clave - De INDICADOR
- * @returns {string} Ancla de su metodología en sobre.html
+ * @returns {string} Ancla de su metodología en datos.html
  */
 const anclaIndicador = clave => PREFIJO_ANCLA_INDICADOR + clave;
 
@@ -45,7 +45,7 @@ const MARCAS_REVISION = Object.freeze(
     ancla: anclaIndicador(clave),
   })));
 
-// Ancla del glosario en sobre.html
+// Ancla del glosario en datos.html
 const ANCLA_GLOSARIO = 'glosario';
 
 /**
@@ -220,7 +220,7 @@ function mostrarTecho(el, techo, formatear) {
 
 /**
  * HTML de las marcas del importe de un contrato (acuerdo marco y avisos).
- * Con enlace, cada una lleva a su explicación en sobre.html; sin él (en una
+ * Con enlace, cada una lleva a su explicación en datos.html; sin él (en una
  * fila de la tabla, que abre la ficha al pulsarla), queda como texto.
  * @param {object} c - Contrato del listado
  * @param {(texto: string) => string} esc - Escapa texto para HTML

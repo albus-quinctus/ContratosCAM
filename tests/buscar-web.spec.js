@@ -113,7 +113,7 @@ for (const { ruta, idioma } of PAGINAS) {
     await expect(texto).toHaveCount(0);
     await boton.press('Enter');
     await expect(texto).toContainText(textos.ayudas.textos.estado.resuelto);
-    await expect(texto.getByRole('link', { name: textos.ayudas.glosario })).toHaveAttribute('href', 'sobre.html#glosario');
+    await expect(texto.getByRole('link', { name: textos.ayudas.glosario })).toHaveAttribute('href', 'datos.html#glosario');
     await expect(page.locator(CONTENIDO_DIALOGO)).not.toContainText('XML');
   });
 }

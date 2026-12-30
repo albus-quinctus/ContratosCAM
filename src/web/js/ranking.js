@@ -31,7 +31,7 @@ const {
   TAMANO_PAGINA, TOP_GRAFICA, ORDENADORES, cifrasDeContratos, rankingDeVista, totalesRanking, notaRanking, sociosUte,
 } = window.RankingCAM;
 
-// Contratos que lista el modal de una empresa (los de mayor importe)
+// Contratos que lista el modal de una empresa (los primeros del orden elegido)
 const MAX_CONTRATOS_MODAL = 20;
 // Texto del objeto de cada contrato del modal
 const SELECTOR_OBJETO_MODAL = '.modal-contrato-objeto > span';
@@ -60,11 +60,12 @@ const CONTROLES_CON_LISTADOS = Object.freeze([
 
 const { COLOR_PRINCIPAL } = window.Presentacion;
 const { Filtros, EstadoUrl } = window;
+const { DIRECCION_DESCENDENTE, ARIA_SORT, ordenarContratos, alternarOrden } = window.CalculosCAM;
 const {
   formatearNumero, formatearImporte, formatearFecha, esc, sanitizarUrl, debounce, badgeClass,
-  textoFechaDatos, mostrarFechaActualizacion, descargarCsv, inicializarModalSobre, prepararDialogoDetalle,
+  textoFechaDatos, mostrarFechaActualizacion, descargarCsv, prepararDialogoDetalle,
   mostrarEstadoModal,
-  terminosDe, contieneTerminos, alPulsarFila, habilitarControles, esPersonaFisica,
+  terminosDe, contieneTerminos, alPulsarFila, habilitarControles, esPersonaFisica, marcarCabecerasOrden,
 } = window.Comun;
 
 // Titulares de la página, en orden de prioridad (ver Presentacion.elegirTitular)
@@ -105,6 +106,23 @@ const CAMPO_METRICA = {
   media:     'importeMedio',
   nombre:    'importeTotal', // al ordenar por nombre la barra muestra importe
 };
+
+// Columnas por las que se ordenan los contratos del modal (campos del contrato)
+// y orden con el que se abre
+const COLUMNA_MODAL = Object.freeze({ fecha: 'fecha_publicacion', importe: 'importe' });
+const ORDEN_MODAL = Object.freeze({ col: COLUMNA_MODAL.importe, dir: DIRECCION_DESCENDENTE });
+// Columnas de la tabla de contratos del modal; las que llevan `orden` la ordenan
+const COLUMNAS_MODAL = Object.freeze([
+  Object.freeze({ texto: 'ranking.detalle.colObjeto' }),
+  Object.freeze({ texto: 'comun.organismo' }),
+  Object.freeze({ texto: 'comun.importe', orden: COLUMNA_MODAL.importe }),
+  Object.freeze({ texto: 'comun.fecha', orden: COLUMNA_MODAL.fecha }),
+  Object.freeze({ texto: 'ranking.detalle.colEnlace' }),
+]);
+const SELECTOR_CABECERAS_MODAL = '#modal-content th.sortable';
+// Avisos bajo la tabla del modal
+const CLASE_AVISO_MAS_CONTRATOS = 'modal-mas-contratos';
+const CLASE_AVISO_ERROR_DETALLE = 'modal-error-detalle';
 
 // Medalla de los primeros puestos: hasta qué posición llega cada una
 const MEDALLAS = Object.freeze([
@@ -499,7 +517,8 @@ async function rellenarDetalle(contratos, peticion) {
   } catch (err) {
     console.error(err);
   }
-  if (peticion !== ultimoModal) return;
+  // Al reordenar, las filas que se pidieron ya no están en la página
+  if (peticion !== ultimoModal || !celdas[0]?.isConnected) return;
   celdas.forEach((celda, i) => {
     celda.innerHTML = completos ? htmlEnlace(completos[i].url_origen) : SIN_ENLACE;
     celda.removeAttribute('aria-busy');
@@ -510,7 +529,7 @@ async function rellenarDetalle(contratos, peticion) {
   });
   if (!completos) {
     const nota = document.createElement('p');
-    nota.className = 'modal-more-note';
+    nota.className = 'modal-more-note ' + CLASE_AVISO_ERROR_DETALLE;
     nota.textContent = t('comun.errorCargaDetalle');
     contenido.querySelector('.modal-tabla-wrapper').after(nota);
   }
@@ -545,6 +564,87 @@ function htmlSociosUte(entrada) {
 }
 
 /**
+ * Ordena los contratos del modal como la tabla del buscador. Los que no suman
+ * (fuera_de_totales) van al final al ordenar por importe, como los que no lo tienen.
+ * @param {object} entrada - Empresa del ranking
+ * @param {object[]} contratos - No se modifica
+ * @param {{ col: string, dir: string }} orden
+ * @returns {object[]}
+ */
+function ordenarContratosModal(entrada, contratos, { col, dir }) {
+  const filas = contratos.map(contrato => ({
+    contrato,
+    [COLUMNA_MODAL.fecha]: contrato.fecha_publicacion,
+    [COLUMNA_MODAL.importe]: contrato.fuera_de_totales ? null : importeDe(entrada, contrato),
+  }));
+  return ordenarContratos(filas, col, dir).map(fila => fila.contrato);
+}
+
+/**
+ * HTML de las filas de la tabla de contratos del modal. El enlace al anuncio
+ * está en el detalle, que se pide después, con el objeto (ver rellenarDetalle)
+ * @param {object} entrada - Empresa del ranking
+ * @param {object[]} contratos
+ * @returns {string}
+ */
+function htmlFilasContratos(entrada, contratos) {
+  const marcas = c => Presentacion.htmlMarcasImporte(c, esc, { conEnlace: true });
+  return contratos.map(c => (
+    '<tr>' +
+    '<td class="modal-contrato-objeto"><span>' + (esc(c.objeto) || '…') + '</span>' +
+      (marcas(c) ? '<div class="marcas-importe">' + marcas(c) + '</div>' : '') + '</td>' +
+    '<td class="modal-contrato-organismo">' + esc(c.organismo || '—') + '</td>' +
+    // Un importe que no se suma se muestra tal como lo publica la fuente
+    '<td class="modal-contrato-importe">'  + formatearImporte(c.fuera_de_totales ? c.importe : importeDe(entrada, c)) + '</td>' +
+    '<td class="modal-contrato-fecha">'    + formatearFecha(c.fecha_publicacion) + '</td>' +
+    '<td class="modal-contrato-link" aria-busy="true" title="' + esc(t('comun.cargandoDetalle')) + '">…</td>' +
+    '</tr>'
+  )).join('');
+}
+
+/** @returns {string} HTML de la cabecera de una columna (ver COLUMNAS_MODAL) */
+function htmlCabeceraModal({ texto, orden }) {
+  if (!orden) return '<th>' + esc(t(texto)) + '</th>';
+  return '<th class="sortable" data-col="' + orden + '"><button type="button" class="boton-orden">' +
+    '<span>' + esc(t(texto)) + '</span> <span class="sort-icon" aria-hidden="true">↕</span></button></th>';
+}
+
+/**
+ * Pinta en la tabla del modal los primeros contratos del orden pedido y pide su
+ * detalle. Deja la cabecera como está, para no perder el foco.
+ * @param {object} entrada - Empresa del ranking
+ * @param {object[]} contratos - Todos los de la empresa que cumplen los filtros
+ * @param {{ col: string, dir: string }} orden
+ * @param {number} peticion - Número del modal (ver ultimoModal)
+ */
+function pintarContratosModal(entrada, contratos, orden, peticion) {
+  const contenido = document.getElementById('modal-content');
+  const visibles = ordenarContratosModal(entrada, contratos, orden).slice(0, MAX_CONTRATOS_MODAL);
+  contenido.querySelector('.modal-tabla-wrapper tbody').innerHTML = htmlFilasContratos(entrada, visibles);
+  marcarCabecerasOrden(document.querySelectorAll(SELECTOR_CABECERAS_MODAL), orden.col, ARIA_SORT[orden.dir]);
+  contenido.querySelector('.' + CLASE_AVISO_ERROR_DETALLE)?.remove();
+  const aviso = contenido.querySelector('.' + CLASE_AVISO_MAS_CONTRATOS);
+  if (aviso) {
+    aviso.textContent = t('ranking.detalle.masContratos.' + orden.col + '.' + orden.dir, {
+      max: MAX_CONTRATOS_MODAL, total: contratos.length,
+    });
+  }
+  rellenarDetalle(visibles, peticion);
+}
+
+/** Ordena la tabla de contratos del modal al pulsar sus cabeceras. */
+function inicializarOrdenModal(entrada, contratos, peticion) {
+  let orden = ORDEN_MODAL;
+  document.querySelectorAll(SELECTOR_CABECERAS_MODAL).forEach(th => {
+    th.querySelector('button').addEventListener('click', () => {
+      orden = alternarOrden(orden, th.dataset.col);
+      pintarContratosModal(entrada, contratos, orden, peticion);
+    });
+  });
+  pintarContratosModal(entrada, contratos, orden, peticion);
+}
+
+/**
  * @param {object} entrada - Empresa del ranking
  * @param {HTMLElement} disparador - Recibe el foco al cerrar
  */
@@ -561,7 +661,6 @@ function abrirModal(entrada, disparador) {
 
   // Si hay filtros activos, usar los contratos filtrados; si no, todos
   const contratosRelevantes = entrada.contratosFiltrados || entrada.contratos;
-  const contratosOrdenados = [...contratosRelevantes].sort((a, b) => importeDe(entrada, b) - importeDe(entrada, a));
 
   // Importe acumulado por tipo (un solo bucle)
   const importePorTipo = {};
@@ -579,27 +678,8 @@ function abrirModal(entrada, disparador) {
       '</div>'
     ).join('');
 
-  // Tabla de contratos (los de mayor importe). El enlace al anuncio está en el
-  // detalle, que se pide después, con el objeto (ver rellenarDetalle)
-  const contratosModal = contratosOrdenados.slice(0, MAX_CONTRATOS_MODAL);
-  const marcas = c => Presentacion.htmlMarcasImporte(c, esc, { conEnlace: true });
-  const contratosHtml = contratosModal.map(c => {
-    return (
-      '<tr>' +
-      '<td class="modal-contrato-objeto"><span>' + (esc(c.objeto) || '…') + '</span>' +
-        (marcas(c) ? '<div class="marcas-importe">' + marcas(c) + '</div>' : '') + '</td>' +
-      '<td class="modal-contrato-organismo">' + esc(c.organismo || '—') + '</td>' +
-      // Un importe que no se suma se muestra tal como lo publica la fuente
-      '<td class="modal-contrato-importe">'  + formatearImporte(c.fuera_de_totales ? c.importe : importeDe(entrada, c)) + '</td>' +
-      '<td class="modal-contrato-fecha">'    + formatearFecha(c.fecha_publicacion) + '</td>' +
-      '<td class="modal-contrato-link" aria-busy="true" title="' + esc(t('comun.cargandoDetalle')) + '">…</td>' +
-      '</tr>'
-    );
-  }).join('');
-
-  const masContratos = contratosOrdenados.length > MAX_CONTRATOS_MODAL
-    ? '<p class="modal-more-note">' +
-      esc(t('ranking.detalle.masContratos', { total: contratosOrdenados.length })) + '</p>'
+  const masContratos = contratosRelevantes.length > MAX_CONTRATOS_MODAL
+    ? '<p class="modal-more-note ' + CLASE_AVISO_MAS_CONTRATOS + '"></p>'
     : '';
 
   // Sección de miembros UTE (si es UTE con miembros conocidos)
@@ -677,18 +757,15 @@ function abrirModal(entrada, disparador) {
       '<div class="modal-tabla-wrapper">' +
         '<table class="modal-contratos-table">' +
           '<caption class="sr-only">' + esc(t('ranking.detalle.contratosIndividuales')) + '</caption>' +
-          '<thead><tr>' +
-            ['ranking.detalle.colObjeto', 'comun.organismo', 'comun.importe', 'comun.fecha', 'ranking.detalle.colEnlace']
-              .map(clave => '<th>' + esc(t(clave)) + '</th>').join('') +
-          '</tr></thead>' +
-          '<tbody>' + contratosHtml + '</tbody>' +
+          '<thead><tr>' + COLUMNAS_MODAL.map(htmlCabeceraModal).join('') + '</tr></thead>' +
+          '<tbody></tbody>' +
         '</table>' +
       '</div>' +
       masContratos +
     '</div>';
 
   abrirDialogoDetalle(disparador);
-  rellenarDetalle(contratosModal, peticion);
+  inicializarOrdenModal(entrada, contratosRelevantes, peticion);
   mostrarFeed(entrada.clave, peticion);
 }
 
@@ -861,7 +938,6 @@ async function init() {
     [encontrado, estado.meta, resumen] = await Promise.all([
       DatosCAM.cargarIndice(), DatosCAM.cargarMeta(), DatosCAM.cargarResumenRanking(), window.I18n.listo,
     ]);
-    DatosCAM.mostrarPeriodo(encontrado.indice);
     // Antes que los años: al cambiarlos, el ranking lee la vista de importes
     DatosCAM.poblarVistaImporte(ID_VISTA_IMPORTE);
     DatosCAM.poblarFiltroUte('filtro-ute');
@@ -972,9 +1048,6 @@ async function init() {
   // 8. Modal de empresa
   abrirDialogoDetalle = prepararDialogoDetalle(anularModal);
   inicializarFilas();
-
-  // 9. Modal "Sobre los datos"
-  inicializarModalSobre();
 
   // 10. Toggle de métrica en la gráfica (sincroniza con la ordenación)
   document.querySelectorAll('.chart-toggle-btn').forEach(btn => {

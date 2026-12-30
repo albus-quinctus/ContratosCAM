@@ -15,9 +15,9 @@ import { ARCHIVOS_CHART, leerTraducciones } from './utilidades.js';
 const AVISO_OTRO_ANIO = 'otro_anio_adjudicacion';
 const SELECTOR_ANIO = '#anio-completitud';
 const FILAS = '#tabla-completitud tbody tr';
-const PAGINAS_SOBRE = [
-  { ruta: '/sobre.html', idioma: 'es', locale: 'es-ES' },
-  { ruta: '/en/sobre.html', idioma: 'en', locale: 'en-GB' },
+const PAGINAS_METODOLOGIA = [
+  { ruta: '/datos.html', idioma: 'es', locale: 'es-ES' },
+  { ruta: '/en/datos.html', idioma: 'en', locale: 'en-GB' },
 ];
 
 async function pedirJson(request, ruta) {
@@ -40,7 +40,7 @@ async function comprobarTabla(page, completitud, ambito, { idioma, locale }) {
   await expect(page.locator('#nif-completitud')).toContainText(numero(ambito.nif.sinNif));
 }
 
-for (const pagina of PAGINAS_SOBRE) {
+for (const pagina of PAGINAS_METODOLOGIA) {
   test(`${pagina.ruta} dice en cuántos contratos consta cada dato, en total y por año`, async ({ page, request }) => {
     const completitud = await pedirJson(request, 'completitud.json');
     const errores = [];
@@ -74,7 +74,7 @@ test('la ficha avisa de que la publicación y la adjudicación son de años dist
   const { id, anio } = contrato;
   await page.route(ARCHIVOS_CHART, cortar => cortar.abort());
   await page.goto(`/?contrato=${encodeURIComponent(id)}&anio=${anio}`);
-  const aviso = page.locator('#modal-content a[href="sobre.html#fecha-publicacion"]');
+  const aviso = page.locator('#modal-content a[href="datos.html#fecha-publicacion"]');
   await expect(aviso).toHaveText(leerTraducciones('es').avisosFecha[AVISO_OTRO_ANIO]);
   await aviso.click();
   await expect(page.locator('#fecha-publicacion')).toBeVisible();
