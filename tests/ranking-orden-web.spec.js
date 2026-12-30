@@ -27,7 +27,7 @@ const IMPORTES = `${FILAS} .modal-contrato-importe`;
 const ENLACES_CARGANDO = `${FILAS} .modal-contrato-link[aria-busy]`;
 const ENLACES = `${FILAS} .modal-contrato-link a`;
 const AVISO = '#modal-content .modal-mas-contratos';
-const ARCHIVOS_DETALLE = '**/data/web/detalle*';
+const ARCHIVOS_DETALLE = '**/data/web/detalle/**';
 const PANTALLA_MOVIL = { width: 390, height: 844 };
 
 const cabecera = col => `#modal-content th[data-col="${col}"]`;
