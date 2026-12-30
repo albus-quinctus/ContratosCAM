@@ -491,6 +491,90 @@ main[tabindex="-1"]:focus { outline: none; }
 
 .btn--enlace:hover { background: none; color: var(--color-primary); }
 
+/* ── Avisos de contratos nuevos ──────────────────────────────────────────── */
+/* El contenedor es una fila de botones; el panel ocupa la suya, al final */
+.avisos {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .6rem;
+}
+.avisos[hidden] { display: none; }
+.avisos .btn { white-space: normal; }
+.avisos a.btn:hover { text-decoration: none; }
+
+.avisos .avisos-boton {
+  background: var(--color-secondary);
+  color: var(--color-surface);
+}
+.avisos .avisos-boton:hover { background: var(--color-text-soft); }
+
+.avisos-panel {
+  order: 1;
+  flex: 0 0 100%;
+  max-width: 36rem;
+  /* El margen completa la fila: sin él cabría junto a los botones */
+  margin-right: max(0px, 100% - 36rem);
+  padding: 1rem 1.1rem;
+  background: var(--color-surface);
+  border: 1px solid var(--color-rule);
+  font-size: .9rem;
+  font-weight: 400;
+  text-align: left;
+}
+
+/* También dentro de datos.html, cuyos párrafos y listas van en serif */
+.avisos .avisos-panel p,
+.avisos .avisos-panel li {
+  font-family: var(--font-sans);
+  font-size: inherit;
+  line-height: inherit;
+  color: var(--color-text);
+}
+
+.avisos .avisos-titulo {
+  margin: 0 0 .4rem;
+  font-family: var(--font-serif);
+  font-size: 1.15rem;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+.avisos .avisos-panel .avisos-texto { margin: 0; font-size: .8rem; color: var(--color-text-muted); }
+
+.avisos .avisos-pasos {
+  margin: .8rem 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: paso;
+}
+
+.avisos .avisos-pasos li {
+  position: relative;
+  margin-top: .7rem;
+  padding-left: 2.1rem;
+  counter-increment: paso;
+}
+
+/* Número de cada paso, en un recuadro */
+.avisos-pasos li::before {
+  content: counter(paso);
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1.5rem;
+  border: 1px solid var(--color-rule);
+  font-family: var(--font-serif);
+  font-weight: 700;
+  text-align: center;
+}
+
+/* En el móvil «Copiar» baja a su línea para que se vea más dirección */
+.avisos-direccion { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .5rem; }
+.avisos-direccion input { flex: 1 1 14rem; min-width: 0; }
+/* Que no cambie de ancho al pasar de «Copiar» a «Copiada» */
+.avisos .avisos-copiar { justify-content: center; min-width: 6.5rem; }
+
 /* ── Resultados ──────────────────────────────────────────────────────────── */
 .results-section {
   border-top: 3px solid var(--color-rule);
@@ -1523,10 +1607,7 @@ body:has(dialog.modal[open]) { overflow: hidden; }
   margin-top: .2rem;
 }
 
-.modal-empresa-feed {
-  font-size: .8rem;
-  margin-top: .2rem;
-}
+.modal-empresa-feed { margin-top: .6rem; }
 
 /* Métricas en el modal: como los datos clave de la apertura */
 .modal-metricas {
@@ -1787,6 +1868,7 @@ body:has(dialog.modal[open]) { overflow: hidden; }
 
 /* Más grande que la tabla de una gráfica: es el contenido de la página */
 .pagina-datos .tabla-grafica { margin-bottom: .75rem; font-size: .85rem; }
+.pagina-datos .avisos { margin-bottom: .9rem; }
 .pagina-datos .tabla-grafica th,
 .pagina-datos .tabla-grafica td { padding-top: .4rem; padding-bottom: .4rem; }
 
@@ -1837,7 +1919,6 @@ body:has(dialog.modal[open]) { overflow: hidden; }
 
 .organismo-mensaje { margin-top: .5rem; }
 .organismo-acciones { margin-top: .75rem; font-weight: 700; }
-.feed-ayuda { margin-top: .25rem; font-size: .8rem; color: var(--color-text-muted); }
 .barra-tema { display: block; height: .35rem; margin-top: .2rem; }
 .barra-tema span { display: block; height: 100%; background: var(--color-secondary); }
 

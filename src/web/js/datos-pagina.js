@@ -5,8 +5,8 @@
  * la fecha de corte, del índice que genera scripts/build-web.js; la cita
  * sugerida y el diccionario de las columnas del CSV (Comun.CAMPOS_CSV); la
  * tabla de completitud (en cuántos contratos consta cada dato, en total o en un
- * año, de completitud.json), la cobertura y el periodo de los datos, y los
- * umbrales para publicar los indicadores.
+ * año, de completitud.json), la cobertura y el periodo de los datos, los
+ * umbrales para publicar los indicadores y el botón de avisos.
  */
 
 ;(function () {
@@ -15,7 +15,7 @@
 const { t, formatearNumero, urlRaiz } = window.I18n;
 const DatosCAM = window.DatosCAM;
 const { COBERTURA_MINIMA_PCT, MINIMO_CONTRATOS_EVALUABLES } = window.CalculosCAM;
-const { CAMPOS_CSV, PREFIJO_CLAVE_COLUMNA, textoFechaDatos } = window.Comun;
+const { CAMPOS_CSV, PREFIJO_CLAVE_COLUMNA, textoFechaDatos, prepararAvisos } = window.Comun;
 
 const FORMATO_PORCENTAJE = Object.freeze({ style: 'percent', minimumFractionDigits: 1, maximumFractionDigits: 1 });
 // completitud.json da los porcentajes sobre 100; Intl los espera sobre 1
@@ -175,6 +175,13 @@ async function mostrarDescargas() {
   pintarDescargas(descargas);
 }
 
+/** El botón de avisos del feed con todos los contratos nuevos. */
+async function mostrarAvisos() {
+  await window.I18n.listo;
+  prepararAvisos(document.getElementById('avisos-contratos'),
+    { titulo: t('avisos.tituloGeneral'), url: DatosCAM.URL_FEED_GLOBAL });
+}
+
 async function mostrarCompletitud() {
   const [datos] = await Promise.all([DatosCAM.cargarCompletitud(), window.I18n.listo]);
   if (datos) montar(datos);
@@ -204,7 +211,7 @@ function irAlAncla() {
 async function init() {
   const usuarioDesplazado = vigilarDesplazamiento();
   window.I18n.listo.then(mostrarUmbrales);
-  await Promise.all([mostrarDescargas(), mostrarCompletitud(), mostrarAvisoCobertura()]);
+  await Promise.all([mostrarDescargas(), mostrarCompletitud(), mostrarAvisoCobertura(), mostrarAvisos()]);
   if (!usuarioDesplazado()) irAlAncla();
 }
 

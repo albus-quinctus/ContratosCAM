@@ -10,7 +10,7 @@
 
 import { test, expect } from '@playwright/test';
 import { RUTA_DATOS } from './listados.js';
-import { leerTraducciones } from './utilidades.js';
+import { leerTraducciones, abrirAvisos } from './utilidades.js';
 
 const IDIOMAS = [
   { codigo: 'es', ruta: '/', locale: 'es-ES' },
@@ -56,7 +56,9 @@ for (const idioma of IDIOMAS) {
       await expect(page.locator('#lista-adjudicatarios li')).toHaveCount(cifras.primeros.length);
       await expect(page.locator('#accion-contratos')).toBeHidden();
       await expect(page.locator('#tabla-recientes tr a[href*="contrato="]').first()).toBeVisible();
-      const feed = await page.locator('#enlace-feed').getAttribute('href');
+      const { campo } = await abrirAvisos(page.locator('#acciones-ficha'));
+      const feed = await campo.inputValue();
+      expect(new URL(feed).href).toBe(feed);
       expect(feed).toContain('data/feeds/ayuntamientos/');
       expect((await request.get(feed)).status()).toBe(200);
       expect(errores).toEqual([]);

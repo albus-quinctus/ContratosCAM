@@ -37,7 +37,6 @@
     "frecuencia": "Updated every week"
   },
   "comun": {
-    "suscribirseAtom": "Subscribe (Atom)",
     "reintentar": "Retry",
     "verComoTabla": "View as table",
     "etiquetaGrafica": "{{titulo}}. {{datos}}",
@@ -63,7 +62,7 @@
     "cargandoDetalle": "Loading details…",
     "errorCargaDetalle": "The contract details could not be loaded. Reload the page and try again.",
     "enlaceNoEncontrado": "The item in this link was not found: the data may have been updated.",
-    "exportarCsv": "Download CSV",
+    "exportarCsv": "Download as Excel (CSV)",
     "preparandoCsv": "Preparing CSV…",
     "errorCsv": "The CSV could not be prepared. Retry",
     "cerrar": "Close",
@@ -82,8 +81,23 @@
     "resultados_one": "· {{count, number}} result",
     "resultados_other": "· {{count, number}} results",
     "pieGrafica": "Source: PLACSP and TED (2016 and 2017) · Data as of {{fecha}} · {{calculo}}",
-    "pieGraficaSinFecha": "Source: PLACSP and TED (2016 and 2017) · {{calculo}}",
-    "feedAyuda": "Atom is a news feed: paste the address of the “Subscribe” link into a feed reader (Feedly, Thunderbird…) to get new contracts."
+    "pieGraficaSinFecha": "Source: PLACSP and TED (2016 and 2017) · {{calculo}}"
+  },
+  "avisos": {
+    "boton": "Get alerts about new contracts",
+    "titulo": "Find out when {{nombre}} publishes a contract",
+    "tituloEmpresa": "Find out when {{nombre}} gets a contract",
+    "tituloGeneral": "Find out about new contracts",
+    "intro": "We add new contracts every Monday. You can get them without coming back to the website:",
+    "pasoAplicacion": "Open a news app that reads web feeds, such as Feedly, Inoreader or Thunderbird (all free).",
+    "pasoDireccion": "Copy this address and paste it where the app says “Add feed” or “Follow”.",
+    "direccion": "Alerts address",
+    "copiar": "Copy",
+    "copiada": "Copied",
+    "direccionCopiada": "Address copied",
+    "copiaManual": "Select and copy the address",
+    "nota": "It works like following a newspaper: each new contract shows up as a news item. For the initiated: it is an {{enlace}}.",
+    "fuenteAtom": "Atom feed"
   },
   "filtros": {
     "quitados_one": "A filter was removed because the selected years have no contracts with that value: {{lista}}",
@@ -597,7 +611,7 @@
     "sinAdjudicatarios": "No awarded amount is recorded for any contractor.",
     "procedimientos": "By procedure",
     "recientes": "Recent contracts",
-    "descargarCsv": "Download its contracts (CSV)",
+    "descargarCsv": "Download its contracts as Excel (CSV)",
     "temas": "What it spends on",
     "tema": "Topic",
     "temasNota": "By topic, from each contract’s CPV code; all published years."
@@ -607,12 +621,11 @@
     "titulo": "Data & methodology",
     "entradilla": "Download the contracts by year and see where they come from, how to read the figures and what is missing.",
     "indiceTitulo": "On this page",
-    "feedNota": "New contracts, every week.",
     "descargasTitulo": "Downloads by year",
     "descargasCaption": "Contract files by year",
     "colAnio": "Year",
     "colContratos": "Contracts",
-    "colCsv": "CSV",
+    "colCsv": "Excel (CSV)",
     "colJson": "JSON",
     "descargar": "{{formato}} ({{tamano}})",
     "cargando": "Loading downloads…",

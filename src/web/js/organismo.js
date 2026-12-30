@@ -17,7 +17,7 @@ const { t } = window.I18n;
 const { INDICADOR } = window.CalculosCAM;
 const { Filtros, EstadoUrl, Presentacion, DatosCAM } = window;
 const {
-  SIN_DATO, formatearNumero, formatearImporte, formatearFecha, esc, mostrarFechaActualizacion,
+  SIN_DATO, formatearNumero, formatearImporte, formatearFecha, esc, mostrarFechaActualizacion, prepararAvisos,
 } = window.Comun;
 
 // Tipo de los feeds de contratos nuevos
@@ -152,15 +152,17 @@ function pintarVinculados(ayuntamiento) {
 }
 
 /**
- * Enlaza su feed de contratos nuevos, a la vista y para los lectores de feeds.
- * @param {{ nombre: string, feed: string }} organismo
+ * Ofrece avisos de sus contratos nuevos y enlaza su feed para los lectores de
+ * feeds.
+ * @param {string} titulo - El de la ficha
+ * @param {{ nombre: string, feed: string }} ficha
  */
-function pintarFeed({ nombre, feed }) {
-  document.getElementById('enlace-feed').href = feed;
+function pintarFeed(titulo, { nombre, feed }) {
+  prepararAvisos(document.getElementById('acciones-ficha'), { titulo: t('avisos.titulo', { nombre }), url: feed });
   const alternativo = document.createElement('link');
   alternativo.rel = 'alternate';
   alternativo.type = TIPO_ATOM;
-  alternativo.title = nombre;
+  alternativo.title = titulo;
   alternativo.href = feed;
   document.head.append(alternativo);
 }
@@ -308,7 +310,7 @@ async function init() {
   pintarCabecera(tipo, ficha);
   document.getElementById('organismo-ficha').hidden = false;
   pintarCifras(ficha, indice);
-  pintarFeed({ nombre: tipo.titulo(ficha), feed: ficha.feed });
+  pintarFeed(tipo.titulo(ficha), ficha);
   document.getElementById('enlace-csv').href = ficha.csv;
   tipo.completar(ficha, indice);
   pintarAdjudicatarios(ficha, aniosPorDefecto);

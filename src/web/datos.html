@@ -112,15 +112,14 @@
               <tr>
                 <th scope="col" data-i18n="datos.colAnio">Año</th>
                 <th scope="col" data-i18n="datos.colContratos">Contratos</th>
-                <th scope="col" data-i18n="datos.colCsv">CSV</th>
+                <th scope="col" data-i18n="datos.colCsv">Excel (CSV)</th>
                 <th scope="col" data-i18n="datos.colJson">JSON</th>
               </tr>
             </thead>
             <tbody></tbody>
           </table>
         </div>
-        <p><a href="data/feeds/contratos.xml" data-i18n="comun.suscribirseAtom">Suscribirse (Atom)</a> · <span data-i18n="datos.feedNota">Los contratos nuevos, cada semana.</span></p>
-        <p class="feed-ayuda" data-i18n="comun.feedAyuda">Atom es un aviso de novedades: pega la dirección de «Suscribirse» en un lector de noticias (Feedly, Thunderbird…) y recibirás los contratos nuevos.</p>
+        <div class="avisos" id="avisos-contratos"></div>
         <p data-i18n="datos.notaFormatos">El CSV está en UTF-8, separado por punto y coma, y trae las columnas del diccionario. El JSON es el fichero tal como lo guarda el proyecto, con más campos.</p>
         <p data-i18n-html="datos.notaCopias">Los ficheros incluyen todas las publicaciones, también las copias de un mismo contrato, y los acuerdos marco, cuyo importe es un techo de gasto. Para obtener el importe adjudicado como la web, suma solo las filas con adjudicatario que no sean acuerdos marco, no tengan estado «anulado» ni «fuera_de_totales», y lee antes <a href="#como-leer-cifras">cómo leer las cifras</a>.</p>
       </div>
