@@ -84,6 +84,13 @@
 
   <main id="contenido" class="container" tabindex="-1">
 
+    <div class="pestanas" role="tablist" aria-label="Secciones del ranking" data-i18n-aria-label="ranking.pestanas.aria">
+      <button type="button" class="pestana" role="tab" id="pestana-empresas" aria-controls="panel-empresas" aria-selected="true" data-i18n="ranking.pestanas.empresas">Empresas</button>
+      <button type="button" class="pestana" role="tab" id="pestana-administraciones" aria-controls="panel-administraciones" aria-selected="false" tabindex="-1" data-i18n="ranking.pestanas.administraciones">Administraciones</button>
+    </div>
+
+    <div id="panel-empresas" role="tabpanel" aria-labelledby="pestana-empresas">
+
     <!-- ══════════════════════════════════════════ APERTURA Y DATOS CLAVE -->
     <section class="apertura" aria-label="Introducción al ranking" data-i18n-aria-label="ranking.heroAria">
       <div class="apertura-texto">
@@ -137,10 +144,13 @@
       </div>
 
       <!-- Años cargados: los más recientes al abrir, el resto bajo demanda (ver js/datos.js) -->
-      <div class="selector-anios" role="group" aria-labelledby="selector-anios-titulo">
-        <span class="filter-label" id="selector-anios-titulo" data-i18n="anios.titulo">Años</span>
-        <div class="selector-anios-casillas" id="selector-anios-casillas"></div>
-        <button id="btn-todos-anios" class="btn btn--secondary btn--sm" type="button" data-i18n="anios.todos">Todos</button>
+      <!-- Pasa a la pestaña que se ve (ver js/administraciones.js) -->
+      <div data-hueco-anios>
+        <div class="selector-anios" role="group" aria-labelledby="selector-anios-titulo">
+          <span class="filter-label" id="selector-anios-titulo" data-i18n="anios.titulo">Años</span>
+          <div class="selector-anios-casillas" id="selector-anios-casillas"></div>
+          <button id="btn-todos-anios" class="btn btn--secondary btn--sm" type="button" data-i18n="anios.todos">Todos</button>
+        </div>
       </div>
 
       <!-- Filtros y ordenación -->
@@ -265,6 +275,31 @@
         <p id="nota-cifras" hidden></p>
       </footer>
     </section>
+    </div>
+
+    <!-- ═════════════════════════════════════════ PESTAÑA DE ADMINISTRACIONES -->
+    <div id="panel-administraciones" role="tabpanel" aria-labelledby="pestana-administraciones" hidden>
+      <section class="adm">
+        <h2 class="apertura-titular" data-i18n="administraciones.titulo">¿Quién firma los contratos públicos en Madrid?</h2>
+        <p class="adm-frase" id="adm-frase" aria-live="polite" data-i18n="comun.cargandoDatos">Cargando datos...</p>
+
+        <div data-hueco-anios></div>
+
+        <div id="adm-vista" hidden>
+          <div class="conmutador" id="adm-criterios" role="group" aria-label="Ordenar y repartir por" data-i18n-aria-label="administraciones.criteriosAria"></div>
+          <div class="reparto" id="adm-reparto" role="group" aria-label="Reparto entre las grandes administraciones" data-i18n-aria-label="administraciones.repartoAria"></div>
+          <ul class="reparto-leyenda" id="adm-leyenda"></ul>
+          <p class="adm-destacado" id="adm-destacado"></p>
+          <div class="adm-desglose" id="adm-desglose"></div>
+        </div>
+
+        <footer class="notas">
+          <p data-i18n-html="notas.fuente"><strong>Fuente:</strong> Plataforma de Contratación del Sector Público (PLACSP) y, para 2016 y 2017, TED (Diario Oficial de la Unión Europea). Elaboración propia.</p>
+          <p data-i18n="administraciones.nota">Importe adjudicado sin IVA. No suma los contratos anulados, las copias de otra publicación ni el techo de los acuerdos marco.</p>
+          <p><span id="adm-cobertura"></span> <a href="datos.html#cobertura" data-i18n="cobertura.enlace">Qué falta en estos datos</a></p>
+        </footer>
+      </section>
+    </div>
 
   </main>
 
@@ -305,6 +340,8 @@
   <script src="js/comun.js" defer></script>
   <script src="js/estado-url.js" defer></script>
   <script src="js/ranking-calculos.js" defer></script>
+  <script src="js/administraciones-calculos.js" defer></script>
+  <script src="js/administraciones.js" defer></script>
   <script src="js/ranking.js" defer></script>
 </body>
 </html>

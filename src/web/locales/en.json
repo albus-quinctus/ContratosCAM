@@ -309,6 +309,11 @@
     "tituloAbiertas": "Tenders open now"
   },
   "ranking": {
+    "pestanas": {
+      "aria": "Ranking sections",
+      "empresas": "Companies",
+      "administraciones": "Public bodies"
+    },
     "medalla": "Top {{puesto}}",
     "heroAria": "Ranking introduction",
     "antetitulo": "Who gets the contracts",
@@ -386,6 +391,67 @@
     },
     "entradillaCifras_one": "From 1 January to {{fecha}} {{anio}}, there is {{count, number}} contract with a publication date in that year. The ranking adds up those that already have a contractor.",
     "entradillaCifras_other": "From 1 January to {{fecha}} {{anio}}, there are {{count, number}} contracts with a publication date in that year. The ranking adds up those that already have a contractor."
+  },
+  "administraciones": {
+    "titulo": "Who signs public contracts in Madrid?",
+    "frase": "{{contratos}} and {{importe}} awarded, signed by {{organismos}}. {{periodo}} Select a block to see its breakdown.",
+    "numOrganismos_one": "{{count, number}} body",
+    "numOrganismos_other": "{{count, number}} bodies",
+    "numMunicipios_one": "{{count, number}} municipality",
+    "numMunicipios_other": "{{count, number}} municipalities",
+    "criteriosAria": "Sort and split by",
+    "criterios": {
+      "contratos": "By number of contracts",
+      "importe": "By amount"
+    },
+    "repartoAria": "Split between the main administrations",
+    "bloqueAria": "{{nombre}}: {{porcentaje}}",
+    "menosDeUno": "<1%",
+    "verDesglose": "See breakdown",
+    "desgloseAbajo": "Breakdown below ↓",
+    "destacado": {
+      "contratos": "{{nombre}}: the block that signs the most contracts ({{contratos}} of the total), with {{importe}} of the amount awarded.",
+      "importe": "{{nombre}}: the block with the largest amount ({{importe}} of the total), with {{contratos}} of the contracts."
+    },
+    "desglose": "Breakdown",
+    "vistasAria": "Group by",
+    "vistas": {
+      "municipio": "By municipality",
+      "organismo": "By body"
+    },
+    "notaMunicipio": "Only the town council and its governing bodies; not its companies, autonomous agencies or associations of municipalities.",
+    "colPosicion": "Position",
+    "colMunicipio": "Municipality",
+    "colAdjudicado": "Awarded",
+    "tablaCaption": "{{nombre}}: contracts and amount awarded, {{criterio}}",
+    "verMas": "Show {{count, number}} more ({{faltan}} left)",
+    "nota": "Amounts awarded, excluding VAT. Cancelled contracts, duplicate publications and framework agreement ceilings are not added.",
+    "bloques": {
+      "comunidad": {
+        "nombre": "Community of Madrid",
+        "descripcion": "Regional ministries, hospitals and the health service (SERMAS), and regional agencies"
+      },
+      "ayuntamientoMadrid": {
+        "nombre": "Madrid City Council",
+        "descripcion": "Government areas and districts"
+      },
+      "restoAyuntamientos": {
+        "nombre": "Other town councils",
+        "descripcion": "The other municipalities, municipal companies and associations of municipalities"
+      },
+      "universidades": {
+        "nombre": "Public universities",
+        "descripcion": "Universities"
+      },
+      "estado": {
+        "nombre": "Central government",
+        "descripcion": "State bodies"
+      },
+      "otros": {
+        "nombre": "Other bodies",
+        "descripcion": "Research and foundations, rural development, rail sector and unclassified"
+      }
+    }
   },
   "footer": {
     "fuentes": "Data from the <a href=\"https://contrataciondelestado.es\" target=\"_blank\" rel=\"noopener noreferrer\">Spanish Public Sector Procurement Platform (PLACSP)</a> and, for 2016 and 2017, from <a href=\"https://ted.europa.eu\" target=\"_blank\" rel=\"noopener noreferrer\">TED (Official Journal of the European Union)</a>. Reuse permitted under <a href=\"https://www.boe.es/buscar/act.php?id=BOE-A-2007-19814\" target=\"_blank\" rel=\"noopener noreferrer\">Law 37/2007</a>.",

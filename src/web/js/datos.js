@@ -48,6 +48,13 @@ const ARCHIVO_RESUMEN = 'resumen.json';
 const VERSION_RESUMEN = 3;
 const ARCHIVO_RESUMEN_RANKING = 'resumen-ranking.json';
 const VERSION_RESUMEN_RANKING = 2;
+// Resumen de las administraciones y municipio de cada órgano municipal, junto
+// al índice. Nombres y versiones deben coincidir con los de
+// scripts/lib/datos-web.js (lo comprueba scripts/_qa-administraciones.js).
+const ARCHIVO_RESUMEN_ADMINISTRACIONES = 'resumen-administraciones.json';
+const VERSION_RESUMEN_ADMINISTRACIONES = 1;
+const ARCHIVO_MUNICIPIOS_ORGANOS = 'municipios-organos.json';
+const VERSION_MUNICIPIOS_ORGANOS = 1;
 // Completitud de los datos, junto al índice. Nombre y versión deben coincidir
 // con ARCHIVO_COMPLETITUD y VERSION_COMPLETITUD de scripts/lib/datos-web.js (lo
 // comprueba scripts/_qa-datos-web.js).
@@ -202,6 +209,24 @@ function cargarResumen() {
 function cargarResumenRanking() {
   return cargarResumenDe(ARCHIVO_RESUMEN_RANKING, VERSION_RESUMEN_RANKING,
     json => Boolean(json.totales && json.nota) && Array.isArray(json.filas));
+}
+
+/** @returns {Promise<object|null>} Resumen de las administraciones */
+function cargarResumenAdministraciones() {
+  return cargarResumenDe(ARCHIVO_RESUMEN_ADMINISTRACIONES, VERSION_RESUMEN_ADMINISTRACIONES,
+    json => Array.isArray(json.bloques));
+}
+
+/**
+ * @returns {Promise<Object<string, string>>} Municipio de cada órgano municipal, por su nombre
+ * @throws {Error} Si no se puede cargar o no tiene el formato esperado
+ */
+async function cargarMunicipiosDeOrganos() {
+  const { dir } = await cargarIndice();
+  const encontrado = await cargarPrimeraUrl([dir + ARCHIVO_MUNICIPIOS_ORGANOS],
+    json => Boolean(json) && json.version === VERSION_MUNICIPIOS_ORGANOS && Boolean(json.organos));
+  if (!encontrado) throw new Error('No se pudo cargar el municipio de cada órgano');
+  return encontrado.json.organos;
 }
 
 // Dónde están las fichas de cada clase, sus feeds y su índice (`lista` es la
@@ -582,15 +607,18 @@ function mostrarErrorCarga() {
  * @param {Array<{archivo: string}>} archivos - Entradas del índice marcadas
  * @param {(contratos: Array, marcadas: Array<object>) => void} alCargar - Recibe los contratos
  *   cargados y las entradas marcadas
+ * @param {{ alEmpezar?: () => void, alFallar?: () => void }} avisos - Ver montarSelectorAnios
  */
-async function cargarAniosMarcados(archivos, alCargar) {
+async function cargarAniosMarcados(archivos, alCargar, { alEmpezar, alFallar }) {
   document.getElementById('results-count').textContent = window.I18n.t('comun.cargandoDatos');
+  alEmpezar?.();
   let contratos;
   try {
     contratos = await cargarSeleccion(archivos);
   } catch (err) {
     console.error(err);
     mostrarErrorCarga();
+    alFallar?.();
     return;
   }
   // Si se ha marcado otra selección mientras tanto, se descarta esta
@@ -605,9 +633,11 @@ async function cargarAniosMarcados(archivos, alCargar) {
  * @param {object} indice
  * @param {(contratos: Array, marcadas: Array<object>) => void} alCargar - Recibe los contratos
  *   de los años marcados y sus entradas del índice
+ * @param {{ alEmpezar?: () => void, alFallar?: () => void }} [avisos] - Al empezar a cargar otra
+ *   selección y si falla
  * @returns {Array} Entradas del índice marcadas al empezar
  */
-function montarSelectorAnios(indice, alCargar) {
+function montarSelectorAnios(indice, alCargar, avisos = {}) {
   const { t } = window.I18n;
   const contenedor = document.getElementById('selector-anios-casillas');
   const porDefecto = new Set(archivosPorDefecto(indice).map(a => a.archivo));
@@ -631,12 +661,12 @@ function montarSelectorAnios(indice, alCargar) {
       casilla.checked = true;
       return;
     }
-    cargarAniosMarcados(marcadas(), alCargar);
+    cargarAniosMarcados(marcadas(), alCargar, avisos);
   }));
   document.getElementById('btn-todos-anios').addEventListener('click', () => {
     if (casillas.every(c => c.checked)) return;
     casillas.forEach(c => { c.checked = true; });
-    cargarAniosMarcados(marcadas(), alCargar);
+    cargarAniosMarcados(marcadas(), alCargar, avisos);
   });
 
   return marcadas();
@@ -930,6 +960,8 @@ window.DatosCAM = Object.freeze({
   cargarMeta,
   cargarResumen,
   cargarResumenRanking,
+  cargarResumenAdministraciones,
+  cargarMunicipiosDeOrganos,
   resumeListados,
   cargarCompletitud,
   cargarOrganismo,
@@ -939,6 +971,7 @@ window.DatosCAM = Object.freeze({
   cargarDescargas,
   montarSelectorAnios,
   mostrarPeriodo,
+  CLAVES_PERIODO,
   textoAnios,
   textoAvisoCobertura,
   mostrarCobertura,

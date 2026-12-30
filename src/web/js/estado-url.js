@@ -2,8 +2,8 @@
  * src/web/js/estado-url.js
  *
  * Estado de index.html (app.js) y ranking.html (ranking.js) en la URL: años,
- * búsqueda, filtros, orden y ficha abierta, para poder compartir un enlace a lo
- * que se está viendo. También construye los enlaces entre páginas. Los filtros reemplazan la entrada del historial; abrir
+ * búsqueda, filtros, orden y ficha abierta (y, en el ranking, la pestaña, en el
+ * ancla), para poder compartir un enlace a lo que se está viendo. También construye los enlaces entre páginas. Los filtros reemplazan la entrada del historial; abrir
  * una ficha añade una, así que «Atrás» la cierra.
  *
  * Solo se escribe lo que difiere del valor por defecto.
@@ -184,12 +184,13 @@ function restaurarAnios(parametros, indice) {
 
 /**
  * Los enlaces del selector de idioma (ver js/i18n.js) se crean al cargar la
- * página: se les pone la consulta actual.
+ * página: se les pone la consulta y el ancla actuales.
  */
 function actualizarEnlacesIdioma() {
   document.querySelectorAll(SELECTOR_ENLACES_IDIOMA).forEach(enlace => {
     const url = new URL(enlace.href);
     url.search = location.search;
+    url.hash = location.hash;
     enlace.href = url.href;
   });
 }
@@ -198,6 +199,13 @@ function actualizarEnlacesIdioma() {
 function reemplazarUrl(url) {
   history.replaceState(history.state, '', url);
   actualizarEnlacesIdioma();
+}
+
+/** @param {string} ancla - Sin «#»; vacía, la URL se queda sin ancla */
+function escribirAncla(ancla) {
+  const url = new URL(location.href);
+  url.hash = ancla;
+  reemplazarUrl(url);
 }
 
 /**
@@ -326,6 +334,7 @@ window.EstadoUrl = Object.freeze({
   urlOrganismo,
   urlAyuntamiento,
   escribir,
+  escribirAncla,
   urlFicha,
   abrirEnUrl,
   cerrarEnUrl,

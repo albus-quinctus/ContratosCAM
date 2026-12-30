@@ -5,7 +5,8 @@
  *
  * Carga los datos por años desde JSON estáticos, agrega por adjudicatario (ver
  * js/ranking-calculos.js) y presenta un ranking interactivo con filtros,
- * gráfica y modal de detalle.
+ * gráfica y modal de detalle. La pestaña de administraciones es aparte (ver
+ * js/administraciones.js): aquí solo se le pasan los años y sus contratos.
  *
  * Al abrir, la página se pinta con el resumen precalculado y los controles
  * desactivados hasta que llegan los listados. Las funciones «pintar…» reciben
@@ -59,7 +60,7 @@ const CONTROLES_CON_LISTADOS = Object.freeze([
 ]);
 
 const { COLOR_PRINCIPAL } = window.Presentacion;
-const { Filtros, EstadoUrl } = window;
+const { Filtros, EstadoUrl, Administraciones } = window;
 const { DIRECCION_DESCENDENTE, ARIA_SORT, ordenarContratos, alternarOrden } = window.CalculosCAM;
 const {
   formatearNumero, formatearImporte, formatearFecha, esc, sanitizarUrl, debounce, badgeClass,
@@ -869,6 +870,7 @@ function repoblarFiltros() {
 function mostrarAnios(contratos, marcadas) {
   estado.contratos = contratos;
   estado.anios = marcadas;
+  Administraciones.mostrarAnios(contratos, marcadas);
   actualizarEntradilla();
   recalcularRanking();
 }
@@ -943,8 +945,12 @@ async function init() {
     DatosCAM.poblarFiltroUte('filtro-ute');
     EstadoUrl.preparar();
     EstadoUrl.restaurarControles(parametros, [ID_VISTA_IMPORTE]);
-    DatosCAM.montarSelectorAnios(encontrado.indice, mostrarAnios);
+    DatosCAM.montarSelectorAnios(encontrado.indice, mostrarAnios, {
+      alEmpezar: Administraciones.mostrarCargando,
+      alFallar: Administraciones.mostrarError,
+    });
     estado.anios = EstadoUrl.restaurarAnios(parametros, encontrado.indice);
+    Administraciones.prepararDatos(encontrado.indice, estado.anios, estado.meta?.generado_en);
     const listados = DatosCAM.cargarSeleccion(estado.anios);
     conResumen = Boolean(resumen) && !EstadoUrl.hayFiltros(parametros)
       && DatosCAM.resumeListados(resumen, estado.anios, estado.meta?.generado_en);
@@ -954,6 +960,7 @@ async function init() {
     console.error(err);
     await window.I18n.listo;
     DatosCAM.mostrarErrorCarga();
+    Administraciones.mostrarError();
     mostrarFechaActualizacion(null);
     return;
   }
@@ -961,6 +968,7 @@ async function init() {
   // Si ya se ha marcado otra selección, sus contratos llegan por mostrarAnios
   if (contratos) {
     estado.contratos = contratos;
+    Administraciones.mostrarAnios(contratos, estado.anios);
     reconstruirRanking();
   }
   mostrarFechaActualizacion(estado.meta);
