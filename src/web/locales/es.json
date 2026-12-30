@@ -367,7 +367,16 @@
       "colObjeto": "Objeto",
       "colEnlace": "Enlace",
       "verAnuncioOficial": "Ver anuncio oficial",
-      "masContratos": "Mostrando los 20 contratos de mayor importe de un total de {{total, number}}.",
+      "masContratos": {
+        "importe": {
+          "desc": "Mostrando los {{max}} contratos de mayor importe de un total de {{total, number}}.",
+          "asc": "Mostrando los {{max}} contratos de menor importe de un total de {{total, number}}."
+        },
+        "fecha_publicacion": {
+          "desc": "Mostrando los {{max}} contratos más recientes de un total de {{total, number}}.",
+          "asc": "Mostrando los {{max}} contratos más antiguos de un total de {{total, number}}."
+        }
+      },
       "sociosUte": "Socios habituales en UTE",
       "colSocio": "Empresa",
       "colUtes": "UTE compartidas",
