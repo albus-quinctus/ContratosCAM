@@ -22,7 +22,6 @@ const IDIOMA_ORIGEN = IDIOMAS[0];
 const PAGINAS = [
   { nombre: 'portada', ruta: '' },
   { nombre: 'ranking', ruta: 'ranking.html' },
-  { nombre: 'sobre el proyecto', ruta: 'sobre.html' },
   { nombre: 'ficha de organismo', ruta: 'organismo.html' },
   { nombre: 'datos', ruta: 'datos.html' },
 ];

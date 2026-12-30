@@ -397,7 +397,7 @@ export const CAMPOS_FUERA_DE_COMPLETITUD = Object.freeze([
   'fuente', 'estado_xml', 'url_origen', 'ted_publication_number', 'criterios_adjudicacion',
 ]);
 
-/** Filas de la tabla de completitud de sobre.html: los datos que publica la web */
+/** Filas de la tabla de completitud de datos.html: los datos que publica la web */
 export const CAMPOS_TABLA_COMPLETITUD = Object.freeze(CAMPOS_COMPLETITUD.filter(campo =>
   (CAMPOS_LISTADO.includes(campo) || CAMPOS_DETALLE.includes(campo))
   && !CAMPOS_FUERA_DE_COMPLETITUD.includes(campo)));

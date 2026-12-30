@@ -18,7 +18,6 @@ const { INDICADOR } = window.CalculosCAM;
 const { Filtros, EstadoUrl, Presentacion, DatosCAM } = window;
 const {
   SIN_DATO, formatearNumero, formatearImporte, formatearFecha, esc, mostrarFechaActualizacion,
-  inicializarModalSobre,
 } = window.Comun;
 
 // Tipo de los feeds de contratos nuevos
@@ -277,7 +276,6 @@ function pintarTemas({ temas }) {
 }
 
 async function init() {
-  inicializarModalSobre();
   const { tipo, nombre } = fichaPedida(EstadoUrl.leer());
   let indice;
   let ficha;
@@ -295,7 +293,6 @@ async function init() {
     return;
   }
   mostrarFechaActualizacion(meta);
-  DatosCAM.mostrarPeriodo(indice);
 
   if (!nombre) {
     mostrarMensaje(t('organismo.sinNombre'), t('organismo.sinNombreTexto'));

@@ -27,9 +27,9 @@ const HOST_AVISOS = 'github.com';
 const PLANTILLA_AVISOS = 'error-en-datos.md';
 const VALOR_INEXISTENTE = 'no-existe-zzqxjwv';
 const ORDEN_RANKING = 'contratos';
-const PAGINAS_SOBRE = [
-  { ruta: '/sobre.html', idioma: 'es' },
-  { ruta: '/en/sobre.html', idioma: 'en' },
+const PAGINAS_METODOLOGIA = [
+  { ruta: '/datos.html', idioma: 'es' },
+  { ruta: '/en/datos.html', idioma: 'en' },
 ];
 
 const textos = leerTraducciones('es');
@@ -159,7 +159,7 @@ test('la ficha enlaza a la plantilla para avisar de un error', async ({ page }) 
   expect(new URL(titulo.slice(titulo.indexOf('http'))).searchParams.get('contrato')).toBe(idFicha);
 });
 
-for (const { ruta, idioma } of PAGINAS_SOBRE) {
+for (const { ruta, idioma } of PAGINAS_METODOLOGIA) {
   test(`${ruta} explica qué cubren los datos de TED`, async ({ page }) => {
     await page.goto(ruta);
     const texto = leerTraducciones(idioma).sobre.tedHistoricoTexto;

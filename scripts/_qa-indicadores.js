@@ -5,7 +5,7 @@
  * universo, dato y medida de cada uno, cobertura y agrupación por año y
  * organismo. Y lo que comparte con la web: los criterios de cada contrato
  * (src/web/js/calculos.js), las marcas «Para revisar» de su ficha
- * (presentacion.js), sus textos y las anclas de la metodología en sobre.html.
+ * (presentacion.js), sus textos y las anclas de la metodología en datos.html.
  *
  * Uso: node scripts/_qa-indicadores.js
  */
@@ -192,9 +192,9 @@ const leerWeb = ruta => fs.readFileSync(new URL(`../src/web/${ruta}`, import.met
     contrato({ procedimiento: PROCEDIMIENTO.NEGOCIADO_SIN_PUBLICIDAD, acuerdo_marco: true }),
   ].flatMap(marcasDe), []);
 
-  const anclas = new Set([...leerWeb('sobre.html').matchAll(/\bid="([^"]+)"/g)].map(m => m[1]));
+  const anclas = new Set([...leerWeb('datos.html').matchAll(/\bid="([^"]+)"/g)].map(m => m[1]));
   const claves = Object.values(INDICADOR);
-  assertDeep('sobre.html tiene el ancla de cada indicador',
+  assertDeep('datos.html tiene el ancla de cada indicador',
     claves.map(anclaIndicador).filter(ancla => !anclas.has(ancla)), []);
   for (const idioma of ['es', 'en']) {
     const { indicadores } = JSON.parse(leerWeb(`locales/${idioma}.json`));

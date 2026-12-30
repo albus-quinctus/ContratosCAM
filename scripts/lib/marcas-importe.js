@@ -12,7 +12,7 @@
  *     quedan fuera de las sumas; los demás se suman tal cual y se avisa.
  *
  * Las reglas son configuración que se recorre (REGLAS_AVISO_IMPORTE). La web
- * explica cada una en sobre.html («Cómo leer las cifras»).
+ * explica cada una en datos.html («Cómo leer las cifras»).
  */
 
 import { claveOrganismo } from './entity-resolver.js';

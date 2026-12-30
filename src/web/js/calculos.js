@@ -10,7 +10,7 @@
  * scripts/lib/calculos-web.js) para generar el resumen de la portada, así que
  * no usa el DOM ni las traducciones, y las series llevan códigos sin traducir.
  *
- * Qué se suma: ver scripts/lib/marcas-importe.js y sobre.html.
+ * Qué se suma: ver scripts/lib/marcas-importe.js y datos.html.
  */
 
 ;(function () {

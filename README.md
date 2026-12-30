@@ -89,8 +89,8 @@ contratoscam/
 ├── src/web/               # Frontend de la aplicación (HTML + CSS + JS Vanilla)
 │   ├── index.html         # Página principal: buscador, filtros, tabla, gráficas
 │   ├── ranking.html       # Página de ranking de adjudicatarios
-│   ├── sobre.html         # Página "Sobre este proyecto" (objetivo, metodología, contribuir, marco legal)
-│   ├── datos.html         # Descargas por año, licencia, cita y diccionario de columnas
+│   ├── sobre.html         # Redirección a datos.html (conserva el ancla de los enlaces antiguos)
+│   ├── datos.html         # Datos y metodología: descargas, cómo se leen las cifras, glosario, contribuir y marco legal
 │   ├── css/styles.css     # Estilos responsive (breakpoints 900/600/400px)
 │   ├── img/               # Imagen para compartir en redes (compartir.png)
 │   ├── js/
