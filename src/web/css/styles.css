@@ -328,62 +328,222 @@ main[tabindex="-1"]:focus { outline: none; }
   outline-offset: -1px;
 }
 
-/* Selector de años cargados (ver js/datos.js): pestañas de texto */
+/* Selector de años cargados (ver js/selector-anios.js): un botón de una línea
+   y un panel de altura fija con las barras de contratos por año */
 .selector-anios {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: .5rem 1.1rem;
+  min-width: 0;
+  min-height: 44px;
   margin-bottom: 1rem;
 }
 
-.selector-anios-casillas {
+.anios-boton {
   display: flex;
-  flex-wrap: wrap;
-  gap: .5rem 1.1rem;
-}
-
-.anio-chip {
-  position: relative;
+  align-items: center;
+  gap: .75rem;
+  width: 100%;
+  max-width: 26rem;
+  min-height: 44px;
+  padding: .4rem .75rem;
+  font-family: var(--font-sans);
   font-size: .9rem;
-  color: var(--color-text-muted);
-  padding-bottom: 2px;
-  border-bottom: 2px solid transparent;
+  font-weight: 600;
+  text-align: left;
+  border: 1px solid var(--color-rule);
+  background: var(--color-surface);
+  color: var(--color-text);
   cursor: pointer;
-  transition: color var(--transition), border-color var(--transition);
 }
 
-/* La casilla sigue siendo accesible, pero solo se ve la pestaña */
-.anio-chip input {
+.anios-boton-etiqueta::after { content: ':'; }
+.anios-boton-texto { flex: 1; min-width: 0; font-family: var(--font-serif); font-size: 1.15rem; font-weight: 700; }
+.anios-boton[aria-expanded="true"] .anios-boton-flecha { transform: rotate(180deg); }
+
+/* En pantallas anchas no pasa de una columna de lectura: las barras no se estiran */
+.anios-panel {
+  display: flex;
+  flex-direction: column;
+  max-width: 45rem;
+  gap: .75rem;
+  margin-top: -1px;
+  padding: .75rem;
+  border: 1px solid var(--color-rule);
+  background: var(--color-surface);
+}
+
+.anios-panel[hidden] { display: none; }
+
+.anios-atajos {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: .35rem;
+}
+
+.anios-atajo {
+  min-height: 36px;
+  padding: .3rem .15rem;
+  font-family: var(--font-sans);
+  font-size: .82rem;
+  line-height: 1.2;
+  border: 1px solid var(--color-border-strong);
+  background: var(--color-surface);
+  color: var(--color-text);
+  cursor: pointer;
+}
+
+.anios-atajo[aria-pressed="true"] {
+  background: var(--color-rule);
+  border-color: var(--color-rule);
+  color: var(--color-surface);
+}
+
+/* Si no caben todas las barras, la fila se desliza de lado */
+.anios-carril { overflow-x: auto; scrollbar-width: thin; padding: 2px 2px 4px; }
+.anios-barras { display: flex; gap: 3px; }
+
+.anio-barra {
+  position: relative;
+  flex: 1 0 28px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  height: 118px;
+  text-align: center;
+  cursor: pointer;
+}
+
+/* La casilla sigue siendo accesible, pero solo se ve la barra */
+.anio-barra input {
   position: absolute;
-  opacity: 0;
+  bottom: 0;
+  left: 0;
   width: 1px;
   height: 1px;
+  opacity: 0;
 }
 
-.anio-chip:hover { color: var(--color-text); }
+.anio-barra i { display: block; background: var(--color-border-strong); }
+.anio-barra span { margin-top: 3px; font-size: .7rem; line-height: 1.2; color: var(--color-text-muted); }
 
-.anio-chip:has(input:checked) {
-  color: var(--color-text);
+@media (hover: hover) {
+  .anio-barra:hover i { background: var(--color-text-muted); }
+}
+
+.anio-barra:has(input:checked) i { background: var(--color-rule); }
+.anio-barra:has(input:checked) span { color: var(--color-text); font-weight: 700; box-shadow: inset 0 -2px 0 var(--color-primary); }
+.anio-barra:has(input:focus-visible) { outline: 2px solid var(--color-primary); }
+.anio-barra:has(input:disabled) { opacity: .4; cursor: default; }
+
+.anios-aviso {
+  display: flex;
+  align-items: flex-start;
+  gap: .5rem;
+  font-size: .82rem;
+  line-height: 1.35;
+  color: var(--color-text-soft);
+}
+
+.anios-aviso-simbolo {
+  flex: none;
+  width: 1.1rem;
+  height: 1.1rem;
+  border: 1px solid var(--color-primary);
+  border-radius: 50%;
+  font-family: var(--font-serif);
   font-weight: 700;
-  border-bottom-color: var(--color-primary);
+  line-height: 1rem;
+  text-align: center;
+  color: var(--color-primary);
 }
 
-.anio-chip:has(input:focus-visible) { outline: 2px solid var(--color-primary); outline-offset: 2px; }
-.anio-chip:has(input:disabled) { opacity: .4; cursor: default; }
-
-.selector-anios .btn--sm {
-  border: none;
-  padding: 0;
-  font-size: .9rem;
-  font-weight: 400;
+.anios-extremos {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  font-size: .8rem;
   color: var(--color-text-muted);
-  text-decoration: underline;
-  text-underline-offset: 3px;
-  background: none;
 }
 
-.selector-anios .btn--sm:hover { color: var(--color-text); background: none; }
+.anios-extremos b { font-family: var(--font-serif); font-size: 1rem; color: var(--color-text); }
+
+/* Deslizador doble: dos controles superpuestos, de los que solo responden las asas */
+.anios-rango { position: relative; height: 32px; }
+
+/* La pista deja medio asa a cada lado: es el recorrido del centro de las asas */
+.anios-pista {
+  position: absolute;
+  top: 14px;
+  left: 13px;
+  right: 13px;
+  height: 4px;
+  background: var(--color-border);
+}
+
+.anios-tramo { position: absolute; top: 0; height: 100%; background: var(--color-primary); }
+.anios-tramo[hidden] { display: none; }
+
+.anios-rango input {
+  position: absolute;
+  top: 2px;
+  left: 0;
+  width: 100%;
+  height: 28px;
+  appearance: none;
+  background: none;
+  pointer-events: none;
+}
+
+.anios-rango input.encima { z-index: 1; }
+
+.anios-rango input::-webkit-slider-thumb {
+  appearance: none;
+  width: 26px;
+  height: 26px;
+  border: 2px solid var(--color-rule);
+  border-radius: 50%;
+  background: var(--color-surface);
+  pointer-events: auto;
+  cursor: grab;
+}
+
+.anios-rango input::-moz-range-thumb {
+  width: 22px;
+  height: 22px;
+  border: 2px solid var(--color-rule);
+  border-radius: 50%;
+  background: var(--color-surface);
+  pointer-events: auto;
+  cursor: grab;
+}
+
+.anios-rango input:disabled { opacity: .4; }
+
+.anios-pie {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .75rem;
+}
+
+/* Dos líneas reservadas: el panel no cambia de alto con el mensaje */
+.anios-resumen {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  min-height: 2.7rem;
+  font-size: .85rem;
+  line-height: 1.3;
+  color: var(--color-text-soft);
+}
+
+.anios-panel .anios-ver { flex: none; background: var(--color-secondary); color: var(--color-surface); }
+.anios-panel .anios-ver:hover { background: var(--color-text-soft); }
+.anios-panel .anios-ver:disabled { background: var(--color-secondary); }
+
+@media (max-width: 360px) {
+  .anios-panel  { padding: .5rem; }
+  .anios-atajos { gap: .25rem; }
+  .anios-atajo  { font-size: .74rem; padding-inline: 0; }
+}
 
 .filters {
   display: flex;
@@ -913,7 +1073,6 @@ a.badge--marca { text-decoration: underline dotted; text-underline-offset: .15em
 }
 
 .pagination .btn,
-.selector-anios .btn--sm,
 .chart-toggle-btn { min-height: 24px; }
 
 .pagination .btn { min-width: 24px; }
@@ -1167,10 +1326,6 @@ body:has(dialog.modal[open]) { overflow: hidden; }
 
   /* Buscador: el botón de filtros queda solo con su icono */
   .search-row .btn span { display: none; }
-
-  /* Años: una sola línea que se desplaza */
-  .selector-anios-casillas { flex-wrap: nowrap; overflow-x: auto; }
-  .anio-chip               { white-space: nowrap; }
 
   /* Filtros en columna */
   .filters          { flex-direction: column; align-items: stretch; }

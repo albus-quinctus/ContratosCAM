@@ -17,7 +17,9 @@ import { ANIOS_POR_DEFECTO, CAMPOS_APARTE, CAMPOS_LISTADO, VERSION_LISTADO, colu
 import { CalculosCAM } from '../scripts/lib/calculos-web.js';
 import { ESTADO } from '../scripts/lib/estados.js';
 import { listadosPorDefecto, pedirListado, RUTA_DATOS } from './listados.js';
-import { ARCHIVOS_CHART, CARPETA_CHART, RUTA_INDICE, leerTraducciones } from './utilidades.js';
+import {
+  ARCHIVOS_CHART, BOTON_ANIOS, CARPETA_CHART, RUTA_INDICE, VER_ANIOS, abrirSelectorAnios, leerTraducciones,
+} from './utilidades.js';
 
 // Páginas del sitio, el dato que solo aparece cuando han cargado los contratos,
 // la sección que contiene sus gráficas y el botón de cada fila que abre el detalle
@@ -418,13 +420,21 @@ for (const pagina of PAGINAS) {
     const errores = await abrirSinGraficas(page, pagina.ruta);
     await comprobarDatosCargados(page, pagina);
     const etiquetas = page.locator(`${SELECTOR_ANIOS} label`);
-    await expect(etiquetas).toHaveText(indice.archivos.map(a => a.anio || leerTraducciones(pagina.idioma).anios.sinFecha));
+    // Las barras van del año más antiguo al más reciente, con sus dos últimas cifras
+    const { sinFechaCorta, sinSeleccion } = leerTraducciones(pagina.idioma).anios;
+    await expect(etiquetas).toHaveText(indice.archivos.map(a => a.anio?.slice(-2) ?? sinFechaCorta).reverse());
     const marcadas = page.locator(`${SELECTOR_ANIOS} input:checked`);
     await expect(marcadas).toHaveCount(ANIOS_POR_DEFECTO);
+    await abrirSelectorAnios(page);
     for (let i = 0; i < indice.archivos.length; i++) {
       await etiquetas.nth(i).locator('input').evaluate(casilla => { if (casilla.checked) casilla.click(); });
-      expect(await marcadas.count()).toBeGreaterThan(0);
     }
+    await expect(marcadas).toHaveCount(0);
+    await expect(page.locator(VER_ANIOS)).toBeDisabled();
+    await expect(page.locator('.anios-resumen')).toHaveText(sinSeleccion);
+    // Sin años no se puede aplicar, y al cerrar vuelven los que había
+    await page.locator(BOTON_ANIOS).click();
+    await expect(marcadas).toHaveCount(ANIOS_POR_DEFECTO);
     expect(errores).toEqual([]);
   });
 }
@@ -458,6 +468,7 @@ async function abrirFiltros(page) {
 
 /** Marca todos los años, espera a que su valor esté entre las opciones y lo elige. */
 async function elegirValor(page, id, valor) {
+  await abrirSelectorAnios(page);
   await page.locator('#btn-todos-anios').click();
   await expect(page.locator(`#${id} option[value=${JSON.stringify(valor)}]`)).toHaveCount(1);
   await abrirFiltros(page);
@@ -477,14 +488,11 @@ for (const pagina of PAGINAS) {
     await comprobarDatosCargados(page, pagina);
     await elegirValor(page, 'filtro-organismo', organismo);
     await expect(page.locator('#aviso-filtros')).toBeHidden();
-    const casillas = page.locator(`${SELECTOR_ANIOS} input`);
-    // El año del organismo se desmarca el último: el aviso es del cambio que
-    // quita el filtro, y el siguiente cambio lo oculta (p. ej. el de «Sin fecha»)
-    const posicionAntiguo = indice.archivos.indexOf(antiguo);
-    const otras = indice.archivos.map((_, i) => i).filter(i => i >= ANIOS_POR_DEFECTO && i !== posicionAntiguo);
-    for (const i of [...otras, posicionAntiguo]) {
-      await casillas.nth(i).evaluate(casilla => casilla.click());
+    await abrirSelectorAnios(page);
+    for (const { archivo } of indice.archivos.slice(ANIOS_POR_DEFECTO)) {
+      await page.locator(`${SELECTOR_ANIOS} input[value="${archivo}"]`).evaluate(casilla => casilla.click());
     }
+    await page.locator(VER_ANIOS).click();
     await expect(page.locator('#aviso-filtros')).toBeVisible();
     await expect(page.locator('#aviso-filtros')).toContainText(organismo);
     await expect(page.locator('#filtro-organismo')).toHaveValue('');
@@ -820,8 +828,10 @@ for (const pagina of [...PAGINAS, ...PAGINAS_SIN_DATOS]) {
 // Controles pequeños: en qué página está cada uno y, si no está a la vista,
 // con qué se muestra
 const CONTROLES_PEQUENOS = [
-  { pagina: PAGINAS_INDICE[0], selectores: ['.pagination .btn', '.selector-anios .btn--sm', '.anio-chip', '.boton-orden'] },
-  { pagina: PAGINAS_RANKING[0], selectores: ['.pagination .btn', '.selector-anios .btn--sm', '.anio-chip', '.chart-toggle-btn'] },
+  { pagina: PAGINAS_INDICE[0], selectores: ['.pagination .btn', BOTON_ANIOS, '.boton-orden'] },
+  { pagina: PAGINAS_RANKING[0], selectores: ['.pagination .btn', BOTON_ANIOS, '.chart-toggle-btn'] },
+  { pagina: PAGINAS_INDICE[0], abrir: BOTON_ANIOS, selectores: ['.anios-atajo', '.anio-barra', VER_ANIOS] },
+  { pagina: PAGINAS_RANKING[0], abrir: BOTON_ANIOS, selectores: ['.anios-atajo', '.anio-barra', VER_ANIOS] },
   { pagina: PAGINAS_INDICE[0], abrir: PAGINAS_INDICE[0].botonDetalle, selectores: [CERRAR_DETALLE] },
 ];
 
@@ -1037,7 +1047,7 @@ const CIFRAS_PORTADA = Object.freeze([
 // Controles que necesitan los listados; en la primera página, «Anteriores»
 // sigue desactivado cuando llegan
 const CONTROLES_CON_LISTADOS = Object.freeze([
-  '#input-busqueda', '#btn-filtros', `${SELECTOR_ANIOS} input`, '#btn-todos-anios', '.boton-orden',
+  '#input-busqueda', '#btn-filtros', '.selector-anios input', '.anios-atajo', VER_ANIOS, '.boton-orden',
   '#btn-siguiente', '#btn-exportar',
 ]);
 const BOTON_ANTERIOR = '#btn-anterior';
@@ -1223,7 +1233,7 @@ const CIFRAS_RANKING = Object.freeze([
   '#apertura-titular', '#nota-cifras', '#pagination-info',
 ]);
 const CONTROLES_RANKING = Object.freeze([
-  '#input-busqueda', '.ranking-filters select', `${SELECTOR_ANIOS} input`, '#btn-todos-anios', '.chart-toggle-btn',
+  '#input-busqueda', '.ranking-filters select', '.selector-anios input', '.anios-atajo', VER_ANIOS, '.chart-toggle-btn',
   '#btn-limpiar', '#btn-exportar', '.btn-detalle', BOTON_ANTERIOR,
 ]);
 

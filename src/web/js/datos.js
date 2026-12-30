@@ -609,6 +609,7 @@ function mostrarErrorCarga() {
  * @param {(contratos: Array, marcadas: Array<object>) => void} alCargar - Recibe los contratos
  *   cargados y las entradas marcadas
  * @param {{ alEmpezar?: () => void, alFallar?: () => void }} avisos - Ver montarSelectorAnios
+ * @returns {Promise<boolean>} false si la carga falla
  */
 async function cargarAniosMarcados(archivos, alCargar, { alEmpezar, alFallar }) {
   document.getElementById('results-count').textContent = window.I18n.t('comun.cargandoDatos');
@@ -620,16 +621,17 @@ async function cargarAniosMarcados(archivos, alCargar, { alEmpezar, alFallar }) 
     console.error(err);
     mostrarErrorCarga();
     alFallar?.();
-    return;
+    return false;
   }
   // Si se ha marcado otra selección mientras tanto, se descarta esta
   if (contratos) alCargar(contratos, archivos);
+  return true;
 }
 
 /**
- * Monta el selector de años: una casilla por fichero del índice (marcadas las
- * de archivosPorDefecto) y el botón "Todos". No deja desmarcar el último año.
- * Al cambiar los años marcados, carga sus contratos y se los pasa a alCargar.
+ * Monta el selector de años (ver js/selector-anios.js), con los de
+ * archivosPorDefecto marcados. Al aplicar otra selección, carga sus contratos y
+ * se los pasa a alCargar.
  * Requiere las traducciones cargadas (window.I18n.listo).
  * @param {object} indice
  * @param {(contratos: Array, marcadas: Array<object>) => void} alCargar - Recibe los contratos
@@ -639,38 +641,11 @@ async function cargarAniosMarcados(archivos, alCargar, { alEmpezar, alFallar }) 
  * @returns {Array} Entradas del índice marcadas al empezar
  */
 function montarSelectorAnios(indice, alCargar, avisos = {}) {
-  const { t } = window.I18n;
-  const contenedor = document.getElementById('selector-anios-casillas');
-  const porDefecto = new Set(archivosPorDefecto(indice).map(a => a.archivo));
-
-  contenedor.innerHTML = '';
-  const casillas = indice.archivos.map(entrada => {
-    const casilla = document.createElement('input');
-    casilla.type = 'checkbox';
-    casilla.checked = porDefecto.has(entrada.archivo);
-    const etiqueta = document.createElement('label');
-    etiqueta.className = 'anio-chip';
-    etiqueta.title = t('anios.contratos', { count: entrada.total });
-    etiqueta.append(casilla, entrada.anio || t('anios.sinFecha'));
-    contenedor.appendChild(etiqueta);
-    return casilla;
+  return window.SelectorAnios.montar(indice, {
+    porDefecto: archivosPorDefecto(indice),
+    maxEnumerados: MAX_ANIOS_ENUMERADOS,
+    alAplicar: marcadas => cargarAniosMarcados(marcadas, alCargar, avisos),
   });
-  const marcadas = () => indice.archivos.filter((_, i) => casillas[i].checked);
-
-  casillas.forEach(casilla => casilla.addEventListener('change', () => {
-    if (marcadas().length === 0) {
-      casilla.checked = true;
-      return;
-    }
-    cargarAniosMarcados(marcadas(), alCargar, avisos);
-  }));
-  document.getElementById('btn-todos-anios').addEventListener('click', () => {
-    if (casillas.every(c => c.checked)) return;
-    casillas.forEach(c => { c.checked = true; });
-    cargarAniosMarcados(marcadas(), alCargar, avisos);
-  });
-
-  return marcadas();
 }
 
 /**

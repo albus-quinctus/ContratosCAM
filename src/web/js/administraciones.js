@@ -99,6 +99,8 @@ const estaAbierta = () => !panelDe(PESTANA_ADMINISTRACIONES).hidden;
 /** Muestra una pestaña y pasa a ella el selector de años. */
 function mostrarPestana(elegida) {
   const selector = document.querySelector(SELECTOR_ANIOS);
+  // Al cambiar de sitio, el panel se cierra sin aplicar
+  window.SelectorAnios.cancelar();
   for (const pestana of PESTANAS) {
     const activa = pestana === elegida;
     botonDe(pestana).setAttribute('aria-selected', String(activa));

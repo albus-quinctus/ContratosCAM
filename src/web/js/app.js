@@ -76,8 +76,7 @@ const SELECTOR_BOTON_FICHA = '.btn-ficha';
 const CONTROLES_CON_LISTADOS = Object.freeze([
   '#input-busqueda',
   '#btn-filtros',
-  '#selector-anios-casillas input',
-  '#btn-todos-anios',
+  window.SelectorAnios.CONTROLES,
   SELECTOR_CABECERAS_ORDEN + ' button',
   '#btn-anterior',
   '#btn-siguiente',

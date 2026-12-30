@@ -11,7 +11,9 @@
 import { test, expect } from '@playwright/test';
 import { AdministracionesCAM } from '../scripts/lib/calculos-web.js';
 import { listadosPorDefecto, RUTA_DATOS } from './listados.js';
-import { ARCHIVOS_CHART, leerTraducciones } from './utilidades.js';
+import {
+  ARCHIVOS_CHART, BOTON_ANIOS, VER_ANIOS, abrirSelectorAnios, leerTraducciones,
+} from './utilidades.js';
 
 const { CRITERIOS, resumenAdministraciones, porMunicipio, ordenar } = AdministracionesCAM;
 const [CRITERIO_CONTRATOS, CRITERIO_IMPORTE] = CRITERIOS.map(c => c.id);
@@ -119,19 +121,21 @@ test('las pestañas cambian el ancla, sin recargar, y se manejan con el teclado'
   await expect(page.locator(PESTANA_ADMINISTRACIONES)).toBeFocused();
   await expect(page).toHaveURL(new RegExp(`${ANCLA}$`));
   await expect(page.locator(FILAS).first()).toBeVisible();
-  await expect(page.locator('#panel-administraciones #selector-anios-casillas')).toBeVisible();
+  await expect(page.locator(`#panel-administraciones ${BOTON_ANIOS}`)).toBeVisible();
   await expect(page.locator('a[data-idioma="en"]')).toHaveAttribute('href', new RegExp(`${ANCLA}$`));
 
   await page.keyboard.press('Home');
   await expect(page.locator(PESTANA_EMPRESAS)).toBeFocused();
   await expect(page).not.toHaveURL(new RegExp(ANCLA));
-  await expect(page.locator('#panel-empresas #selector-anios-casillas')).toBeVisible();
+  await expect(page.locator(`#panel-empresas ${BOTON_ANIOS}`)).toBeVisible();
 });
 
 test('al marcar otro año se recalculan las cifras, que quedan en la URL', async ({ page }) => {
   await abrir(page, ESPANOL.ruta);
   const frase = await page.locator('#adm-frase').textContent();
-  await page.locator(ANIO_ANTERIOR).first().click();
+  await abrirSelectorAnios(page);
+  await page.locator(ANIO_ANTERIOR).last().click();
+  await page.locator(VER_ANIOS).click();
   await expect(page.locator('#adm-frase')).not.toHaveText(frase);
   await expect(page.locator(FILAS).first()).toBeVisible();
   await expect(page).toHaveURL(new RegExp(`\\?anios=.*${ANCLA}$`));

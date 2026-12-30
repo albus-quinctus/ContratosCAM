@@ -176,9 +176,10 @@ function entradasPedidas(parametros, indice) {
 function restaurarAnios(parametros, indice) {
   aniosPorDefecto = new Set(indice.porDefecto);
   const marcadas = entradasPedidas(parametros, indice);
-  document.querySelectorAll(SELECTOR_CASILLAS_ANIOS).forEach((casilla, i) => {
-    casilla.checked = marcadas.includes(indice.archivos[i]);
+  document.querySelectorAll(SELECTOR_CASILLAS_ANIOS).forEach(casilla => {
+    casilla.checked = marcadas.some(entrada => entrada.archivo === casilla.value);
   });
+  window.SelectorAnios.sincronizar();
   return marcadas;
 }
 

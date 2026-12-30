@@ -146,7 +146,21 @@
     "todos": "All",
     "sinFecha": "No date",
     "contratos_one": "{{count, number}} contract",
-    "contratos_other": "{{count, number}} contracts"
+    "contratos_other": "{{count, number}} contracts",
+    "esteAnio": "This year",
+    "ultimos": "Last {{count, number}}",
+    "desde": "From",
+    "hasta": "To",
+    "ver": "View contracts",
+    "aviso": "Tap any years you like: they don’t have to be consecutive.",
+    "barra": "{{anio}}: {{contratos}}",
+    "sinSeleccion": "Select at least one year.",
+    "todosElegidos": "all",
+    "ninguno": "none",
+    "tramo": "{{desde}} – {{hasta}}",
+    "cuantos_one": "{{count, number}} year",
+    "cuantos_other": "{{count, number}} years",
+    "sinFechaCorta": "n/d"
   },
   "paginacion": {
     "anterior": "← Previous",
