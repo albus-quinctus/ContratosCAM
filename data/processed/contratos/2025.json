@@ -3945,7 +3945,8 @@
     "categoria_organismo": "ayto_madrid",
     "es_ute": true,
     "miembros_ute": [
-      "VÍAS Y CONSTRUCCIONES, S.A., ACEINSA MOVILIDAD, S.A.",
+      "VÍAS Y CONSTRUCCIONES, S.A.",
+      "ACEINSA MOVILIDAD, S.A.",
       "RETINEO INGENIERIA S.L.U."
     ]
   },
@@ -46289,7 +46290,8 @@
     "categoria_organismo": "ayto_madrid",
     "es_ute": true,
     "miembros_ute": [
-      "VÍAS Y CONSTRUCCIONES, S.A., ACEINSA MOVILIDAD, S.A.",
+      "VÍAS Y CONSTRUCCIONES, S.A.",
+      "ACEINSA MOVILIDAD, S.A.",
       "RETINEO INGENIERIA S.L.U."
     ]
   },
@@ -51149,7 +51151,12 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": "aceinsa movilidad sa-pavimentos sa",
-    "categoria_organismo": "aytos_alcaldia"
+    "categoria_organismo": "aytos_alcaldia",
+    "es_ute": true,
+    "miembros_ute": [
+      "ACEINSA MOVILIDAD, S.A.",
+      "PAVIMENTOS, S.A."
+    ]
   },
   {
     "id": "1ad6832ceee9",
@@ -52651,7 +52658,11 @@
     "ted_publication_number": null,
     "entity_id": "ute habyco xxi sa guadahermosa proyectos urbanisticos 2001 sl ( grupo urbas)",
     "categoria_organismo": "aytos_junta",
-    "es_ute": true
+    "es_ute": true,
+    "miembros_ute": [
+      "HABYCO XXI, S.A",
+      "GUADAHERMOSA PROYECTOS URBANISTICOS 2001, S.L ( GRUPO URBAS)"
+    ]
   },
   {
     "id": "931148022029",
@@ -62612,24 +62623,7 @@
     "cpv_descripcion": "Trabajos de construcción",
     "duracion_meses": 10,
     "num_lotes": null,
-    "lotes": [
-      {
-        "lote": null,
-        "adjudicatario": "UTE INGENIERIA DE LOS RECURSOS NATURALES, S.A.-OBRAS Y SERVICIOS TAGA, S.A (Abreviadamente UTE PARQUE DE LAS CRUCES, FASE III)",
-        "nif_adjudicatario": null,
-        "importe": 1544610.78,
-        "importe_iva": 1868979.04,
-        "fecha_adjudicacion": "2025-08-28"
-      },
-      {
-        "lote": null,
-        "adjudicatario": "UTE INGENIERIA DE LOS RECURSOS NATURALES, S.A.-OBRAS Y SERVICIOS TAGA, S.A.",
-        "nif_adjudicatario": null,
-        "importe": 1544610.78,
-        "importe_iva": 1868979.04,
-        "fecha_adjudicacion": "2025-08-28"
-      }
-    ],
+    "lotes": null,
     "adjudicatario": "UTE INGENIERIA DE LOS RECURSOS NATURALES, S.A.-OBRAS Y SERVICIOS TAGA, S.A (Abreviadamente UTE PARQUE DE LAS CRUCES, FASE III)",
     "nif_adjudicatario": null,
     "fecha_publicacion": "2025-12-01",
@@ -70209,7 +70203,9 @@
     "categoria_organismo": "ayto_madrid",
     "es_ute": true,
     "miembros_ute": [
-      "SERVEO SERVICIOS, S.A.U., API MOVILIDAD, S.A., SOCIEDAD IBÉRICA DE CONSTRUCCIONES ELÉCTRICAS, S.A.",
+      "SERVEO SERVICIOS, S.A.U.",
+      "API MOVILIDAD, S.A.",
+      "SOCIEDAD IBÉRICA DE CONSTRUCCIONES ELÉCTRICAS, S.A.",
       "ASFALTOS VICÁLVARO, S.L."
     ]
   },
@@ -70734,7 +70730,8 @@
     "categoria_organismo": "ayto_madrid",
     "es_ute": true,
     "miembros_ute": [
-      "VÍAS Y CONSTRUCCIONES, S.A., ACEINSA MOVILIDAD, S.A.",
+      "VÍAS Y CONSTRUCCIONES, S.A.",
+      "ACEINSA MOVILIDAD, S.A.",
       "RETINEO INGENIERIA S.L.U."
     ]
   },
@@ -76990,7 +76987,12 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": "U42895789",
-    "categoria_organismo": "ayto_madrid"
+    "categoria_organismo": "ayto_madrid",
+    "es_ute": true,
+    "miembros_ute": [
+      "FERROVIAL SERVICIOS, S.A.U.",
+      "FCC INDUSTRIAL E INFRAESTRUCTURAS ENERGÉTICAS, S.A.U."
+    ]
   },
   {
     "id": "9948653277b2",
@@ -97785,7 +97787,12 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": "andriala sl-aridos de melo sl",
-    "categoria_organismo": "aytos_pleno"
+    "categoria_organismo": "aytos_pleno",
+    "es_ute": true,
+    "miembros_ute": [
+      "ANDRIALA, S.L.",
+      "ÁRIDOS DE MELO, S.L."
+    ]
   },
   {
     "id": "b3b55471df61",
@@ -102238,7 +102245,11 @@
     "ted_publication_number": null,
     "entity_id": "U23987290",
     "categoria_organismo": "ayto_madrid",
-    "es_ute": true
+    "es_ute": true,
+    "miembros_ute": [
+      "ANTEA IBEROLATAM S.L.U.",
+      "KPMG ASESORES, S.L.U."
+    ]
   },
   {
     "id": "ee292eaa9b33",
@@ -116063,7 +116074,12 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": "u t e ingiopsa ingenieria sl y saproinco sl",
-    "categoria_organismo": "entes_cam"
+    "categoria_organismo": "entes_cam",
+    "es_ute": true,
+    "miembros_ute": [
+      "INGIOPSA INGENIERÍA, S. L.",
+      "SAPROINCO, S. L."
+    ]
   },
   {
     "id": "77effd54f43f",
@@ -117018,7 +117034,12 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": "dynaqua medio ambiente sl pracsys seguridad y salud sl",
-    "categoria_organismo": "entes_cam"
+    "categoria_organismo": "entes_cam",
+    "es_ute": true,
+    "miembros_ute": [
+      "DYNAQUA MEDIO AMBIENTE, S.L.",
+      "PRACSYS SEGURIDAD Y SALUD, S.L."
+    ]
   },
   {
     "id": "ae0283ece0b2",
@@ -117652,7 +117673,12 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": "u t e pracsys seguridad y salud sl y dynaqua medio ambiente sl",
-    "categoria_organismo": "entes_cam"
+    "categoria_organismo": "entes_cam",
+    "es_ute": true,
+    "miembros_ute": [
+      "PRACSYS SEGURIDAD Y SALUD, S.L.",
+      "DYNAQUA MEDIO AMBIENTE, S. L."
+    ]
   },
   {
     "id": "cfe051309996",
@@ -119158,7 +119184,8 @@
     "categoria_organismo": "ayto_madrid",
     "es_ute": true,
     "miembros_ute": [
-      "OBRASCON HUARTE LAIN S.A., AUDECA, S.L.U.",
+      "OBRASCON HUARTE LAIN S.A.",
+      "AUDECA, S.L.U.",
       "INGENIERIA OBRAS Y TECNOLOGIA EUROPEA, S.L."
     ]
   },
@@ -120646,7 +120673,11 @@
     "ted_publication_number": null,
     "entity_id": "U19360510",
     "categoria_organismo": "distritos_madrid",
-    "es_ute": true
+    "es_ute": true,
+    "miembros_ute": [
+      "ACSA OBRAS E INFRAESTRUCTURAS SAU",
+      "AUXILIAR DE SERVICIOS Y ASISTENCIA SLU"
+    ]
   },
   {
     "id": "8af197bfe0c3",
@@ -124228,7 +124259,12 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": "ortiz construcciones y proyectos sa gestion y ejecucion de obra civil sau",
-    "categoria_organismo": "ayto_madrid"
+    "categoria_organismo": "ayto_madrid",
+    "es_ute": true,
+    "miembros_ute": [
+      "ORTIZ CONSTRUCCIONES Y PROYECTOS SA",
+      "GESTION Y EJECUCION DE OBRA CIVIL, S.A.U."
+    ]
   },
   {
     "id": "945ac10566ee",
@@ -135045,7 +135081,11 @@
     "ted_publication_number": null,
     "entity_id": "U19360510",
     "categoria_organismo": "distritos_madrid",
-    "es_ute": true
+    "es_ute": true,
+    "miembros_ute": [
+      "ACSA OBRAS E INFRAESTRUCTURAS SAU",
+      "AUXILIAR DE SERVICIOS Y ASISTENCIA SLU"
+    ]
   },
   {
     "id": "146940352641",
@@ -146687,7 +146727,12 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": "obras y pavimentos especiales sa // construcciones glesa sa",
-    "categoria_organismo": "aytos_alcaldia"
+    "categoria_organismo": "aytos_alcaldia",
+    "es_ute": true,
+    "miembros_ute": [
+      "OBRAS Y PAVIMENTOS ESPECIALES, S.A",
+      "CONSTRUCCIONES GLESA, S.A"
+    ]
   },
   {
     "id": "dfe27280fd3f",
@@ -186724,7 +186769,12 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": "ortiz construcciones y proyectos sa gestion y ejecucion de obra civil sau",
-    "categoria_organismo": "ayto_madrid"
+    "categoria_organismo": "ayto_madrid",
+    "es_ute": true,
+    "miembros_ute": [
+      "ORTIZ CONSTRUCCIONES Y PROYECTOS SA",
+      "GESTION Y EJECUCION DE OBRA CIVIL, S.A.U."
+    ]
   },
   {
     "id": "f15765b4ace5",
@@ -196095,7 +196145,8 @@
     "categoria_organismo": "ayto_madrid",
     "es_ute": true,
     "miembros_ute": [
-      "OBRASCON HUARTE LAIN S.A., AUDECA, S.L.U.",
+      "OBRASCON HUARTE LAIN S.A.",
+      "AUDECA, S.L.U.",
       "INGENIERIA OBRAS Y TECNOLOGIA EUROPEA, S.L."
     ]
   },
@@ -198320,7 +198371,13 @@
     "ted_publication_number": null,
     "entity_id": "serveo servicios sau-flodi sl-asfaltos vicalvaro sl",
     "categoria_organismo": "aytos_junta",
-    "lotes": null
+    "lotes": null,
+    "es_ute": true,
+    "miembros_ute": [
+      "SERVEO SERVICIOS, SAU",
+      "FLODI, SL",
+      "ASFALTOS VICÁLVARO, SL"
+    ]
   },
   {
     "id": "eaec7aa385e2",
@@ -206419,31 +206476,14 @@
     "estado_xml": "resuelto",
     "estado_verificado_en": null,
     "organismo": "Área de Gobierno de Urbanismo, Medio Ambiente y Movilidad del Ayuntamiento de Madrid",
-    "importe": 9782367.6,
-    "importe_iva": 11836664.8,
+    "importe": 4891183.8,
+    "importe_iva": 5918332.4,
     "valor_estimado": 5374336.67,
     "cpv": "45220000",
     "cpv_descripcion": "Trabajos de construcción",
     "duracion_meses": 7,
     "num_lotes": null,
-    "lotes": [
-      {
-        "lote": null,
-        "adjudicatario": "UTE URBASER S.A. - CONSTRUCCIONES FELIPE CASTELLANO S.A.U.",
-        "nif_adjudicatario": "U56622756",
-        "importe": 4891183.8,
-        "importe_iva": 5918332.4,
-        "fecha_adjudicacion": "2023-10-27"
-      },
-      {
-        "lote": null,
-        "adjudicatario": "URBASER, S.A. - CONSTRUCCIONES FELIPE CASTELLANO, S.A.U",
-        "nif_adjudicatario": "A00000000",
-        "importe": 4891183.8,
-        "importe_iva": 5918332.4,
-        "fecha_adjudicacion": "2023-10-27"
-      }
-    ],
+    "lotes": null,
     "adjudicatario": "UTE URBASER S.A. - CONSTRUCCIONES FELIPE CASTELLANO S.A.U.",
     "nif_adjudicatario": "U56622756",
     "fecha_publicacion": "2025-10-01",
@@ -213329,7 +213369,12 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": "ortiz construcciones y proyectos sa gestion y ejecucion de obra civil sau",
-    "categoria_organismo": "ayto_madrid"
+    "categoria_organismo": "ayto_madrid",
+    "es_ute": true,
+    "miembros_ute": [
+      "ORTIZ CONSTRUCCIONES Y PROYECTOS SA",
+      "GESTION Y EJECUCION DE OBRA CIVIL, S.A.U."
+    ]
   },
   {
     "id": "7efee135920e",
@@ -217153,7 +217198,8 @@
     "categoria_organismo": "ayto_madrid",
     "es_ute": true,
     "miembros_ute": [
-      "OBRASCON HUARTE LAIN S.A., AUDECA, S.L.U.",
+      "OBRASCON HUARTE LAIN S.A.",
+      "AUDECA, S.L.U.",
       "INGENIERIA OBRAS Y TECNOLOGIA EUROPEA, S.L."
     ]
   },
@@ -232751,7 +232797,8 @@
     "categoria_organismo": "ayto_madrid",
     "es_ute": true,
     "miembros_ute": [
-      "VÍAS Y CONSTRUCCIONES, S.A., ACEINSA MOVILIDAD, S.A.",
+      "VÍAS Y CONSTRUCCIONES, S.A.",
+      "ACEINSA MOVILIDAD, S.A.",
       "RETINEO INGENIERIA S.L.U."
     ]
   },
@@ -246143,8 +246190,8 @@
     "estado_xml": "resuelto",
     "estado_verificado_en": null,
     "organismo": "Área de Gobierno de Urbanismo, Medio Ambiente y Movilidad del Ayuntamiento de Madrid",
-    "importe": 20115845.1,
-    "importe_iva": 24340172.57,
+    "importe": 11225255.35,
+    "importe_iva": 13582558.97,
     "valor_estimado": 21968398.54,
     "cpv": "71240000",
     "cpv_descripcion": "Servicios de arquitectura e ingeniería",
@@ -246154,14 +246201,6 @@
       {
         "lote": "1",
         "adjudicatario": "UTE SOCIEDAD IBÉRICA DE CONSTRUCCIONES ELÉCTRICAS, S.A. y OVE ARUP & PARTNERS, S.A.U",
-        "nif_adjudicatario": null,
-        "importe": 8890589.75,
-        "importe_iva": 10757613.6,
-        "fecha_adjudicacion": "2025-08-01"
-      },
-      {
-        "lote": "1",
-        "adjudicatario": "SOCIEDAD IBÉRICA DE CONSTRUCCIONES ELÉCTRICAS, S.A. y OVE ARUP & PARTNERS, S.A.U.",
         "nif_adjudicatario": null,
         "importe": 8890589.75,
         "importe_iva": 10757613.6,
@@ -246387,7 +246426,11 @@
     "ted_publication_number": null,
     "entity_id": "ute ines ingenieros consultores sl-tpf getinsa euroestudios sl",
     "categoria_organismo": "consejerias",
-    "es_ute": true
+    "es_ute": true,
+    "miembros_ute": [
+      "INES INGENIEROS CONSULTORES, S.L",
+      "TPF GETINSA EUROESTUDIOS, S.L."
+    ]
   },
   {
     "id": "ce5f09a31feb",
@@ -249506,7 +249549,12 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": "lantania sau-gremoba sl",
-    "categoria_organismo": "aytos_junta"
+    "categoria_organismo": "aytos_junta",
+    "es_ute": true,
+    "miembros_ute": [
+      "LANTANIA S.A.U",
+      "GREMOBA, S.L."
+    ]
   },
   {
     "id": "0e8b5bc4b46b",
@@ -261450,7 +261498,12 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": "estructuras tecnicas y servicios de rehabilitacion sl compania general de construcion albaldo sa",
-    "categoria_organismo": "ayto_madrid"
+    "categoria_organismo": "ayto_madrid",
+    "es_ute": true,
+    "miembros_ute": [
+      "ESTRUCTURAS TÉCNICAS Y SERVICIOS DE REHABILITACIÓN, S.L.",
+      "COMPAÑIA GENERAL DE CONSTRUCION ALBALDO, S.A."
+    ]
   },
   {
     "id": "7b0ea447ad82",
@@ -261689,7 +261742,12 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": "obras hergon sau viasgon obras y servicioslu",
-    "categoria_organismo": "ayto_madrid"
+    "categoria_organismo": "ayto_madrid",
+    "es_ute": true,
+    "miembros_ute": [
+      "OBRAS HERGON SAU",
+      "VIASGON OBRAS Y SERVICIO,S.LU"
+    ]
   },
   {
     "id": "a104102ab966",
@@ -266484,7 +266542,12 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": "tbf espacios verdes sl aquaterra servicios infraestructuras sl",
-    "categoria_organismo": "aytos_junta"
+    "categoria_organismo": "aytos_junta",
+    "es_ute": true,
+    "miembros_ute": [
+      "TBF ESPACIOS VERDES, SL",
+      "AQUATERRA SERVICIOS INFRAESTRUCTURAS, S.L"
+    ]
   },
   {
     "id": "25b89919e77b",
@@ -269042,7 +269105,11 @@
     "ted_publication_number": null,
     "entity_id": "U19344845",
     "categoria_organismo": "distritos_madrid",
-    "es_ute": true
+    "es_ute": true,
+    "miembros_ute": [
+      "SERVEO SERVICIOS SAU",
+      "ASFALTOS VICALVARO SL"
+    ]
   },
   {
     "id": "c1e06294dc6b",
@@ -271641,7 +271708,11 @@
     "ted_publication_number": null,
     "entity_id": "U19344845",
     "categoria_organismo": "distritos_madrid",
-    "es_ute": true
+    "es_ute": true,
+    "miembros_ute": [
+      "SERVEO SERVICIOS SAU",
+      "ASFALTOS VICALVARO SL"
+    ]
   },
   {
     "id": "20ae5c968ebf",
@@ -273556,7 +273627,11 @@
     "ted_publication_number": null,
     "entity_id": "U19344845",
     "categoria_organismo": "distritos_madrid",
-    "es_ute": true
+    "es_ute": true,
+    "miembros_ute": [
+      "SERVEO SERVICIOS SAU",
+      "ASFALTOS VICALVARO SL"
+    ]
   },
   {
     "id": "16bf0a69fc03",
@@ -282179,7 +282254,12 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": "eulen sa inllama sa",
-    "categoria_organismo": "distritos_madrid"
+    "categoria_organismo": "distritos_madrid",
+    "es_ute": true,
+    "miembros_ute": [
+      "EULEN, S.A.",
+      "INLLAMA, S.A."
+    ]
   },
   {
     "id": "282a5488cf70",
@@ -288169,7 +288249,11 @@
     },
     "entity_id": "U72422108",
     "categoria_organismo": "ayto_madrid",
-    "es_ute": true
+    "es_ute": true,
+    "miembros_ute": [
+      "AREA QUATRO ARQUITECTOS S.L.P.",
+      "ESTUDIO DMDV ARQUITECTOS, S.L.P."
+    ]
   },
   {
     "id": "656346dea990",
@@ -291195,7 +291279,13 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": "U10730539",
-    "categoria_organismo": "aytos_junta"
+    "categoria_organismo": "aytos_junta",
+    "es_ute": true,
+    "miembros_ute": [
+      "VALORIZA SERVICIOS MEDIOAMBIENTALES, S.A.",
+      "OHL SERVICIOS-INGESAN, S.A.",
+      "ANDRIALA, S.L."
+    ]
   },
   {
     "id": "7e0fe20e1c7b",
@@ -294000,7 +294090,8 @@
     "categoria_organismo": "ayto_madrid",
     "es_ute": true,
     "miembros_ute": [
-      "OBRASCON HUARTE LAIN S.A., AUDECA, S.L.U.",
+      "OBRASCON HUARTE LAIN S.A.",
+      "AUDECA, S.L.U.",
       "INGENIERIA OBRAS Y TECNOLOGIA EUROPEA, S.L."
     ]
   },
@@ -314146,7 +314237,11 @@
     "ted_publication_number": null,
     "entity_id": "U19360510",
     "categoria_organismo": "distritos_madrid",
-    "es_ute": true
+    "es_ute": true,
+    "miembros_ute": [
+      "ACSA OBRAS E INFRAESTRUCTURAS SAU",
+      "AUXILIAR DE SERVICIOS Y ASISTENCIA SLU"
+    ]
   },
   {
     "id": "fd50e406948c",
@@ -315456,7 +315551,7 @@
     "es_ute": true,
     "miembros_ute": [
       "FCC MEDIO AMBIENTE, S.A.U.",
-      "SYMMETRIA OBRAS Y PROYECTOS, S.L.;"
+      "SYMMETRIA OBRAS Y PROYECTOS, S.L."
     ]
   },
   {
@@ -315571,7 +315666,8 @@
     "categoria_organismo": "ayto_madrid",
     "es_ute": true,
     "miembros_ute": [
-      "OBRASCON HUARTE LAIN S.A., AUDECA, S.L.U.",
+      "OBRASCON HUARTE LAIN S.A.",
+      "AUDECA, S.L.U.",
       "INGENIERIA OBRAS Y TECNOLOGIA EUROPEA, S.L."
     ]
   },
@@ -324404,7 +324500,8 @@
     "categoria_organismo": "ayto_madrid",
     "es_ute": true,
     "miembros_ute": [
-      "VÍAS Y CONSTRUCCIONES, S.A., ACEINSA MOVILIDAD, S.A.",
+      "VÍAS Y CONSTRUCCIONES, S.A.",
+      "ACEINSA MOVILIDAD, S.A.",
       "RETINEO INGENIERIA S.L.U."
     ]
   },
@@ -324444,7 +324541,11 @@
     "ted_publication_number": null,
     "entity_id": "U19360510",
     "categoria_organismo": "distritos_madrid",
-    "es_ute": true
+    "es_ute": true,
+    "miembros_ute": [
+      "ACSA OBRAS E INFRAESTRUCTURAS SAU",
+      "AUXILIAR DE SERVICIOS Y ASISTENCIA SLU"
+    ]
   },
   {
     "id": "c3005e44f417",
@@ -328693,7 +328794,11 @@
     "ted_publication_number": null,
     "entity_id": "U13904834",
     "categoria_organismo": "ayto_madrid",
-    "es_ute": true
+    "es_ute": true,
+    "miembros_ute": [
+      "ABECONSA SLU",
+      "FTC OBRAS Y ENERGIA SA"
+    ]
   },
   {
     "id": "7558d9e4765d",
@@ -335841,7 +335946,12 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": "ingiopsa ingenieria sl-saproinco sl",
-    "categoria_organismo": "entes_cam"
+    "categoria_organismo": "entes_cam",
+    "es_ute": true,
+    "miembros_ute": [
+      "INGIOPSA INGENIERIA, S.L.",
+      "SAPROINCO, S.L."
+    ]
   },
   {
     "id": "866a75a07747",
@@ -344992,7 +345102,12 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": "ortiz construcciones y proyectos sa gestion y ejecucion de obra civil sau",
-    "categoria_organismo": "ayto_madrid"
+    "categoria_organismo": "ayto_madrid",
+    "es_ute": true,
+    "miembros_ute": [
+      "ORTIZ CONSTRUCCIONES Y PROYECTOS SA",
+      "GESTION Y EJECUCION DE OBRA CIVIL, S.A.U."
+    ]
   },
   {
     "id": "5f7bdc515b1a",
@@ -353276,7 +353391,8 @@
     "categoria_organismo": "ayto_madrid",
     "es_ute": true,
     "miembros_ute": [
-      "OBRASCON HUARTE LAIN S.A., AUDECA, S.L.U.",
+      "OBRASCON HUARTE LAIN S.A.",
+      "AUDECA, S.L.U.",
       "INGENIERIA OBRAS Y TECNOLOGIA EUROPEA, S.L."
     ]
   },
@@ -355424,7 +355540,12 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": "urbinges ambiental sl-ambitec ingenieria y consultoria ambiental sl",
-    "categoria_organismo": "aytos_junta"
+    "categoria_organismo": "aytos_junta",
+    "es_ute": true,
+    "miembros_ute": [
+      "URBINGES AMBIENTAL S.L.",
+      "AMBITEC INGENIERIA Y CONSULTORIA AMBIENTAL SL"
+    ]
   },
   {
     "id": "fc71ed80ea1f",
@@ -357357,7 +357478,12 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": "valoriza servicios medioambientales sa paisajes sostenibles sl",
-    "categoria_organismo": "ayto_madrid"
+    "categoria_organismo": "ayto_madrid",
+    "es_ute": true,
+    "miembros_ute": [
+      "VALORIZA SERVICIOS MEDIOAMBIENTALES, S.A.",
+      "PAISAJES SOSTENIBLES, S.L."
+    ]
   },
   {
     "id": "b902d4ae8df3",
@@ -357931,7 +358057,11 @@
     "ted_publication_number": null,
     "entity_id": "U19360510",
     "categoria_organismo": "distritos_madrid",
-    "es_ute": true
+    "es_ute": true,
+    "miembros_ute": [
+      "ACSA OBRAS E INFRAESTRUCTURAS SAU",
+      "AUXILIAR DE SERVICIOS Y ASISTENCIA SLU"
+    ]
   },
   {
     "id": "0a019341ad80",
@@ -363794,7 +363924,12 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": "eulen sa inllama sa",
-    "categoria_organismo": "distritos_madrid"
+    "categoria_organismo": "distritos_madrid",
+    "es_ute": true,
+    "miembros_ute": [
+      "EULEN, S.A.",
+      "INLLAMA, S.A."
+    ]
   },
   {
     "id": "a71ddf9ede98",
@@ -366067,7 +366202,12 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": "eulen sa inllama sa",
-    "categoria_organismo": "distritos_madrid"
+    "categoria_organismo": "distritos_madrid",
+    "es_ute": true,
+    "miembros_ute": [
+      "EULEN, S.A.",
+      "INLLAMA, S.A."
+    ]
   },
   {
     "id": "5fa1d6111c2b",
@@ -366403,7 +366543,8 @@
     "categoria_organismo": "ayto_madrid",
     "es_ute": true,
     "miembros_ute": [
-      "VÍAS Y CONSTRUCCIONES, S.A., ACEINSA MOVILIDAD, S.A.",
+      "VÍAS Y CONSTRUCCIONES, S.A.",
+      "ACEINSA MOVILIDAD, S.A.",
       "RETINEO INGENIERIA S.L.U."
     ]
   },
@@ -369103,7 +369244,8 @@
     "categoria_organismo": "ayto_madrid",
     "es_ute": true,
     "miembros_ute": [
-      "VÍAS Y CONSTRUCCIONES, S.A., ACEINSA MOVILIDAD, S.A.",
+      "VÍAS Y CONSTRUCCIONES, S.A.",
+      "ACEINSA MOVILIDAD, S.A.",
       "RETINEO INGENIERIA S.L.U."
     ]
   },
@@ -370997,7 +371139,8 @@
     "categoria_organismo": "distritos_madrid",
     "es_ute": true,
     "miembros_ute": [
-      "EULEN, S.A.- OBRAS Y SERVICIOS TAGA, S.A",
+      "EULEN, S.A.",
+      "OBRAS Y SERVICIOS TAGA, S.A",
       "INLLAMA, S.A."
     ]
   },
@@ -372408,7 +372551,8 @@
     "categoria_organismo": "distritos_madrid",
     "es_ute": true,
     "miembros_ute": [
-      "EULEN, S.A.- OBRAS Y SERVICIOS TAGA, S.A",
+      "EULEN, S.A.",
+      "OBRAS Y SERVICIOS TAGA, S.A",
       "INLLAMA, S.A."
     ]
   },
@@ -372706,7 +372850,8 @@
     "categoria_organismo": "distritos_madrid",
     "es_ute": true,
     "miembros_ute": [
-      "EULEN, S.A.- OBRAS Y SERVICIOS TAGA, S.A",
+      "EULEN, S.A.",
+      "OBRAS Y SERVICIOS TAGA, S.A",
       "INLLAMA, S.A."
     ]
   },
@@ -384779,8 +384924,8 @@
     "estado_xml": "resuelto",
     "estado_verificado_en": null,
     "organismo": "Distrito de Arganzuela",
-    "importe": 8363295.15,
-    "importe_iva": 10119587.12,
+    "importe": 6285919.89,
+    "importe_iva": 7605963.06,
     "valor_estimado": 17959771.1,
     "cpv": "45000000",
     "cpv_descripcion": "Trabajos de construcción",
@@ -384799,14 +384944,6 @@
         "lote": "2",
         "adjudicatario": "UNIÓN TEMPORAL DE EMPRESAS COARSA S.A. Y LICUAS S.A.",
         "nif_adjudicatario": "U13807011",
-        "importe": 2077375.26,
-        "importe_iva": 2513624.06,
-        "fecha_adjudicacion": "2023-06-15"
-      },
-      {
-        "lote": "2",
-        "adjudicatario": "COARSA, S.A.-LICUAS, S.A.",
-        "nif_adjudicatario": "A28467306",
         "importe": 2077375.26,
         "importe_iva": 2513624.06,
         "fecha_adjudicacion": "2023-06-15"
@@ -426417,7 +426554,8 @@
     "categoria_organismo": "ayto_madrid",
     "es_ute": true,
     "miembros_ute": [
-      "OBRASCON HUARTE LAIN S.A., AUDECA, S.L.U.",
+      "OBRASCON HUARTE LAIN S.A.",
+      "AUDECA, S.L.U.",
       "INGENIERIA OBRAS Y TECNOLOGIA EUROPEA, S.L."
     ]
   },
@@ -430590,7 +430728,11 @@
     "ted_publication_number": null,
     "entity_id": "U72889686",
     "categoria_organismo": "ayto_madrid",
-    "es_ute": true
+    "es_ute": true,
+    "miembros_ute": [
+      "AEIOROS SERVICIOS, SL",
+      "ALCANDORA PUBLICIDAD, SL"
+    ]
   },
   {
     "id": "4a7998ca9c9a",
@@ -434538,7 +434680,12 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": "ortiz construcciones y proyectos sa gestion y ejecucion de obra civil sau",
-    "categoria_organismo": "ayto_madrid"
+    "categoria_organismo": "ayto_madrid",
+    "es_ute": true,
+    "miembros_ute": [
+      "ORTIZ CONSTRUCCIONES Y PROYECTOS SA",
+      "GESTION Y EJECUCION DE OBRA CIVIL, S.A.U."
+    ]
   },
   {
     "id": "aaac67e9e56d",
@@ -435073,7 +435220,12 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": "ortiz construcciones y proyectos sa gestion y ejecucion de obra civil sau",
-    "categoria_organismo": "ayto_madrid"
+    "categoria_organismo": "ayto_madrid",
+    "es_ute": true,
+    "miembros_ute": [
+      "ORTIZ CONSTRUCCIONES Y PROYECTOS SA",
+      "GESTION Y EJECUCION DE OBRA CIVIL, S.A.U."
+    ]
   },
   {
     "id": "d4de49fed5ce",
@@ -439386,7 +439538,8 @@
     "categoria_organismo": "consejerias",
     "es_ute": true,
     "miembros_ute": [
-      "AZVI, S.A.U., COTODISA OBRAS Y SERVICIOS, S.A.",
+      "AZVI, S.A.U.",
+      "COTODISA OBRAS Y SERVICIOS, S.A.",
       "OBRAS SUBTERRÁNEAS, S.A."
     ]
   },
@@ -443495,7 +443648,11 @@
     "ted_publication_number": null,
     "entity_id": "U44853257",
     "categoria_organismo": "salud",
-    "es_ute": true
+    "es_ute": true,
+    "miembros_ute": [
+      "ÁRGOLA ARQUITECTOS S.L.P.",
+      "TÉCNICA Y PROYECTOS S.A."
+    ]
   },
   {
     "id": "f52b7d336863",
@@ -448013,7 +448170,12 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": "ohl servicios-ingesan sa y obrascon huarte lain sa",
-    "categoria_organismo": "distritos_madrid"
+    "categoria_organismo": "distritos_madrid",
+    "es_ute": true,
+    "miembros_ute": [
+      "OHL SERVICIOS-INGESAN, S.A.",
+      "OBRASCÓN HUARTE LAIN, S.A."
+    ]
   },
   {
     "id": "aa4299281c63",
@@ -448197,7 +448359,12 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": "ohl servicios-ingesan sa y obrascon huarte lain sa",
-    "categoria_organismo": "distritos_madrid"
+    "categoria_organismo": "distritos_madrid",
+    "es_ute": true,
+    "miembros_ute": [
+      "OHL SERVICIOS-INGESAN, S.A.",
+      "OBRASCÓN HUARTE LAIN, S.A."
+    ]
   },
   {
     "id": "b3896c225935",
@@ -454275,7 +454442,11 @@
     "ted_publication_number": null,
     "entity_id": "ute ayesa ingenieria y arquitectura sau-centro de estudio y control del ruido sl",
     "categoria_organismo": "consejerias",
-    "es_ute": true
+    "es_ute": true,
+    "miembros_ute": [
+      "AYESA INGENIERIA Y ARQUITECTURA, S.A.U",
+      "CENTRO DE ESTUDIO Y CONTROL DEL RUIDO, S.L."
+    ]
   },
   {
     "id": "d193ac35b66a",
@@ -460938,7 +461109,7 @@
     "es_ute": true,
     "miembros_ute": [
       "FCC MEDIO AMBIENTE, S.A.U.",
-      "SOGESEL DESARROLLO Y GESTIÓN, S.L.;"
+      "SOGESEL DESARROLLO Y GESTIÓN, S.L."
     ]
   },
   {
@@ -463043,7 +463214,11 @@
     "ted_publication_number": null,
     "entity_id": "U75888545",
     "categoria_organismo": "aytos_junta",
-    "es_ute": true
+    "es_ute": true,
+    "miembros_ute": [
+      "ANDRIALA SL",
+      "MARIANO GARCÍA HERMANOS SA (MAGARSA)"
+    ]
   },
   {
     "id": "e7df3544e556",
@@ -465178,7 +465353,11 @@
     "ted_publication_number": null,
     "entity_id": "U13668025",
     "categoria_organismo": "salud",
-    "es_ute": true
+    "es_ute": true,
+    "miembros_ute": [
+      "PROYECON GALICIA, S.A.",
+      "SERVIPACK MANTENIMIENTOS INDUSTRIALES, S.L."
+    ]
   },
   {
     "id": "1bf1ee6bcb56",
@@ -484675,7 +484854,13 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": "constructora san jose sa garbialdi sa el ejidillo viveros integrales sl",
-    "categoria_organismo": "aytos_pleno"
+    "categoria_organismo": "aytos_pleno",
+    "es_ute": true,
+    "miembros_ute": [
+      "CONSTRUCTORA SAN JOSE, S.A",
+      "GARBIALDI, S.A.",
+      "EL EJIDILLO VIVEROS INTEGRALES S.L."
+    ]
   },
   {
     "id": "76ebfef500c2",
@@ -490621,7 +490806,11 @@
     "ted_publication_number": null,
     "entity_id": "U09815218",
     "categoria_organismo": "universidades",
-    "es_ute": true
+    "es_ute": true,
+    "miembros_ute": [
+      "ESTUDIOS Y PROYECTO OFINCO, SLP",
+      "ARKITOOLS, SL"
+    ]
   },
   {
     "id": "bd85f306dbf6",
@@ -493720,7 +493909,12 @@
     "ted_publication_number": null,
     "entity_id": "acsa obras e infraestructuras sau construcciones y obras llorente sau",
     "categoria_organismo": "aytos_junta",
-    "lotes": null
+    "lotes": null,
+    "es_ute": true,
+    "miembros_ute": [
+      "ACSA OBRAS E INFRAESTRUCTURAS S.A.U.",
+      "CONSTRUCCIONES Y OBRAS LLORENTE, S.A.U."
+    ]
   },
   {
     "id": "a7f61660f697",
@@ -493939,7 +494133,11 @@
     "ted_publication_number": null,
     "entity_id": "U16374530",
     "categoria_organismo": "ayto_madrid",
-    "es_ute": true
+    "es_ute": true,
+    "miembros_ute": [
+      "INTERNACIONAL BUSINESS LIMOUSINES SAU",
+      "TRANSPORTES ACCESIBLES PENNINSULARES, S.L."
+    ]
   },
   {
     "id": "13a856377a70",
@@ -495136,7 +495334,12 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": "sociedad iberica de construcciones electricas sa y sociedad iberica de construcciones electricas de seguridad sl",
-    "categoria_organismo": "aytos_junta"
+    "categoria_organismo": "aytos_junta",
+    "es_ute": true,
+    "miembros_ute": [
+      "SOCIEDAD IBÉRICA DE CONSTRUCCIONES ELÉCTRICAS, S.A.",
+      "SOCIEDAD IBÉRICA DE CONSTRUCCIONES ELÉCTRICAS DE SEGURIDAD, S.L"
+    ]
   },
   {
     "id": "a566850b2fd3",
@@ -496434,7 +496637,12 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": "azvi sau-licuas sa",
-    "categoria_organismo": "ayto_madrid"
+    "categoria_organismo": "ayto_madrid",
+    "es_ute": true,
+    "miembros_ute": [
+      "AZVI S.A.U",
+      "LICUAS SA"
+    ]
   },
   {
     "id": "3cafcff4dd8f",
@@ -502613,7 +502821,8 @@
     "categoria_organismo": "ayto_madrid",
     "es_ute": true,
     "miembros_ute": [
-      "OBRASCON HUARTE LAIN S.A., AUDECA, S.L.U.",
+      "OBRASCON HUARTE LAIN S.A.",
+      "AUDECA, S.L.U.",
       "INGENIERIA OBRAS Y TECNOLOGIA EUROPEA, S.L."
     ]
   },
@@ -508693,7 +508902,12 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": "serveo centro especial de empleo sl serveo servicios auxiliares sa",
-    "categoria_organismo": "aytos_junta"
+    "categoria_organismo": "aytos_junta",
+    "es_ute": true,
+    "miembros_ute": [
+      "SERVEO CENTRO ESPECIAL DE EMPLEO, S.L.",
+      "SERVEO SERVICIOS AUXILIARES, S.A."
+    ]
   },
   {
     "id": "3f57df63db01",
@@ -521585,7 +521799,12 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": "serveo serviciossau-sanividasl",
-    "categoria_organismo": "aytos_junta"
+    "categoria_organismo": "aytos_junta",
+    "es_ute": true,
+    "miembros_ute": [
+      "SERVEO SERVICIOS,SAU",
+      "SANIVIDA,SL"
+    ]
   },
   {
     "id": "7721e1910ef1",
@@ -523623,7 +523842,12 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": "asfaltos y pavimentos sa inesco sa",
-    "categoria_organismo": "aytos_junta"
+    "categoria_organismo": "aytos_junta",
+    "es_ute": true,
+    "miembros_ute": [
+      "ASFALTOS Y PAVIMENTOS, S.A.",
+      "INESCO, S.A."
+    ]
   },
   {
     "id": "97d3f8d8c734",
@@ -540656,7 +540880,15 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": "imesapi sa etralux sa urbalux sa edison next government srl sociedad iberica de construcciones electricas sa",
-    "categoria_organismo": "ayto_madrid"
+    "categoria_organismo": "ayto_madrid",
+    "es_ute": true,
+    "miembros_ute": [
+      "IMESAPI, S.A.",
+      "ETRALUX, S.A.",
+      "URBALUX, S.A.",
+      "EDISON NEXT GOVERNMENT, S.R.L.",
+      "SOCIEDAD IBERICA DE CONSTRUCCIONES ELECTRICAS, S.A."
+    ]
   },
   {
     "id": "913e9879e250",
@@ -545319,7 +545551,12 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": "U42895789",
-    "categoria_organismo": "ayto_madrid"
+    "categoria_organismo": "ayto_madrid",
+    "es_ute": true,
+    "miembros_ute": [
+      "FERROVIAL SERVICIOS, S.A.U.",
+      "FCC INDUSTRIAL E INFRAESTRUCTURAS ENERGÉTICAS, S.A.U."
+    ]
   },
   {
     "id": "7f03727a3591",
@@ -569078,7 +569315,11 @@
     "ted_publication_number": null,
     "entity_id": "ute fcc medio ambiente sau y valoriza servicios mediambientales sa",
     "categoria_organismo": "aytos_junta",
-    "es_ute": true
+    "es_ute": true,
+    "miembros_ute": [
+      "FCC MEDIO AMBIENTE S.A.U",
+      "VALORIZA SERVICIOS MEDIAMBIENTALES, S.A"
+    ]
   },
   {
     "id": "bdec3b368c77",
@@ -578524,32 +578765,15 @@
     "estado_xml": "resuelto",
     "estado_verificado_en": null,
     "organismo": "Área de Gobierno de Obras y Equipamientos",
-    "importe": 162563508.72,
-    "importe_iva": 196701845.56,
+    "importe": 81281754.36,
+    "importe_iva": 98350922.78,
     "valor_estimado": 117036937.77,
     "cpv": "45221000",
     "cpv_descripcion": "Trabajos de construcción",
     "duracion_meses": 29,
     "num_lotes": null,
-    "lotes": [
-      {
-        "lote": null,
-        "adjudicatario": "FERROVIAL CONSTRUCCIÓN, S.A., GESTION Y EJECUCIÓN DE OBRA CIVIL, S.A.U. y LICUAS, S.A.",
-        "nif_adjudicatario": null,
-        "importe": 81281754.36,
-        "importe_iva": 98350922.78,
-        "fecha_adjudicacion": "2025-01-28"
-      },
-      {
-        "lote": null,
-        "adjudicatario": "UTE FERROVIAL CONSTRUCCIÓN, S.A., GESTIÓN Y EJECUCIÓN DE OBRA CIVIL, S.A.U., y LICUAS, S.A., abreviadamente SOTERRAMIENTO CASTELLANA NORTE-U.T.E.",
-        "nif_adjudicatario": null,
-        "importe": 81281754.36,
-        "importe_iva": 98350922.78,
-        "fecha_adjudicacion": "2025-01-28"
-      }
-    ],
-    "adjudicatario": "FERROVIAL CONSTRUCCIÓN, S.A., GESTION Y EJECUCIÓN DE OBRA CIVIL, S.A.U. y LICUAS, S.A.",
+    "lotes": null,
+    "adjudicatario": "UTE FERROVIAL CONSTRUCCIÓN, S.A., GESTIÓN Y EJECUCIÓN DE OBRA CIVIL, S.A.U., y LICUAS, S.A., abreviadamente SOTERRAMIENTO CASTELLANA NORTE-U.T.E.",
     "nif_adjudicatario": null,
     "fecha_publicacion": "2025-02-27",
     "fecha_adjudicacion": "2025-01-28",
@@ -578562,8 +578786,14 @@
     "fecha_actualizacion": "2025-02-27T08:31:19.305Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": "ferrovial construccion sa gestion y ejecucion de obra civil sau y licuas sa",
-    "categoria_organismo": "ayto_madrid"
+    "entity_id": "ute ferrovial construccion sa gestion y ejecucion de obra civil sau y licuas sa abreviadamente soterramiento castellana norte-ute",
+    "categoria_organismo": "ayto_madrid",
+    "es_ute": true,
+    "miembros_ute": [
+      "FERROVIAL CONSTRUCCIÓN, S.A.",
+      "GESTIÓN Y EJECUCIÓN DE OBRA CIVIL, S.A.U.",
+      "LICUAS, S.A."
+    ]
   },
   {
     "id": "f10e698325b7",
@@ -578615,32 +578845,15 @@
     "estado_xml": "resuelto",
     "estado_verificado_en": null,
     "organismo": "Área de Gobierno de Obras y Equipamientos",
-    "importe": 116322272.78,
-    "importe_iva": 140749950.06,
+    "importe": 58161136.39,
+    "importe_iva": 70374975.03,
     "valor_estimado": 79726477.86,
     "cpv": "45221000",
     "cpv_descripcion": "Trabajos de construcción",
     "duracion_meses": 29,
     "num_lotes": null,
-    "lotes": [
-      {
-        "lote": null,
-        "adjudicatario": "FCC CONSTRUCCION, S.A.-PACSA SERVICIOS URBANOS Y DEL MEDIO NATURAL, S.L.-OBRAS Y SERVICIOS TAGA, S.A.",
-        "nif_adjudicatario": null,
-        "importe": 58161136.39,
-        "importe_iva": 70374975.03,
-        "fecha_adjudicacion": "2025-01-28"
-      },
-      {
-        "lote": null,
-        "adjudicatario": "UTE FCC CONSTRUCCIÓN, S.A., PACSA SERVICIOS URBANOS Y DEL MEDIO NATURAL, S.L. y OBRAS Y SERVICIOS TAGA, S.A., abreviadamente UTE PUENTE VENTAS",
-        "nif_adjudicatario": null,
-        "importe": 58161136.39,
-        "importe_iva": 70374975.03,
-        "fecha_adjudicacion": "2025-01-28"
-      }
-    ],
-    "adjudicatario": "FCC CONSTRUCCION, S.A.-PACSA SERVICIOS URBANOS Y DEL MEDIO NATURAL, S.L.-OBRAS Y SERVICIOS TAGA, S.A.",
+    "lotes": null,
+    "adjudicatario": "UTE FCC CONSTRUCCIÓN, S.A., PACSA SERVICIOS URBANOS Y DEL MEDIO NATURAL, S.L. y OBRAS Y SERVICIOS TAGA, S.A., abreviadamente UTE PUENTE VENTAS",
     "nif_adjudicatario": null,
     "fecha_publicacion": "2025-02-27",
     "fecha_adjudicacion": "2025-01-28",
@@ -578653,8 +578866,14 @@
     "fecha_actualizacion": "2025-02-27T08:16:15.885Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": "fcc construccion sa-pacsa servicios urbanos y del medio natural sl-obras y servicios taga sa",
-    "categoria_organismo": "ayto_madrid"
+    "entity_id": "ute fcc construccion sa pacsa servicios urbanos y del medio natural sl y obras y servicios taga sa abreviadamente ute puente ventas",
+    "categoria_organismo": "ayto_madrid",
+    "es_ute": true,
+    "miembros_ute": [
+      "FCC CONSTRUCCIÓN, S.A.",
+      "PACSA SERVICIOS URBANOS Y DEL MEDIO NATURAL, S.L.",
+      "OBRAS Y SERVICIOS TAGA, S.A."
+    ]
   },
   {
     "id": "f76bb8c70e05",
@@ -587870,7 +588089,12 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": "U42895789",
-    "categoria_organismo": "ayto_madrid"
+    "categoria_organismo": "ayto_madrid",
+    "es_ute": true,
+    "miembros_ute": [
+      "FERROVIAL SERVICIOS, S.A.U.",
+      "FCC INDUSTRIAL E INFRAESTRUCTURAS ENERGÉTICAS, S.A.U."
+    ]
   },
   {
     "id": "eb9cb7938d96",
@@ -595060,7 +595284,12 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": "ferrovial servicios sau y sanivida sl",
-    "categoria_organismo": "aytos_junta"
+    "categoria_organismo": "aytos_junta",
+    "es_ute": true,
+    "miembros_ute": [
+      "FERROVIAL SERVICIOS, S.A.U.",
+      "SANIVIDA, S.L."
+    ]
   },
   {
     "id": "e8d1ed25d2c6",
@@ -613667,31 +613896,14 @@
     "estado_xml": "resuelto",
     "estado_verificado_en": null,
     "organismo": "Distrito de Latina",
-    "importe": 3036254,
-    "importe_iva": 3673867.34,
+    "importe": 1518127,
+    "importe_iva": 1836933.67,
     "valor_estimado": 1596348,
     "cpv": "45313100",
     "cpv_descripcion": "Trabajos de construcción",
     "duracion_meses": 9,
     "num_lotes": null,
-    "lotes": [
-      {
-        "lote": null,
-        "adjudicatario": "GESTIÓN Y EJECUCIÓN DE OBRA CIVIL, S.A.U Y OBRAS Y SERVICIOS TAGA, S.A., UNIÓN TEMPORAL DE EMPRESAS",
-        "nif_adjudicatario": "U56986334",
-        "importe": 1518127,
-        "importe_iva": 1836933.67,
-        "fecha_adjudicacion": "2024-02-12"
-      },
-      {
-        "lote": null,
-        "adjudicatario": "OBRAS Y SERVICIOS TAGA, S.A. - GESTION Y EJECUCION DE OBRA CIVIL, S.A.U.",
-        "nif_adjudicatario": "U00000000",
-        "importe": 1518127,
-        "importe_iva": 1836933.67,
-        "fecha_adjudicacion": "2024-02-12"
-      }
-    ],
+    "lotes": null,
     "adjudicatario": "GESTIÓN Y EJECUCIÓN DE OBRA CIVIL, S.A.U Y OBRAS Y SERVICIOS TAGA, S.A., UNIÓN TEMPORAL DE EMPRESAS",
     "nif_adjudicatario": "U56986334",
     "fecha_publicacion": "2025-02-05",
@@ -640503,7 +640715,12 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": "ferrovial construccion sa ate iluminacion sl",
-    "categoria_organismo": "aytos_junta"
+    "categoria_organismo": "aytos_junta",
+    "es_ute": true,
+    "miembros_ute": [
+      "FERROVIAL CONSTRUCCIÓN, S.A",
+      "ATE ILUMINACIÓN, S.L."
+    ]
   },
   {
     "id": "39b5fa4f5041",
@@ -647219,7 +647436,12 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": "abalo arquitectura e ingenieria sl-gcabanillas arquitectossl",
-    "categoria_organismo": "aytos_junta"
+    "categoria_organismo": "aytos_junta",
+    "es_ute": true,
+    "miembros_ute": [
+      "ABALO ARQUITECTURA E INGENIERÍA, S.L.",
+      "G.CABANILLAS ARQUITECTOS,S.L."
+    ]
   },
   {
     "id": "5f6741a4124b",
@@ -657296,7 +657518,11 @@
     "ted_publication_number": null,
     "entity_id": "U75421321",
     "categoria_organismo": "aytos_junta",
-    "es_ute": true
+    "es_ute": true,
+    "miembros_ute": [
+      "MARIANO GARCIA HERMANOS SA (MAGARSA)",
+      "PAVIMENTACIONES MORALES, S.L."
+    ]
   },
   {
     "id": "7c077751fdd1",
