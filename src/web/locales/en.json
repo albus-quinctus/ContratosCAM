@@ -367,7 +367,16 @@
       "colObjeto": "Subject",
       "colEnlace": "Link",
       "verAnuncioOficial": "View official notice",
-      "masContratos": "Showing the 20 highest-value contracts out of {{total, number}}.",
+      "masContratos": {
+        "importe": {
+          "desc": "Showing the {{max}} highest-value contracts out of {{total, number}}.",
+          "asc": "Showing the {{max}} lowest-value contracts out of {{total, number}}."
+        },
+        "fecha_publicacion": {
+          "desc": "Showing the {{max}} most recent contracts out of {{total, number}}.",
+          "asc": "Showing the {{max}} oldest contracts out of {{total, number}}."
+        }
+      },
       "sociosUte": "Frequent joint venture (UTE) partners",
       "colSocio": "Company",
       "colUtes": "Shared UTEs",

@@ -27,7 +27,7 @@
 const { t } = window.I18n;
 
 const {
-  DIRECCION_ASCENDENTE, DIRECCION_DESCENDENTE, ORDEN_POR_DEFECTO, ordenarContratos, TAMANO_PAGINA,
+  DIRECCION_ASCENDENTE, DIRECCION_DESCENDENTE, ORDEN_POR_DEFECTO, ARIA_SORT, ordenarContratos, alternarOrden, TAMANO_PAGINA,
   cifrasPortada, seriesGraficas, COLUMNA_PLAZO, diaLocal, plazoAbierto,
 } = window.CalculosCAM;
 
@@ -66,12 +66,8 @@ const UNIDAD_DURACION_EN_MESES = 'MON';
 // Comienzo del nombre del CSV exportado
 const PREFIJO_CSV = 'contratoscam';
 
-// Cabeceras de la tabla que ordenan, y valor de aria-sort de cada dirección
+// Cabeceras de la tabla que ordenan
 const SELECTOR_CABECERAS_ORDEN = '.contratos-table th.sortable';
-const ARIA_SORT = Object.freeze({
-  [DIRECCION_ASCENDENTE]: 'ascending',
-  [DIRECCION_DESCENDENTE]: 'descending',
-});
 // Botón de cada fila que abre la ficha del contrato
 const SELECTOR_BOTON_FICHA = '.btn-ficha';
 
@@ -116,7 +112,7 @@ const {
   prepararDialogoDetalle,
   urlAvisarError, mostrarEstadoModal,
   normalizarTexto, contieneTerminos, variantesTermino, TEMAS, temaDeDivision,
-  prepararPorTandas, alPulsarFila, habilitarControles,
+  prepararPorTandas, alPulsarFila, habilitarControles, marcarCabecerasOrden,
 } = window.Comun;
 
 // Cómo se calcula cada gráfica (se indica en su pie), por id de su canvas
@@ -1305,10 +1301,8 @@ function poblarSelectorOrden() {
 function marcarOrden() {
   poblarSelectorOrden();
   document.getElementById(ID_SELECTOR_ORDEN).value = valorOrden(estado.ordenCol, estado.ordenDir);
-  document.querySelectorAll(SELECTOR_CABECERAS_ORDEN).forEach(th => {
-    if (th.dataset.col === estado.ordenCol) th.setAttribute('aria-sort', ARIA_SORT[estado.ordenDir]);
-    else th.removeAttribute('aria-sort');
-  });
+  marcarCabecerasOrden(
+    document.querySelectorAll(SELECTOR_CABECERAS_ORDEN), estado.ordenCol, ARIA_SORT[estado.ordenDir]);
 }
 
 /** @param {URLSearchParams} parametros - Toma de ellos el orden de la tabla, si es válido */
@@ -1329,13 +1323,9 @@ function inicializarOrdenacion() {
   });
   document.querySelectorAll(SELECTOR_CABECERAS_ORDEN).forEach(th => {
     th.querySelector('button').addEventListener('click', () => {
-      const col = th.dataset.col;
-      if (estado.ordenCol === col) {
-        estado.ordenDir = estado.ordenDir === DIRECCION_ASCENDENTE ? DIRECCION_DESCENDENTE : DIRECCION_ASCENDENTE;
-      } else {
-        estado.ordenCol = col;
-        estado.ordenDir = DIRECCION_ASCENDENTE;
-      }
+      const orden = alternarOrden({ col: estado.ordenCol, dir: estado.ordenDir }, th.dataset.col);
+      estado.ordenCol = orden.col;
+      estado.ordenDir = orden.dir;
       marcarOrden();
       ordenarYPintar();
     });

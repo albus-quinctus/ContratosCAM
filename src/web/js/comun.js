@@ -343,6 +343,19 @@ function alPulsarFila(tbody, alPulsar) {
 }
 
 /**
+ * Marca con aria-sort la cabecera que ordena una tabla y se lo quita a las demás.
+ * @param {Iterable<HTMLElement>} cabeceras - Con su columna en data-col
+ * @param {string} col - Columna que ordena
+ * @param {string} ariaSort - Ver CalculosCAM.ARIA_SORT
+ */
+function marcarCabecerasOrden(cabeceras, col, ariaSort) {
+  for (const th of cabeceras) {
+    if (th.dataset.col === col) th.setAttribute('aria-sort', ariaSort);
+    else th.removeAttribute('aria-sort');
+  }
+}
+
+/**
  * Clase CSS del badge de tipo de contrato (ver CLASES_TIPO).
  * @param {string|null} tipo
  * @returns {string}
@@ -564,6 +577,7 @@ window.Comun = Object.freeze({
   prepararPorTandas,
   habilitarControles,
   alPulsarFila,
+  marcarCabecerasOrden,
   badgeClass,
   textoFechaDatos,
   mostrarFechaActualizacion,

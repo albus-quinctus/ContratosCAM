@@ -20,6 +20,11 @@
 const DIRECCION_ASCENDENTE = 'asc';
 const DIRECCION_DESCENDENTE = 'desc';
 const ORDEN_POR_DEFECTO = Object.freeze({ col: 'fecha_publicacion', dir: DIRECCION_DESCENDENTE });
+// Valor de aria-sort de la cabecera que ordena, según la dirección
+const ARIA_SORT = Object.freeze({
+  [DIRECCION_ASCENDENTE]: 'ascending',
+  [DIRECCION_DESCENDENTE]: 'descending',
+});
 
 // Idioma con el que se comparan los textos al ordenar. El comparador se crea una
 // sola vez: hacerlo en cada comparación es mucho más lento
@@ -360,6 +365,18 @@ function ordenarContratos(contratos, col, dir) {
 }
 
 /**
+ * Orden que resulta de pulsar una cabecera: la que ya ordena cambia de
+ * dirección y otra empieza en ascendente.
+ * @param {{ col: string, dir: string }} orden - El actual
+ * @param {string} col - Columna pulsada
+ * @returns {{ col: string, dir: string }}
+ */
+function alternarOrden(orden, col) {
+  const invertir = orden.col === col && orden.dir === DIRECCION_ASCENDENTE;
+  return { col, dir: invertir ? DIRECCION_DESCENDENTE : DIRECCION_ASCENDENTE };
+}
+
+/**
  * Primera página de la tabla con el orden por defecto.
  * @param {object[]} contratos - Contratos del listado (no se modifica)
  * @returns {object[]}
@@ -447,8 +464,10 @@ globalThis.CalculosCAM = Object.freeze({
   DIRECCION_ASCENDENTE,
   DIRECCION_DESCENDENTE,
   ORDEN_POR_DEFECTO,
+  ARIA_SORT,
   compararTextos,
   ordenarContratos,
+  alternarOrden,
   COLUMNA_PLAZO,
   diaLocal,
   plazoAbierto,

@@ -547,13 +547,13 @@ main[tabindex="-1"]:focus { outline: none; }
   border-bottom: 1px solid var(--color-rule);
 }
 
-.contratos-table th.sortable {
+th.sortable {
   cursor: pointer;
   -webkit-user-select: none;
   user-select: none;
 }
 
-.contratos-table th.sortable:hover { color: var(--color-primary); }
+th.sortable:hover { color: var(--color-primary); }
 
 /* La cabecera que ordena es un botón con el aspecto del resto */
 .boton-orden {
@@ -572,17 +572,17 @@ main[tabindex="-1"]:focus { outline: none; }
 
 .boton-orden:disabled { opacity: .4; cursor: default; }
 
-.contratos-table th.sortable .sort-icon {
+th.sortable .sort-icon {
   opacity: .35;
   font-size: .7rem;
   margin-left: .15rem;
   transition: opacity var(--transition);
 }
 
-.contratos-table th[aria-sort="ascending"] .sort-icon::after { content: '▲'; font-size: .6rem; }
-.contratos-table th[aria-sort="descending"] .sort-icon::after { content: '▼'; font-size: .6rem; }
+th[aria-sort="ascending"] .sort-icon::after { content: '▲'; font-size: .6rem; }
+th[aria-sort="descending"] .sort-icon::after { content: '▼'; font-size: .6rem; }
 
-.contratos-table th[aria-sort] .sort-icon {
+th[aria-sort] .sort-icon {
   opacity: 1;
   font-size: 0; /* Oculta el ↕ original */
   color: var(--color-primary);
