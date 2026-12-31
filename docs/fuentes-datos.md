@@ -57,7 +57,7 @@ El feed Atom usa el estándar CODICE (Common Data Interface for Contracting Enti
 |-----------|------------------|-------|
 | `cbc:ContractFolderID` | `expediente` | Número de expediente |
 | `cac:ProcurementProject/cbc:Name` | `objeto` | Descripción del contrato |
-| `cac:ProcurementProject/cbc:TypeCode` | `tipo` | Código de tipo de contrato (ContractCode) |
+| `cac:ProcurementProject/cbc:TypeCode` | `tipo` | Código de tipo de contrato (SyndicationContractCode) |
 | `cac:ProcurementProject/cbc:SubTypeCode` | `subtipo` | Código de subtipo |
 | `cbc:ProcedureCode` | `procedimiento` | Código de procedimiento |
 | `cac:PartyName/cbc:Name` | `organismo` | Nombre del órgano de contratación |

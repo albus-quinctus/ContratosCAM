@@ -23,7 +23,7 @@ export const CAMPO_ORIGEN = 'origen_campos';
  * (origen_campos.<campo>.fuente || fuente), porque cada una tiene sus listas:
  *
  *   campo          PLACSP                                     TED
- *   tipo           ContractCode-2.08                          NC_CONTRACT_NATURE
+ *   tipo           SyndicationContractCode-2.07               NC_CONTRACT_NATURE
  *   procedimiento  SyndicationTenderingProcessCode-2.13       PR_PROC
  *   tramitacion    DiligenceTypeCode-1.04                     (no la publica)
  *   estado_xml     SyndicationContractFolderStatusCode-2.04   TD_DOCUMENT_TYPE

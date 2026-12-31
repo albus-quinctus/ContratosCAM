@@ -93,18 +93,19 @@ console.log('\n📋 Tests: LISTAS_OFICIALES');
     assert(`${lista.id}: se descarga por https`, lista.url.startsWith('https://'), true);
     assert(`${lista.id}: el fichero lleva la versión`, path.basename(lista.fichero).includes(`-${lista.version}.`), true);
   }
-  assertDeep('contenido de ContractCode 2.08', leerCopia(LISTA.TIPOS_PLACSP), {
+  assertDeep('contenido de SyndicationContractCode 2.07', leerCopia(LISTA.TIPOS_PLACSP), {
     '1': 'Suministros',
     '2': 'Servicios',
     '3': 'Obras',
     '7': 'Administrativo especial',
     '8': 'Privado',
     '21': 'Gestión de Servicios Públicos',
-    '22': 'Concesión de Servicios',
+    '22': 'Concesión de servicios',
     '31': 'Concesión de Obras Públicas',
-    '32': 'Concesión de Obras',
+    '32': 'Concesión de obras',
     '40': 'Colaboración entre el sector público y sector privado',
     '50': 'Patrimonial',
+    '999': 'Otros',
   });
   assertDeep('contenido de NC_CONTRACT_NATURE', leerCopia(LISTA.TIPOS_TED), {
     '1': 'Obras',
@@ -174,10 +175,10 @@ console.log('\n📋 Tests: comprobar-listas.js --directorio');
     [true, true]);
 
   restaurar();
-  fs.writeFileSync(indice, `${enlaces}\n<a href="ContractCode-2.09.gc">ContractCode</a>`, 'utf-8');
+  fs.writeFileSync(indice, `${enlaces}\n<a href="SyndicationContractCode-2.09.gc">SyndicationContractCode</a>`, 'utf-8');
   const versionNueva = ejecutar();
   assert('una versión nueva en el índice: termina con error', versionNueva.status, 1);
-  assert('…y la dice', versionNueva.stdout.includes('en el índice: 2.08, 2.09'), true);
+  assert('…y la dice', versionNueva.stdout.includes('en el índice: 2.07, 2.09'), true);
 
   restaurar();
   fs.rmSync(fichero(LISTA.PROCEDIMIENTOS_PLACSP));

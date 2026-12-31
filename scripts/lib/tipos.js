@@ -23,9 +23,11 @@ export const TIPO = Object.freeze({
 export const TIPOS_VALIDOS = Object.freeze(Object.values(TIPO));
 
 /**
- * Tipos de contrato según PLACSP ContractCode.
- * Fuente: http://contrataciondelestado.es/codice/cl/2.08/ContractCode-2.08.gc
+ * Tipos de contrato según PLACSP SyndicationContractCode, la lista de los feeds de sindicación.
+ * Fuente: https://contrataciondelestado.es/codice/cl/2.07/SyndicationContractCode-2.07.gc
  * (copia en tests/fixtures/codice/, comprobada en scripts/_qa-tipos.js)
+ *
+ * Los códigos que la lista reconoce pero que no dicen el tipo se traducen a null.
  */
 export const TIPOS_PLACSP = Object.freeze({
   '1': TIPO.SUMINISTROS,
@@ -39,6 +41,7 @@ export const TIPOS_PLACSP = Object.freeze({
   '32': TIPO.CONCESION_OBRAS, // Concesión de obras (LCSP)
   '40': TIPO.COLABORACION_PUBLICO_PRIVADA,
   '50': TIPO.PATRIMONIAL,
+  '999': null, // Otros: no dice el tipo. El código queda en `tipo_codigo`
 });
 
 /**
