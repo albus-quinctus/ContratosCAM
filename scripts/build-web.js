@@ -9,7 +9,9 @@
  * - Genera los datos que lee la web (_site/data/web/): el listado de cada año
  *   y sus objetos, su detalle en trozos, y los resúmenes con los que se pintan la
  *   portada y el ranking antes de bajar los listados (ver
- *   scripts/lib/datos-web.js). Solo escribe en _site/; los datos de data/ no se
+ *   scripts/lib/datos-web.js). También el resumen de la pestaña de
+ *   administraciones del ranking y el municipio de cada órgano municipal, que se
+ *   piden al usarlos. Solo escribe en _site/; los datos de data/ no se
  *   modifican.
  * - Pide por adelantado, desde la cabecera de la portada y del ranking, los
  *   listados de los años por defecto.
@@ -54,11 +56,12 @@ import {
   resumenPortada, resumenRankingWeb, completitudWeb, primeraFechaMenor,
   DIR_ORGANISMOS, ARCHIVO_INDICE_ORGANISMOS, resumenOrganismosWeb,
   ARCHIVO_INDICE_AYUNTAMIENTOS, DIR_AYUNTAMIENTOS, resumenAyuntamientosWeb, anotarEmpresasDeLotes,
+  ARCHIVO_RESUMEN_ADMINISTRACIONES, resumenAdministracionesWeb, ARCHIVO_MUNICIPIOS_ORGANOS, municipiosDeOrganosWeb,
   RUTA_DESCARGAS, ARCHIVO_INDICE_DESCARGAS, csvDeArchivo, indiceDescargas,
   DIR_CSV_ORGANISMOS, DIR_CSV_AYUNTAMIENTOS, csvDeContratos, nombreCsvFicha,
 } from './lib/datos-web.js';
 import { ayuntamientoDeOrgano } from './lib/municipios.js';
-import { CalculosCAM, RankingCAM, Comun, EstadoUrl } from './lib/calculos-web.js';
+import { CalculosCAM, RankingCAM, AdministracionesCAM, Comun, EstadoUrl } from './lib/calculos-web.js';
 import { anotarDuplicados } from './lib/duplicados.js';
 import { EntityResolver } from './lib/entity-resolver.js';
 import { RUTA_FEEDS, ARCHIVO_INDICE_FEEDS, feedsWeb } from './lib/feeds-web.js';
@@ -226,7 +229,7 @@ function leerRegistroEmpresas() {
  * año, más su índice, los resúmenes de la portada y del ranking, los
  * indicadores y la completitud) a partir de los contratos publicados. Las copias de un
  * contrato pueden estar en años distintos, así que se leen todos antes.
- * @returns {{ generadoEn: string|null, fichasOrganismos: object[], fichasAyuntamientos: object[], porAnio: Array<{ entrada: object, contratos: object[] }>, filas: object[], porDefecto: string[], organismos: string[], numListados: number, numTrozos: number, bytes: number, bytesResumen: number, bytesResumenRanking: number, bytesIndicadores: number, bytesCompletitud: number, numOrganismos: number, bytesIndiceOrganismos: number, bytesMayorOrganismo: number, ayuntamientos: string[], bytesAyuntamientos: number, bytesMayorAyuntamiento: number }}
+ * @returns {{ generadoEn: string|null, fichasOrganismos: object[], fichasAyuntamientos: object[], porAnio: Array<{ entrada: object, contratos: object[] }>, filas: object[], porDefecto: string[], organismos: string[], numListados: number, numTrozos: number, bytes: number, bytesResumen: number, bytesResumenRanking: number, bytesAdministraciones: number, bytesMunicipios: number, bytesIndicadores: number, bytesCompletitud: number, numOrganismos: number, bytesIndiceOrganismos: number, bytesMayorOrganismo: number, ayuntamientos: string[], bytesAyuntamientos: number, bytesMayorAyuntamiento: number }}
  */
 function generarDatosWeb() {
   let bytes = 0;
@@ -266,6 +269,11 @@ function generarDatosWeb() {
   const bytesResumenRanking = escribirJson(path.join(SALIDA_DATOS_WEB_DIR, ARCHIVO_RESUMEN_RANKING),
     resumenRankingWeb(porDefecto, generadoEn, RankingCAM));
   bytes += bytesResumenRanking;
+  const bytesAdministraciones = escribirJson(path.join(SALIDA_DATOS_WEB_DIR, ARCHIVO_RESUMEN_ADMINISTRACIONES),
+    resumenAdministracionesWeb(porDefecto, generadoEn, AdministracionesCAM));
+  const bytesMunicipios = escribirJson(path.join(SALIDA_DATOS_WEB_DIR, ARCHIVO_MUNICIPIOS_ORGANOS),
+    municipiosDeOrganosWeb(filasTodas));
+  bytes += bytesAdministraciones + bytesMunicipios;
   const indicadores = calcularIndicadores(todos, generadoEn, CalculosCAM);
   const bytesIndicadores = escribirJson(path.join(SALIDA_DATOS_WEB_DIR, ARCHIVO_INDICADORES), indicadores);
   bytes += bytesIndicadores;
@@ -283,7 +291,7 @@ function generarDatosWeb() {
   return {
     generadoEn, porAnio: porAnioAnotado, filas: filasTodas,
     porDefecto: indice.porDefecto, numListados: entradasIndice.length, numTrozos, bytes,
-    bytesResumen, bytesResumenRanking, bytesIndicadores, bytesCompletitud,
+    bytesResumen, bytesResumenRanking, bytesAdministraciones, bytesMunicipios, bytesIndicadores, bytesCompletitud,
     fichasOrganismos: organismos.indice.organismos,
     fichasAyuntamientos: ayuntamientos.indice.ayuntamientos,
     organismos: organismos.indice.organismos.map(o => o.nombre),
@@ -482,6 +490,8 @@ function main() {
   console.log(`   Datos web: ${datosWeb.numListados} listados, ${datosWeb.numTrozos} trozos de detalle (${(datosWeb.bytes / BYTES_POR_MB).toFixed(1)} MB)`);
   console.log(`   Resumen de la portada: ${(datosWeb.bytesResumen / BYTES_POR_KB).toFixed(1)} KB`);
   console.log(`   Resumen del ranking: ${(datosWeb.bytesResumenRanking / BYTES_POR_KB).toFixed(1)} KB`);
+  console.log(`   Resumen de administraciones: ${(datosWeb.bytesAdministraciones / BYTES_POR_KB).toFixed(1)} KB; ` +
+    `municipios de los órganos ${(datosWeb.bytesMunicipios / BYTES_POR_KB).toFixed(1)} KB`);
   console.log(`   Indicadores: ${(datosWeb.bytesIndicadores / BYTES_POR_KB).toFixed(1)} KB`);
   console.log(`   Completitud: ${(datosWeb.bytesCompletitud / BYTES_POR_KB).toFixed(1)} KB`);
   console.log(`   Organismos: ${datosWeb.numOrganismos} fichas; índice ${(datosWeb.bytesIndiceOrganismos / BYTES_POR_KB).toFixed(1)} KB, ` +

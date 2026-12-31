@@ -1126,6 +1126,225 @@ body:has(dialog.modal[open]) { overflow: hidden; }
    PÁGINA DE RANKING — Estilos específicos
    ═══════════════════════════════════════════════════════════════════════════ */
 
+/* ── Pestañas del ranking ────────────────────────────────────────────────── */
+.pestanas {
+  display: flex;
+  margin-top: .75rem;
+  border-bottom: 1px solid var(--color-rule);
+}
+
+.pestana {
+  padding: .55rem .9rem;
+  font-family: var(--font-sans);
+  font-size: .85rem;
+  font-weight: 600;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  border: none;
+  border-bottom: 3px solid transparent;
+  background: none;
+  color: var(--color-text-soft);
+  cursor: pointer;
+}
+
+.pestana[aria-selected="true"] {
+  border-bottom-color: var(--color-primary);
+  color: var(--color-text);
+}
+
+/* ── Administraciones: reparto y desglose ────────────────────────────────── */
+.adm { padding: 1rem 0 2.5rem; }
+.adm .apertura-titular { font-size: 1.75rem; }
+.adm-frase { color: var(--color-text-soft); margin-bottom: .9rem; }
+.adm .notas { margin-top: 1.25rem; }
+
+/* Opciones excluyentes, pegadas */
+.conmutador { display: flex; flex-wrap: wrap; }
+
+.conmutador button {
+  margin-left: -1px;
+  padding: .3rem .7rem;
+  font-family: var(--font-sans);
+  font-size: .82rem;
+  border: 1px solid var(--color-rule);
+  background: var(--color-surface);
+  color: var(--color-text);
+  cursor: pointer;
+}
+
+.conmutador button[aria-pressed="true"] {
+  background: var(--color-rule);
+  color: var(--color-surface);
+}
+
+/* Color de cada gran administración, en la barra y en la leyenda */
+.bloque-color--comunidad          { --color-bloque: var(--color-primary); --color-bloque-texto: var(--color-surface); }
+.bloque-color--ayuntamientoMadrid { --color-bloque: var(--color-rule);    --color-bloque-texto: var(--color-surface); }
+.bloque-color--restoAyuntamientos { --color-bloque: #5b6170;              --color-bloque-texto: var(--color-surface); }
+.bloque-color--universidades      { --color-bloque: #9a9488;              --color-bloque-texto: var(--color-text); }
+.bloque-color--estado             { --color-bloque: #b08d57;              --color-bloque-texto: var(--color-text); }
+.bloque-color--otros              { --color-bloque: var(--color-border-strong); --color-bloque-texto: var(--color-text); }
+
+.reparto {
+  display: flex;
+  gap: 2px;
+  height: 46px;
+  margin: .75rem 0;
+  border: 1px solid var(--color-rule);
+}
+
+.reparto button {
+  container-type: inline-size;
+  flex-basis: 0;
+  min-width: 6px;
+  overflow: hidden;
+  padding: 0 .4rem;
+  font-family: var(--font-sans);
+  font-size: .75rem;
+  font-weight: 700;
+  text-align: left;
+  white-space: nowrap;
+  border: none;
+  background: var(--color-bloque);
+  color: var(--color-bloque-texto);
+  cursor: pointer;
+}
+
+/* Si el porcentaje no cabe en su bloque, no se escribe (está en la leyenda) */
+@container (max-width: 2.75rem) {
+  .reparto button span { visibility: hidden; }
+}
+
+.reparto button[aria-pressed="true"] {
+  outline: 3px solid var(--color-rule);
+  outline-offset: -3px;
+  box-shadow: inset 0 -6px 0 var(--color-bg);
+}
+
+.reparto button:focus-visible,
+.reparto-leyenda button:focus-visible { outline: 3px solid var(--color-primary); outline-offset: -3px; }
+
+.reparto-leyenda {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+  gap: .75rem 1.25rem;
+  list-style: none;
+}
+
+.reparto-leyenda li { display: flex; }
+
+.reparto-leyenda button {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  width: 100%;
+  padding: .4rem .5rem .5rem;
+  font-family: var(--font-sans);
+  font-size: .85rem;
+  text-align: left;
+  border: none;
+  border-top: 3px solid var(--color-bloque);
+  background: none;
+  color: var(--color-text);
+  cursor: pointer;
+}
+
+.reparto-leyenda button:hover,
+.reparto-leyenda button[aria-pressed="true"] { background: var(--color-highlight); }
+.reparto-leyenda button[aria-pressed="true"] { box-shadow: inset 0 -2px 0 var(--color-rule); }
+
+.reparto-porcentaje {
+  font-family: var(--font-serif);
+  font-size: 1.35rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.reparto-cifras { color: var(--color-text-muted); font-size: .8rem; }
+.reparto-ver { margin-top: auto; padding-top: .25rem; font-size: .75rem; font-weight: 600; color: var(--color-primary); }
+
+.adm-destacado {
+  margin: 1rem 0 0;
+  padding-left: .9rem;
+  border-left: 3px solid var(--color-primary);
+  font-family: var(--font-serif);
+  font-size: 1.15rem;
+  line-height: 1.4;
+}
+
+.adm-desglose {
+  margin-top: 1.5rem;
+  padding-top: .75rem;
+  border-top: 3px double var(--color-rule);
+}
+
+.adm-desglose h3 { font-family: var(--font-serif); font-size: 1.35rem; }
+.adm-desglose-descripcion { color: var(--color-text-muted); font-size: .85rem; }
+
+.adm-vistas {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .5rem 1rem;
+  margin-top: .6rem;
+  font-size: .85rem;
+  color: var(--color-text-muted);
+}
+
+.adm-tabla {
+  width: 100%;
+  margin-top: .75rem;
+  border-collapse: collapse;
+  table-layout: fixed;
+  font-size: .9rem;
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+.adm-tabla th {
+  padding: .35rem .4rem;
+  font-size: .72rem;
+  font-weight: 700;
+  letter-spacing: .08em;
+  text-align: left;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+  border-bottom: 1px solid var(--color-rule);
+}
+
+.adm-tabla td { padding: .5rem .4rem; border-bottom: 1px solid var(--color-border); overflow-wrap: anywhere; }
+.adm-tabla thead td { border-bottom-color: var(--color-rule); }
+.adm-tabla tbody tr:hover { background: var(--color-highlight); }
+
+.adm-tabla .adm-col-pos      { width: 3rem; text-align: right; font-family: var(--font-serif); color: var(--color-text-muted); }
+.adm-tabla .adm-col-barra    { width: 40%; }
+.adm-tabla .adm-col-cifra    { width: 7.5rem; text-align: right; white-space: nowrap; }
+
+.adm-barra { height: 10px; background: var(--color-border); }
+.adm-barra span { display: block; height: 100%; min-width: 2px; background: var(--color-rule); }
+.adm-tabla tbody tr:first-child .adm-barra span { background: var(--color-primary); }
+
+.adm-mas { margin-top: .75rem; }
+
+/* La barra pasa debajo del nombre y solo se ve la cifra del criterio elegido */
+@media (max-width: 760px) {
+  .adm-tabla,
+  .adm-tabla tbody { display: block; }
+  .adm-tabla thead,
+  .adm-tabla--contratos .adm-col-importe,
+  .adm-tabla--importe .adm-col-contratos { display: none; }
+  .adm-tabla tbody tr {
+    display: grid;
+    grid-template-columns: 2rem minmax(0, 1fr) auto;
+    column-gap: .5rem;
+    padding: .5rem 0;
+    border-bottom: 1px solid var(--color-border);
+  }
+  .adm-tabla td { padding: 0; border: none; }
+  .adm-tabla .adm-col-pos,
+  .adm-tabla .adm-col-cifra { width: auto; }
+  .adm-tabla .adm-col-barra { grid-column: 2 / -1; grid-row: 2; width: auto; margin-top: .35rem; }
+}
+
 /* ── Controles del ranking ───────────────────────────────────────────────── */
 .ranking-controls { padding: 1.25rem 0 .5rem; }
 

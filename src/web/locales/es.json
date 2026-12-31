@@ -309,6 +309,11 @@
     "tituloAbiertas": "Licitaciones abiertas ahora"
   },
   "ranking": {
+    "pestanas": {
+      "aria": "Secciones del ranking",
+      "empresas": "Empresas",
+      "administraciones": "Administraciones"
+    },
     "medalla": "Entre los {{puesto}} primeros",
     "heroAria": "Introducción al ranking",
     "antetitulo": "Quién recibe los contratos",
@@ -386,6 +391,67 @@
     },
     "entradillaCifras_one": "Del 1 de enero al {{fecha}} de {{anio}} consta {{count, number}} contrato con fecha de publicación en ese año. El ranking suma los que ya tienen adjudicatario.",
     "entradillaCifras_other": "Del 1 de enero al {{fecha}} de {{anio}} constan {{count, number}} contratos con fecha de publicación en ese año. El ranking suma los que ya tienen adjudicatario."
+  },
+  "administraciones": {
+    "titulo": "¿Quién firma los contratos públicos en Madrid?",
+    "frase": "{{contratos}} y {{importe}} adjudicados, firmados por {{organismos}}. {{periodo}} Pulsa un bloque para ver su desglose.",
+    "numOrganismos_one": "{{count, number}} organismo",
+    "numOrganismos_other": "{{count, number}} organismos",
+    "numMunicipios_one": "{{count, number}} municipio",
+    "numMunicipios_other": "{{count, number}} municipios",
+    "criteriosAria": "Ordenar y repartir por",
+    "criterios": {
+      "contratos": "Por nº de contratos",
+      "importe": "Por importe"
+    },
+    "repartoAria": "Reparto entre las grandes administraciones",
+    "bloqueAria": "{{nombre}}: {{porcentaje}}",
+    "menosDeUno": "<1 %",
+    "verDesglose": "Ver desglose",
+    "desgloseAbajo": "Desglose abajo ↓",
+    "destacado": {
+      "contratos": "{{nombre}}: es el bloque que más contratos firma ({{contratos}} del total) y suma {{importe}} del importe adjudicado.",
+      "importe": "{{nombre}}: es el bloque que más importe reúne ({{importe}} del total) con {{contratos}} de los contratos."
+    },
+    "desglose": "Desglose",
+    "vistasAria": "Agrupar por",
+    "vistas": {
+      "municipio": "Por municipio",
+      "organismo": "Por organismo"
+    },
+    "notaMunicipio": "Solo el ayuntamiento y sus órganos; sin sus empresas, organismos autónomos ni mancomunidades.",
+    "colPosicion": "Posición",
+    "colMunicipio": "Municipio",
+    "colAdjudicado": "Adjudicado",
+    "tablaCaption": "{{nombre}}: contratos e importe adjudicado, {{criterio}}",
+    "verMas": "Ver {{count, number}} más (de {{faltan}} que faltan)",
+    "nota": "Importe adjudicado sin IVA. No suma los contratos anulados, las copias de otra publicación ni el techo de los acuerdos marco.",
+    "bloques": {
+      "comunidad": {
+        "nombre": "Comunidad de Madrid",
+        "descripcion": "Consejerías, hospitales y SERMAS, y entes y agencias de la Comunidad"
+      },
+      "ayuntamientoMadrid": {
+        "nombre": "Ayuntamiento de Madrid",
+        "descripcion": "Áreas de gobierno y distritos"
+      },
+      "restoAyuntamientos": {
+        "nombre": "Resto de ayuntamientos",
+        "descripcion": "Los demás municipios, las empresas municipales y las mancomunidades"
+      },
+      "universidades": {
+        "nombre": "Universidades públicas",
+        "descripcion": "Universidades"
+      },
+      "estado": {
+        "nombre": "Administración General del Estado",
+        "descripcion": "Organismos estatales"
+      },
+      "otros": {
+        "nombre": "Otros organismos",
+        "descripcion": "Investigación y fundaciones, desarrollo rural, sector ferroviario y sin clasificar"
+      }
+    }
   },
   "footer": {
     "fuentes": "Datos procedentes de la <a href=\"https://contrataciondelestado.es\" target=\"_blank\" rel=\"noopener noreferrer\">Plataforma de Contratación del Sector Público (PLACSP)</a> y, para 2016 y 2017, de <a href=\"https://ted.europa.eu\" target=\"_blank\" rel=\"noopener noreferrer\">TED (Diario Oficial de la Unión Europea)</a>. Reutilización amparada por la <a href=\"https://www.boe.es/buscar/act.php?id=BOE-A-2007-19814\" target=\"_blank\" rel=\"noopener noreferrer\">Ley 37/2007</a>.",
