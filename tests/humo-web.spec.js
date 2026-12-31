@@ -54,6 +54,9 @@ const CELDA_ENLACE_RANKING = 'td.modal-contrato-link';
 // Columnas del CSV exportado, tal como se publican (se escriben aquí a propósito:
 // el test avisa si cambian)
 const CABECERA_CSV = 'id;expediente;objeto;tipo;procedimiento;estado;organismo;categoria_organismo;cpv;importe;importe_iva;valor_estimado;acuerdo_marco;avisos_importe;duplicado_de;fuera_de_totales;adjudicatario;nif_adjudicatario;reparto_lotes;fecha_publicacion;fecha_adjudicacion;url_origen';
+// Celda de la portada en la que se pulsa para abrir una ficha: en el centro de
+// la fila está el estado, que al pulsarlo se explica en vez de abrirla
+const CELDA_QUE_ABRE_FICHA = '#tabla-body tr .col-organismo';
 // Una fila del CSV con la URL del anuncio al final (campo url_origen)
 const FILA_CSV_CON_URL = /;https?:\/\/[^;\r\n]+\r?$/m;
 const BOM = '\uFEFF';
@@ -162,7 +165,7 @@ for (const pagina of PAGINAS_INDICE) {
   test(`${pagina.ruta}: la ficha de un contrato carga su detalle y enlaza al anuncio`, async ({ page }) => {
     const errores = await abrirSinGraficas(page, pagina.ruta);
     await comprobarDatosCargados(page, pagina);
-    await page.locator('#tabla-body tr').first().click();
+    await page.locator(CELDA_QUE_ABRE_FICHA).first().click();
     // El último es el del propio contrato: antes van los de sus otras publicaciones
     await expect(page.locator(ENLACE_ANUNCIO).last()).toHaveText(leerTraducciones(pagina.idioma).indice.detalle.verAnuncio);
     expect(errores).toEqual([]);
@@ -183,7 +186,7 @@ for (const { nombre, responder } of FALLOS_DETALLE) {
     await page.route(ARCHIVOS_CHART, cortar => cortar.abort());
     await page.goto(PAGINAS[0].ruta);
     await comprobarDatosCargados(page, PAGINAS[0]);
-    await page.locator('#tabla-body tr').first().click();
+    await page.locator(CELDA_QUE_ABRE_FICHA).first().click();
     await expect(page.locator('#modal-content')).toContainText(leerTraducciones(PAGINAS[0].idioma).comun.errorCargaDetalle);
     await expect(page.locator(ENLACE_ANUNCIO)).toHaveCount(0);
     expect(errores).toEqual([]);
@@ -691,7 +694,7 @@ test('la portada ordena con el teclado y lo indica con aria-sort', async ({ page
   await expect(page.locator('th[aria-sort]')).toHaveCount(1);
   const iconos = page.locator('.sort-icon');
   await expect(page.locator('.sort-icon[aria-hidden="true"]')).toHaveCount(await iconos.count());
-  await page.locator(`${CABECERA_IMPORTE} button`).focus();
+  await page.locator(`${CABECERA_IMPORTE} .boton-orden`).focus();
   await page.keyboard.press('Enter');
   await expect(page.locator(CABECERA_IMPORTE)).toHaveAttribute('aria-sort', 'ascending');
   await expect(page.locator(CABECERA_FECHA)).not.toHaveAttribute('aria-sort');
@@ -718,6 +721,8 @@ for (const pagina of PAGINAS_ESPANOL) {
       await page.keyboard.press('Tab');
       expect(await dondeEstaElFoco(page)).not.toBe('fuera');
     }
+    // Con el foco en un término, el primer Escape solo cerraría su definición
+    await page.locator(CERRAR_DETALLE).focus();
     await page.keyboard.press('Escape');
     await expect(dialogo).toBeHidden();
     await expect(boton).toBeFocused();
@@ -1200,7 +1205,7 @@ test('una ficha abierta antes de que lleguen los objetos muestra el suyo', async
   const soltar = await retener(page, ARCHIVOS_OBJETO);
   await page.goto(pagina.ruta);
   await comprobarDatosCargados(page, pagina);
-  await page.locator('th[data-col="importe"] button').click();
+  await page.locator('th[data-col="importe"] .boton-orden').click();
   const expediente = await page.locator(CELDAS_SIN_OBJETO).first().textContent();
   await page.locator(pagina.botonDetalle).first().click();
   soltar();

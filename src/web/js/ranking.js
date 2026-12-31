@@ -61,6 +61,7 @@ const CONTROLES_CON_LISTADOS = Object.freeze([
 
 const { COLOR_PRINCIPAL } = window.Presentacion;
 const { Filtros, EstadoUrl, Administraciones } = window;
+const { htmlTermino } = window.Terminos;
 const { DIRECCION_DESCENDENTE, ARIA_SORT, ordenarContratos, alternarOrden } = window.CalculosCAM;
 const {
   formatearNumero, formatearImporte, formatearFecha, esc, sanitizarUrl, debounce, badgeClass,
@@ -327,7 +328,7 @@ function pintarFilas(pagina, inicio, campoMetrica, valorMax) {
       '</td>' +
       '<td class="col-empresa">' +
         '<div class="empresa-nombre">' + esc(entrada.nombre) +
-          (entrada.esUte ? ' <span class="badge badge--ute" title="' + esc(t('comun.ute')) + '">UTE</span>' : '') +
+          (entrada.esUte ? ' ' + htmlTermino('ute', '<span class="badge badge--ute">UTE</span>') : '') +
         '</div>' +
         (entrada.nif ? '<div class="empresa-nif">' + esc(t('comun.nif')) + ': ' + esc(entrada.nif) + '</div>' : '') +
         (numUtes > 0
@@ -713,7 +714,7 @@ function abrirModal(entrada, disparador) {
   contenido.innerHTML =
     '<div class="modal-empresa-header">' +
       '<div class="modal-empresa-nombre">' + esc(entrada.nombre) +
-        (entrada.esUte ? ' <span class="badge badge--ute">UTE</span>' : '') +
+        (entrada.esUte ? ' ' + htmlTermino('ute', '<span class="badge badge--ute">UTE</span>') : '') +
       '</div>' +
       (entrada.nif ? '<div class="modal-empresa-nif">' + esc(t('comun.nif')) + ': ' + esc(entrada.nif) + '</div>' : '') +
       '<div class="modal-empresa-feed avisos" hidden></div>' +

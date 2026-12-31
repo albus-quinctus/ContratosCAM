@@ -107,13 +107,14 @@ for (const { ruta, idioma } of PAGINAS) {
     await expect.poll(() => parametro(page, 'q')).toBe(contrato.expediente);
     await page.locator(`${FILA} .btn-ficha`).first().click();
 
-    const boton = page.locator(`${CONTENIDO_DIALOGO} summary[aria-label="${
-      textos.ayudas.boton.replace('{{termino}}', textos.comun.estado)}"]`);
-    const texto = page.locator(`${CONTENIDO_DIALOGO} .ayuda[open] p`);
+    const boton = page.locator(`${CONTENIDO_DIALOGO} [data-termino="estado.resuelto"]`);
+    const texto = page.locator(`${CONTENIDO_DIALOGO} .termino-def`);
+    await expect(boton).toHaveText(textos.estados.resuelto);
     await expect(texto).toHaveCount(0);
     await boton.press('Enter');
-    await expect(texto).toContainText(textos.ayudas.textos.estado.resuelto);
-    await expect(texto.getByRole('link', { name: textos.ayudas.glosario })).toHaveAttribute('href', 'datos.html#glosario');
+    await expect(texto).toContainText(textos.ayudas.cortas.estado.resuelto);
+    await expect(texto.getByRole('link', { name: textos.ayudas.glosario }))
+      .toHaveAttribute('href', 'datos.html#glosario-estado-resuelto');
     await expect(page.locator(CONTENIDO_DIALOGO)).not.toContainText('XML');
   });
 }

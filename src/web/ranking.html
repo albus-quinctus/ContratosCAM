@@ -157,14 +157,16 @@
       <div class="ranking-filters">
 
         <div class="filter-group">
-          <label class="filter-label" for="filtro-tipo" data-i18n="filtros.tipoContrato">Tipo de contrato</label>
+          <span class="filter-label"><button type="button" class="termino" data-termino="tipoContrato" aria-expanded="false" data-i18n="filtros.tipoContrato">Tipo de contrato</button></span>
+          <label class="sr-only" for="filtro-tipo" data-i18n="filtros.tipoContrato">Tipo de contrato</label>
           <select id="filtro-tipo" class="filter-select">
             <option value="" data-i18n="filtros.todosTipos">Todos los tipos</option>
           </select>
         </div>
 
         <div class="filter-group">
-          <label class="filter-label" for="filtro-categoria" data-i18n="filtros.categoria">Categoría de organismo</label>
+          <span class="filter-label"><button type="button" class="termino" data-termino="categoriaOrganismo" aria-expanded="false" data-i18n="filtros.categoria">Categoría de organismo</button></span>
+          <label class="sr-only" for="filtro-categoria" data-i18n="filtros.categoria">Categoría de organismo</label>
           <select id="filtro-categoria" class="filter-select">
             <option value="" data-i18n="filtros.todasCategorias">Todas las categorías</option>
           </select>
@@ -178,12 +180,14 @@
         </div>
 
         <div class="filter-group">
-          <label class="filter-label" for="filtro-ute" data-i18n="filtros.ute">UTEs</label>
+          <span class="filter-label"><button type="button" class="termino" data-termino="ute" aria-expanded="false" data-i18n="filtros.ute">UTEs</button></span>
+          <label class="sr-only" for="filtro-ute" data-i18n="filtros.ute">UTEs</label>
           <select id="filtro-ute" class="filter-select"></select>
         </div>
 
         <div class="filter-group">
-          <label class="filter-label" for="vista-importe" data-i18n="filtros.vistaImporte">Importe</label>
+          <span class="filter-label"><button type="button" class="termino" data-termino="vistaImporte" aria-expanded="false" data-i18n="filtros.vistaImporte">Importe</button></span>
+          <label class="sr-only" for="vista-importe" data-i18n="filtros.vistaImporte">Importe</label>
           <select id="vista-importe" class="filter-select"></select>
         </div>
 
@@ -199,10 +203,13 @@
 
         <button id="btn-limpiar" class="btn btn--secondary" type="button" data-i18n="filtros.limpiar">Limpiar</button>
         <button id="btn-exportar" class="btn btn--enlace" type="button" data-i18n="comun.exportarCsv">Descargar en Excel (CSV)</button>
-        <label class="toggle-ute" title="Incluir importes estimados de participación en UTEs (dividido entre miembros)" data-i18n-title="ranking.uteToggleTitulo">
-          <input type="checkbox" id="toggle-ute">
-          <span class="toggle-ute-label" data-i18n="ranking.uteToggle">Estimación UTEs</span>
-        </label>
+        <span class="toggle-ute-grupo">
+          <label class="toggle-ute">
+            <input type="checkbox" id="toggle-ute">
+            <span class="toggle-ute-label" data-i18n="ranking.uteToggle">Repartir las UTE entre sus empresas</span>
+          </label>
+          <button type="button" class="termino" data-termino="repartirUte" aria-expanded="false" data-i18n="ayudas.queEs">¿Qué es esto?</button>
+        </span>
       </div>
     </section>
 
@@ -229,9 +236,9 @@
         <p class="aviso-filtros" id="aviso-filtros" role="status" hidden></p>
         <div class="results-actions">
             <dl class="ranking-legend">
-              <dt><span class="medal medal--gold"   aria-hidden="true"></span></dt><dd>Top 1–3</dd>
-              <dt><span class="medal medal--silver" aria-hidden="true"></span></dt><dd>Top 4–10</dd>
-              <dt><span class="medal medal--bronze" aria-hidden="true"></span></dt><dd>Top 11–25</dd>
+              <dt><span class="medal medal--gold"   aria-hidden="true"></span></dt><dd data-i18n="ranking.puestos.oro">Puestos 1–3</dd>
+              <dt><span class="medal medal--silver" aria-hidden="true"></span></dt><dd data-i18n="ranking.puestos.plata">Puestos 4–10</dd>
+              <dt><span class="medal medal--bronze" aria-hidden="true"></span></dt><dd data-i18n="ranking.puestos.bronce">Puestos 11–25</dd>
             </dl>
           </div>
       </div>
@@ -271,7 +278,7 @@
       <!-- Notas al pie de la tabla, como en un informe -->
       <footer class="notas">
         <p data-i18n-html="notas.fuente"><strong>Fuente:</strong> Plataforma de Contratación del Sector Público (PLACSP) y, para 2016 y 2017, TED (Diario Oficial de la Unión Europea). Elaboración propia.</p>
-        <p id="nota-importe"><sup>1</sup> <span data-i18n="ranking.notaImporte">Suma de los importes sin IVA de los contratos de los adjudicatarios que cumplen los filtros, en los años seleccionados, tal como los publica la fuente. Lo adjudicado y el techo de gasto de los acuerdos marco se ven por separado: elígelo en «Importe». Los contratos anulados no se suman.</span></p>
+        <p id="nota-importe"><sup>1</sup> <span data-i18n="ranking.notaImporte">Suma de los importes sin IVA de los contratos de los adjudicatarios que cumplen los filtros, en los años seleccionados, tal como los publica la fuente. Lo adjudicado y el gasto máximo previsto en acuerdos marco se ven por separado: elígelo en «Importe». Los contratos anulados no se suman.</span></p>
         <p id="nota-cifras" hidden></p>
       </footer>
     </section>
@@ -295,7 +302,7 @@
 
         <footer class="notas">
           <p data-i18n-html="notas.fuente"><strong>Fuente:</strong> Plataforma de Contratación del Sector Público (PLACSP) y, para 2016 y 2017, TED (Diario Oficial de la Unión Europea). Elaboración propia.</p>
-          <p data-i18n="administraciones.nota">Importe adjudicado sin IVA. No suma los contratos anulados, las copias de otra publicación ni el techo de los acuerdos marco.</p>
+          <p data-i18n="administraciones.nota">Importe adjudicado sin IVA. No suma los contratos anulados, las copias de otra publicación ni el gasto máximo previsto en acuerdos marco.</p>
           <p><span id="adm-cobertura"></span> <a href="datos.html#cobertura" data-i18n="cobertura.enlace">Qué falta en estos datos</a></p>
         </footer>
       </section>
@@ -336,6 +343,7 @@
   <script src="js/calculos.js" defer></script>
   <script src="js/datos.js" defer></script>
   <script src="js/filtros.js" defer></script>
+  <script src="js/terminos.js" defer></script>
   <script src="js/presentacion.js" defer></script>
   <script src="js/comun.js" defer></script>
   <script src="js/estado-url.js" defer></script>

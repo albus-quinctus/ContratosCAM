@@ -112,7 +112,7 @@
         </div>
         <div class="stat-card">
           <span class="stat-number" id="stat-techo">—</span>
-          <span class="stat-label" data-i18n="comun.techoAcuerdosMarco">Techo en acuerdos marco</span>
+          <span class="stat-label"><button type="button" class="termino" data-termino="gastoMaximo" aria-expanded="false" data-i18n="comun.techoAcuerdosMarco">Gasto máximo previsto en acuerdos marco</button></span>
         </div>
         <p class="cobertura"><span id="cobertura-texto"></span> <a href="datos.html#cobertura" data-i18n="cobertura.enlace">Qué falta en estos datos</a></p>
       </div>
@@ -124,11 +124,11 @@
       <p class="organismo-acciones" hidden><a id="enlace-ayuntamiento"></a></p>
 
       <section class="organismo-seccion" id="seccion-organos" aria-labelledby="titulo-seccion-organos" hidden>
-        <h2 class="section-title" id="titulo-seccion-organos" data-i18n="ayuntamiento.organos">Sus órganos de contratación</h2>
-        <p class="cuota-nota" data-i18n="ayuntamiento.organosNota">Las cifras de esta ficha son la suma de estos órganos.</p>
+        <h2 class="section-title" id="titulo-seccion-organos"><button type="button" class="termino" data-termino="organoContratacion" aria-expanded="false" data-i18n="ayuntamiento.organos">Quién firma sus contratos</button></h2>
+        <p class="cuota-nota" data-i18n="ayuntamiento.organosNota">Las cifras de esta ficha son la suma de lo que firman estos órganos de contratación.</p>
         <div class="tabla-grafica">
           <table class="tabla-organismos">
-            <caption class="sr-only" data-i18n="ayuntamiento.organos">Sus órganos de contratación</caption>
+            <caption class="sr-only" data-i18n="ayuntamiento.organos">Quién firma sus contratos</caption>
             <thead>
               <tr>
                 <th scope="col" data-i18n="comun.organismo">Organismo</th>
@@ -180,7 +180,7 @@
             <caption class="sr-only" data-i18n="organismo.temas">En qué gasta</caption>
             <thead>
               <tr>
-                <th scope="col" data-i18n="organismo.tema">Tema</th>
+                <th scope="col"><button type="button" class="termino" data-termino="cpv" aria-expanded="false" data-i18n="organismo.tema">Tema</button></th>
                 <th scope="col" data-i18n="comun.contratos">Contratos</th>
                 <th scope="col" data-i18n="comun.importeAdjudicado">Importe adjudicado</th>
               </tr>
@@ -197,7 +197,7 @@
             <caption class="sr-only" data-i18n="organismo.procedimientos">Por procedimiento</caption>
             <thead>
               <tr>
-                <th scope="col" data-i18n="comun.procedimiento">Procedimiento</th>
+                <th scope="col"><button type="button" class="termino" data-termino="procedimientoContrato" aria-expanded="false" data-i18n="comun.procedimiento">Procedimiento</button></th>
                 <th scope="col" data-i18n="comun.contratos">Contratos</th>
                 <th scope="col" data-i18n="comun.importeAdjudicado">Importe adjudicado</th>
               </tr>
@@ -214,7 +214,7 @@
             <caption class="sr-only" data-i18n="organismo.recientes">Contratos recientes</caption>
             <thead>
               <tr>
-                <th class="col-objeto" scope="col" data-i18n="ranking.detalle.colObjeto">Objeto</th>
+                <th class="col-objeto" scope="col" data-i18n="ranking.detalle.colObjeto">Qué se contrata</th>
                 <th class="col-importe" scope="col" data-i18n="comun.importe">Importe</th>
                 <th class="col-fecha" scope="col" data-i18n="comun.fecha">Fecha</th>
                 <th class="col-adjudicatario" scope="col" data-i18n="comun.adjudicatario">Adjudicatario</th>
@@ -253,6 +253,7 @@
   <script src="js/calculos.js" defer></script>
   <script src="js/datos.js" defer></script>
   <script src="js/filtros.js" defer></script>
+  <script src="js/terminos.js" defer></script>
   <script src="js/presentacion.js" defer></script>
   <script src="js/comun.js" defer></script>
   <script src="js/estado-url.js" defer></script>

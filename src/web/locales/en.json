@@ -69,12 +69,11 @@
     "cerrarDetalle": "Close details",
     "sinClasificar": "Unclassified",
     "sinEspecificar": "Unspecified",
-    "ute": "Temporary joint venture (UTE)",
     "miembrosUte": "Member companies of the UTE",
     "importeAdjudicado": "Awarded amount",
     "sinAdjudicar": "Out to tender or unawarded",
-    "techoAcuerdosMarco": "Framework agreement ceilings",
-    "techoAparte": "Separately: {{importe}} in framework agreement ceilings",
+    "techoAcuerdosMarco": "Maximum planned spend on framework agreements",
+    "techoAparte": "Separately: {{importe}} of maximum planned spend on framework agreements",
     "acuerdoMarco": "Framework agreement",
     "copiaPublicacion": "Copy of another publication",
     "resultados_zero": "· $t(comun.sinResultados)",
@@ -135,7 +134,7 @@
     "ordenNombre": "Name (A-Z)",
     "vistaImporte": "Amount",
     "vistaAdjudicado": "Awarded",
-    "vistaTecho": "Framework agreement ceilings",
+    "vistaTecho": "Maximum planned spend on framework agreements",
     "tema": "What for?",
     "todosTemas": "All topics",
     "plazo": "Bidding deadline",
@@ -161,9 +160,9 @@
     "pre_adjudicado": "Prior notice",
     "adjudicado": "Awarded",
     "formalizado": "Signed",
-    "resuelto": "Resolved",
+    "resuelto": "Finished",
     "anulado": "Cancelled",
-    "posiblemente_resuelto": "Possibly resolved",
+    "posiblemente_resuelto": "Probably finished",
     "publicado": "Published"
   },
   "tipos": {
@@ -222,7 +221,7 @@
     "antetitulo": "Transparency",
     "titular": "What does the Community of Madrid spend its money on?",
     "entradilla": "The public contracts awarded by the Community, its bodies and the region's town councils, gathered from official sources and openly searchable.",
-    "notaImporte": "Sum of the amounts, VAT excluded, of the contracts with a contractor that match the search and filters, in the selected years, as published by the source. Contracts without a contractor yet and the spending ceiling of framework agreements are added separately; cancelled contracts are not added.",
+    "notaImporte": "Sum of the amounts, VAT excluded, of the contracts with a contractor that match the search and filters, in the selected years, as published by the source. Contracts without a contractor yet and the maximum planned spend on framework agreements are added separately; cancelled contracts are not added.",
     "busquedaAria": "Search and filters",
     "busquedaPlaceholder": "Search by subject, contracting body, contractor, tax ID or file number...",
     "busquedaInputAria": "Search contracts",
@@ -237,8 +236,7 @@
     "errorObjetos": "The contract descriptions could not be loaded, so they cannot be searched.",
     "cargandoResto": "Loading the rest of the contracts…",
     "paginacionAria": "Results pagination",
-    "colObjeto": "Contract subject",
-    "tedTitulo": "European data (TED-EU)",
+    "colObjeto": "What is being bought",
     "graficas": {
       "mes": "Month",
       "aria": "Statistics and charts",
@@ -310,8 +308,8 @@
         "desc": "Public body (Z-A)"
       },
       "objeto": {
-        "asc": "Subject (A-Z)",
-        "desc": "Subject (Z-A)"
+        "asc": "What is being bought (A-Z)",
+        "desc": "What is being bought (Z-A)"
       },
       "fin_plazo": {
         "asc": "Closest deadline"
@@ -333,7 +331,7 @@
     "antetitulo": "Who gets the contracts",
     "titulo": "Contractor ranking",
     "descripcion": "Which companies receive the most public money from the Community of Madrid? Explore the contractor ranking sorted by total accumulated amount or by number of contracts.",
-    "notaImporte": "Sum of the amounts excluding VAT of the contracts of the contractors that match the filters, in the selected years, as published by the source. Awarded amounts and framework agreement spending ceilings are shown separately: choose under «Amount». Cancelled contracts are not added.",
+    "notaImporte": "Sum of the amounts excluding VAT of the contracts of the contractors that match the filters, in the selected years, as published by the source. Awarded amounts and maximum planned spend on framework agreements are shown separately: choose under «Amount». Cancelled contracts are not added.",
     "statsAria": "Ranking summary",
     "adjudicatariosUnicos": "Unique contractors",
     "contratosAdjudicados": "Contracts awarded",
@@ -341,8 +339,7 @@
     "controlesAria": "Ranking controls",
     "busquedaPlaceholder": "Search company or contractor...",
     "busquedaInputAria": "Search contractor",
-    "uteToggleTitulo": "Include estimated amounts from joint venture (UTE) participation (split among members)",
-    "uteToggle": "UTE estimate",
+    "uteToggle": "Split joint ventures between their companies",
     "graficaAria": "Top 10 contractors chart",
     "graficaTitulo": "Top 10 contractors by total amount",
     "graficaToggleAria": "Change chart metric",
@@ -377,7 +374,7 @@
       "uteTotal": "{{importe}} total",
       "uteEstimado": "~{{importe}} estimated (÷{{miembros}})",
       "contratosIndividuales": "Individual contracts",
-      "colObjeto": "Subject",
+      "colObjeto": "What is being bought",
       "colEnlace": "Link",
       "verAnuncioOficial": "View official notice",
       "masContratos": {
@@ -404,7 +401,12 @@
       "concentracion": "{{numero}} contractors account for {{porcentaje}} of the awarded amount"
     },
     "entradillaCifras_one": "From 1 January to {{fecha}} {{anio}}, there is {{count, number}} contract with a publication date in that year. The ranking adds up those that already have a contractor.",
-    "entradillaCifras_other": "From 1 January to {{fecha}} {{anio}}, there are {{count, number}} contracts with a publication date in that year. The ranking adds up those that already have a contractor."
+    "entradillaCifras_other": "From 1 January to {{fecha}} {{anio}}, there are {{count, number}} contracts with a publication date in that year. The ranking adds up those that already have a contractor.",
+    "puestos": {
+      "oro": "Places 1–3",
+      "plata": "Places 4–10",
+      "bronce": "Places 11–25"
+    }
   },
   "administraciones": {
     "titulo": "Who signs public contracts in Madrid?",
@@ -439,7 +441,7 @@
     "colAdjudicado": "Awarded",
     "tablaCaption": "{{nombre}}: contracts and amount awarded, {{criterio}}",
     "verMas": "Show {{count, number}} more ({{faltan}} left)",
-    "nota": "Amounts awarded, excluding VAT. Cancelled contracts, duplicate publications and framework agreement ceilings are not added.",
+    "nota": "Amounts awarded, excluding VAT. Cancelled contracts, duplicate publications and the maximum planned spend on framework agreements are not added.",
     "bloques": {
       "comunidad": {
         "nombre": "Community of Madrid",
@@ -473,8 +475,8 @@
   },
   "notas": {
     "fuente": "<strong>Source:</strong> Spanish Public Sector Procurement Platform (PLACSP) and, for 2016 and 2017, TED (Official Journal of the European Union). Own elaboration.",
-    "techo_one": "{{count, number}} framework agreement adds up separately to a ceiling of {{importe}}",
-    "techo_other": "{{count, number}} framework agreements add up separately to ceilings of {{importe}}",
+    "techo_one": "{{count, number}} framework agreement adds up separately {{importe}} of maximum planned spend",
+    "techo_other": "{{count, number}} framework agreements add up separately {{importe}} of maximum planned spend",
     "anulados_one": "{{count, number}} cancelled contract is not added",
     "anulados_other": "{{count, number}} cancelled contracts are not added",
     "fueraDeTotales_one": "{{count, number}} contract is not added up: obvious source error or an amount that is not spending",
@@ -487,8 +489,8 @@
     "genericos_other": "{{count, number}} contracts are listed as awarded to “several” without naming them: they count for no company",
     "sinRepartir_one": "{{count, number}} contract with lots for several companies does not say how much goes to each ({{importe}})",
     "sinRepartir_other": "{{count, number}} contracts with lots for several companies do not say how much goes to each ({{importe}})",
-    "acuerdosMarcoAparte_one": "{{count, number}} framework agreement from these years is in the «Framework agreement ceilings» view",
-    "acuerdosMarcoAparte_other": "{{count, number}} framework agreements from these years are in the «Framework agreement ceilings» view",
+    "acuerdosMarcoAparte_one": "{{count, number}} framework agreement from these years is in the «Maximum planned spend on framework agreements» view",
+    "acuerdosMarcoAparte_other": "{{count, number}} framework agreements from these years are in the «Maximum planned spend on framework agreements» view",
     "comoLeer": "How to read the figures"
   },
   "cobertura": {
@@ -521,7 +523,7 @@
     "cifrasTitulo": "How to read the figures",
     "cifrasIntro": "Amounts are shown as published by the official source: excluding VAT and uncorrected. None are hidden or changed, but some must be read differently and carry a mark that links to this explanation. The downloadable CSV carries the same marks in the <code>acuerdo_marco</code> and <code>avisos_importe</code> columns, and each contract's status in <code>estado</code>.",
     "adjudicadoTexto": "The <strong>awarded amount</strong> only adds up contracts that have a contractor and have not been cancelled. Those without one (open for bids, under evaluation or with no published contractor) are added separately under \"Out to tender or unawarded\": their amount, usually the tender budget, may never be spent. Cancelled contracts are not added to any figure. All of them remain in the table and in the downloads, with their status.",
-    "acuerdoMarcoTexto": "A framework agreement sets the terms and a <strong>spending ceiling</strong> for several years, but is not spending in itself: actual spending comes later, through the contracts based on it, which are published separately. Adding up the ceiling and the based contracts would count the same money twice, so framework agreement ceilings are added up separately («Framework agreement ceilings») and are not part of the awarded amount. In the ranking you can see who holds the framework agreements with the highest ceilings by choosing that view under «Amount». They are recognised by their subject («framework agreement for…»); contracts based on or derived from a framework agreement count as awarded.",
+    "acuerdoMarcoTexto": "A framework agreement sets the terms and a <strong>maximum planned spend</strong> for several years, but is not spending in itself: actual spending comes later, through the contracts based on it, which are published separately. Adding up that maximum and the based contracts would count the same money twice, so the maximum planned spend on framework agreements is added up separately and are not part of the awarded amount. In the ranking you can see who holds the framework agreements with the highest maximum planned spend by choosing that view under «Amount». They are recognised by their subject («framework agreement for…»); contracts based on or derived from a framework agreement count as awarded.",
     "duplicadosTitulo": "Contracts published more than once",
     "duplicadosTexto": "The source sometimes publishes the same contract two or more times, under different addresses. They are recognised because the contracting body, file number and subject match. The main publication is the one with a contractor, not cancelled and most recent; the others that repeat its award, belong to an earlier stage with no contractor or carry the same amount with another company are marked as «Copy of another publication». They remain visible, but are <strong>not added</strong> to the totals or counted in the ranking. If the amount differs, they may be different awards and are added up.",
     "notasTitulo": "What is not added up",
@@ -632,7 +634,7 @@
     "errorCarga": "The downloads could not be loaded. Please try again later.",
     "fechaCorte": "Data cut-off date: {{fecha}}.",
     "fechaDesconocida": "Data cut-off date unknown.",
-    "notaCopias": "The files include every publication, including copies of the same contract, and framework agreements, whose amount is a spending ceiling. To get the awarded amount as the website does, add only the rows with a contractor that are not framework agreements, do not have status “anulado” or “fuera_de_totales”, and first read <a href=\"#como-leer-cifras\">how to read the figures</a>.",
+    "notaCopias": "The files include every publication, including copies of the same contract, and framework agreements, whose amount is a maximum planned spend. To get the awarded amount as the website does, add only the rows with a contractor that are not framework agreements, do not have status “anulado” or “fuera_de_totales”, and first read <a href=\"#como-leer-cifras\">how to read the figures</a>.",
     "notaFormatos": "The CSV is UTF-8, semicolon-separated, with the columns listed in the dictionary. The JSON is the file as the project stores it, with more fields.",
     "licenciaTitulo": "Licence and legal framework",
     "licenciaCita": "When reusing the data, cite the source and state the cut-off date.",
@@ -658,7 +660,7 @@
       "importe": "Amount in euros, VAT excluded, as published by the source. Without a contractor it is not an awarded amount (it is usually the tender budget).",
       "importe_iva": "Awarded amount in euros, including VAT.",
       "valor_estimado": "Estimated contract value in euros.",
-      "acuerdo_marco": "“true” for a framework agreement, whose amount is a spending ceiling; empty otherwise.",
+      "acuerdo_marco": "“true” for a framework agreement, whose amount is a maximum planned spend; empty otherwise.",
       "avisos_importe": "Warnings about the amount, separated by “ | ” (see “How to read the figures”).",
       "duplicado_de": "If the publication is a copy of another contract, that contract's “id”; empty otherwise.",
       "fuera_de_totales": "“true” if its amount is not added to the website totals (copies and obvious errors in the source); empty otherwise.",
@@ -724,15 +726,14 @@
     "otros": "Other public services"
   },
   "ayudas": {
-    "boton": "What does it mean: {{termino}}",
-    "glosario": "See the glossary",
+    "glosario": "Glossary",
     "siglasUte": "UTE",
     "textos": {
       "importe": "Contract price without VAT. While there is no successful bidder, it is usually the budget the tender was launched with.",
       "valorEstimado": "Advance calculation of everything the contract could end up costing, without VAT, including possible extensions and changes. That is why it is usually higher than the amount.",
       "adjudicatario": "The company or person chosen to carry out the contract.",
       "ute": "UTE (temporary joint venture): several companies teaming up to carry out a contract.",
-      "acuerdoMarco": "A framework agreement sets the conditions and a spending cap for several years. It is not spending in itself: spending comes with the contracts based on it.",
+      "acuerdoMarco": "A framework agreement sets the conditions and a maximum planned spend for several years. It is not spending in itself: spending comes with the contracts based on it.",
       "estado": {
         "en_licitacion": "The tender is published and, according to the latest information on this site, still accepts bids or has not moved to another stage.",
         "en_evaluacion": "The deadline for bids has passed and the award is pending.",
@@ -761,11 +762,66 @@
         "concurso_proyectos": "A jury picks the best project or design, for example in architecture.",
         "menor": "Low-value contract (under €40,000 for works and €15,000 for services and supplies) that may be awarded directly.",
         "normas_internas": "Awarded under the entity’s own internal contracting rules."
+      },
+      "sinIva": "Amounts exclude VAT, the tax added to the price, as published by the source.",
+      "conIva": "The contract price including VAT. It is not used in the site totals, which exclude VAT.",
+      "gastoMaximo": "The most that could be spent through a framework agreement over its whole life. It is not money already spent.",
+      "vistaImporte": "Awarded amounts already have a winner. The maximum planned spend on framework agreements is a limit and is shown separately.",
+      "repartirUte": "Splits the amount of each joint venture equally between its companies and adds it to each one. It is an estimate.",
+      "organoContratacion": "The person or group with power to sign contracts in an administration, such as a regional ministry or a mayor.",
+      "organosMunicipales": "In a town council, contracts may be signed by the Mayor’s office, the Governing Board (some councillors) or the Plenary (all of them). Which one depends on the amount, the duration and the type of municipality.",
+      "expediente": "The number the body uses to identify all the paperwork of a contract.",
+      "nif": "Spanish tax identification number of the company or person. Numbers of individuals are partly hidden.",
+      "ted": "The European Union’s journal of contract notices (Tenders Electronic Daily). Here it marks data taken from it.",
+      "cpv": "The topic comes from the CPV code, the European classification of what is being bought.",
+      "lote": "Each of the parts a contract is divided into. A different company can win each lot.",
+      "plazoOfertas": "The last day for companies to submit their bids.",
+      "categoriaOrganismo": "The group in which this site puts similar bodies together: regional ministries, hospitals, town councils…",
+      "tipoContrato": "What kind of thing is contracted: works, a service, the purchase of goods…",
+      "procedimientoContrato": "The way of choosing who will carry out the contract.",
+      "estadoContrato": "How far the contract has got, according to the latest information on this site.",
+      "tipo": {
+        "servicios": "Work that is neither construction nor buying goods: cleaning, maintenance, consultancy…",
+        "suministros": "Buying or renting things: materials, equipment, software…",
+        "obras": "Building, refurbishing or repairing buildings, streets and other infrastructure.",
+        "administrativo_especial": "A contract tied to the administration’s activity that does not fit the usual types.",
+        "privado": "A contract partly governed by private law, because of its subject or who signs it.",
+        "gestion_servicios_publicos": "A company runs a public service. A category from the law in force before 2017.",
+        "colaboracion_publico_privada": "A company finances and delivers a long-term project. A category from the law in force before 2017.",
+        "concesion_obras": "The company carries out works and in return operates them for some years, bearing the risk.",
+        "concesion_servicios": "The company provides a service and earns mainly from operating it, bearing the risk.",
+        "patrimonial": "Sale, purchase or rental of property of the administration, such as plots or premises. Not governed by the public contracts law."
       }
-    }
+    },
+    "queEs": "What is this?",
+    "cortas": {
+      "estado": {
+        "resuelto": "The contracting process has ended (the source says “Resuelto”). It does not mean the work is done, or that the contract was terminated."
+      }
+    },
+    "sinIva": "excl. VAT"
   },
   "glosario": {
-    "titulo": "Glossary"
+    "titulo": "Glossary",
+    "terminos": {
+      "sinIva": "Amount excluding VAT",
+      "conIva": "Amount including VAT",
+      "gastoMaximo": "Maximum planned spend (framework agreement)",
+      "vistaImporte": "Awarded amounts and maximum spend, kept apart",
+      "organoContratacion": "Contracting body (who signs)",
+      "organosMunicipales": "Plenary, Governing Board and Mayor’s office",
+      "expediente": "File number",
+      "nif": "NIF",
+      "ted": "TED",
+      "cpv": "CPV (what for?)",
+      "lote": "Lot",
+      "plazoOfertas": "Bidding deadline",
+      "categoriaOrganismo": "Body category"
+    },
+    "fuenteDice": {
+      "resuelto": "(the source says “Resuelto”)",
+      "pre_adjudicado": "(the source says “Anuncio previo”)"
+    }
   },
   "ayuntamiento": {
     "antetitulo": "Town council",
@@ -776,8 +832,8 @@
     "noEncontrado": "Town council not found",
     "noEncontradoTexto": "There are no contracts from any body of a town council with that name.",
     "verTodo": "See the whole {{municipio}} Town Council",
-    "organos": "Its contracting bodies",
-    "organosNota": "The figures on this page are the total of these bodies.",
+    "organos": "Who signs its contracts",
+    "organosNota": "The figures on this page are the total of what these contracting bodies sign.",
     "entes": "Linked bodies",
     "entesNota": "Municipal companies and agencies that award their own contracts. They are not included in the figures on this page, and the list may be incomplete.",
     "buscar": "Find your town council",
