@@ -152,11 +152,7 @@
       </div>
 
       <!-- Años cargados: los más recientes al abrir, el resto bajo demanda (ver js/datos.js) -->
-      <div class="selector-anios" role="group" aria-labelledby="selector-anios-titulo">
-        <span class="filter-label" id="selector-anios-titulo" data-i18n="anios.titulo">Años</span>
-        <div class="selector-anios-casillas" id="selector-anios-casillas"></div>
-        <button id="btn-todos-anios" class="btn btn--secondary btn--sm" type="button" data-i18n="anios.todos">Todos</button>
-      </div>
+      <div class="selector-anios" role="group" aria-label="Años" data-i18n-aria-label="anios.titulo"></div>
 
       <p class="vistas-rapidas">
         <button id="btn-abiertas" class="btn btn--secondary btn--sm" type="button" aria-pressed="false" data-i18n="indice.abiertas">Licitaciones abiertas ahora</button>
@@ -370,6 +366,7 @@
 
   <script src="js/calculos.js" defer></script>
   <script src="js/datos.js" defer></script>
+  <script src="js/selector-anios.js" defer></script>
   <script src="js/filtros.js" defer></script>
   <script src="js/terminos.js" defer></script>
   <script src="js/presentacion.js" defer></script>

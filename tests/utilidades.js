@@ -26,6 +26,13 @@ export async function abrirAvisos(contenedor) {
   return { boton, panel, campo: panel.locator('input') };
 }
 
+/** Botón que abre el selector de años y botón que aplica lo marcado en él */
+export const BOTON_ANIOS = '.anios-boton';
+export const VER_ANIOS = '.anios-ver';
+
+/** @returns {Promise<void>} Abre el panel del selector de años */
+export const abrirSelectorAnios = page => page.locator(BOTON_ANIOS).click();
+
 /** Textos de src/web/locales/<idioma>.json, la fuente de las traducciones. */
 export function leerTraducciones(idioma) {
   return JSON.parse(fs.readFileSync(`src/web/locales/${idioma}.json`, 'utf8'));

@@ -146,7 +146,21 @@
     "todos": "Todos",
     "sinFecha": "Sin fecha",
     "contratos_one": "{{count, number}} contrato",
-    "contratos_other": "{{count, number}} contratos"
+    "contratos_other": "{{count, number}} contratos",
+    "esteAnio": "Este año",
+    "ultimos": "{{count, number}} últimos",
+    "desde": "Desde",
+    "hasta": "Hasta",
+    "ver": "Ver contratos",
+    "aviso": "Toca los años que quieras: no hace falta que sean seguidos.",
+    "barra": "{{anio}}: {{contratos}}",
+    "sinSeleccion": "Marca al menos un año.",
+    "todosElegidos": "todos",
+    "ninguno": "ninguno",
+    "tramo": "{{desde}} – {{hasta}}",
+    "cuantos_one": "{{count, number}} año",
+    "cuantos_other": "{{count, number}} años",
+    "sinFechaCorta": "s/f"
   },
   "paginacion": {
     "anterior": "← Anteriores",
