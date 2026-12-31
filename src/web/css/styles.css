@@ -1400,6 +1400,11 @@ body:has(dialog.modal[open]) { overflow: hidden; }
   color: var(--color-text);
 }
 
+/* En pantallas estrechas «Administraciones» en mayúsculas no cabe con todas las fuentes */
+@media (max-width: 360px) {
+  .pestana { padding: .55rem .6rem; letter-spacing: .02em; }
+}
+
 /* ── Administraciones: reparto y desglose ────────────────────────────────── */
 .adm { padding: 1rem 0 2.5rem; }
 .adm .apertura-titular { font-size: 1.75rem; }

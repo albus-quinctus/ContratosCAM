@@ -203,9 +203,12 @@ function montar(indice, { porDefecto, maxEnumerados, alAplicar }) {
     const teniaElFoco = panel.contains(document.activeElement);
     panel.hidden = !abierto;
     boton.setAttribute('aria-expanded', String(abierto));
-    // Si no caben todas las barras, se ven las de los años recientes
-    if (abierto) carril.scrollLeft = carril.scrollWidth;
-    else if (teniaElFoco) boton.focus({ preventScroll: true });
+    if (abierto) {
+      // Si no caben todas las barras, se ven las de los años recientes
+      carril.scrollLeft = carril.scrollWidth;
+      // Si el panel se abre por debajo del borde de la pantalla, se trae a la vista
+      panel.scrollIntoView({ block: 'nearest' });
+    } else if (teniaElFoco) boton.focus({ preventScroll: true });
   }
 
   function cancelar() {
