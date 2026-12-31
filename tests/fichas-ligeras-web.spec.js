@@ -3,7 +3,7 @@
  *
  * Licitaciones abiertas y duración de los contratos en la portada, la ficha de
  * organismo y de ayuntamiento sin descargar listados (recientes, reparto por
- * tema y CSV), la explicación de los feeds y el ranking sin adjudicatarios
+ * tema y CSV), la explicación de los avisos y el ranking sin adjudicatarios
  * genéricos. Los casos salen de los datos publicados.
  *
  * Uso: npm run test:web
@@ -13,7 +13,7 @@ import { test, expect } from '@playwright/test';
 import { CalculosCAM, Comun } from '../scripts/lib/calculos-web.js';
 import { esAdjudicatarioGenerico } from '../scripts/lib/entity-resolver.js';
 import { listadosPorDefecto, RUTA_DATOS } from './listados.js';
-import { ARCHIVOS_CHART, leerTraducciones } from './utilidades.js';
+import { ARCHIVOS_CHART, abrirAvisos, leerTraducciones } from './utilidades.js';
 
 const IDIOMAS = [
   { codigo: 'es', ruta: '/', locale: 'es-ES' },
@@ -92,7 +92,9 @@ for (const idioma of IDIOMAS) {
       const [primero] = cifras.temas;
       await expect(page.locator('#tabla-temas tbody th').first())
         .toHaveText(primero.tema ? textos.temas[primero.tema] : textos.comun.sinClasificar);
-      await expect(page.locator('.feed-ayuda')).toHaveText(textos.comun.feedAyuda);
+      const { panel } = await abrirAvisos(page.locator('#acciones-ficha'));
+      await expect(panel.locator('.avisos-titulo'))
+        .toHaveText(textos.avisos.titulo.replace('{{nombre}}', entrada.nombre));
       const csv = await request.get(await page.locator('#enlace-csv').getAttribute('href'));
       expect(csv.status()).toBe(200);
       const [cabecera, ...filas] = (await csv.text()).split('\r\n');
@@ -115,7 +117,12 @@ test('el ranking no tiene fila de ningún adjudicatario genérico', async ({ pag
   await expect(page.locator('#tabla-body')).not.toContainText(/varios adjudicatarios/i);
 });
 
-test('la página de datos explica qué es un feed', async ({ page }) => {
+test('la página de datos explica cómo recibir los avisos', async ({ page }) => {
+  const textos = leerTraducciones(ESPANOL.codigo).avisos;
   await page.goto('/datos.html');
-  await expect(page.locator('.feed-ayuda')).toHaveText(leerTraducciones(ESPANOL.codigo).comun.feedAyuda);
+  const { panel } = await abrirAvisos(page.locator('#avisos-contratos'));
+  await expect(panel.locator('.avisos-titulo')).toHaveText(textos.tituloGeneral);
+  await expect(panel.locator('li')).toContainText([textos.pasoAplicacion, textos.pasoDireccion]);
+  await expect(panel.locator('.avisos-texto').last())
+    .toHaveText(textos.nota.replace('{{enlace}}', textos.fuenteAtom));
 });

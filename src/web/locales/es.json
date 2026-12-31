@@ -37,7 +37,6 @@
     "frecuencia": "Se actualiza cada semana"
   },
   "comun": {
-    "suscribirseAtom": "Suscribirse (Atom)",
     "reintentar": "Reintentar",
     "verComoTabla": "Ver como tabla",
     "etiquetaGrafica": "{{titulo}}. {{datos}}",
@@ -63,7 +62,7 @@
     "cargandoDetalle": "Cargando detalle…",
     "errorCargaDetalle": "No se ha podido cargar el detalle del contrato. Recarga la página e inténtalo de nuevo.",
     "enlaceNoEncontrado": "No se encuentra lo que pide el enlace: puede que los datos se hayan actualizado.",
-    "exportarCsv": "Descargar CSV",
+    "exportarCsv": "Descargar en Excel (CSV)",
     "preparandoCsv": "Preparando CSV…",
     "errorCsv": "No se pudo preparar el CSV. Reintentar",
     "cerrar": "Cerrar",
@@ -82,8 +81,23 @@
     "resultados_one": "· {{count, number}} resultado",
     "resultados_other": "· {{count, number}} resultados",
     "pieGrafica": "Fuente: PLACSP y TED (2016 y 2017) · Datos del {{fecha}} · {{calculo}}",
-    "pieGraficaSinFecha": "Fuente: PLACSP y TED (2016 y 2017) · {{calculo}}",
-    "feedAyuda": "Atom es un aviso de novedades: pega la dirección de «Suscribirse» en un lector de noticias (Feedly, Thunderbird…) y recibirás los contratos nuevos."
+    "pieGraficaSinFecha": "Fuente: PLACSP y TED (2016 y 2017) · {{calculo}}"
+  },
+  "avisos": {
+    "boton": "Recibir avisos de contratos nuevos",
+    "titulo": "Entérate cuando {{nombre}} publique un contrato",
+    "tituloEmpresa": "Entérate cuando {{nombre}} consiga un contrato",
+    "tituloGeneral": "Entérate de los contratos nuevos",
+    "intro": "Cada lunes añadimos los contratos nuevos. Puedes recibirlos sin volver a entrar en la web:",
+    "pasoAplicacion": "Abre una aplicación de noticias que lea fuentes web, como Feedly, Inoreader o Thunderbird (todas gratuitas).",
+    "pasoDireccion": "Copia esta dirección y pégala donde la aplicación diga «Añadir fuente» o «Seguir».",
+    "direccion": "Dirección de los avisos",
+    "copiar": "Copiar",
+    "copiada": "Copiada",
+    "direccionCopiada": "Dirección copiada",
+    "copiaManual": "Selecciona y copia la dirección",
+    "nota": "Funciona como seguir un periódico: cada contrato nuevo aparece como una noticia. Para entendidos: es una {{enlace}}.",
+    "fuenteAtom": "fuente Atom"
   },
   "filtros": {
     "quitados_one": "Se ha quitado un filtro porque los años elegidos no tienen contratos con ese valor: {{lista}}",
@@ -597,7 +611,7 @@
     "sinAdjudicatarios": "No consta importe adjudicado a ningún adjudicatario.",
     "procedimientos": "Por procedimiento",
     "recientes": "Contratos recientes",
-    "descargarCsv": "Descargar sus contratos (CSV)",
+    "descargarCsv": "Descargar sus contratos en Excel (CSV)",
     "temas": "En qué gasta",
     "tema": "Tema",
     "temasNota": "Por tema, según el código CPV de cada contrato; todos los años publicados."
@@ -607,12 +621,11 @@
     "titulo": "Datos y metodología",
     "entradilla": "Descarga los contratos por año y consulta de dónde salen, cómo se leen las cifras y qué falta en ellos.",
     "indiceTitulo": "En esta página",
-    "feedNota": "Los contratos nuevos, cada semana.",
     "descargasTitulo": "Descargas por año",
     "descargasCaption": "Ficheros de contratos por año",
     "colAnio": "Año",
     "colContratos": "Contratos",
-    "colCsv": "CSV",
+    "colCsv": "Excel (CSV)",
     "colJson": "JSON",
     "descargar": "{{formato}} ({{tamano}})",
     "cargando": "Cargando descargas…",

@@ -5,7 +5,9 @@
  * formato de importes y fechas, escapado de HTML y URLs, normalización de
  * textos para buscar y agrupar, clase del badge de tipo, filas de tabla, fecha
  * de actualización, columnas y formato del CSV (que también usa el build, ver
- * scripts/lib/calculos-web.js), su descarga y el diálogo de la ficha de detalle.
+ * scripts/lib/calculos-web.js), su descarga, el diálogo de la ficha de detalle y
+ * el botón para recibir avisos de contratos nuevos (también en organismo.html y
+ * datos.html).
  */
 
 ;(function () {
@@ -137,6 +139,24 @@ const PREFIJO_CLAVE_COLUMNA = 'datos.columnas.';
 const URL_REPOSITORIO = 'https://github.com/albus-quinctus/ContratosCAM';
 const PLANTILLA_ERROR = 'error-en-datos.md';
 const TITULO_ERROR = 'Error en los datos: ';
+
+// Aviso de contratos nuevos (ver prepararAvisos): prefijo del id de cada panel,
+// tecla que lo cierra, marca del hueco del enlace en la nota y cuánto se ve que
+// la dirección se ha copiado
+const PREFIJO_ID_AVISOS = 'avisos-panel-';
+const TECLA_CERRAR = 'Escape';
+const MARCA_ENLACE = '\u0000';
+const MS_DIRECCION_COPIADA = 3000;
+
+// Qué se dice al pulsar «Copiar», según se haya podido copiar o no: texto del
+// botón, mensaje que se anuncia y si el mensaje además se ve
+const RESULTADOS_COPIA = Object.freeze({
+  copiada: Object.freeze({ claveBoton: 'avisos.copiada', claveEstado: 'avisos.direccionCopiada', visible: false }),
+  fallida: Object.freeze({ claveBoton: 'avisos.copiar', claveEstado: 'avisos.copiaManual', visible: true }),
+});
+
+// Paneles de avisos ya creados, para que sus ids no se repitan
+let panelesAvisos = 0;
 
 // Elementos del diálogo de detalle (contrato en la portada, empresa en el ranking)
 const IDS_DIALOGO_DETALLE = Object.freeze({
@@ -533,6 +553,111 @@ function prepararDialogoDetalle(alCerrar) {
   );
 }
 
+/**
+ * @param {string} url - La del feed
+ * @returns {string} HTML de la nota que dice qué es la dirección, con su enlace
+ */
+function htmlNotaAvisos(url) {
+  const enlace = '<a href="' + esc(url) + '">' + esc(t('avisos.fuenteAtom')) + '</a>';
+  return esc(t('avisos.nota', { enlace: MARCA_ENLACE })).replace(MARCA_ENLACE, enlace);
+}
+
+/**
+ * @param {string} titulo
+ * @param {string} url - La del feed
+ * @returns {string} HTML del panel: los pasos para recibir los avisos
+ */
+function htmlPanelAvisos(titulo, url) {
+  return '<h3 class="avisos-titulo">' + esc(titulo) + '</h3>' +
+    '<p class="avisos-texto">' + esc(t('avisos.intro')) + '</p>' +
+    '<ol class="avisos-pasos">' +
+      '<li>' + esc(t('avisos.pasoAplicacion')) + '</li>' +
+      '<li>' + esc(t('avisos.pasoDireccion')) +
+        '<div class="avisos-direccion">' +
+          '<input type="text" class="filter-input" readonly value="' + esc(url) + '" aria-label="' +
+            esc(t('avisos.direccion')) + '" />' +
+          '<button type="button" class="btn avisos-copiar">' + esc(t('avisos.copiar')) + '</button>' +
+        '</div>' +
+        '<p role="status"></p>' +
+      '</li>' +
+    '</ol>' +
+    '<p class="avisos-texto">' + htmlNotaAvisos(url) + '</p>';
+}
+
+/**
+ * Hace que «Copiar» lleve la dirección al portapapeles y diga cómo ha ido. Si
+ * no se puede, la deja seleccionada para copiarla a mano.
+ * @param {HTMLElement} panel - Ver htmlPanelAvisos
+ */
+function prepararCopia(panel) {
+  const campo = panel.querySelector('input');
+  const boton = panel.querySelector('.avisos-copiar');
+  const estado = panel.querySelector('[role="status"]');
+  let espera;
+  const decir = ({ claveBoton, claveEstado, visible }) => {
+    boton.textContent = t(claveBoton);
+    estado.textContent = t(claveEstado);
+    estado.className = visible ? 'avisos-texto' : 'sr-only';
+  };
+  boton.addEventListener('click', async () => {
+    clearTimeout(espera);
+    try {
+      await navigator.clipboard.writeText(campo.value);
+    } catch {
+      campo.select();
+      decir(RESULTADOS_COPIA.fallida);
+      return;
+    }
+    decir(RESULTADOS_COPIA.copiada);
+    espera = setTimeout(() => {
+      boton.textContent = t('avisos.copiar');
+      estado.textContent = '';
+    }, MS_DIRECCION_COPIADA);
+  });
+}
+
+/**
+ * Pone en un contenedor el botón para recibir avisos de contratos nuevos, el
+ * primero, y al final su panel, cerrado. El botón lo abre y lo cierra; Escape
+ * también lo cierra.
+ * @param {HTMLElement} contenedor - Con la clase «avisos»
+ * @param {{ titulo: string, url: string }} avisos - Título del panel y URL
+ *   absoluta del feed
+ */
+function prepararAvisos(contenedor, { titulo, url }) {
+  const panel = document.createElement('div');
+  panel.id = PREFIJO_ID_AVISOS + ++panelesAvisos;
+  panel.className = 'avisos-panel';
+  panel.hidden = true;
+  panel.innerHTML = htmlPanelAvisos(titulo, url);
+
+  const boton = document.createElement('button');
+  boton.type = 'button';
+  boton.className = 'btn avisos-boton';
+  boton.textContent = t('avisos.boton');
+  boton.setAttribute('aria-controls', panel.id);
+
+  const mostrar = abierto => {
+    panel.hidden = !abierto;
+    boton.setAttribute('aria-expanded', String(abierto));
+  };
+  // Con el panel abierto, Escape solo lo cierra a él: no el diálogo que lo contenga
+  const alTeclear = e => {
+    if (e.key !== TECLA_CERRAR || panel.hidden) return;
+    e.preventDefault();
+    mostrar(false);
+    boton.focus();
+  };
+  boton.addEventListener('click', () => mostrar(panel.hidden));
+  boton.addEventListener('keydown', alTeclear);
+  panel.addEventListener('keydown', alTeclear);
+  mostrar(false);
+  prepararCopia(panel);
+
+  contenedor.prepend(boton);
+  contenedor.append(panel);
+}
+
 window.Comun = Object.freeze({
   SIN_DATO,
   CLASE_BADGE_DEFECTO,
@@ -568,6 +693,7 @@ window.Comun = Object.freeze({
   mostrarEstadoModal,
   prepararDialogo,
   prepararDialogoDetalle,
+  prepararAvisos,
 });
 
 })();

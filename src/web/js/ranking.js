@@ -64,7 +64,7 @@ const { Filtros, EstadoUrl, Administraciones } = window;
 const { DIRECCION_DESCENDENTE, ARIA_SORT, ordenarContratos, alternarOrden } = window.CalculosCAM;
 const {
   formatearNumero, formatearImporte, formatearFecha, esc, sanitizarUrl, debounce, badgeClass,
-  textoFechaDatos, mostrarFechaActualizacion, descargarCsv, prepararDialogoDetalle,
+  textoFechaDatos, mostrarFechaActualizacion, descargarCsv, prepararDialogoDetalle, prepararAvisos,
   mostrarEstadoModal,
   terminosDe, contieneTerminos, alPulsarFila, habilitarControles, esPersonaFisica, marcarCabecerasOrden,
 } = window.Comun;
@@ -716,8 +716,7 @@ function abrirModal(entrada, disparador) {
         (entrada.esUte ? ' <span class="badge badge--ute">UTE</span>' : '') +
       '</div>' +
       (entrada.nif ? '<div class="modal-empresa-nif">' + esc(t('comun.nif')) + ': ' + esc(entrada.nif) + '</div>' : '') +
-      '<div class="modal-empresa-feed" hidden><p><a>' + esc(t('comun.suscribirseAtom')) + '</a></p>' +
-      '<p class="feed-ayuda">' + esc(t('comun.feedAyuda')) + '</p></div>' +
+      '<div class="modal-empresa-feed avisos" hidden></div>' +
     '</div>' +
     uteHtml +
     '<hr class="modal-divider" />' +
@@ -767,20 +766,20 @@ function abrirModal(entrada, disparador) {
 
   abrirDialogoDetalle(disparador);
   inicializarOrdenModal(entrada, contratosRelevantes, peticion);
-  mostrarFeed(entrada.clave, peticion);
+  mostrarAvisos(entrada, peticion);
 }
 
 /**
- * Muestra el enlace al feed de la empresa del modal, si tiene.
- * @param {string} clave
+ * Ofrece avisos de los contratos nuevos de la empresa del modal, si tiene feed.
+ * @param {{ clave: string, nombre: string }} entrada
  * @param {number} peticion - Número del modal que lo pide (ver ultimoModal)
  */
-async function mostrarFeed(clave, peticion) {
+async function mostrarAvisos({ clave, nombre }, peticion) {
   const url = await DatosCAM.cargarFeedEmpresa(clave);
   if (!url || peticion !== ultimoModal) return;
-  const parrafo = document.querySelector('#modal-content .modal-empresa-feed');
-  parrafo.querySelector('a').href = url;
-  parrafo.hidden = false;
+  const contenedor = document.querySelector('#modal-content .modal-empresa-feed');
+  prepararAvisos(contenedor, { titulo: t('avisos.tituloEmpresa', { nombre }), url });
+  contenedor.hidden = false;
 }
 
 /** Al cerrar el diálogo, los enlaces que se estén cargando dejan de valer. */

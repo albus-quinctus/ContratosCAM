@@ -29,7 +29,7 @@ import {
 } from './lib/datos-web.js';
 import { EntityResolver } from './lib/entity-resolver.js';
 import { UNIDAD_DURACION } from './lib/duracion.js';
-import { RUTA_FEEDS, DIR_FEEDS_ORGANISMOS, DIR_FEEDS_EMPRESAS, DIR_FEEDS_AYUNTAMIENTOS, ARCHIVO_INDICE_FEEDS, VERSION_FEEDS } from './lib/feeds-web.js';
+import { RUTA_FEEDS, DIR_FEEDS_ORGANISMOS, DIR_FEEDS_EMPRESAS, DIR_FEEDS_AYUNTAMIENTOS, ARCHIVO_INDICE_FEEDS, VERSION_FEEDS, ARCHIVO_FEED_GLOBAL } from './lib/feeds-web.js';
 import { CalculosCAM, RankingCAM, Comun } from './lib/calculos-web.js';
 import { buscarNifsEnCarpeta } from './lib/privacidad.js';
 import { nifsSinEnmascarar } from './lib/enmascarar-nif.js';
@@ -776,6 +776,8 @@ assert('DIR_FEEDS_AYUNTAMIENTOS de datos.js coincide con el de scripts/lib/feeds
   valorConstante(leerJsWeb('datos.js'), 'DIR_FEEDS_AYUNTAMIENTOS'), DIR_FEEDS_AYUNTAMIENTOS);
 assert('ARCHIVO_INDICE_FEEDS de datos.js coincide con el de scripts/lib/feeds-web.js',
   valorConstante(leerJsWeb('datos.js'), 'ARCHIVO_INDICE_FEEDS'), ARCHIVO_INDICE_FEEDS);
+assert('ARCHIVO_FEED_GLOBAL de datos.js coincide con el de scripts/lib/feeds-web.js',
+  valorConstante(leerJsWeb('datos.js'), 'ARCHIVO_FEED_GLOBAL'), ARCHIVO_FEED_GLOBAL);
 assert('VERSION_FEEDS de datos.js coincide con la de scripts/lib/feeds-web.js',
   numeroConstante(leerJsWeb('datos.js'), 'VERSION_FEEDS'), VERSION_FEEDS);
 

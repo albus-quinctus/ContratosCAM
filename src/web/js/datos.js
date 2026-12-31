@@ -97,6 +97,7 @@ const DIR_FEEDS_ORGANISMOS = 'organismos/';
 const DIR_FEEDS_EMPRESAS = 'empresas/';
 const DIR_FEEDS_AYUNTAMIENTOS = 'ayuntamientos/';
 const ARCHIVO_INDICE_FEEDS = 'indice.json';
+const ARCHIVO_FEED_GLOBAL = 'contratos.xml';
 const VERSION_FEEDS = 1;
 const INDICE_FEEDS_URLS = Object.freeze([
   window.I18n.urlRaiz + RUTA_FEEDS + ARCHIVO_INDICE_FEEDS,
@@ -968,6 +969,7 @@ window.DatosCAM = Object.freeze({
   cargarAyuntamiento,
   cargarMunicipios,
   cargarFeedEmpresa,
+  URL_FEED_GLOBAL: window.I18n.urlRaiz + RUTA_FEEDS + ARCHIVO_FEED_GLOBAL,
   cargarDescargas,
   montarSelectorAnios,
   mostrarPeriodo,
