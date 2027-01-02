@@ -55,9 +55,10 @@ El feed Atom usa el estándar CODICE (Common Data Interface for Contracting Enti
 
 | Campo XML | Campo normalizado | Notas |
 |-----------|------------------|-------|
+| `entry/id` | `id_entrada` | Identificador de la entrada en el feed; con él casan sus bajas |
 | `cbc:ContractFolderID` | `expediente` | Número de expediente |
 | `cac:ProcurementProject/cbc:Name` | `objeto` | Descripción del contrato |
-| `cac:ProcurementProject/cbc:TypeCode` | `tipo` | Código de tipo de contrato (ContractCode) |
+| `cac:ProcurementProject/cbc:TypeCode` | `tipo` | Código de tipo de contrato (SyndicationContractCode) |
 | `cac:ProcurementProject/cbc:SubTypeCode` | `subtipo` | Código de subtipo |
 | `cbc:ProcedureCode` | `procedimiento` | Código de procedimiento |
 | `cac:PartyName/cbc:Name` | `organismo` | Nombre del órgano de contratación |
@@ -88,7 +89,20 @@ El campo `estado` es un valor **derivado** calculado por `scripts/transform.js` 
 | `PUB` o vacío | publicado hace >6 meses | `posiblemente_resuelto` |
 | `PUB` o vacío | publicado hace ≤6 meses | `en_licitacion` |
 
-El campo `estado_xml` guarda el estado del feed traducido a texto (`PUB` → `publicado`, `ADJ` → `adjudicado`…, según `ESTADOS_XML` de `scripts/lib/estados.js`); solo conserva el código original si no está en esa tabla. El campo `estado_verificado_en` registra la fecha en que se verificó el estado actual contra la web de PLACSP (mediante `scripts/update-estados.js`).
+El campo `estado_xml` guarda el estado del feed traducido a texto (`PUB` → `publicado`, `ADJ` → `adjudicado`…, según `ESTADOS_XML` de `scripts/lib/estados.js`); solo conserva el código original si no está en esa tabla.
+
+El estado sale del feed de sindicación. PLACSP publica una entrada nueva en cada cambio, así que el ETL semanal recoge los cambios de estado. La comprobación en la ficha web se retiró porque PLACSP la rechaza. El campo `estado_verificado_en` se mantiene en los datos, pero hoy no lo rellena ningún proceso.
+
+### Bajas del feed (`at:deleted-entry`)
+
+Además de entradas, el feed (y los ZIP del histórico) trae bajas: `<at:deleted-entry ref="…" when="…"><at:comment type="…"/></at:deleted-entry>`, según el apartado 3.1.2 de la [especificación de sindicación](https://contrataciondelestado.es/datosabiertos/especificacion-sindicacion.pdf). `ref` es el `<id>` de la entrada (identifica la licitación, no una versión), así que una baja no trae ni organismo ni expediente.
+
+| Motivo (`type`) | Significado | Qué hace el pipeline |
+|-----------------|-------------|----------------------|
+| `ANULADA` | El expediente se ha anulado | Anota la baja y, si es más reciente que la versión guardada, el contrato pasa a `anulado` (`estado_codigo` `ANUL`) |
+| `CERRADA` | El expediente se ha cerrado o archivado | Solo anota la baja |
+
+`parse.js` guarda todas las bajas, de cualquier administración, en `data/raw/parsed-bajas.json`, y la integración (`scripts/lib/integrar-lote.js`) las casa por `id_entrada` y anota la más reciente en `baja_en_origen` (`{ motivo, fecha }`). Una entrada posterior a la baja gana después, como cualquier versión más nueva. Una baja sin contrato en el almacén se ignora. Los contratos ya guardados no tienen `id_entrada` hasta que vuelven a llegar en el feed o se recarga el histórico, y hasta entonces sus bajas no casan. `baja_en_origen` no se muestra en la web.
 
 ### Contratos menores (sindicación 1143)
 
@@ -419,8 +433,8 @@ Estos son los problemas más frecuentes que el script `scripts/transform.js` deb
 | Codificación ISO-8859-1 en algunos CSV | Media | Detectar y convertir a UTF-8 al leer |
 | Campos con saltos de línea dentro de comillas | Baja | Usar `relax_column_count: true` en csv-parse |
 | Importes negativos (correcciones) | Baja | Registrar como `null` con nota en logs |
-| Estado obsoleto (feed captura estado al descargar) | Alta | `derivarEstado()` infiere estado con lógica combinada; `update-estados.js` verifica contra web PLACSP |
-| NIF del adjudicatario ausente (~6 % de los adjudicados, dic-2026) | Baja | El NIF viene del feed; `scripts/enrich-nif.js` (manual, fuera de `etl`) no encontró ninguno en 142 consultas |
+| Estado obsoleto (feed captura estado al descargar) | Alta | `derivarEstado()` infiere estado con lógica combinada; el ETL semanal recoge la entrada nueva que PLACSP publica en el feed en cada cambio |
+| NIF del adjudicatario ausente (~6 % de los adjudicados, dic-2026) | Baja | El NIF viene del feed (`scripts/lib/nif-adjudicatario.js` lo lee también del esquema `OTROS`). La búsqueda en la ficha web de PLACSP y en OpenCorporates se retiró: PLACSP rechaza las fichas y no encontró ninguno en 142 consultas |
 | `cpv` y `duracion_meses` ausentes en contratos antiguos | Media | Extraídos del XML CODICE cuando disponibles; null si no |
 | Duración guardada antes de leer la unidad (dic-2026) | Media | Los contratos ya guardados no tienen `duracion_valor` ni `duracion_unidad`, y sus `duracion_meses` pueden ser años leídos como meses hasta la recarga del histórico. La corrección `005` (`npm run corregir`) deja en `null` los 0 meses guardados, que eran plazos de menos de 15 días |
 

@@ -17,7 +17,7 @@ import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import {
-  ESTADO, ESTADO_LEGACY, ESTADOS_VALIDOS, CODIGO_ESTADO_XML, ESTADOS_XML, ESTADOS_XML_CONOCIDOS, ESTADOS_HTML, ESTADOS_ACTIVOS,
+  ESTADO, ESTADO_LEGACY, ESTADOS_VALIDOS, CODIGO_ESTADO_XML, ESTADOS_XML, ESTADOS_XML_CONOCIDOS,
   ESTADOS_TED, derivarEstado,
 } from './lib/estados.js';
 import { LISTA, leerCopia } from './lib/listas-oficiales.js';
@@ -129,8 +129,6 @@ console.log('\n📋 Tests: valores de estado válidos');
 const CONJUNTOS = Object.freeze({
   ESTADO: Object.values(ESTADO),
   ESTADOS_XML: Object.values(ESTADOS_XML),
-  ESTADOS_HTML: Object.values(ESTADOS_HTML),
-  ESTADOS_ACTIVOS,
 });
 for (const [nombre, valores] of Object.entries(CONJUNTOS)) {
   const invalidos = valores.filter(v => !ESTADOS_VALIDOS.includes(v));
@@ -138,8 +136,6 @@ for (const [nombre, valores] of Object.entries(CONJUNTOS)) {
 }
 assert('ESTADOS_VALIDOS no contiene pre_adjudicacion', ESTADOS_VALIDOS.includes(ESTADO_PRE_ADJUDICACION_OBSOLETO), false);
 assert('ESTADOS_XML[PRE] es el anuncio previo', ESTADOS_XML[CODIGO_ESTADO_XML.PRE], ESTADO.ANUNCIO_PREVIO);
-assert('El texto «anuncio previo» de la ficha es el mismo estado que el código PRE',
-  ESTADOS_HTML['anuncio previo'], ESTADOS_XML[CODIGO_ESTADO_XML.PRE]);
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Tests: derivarEstado

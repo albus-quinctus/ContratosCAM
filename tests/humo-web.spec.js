@@ -15,9 +15,11 @@ import fs from 'fs';
 import { test, expect } from '@playwright/test';
 import { ANIOS_POR_DEFECTO, CAMPOS_APARTE, CAMPOS_LISTADO, VERSION_LISTADO, columnar } from '../scripts/lib/datos-web.js';
 import { CalculosCAM } from '../scripts/lib/calculos-web.js';
-import { ESTADO } from '../scripts/lib/estados.js';
+import { ESTADO, ESTADOS_ABIERTOS } from '../scripts/lib/estados.js';
 import { listadosPorDefecto, pedirListado, RUTA_DATOS } from './listados.js';
-import { ARCHIVOS_CHART, CARPETA_CHART, RUTA_INDICE, leerTraducciones } from './utilidades.js';
+import {
+  ARCHIVOS_CHART, BOTON_ANIOS, CARPETA_CHART, RUTA_INDICE, VER_ANIOS, abrirSelectorAnios, leerTraducciones,
+} from './utilidades.js';
 
 // Páginas del sitio, el dato que solo aparece cuando han cargado los contratos,
 // la sección que contiene sus gráficas y el botón de cada fila que abre el detalle
@@ -54,6 +56,9 @@ const CELDA_ENLACE_RANKING = 'td.modal-contrato-link';
 // Columnas del CSV exportado, tal como se publican (se escriben aquí a propósito:
 // el test avisa si cambian)
 const CABECERA_CSV = 'id;expediente;objeto;tipo;procedimiento;estado;organismo;categoria_organismo;cpv;importe;importe_iva;valor_estimado;acuerdo_marco;avisos_importe;duplicado_de;fuera_de_totales;adjudicatario;nif_adjudicatario;reparto_lotes;fecha_publicacion;fecha_adjudicacion;url_origen';
+// Celda de la portada en la que se pulsa para abrir una ficha: en el centro de
+// la fila está el estado, que al pulsarlo se explica en vez de abrirla
+const CELDA_QUE_ABRE_FICHA = '#tabla-body tr .col-organismo';
 // Una fila del CSV con la URL del anuncio al final (campo url_origen)
 const FILA_CSV_CON_URL = /;https?:\/\/[^;\r\n]+\r?$/m;
 const BOM = '\uFEFF';
@@ -162,7 +167,7 @@ for (const pagina of PAGINAS_INDICE) {
   test(`${pagina.ruta}: la ficha de un contrato carga su detalle y enlaza al anuncio`, async ({ page }) => {
     const errores = await abrirSinGraficas(page, pagina.ruta);
     await comprobarDatosCargados(page, pagina);
-    await page.locator('#tabla-body tr').first().click();
+    await page.locator(CELDA_QUE_ABRE_FICHA).first().click();
     // El último es el del propio contrato: antes van los de sus otras publicaciones
     await expect(page.locator(ENLACE_ANUNCIO).last()).toHaveText(leerTraducciones(pagina.idioma).indice.detalle.verAnuncio);
     expect(errores).toEqual([]);
@@ -183,7 +188,7 @@ for (const { nombre, responder } of FALLOS_DETALLE) {
     await page.route(ARCHIVOS_CHART, cortar => cortar.abort());
     await page.goto(PAGINAS[0].ruta);
     await comprobarDatosCargados(page, PAGINAS[0]);
-    await page.locator('#tabla-body tr').first().click();
+    await page.locator(CELDA_QUE_ABRE_FICHA).first().click();
     await expect(page.locator('#modal-content')).toContainText(leerTraducciones(PAGINAS[0].idioma).comun.errorCargaDetalle);
     await expect(page.locator(ENLACE_ANUNCIO)).toHaveCount(0);
     expect(errores).toEqual([]);
@@ -415,13 +420,21 @@ for (const pagina of PAGINAS) {
     const errores = await abrirSinGraficas(page, pagina.ruta);
     await comprobarDatosCargados(page, pagina);
     const etiquetas = page.locator(`${SELECTOR_ANIOS} label`);
-    await expect(etiquetas).toHaveText(indice.archivos.map(a => a.anio || leerTraducciones(pagina.idioma).anios.sinFecha));
+    // Las barras van del año más antiguo al más reciente, con sus dos últimas cifras
+    const { sinFechaCorta, sinSeleccion } = leerTraducciones(pagina.idioma).anios;
+    await expect(etiquetas).toHaveText(indice.archivos.map(a => a.anio?.slice(-2) ?? sinFechaCorta).reverse());
     const marcadas = page.locator(`${SELECTOR_ANIOS} input:checked`);
     await expect(marcadas).toHaveCount(ANIOS_POR_DEFECTO);
+    await abrirSelectorAnios(page);
     for (let i = 0; i < indice.archivos.length; i++) {
       await etiquetas.nth(i).locator('input').evaluate(casilla => { if (casilla.checked) casilla.click(); });
-      expect(await marcadas.count()).toBeGreaterThan(0);
     }
+    await expect(marcadas).toHaveCount(0);
+    await expect(page.locator(VER_ANIOS)).toBeDisabled();
+    await expect(page.locator('.anios-resumen')).toHaveText(sinSeleccion);
+    // Sin años no se puede aplicar, y al cerrar vuelven los que había
+    await page.locator(BOTON_ANIOS).click();
+    await expect(marcadas).toHaveCount(ANIOS_POR_DEFECTO);
     expect(errores).toEqual([]);
   });
 }
@@ -455,6 +468,7 @@ async function abrirFiltros(page) {
 
 /** Marca todos los años, espera a que su valor esté entre las opciones y lo elige. */
 async function elegirValor(page, id, valor) {
+  await abrirSelectorAnios(page);
   await page.locator('#btn-todos-anios').click();
   await expect(page.locator(`#${id} option[value=${JSON.stringify(valor)}]`)).toHaveCount(1);
   await abrirFiltros(page);
@@ -474,14 +488,11 @@ for (const pagina of PAGINAS) {
     await comprobarDatosCargados(page, pagina);
     await elegirValor(page, 'filtro-organismo', organismo);
     await expect(page.locator('#aviso-filtros')).toBeHidden();
-    const casillas = page.locator(`${SELECTOR_ANIOS} input`);
-    // El año del organismo se desmarca el último: el aviso es del cambio que
-    // quita el filtro, y el siguiente cambio lo oculta (p. ej. el de «Sin fecha»)
-    const posicionAntiguo = indice.archivos.indexOf(antiguo);
-    const otras = indice.archivos.map((_, i) => i).filter(i => i >= ANIOS_POR_DEFECTO && i !== posicionAntiguo);
-    for (const i of [...otras, posicionAntiguo]) {
-      await casillas.nth(i).evaluate(casilla => casilla.click());
+    await abrirSelectorAnios(page);
+    for (const { archivo } of indice.archivos.slice(ANIOS_POR_DEFECTO)) {
+      await page.locator(`${SELECTOR_ANIOS} input[value="${archivo}"]`).evaluate(casilla => casilla.click());
     }
+    await page.locator(VER_ANIOS).click();
     await expect(page.locator('#aviso-filtros')).toBeVisible();
     await expect(page.locator('#aviso-filtros')).toContainText(organismo);
     await expect(page.locator('#filtro-organismo')).toHaveValue('');
@@ -557,7 +568,7 @@ function formatear(valor, idioma) {
 
 /** @returns {boolean} Si el importe de un contrato entra en las sumas */
 function esSumable(c) {
-  return !c.fuera_de_totales && c.estado !== ESTADO.ANULADO;
+  return !c.fuera_de_totales && !c.sin_adjudicacion && c.estado !== ESTADO.ANULADO;
 }
 
 for (const pagina of PAGINAS_INDICE) {
@@ -570,8 +581,11 @@ for (const pagina of PAGINAS_INDICE) {
     await comprobarDatosCargados(page, pagina);
     await expect(page.locator('#stat-importe')).toHaveAttribute('title',
       formatear(suma(contratos.filter(c => !c.acuerdo_marco && c.adjudicatario)), pagina.idioma));
-    await expect(page.locator('#stat-pendiente')).toHaveAttribute('title',
-      formatear(suma(contratos.filter(c => !c.acuerdo_marco && !c.adjudicatario)), pagina.idioma));
+    const sinAdjudicatario = contratos.filter(c => !c.acuerdo_marco && !c.adjudicatario && !c.sin_adjudicacion);
+    await expect(page.locator('#stat-en-licitacion')).toHaveAttribute('title',
+      formatear(suma(sinAdjudicatario.filter(c => ESTADOS_ABIERTOS.includes(c.estado))), pagina.idioma));
+    await expect(page.locator('#stat-cerrados-sin-adjudicatario')).toHaveAttribute('title',
+      formatear(suma(sinAdjudicatario.filter(c => !ESTADOS_ABIERTOS.includes(c.estado))), pagina.idioma));
     await expect(page.locator('#cobertura-texto')).toContainText(
       leerTraducciones(pagina.idioma).cobertura.periodo.split('{{')[0]);
     await expect(page.locator('#stat-techo')).toHaveAttribute('title', formatear(suma(acuerdosMarco), pagina.idioma));
@@ -691,7 +705,7 @@ test('la portada ordena con el teclado y lo indica con aria-sort', async ({ page
   await expect(page.locator('th[aria-sort]')).toHaveCount(1);
   const iconos = page.locator('.sort-icon');
   await expect(page.locator('.sort-icon[aria-hidden="true"]')).toHaveCount(await iconos.count());
-  await page.locator(`${CABECERA_IMPORTE} button`).focus();
+  await page.locator(`${CABECERA_IMPORTE} .boton-orden`).focus();
   await page.keyboard.press('Enter');
   await expect(page.locator(CABECERA_IMPORTE)).toHaveAttribute('aria-sort', 'ascending');
   await expect(page.locator(CABECERA_FECHA)).not.toHaveAttribute('aria-sort');
@@ -718,6 +732,8 @@ for (const pagina of PAGINAS_ESPANOL) {
       await page.keyboard.press('Tab');
       expect(await dondeEstaElFoco(page)).not.toBe('fuera');
     }
+    // Con el foco en un término, el primer Escape solo cerraría su definición
+    await page.locator(CERRAR_DETALLE).focus();
     await page.keyboard.press('Escape');
     await expect(dialogo).toBeHidden();
     await expect(boton).toBeFocused();
@@ -815,8 +831,10 @@ for (const pagina of [...PAGINAS, ...PAGINAS_SIN_DATOS]) {
 // Controles pequeños: en qué página está cada uno y, si no está a la vista,
 // con qué se muestra
 const CONTROLES_PEQUENOS = [
-  { pagina: PAGINAS_INDICE[0], selectores: ['.pagination .btn', '.selector-anios .btn--sm', '.anio-chip', '.boton-orden'] },
-  { pagina: PAGINAS_RANKING[0], selectores: ['.pagination .btn', '.selector-anios .btn--sm', '.anio-chip', '.chart-toggle-btn'] },
+  { pagina: PAGINAS_INDICE[0], selectores: ['.pagination .btn', BOTON_ANIOS, '.boton-orden'] },
+  { pagina: PAGINAS_RANKING[0], selectores: ['.pagination .btn', BOTON_ANIOS, '.chart-toggle-btn'] },
+  { pagina: PAGINAS_INDICE[0], abrir: BOTON_ANIOS, selectores: ['.anios-atajo', '.anio-barra', VER_ANIOS] },
+  { pagina: PAGINAS_RANKING[0], abrir: BOTON_ANIOS, selectores: ['.anios-atajo', '.anio-barra', VER_ANIOS] },
   { pagina: PAGINAS_INDICE[0], abrir: PAGINAS_INDICE[0].botonDetalle, selectores: [CERRAR_DETALLE] },
 ];
 
@@ -1026,13 +1044,13 @@ for (const pagina of PAGINAS_INDICE) {
 
 // Cifras de la portada, su etiqueta de años y la entradilla
 const CIFRAS_PORTADA = Object.freeze([
-  '#stat-total', '#stat-total-etiqueta', '#stat-importe', '#stat-pendiente', '#stat-techo', '#stat-organismos',
+  '#stat-total', '#stat-total-etiqueta', '#stat-importe', '#stat-en-licitacion', '#stat-cerrados-sin-adjudicatario', '#stat-techo', '#stat-organismos',
   '#stat-adjudicatarios', '#entradilla-cifras', '#cobertura-texto',
 ]);
 // Controles que necesitan los listados; en la primera página, «Anteriores»
 // sigue desactivado cuando llegan
 const CONTROLES_CON_LISTADOS = Object.freeze([
-  '#input-busqueda', '#btn-filtros', `${SELECTOR_ANIOS} input`, '#btn-todos-anios', '.boton-orden',
+  '#input-busqueda', '#btn-filtros', '.selector-anios input', '.anios-atajo', VER_ANIOS, '.boton-orden',
   '#btn-siguiente', '#btn-exportar',
 ]);
 const BOTON_ANTERIOR = '#btn-anterior';
@@ -1200,7 +1218,7 @@ test('una ficha abierta antes de que lleguen los objetos muestra el suyo', async
   const soltar = await retener(page, ARCHIVOS_OBJETO);
   await page.goto(pagina.ruta);
   await comprobarDatosCargados(page, pagina);
-  await page.locator('th[data-col="importe"] button').click();
+  await page.locator('th[data-col="importe"] .boton-orden').click();
   const expediente = await page.locator(CELDAS_SIN_OBJETO).first().textContent();
   await page.locator(pagina.botonDetalle).first().click();
   soltar();
@@ -1218,7 +1236,7 @@ const CIFRAS_RANKING = Object.freeze([
   '#apertura-titular', '#nota-cifras', '#pagination-info',
 ]);
 const CONTROLES_RANKING = Object.freeze([
-  '#input-busqueda', '.ranking-filters select', `${SELECTOR_ANIOS} input`, '#btn-todos-anios', '.chart-toggle-btn',
+  '#input-busqueda', '.ranking-filters select', '.selector-anios input', '.anios-atajo', VER_ANIOS, '.chart-toggle-btn',
   '#btn-limpiar', '#btn-exportar', '.btn-detalle', BOTON_ANTERIOR,
 ]);
 

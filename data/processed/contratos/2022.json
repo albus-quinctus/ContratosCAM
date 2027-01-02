@@ -16243,10 +16243,10 @@
         "fecha_adjudicacion": "2022-11-01"
       }
     ],
-    "adjudicatario": null,
-    "nif_adjudicatario": null,
+    "adjudicatario": "FERRO TEATRO S.L.",
+    "nif_adjudicatario": "B85927309",
     "fecha_publicacion": "2022-12-15",
-    "fecha_adjudicacion": "2022-09-21",
+    "fecha_adjudicacion": "2022-11-06",
     "fecha_formalizacion": null,
     "url_origen": "https://contrataciondelestado.es/wps/poc?uri=deeplink:detalle_licitacion&idEvl=sTtFZjW1Jj5vYnTkQN0%2FZA%3D%3D",
     "fuente": "placsp",
@@ -16256,8 +16256,10 @@
     "fecha_actualizacion": "2022-12-15T11:13:37.766Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": null,
-    "categoria_organismo": "distritos_madrid"
+    "entity_id": "B85927309",
+    "categoria_organismo": "distritos_madrid",
+    "adjudicatario_original": "FERRO TEATRO S.L.",
+    "adjudicatario_pyme": null
   },
   {
     "id": "4a83b932f437",
@@ -27439,10 +27441,10 @@
         "fecha_adjudicacion": "2022-11-07"
       }
     ],
-    "adjudicatario": null,
-    "nif_adjudicatario": null,
+    "adjudicatario": "GRUP GEPORK SA",
+    "nif_adjudicatario": "A08566143",
     "fecha_publicacion": "2022-12-05",
-    "fecha_adjudicacion": "2022-11-02",
+    "fecha_adjudicacion": "2022-11-07",
     "fecha_formalizacion": null,
     "url_origen": "https://contrataciondelestado.es/wps/poc?uri=deeplink:detalle_licitacion&idEvl=Jh%2FTA5ROL7Wrz3GQd5r6SQ%3D%3D",
     "fuente": "placsp",
@@ -27452,8 +27454,10 @@
     "fecha_actualizacion": "2022-12-05T15:27:38.158Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": null,
-    "categoria_organismo": "ayto_madrid"
+    "entity_id": "A08566143",
+    "categoria_organismo": "ayto_madrid",
+    "adjudicatario_original": "GRUP GEPORK SA",
+    "adjudicatario_pyme": null
   },
   {
     "id": "193a8a88dabf",
@@ -27826,10 +27830,10 @@
         "fecha_adjudicacion": "2021-06-23"
       }
     ],
-    "adjudicatario": null,
-    "nif_adjudicatario": null,
+    "adjudicatario": "ALICIA LÓPEZ PASCUAL",
+    "nif_adjudicatario": "***2392**",
     "fecha_publicacion": "2022-12-05",
-    "fecha_adjudicacion": "2021-07-06",
+    "fecha_adjudicacion": "2021-06-23",
     "fecha_formalizacion": null,
     "url_origen": "https://contrataciondelestado.es/wps/poc?uri=deeplink:detalle_licitacion&idEvl=OZjo6hvVg6imq21uxhbaVQ%3D%3D",
     "fuente": "placsp",
@@ -27839,8 +27843,10 @@
     "fecha_actualizacion": "2022-12-05T13:18:00.025Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": null,
-    "categoria_organismo": "aytos_alcaldia"
+    "entity_id": "pf-00446",
+    "categoria_organismo": "aytos_alcaldia",
+    "adjudicatario_original": "ALICIA LÓPEZ PASCUAL",
+    "adjudicatario_pyme": null
   },
   {
     "id": "4ef291014dc2",
@@ -28230,10 +28236,10 @@
         "fecha_adjudicacion": "2022-09-28"
       }
     ],
-    "adjudicatario": null,
-    "nif_adjudicatario": null,
+    "adjudicatario": "VIFRUSA,SL",
+    "nif_adjudicatario": "B79154019",
     "fecha_publicacion": "2022-12-05",
-    "fecha_adjudicacion": "2022-07-22",
+    "fecha_adjudicacion": "2022-10-02",
     "fecha_formalizacion": null,
     "url_origen": "https://contrataciondelestado.es/wps/poc?uri=deeplink:detalle_licitacion&idEvl=NrYta59YnrISugstABGr5A%3D%3D",
     "fuente": "placsp",
@@ -28243,8 +28249,10 @@
     "fecha_actualizacion": "2022-12-05T15:54:27.428Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": null,
-    "categoria_organismo": "universidades"
+    "entity_id": "B79154019",
+    "categoria_organismo": "universidades",
+    "adjudicatario_original": "VIFRUSA,SL",
+    "adjudicatario_pyme": null
   },
   {
     "id": "bb25bf56503f",
@@ -44813,7 +44821,7 @@
         "fecha_adjudicacion": "2022-11-04"
       }
     ],
-    "adjudicatario": "KL-1 MOBILIARIO DE OFICINA,S.L",
+    "adjudicatario": "KL-1 MOBILIARIO DE OFICINA, S.L.",
     "nif_adjudicatario": "B15573207",
     "fecha_publicacion": "2022-11-21",
     "fecha_adjudicacion": "2022-11-04",
@@ -44827,7 +44835,8 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": "B15573207",
-    "categoria_organismo": "aytos_alcaldia"
+    "categoria_organismo": "aytos_alcaldia",
+    "adjudicatario_original": "KL-1 MOBILIARIO DE OFICINA,S.L"
   },
   {
     "id": "980ba0faf10d",
@@ -46440,10 +46449,10 @@
         "fecha_adjudicacion": "2022-10-10"
       }
     ],
-    "adjudicatario": null,
-    "nif_adjudicatario": null,
+    "adjudicatario": "JOSEFA ESPEJO CUENCA",
+    "nif_adjudicatario": "***2439**",
     "fecha_publicacion": "2022-11-18",
-    "fecha_adjudicacion": "2022-09-21",
+    "fecha_adjudicacion": "2022-10-31",
     "fecha_formalizacion": null,
     "url_origen": "https://contrataciondelestado.es/wps/poc?uri=deeplink:detalle_licitacion&idEvl=r3EsijVKscrnSoTX3z%2F7wA%3D%3D",
     "fuente": "placsp",
@@ -46453,8 +46462,10 @@
     "fecha_actualizacion": "2022-11-18T10:06:50.575Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": null,
-    "categoria_organismo": "aytos_junta"
+    "entity_id": "***2439**|josefa espejo cuenca",
+    "categoria_organismo": "aytos_junta",
+    "adjudicatario_original": "JOSEFA ESPEJO CUENCA",
+    "adjudicatario_pyme": null
   },
   {
     "id": "6cc93c034e49",
@@ -46613,10 +46624,10 @@
         "fecha_adjudicacion": "2022-10-24"
       }
     ],
-    "adjudicatario": null,
-    "nif_adjudicatario": null,
+    "adjudicatario": "JOSE LUIS HERRAEZ JIMENEZ",
+    "nif_adjudicatario": "***6144**",
     "fecha_publicacion": "2022-11-18",
-    "fecha_adjudicacion": "2022-10-10",
+    "fecha_adjudicacion": "2022-10-31",
     "fecha_formalizacion": null,
     "url_origen": "https://contrataciondelestado.es/wps/poc?uri=deeplink:detalle_licitacion&idEvl=yeVMrrYsxZoSugstABGr5A%3D%3D",
     "fuente": "placsp",
@@ -46626,8 +46637,10 @@
     "fecha_actualizacion": "2022-11-18T09:37:31.447Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": null,
-    "categoria_organismo": "aytos_junta"
+    "entity_id": "***6144**|jose luis herraez jimenez",
+    "categoria_organismo": "aytos_junta",
+    "adjudicatario_original": "JOSE LUIS HERRAEZ JIMENEZ",
+    "adjudicatario_pyme": null
   },
   {
     "id": "77bd27c81683",
@@ -61084,8 +61097,8 @@
         "fecha_adjudicacion": "2022-08-19"
       }
     ],
-    "adjudicatario": null,
-    "nif_adjudicatario": null,
+    "adjudicatario": "DARDALO SL",
+    "nif_adjudicatario": "B86771979",
     "fecha_publicacion": "2022-11-08",
     "fecha_adjudicacion": "2022-08-19",
     "fecha_formalizacion": null,
@@ -61097,8 +61110,10 @@
     "fecha_actualizacion": "2022-11-08T09:27:57.890Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": null,
-    "categoria_organismo": "aytos_otros"
+    "entity_id": "B86771979",
+    "categoria_organismo": "aytos_otros",
+    "adjudicatario_original": "DARDALO SL",
+    "adjudicatario_pyme": null
   },
   {
     "id": "ba08da1d7f08",
@@ -67439,10 +67454,10 @@
         "fecha_adjudicacion": "2022-07-20"
       }
     ],
-    "adjudicatario": null,
-    "nif_adjudicatario": null,
+    "adjudicatario": "PROIESCON FORMACION, SL",
+    "nif_adjudicatario": "B85524874",
     "fecha_publicacion": "2022-11-03",
-    "fecha_adjudicacion": "2022-06-27",
+    "fecha_adjudicacion": "2022-07-20",
     "fecha_formalizacion": null,
     "url_origen": "https://contrataciondelestado.es/wps/poc?uri=deeplink:detalle_licitacion&idEvl=YVL7ghjWENWXQV0WE7lYPw%3D%3D",
     "fuente": "placsp",
@@ -67452,8 +67467,10 @@
     "fecha_actualizacion": "2022-11-03T08:34:46.931Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": null,
-    "categoria_organismo": "aytos_junta"
+    "entity_id": "B85524874",
+    "categoria_organismo": "aytos_junta",
+    "adjudicatario_original": "PROIESCON FORMACION, SL",
+    "adjudicatario_pyme": null
   },
   {
     "id": "a3cf4276e332",
@@ -107950,8 +107967,8 @@
         "fecha_adjudicacion": "2022-05-13"
       }
     ],
-    "adjudicatario": null,
-    "nif_adjudicatario": null,
+    "adjudicatario": "S.P.R.L. MARE NOSTRUM, S.L.",
+    "nif_adjudicatario": "B16609844",
     "fecha_publicacion": "2022-06-15",
     "fecha_adjudicacion": "2022-05-13",
     "fecha_formalizacion": null,
@@ -107963,8 +107980,10 @@
     "fecha_actualizacion": "2022-06-15T07:34:45.975Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": null,
-    "categoria_organismo": "empresas_municipales"
+    "entity_id": "B16609844",
+    "categoria_organismo": "empresas_municipales",
+    "adjudicatario_original": "S.P.R.L. MARE NOSTRUM, S.L.",
+    "adjudicatario_pyme": null
   },
   {
     "id": "2aa9fd64ef69",

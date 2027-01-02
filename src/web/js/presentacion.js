@@ -45,42 +45,6 @@ const MARCAS_REVISION = Object.freeze(
     ancla: anclaIndicador(clave),
   })));
 
-// Ancla del glosario en datos.html
-const ANCLA_GLOSARIO = 'glosario';
-
-/**
- * Ayudas de la ficha de un contrato: qué texto (locales: ayudas.textos) explica
- * cada término en ese contrato; null si ahí no hace falta.
- * @type {Readonly<Record<string, (c: object) => string|null>>}
- */
-const AYUDAS = Object.freeze({
-  importe: () => 'importe',
-  valorEstimado: () => 'valorEstimado',
-  adjudicatario: () => 'adjudicatario',
-  ute: c => (c.es_ute ? 'ute' : null),
-  acuerdoMarco: c => (c.acuerdo_marco ? 'acuerdoMarco' : null),
-  estado: c => (c.estado ? 'estado.' + c.estado : null),
-  procedimiento: c => (c.procedimiento ? 'procedimiento.' + c.procedimiento : null),
-});
-
-/**
- * Botón «?» junto a un término que despliega su explicación.
- * @param {string} ayuda - De AYUDAS
- * @param {object} c - Contrato completo
- * @param {string} claveTermino - Traducción del nombre del término, para el botón
- * @param {(texto: string) => string} esc - Escapa texto para HTML
- * @returns {string} Vacío si no hay explicación para ese contrato
- */
-function htmlAyuda(ayuda, c, claveTermino, esc) {
-  const clave = AYUDAS[ayuda](c);
-  const texto = clave ? t('ayudas.textos.' + clave, { defaultValue: '' }) : '';
-  if (!texto) return '';
-  return ' <details class="ayuda"><summary aria-label="' +
-    esc(t('ayudas.boton', { termino: t(claveTermino) })) + '">?</summary>' +
-    '<p>' + esc(texto) + ' <a href="' + esc(DatosCAM.urlSobre(ANCLA_GLOSARIO)) + '">' +
-    esc(t('ayudas.glosario')) + '</a></p></details>';
-}
-
 // Los porcentajes de los indicadores vienen sobre 100; Intl los espera sobre 1
 const BASE_PORCENTAJE = 100;
 const OPCIONES_PORCENTAJE_INDICADOR = Object.freeze({ style: 'percent', maximumFractionDigits: 1 });
@@ -205,7 +169,7 @@ function mostrarImporteDestacado(el, valor, exacto) {
 }
 
 /**
- * Muestra bajo un importe destacado el techo de los acuerdos marco, que no
+ * Muestra bajo un importe destacado el gasto máximo de los acuerdos marco, que no
  * está sumado en él. Se oculta si no hay techo.
  * @param {HTMLElement} el
  * @param {number} techo
@@ -215,7 +179,8 @@ function mostrarTecho(el, techo, formatear) {
   el.hidden = !(techo > 0);
   if (el.hidden) return;
   el.title = formatear(techo);
-  el.textContent = t('comun.techoAparte', { importe: importeAbreviado(techo, formatear(techo)) });
+  el.replaceChildren(window.Terminos.botonTermino(
+    'gastoMaximo', t('comun.techoAparte', { importe: importeAbreviado(techo, formatear(techo)) })));
 }
 
 /**
@@ -271,6 +236,7 @@ function htmlParaRevisar(c, esc) {
 const PARTES_NOTA_CIFRAS = Object.freeze([
   { clave: 'notas.techo', cuenta: r => r.acuerdosMarco, importe: r => r.techo },
   { clave: 'notas.anulados', cuenta: r => r.anulados },
+  { clave: 'notas.sinAdjudicacion', cuenta: r => r.sinAdjudicacion },
   { clave: 'notas.fueraDeTotales', cuenta: r => r.fueraDeTotales },
   { clave: 'notas.duplicados', cuenta: r => r.duplicados || 0 },
   { clave: 'notas.sinImporte', cuenta: r => r.sinImporte },
@@ -628,6 +594,7 @@ window.Presentacion = Object.freeze({
   COLOR_RELLENO,
   COLOR_FONDO,
   formatearPorcentaje,
+  importeAbreviado,
   mostrarImporteDestacado,
   mostrarTecho,
   htmlMarcasImporte,
@@ -635,7 +602,6 @@ window.Presentacion = Object.freeze({
   anclaIndicador,
   claveTextoIndicador,
   htmlParaRevisar,
-  htmlAyuda,
   formatearPorcentajeIndicador,
   mostrarNotaCifras,
   mostrarRecuentoResultados,

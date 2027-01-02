@@ -29,6 +29,7 @@ export const LISTA = Object.freeze({
   TIPOS_PLACSP: 'tipos-placsp',
   UNIDADES_DURACION: 'unidades-duracion',
   TRAMITACION_PLACSP: 'tramitacion-placsp',
+  RESULTADOS_PLACSP: 'resultados-placsp',
   PROCEDIMIENTOS_TED: 'procedimientos-ted',
   TIPOS_TED: 'tipos-ted',
   ESTADOS_TED: 'estados-ted',
@@ -61,11 +62,11 @@ export const LISTAS_OFICIALES = Object.freeze([
   },
   {
     id: LISTA.TIPOS_PLACSP,
-    nombre: 'ContractCode',
-    version: '2.08',
+    nombre: 'SyndicationContractCode',
+    version: '2.07',
     formato: FORMATO.GENERICODE,
-    url: 'https://contrataciondelestado.es/codice/cl/2.08/ContractCode-2.08.gc',
-    fichero: 'codice/ContractCode-2.08.gc',
+    url: 'https://contrataciondelestado.es/codice/cl/2.07/SyndicationContractCode-2.07.gc',
+    fichero: 'codice/SyndicationContractCode-2.07.gc',
   },
   {
     id: LISTA.UNIDADES_DURACION,
@@ -82,6 +83,14 @@ export const LISTAS_OFICIALES = Object.freeze([
     formato: FORMATO.GENERICODE,
     url: 'https://contrataciondelestado.es/codice/cl/1.04/DiligenceTypeCode-1.04.gc',
     fichero: 'codice/DiligenceTypeCode-1.04.gc',
+  },
+  {
+    id: LISTA.RESULTADOS_PLACSP,
+    nombre: 'TenderResultCode',
+    version: '2.09',
+    formato: FORMATO.GENERICODE,
+    url: 'https://contrataciondelestado.es/codice/cl/2.09/TenderResultCode-2.09.gc',
+    fichero: 'codice/TenderResultCode-2.09.gc',
   },
   {
     id: LISTA.PROCEDIMIENTOS_TED,

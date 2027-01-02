@@ -76,8 +76,7 @@ const SELECTOR_BOTON_FICHA = '.btn-ficha';
 const CONTROLES_CON_LISTADOS = Object.freeze([
   '#input-busqueda',
   '#btn-filtros',
-  '#selector-anios-casillas input',
-  '#btn-todos-anios',
+  window.SelectorAnios.CONTROLES,
   SELECTOR_CABECERAS_ORDEN + ' button',
   '#btn-anterior',
   '#btn-siguiente',
@@ -103,7 +102,8 @@ const valorOrden = (col, dir) => col + SEPARADOR_ORDEN + dir;
 // Caracteres del nombre de un organismo en la etiqueta de su barra
 const LARGO_ETIQUETA_ORGANISMO = 35;
 
-const { COLORES, COLOR_PRINCIPAL, COLOR_RELLENO, COLOR_FONDO, htmlAyuda } = window.Presentacion;
+const { COLORES, COLOR_PRINCIPAL, COLOR_RELLENO, COLOR_FONDO } = window.Presentacion;
+const { htmlTermino } = window.Terminos;
 const { Filtros, EstadoUrl } = window;
 const {
   SIN_DATO, CLASE_BADGE_DEFECTO,
@@ -695,6 +695,16 @@ function htmlMarcasFila(c) {
 }
 
 /**
+ * Badge de un estado, explicado.
+ * @param {string|null} estadoVal
+ * @param {{ cls: string, label: string }} badge - Ver badgeEstado
+ * @returns {string} HTML
+ */
+function htmlEstado(estadoVal, { cls, label }) {
+  return htmlTermino('estado.' + estadoVal, '<span class="badge ' + cls + '">' + esc(label) + '</span>');
+}
+
+/**
  * Línea bajo el objeto de una fila: el tipo de contrato y la marca de datos
  * europeos.
  * @param {object} c
@@ -703,10 +713,18 @@ function htmlMarcasFila(c) {
 function htmlTipoFila(c) {
   const partes = [
     c.tipo ? esc(Filtros.etiquetaValor('tipo', c.tipo)) : '',
-    c.ted ? '<span class="badge badge--ted" title="' + esc(t('indice.tedTitulo')) + '">TED</span>' : '',
+    c.ted ? htmlTermino('ted', '<span class="badge badge--ted">TED</span>') : '',
   ].filter(Boolean);
   return partes.length > 0 ? '<div class="cell-tipo">' + partes.join(' · ') + '</div>' : '';
 }
+
+/**
+ * Texto de una etiqueta de la ficha, explicado.
+ * @param {string} clave - Traducción de la etiqueta
+ * @param {string} termino - De Terminos.TERMINOS
+ * @returns {string} HTML
+ */
+const htmlEtiqueta = (clave, termino) => htmlTermino(termino, esc(t(clave)));
 
 /**
  * Marcas del importe en la ficha, cada una con enlace a su explicación.
@@ -716,8 +734,10 @@ function htmlTipoFila(c) {
 function htmlMarcasFicha(c) {
   const marcas = Presentacion.htmlMarcasImporte(c, esc, { conEnlace: true });
   return marcas
-    ? '<div class="modal-field"><div class="modal-field-label">' + esc(t('indice.detalle.marcasImporte')) +
-        htmlAyuda('acuerdoMarco', c, 'comun.acuerdoMarco', esc) + '</div>' +
+    ? '<div class="modal-field"><div class="modal-field-label">' +
+        (c.acuerdo_marco
+          ? htmlEtiqueta('indice.detalle.marcasImporte', 'acuerdoMarco')
+          : esc(t('indice.detalle.marcasImporte'))) + '</div>' +
       '<div class="modal-field-value marcas-importe">' + marcas + '</div></div>'
     : '';
 }
@@ -803,12 +823,12 @@ function pintarFilas(pagina, inicio, contratoDe = c => c) {
       htmlObjetoFila(c) + '</button>' +
       htmlTipoFila(c) + '</td>' +
     '<td class="col-organismo"><div class="cell-organismo">' + (resaltar(c.organismo) || '—') + '</div></td>' +
-    '<td class="col-estado"><span class="badge ' + est.cls + '">' + esc(est.label) + '</span></td>' +
+    '<td class="col-estado">' + htmlEstado(c.estado, est) + '</td>' +
     '<td class="col-importe"><span class="cell-importe">' + formatearImporte(c.importe) + '</span>' +
       htmlMarcasFila(c) + '</td>' +
     '<td class="col-fecha"><span class="cell-fecha">' + formatearFecha(c.fecha_publicacion) + '</span>' +
       htmlPlazoFila(c) + '</td>' +
-    '<td class="col-adjudicatario"><div class="cell-adjudicatario">' + (resaltar(c.adjudicatario) || '—') + (c.es_ute ? ' <span class="badge badge--ute" title="' + esc(t('comun.ute')) + '">UTE</span>' : '') + '</div>' +
+    '<td class="col-adjudicatario"><div class="cell-adjudicatario">' + (resaltar(c.adjudicatario) || '—') + (c.es_ute ? ' ' + htmlTermino('ute', '<span class="badge badge--ute">UTE</span>') : '') + '</div>' +
       htmlOtrosAdjudicatarios(c) + '</td>' +
     '</tr>';
   }).join('');
@@ -898,8 +918,7 @@ function htmlFicha(c, urlFicha) {
     '</div>' +
     '<hr class="modal-divider" />' +
     '<div class="modal-grid">' +
-    '<div class="modal-field"><div class="modal-field-label">' + esc(t('indice.detalle.importeSinIva')) +
-    htmlAyuda('importe', c, 'comun.importe', esc) + '</div>' +
+    '<div class="modal-field"><div class="modal-field-label">' + htmlEtiqueta('indice.detalle.importeSinIva', 'importe') + '</div>' +
     '<div class="modal-field-value modal-field-value--importe">' + formatearImporte(c.importe) + '</div></div>' +
     htmlDato('indice.detalle.duracion', textoDuracion(c)) +
     (c.importe_iva
@@ -907,37 +926,37 @@ function htmlFicha(c, urlFicha) {
         '<div class="modal-field-value modal-field-value--importe">' + formatearImporte(c.importe_iva) + '</div></div>'
       : '') +
     (c.valor_estimado
-      ? '<div class="modal-field"><div class="modal-field-label">' + esc(t('indice.detalle.valorEstimado')) +
-        htmlAyuda('valorEstimado', c, 'indice.detalle.valorEstimado', esc) + '</div>' +
+      ? '<div class="modal-field"><div class="modal-field-label">' +
+        htmlEtiqueta('indice.detalle.valorEstimado', 'valorEstimado') + '</div>' +
         '<div class="modal-field-value modal-field-value--importe">' + formatearImporte(c.valor_estimado) + '</div></div>'
       : '') +
     '</div>' +
     htmlMarcasFicha(c) +
     Presentacion.htmlParaRevisar(c, esc) +
     '<div class="modal-grid">' +
-    '<div class="modal-field"><div class="modal-field-label">' + esc(t('comun.organismo')) + '</div>' +
+    '<div class="modal-field"><div class="modal-field-label">' + htmlEtiqueta('comun.organismo', 'organoContratacion') + '</div>' +
     '<div class="modal-field-value">' +
     (c.organismo
       ? '<a class="enlace-organismo" href="' + esc(EstadoUrl.urlOrganismo(c.organismo)) + '">' + esc(c.organismo) + '</a>'
       : '—') +
     '</div></div>' +
     '<div class="modal-field"><div class="modal-field-label">' + esc(t('comun.tipo')) + '</div>' +
-    '<div class="modal-field-value"><span class="badge ' + badgeClass(c.tipo) + '">' + (esc(c.tipo && Filtros.etiquetaValor('tipo', c.tipo)) || '—') + '</span></div></div>' +
-    '<div class="modal-field"><div class="modal-field-label">' + esc(t('comun.estado')) +
-    htmlAyuda('estado', c, 'comun.estado', esc) + '</div>' +
-    '<div class="modal-field-value"><span class="badge ' + estadoBadge.cls + '">' + esc(estadoBadge.label) + '</span></div></div>' +
-    '<div class="modal-field"><div class="modal-field-label">' + esc(t('comun.procedimiento')) +
-    htmlAyuda('procedimiento', c, 'comun.procedimiento', esc) + '</div>' +
-    '<div class="modal-field-value">' + (esc(c.procedimiento && Filtros.etiquetaValor('procedimiento', c.procedimiento)) || '—') + '</div></div>' +
-    '<div class="modal-field"><div class="modal-field-label">' + esc(t('indice.detalle.expediente')) + '</div>' +
+    '<div class="modal-field-value">' + htmlTermino('tipo.' + c.tipo, '<span class="badge ' + badgeClass(c.tipo) + '">' +
+      (esc(c.tipo && Filtros.etiquetaValor('tipo', c.tipo)) || '—') + '</span>') + '</div></div>' +
+    '<div class="modal-field"><div class="modal-field-label">' + esc(t('comun.estado')) + '</div>' +
+    '<div class="modal-field-value">' + htmlEstado(c.estado, estadoBadge) + '</div></div>' +
+    '<div class="modal-field"><div class="modal-field-label">' + esc(t('comun.procedimiento')) + '</div>' +
+    '<div class="modal-field-value">' + htmlTermino('procedimiento.' + c.procedimiento,
+      esc(c.procedimiento && Filtros.etiquetaValor('procedimiento', c.procedimiento)) || '—') + '</div></div>' +
+    '<div class="modal-field"><div class="modal-field-label">' + htmlEtiqueta('indice.detalle.expediente', 'expediente') + '</div>' +
     '<div class="modal-field-value">' + (esc(c.expediente) || '—') + '</div></div>' +
     '</div>' +
     '<hr class="modal-divider" />' +
     '<div class="modal-grid">' +
-    '<div class="modal-field"><div class="modal-field-label">' + esc(t('comun.adjudicatario')) +
-    htmlAyuda('adjudicatario', c, 'comun.adjudicatario', esc) + htmlAyuda('ute', c, 'ayudas.siglasUte', esc) + '</div>' +
-    '<div class="modal-field-value">' + (esc(c.adjudicatario) || '—') + (c.es_ute ? ' <span class="badge badge--ute">UTE</span>' : '') + '</div></div>' +
-    '<div class="modal-field"><div class="modal-field-label">' + esc(t('comun.nif')) + '</div>' +
+    '<div class="modal-field"><div class="modal-field-label">' + htmlEtiqueta('comun.adjudicatario', 'adjudicatario') + '</div>' +
+    '<div class="modal-field-value">' + (esc(c.adjudicatario) || '—') +
+      (c.es_ute ? ' ' + htmlTermino('ute', '<span class="badge badge--ute">UTE</span>') : '') + '</div></div>' +
+    '<div class="modal-field"><div class="modal-field-label">' + htmlEtiqueta('comun.nif', 'nif') + '</div>' +
     '<div class="modal-field-value">' + (esc(c.nif_adjudicatario) || '—') + '</div></div>' +
     '</div>' +
     (c.es_ute && c.miembros_ute && c.miembros_ute.length > 0
@@ -964,7 +983,7 @@ function htmlFicha(c, urlFicha) {
     ((c.criterios_adjudicacion || c.ted_publication_number)
       ? '<hr class="modal-divider" />' +
         '<div class="modal-field"><div class="modal-field-label">' +
-        '<span class="badge badge--ted">' + esc(t('indice.detalle.tedBadge')) + '</span></div></div>' +
+        htmlTermino('ted', '<span class="badge badge--ted">' + esc(t('indice.detalle.tedBadge')) + '</span>') + '</div></div>' +
         '<div class="modal-grid">' +
         (c.ted_publication_number
           ? '<div class="modal-field"><div class="modal-field-label">' + esc(t('indice.detalle.numTed')) + '</div>' +
@@ -1118,10 +1137,12 @@ function pintarCifras(cifras, marcadas) {
 
   // Lo adjudicado y el techo de los acuerdos marco no se mezclan (ver datos.html)
   const { importes } = cifras;
-  Presentacion.mostrarImporteDestacado(
-    document.getElementById('stat-importe'), importes.adjudicado, formatearImporte(importes.adjudicado));
-  Presentacion.mostrarImporteDestacado(
-    document.getElementById('stat-pendiente'), importes.pendiente, formatearImporte(importes.pendiente));
+  [
+    ['stat-importe', importes.adjudicado], ['stat-en-licitacion', importes.enLicitacion],
+    ['stat-cerrados-sin-adjudicatario', importes.cerradosSinAdjudicatario],
+  ].forEach(([id, valor]) => {
+    Presentacion.mostrarImporteDestacado(document.getElementById(id), valor, formatearImporte(valor));
+  });
   Presentacion.mostrarTecho(document.getElementById('stat-techo'), importes.techo, formatearImporte);
   Presentacion.mostrarNotaCifras(document.getElementById('nota-cifras'), importes, formatearImporte);
 

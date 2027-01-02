@@ -16,6 +16,8 @@ import { CalculosCAM, RankingCAM, Comun } from './lib/calculos-web.js';
 import { calcularIndicadores, INDICADOR } from './lib/indicadores.js';
 import { PREFIJO_ID_PERSONA } from './lib/entity-resolver.js';
 import { CARACTER_OCULTO, enmascararNif } from './lib/enmascarar-nif.js';
+import { ESTADO } from './lib/estados.js';
+import { RESULTADO } from './lib/resultados.js';
 import { assert, assertDeep, terminar } from './lib/qa.js';
 
 const WEB = { CalculosCAM, RankingCAM, Comun };
@@ -90,6 +92,20 @@ console.log('\n📋 Tests: cifras de un organismo');
   assertDeep('La ficha lleva los indicadores de calcularIndicadores para su organismo',
     a.indicadores, indicadoresDe(lote)[ORGANISMO]);
   assertDeep('Los tres, por separado', Object.keys(a.indicadores), Object.values(INDICADOR));
+}
+
+console.log('\n📋 Tests: sin adjudicatario en la ficha');
+
+{
+  const sinAdjudicar = { adjudicatario: null, entity_id: null };
+  const [{ importes }] = fichas([
+    contrato(1, { ...sinAdjudicar, estado: ESTADO.EN_LICITACION, importe: 10 }),
+    contrato(2, { ...sinAdjudicar, estado: ESTADO.RESUELTO, importe: 20 }),
+    contrato(3, { ...sinAdjudicar, estado: ESTADO.RESUELTO, resultado: RESULTADO.DESISTIMIENTO, importe: 40 }),
+  ]);
+  assertDeep('Lo abierto, lo cerrado y lo que quedó sin adjudicación van por separado',
+    [importes.adjudicado, importes.enLicitacion, importes.cerradosSinAdjudicatario, importes.sinAdjudicacion],
+    [0, 10, 20, 1]);
 }
 
 console.log('\n📋 Tests: concentración con muchos adjudicatarios y con lotes que suman de más');

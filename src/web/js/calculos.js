@@ -67,6 +67,8 @@ const MINIMO_CONTRATOS_EVALUABLES = 20;
 // con scripts/lib/estados.js y procedimientos.js (lo comprueba
 // scripts/_qa-indicadores.js)
 const ESTADO_ANULADO = 'anulado';
+// Estados en los que un contrato sin adjudicatario aún puede adjudicarse
+const ESTADOS_ABIERTOS = Object.freeze(['en_licitacion', 'publicado', 'en_evaluacion', 'pre_adjudicado']);
 // Procedimientos que adjudican sin anunciar la licitación
 const PROCEDIMIENTOS_NO_COMPETITIVOS = Object.freeze(['negociado_sin_publicidad']);
 // Procedimientos de los que no se sabe si hubo publicidad
@@ -135,30 +137,35 @@ function filasDeColumnas(datos) {
 
 /**
  * Importe de un contrato (o de su parte) que entra en las sumas: el
- * publicado, salvo el de un contrato anulado o fuera de las sumas (error
- * evidente de la fuente, importe que no es gasto o copia de otra publicación),
- * que se muestra pero no se suma.
+ * publicado, salvo el de un contrato anulado, sin adjudicación (desierto,
+ * desistido o renunciado) o fuera de las sumas (error evidente de la fuente,
+ * importe que no es gasto o copia de otra publicación), que se muestra pero no
+ * se suma.
  * @param {object} c - Contrato del listado
  * @param {number|null|undefined} importe - El del contrato o el de su parte (sin importe: 0)
  * @returns {number}
  */
 function importeSumable(c, importe) {
-  return c.fuera_de_totales || c.estado === ESTADO_ANULADO ? 0 : (importe || 0);
+  return c.fuera_de_totales || c.sin_adjudicacion || c.estado === ESTADO_ANULADO ? 0 : (importe || 0);
 }
 
 /**
  * Resumen de los importes de unos contratos: por separado, lo adjudicado (con
- * adjudicatario), lo que aún no lo tiene (`pendiente`: en licitación o sin
- * adjudicar) y el techo de los acuerdos marco; y cuántos no suman. Las copias
- * de otra publicación solo se cuentan en `duplicados` y los anulados no entran
- * en ninguna suma.
+ * adjudicatario), lo que no lo tiene y aún está abierto (`enLicitacion`, ver
+ * ESTADOS_ABIERTOS), lo que no lo tiene y ya está cerrado
+ * (`cerradosSinAdjudicatario`) y el techo de los acuerdos marco; y cuántos no
+ * suman. Las copias de otra publicación solo se cuentan en `duplicados`, y los
+ * anulados (`anulados`) y los que acabaron sin adjudicación (`sinAdjudicacion`)
+ * no entran en ninguna suma.
  * @param {object[]} contratos - Contratos del listado
- * @returns {{ adjudicado: number, pendiente: number, techo: number, acuerdosMarco: number, anulados: number,
- *   sinImporte: number, fueraDeTotales: number, duplicados: number }}
+ * @returns {{ adjudicado: number, enLicitacion: number, cerradosSinAdjudicatario: number, techo: number,
+ *   acuerdosMarco: number, anulados: number, sinAdjudicacion: number, sinImporte: number,
+ *   fueraDeTotales: number, duplicados: number }}
  */
 function resumenImportes(contratos) {
   const resumen = {
-    adjudicado: 0, pendiente: 0, techo: 0, acuerdosMarco: 0, anulados: 0, sinImporte: 0, fueraDeTotales: 0, duplicados: 0,
+    adjudicado: 0, enLicitacion: 0, cerradosSinAdjudicatario: 0, techo: 0, acuerdosMarco: 0, anulados: 0,
+    sinAdjudicacion: 0, sinImporte: 0, fueraDeTotales: 0, duplicados: 0,
   };
   for (const c of contratos) {
     if (c.duplicado_de) {
@@ -171,13 +178,19 @@ function resumenImportes(contratos) {
       resumen.anulados++;
       continue;
     }
+    if (c.sin_adjudicacion) {
+      resumen.sinAdjudicacion++;
+      continue;
+    }
     if (c.acuerdo_marco) {
       resumen.techo += importeSumable(c, c.importe);
       resumen.acuerdosMarco++;
     } else if (c.adjudicatario) {
       resumen.adjudicado += importeSumable(c, c.importe);
+    } else if (ESTADOS_ABIERTOS.includes(c.estado)) {
+      resumen.enLicitacion += importeSumable(c, c.importe);
     } else {
-      resumen.pendiente += importeSumable(c, c.importe);
+      resumen.cerradosSinAdjudicatario += importeSumable(c, c.importe);
     }
   }
   return resumen;

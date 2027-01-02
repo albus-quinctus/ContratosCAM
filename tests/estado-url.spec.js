@@ -18,7 +18,10 @@ import { ARCHIVOS_CHART, RUTA_INDICE, leerTraducciones } from './utilidades.js';
 // El servidor local quita «.html» con una redirección que pierde la consulta
 const RUTA_RANKING = '/ranking';
 const RECUENTO = '#results-count .results-count-num';
-const FILA = '#tabla-body tr[data-idx]';
+// Se pulsa en el organismo: en el centro de la fila está el estado, que al
+// pulsarlo se explica en vez de abrir la ficha
+const FILA = '#tabla-body tr[data-idx] .col-organismo';
+const FILA_RANKING = '#tabla-body tr[data-idx]';
 const DIALOGO = '#modal-detalle';
 const CONTENIDO_DIALOGO = '#modal-content';
 const BUSCADOR = '#input-busqueda';
@@ -121,7 +124,7 @@ test('un enlace a un contrato que no existe lo dice', async ({ page }) => {
 
 test('el ranking guarda la empresa abierta y la vuelve a abrir al recargar', async ({ page }) => {
   await abrir(page, RUTA_RANKING);
-  await page.locator(FILA).first().click();
+  await page.locator(FILA_RANKING).first().click();
   await expect.poll(() => parametro(page, 'empresa')).not.toBeNull();
   const empresa = await page.locator('#modal-heading').textContent();
   await page.reload();

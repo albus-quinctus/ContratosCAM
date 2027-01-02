@@ -22,7 +22,10 @@ import fs from 'fs';
 import path from 'path';
 import { CAMPOS_CLAVE_DUPLICADO } from './lib/clave-contrato.js';
 import { CASO_DUPLICADO, CASOS_DUPLICADO, gruposDuplicados, clasificarDuplicados } from './lib/duplicados.js';
-import { ESQUEMA_CONTRATO, erroresDelEsquema, codigosFueraDeTabla } from './lib/esquema-contrato.js';
+import { ESQUEMA_CONTRATO, ESQUEMA_BAJA_EN_ORIGEN, erroresDelEsquema, codigosFueraDeTabla } from './lib/esquema-contrato.js';
+import { ESTADO_DE_BAJA } from './lib/estados.js';
+import { compararFechas } from './lib/integrar-lote.js';
+import { CAMPO_BAJA_EN_ORIGEN } from './lib/origen-campos.js';
 import { ANIO_MINIMO_FECHA, ANIO_MAXIMO_FECHA, fechasImposibles } from './lib/fechas.js';
 import { calcularCompletitud, iconoCompletitud } from './lib/completitud.js';
 import { ivaMenorQueImporte } from './lib/importes.js';
@@ -105,6 +108,25 @@ function validarIntegridad(contrato, index, delEsquema) {
 }
 
 /**
+ * Errores de la baja en origen de un contrato: su forma y que la que cambia el
+ * estado no sea posterior a la versión guardada.
+ * @param {object} contrato
+ * @param {string} prefix
+ * @returns {string[]}
+ */
+function validarBaja(contrato, prefix) {
+  const baja = contrato[CAMPO_BAJA_EN_ORIGEN];
+  if (!baja || typeof baja !== 'object') return [];
+  const deForma = erroresDelEsquema(baja, ESQUEMA_BAJA_EN_ORIGEN)
+    .map(({ mensaje }) => `${prefix} ${CAMPO_BAJA_EN_ORIGEN}: ${mensaje}`);
+  if (deForma.length > 0) return deForma;
+  if (ESTADO_DE_BAJA[baja.motivo] && compararFechas(baja.fecha, contrato.fecha_actualizacion || '') > 0) {
+    return [`${prefix} baja ${baja.motivo} del ${baja.fecha} posterior a la versión guardada (${contrato.fecha_actualizacion}) sin aplicar`];
+  }
+  return [];
+}
+
+/**
  * Errores de un contrato que no son de integridad: los del esquema y las
  * reglas que relacionan varios valores.
  * @param {object} contrato
@@ -129,6 +151,8 @@ function validarContrato(contrato, index, delEsquema) {
       errores.push(`${prefix} 'lotes' tiene importes que no son números`);
     }
   }
+
+  errores.push(...validarBaja(contrato, prefix));
 
   return errores;
 }
@@ -345,6 +369,12 @@ async function main() {
     });
   } else {
     console.log('  ✅ Todos los estados del XML son conocidos');
+  }
+
+  const bajas = datos.map(c => c[CAMPO_BAJA_EN_ORIGEN]?.motivo).filter(Boolean);
+  if (bajas.length > 0) {
+    const porMotivo = recontar(bajas).map(({ elemento, total }) => `${elemento} ${total}`).join(', ');
+    console.log(`\n🗑️  Bajas en origen: ${bajas.length} contratos (${porMotivo})`);
   }
 
   // Avisar de los códigos de origen que no están en la tabla de su fuente

@@ -17,7 +17,7 @@ import {
 } from './lib/indicadores.js';
 import { ETIQUETA_SIN_FECHA } from './lib/almacen-contratos.js';
 import { CalculosCAM } from './lib/calculos-web.js';
-import { ESTADO } from './lib/estados.js';
+import { ESTADO, ESTADOS_ABIERTOS } from './lib/estados.js';
 import { PROCEDIMIENTO, PROCEDIMIENTOS_VALIDOS } from './lib/procedimientos.js';
 import { assert, assertDeep, terminar } from './lib/qa.js';
 
@@ -163,6 +163,7 @@ const leerWeb = ruta => fs.readFileSync(new URL(`../src/web/${ruta}`, import.met
     return [...declaracion[1].matchAll(/'([^']+)'/g)].map(m => m[1]);
   };
   assertDeep('El estado anulado es el de lib/estados.js', literales('ESTADO_ANULADO'), [ESTADO.ANULADO]);
+  assertDeep('Los estados abiertos son los de lib/estados.js', literales('ESTADOS_ABIERTOS'), [...ESTADOS_ABIERTOS]);
   const listas = ['PROCEDIMIENTOS_NO_COMPETITIVOS', 'PROCEDIMIENTOS_SIN_DATO_PUBLICIDAD', 'PROCEDIMIENTOS_CON_CONCURRENCIA'];
   assertDeep('Los procedimientos de los criterios son de lib/procedimientos.js',
     listas.flatMap(literales).filter(valor => !PROCEDIMIENTOS_VALIDOS.includes(valor)), []);

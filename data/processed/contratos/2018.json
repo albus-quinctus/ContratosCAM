@@ -12129,8 +12129,8 @@
         "fecha_adjudicacion": "2018-06-29"
       }
     ],
-    "adjudicatario": null,
-    "nif_adjudicatario": null,
+    "adjudicatario": "ICT S.A.",
+    "nif_adjudicatario": "A28637502",
     "fecha_publicacion": "2018-07-23",
     "fecha_adjudicacion": "2018-06-29",
     "fecha_formalizacion": null,
@@ -12142,8 +12142,10 @@
     "fecha_actualizacion": "2018-07-23T09:27:54.141Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": null,
-    "categoria_organismo": "aytos_junta"
+    "entity_id": "A28637502",
+    "categoria_organismo": "aytos_junta",
+    "adjudicatario_original": "ICT INFORMÁTICA, CÁLCULO Y TÉCNICA S.A.",
+    "adjudicatario_pyme": null
   },
   {
     "id": "12795558b31e",
@@ -12294,8 +12296,8 @@
         "fecha_adjudicacion": "2018-07-02"
       }
     ],
-    "adjudicatario": null,
-    "nif_adjudicatario": null,
+    "adjudicatario": "RECA HISPANIA S.A.U",
+    "nif_adjudicatario": "A96854625",
     "fecha_publicacion": "2018-07-20",
     "fecha_adjudicacion": "2018-07-02",
     "fecha_formalizacion": null,
@@ -12307,8 +12309,10 @@
     "fecha_actualizacion": "2018-07-20T07:45:54.402Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": null,
-    "categoria_organismo": "empresas_municipales"
+    "entity_id": "A96854625",
+    "categoria_organismo": "empresas_municipales",
+    "adjudicatario_original": "RECA HISPANIA S.A.U",
+    "adjudicatario_pyme": null
   },
   {
     "id": "b8024eff7323",
@@ -16676,8 +16680,8 @@
         "fecha_adjudicacion": "2017-11-28"
       }
     ],
-    "adjudicatario": null,
-    "nif_adjudicatario": null,
+    "adjudicatario": "IMPORTACIONES INDUSTRIALES, S.A.",
+    "nif_adjudicatario": "A28013548",
     "fecha_publicacion": "2018-02-06",
     "fecha_adjudicacion": "2017-11-28",
     "fecha_formalizacion": null,
@@ -16689,8 +16693,10 @@
     "fecha_actualizacion": "2018-02-06T11:51:44.808Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": null,
-    "categoria_organismo": "empresas_municipales"
+    "entity_id": "A28013548",
+    "categoria_organismo": "empresas_municipales",
+    "adjudicatario_original": "Importaciones Industriales, S.A.",
+    "adjudicatario_pyme": null
   },
   {
     "id": "08e1720c3cb6",

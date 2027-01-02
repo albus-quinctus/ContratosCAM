@@ -38,6 +38,7 @@ import { enmascararNif, esNifPersonaFisica, esNifEnmascarado, SEPARADOR_NIF_NOMB
 import { NOMBRES_SIN_ASIGNAR, PATRONES_ADJUDICATARIO_GENERICO } from './empresas-conocidas.js';
 import { esSociedadPorNombre, cifrasCoinciden, candidatosDeErrata, equivalenciasNif } from './unificacion-nif.js';
 import { REGLAS_ORGANISMO } from './organismos-conocidos.js';
+import { memorizar } from './memorizar.js';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Funciones de normalización
@@ -77,7 +78,7 @@ const PATRON_GUION_SUELTO = /(?<=^|\s)[-–—]+|[-–—]+(?=\s|$)/g;
  * @param {string} nombre
  * @returns {string}
  */
-export function claveEmpresa(nombre) {
+function calcularClaveEmpresa(nombre) {
   const limpio = nombre
     .toLowerCase()
     .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
@@ -87,6 +88,9 @@ export function claveEmpresa(nombre) {
     .trim();
   return PATRONES_SIGLA_SEPARADA.reduce((clave, { patron, sigla }) => clave.replace(patron, sigla), limpio);
 }
+
+/** claveEmpresa memorizada: se pide muchas veces para los mismos nombres */
+export const claveEmpresa = memorizar(calcularClaveEmpresa);
 
 /**
  * Clave que identifica a la empresa adjudicataria de un contrato o de uno de
@@ -117,7 +121,7 @@ export function esAdjudicatarioGenerico(nombre) {
  * @param {string} nombre
  * @returns {string}
  */
-export function claveOrganismo(nombre) {
+function calcularClaveOrganismo(nombre) {
   return nombre
     .toLowerCase()
     .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
@@ -125,6 +129,9 @@ export function claveOrganismo(nombre) {
     .replace(/\s+/g, ' ')
     .trim();
 }
+
+/** claveOrganismo memorizada: se pide muchas veces para los mismos nombres */
+export const claveOrganismo = memorizar(calcularClaveOrganismo);
 
 /**
  * Reescribe un nombre de organismo con las REGLAS_ORGANISMO, en orden.

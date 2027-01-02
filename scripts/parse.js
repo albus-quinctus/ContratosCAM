@@ -10,6 +10,8 @@
  *          data/raw/historico/<feed>/<periodo>.zip (con --historico; los
  *          .atom se leen de dentro del ZIP sin descomprimirlo a disco)
  * Salida:  data/raw/parsed-licitaciones.json
+ *          data/raw/parsed-bajas.json (bajas de entradas, at:deleted-entry, de
+ *          todas las administraciones: solo traen el id de la entrada)
  *
  * Los errores de lectura se muestran con su fichero y el id de la entrada
  * (hasta MAX_ERRORES_MOSTRADOS, en lib/xml.js). Con algún error se guarda lo leído, pero termina con código 1 para que el
@@ -28,7 +30,8 @@ import { atomsDeZip, leerDeZip } from './lib/zip.js';
 import { avisarErrorLectura, avisarErroresNoMostrados, entero, get, texto } from './lib/xml.js';
 import { esFechaImposible } from './lib/fechas.js';
 import { sumarImportes } from './lib/importes.js';
-import { sinAdjudicacionesRepetidas, sinUtesRepetidas } from './lib/lotes.js';
+import { primeraConAdjudicatario, sinAdjudicacionesRepetidas, sinUtesRepetidas } from './lib/lotes.js';
+import { codigoResultadoDelContrato } from './lib/resultados.js';
 import { avisarUnidadesDesconocidas, duracionDe } from './lib/duracion.js';
 import { ESQUEMA_NIF, nifDeIdentificadores } from './lib/nif-adjudicatario.js';
 import { OPCION_HISTORICO } from './lib/argumentos.js';
@@ -36,14 +39,19 @@ import { OPCION_HISTORICO } from './lib/argumentos.js';
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const RAW_DIR = path.join(__dirname, '../data/raw');
 const OUTPUT_FILE = path.join(RAW_DIR, 'parsed-licitaciones.json');
+const OUTPUT_BAJAS_FILE = path.join(RAW_DIR, 'parsed-bajas.json');
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Configuración del parser XML
 // ─────────────────────────────────────────────────────────────────────────────
 
+/** Baja de una entrada del feed (especificación de sindicación, §3.1.2) */
+const ELEMENTO_BAJA = 'at:deleted-entry';
+
 /** Elementos que pueden repetirse: se leen siempre como array */
 const ELEMENTOS_REPETIBLES = new Set([
   'entry',
+  ELEMENTO_BAJA,
   'cac:PartyIdentification',
   'cac:TechnicalEvaluationCriteria',
   'cac:FinancialEvaluationCriteria',
@@ -89,18 +97,24 @@ const CAMPOS_TENDERING_PROCESS = Object.freeze([
 
 /** Campos que se leen de cada <cac:TenderResult> */
 const CAMPOS_RESULTADO = Object.freeze([
+  { campo: 'resultado_code', ruta: ['cbc:ResultCode'], conversor: texto },
   { campo: 'pyme', ruta: ['cbc:SMEAwardedIndicator'], conversor: indicador },
   { campo: 'oferta_minima', ruta: ['cbc:LowerTenderAmount'], conversor: importe },
   { campo: 'oferta_maxima', ruta: ['cbc:HigherTenderAmount'], conversor: importe },
 ]);
 
+/** Campos que se leen de cada <at:deleted-entry> */
+const CAMPOS_BAJA = Object.freeze([
+  { campo: 'ref', ruta: ['@_ref'], conversor: texto },
+  { campo: 'when', ruta: ['@_when'], conversor: texto },
+  { campo: 'motivo', ruta: ['at:comment', '@_type'], conversor: texto },
+]);
+
 /**
- * Datos del contrato que se calculan a partir de sus adjudicaciones: la PYME es
- * la del primer resultado (como el adjudicatario) y las ofertas, las extremas
- * de todos los lotes.
+ * Datos del contrato que se calculan a partir de todas sus adjudicaciones: las
+ * ofertas extremas de todos los lotes.
  */
 const AGREGADOS_ADJUDICACION = Object.freeze([
-  { campo: 'adjudicatario_pyme', de: 'pyme', agregar: valores => valores[0] ?? null },
   { campo: 'oferta_minima', de: 'oferta_minima', agregar: minimo },
   { campo: 'oferta_maxima', de: 'oferta_maxima', agregar: maximo },
 ]);
@@ -224,6 +238,18 @@ function extraerFechaPublicacion(contractFolder) {
 }
 
 /**
+ * Extrae la baja de una entrada (<at:deleted-entry>, especificación de
+ * sindicación §3.1.2): `ref` es el <id> de la entrada, `when` cuándo se dio de
+ * baja y `motivo` el tipo de su <at:comment>, todos tal como vienen.
+ * @param {object} nodo - Objeto parseado de un <at:deleted-entry>
+ * @param {string} fuente - Fuente del feed (FUENTE en lib/fuentes.js)
+ * @returns {{ ref: string|null, when: string|null, motivo: string|null, fuente: string }}
+ */
+function extraerBaja(nodo, fuente) {
+  return { ...leerCampos(nodo, CAMPOS_BAJA), fuente };
+}
+
+/**
  * Extrae los datos relevantes de una entrada del feed Atom.
  * @param {object} entry - Objeto parseado de un <entry>
  * @param {string} fuente - Fuente del feed (FUENTE en lib/fuentes.js)
@@ -328,12 +354,13 @@ function extraerContrato(entry, fuente) {
       { valorEstimado: importeEstimado, numLotes }),
     'importe_adjudicacion', numLotes);
 
-  // Datos generales del contrato: el adjudicatario y la fecha del primer
-  // resultado, y como importe la suma de todos los lotes adjudicados
-  const primera = adjudicaciones[0] || {};
-  const adjudicatario = primera.adjudicatario ?? null;
-  const nifAdjudicatario = primera.nif_adjudicatario ?? null;
-  const fechaAdjudicacion = primera.fecha_adjudicacion ?? null;
+  // Datos generales del contrato: el adjudicatario, la fecha y la PYME del
+  // primer lote con empresa (si ninguno la tiene, del primer resultado), y como
+  // importe la suma de todos los lotes adjudicados
+  const principal = primeraConAdjudicatario(adjudicaciones) ?? adjudicaciones[0] ?? {};
+  const adjudicatario = principal.adjudicatario ?? null;
+  const nifAdjudicatario = principal.nif_adjudicatario ?? null;
+  const fechaAdjudicacion = principal.fecha_adjudicacion ?? null;
   const importeAdjudicacion = sumarImportes(adjudicaciones.map(a => a.importe_adjudicacion));
   const importeAdjudicacionIva = sumarImportes(adjudicaciones.map(a => a.importe_adjudicacion_iva));
   // Ofertas: el máximo de los lotes; formalización: la fecha más antigua
@@ -342,6 +369,9 @@ function extraerContrato(entry, fuente) {
 
   const agregados = Object.fromEntries(AGREGADOS_ADJUDICACION.map(
     ({ campo, de, agregar }) => [campo, agregar(adjudicaciones.map(a => a[de]))]));
+
+  // Identificador de la entrada: con él casan sus bajas
+  const idEntrada = texto(get(entry, 'id'));
 
   // URL del anuncio
   const urlOrigen = texto(get(entry, 'link', '@_href'));
@@ -372,6 +402,8 @@ function extraerContrato(entry, fuente) {
     fecha_adjudicacion: fechaAdjudicacion,
     fecha_formalizacion: fechaFormalizacion,
     num_ofertas: numOfertas,
+    adjudicatario_pyme: principal.pyme ?? null,
+    resultado_code: codigoResultadoDelContrato(adjudicaciones),
     ...agregados,
     ...leerCampos(tenderingProcess, CAMPOS_TENDERING_PROCESS),
     fecha_publicacion: fechaPublicacion,
@@ -379,6 +411,7 @@ function extraerContrato(entry, fuente) {
     provincia,
     nuts_code: nutsCode,
     url_origen: urlOrigen,
+    id_entrada: idEntrada,
     fuente,
     // Campos adicionales (Fase mejora calidad)
     cpv,
@@ -463,6 +496,7 @@ async function main() {
   // Solo se guardan los contratos de la Comunidad de Madrid: el histórico
   // contiene los de toda España y no cabría en memoria.
   const todosLosContratos = [];
+  const todasLasBajas = [];
   let totalEntradas = 0;
   let entradasParseadas = 0;
   let descartadosOtrasCCAA = 0;
@@ -488,6 +522,10 @@ async function main() {
     totalEntradas += entries.length;
     let deCAM = 0;
 
+    const bajas = (feed[ELEMENTO_BAJA] || []).map(nodo => extraerBaja(nodo, archivo.fuente)).filter(baja => baja.ref);
+    // Copiadas por la misma razón que los contratos: no retener el XML completo
+    todasLasBajas.push(...bajas.map(baja => structuredClone(baja)));
+
     for (const entry of entries) {
       try {
         const contrato = extraerContrato(entry, archivo.fuente);
@@ -509,7 +547,7 @@ async function main() {
         avisarErrorLectura(errores, archivo.nombre, texto(get(entry, 'id')), err);
       }
     }
-    console.log(`  🔍 ${archivo.nombre}: ${entries.length} entradas, ${deCAM} de la CAM`);
+    console.log(`  🔍 ${archivo.nombre}: ${entries.length} entradas, ${deCAM} de la CAM, ${bajas.length} bajas`);
   }
 
   avisarErroresNoMostrados(errores);
@@ -524,6 +562,7 @@ async function main() {
   console.log(`  🚫 Descartadas (sin objeto): ${descartadasSinObjeto}`);
   console.log(`  🏛️  De la Comunidad de Madrid: ${todosLosContratos.length}`);
   console.log(`  🚫 Descartados (otras administraciones): ${descartadosOtrasCCAA}`);
+  console.log(`  🗑️  Bajas del feed (todas las administraciones): ${todasLasBajas.length}`);
   console.log(`  ❌ Errores: ${errores}`);
   console.log('─'.repeat(60));
   avisarUnidadesDesconocidas(todosLosContratos);
@@ -533,6 +572,9 @@ async function main() {
   const tamano = (fs.statSync(OUTPUT_FILE).size / 1024).toFixed(1);
   console.log(`\n💾 Guardado: ${path.basename(OUTPUT_FILE)} (${tamano} KB)`);
   console.log(`   ${todosLosContratos.length} contratos en formato JSON intermedio`);
+  // Siempre se escribe, aunque no haya bajas: si no, quedarían las de otra carga
+  fs.writeFileSync(OUTPUT_BAJAS_FILE, JSON.stringify(todasLasBajas, null, 2), 'utf-8');
+  console.log(`💾 Guardado: ${path.basename(OUTPUT_BAJAS_FILE)} (${todasLasBajas.length} bajas)`);
   if (errores > 0) {
     console.error(`\n❌ Parseo con ${errores} errores de lectura: revisa los avisos antes de seguir.`);
     process.exitCode = 1;

@@ -10,6 +10,8 @@
  *                                           desde cuándo hay contratos menores
  *   data/web/resumen.json                 ← lo que pinta la portada para los años por defecto, sin filtros
  *   data/web/resumen-ranking.json         ← lo mismo para la página del ranking
+ *   data/web/resumen-administraciones.json ← lo mismo para su pestaña de administraciones
+ *   data/web/municipios-organos.json      ← de qué municipio es cada órgano municipal (ver lib/municipios.js)
  *   data/web/completitud.json             ← cuántos contratos traen cada dato, en total y por año
  *   data/web/organismos/indice.json       ← nombre de cada organismo y de su fichero
  *   data/web/organismos/<id>.json         ← cifras de un organismo (su ficha, organismo.html)
@@ -52,7 +54,8 @@
  *
  * Las marcas de importe (ver lib/marcas-importe.js) también se calculan aquí:
  * `acuerdo_marco` (su importe es un techo de gasto), `avisos_importe` y
- * `fuera_de_totales`. El importe publicado no cambia nunca.
+ * `fuera_de_totales`. El importe publicado no cambia nunca. `sin_adjudicacion`
+ * marca los que acabaron sin adjudicarse (ver lib/resultados.js).
  *
  * Los contratos publicados más de una vez llegan ya anotados (ver
  * anotarDuplicados en lib/duplicados.js): las copias no suman
@@ -65,6 +68,7 @@ import path from 'path';
 import { FUENTE } from './fuentes.js';
 import { ESTADO } from './estados.js';
 import { PROCEDIMIENTO } from './procedimientos.js';
+import { esSinAdjudicacion } from './resultados.js';
 import {
   claveAdjudicatario, claveEmpresa, detectarUTE, esAdjudicatarioGenerico, nombreDeFuente,
 } from './entity-resolver.js';
@@ -84,7 +88,7 @@ export const CARPETA_DETALLE = 'detalle';
 export const CARPETA_OBJETO = 'objeto';
 
 /** Versión del formato de los listados y los objetos (también la usa src/web/js/datos.js) */
-export const VERSION_LISTADO = 2;
+export const VERSION_LISTADO = 3;
 
 // Cifras de un código CPV (los guardados sin su cero inicial tienen una menos,
 // ver correcciones/011-cpv-cero-inicial.js) y de ellas las que dicen su división
@@ -102,11 +106,19 @@ export const ANIOS_POR_DEFECTO = 2;
 
 /** Resumen de la portada y versión de su formato (también los usa src/web/js/datos.js) */
 export const ARCHIVO_RESUMEN = 'resumen.json';
-export const VERSION_RESUMEN = 3;
+export const VERSION_RESUMEN = 4;
 
 /** Resumen del ranking y versión de su formato (también los usa src/web/js/datos.js) */
 export const ARCHIVO_RESUMEN_RANKING = 'resumen-ranking.json';
 export const VERSION_RESUMEN_RANKING = 2;
+
+/** Resumen de las administraciones y versión de su formato (también los usa src/web/js/datos.js) */
+export const ARCHIVO_RESUMEN_ADMINISTRACIONES = 'resumen-administraciones.json';
+export const VERSION_RESUMEN_ADMINISTRACIONES = 1;
+
+/** Municipio de cada órgano municipal y versión de su formato (también los usa src/web/js/datos.js) */
+export const ARCHIVO_MUNICIPIOS_ORGANOS = 'municipios-organos.json';
+export const VERSION_MUNICIPIOS_ORGANOS = 1;
 
 /** Completitud de los datos y versión de su formato (también los usa src/web/js/datos.js) */
 export const ARCHIVO_COMPLETITUD = 'completitud.json';
@@ -118,7 +130,7 @@ export const VERSION_COMPLETITUD = 1;
  */
 export const DIR_ORGANISMOS = 'organismos/';
 export const ARCHIVO_INDICE_ORGANISMOS = 'indice.json';
-export const VERSION_ORGANISMOS = 6;
+export const VERSION_ORGANISMOS = 7;
 
 /**
  * Carpeta de las fichas de los ayuntamientos (un fichero por municipio más su
@@ -126,7 +138,7 @@ export const VERSION_ORGANISMOS = 6;
  */
 export const DIR_AYUNTAMIENTOS = 'ayuntamientos/';
 export const ARCHIVO_INDICE_AYUNTAMIENTOS = 'indice.json';
-export const VERSION_AYUNTAMIENTOS = 2;
+export const VERSION_AYUNTAMIENTOS = 3;
 
 /**
  * Carpeta de las descargas dentro del sitio, su índice y versión de su formato
@@ -367,6 +379,8 @@ export const DERIVADOS_LISTADO = Object.freeze({
     : null),
   // Su importe es un techo de gasto: la web lo suma aparte
   acuerdo_marco: esAcuerdoMarco,
+  // Desierto, desistido o renunciado sin adjudicatario: no entra en las sumas
+  sin_adjudicacion: esSinAdjudicacion,
   // Avisos sobre el importe (claves de AVISO_IMPORTE)
   avisos_importe: avisosImporte,
   // Principal y caso de una copia que no suma (ver lib/duplicados.js)
@@ -634,6 +648,41 @@ export function resumenRankingWeb(listados, generadoEn, ranking) {
     version: VERSION_RESUMEN_RANKING,
     ...listadosResumidos(listados, generadoEn),
     ...ranking.resumenRanking(listados.flatMap(listado => listado.contratos), generadoEn),
+  };
+}
+
+/**
+ * Resumen de la pestaña de administraciones para los años por defecto.
+ * Función pura: no escribe nada.
+ * @param {Array<{ archivo: string, marca: string, contratos: object[] }>} listados - Listados
+ *   por defecto, en el orden del índice
+ * @param {string|null} generadoEn - meta.generado_en
+ * @param {object} administraciones - AdministracionesCAM (ver lib/calculos-web.js)
+ * @returns {{ version: number, generadoEn: string|null, archivos: string[], marcas: string[] }
+ *   & ReturnType<typeof administraciones.resumenAdministraciones>}
+ */
+export function resumenAdministracionesWeb(listados, generadoEn, administraciones) {
+  return {
+    version: VERSION_RESUMEN_ADMINISTRACIONES,
+    ...listadosResumidos(listados, generadoEn),
+    ...administraciones.resumenAdministraciones(listados.flatMap(listado => listado.contratos)),
+  };
+}
+
+/**
+ * De qué municipio es cada organismo que es órgano de un ayuntamiento, para que
+ * el navegador pueda agruparlos sin las reglas de lib/municipios.js.
+ * Función pura: no escribe nada.
+ * @param {object[]} contratos - Contratos del listado de todos los años
+ * @returns {{ version: number, organos: Object<string, string> }}
+ */
+export function municipiosDeOrganosWeb(contratos) {
+  const nombres = new Set(contratos.map(c => c.organismo).filter(Boolean));
+  return {
+    version: VERSION_MUNICIPIOS_ORGANOS,
+    organos: Object.fromEntries([...nombres]
+      .map(nombre => [nombre, ayuntamientoDeOrgano(nombre)])
+      .filter(([, municipio]) => municipio)),
   };
 }
 

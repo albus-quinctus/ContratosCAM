@@ -10,7 +10,8 @@
  *
  * Las entradas se copian como texto, sin volver a generar el XML. De cada feed
  * se puede pasar más de una página, separadas por comas y en orden: la cabecera
- * sale de la primera.
+ * sale de la primera. Las bajas de entradas (clave `bajas` de la selección) se
+ * buscan en todas las páginas y se copian sin cambios.
  *
  * Con --ted-paquete hace lo mismo con los anuncios de TED elegidos en
  * tests/fixtures/ted/avisos/seleccion.json: los extrae de un paquete mensual
@@ -90,7 +91,7 @@ const CAMPOS_NIF_XML = Object.freeze([
 const ELEMENTO_ADJUDICATARIO = 'cac:WinningParty';
 const PARTES_ADJUDICATARIO_CONSERVADAS = Object.freeze(['cac:PartyIdentification', 'cac:PartyName']);
 
-/** Avisos de borrado de la cabecera del feed, que no forman parte de las fixtures */
+/** Bajas de la cabecera: solo se conservan las elegidas en seleccion.json (clave `bajas`) */
 const ELEMENTO_BORRADO = 'at:deleted-entry';
 
 /**
@@ -128,6 +129,34 @@ export function entradasDe(xml) {
  */
 export function idAtom(entrada) {
   return entrada.match(/<id>([^<]*)<\/id>/)[1].trim();
+}
+
+/**
+ * Valor de un atributo dentro de un XML.
+ * @param {string} xml
+ * @param {string} nombre
+ * @returns {string|undefined}
+ */
+function valorDeAtributo(xml, nombre) {
+  return xml.match(new RegExp(`\\s${nombre}="([^"]*)"`))?.[1];
+}
+
+/**
+ * Identificador Atom de la entrada que da de baja un aviso.
+ * @param {string} baja
+ * @returns {string}
+ */
+export function refDeBaja(baja) {
+  return valorDeAtributo(baja, 'ref');
+}
+
+/**
+ * Bajas de entradas de un feed, como texto.
+ * @param {string} xml
+ * @returns {string[]}
+ */
+export function bajasDe(xml) {
+  return elementos(xml, ELEMENTO_BORRADO);
 }
 
 /**
@@ -236,13 +265,14 @@ const CASOS = Object.freeze([
 
 /**
  * Contenido de la fixture de un feed: la cabecera original, sin el enlace a
- * la página siguiente, y las entradas elegidas.
+ * la página siguiente ni más bajas que las elegidas, y las entradas elegidas.
  * @param {{ xml: string, fecha: string, paginas: number }} origen - Primera página, día de su descarga y páginas usadas
  * @param {object} feed - Elemento de FEEDS_HISTORICO
  * @param {string[]} entradas
+ * @param {string[]} bajas
  * @returns {string}
  */
-function componerFixture({ xml, fecha, paginas }, feed, entradas) {
+function componerFixture({ xml, fecha, paginas }, feed, entradas, bajas) {
   const comentario = `<!--
   Recorte de ${urlAtomSemanal(feed)}
   descargado el ${fecha} (páginas usadas: ${paginas}), generado con scripts/recortar-fixtures.js.
@@ -253,19 +283,24 @@ function componerFixture({ xml, fecha, paginas }, feed, entradas) {
     .replace(/[ \t]*<link [^>]*rel="next"[^>]*\/>\r?\n?/, '')
     .replace(/^<\?xml[^>]*\?>/, declaracion => `${declaracion}\n${comentario}`)
     .trimEnd();
-  return `${cabecera}\n    ${entradas.map(anonimizar).join('\n    ')}\n</feed>\n`;
+  const avisosDeBaja = bajas.map(baja => `${baja.trimEnd()}\n`).join('');
+  return `${cabecera}\n${avisosDeBaja}    ${entradas.map(anonimizar).join('\n    ')}\n</feed>\n`;
 }
 
 /**
- * Lista las entradas de cada página con los casos que cumplen.
- * @param {Array<{ feed: object, entradas: string[] }>} paginas
+ * Lista las entradas de cada página con los casos que cumplen, y sus bajas.
+ * @param {Array<{ feed: object, entradas: string[], bajas: string[] }>} paginas
  */
 function listarCandidatos(paginas) {
-  for (const { feed, entradas } of paginas) {
+  for (const { feed, entradas, bajas } of paginas) {
     console.log(`\n📄 ${feed.clave}: ${entradas.length} entradas`);
     for (const entrada of entradas) {
       const casos = CASOS.filter(({ patron }) => patron.test(entrada)).map(({ caso }) => caso);
       console.log(`  ${idAtom(entrada)} [${valores(entrada, 'cbc:ContractFolderID')[0]}] ${casos.join(', ')}`);
+    }
+    console.log(`\n🗑️  ${feed.clave}: ${bajas.length} bajas`);
+    for (const baja of bajas) {
+      console.log(`  ${refDeBaja(baja)} ${valorDeAtributo(baja, 'type')} ${valorDeAtributo(baja, 'when')}`);
     }
   }
 }
@@ -329,7 +364,10 @@ function main() {
     if (!rutas) throw new Error(`Falta --${feed.clave}=<atom> con una página descargada de ese feed`);
     const descargas = rutas.map(ruta => fs.readFileSync(ruta, 'utf-8'));
     const fecha = fs.statSync(rutas[0]).mtime.toISOString().slice(0, 10);
-    return { feed, xml: descargas[0], fecha, paginas: rutas.length, entradas: descargas.flatMap(entradasDe) };
+    return {
+      feed, xml: descargas[0], fecha, paginas: rutas.length,
+      entradas: descargas.flatMap(entradasDe), bajas: descargas.flatMap(bajasDe),
+    };
   });
 
   if (args.includes('--candidatos')) {
@@ -346,16 +384,25 @@ function main() {
       console.log(`  • ${pagina.feed.clave} ${id.split('/').at(-1)}: ${caso}`);
       return entrada;
     });
-    return { ...pagina, elegidas };
+    const porRef = new Map(pagina.bajas.map(baja => [refDeBaja(baja), baja]));
+    const bajasElegidas = (seleccion.bajas?.[pagina.feed.clave] ?? []).map(({ ref, caso }) => {
+      const baja = porRef.get(ref);
+      if (!baja) throw new Error(`La página de ${pagina.feed.clave} no contiene la baja ${ref}`);
+      console.log(`  • ${pagina.feed.clave} baja ${ref.split('/').at(-1)}: ${caso}`);
+      return baja;
+    });
+    return { ...pagina, elegidas, bajasElegidas };
   });
 
   const total = recortes.reduce((suma, { elegidas }) => suma + elegidas.length, 0);
+  const totalBajas = recortes.reduce((suma, { bajasElegidas }) => suma + bajasElegidas.length, 0);
+  console.log(`\n🗑️  Bajas elegidas: ${totalBajas}`);
   if (!confirmarEscritura(args, total, { articulo: 'las', nombre: 'entradas' })) return;
 
   for (const recorte of recortes) {
     const destino = path.join(DIR_FIXTURES, `${recorte.feed.clave}${EXTENSION_ATOM}`);
-    fs.writeFileSync(destino, componerFixture(recorte, recorte.feed, recorte.elegidas), 'utf-8');
-    console.log(`💾 ${path.relative(process.cwd(), destino)}: ${recorte.elegidas.length} entradas`);
+    fs.writeFileSync(destino, componerFixture(recorte, recorte.feed, recorte.elegidas, recorte.bajasElegidas), 'utf-8');
+    console.log(`💾 ${path.relative(process.cwd(), destino)}: ${recorte.elegidas.length} entradas, ${recorte.bajasElegidas.length} bajas`);
   }
 }
 

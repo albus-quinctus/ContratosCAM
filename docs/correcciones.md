@@ -108,6 +108,15 @@ Cambian 49 contratos, que pasan de 513,8 a 285,8 millones de euros (228,0 menos)
 
 Se dejan como están los pedidos de acuerdos marco, con importes distintos o que suman justo el valor estimado, y los repetidos que caben en él sin un anuncio que aclare cuántos son.
 
+### 016-adjudicatario-primer-lote
+
+El adjudicatario, su NIF y la fecha de adjudicación del contrato se tomaban del primer resultado publicado aunque ese lote estuviera sin adjudicar, y el contrato se quedaba sin adjudicatario aunque otro lote tuviera empresa. Pasan a ser los del primer lote con empresa, como hace ya `parse.js`, y se recalcula el estado: 300 contratos (191 de PLACSP y 109 de sus plataformas agregadas). Ninguno cambia de estado (259 siguen en resuelto y 41 en adjudicado) ni de importe, que ya era la suma de los lotes. Después hay que ejecutar `npm run resolve`.
+
+```bash
+npm run corregir -- --solo=016-adjudicatario-primer-lote --confirmar=300
+npm run resolve
+```
+
 ### Contratos de compradores del Estado cargados desde TED
 
 El filtro de `scripts/lib/filtro-cam.js` solo evita que se carguen en adelante: los 178 contratos de la Administración del Estado y sus entidades que ya están publicados siguen en los datos. No es una corrección numerada; se retiran con `eliminar-contratos.js` cuando Paulo lo confirme. **Pendiente.** Incluyen el de la UNED; los del Consorcio Madroño, que la nombra, son de las universidades de la Comunidad de Madrid y se quedan. Con un fichero con sus ids, uno por línea:

@@ -12,8 +12,9 @@ import { FUENTE, FUENTES_VALIDAS } from './fuentes.js';
 import { TIPOS_VALIDOS, TIPOS_PLACSP, TIPOS_TED } from './tipos.js';
 import { PROCEDIMIENTOS_VALIDOS, PROCEDIMIENTOS_PLACSP, PROCEDIMIENTOS_TED } from './procedimientos.js';
 import { TRAMITACIONES_VALIDAS, TRAMITACIONES_PLACSP } from './tramitacion.js';
-import { ESTADOS_VALIDOS, ESTADOS_XML, ESTADOS_XML_CONOCIDOS, ESTADOS_TED } from './estados.js';
-import { CAMPO_CODIGO, CAMPO_DE_CODIGO, CAMPO_FECHA_ALTA, CAMPO_ORIGEN, ORIGEN_FECHA_PUBLICACION, fuenteDelCampo } from './origen-campos.js';
+import { RESULTADOS_VALIDOS, RESULTADOS_PLACSP } from './resultados.js';
+import { ESTADOS_VALIDOS, ESTADOS_XML, ESTADOS_XML_CONOCIDOS, ESTADOS_TED, MOTIVOS_BAJA } from './estados.js';
+import { CAMPO_BAJA_EN_ORIGEN, CAMPO_CODIGO, CAMPO_DE_CODIGO, CAMPO_FECHA_ALTA, CAMPO_ORIGEN, ORIGEN_FECHA_PUBLICACION, fuenteDelCampo } from './origen-campos.js';
 import { FECHA_SOLO_DIA } from './fechas.js';
 import { esNifEnmascarado } from './enmascarar-nif.js';
 
@@ -159,6 +160,12 @@ export const ESQUEMA_CONTRATO = Object.freeze({
     tablaCodigos(TRAMITACIONES_PLACSP, 'TRAMITACIONES_PLACSP', 'lib/tramitacion.js'),
     null,
   )),
+  resultado: texto({ valores: RESULTADOS_VALIDOS }),
+  // TED no publica el código de resultado
+  [CAMPO_CODIGO.resultado]: codigo(CAMPO_CODIGO.resultado, porFuente(
+    tablaCodigos(RESULTADOS_PLACSP, 'RESULTADOS_PLACSP', 'lib/resultados.js'),
+    null,
+  )),
   estado: texto({ nulo: false, valores: ESTADOS_VALIDOS }),
   estado_xml: texto({ conocidos: ESTADOS_XML_CONOCIDOS }),
   // En TED, el código es el tipo de documento (TD_DOCUMENT_TYPE)
@@ -200,6 +207,11 @@ export const ESQUEMA_CONTRATO = Object.freeze({
     formato: FORMATO.URL,
     mensajes: { [REGLA.FORMATO]: valor => `'url_origen' no es una URL válida: "${valor}"` },
   }),
+  // <id> de la entrada en el feed: con él casan sus bajas
+  id_entrada: texto({
+    formato: FORMATO.URL,
+    mensajes: { [REGLA.FORMATO]: valor => `'id_entrada' no es una URL válida: "${valor}"` },
+  }),
   fuente: texto({
     nulo: false, valores: FUENTES_VALIDAS,
     mensajes: { [REGLA.VALORES]: valor => `'fuente' inválida: "${valor}"` },
@@ -226,6 +238,7 @@ export const ESQUEMA_CONTRATO = Object.freeze({
   criterios_adjudicacion: texto(),
   [CAMPO_ORIGEN]: campo(TIPO_CAMPO.OBJETO, { paso: PASO.INTEGRACION }),
   [CAMPO_FECHA_ALTA]: texto({ paso: PASO.INTEGRACION, formato: FORMATO.FECHA_HORA }),
+  [CAMPO_BAJA_EN_ORIGEN]: campo(TIPO_CAMPO.OBJETO, { paso: PASO.INTEGRACION }),
   entity_id: texto({ paso: PASO.ENTIDADES }),
   categoria_organismo: texto({ paso: PASO.ENTIDADES }),
   es_ute: campo(TIPO_CAMPO.BOOLEANO, { paso: PASO.ENTIDADES }),
@@ -247,6 +260,13 @@ export const ESQUEMA_LOTE = Object.freeze({
   pyme: booleano(),
   oferta_minima: campo(TIPO_CAMPO.NUMERO),
   oferta_maxima: campo(TIPO_CAMPO.NUMERO),
+  resultado_codigo: texto(),
+});
+
+/** Campos de `baja_en_origen` (ver transformarBaja en transform.js) */
+export const ESQUEMA_BAJA_EN_ORIGEN = Object.freeze({
+  motivo: texto({ nulo: false, obligatorio: SIEMPRE, valores: MOTIVOS_BAJA }),
+  fecha: texto({ nulo: false, obligatorio: SIEMPRE, formato: FORMATO.FECHA_HORA }),
 });
 
 /** Nombres de los campos del contrato, en orden */
@@ -336,11 +356,12 @@ const COMPROBACIONES = Object.freeze([
  * Errores de un contrato respecto al esquema: como mucho uno por campo, el de
  * la primera regla que no cumple.
  * @param {object} contrato
+ * @param {object} [esquema] - Definición de sus campos; la del contrato si no se indica
  * @returns {Array<{ mensaje: string, integridad: boolean }>} `integridad`: el
  *   error impide siempre publicar
  */
-export function erroresDelEsquema(contrato) {
-  return Object.entries(ESQUEMA_CONTRATO).flatMap(([nombre, definicion]) => {
+export function erroresDelEsquema(contrato, esquema = ESQUEMA_CONTRATO) {
+  return Object.entries(esquema).flatMap(([nombre, definicion]) => {
     const valor = contrato[nombre];
     const fallida = COMPROBACIONES.find(({ conDato, falla }) =>
       !(conDato && sinDato(valor, definicion.tipo)) && falla(definicion, valor, contrato));
