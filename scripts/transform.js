@@ -337,7 +337,7 @@ function transformarContrato(crudo) {
     estado: estadoDerivado,
     estado_xml: ESTADOS_XML[crudo.estado] || crudo.estado || null,
     estado_codigo: crudo.estado || null,
-    estado_verificado_en: null, // Se actualiza con scripts/update-estados.js
+    estado_verificado_en: null, // Hoy no lo rellena ningún proceso
     organismo: normalizarOrganismo(crudo.organismo),
     dir3_organismo: limpiarVacio(crudo.dir3_organismo),
     importe: normalizarImporte(importeFinal),

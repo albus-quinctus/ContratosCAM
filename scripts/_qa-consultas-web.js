@@ -1,8 +1,8 @@
 /**
  * scripts/_qa-consultas-web.js
  *
- * Suite de tests de los scripts que consultan fichas y APIs externas:
- * update-estados.js y enrich-nif.js. Usa un fetch falso: no hace peticiones.
+ * Suite de tests del script que consulta fichas y APIs externas:
+ * enrich-nif.js. Usa un fetch falso: no hace peticiones.
  *
  * Uso: node scripts/_qa-consultas-web.js
  */
@@ -10,10 +10,8 @@
 import fs from 'fs';
 import os from 'os';
 import path from 'path';
-import { actualizarEstados, extraerEstadoDeHTML } from './update-estados.js';
 import { enteroDeOpcion } from './lib/argumentos.js';
 import { cargarCache, consultasPrevistas, enriquecer, extraerNifDeFicha } from './enrich-nif.js';
-import { ESTADO } from './lib/estados.js';
 import { assert, assertDeep, terminar } from './lib/qa.js';
 
 const HOY = '2026-12-27';
@@ -35,48 +33,7 @@ const respuesta = (cuerpo, status = 200) => ({
 });
 const fallarRed = () => { throw new Error('sin red'); };
 
-// ─────────────────────────────────────────────────────────────────────────────
-// Estado de la ficha
-// ─────────────────────────────────────────────────────────────────────────────
-
-console.log('\n📋 Tests: extraerEstadoDeHTML()');
-
-const CASOS_ESTADO = Object.freeze([
-  ['valor en el elemento siguiente', campo('Estado', 'Adjudicada'), ESTADO.ADJUDICADO],
-  ['rótulo largo y entidades HTML', campo('Estado de la Licitaci&oacute;n', 'En Evaluaci&oacute;n'), ESTADO.EN_EVALUACION],
-  ['rótulo y valor juntos', '<p>Estado: Resuelta</p>', ESTADO.RESUELTO],
-  ['un estado mencionado fuera del campo', '<p>Estado de la obra</p><p>La anterior fue anulada</p>', null],
-  ['dos estados distintos', campo('Estado', 'Adjudicada') + campo('Estado', 'Anulada'), null],
-  ['valor que no es un estado', campo('Estado', 'Pendiente de publicada'), null],
-  ['sin campo de estado', '<p>Licitación publicada</p>', null],
-]);
-for (const [descripcion, html, esperado] of CASOS_ESTADO) {
-  assert(descripcion, extraerEstadoDeHTML(html), esperado);
-}
-
-console.log('\n📋 Tests: actualizarEstados()');
-
-{
-  const contrato = id => ({ id, estado: ESTADO.EN_LICITACION, estado_verificado_en: null, url_origen: `${URL_FICHA}&id=${id}` });
-  const contratos = ['cambia', 'igual', 'caida', 'error500', 'ilegible'].map(contrato);
-  const fichas = {
-    cambia: () => respuesta(campo('Estado', 'Adjudicada')),
-    igual: () => respuesta(campo('Estado', 'Publicada')),
-    caida: fallarRed,
-    error500: () => respuesta('', 500),
-    ilegible: () => respuesta('<p>Mantenimiento</p>'),
-  };
-  fingirFetch(url => fichas[url.split('&id=')[1]]());
-  const stats = await actualizarEstados(contratos, { dryRun: false, hoy: HOY, pausaMs: 0 });
-  assertDeep('Recuento', stats, { actualizados: 1, sinCambio: 1, noDetectado: 1, errores: 2 });
-  assertDeep('Solo se marcan como verificados los estados leídos',
-    contratos.map(c => c.estado_verificado_en), [HOY, HOY, null, null, null]);
-  assert('Se actualiza el estado', contratos[0].estado, ESTADO.ADJUDICADO);
-
-  const simulados = [contrato('cambia')];
-  await actualizarEstados(simulados, { dryRun: true, hoy: HOY, pausaMs: 0 });
-  assertDeep('Con dryRun no se modifica nada', simulados, [contrato('cambia')]);
-}
+console.log('\n📋 Tests: enteroDeOpcion()');
 
 assert('enteroDeOpcion lee el número', enteroDeOpcion(['--max=08'], 'max', 1), 8);
 assert('enteroDeOpcion usa el valor por defecto', enteroDeOpcion([], 'max', 30), 30);

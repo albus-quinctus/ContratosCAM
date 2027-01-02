@@ -1,8 +1,7 @@
 /**
  * scripts/lib/ficha-placsp.js
  *
- * Módulo puro para las fichas web de PLACSP, compartido por los scripts que
- * las consultan (enrich-nif.js, update-estados.js).
+ * Módulo puro para las fichas web de PLACSP, que consulta enrich-nif.js.
  */
 
 /** Inicio de la URL de las fichas de PLACSP */

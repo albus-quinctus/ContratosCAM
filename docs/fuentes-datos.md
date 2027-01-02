@@ -89,7 +89,9 @@ El campo `estado` es un valor **derivado** calculado por `scripts/transform.js` 
 | `PUB` o vacío | publicado hace >6 meses | `posiblemente_resuelto` |
 | `PUB` o vacío | publicado hace ≤6 meses | `en_licitacion` |
 
-El campo `estado_xml` guarda el estado del feed traducido a texto (`PUB` → `publicado`, `ADJ` → `adjudicado`…, según `ESTADOS_XML` de `scripts/lib/estados.js`); solo conserva el código original si no está en esa tabla. El campo `estado_verificado_en` registra la fecha en que se verificó el estado actual contra la web de PLACSP (mediante `scripts/update-estados.js`).
+El campo `estado_xml` guarda el estado del feed traducido a texto (`PUB` → `publicado`, `ADJ` → `adjudicado`…, según `ESTADOS_XML` de `scripts/lib/estados.js`); solo conserva el código original si no está en esa tabla.
+
+El estado sale del feed de sindicación. PLACSP publica una entrada nueva en cada cambio, así que el ETL semanal recoge los cambios de estado. La comprobación en la ficha web se retiró porque PLACSP la rechaza. El campo `estado_verificado_en` se mantiene en los datos, pero hoy no lo rellena ningún proceso.
 
 ### Bajas del feed (`at:deleted-entry`)
 
@@ -431,7 +433,7 @@ Estos son los problemas más frecuentes que el script `scripts/transform.js` deb
 | Codificación ISO-8859-1 en algunos CSV | Media | Detectar y convertir a UTF-8 al leer |
 | Campos con saltos de línea dentro de comillas | Baja | Usar `relax_column_count: true` en csv-parse |
 | Importes negativos (correcciones) | Baja | Registrar como `null` con nota en logs |
-| Estado obsoleto (feed captura estado al descargar) | Alta | `derivarEstado()` infiere estado con lógica combinada; `update-estados.js` verifica contra web PLACSP |
+| Estado obsoleto (feed captura estado al descargar) | Alta | `derivarEstado()` infiere estado con lógica combinada; el ETL semanal recoge la entrada nueva que PLACSP publica en el feed en cada cambio |
 | NIF del adjudicatario ausente (~6 % de los adjudicados, dic-2026) | Baja | El NIF viene del feed; `scripts/enrich-nif.js` (manual, fuera de `etl`) no encontró ninguno en 142 consultas |
 | `cpv` y `duracion_meses` ausentes en contratos antiguos | Media | Extraídos del XML CODICE cuando disponibles; null si no |
 | Duración guardada antes de leer la unidad (dic-2026) | Media | Los contratos ya guardados no tienen `duracion_valor` ni `duracion_unidad`, y sus `duracion_meses` pueden ser años leídos como meses hasta la recarga del histórico. La corrección `005` (`npm run corregir`) deja en `null` los 0 meses guardados, que eran plazos de menos de 15 días |
