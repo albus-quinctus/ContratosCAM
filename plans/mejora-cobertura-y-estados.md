@@ -1,8 +1,21 @@
 # Plan: Mejora de Cobertura, Calidad y Estado de Contratos — ContratosCAM
 
 **Fecha:** Agosto 2026 (actualizado diciembre 2026)  
-**Estado:** Parcialmente implementado (Bloque G reevaluado)  
+**Estado:** Cerrado (2-1-2027); ver la tabla siguiente  
 **Contexto:** 66.921 contratos (~92 MB, un fichero por año) tras la carga histórica; fuentes PLACSP + TED; datos publicados a 30-11-2026
+
+> **Estado a 2-1-2027.** El resto del documento describe lo que se planificó y lo que se encontró en su momento.
+>
+> | Bloque | Estado | PR |
+> |---|---|---|
+> | A: descarga histórica | Resuelto con la carga histórica de los ZIP anuales de PLACSP | — |
+> | B: PLACSP búsqueda avanzada CSV | Inviable: el WAF de PLACSP no deja automatizarlo | — |
+> | C: PLACE histórico | Investigado; no hay fuente accesible | — |
+> | D: estado derivado | Hecho (Fase 5d, agosto de 2026); estados unificados después en una constante compartida | [#51](https://github.com/albus-quinctus/ContratosCAM/pull/51) |
+> | E: filtro de estado | Hecho (Fase 5d, agosto de 2026); estados unificados después en una constante compartida | [#51](https://github.com/albus-quinctus/ContratosCAM/pull/51) |
+> | F: `update-estados.js` | Retirado: PLACSP bloquea las fichas | [#146](https://github.com/albus-quinctus/ContratosCAM/pull/146) |
+> | G: enriquecimiento de NIF | `enrich-nif.js` retirado; la alternativa sin red, descartada el 25-12-2026 | [#149](https://github.com/albus-quinctus/ContratosCAM/pull/149) |
+> | H: documentación | Hecho en lo que cabe | — |
 
 ---
 
@@ -44,6 +57,8 @@ import-db.js  →  contratos.db  →  Web
 
 ## Bloque A — Descarga histórica completa
 
+**Estado (2-1-2027):** resuelto con la carga histórica (Fase 5b), no con `download:full`.
+
 **Impacto:** Pasar de ~2.900 a potencialmente 15.000–30.000 contratos de la CAM.  
 **Esfuerzo:** Cero código nuevo — solo ejecutar el script ya implementado.
 
@@ -57,6 +72,8 @@ import-db.js  →  contratos.db  →  Web
 ---
 
 ## Bloque B — Investigar PLACSP búsqueda avanzada CSV
+
+**Estado (2-1-2027):** inviable por el WAF de PLACSP. La investigación manual no se ha hecho.
 
 La interfaz web de PLACSP permite exportar resultados de búsqueda en CSV. Este CSV puede tener campos adicionales respecto al feed Atom, especialmente `fecha_formalizacion` y datos de adjudicación más completos.
 
@@ -119,6 +136,8 @@ El script `scripts/update-estados.js` ya accede a fichas individuales de PLACSP 
 
 ## Bloque C — Investigar PLACE histórico (fuentes alternativas)
 
+**Estado (2-1-2027):** investigado, sin fuente accesible.
+
 El Registro de Contratos PLACE tiene las URLs directas en 404. Se investigaron tres alternativas.
 
 ### Resultado de la investigación (agosto 2026)
@@ -174,6 +193,8 @@ El Registro de Contratos del Sector Público (PLACE) **no está accesible por ni
 ---
 
 ## Bloque D — Campo `estado` normalizado y completo
+
+**Estado (2-1-2027):** hecho (Fase 5d, agosto de 2026; estados unificados en [#51](https://github.com/albus-quinctus/ContratosCAM/pull/51)). Los estados están en `scripts/lib/estados.js`.
 
 ### Situación actual
 
@@ -236,6 +257,8 @@ Si estado_xml == "PUB"                       → "en_licitacion"
 
 ## Bloque E — Filtro de estado en el frontend
 
+**Estado (2-1-2027):** hecho (Fase 5d, agosto de 2026; estados unificados en [#51](https://github.com/albus-quinctus/ContratosCAM/pull/51)).
+
 ### Tareas
 
 1. Añadir selector de estado en `src/web/index.html` (junto a los filtros existentes)
@@ -252,6 +275,8 @@ Si estado_xml == "PUB"                       → "en_licitacion"
 ---
 
 ## Bloque F — Script de actualización de estados obsoletos
+
+**Estado (2-1-2027):** retirado, porque PLACSP bloquea las fichas ([#146](https://github.com/albus-quinctus/ContratosCAM/pull/146)).
 
 Para los contratos que llevan más de 30 días sin actualización de estado, se puede consultar la ficha web de PLACSP para obtener el estado actual.
 
@@ -283,6 +308,8 @@ Y estado_verificado_en < hace 7 días (o null)
 
 ## Bloque G — Enriquecimiento de NIFs (reevaluado)
 
+**Estado (2-1-2027):** `enrich-nif.js` retirado ([#149](https://github.com/albus-quinctus/ContratosCAM/pull/149)) y la alternativa sin red descartada el 25-12-2026 ([`nif-desde-contratos.md`](nif-desde-contratos.md)).
+
 **Reevaluado (diciembre 2026).** `scripts/enrich-nif.js` está implementado y la prueba inicial ya se hizo, sin resultados: `data/processed/nif-cache.json` contiene 142 consultas y las 142 son `no_encontrado` (0 % de éxito, por debajo del umbral del 30 % que fija la tarea 3). Por eso no se ejecuta sin límite ni se programa en el workflow.
 
 Además, el problema es mucho menor de lo que se estimó: con los datos publicados a 30-11-2026 solo falta el NIF del 5,9 % de los contratos adjudicados (3.410 de 58.088, medido con `npm run completitud`). De esos 3.410, unos 700 son UTE (698 con `es_ute`), que son un caso aparte: el NIF de una UTE no es el de sus miembros.
@@ -306,6 +333,8 @@ Riesgos a decidir antes de implementarlo: homónimos (108 de los 11.010 nombres 
 ---
 
 ## Bloque H — Documentación
+
+**Estado (2-1-2027):** hecho en lo que cabe.
 
 ### Tareas
 

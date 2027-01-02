@@ -4,7 +4,7 @@
 
 **ContratosCAM** es una herramienta de transparencia ciudadana de código abierto que permite buscar, filtrar y explorar todos los contratos públicos adjudicados por la Comunidad de Madrid. Su objetivo es hacer accesible a cualquier ciudadano, periodista o investigador la información sobre cómo se gasta el dinero público de los contribuyentes madrileños.
 
-Los datos provienen de fuentes oficiales (la Plataforma de Contratación del Sector Público y el Diario Oficial de la UE), cubren desde 2017 y se actualizan automáticamente cada semana mediante GitHub Actions.
+Los datos provienen de fuentes oficiales (la Plataforma de Contratación del Sector Público y el Diario Oficial de la UE), cubren desde 2017 (con algunos anuncios de TED de 2016) y se actualizan automáticamente cada semana mediante GitHub Actions.
 
 Inspirado en el trabajo de [Jaime Gómez-Obregón](https://github.com/JaimeObregon) con [contratosdecantabria.es](https://contratosdecantabria.es).
 
@@ -43,16 +43,21 @@ Se regeneran con `npm run capturas`.
 
 - 🔍 **Búsqueda** por objeto del contrato, organismo o adjudicatario
 - 📅 **Selector de años** — consulta uno o varios años, o todos; por defecto se cargan los dos más recientes
-- 🔎 **Filtros** por tipo de contrato, procedimiento, importe y fecha
+- 🔎 **Filtros** por tipo de contrato, procedimiento, estado, importe y fecha, entre otros
 - 📊 **Estadísticas** y gráficas de distribución de contratos (4 gráficas Chart.js)
-- 🏆 **Ranking de adjudicatarios** — empresas ordenadas por importe total, nº de contratos o importe medio, con filtros, gráfica y exportación CSV
-- 📄 **Ficha detallada** de cada contrato con enlace a la fuente oficial original
+- 🏆 **Ranking** de adjudicatarios — empresas ordenadas por importe total, nº de contratos o importe medio, con filtros, gráfica y exportación CSV — y de administraciones
+- 🏢 **Fichas** de organismo y de ayuntamiento, con indicadores de contratación para revisar, y ficha de empresa en el ranking
+- 📄 **Ficha detallada** de cada contrato con enlace a la fuente oficial original y enlace para **avisar de un error**
+- 🧾 **Contratos menores** de los perfiles alojados en PLACSP, desde el 28-12-2026
+- 🗂️ **Página «Datos y metodología»** (español e inglés) — descargas anuales y diccionario de columnas, cómo se leen las cifras, glosario, cómo contribuir y marco legal
+- 🔔 **Avisos de contratos nuevos** mediante fuentes Atom: generales, por organismo y por empresa
+- 🔗 **Búsqueda en la URL** — se puede compartir un enlace a lo que se está viendo
+- 💬 **Palabras técnicas explicadas** en la propia web
 - 📥 **Exportación** de resultados en CSV (con protección contra CSV injection)
 - 📱 **Diseño responsive** — funcional en móvil, tablet y escritorio
 - 🔄 **Actualización automática** semanal de los datos
 - 🌐 **Acceso público** sin registro ni instalación
 - 🇬🇧 **Versión en inglés** en `/en/`
-- ℹ️ **Página "Sobre este proyecto"** (español e inglés) — objetivo cívico, metodología, cómo contribuir y marco legal
 
 ---
 
@@ -60,7 +65,7 @@ Se regeneran con `npm run capturas`.
 
 ```
 contratoscam/
-├── .github/workflows/     # GitHub Actions para actualización y deploy automático
+├── .github/workflows/     # GitHub Actions: actualización, carga histórica, deploy, tests y vigilancia de los datos
 ├── data/
 │   ├── raw/               # Datos descargados sin procesar (CSV, XML, Atom)
 │   ├── processed/         # Datos limpios en JSON (generados por el pipeline)
@@ -69,38 +74,52 @@ contratoscam/
 │   └── db/                # Base de datos SQLite local (para desarrollo)
 ├── docs/                  # Documentación adicional
 │   ├── capturas/          # Capturas de la web para el README (npm run capturas)
+│   ├── correcciones.md    # Registro de correcciones de los datos
 │   ├── estado-datos.md    # Total y completitud de los datos publicados (npm run completitud)
 │   └── fuentes-datos.md   # Guía de fuentes de datos oficiales
 ├── plans/                 # Arquitectura técnica y hoja de ruta
 │   ├── arquitectura.md    # Decisiones técnicas y diagramas
 │   ├── PRD.md             # Product Requirements Document
-│   └── roadmap.md         # Fases del proyecto
-├── scripts/               # Pipeline ETL (descarga → parseo → transformación → BD)
+│   ├── roadmap.md         # Fases del proyecto
+│   └── …                  # Procesos de trabajo y publicación, difusión e informes
+├── scripts/               # Pipeline ETL (descarga → parseo → transformación → publicación → web)
 │   ├── download.js        # Descarga los feeds Atom semanales de PLACSP
 │   ├── download-historico.js # Descarga los ZIP anuales del histórico de PLACSP
 │   ├── download-ted.js    # Descarga los anuncios de TED (UE), solo a mano
 │   ├── parse.js           # Convierte CSV/XML a JSON
+│   ├── parse-ted.js       # Convierte los anuncios de TED a JSON
 │   ├── transform.js       # Limpia, normaliza e integra el lote en lo almacenado
+│   ├── resolve-entities.js # Unifica empresas y organismos
 │   ├── import-db.js       # Importa a SQLite
 │   ├── validate.js        # Valida la copia de trabajo y la compara con lo publicado
 │   ├── publicar-datos.js  # Publica la copia validada (exige confirmación)
+│   ├── corregir-datos.js  # Aplica las correcciones de scripts/correcciones/
+│   ├── build-web.js       # Genera el sitio y los datos que lee la web
+│   ├── exportar-ocds.js   # Exporta los contratos a OCDS (solo en local)
 │   ├── capturar-web.js    # Genera las capturas de la web con Playwright
+│   ├── correcciones/      # Correcciones numeradas de los datos
 │   └── lib/               # Utilidades compartidas (almacén, integración de lotes, feeds…)
 ├── src/web/               # Frontend de la aplicación (HTML + CSS + JS Vanilla)
 │   ├── index.html         # Página principal: buscador, filtros, tabla, gráficas
-│   ├── ranking.html       # Página de ranking de adjudicatarios
-│   ├── sobre.html         # Redirección a datos.html (conserva el ancla de los enlaces antiguos)
+│   ├── ranking.html       # Ranking de adjudicatarios y de administraciones
+│   ├── organismo.html     # Ficha de organismo o de ayuntamiento
 │   ├── datos.html         # Datos y metodología: descargas, cómo se leen las cifras, glosario, contribuir y marco legal
+│   ├── sobre.html         # Redirección a datos.html (conserva el ancla de los enlaces antiguos)
+│   ├── 404.html           # Página de error
 │   ├── css/styles.css     # Estilos responsive (breakpoints 900/600/400px)
 │   ├── img/               # Imagen para compartir en redes (compartir.png)
 │   ├── js/
 │   │   ├── app.js         # Lógica del buscador principal
 │   │   ├── ranking.js     # Lógica del ranking de adjudicatarios
-│   │   ├── datos.js       # Carga del listado por años, detalle bajo demanda y selector de años
+│   │   ├── administraciones.js # Pestaña de administraciones del ranking
+│   │   ├── organismo.js   # Ficha de organismo y de ayuntamiento
+│   │   ├── datos.js       # Carga del listado por años y detalle bajo demanda
+│   │   ├── selector-anios.js # Selector de años
+│   │   ├── estado-url.js  # Búsqueda y filtros en la URL
 │   │   ├── i18n.js        # Traducciones (español e inglés)
 │   │   └── presentacion.js # Formato de importes, fechas y etiquetas
 │   └── locales/           # Textos de la web en español e inglés
-├── tests/                 # Prueba de humo de la web (Playwright)
+├── tests/                 # Pruebas de la web (Playwright)
 ├── .nvmrc                 # Versión de Node.js del proyecto (20)
 └── package.json           # Dependencias y scripts npm
 ```
@@ -161,37 +180,42 @@ npm run preview:web
 ## 🔄 Pipeline de Datos
 
 ```
-Portal Transparencia CAM / PLACSP
-              │
-              ▼
-    scripts/download.js     ← Descarga archivos CSV/XML/Atom
-              │
-              ▼
-         data/raw/          ← Datos crudos con fecha
-              │
-              ▼
-    scripts/parse.js        ← Convierte a JSON intermedio
-              │
-              ▼
-    scripts/transform.js    ← Limpia, normaliza e integra el lote en lo ya almacenado
-              │
-              ▼
-    scripts/import-db.js    ← Genera la base SQLite
-              │
-              ▼
-    data/trabajo/           ← Copia de trabajo, repartida por año
-              │
-              ▼
-    scripts/validate.js     ← Comprueba el esquema y compara con lo publicado
-              │
-              ▼
-    scripts/publicar-datos.js ← Publica solo una copia validada y sin cambios posteriores
-              │
-              ▼
-    data/processed/         ← JSON listo para el frontend
-              │
-              ▼
-         src/web/           ← Frontend que carga y muestra los datos
+PLACSP: feeds semanales            PLACSP: ZIP del histórico       TED (UE): fuente histórica
+(download.js)                      (download-historico.js)         (download-ted.js, a mano)
+              │                               │                              │
+              └───────────────────────────────┼──────────────────────────────┘
+                                              ▼
+                                         data/raw/           ← Datos crudos
+                                              │
+                                              ▼
+                               parse.js / parse-ted.js       ← Convierte a JSON intermedio
+                                              │
+                                              ▼
+                                        transform.js         ← Limpia, normaliza e integra el lote en lo ya almacenado
+                                              │
+                                              ▼
+                                        data/trabajo/        ← Copia de trabajo, repartida por año
+                                              │
+                                              ▼
+                                    resolve-entities.js      ← Unifica empresas y organismos
+                                              │
+                                              ▼
+                                        import-db.js         ← Genera la base SQLite
+                                              │
+                                              ▼
+                                        validate.js          ← Comprueba el esquema y compara con lo publicado
+                                              │
+                                              ▼
+                                     publicar-datos.js       ← Publica solo una copia validada y sin cambios posteriores
+                                              │
+                                              ▼
+                                       data/processed/       ← JSON publicado
+                                              │
+                                              ▼
+                                        build-web.js         ← Genera el sitio y los datos que lee la web
+                                              │
+                                              ▼
+                                       src/web/ + datos      ← Lo que se despliega en GitHub Pages
 ```
 
 ### Cómo se integran los datos
@@ -258,7 +282,7 @@ La copia validada se guarda 14 días. Los dos workflows de datos no se ejecutan 
 El proyecto sigue una **estrategia de escalado progresivo**:
 
 ### Fase actual — JSON estático por años
-Los datos procesados se publican como archivos JSON en el repositorio, un fichero por año más `indice.json`, y se sirven directamente desde GitHub Pages. Sin servidor, sin base de datos en la nube, sin coste. La web solo descarga los años que se seleccionan.
+Los datos procesados se publican como archivos JSON en el repositorio, un fichero por año más `indice.json`, y se sirven directamente desde GitHub Pages. Sin servidor, sin base de datos en la nube, sin coste. La web solo descarga el listado de los años que se seleccionan y pide el detalle de los contratos, en trozos, cuando hace falta.
 
 **Volumen actual:** el total de contratos y la completitud de cada campo están en [`docs/estado-datos.md`](docs/estado-datos.md). La Fase 6 se evaluó con 66.921 contratos y 96,9 MB de JSON (datos publicados a 30-11-2026) y decidió mantener el JSON estático, optimizado: listado por año y detalle bajo demanda ([`plans/decision-fase6.md`](plans/decision-fase6.md)).
 
@@ -277,14 +301,14 @@ Solo si se cumple alguno de los disparadores de la §6 de [`plans/decision-fase6
 |--------|------------|---------|
 | [PLACSP](https://contrataciondelestado.es) — perfiles del contratante | Licitaciones publicadas directamente en la Plataforma; feed semanal e histórico anual desde 2017 | Atom (CODICE), ZIP anuales |
 | [PLACSP](https://contrataciondelestado.es) — plataformas agregadas | Licitaciones de la plataforma propia de la Comunidad de Madrid, que PLACSP agrega | Atom (CODICE), ZIP anuales |
-| [PLACSP](https://contrataciondelestado.es) — contratos menores | Contratos menores de los perfiles alojados en PLACSP (sindicación 1143); feed semanal e histórico anual desde 2018 | Atom (CODICE), ZIP anuales |
+| [PLACSP](https://contrataciondelestado.es) — contratos menores | Contratos menores de los perfiles alojados en PLACSP (sindicación 1143); feed semanal e histórico anual desde 2018 (este último, pendiente de cargar) | Atom (CODICE), ZIP anuales |
 | [TED](https://ted.europa.eu) — Diario Oficial de la UE | Fuente histórica (avisos de 2016-2017, sin actualización semanal): contratos que superan los umbrales europeos, con número de ofertas y criterios de adjudicación | API v3, XML |
 
 El Portal de Transparencia y Datos Abiertos de la Comunidad de Madrid se estudiaron como fuente, pero no publican contratos individuales descargables. Ver [`docs/fuentes-datos.md`](docs/fuentes-datos.md).
 
 **Completitud de los datos:** el total, el porcentaje de contratos con valor en cada campo y los adjudicados sin NIF por año están en [`docs/estado-datos.md`](docs/estado-datos.md).
 
-**Contratos menores:** el pipeline incluye los de los perfiles alojados en PLACSP, de todo el territorio de la Comunidad y entidades locales incluidas; los de la administración autonómica que contrata desde su propia plataforma no, porque PLACSP no los publica (ver [`docs/fuentes-datos.md`](docs/fuentes-datos.md)). El histórico, desde 2018, se incorpora con la [carga histórica](#carga-histórica).
+**Contratos menores:** el pipeline incluye los de los perfiles alojados en PLACSP, de todo el territorio de la Comunidad y entidades locales incluidas; los de la administración autonómica que contrata desde su propia plataforma no, porque PLACSP no los publica (ver [`docs/fuentes-datos.md`](docs/fuentes-datos.md)). El histórico, desde 2018, se incorporará con la [carga histórica](#carga-histórica), pendiente de ejecutar.
 
 Los datos son de **dominio público** y su reutilización está amparada por la [Ley 37/2007](https://www.boe.es/buscar/act.php?id=BOE-A-2007-19814) sobre reutilización de la información del sector público y la [Ley 19/2013](https://www.boe.es/buscar/act.php?id=BOE-A-2013-12887) de transparencia.
 
@@ -295,7 +319,7 @@ Los datos son de **dominio público** y su reutilización está amparada por la 
 - **ETL / Scripts:** Node.js 20+, `fast-xml-parser` v5, `sql.js`
 - **Calidad:** ESLint, tests propios del pipeline y prueba de humo de la web con Playwright
 - **Base de datos local:** SQLite (via `sql.js` — WebAssembly, sin compilación nativa)
-- **Base de datos en la nube (futura):** [Turso](https://turso.tech) (SQLite gestionado)
+- **Base de datos en la nube (futura):** [Turso](https://turso.tech) (aplazada, ver [`plans/decision-fase6.md`](plans/decision-fase6.md))
 - **Frontend:** HTML5, CSS3, JavaScript Vanilla (sin frameworks)
 - **Gráficas:** Chart.js 4.4, servido desde el propio sitio (`src/web/js/vendor/`) y cargado cuando la gráfica entra en pantalla
 - **Seguridad:** escape XSS, validación de URLs, protección CSV injection
@@ -305,7 +329,7 @@ Los datos son de **dominio público** y su reutilización está amparada por la 
 ### ¿Por qué JavaScript Vanilla y no React/Vue?
 
 El frontend no usa ningún framework de forma deliberada:
-- El deploy en GitHub Pages funciona abriendo directamente `index.html`, sin paso de compilación.
+- El frontend no necesita compilación ni transpilación: `npm run build:web` copia los ficheros tal cual y genera los datos que lee la web.
 - El estado de la aplicación es simple: una lista de contratos, filtros activos y página actual.
 - El código es más fácil de auditar y entender para cualquier persona que quiera replicarlo.
 - Reduce la barrera de entrada para contribuidores.
@@ -325,9 +349,9 @@ Ver [`plans/roadmap.md`](plans/roadmap.md) para el plan completo de desarrollo.
 - [x] Fase 5b — Datos históricos de PLACSP desde 2017 (web por años)
 - [x] Fase 5c — Integración TED-UE (contratos europeos enriquecidos)
 - [x] Fase 5d — Estado del contrato y actualización incremental
-- [ ] Fase 5e — Ampliación de cobertura (CSV de búsqueda avanzada; NIF de los adjudicados, enriquecimiento por red reevaluado)
-- [ ] Fase 6 — JSON estático optimizado (Turso aplazado)
-- [ ] Fase 7 — Pulido, dominio propio y difusión
+- [x] Fase 5e — Ampliación de cobertura, cerrada (la búsqueda avanzada en CSV no se puede automatizar; el enriquecimiento de NIF se ha retirado)
+- [x] Fase 6 — JSON estático optimizado (Turso aplazado)
+- [ ] Fase 7 — Pulido, dominio propio y difusión (en curso)
 
 ---
 

@@ -2,8 +2,8 @@
 
 > **Estado:** decidido: opción (b), JSON estático optimizado. El responsable del
 > proyecto aprobó la recomendación de la §5. La decisión está registrada en el
-> roadmap, `arquitectura.md` y el `PRD.md` (fase 6.0 de §7); las fases 6.1 a 6.5
-> están pendientes.
+> roadmap, `arquitectura.md` y el `PRD.md` (fase 6.0 de §7); las fases 6.1 a 6.4 y
+> la parte de 6.5 que pedían las medidas están hechas ([#63](https://github.com/albus-quinctus/ContratosCAM/pull/63) y [#93](https://github.com/albus-quinctus/ContratosCAM/pull/93)). Turso queda aplazado (§6).
 >
 > **Fecha de las medidas:** 5 de diciembre de 2026, sobre los datos publicados en
 > `main` (último cambio en `data/processed/contratos/`: 30-11-2026).
@@ -298,6 +298,8 @@ ejemplo para ofrecer una API pública o búsqueda FTS ya, lo que falta antes de
 empezar es verificar en la web del proveedor las cuotas reales y el modelo de
 cobro por filas (§8).
 
+*Nota (2-1-2027): la decisión se tomó después: opción (b), la recomendada.*
+
 ---
 
 ## 6. Cuándo reconsiderar Turso (disparadores)
@@ -325,14 +327,16 @@ Cada fase en su propia rama desde `develop`, con plan previo, verificación en l
 app real y medidas antes y después. Ninguna fase cambia el ETL ni los ficheros
 completos por año.
 
+**Estado (2-1-2027):** pasos 6.0 a 6.4 hechos, y 6.5 en parte. Las medidas están en la [§9](#9-medidas-en-navegador-fase-61-línea-base) (6.1), la [§9.x](#9x-después-de-6264) (6.2 a 6.4, [#63](https://github.com/albus-quinctus/ContratosCAM/pull/63)) y la [§9.y](#9y-resumen-precalculado-y-chartjs-propio-w5) (6.5, [#93](https://github.com/albus-quinctus/ContratosCAM/pull/93)). De 6.5 se hizo el resumen precalculado y Chart.js propio; no el formato de tuplas, el texto de búsqueda precalculado ni dejar de publicar `entities.json`.
+
 | Fase | Qué | Archivos | Verificación |
 |---|---|---|---|
-| **6.0** | Registrar la decisión: marcar la tarea del roadmap, actualizar umbrales en `arquitectura.md` y NF-10 del `PRD.md`, y la cifra de volumen (66.921 contratos / 96,9 MB) | `plans/roadmap.md`, `plans/arquitectura.md`, `plans/PRD.md` | Revisión |
-| **6.1** | Medir la línea base en navegador: transferencia, parseo y tiempo hasta pintar la tabla, con perfil móvil (DevTools con CPU 4×/6× y red 4G) | Ninguno (solo medir) | Tabla de medidas en este documento |
-| **6.2** | `build-web.js` genera `listado/` y `detalle/` (N = 500) a partir de los ficheros por año, con las listas de campos en una configuración compartida. La web aún no los usa | `scripts/build-web.js` (+ módulo de configuración de campos), tests | Tests: todos los `id` están en listado y detalle; los trozos cuadran con las posiciones; los tamaños coinciden con las medidas |
-| **6.3** | `datos.js` carga el listado en lugar de los ficheros completos; el modal de `app.js` pide el trozo de detalle al abrir (estado "cargando" y error de carga si falla) | `src/web/js/datos.js`, `src/web/js/app.js`, `tests/humo-web.spec.js` | App real: tabla, filtros, búsqueda, gráficas y ficha; repetir medidas de 6.1 |
-| **6.4** | Modal del ranking y exportación CSV con detalle bajo demanda | `src/web/js/ranking.js`, `src/web/js/app.js`, tests | App real: enlaces "↗" del ranking y CSV con todas sus columnas |
-| **6.5** (opcional) | Según las medidas de 6.3: formato de tuplas, precalcular el texto de búsqueda al cargar, dejar de publicar `entities.json` / `nif-cache.json` si no se ofrecen como descarga | Según el caso | Medidas antes y después |
+| **6.0** ✅ | Registrar la decisión: marcar la tarea del roadmap, actualizar umbrales en `arquitectura.md` y NF-10 del `PRD.md`, y la cifra de volumen (66.921 contratos / 96,9 MB) | `plans/roadmap.md`, `plans/arquitectura.md`, `plans/PRD.md` | Revisión |
+| **6.1** ✅ | Medir la línea base en navegador: transferencia, parseo y tiempo hasta pintar la tabla, con perfil móvil (DevTools con CPU 4×/6× y red 4G) | Ninguno (solo medir) | Tabla de medidas en este documento |
+| **6.2** ✅ | `build-web.js` genera `listado/` y `detalle/` (N = 500) a partir de los ficheros por año, con las listas de campos en una configuración compartida. La web aún no los usa | `scripts/build-web.js` (+ módulo de configuración de campos), tests | Tests: todos los `id` están en listado y detalle; los trozos cuadran con las posiciones; los tamaños coinciden con las medidas |
+| **6.3** ✅ | `datos.js` carga el listado en lugar de los ficheros completos; el modal de `app.js` pide el trozo de detalle al abrir (estado "cargando" y error de carga si falla) | `src/web/js/datos.js`, `src/web/js/app.js`, `tests/humo-web.spec.js` | App real: tabla, filtros, búsqueda, gráficas y ficha; repetir medidas de 6.1 |
+| **6.4** ✅ | Modal del ranking y exportación CSV con detalle bajo demanda | `src/web/js/ranking.js`, `src/web/js/app.js`, tests | App real: enlaces "↗" del ranking y CSV con todas sus columnas |
+| **6.5** (opcional) ✅ en parte | Según las medidas de 6.3: formato de tuplas, precalcular el texto de búsqueda al cargar, dejar de publicar `entities.json` / `nif-cache.json` si no se ofrecen como descarga | Según el caso | Medidas antes y después |
 
 ---
 
