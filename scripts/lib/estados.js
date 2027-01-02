@@ -1,9 +1,9 @@
 /**
  * scripts/lib/estados.js
  *
- * Estados de los contratos: valores, mapeo desde PLACSP y derivación del
- * estado. Fuente única de estos valores para el pipeline (transform.js,
- * validate.js).
+ * Estados de los contratos: valores, mapeo desde PLACSP, derivación del
+ * estado y motivos de baja de las entradas del feed. Fuente única de estos
+ * valores para el pipeline (transform.js, validate.js).
  */
 
 /** Estados derivados de un contrato, tal como se guardan en `estado` */
@@ -58,6 +58,20 @@ export const ESTADOS_XML = Object.freeze({
   [CODIGO_ESTADO_XML.RES]: ESTADO.RESUELTO,
   [CODIGO_ESTADO_XML.ANUL]: ESTADO.ANULADO,
   [CODIGO_ESTADO_XML.PRE]: ESTADO.ANUNCIO_PREVIO,
+});
+
+/** Motivos de baja de una entrada del feed (<at:comment type>, especificación de sindicación §3.1.2) */
+export const MOTIVO_BAJA = Object.freeze({
+  ANULADA: 'ANULADA',
+  CERRADA: 'CERRADA',
+});
+
+export const MOTIVOS_BAJA = Object.freeze(Object.values(MOTIVO_BAJA));
+
+/** Código de estado al que pasa el expediente con cada motivo; null: solo se anota */
+export const ESTADO_DE_BAJA = Object.freeze({
+  [MOTIVO_BAJA.ANULADA]: CODIGO_ESTADO_XML.ANUL,
+  [MOTIVO_BAJA.CERRADA]: null,
 });
 
 /**

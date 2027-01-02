@@ -34,10 +34,10 @@ import { compradorDelEstado } from './lib/filtro-cam.js';
 import { PROCEDIMIENTO } from './lib/procedimientos.js';
 import { TIPO } from './lib/tipos.js';
 import { TRAMITACION } from './lib/tramitacion.js';
-import { ORIGEN_FECHA_PUBLICACION } from './lib/origen-campos.js';
+import { CAMPO_BAJA_EN_ORIGEN, ORIGEN_FECHA_PUBLICACION } from './lib/origen-campos.js';
 import { ANIO_MINIMO_FECHA, ANIO_MAXIMO_FECHA } from './lib/fechas.js';
 import { UNIDAD_DURACION } from './lib/duracion.js';
-import { CODIGO_ESTADO_XML, ESTADOS_XML } from './lib/estados.js';
+import { CODIGO_ESTADO_XML, ESTADO, ESTADOS_XML, MOTIVO_BAJA } from './lib/estados.js';
 import { erroresDelEsquema } from './lib/esquema-contrato.js';
 import { MAX_ERRORES_MOSTRADOS } from './lib/xml.js';
 import { CORRECCIONES } from './correcciones/index.js';
@@ -57,6 +57,7 @@ const DIR_HISTORICO = path.join(RAIZ, 'data/raw/historico', FEED_AGREGADAS.clave
 const ZIP_HISTORICO = path.join(DIR_HISTORICO, '2019.zip');
 const DIR_TRABAJO = path.join(RAIZ, 'data/trabajo/contratos');
 const SALIDA_PARSE = path.join(RAIZ, 'data/raw/parsed-licitaciones.json');
+const SALIDA_BAJAS = path.join(RAIZ, 'data/raw/parsed-bajas.json');
 const DIR_TED = path.join(RAIZ, 'data/raw/ted');
 const SALIDA_PARSE_TED = path.join(RAIZ, 'data/raw/parsed-ted.json');
 
@@ -72,6 +73,11 @@ function parseados() {
 function parseadosTED() {
   const contratos = JSON.parse(fs.readFileSync(SALIDA_PARSE_TED, 'utf-8'));
   return Object.fromEntries(contratos.map(c => [c.expediente, c]));
+}
+
+/** Bajas que ha dejado parse.js */
+function parseadasBajas() {
+  return JSON.parse(fs.readFileSync(SALIDA_BAJAS, 'utf-8'));
 }
 
 /** Índice de la copia de trabajo de transform.js */
@@ -154,6 +160,21 @@ function anuncio({ tipo, fechas }) {
 /** Código de tipo de las entradas de prueba que no indican otro (servicios) */
 const TIPO_POR_DEFECTO = '2';
 
+/** id de la entrada de un expediente */
+const idEntradaDe = expediente => `https://contrataciondelestado.es/sindicacion/licitacion/${expediente}`;
+
+/**
+ * Baja de la entrada de un expediente.
+ * @param {{expediente: string, motivo: string, when: string}} datos
+ * @returns {string}
+ */
+function baja({ expediente, motivo, when }) {
+  return `
+  <at:deleted-entry ref="${idEntradaDe(expediente)}" when="${when}">
+    <at:comment type="${motivo}"/>
+  </at:deleted-entry>`;
+}
+
 /**
  * Entrada de un feed Atom de PLACSP.
  * El código de procedimiento es opcional: si no se indica, no se emite.
@@ -170,7 +191,7 @@ function entrada({ expediente, jerarquia, identificadores = [], resultados = [],
 
   return `
   <entry>
-    <id>https://contrataciondelestado.es/sindicacion/licitacion/${expediente}</id>
+    <id>${idEntradaDe(expediente)}</id>
     <link href="https://contrataciondelestado.es/qa/${expediente}"/>
     <title>Contrato ${expediente}</title>
     <updated>${DIA_ACTUALIZACION}T09:00:00.000+02:00</updated>
@@ -208,17 +229,19 @@ ${identificadores.map(({ esquema, id }) => `
 /**
  * Feed Atom completo con sus espacios de nombres.
  * @param {string[]} entradas
+ * @param {string[]} [bajas] - Van antes de las entradas, como en PLACSP
  * @returns {string}
  */
-function feed(entradas) {
+function feed(entradas, bajas = []) {
   return `<?xml version="1.0" encoding="UTF-8"?>
 <feed xmlns="http://www.w3.org/2005/Atom"
       xmlns:cac="urn:dgpe:names:draft:codice:schema:xsd:CommonAggregateComponents-2"
       xmlns:cbc="urn:dgpe:names:draft:codice:schema:xsd:CommonBasicComponents-2"
       xmlns:cac-place-ext="urn:dgpe:names:draft:codice-place-ext:schema:xsd:CommonAggregateComponents-2"
-      xmlns:cbc-place-ext="urn:dgpe:names:draft:codice-place-ext:schema:xsd:CommonBasicComponents-2">
+      xmlns:cbc-place-ext="urn:dgpe:names:draft:codice-place-ext:schema:xsd:CommonBasicComponents-2"
+      xmlns:at="http://purl.org/atompub/tombstones/1.0">
   <title>Feed de prueba</title>
-  <updated>${DIA_ACTUALIZACION}T09:00:00.000+02:00</updated>${entradas.join('')}
+  <updated>${DIA_ACTUALIZACION}T09:00:00.000+02:00</updated>${bajas.join('')}${entradas.join('')}
 </feed>`;
 }
 
@@ -332,6 +355,33 @@ const SIN_NUMERO = Object.freeze([
   { expediente: 'CAM-SIN-LOTE-CABEN', caso: 'las dos si caben en el valor estimado', valorEstimado: 1000, esperada: [2, 1000] },
 ]);
 
+// Bajas de prueba: las de la entrada de un contrato llevan su fecha en la hora
+// de Madrid, posterior o anterior a la de su última modificación
+const EXPEDIENTE_ANULADO = 'CAM-ANULADA';
+const EXPEDIENTE_ANULADO_ANTIGUO = 'CAM-ANULADA-ANTIGUA';
+const EXPEDIENTE_CERRADO = 'CAM-CERRADA';
+const EXPEDIENTE_BAJA_SIN_CONTRATO = 'SIN-ENTRADA';
+const EXPEDIENTE_BAJA_MOTIVO = 'CAM-LOTES';
+const MOTIVO_DESCONOCIDO = 'OTRO-MOTIVO';
+const BAJA_POSTERIOR = '2026-10-06T10:00:00.000+02:00';
+const BAJA_POSTERIOR_UTC = '2026-10-06T08:00:00.000Z';
+const BAJA_ANTERIOR = '2026-10-04T10:00:00.000+02:00';
+const BAJA_ANTERIOR_UTC = '2026-10-04T08:00:00.000Z';
+const ACTUALIZACION_UTC = `${DIA_ACTUALIZACION}T07:00:00.000Z`;
+const RESULTADO_CON_BAJA = Object.freeze({ lote: '1', empresa: 'Empresa Seis SL', nif: 'B88888888', importe: 600 });
+const BAJAS_SEMANALES = Object.freeze([
+  { expediente: EXPEDIENTE_ANULADO, motivo: MOTIVO_BAJA.ANULADA, when: BAJA_POSTERIOR },
+  { expediente: EXPEDIENTE_ANULADO_ANTIGUO, motivo: MOTIVO_BAJA.ANULADA, when: BAJA_ANTERIOR },
+  { expediente: EXPEDIENTE_CERRADO, motivo: MOTIVO_BAJA.CERRADA, when: BAJA_POSTERIOR },
+  { expediente: 'OTRA-CCAA', motivo: MOTIVO_BAJA.ANULADA, when: BAJA_POSTERIOR },
+  { expediente: EXPEDIENTE_BAJA_SIN_CONTRATO, motivo: MOTIVO_BAJA.CERRADA, when: BAJA_POSTERIOR },
+  { expediente: EXPEDIENTE_BAJA_MOTIVO, motivo: MOTIVO_DESCONOCIDO, when: BAJA_POSTERIOR },
+]);
+const BAJA_HISTORICO = Object.freeze({ expediente: 'CAM-HISTORICO', motivo: MOTIVO_BAJA.CERRADA, when: BAJA_POSTERIOR });
+
+/** La baja tal como la deja parse.js */
+const bajaParseada = ({ expediente, motivo, when }, fuente) => ({ ref: idEntradaDe(expediente), when, motivo, fuente });
+
 // Feed semanal de perfiles: un contrato de la CAM con dos lotes y otro de fuera de la CAM
 fs.writeFileSync(path.join(RAIZ, 'data/raw', ficheroSemanal(FEED_PERFILES)), feed([
   entrada({
@@ -396,9 +446,11 @@ fs.writeFileSync(path.join(RAIZ, 'data/raw', ficheroSemanal(FEED_PERFILES)), fee
   ...DURACIONES.map(({ expediente, duracion }) => entrada({ expediente, jerarquia: JERARQUIA_CAM, duracion })),
   entrada({ expediente: 'OTRA-CCAA', jerarquia: JERARQUIA_OTRA }),
   ...CPV_CON_CERO.map(({ expediente, cpv }) => entrada({ expediente, jerarquia: JERARQUIA_CAM, cpv })),
+  ...[EXPEDIENTE_ANULADO, EXPEDIENTE_ANULADO_ANTIGUO, EXPEDIENTE_CERRADO].map(expediente =>
+    entrada({ expediente, jerarquia: JERARQUIA_CAM, resultados: [RESULTADO_CON_BAJA] })),
   // Entrada vacía: sin datos de contrato, se descarta y se cuenta
   '<entry/>',
-]), 'utf-8');
+], BAJAS_SEMANALES.map(baja)), 'utf-8');
 
 // Feed semanal de plataformas agregadas: un contrato de la CAM reconocido por
 // el código de órgano
@@ -442,7 +494,7 @@ fs.writeFileSync(path.join(DIR_CONTENIDO_ZIP, 'historico.atom'), feed([
     jerarquia: JERARQUIA_AGREGADA,
     identificadores: [{ esquema: 'ID_OC_PLAT', id: 'A07012345' }, { esquema: 'NIF', id: 'A13000000' }],
   }),
-]), 'utf-8');
+], [baja(BAJA_HISTORICO)]), 'utf-8');
 execFileSync('zip', ['-q', '-j', ZIP_HISTORICO, ...fs.readdirSync(DIR_CONTENIDO_ZIP).map(f => path.join(DIR_CONTENIDO_ZIP, f))]);
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -830,6 +882,11 @@ console.log('\n📋 Tests: parseo del feed semanal');
     contratos[EXPEDIENTE_SOLO_FECHA_IMPOSIBLE].fecha_publicacion, null);
   assert('una formalización imposible no cuenta como la más temprana',
     contratos[EXPEDIENTE_FECHA_IMPOSIBLE].fecha_formalizacion, null);
+
+  assert('guarda el id de la entrada', conLotes.id_entrada, idEntradaDe('CAM-LOTES'));
+  assertDeep('guarda todas las bajas, también las de otras administraciones, con su fuente',
+    parseadasBajas(), BAJAS_SEMANALES.map(b => bajaParseada(b, FEED_PERFILES.fuente)));
+  assert('…y las cuenta', parseo.salida.includes(`Bajas del feed (todas las administraciones): ${BAJAS_SEMANALES.length}`), true);
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -906,6 +963,9 @@ console.log('\n📋 Tests: histórico y transformación');
   assertDeep('no descomprime el ZIP a disco', fs.readdirSync(DIR_HISTORICO), [path.basename(ZIP_HISTORICO)]);
   assert('…pero no por un NIF con el mismo prefijo', 'OTRA-CCAA-CODIGO-ORGANO' in contratos, false);
   assert('un contrato sin anuncios no tiene fecha de publicación', contratos['CAM-HISTORICO'].fecha_publicacion, null);
+  assertDeep('lee también las bajas del ZIP',
+    parseadasBajas().find(b => b.ref === idEntradaDe(BAJA_HISTORICO.expediente)),
+    bajaParseada(BAJA_HISTORICO, FEED_AGREGADAS.fuente));
 
   const transformacion = ejecutar('transform.js');
   assert('transform termina sin errores', transformacion.codigo, 0);
@@ -1023,7 +1083,36 @@ console.log('\n📋 Tests: histórico y transformación');
   assert('ningún año del índice de trabajo queda fuera de rango',
     indiceTrabajo().archivos.every(({ anio }) => anio === null || (Number(anio) >= ANIO_MINIMO_FECHA && Number(anio) <= ANIO_MAXIMO_FECHA)), true);
 
+  const conBaja = expediente => {
+    const c = normalizados[expediente];
+    return [c.estado, c.estado_codigo, c.fecha_actualizacion, c[CAMPO_BAJA_EN_ORIGEN]];
+  };
+  const anotada = (motivo, fecha) => ({ motivo, fecha });
+  assertDeep('una ANULADA posterior anula el contrato, con la fecha de la baja',
+    conBaja(EXPEDIENTE_ANULADO),
+    [ESTADO.ANULADO, CODIGO_ESTADO_XML.ANUL, BAJA_POSTERIOR_UTC, anotada(MOTIVO_BAJA.ANULADA, BAJA_POSTERIOR_UTC)]);
+  assert('…también en estado_xml', normalizados[EXPEDIENTE_ANULADO].estado_xml, ESTADOS_XML[CODIGO_ESTADO_XML.ANUL]);
+  assertDeep('una ANULADA anterior solo se anota', conBaja(EXPEDIENTE_ANULADO_ANTIGUO),
+    [ESTADO.ADJUDICADO, CODIGO_ESTADO_XML.ADJ, ACTUALIZACION_UTC, anotada(MOTIVO_BAJA.ANULADA, BAJA_ANTERIOR_UTC)]);
+  assertDeep('una CERRADA no cambia el estado ni la fecha', conBaja(EXPEDIENTE_CERRADO),
+    [ESTADO.ADJUDICADO, CODIGO_ESTADO_XML.ADJ, ACTUALIZACION_UTC, anotada(MOTIVO_BAJA.CERRADA, BAJA_POSTERIOR_UTC)]);
+  assertDeep('la baja del ZIP se aplica al contrato del histórico',
+    [historico.estado, historico[CAMPO_BAJA_EN_ORIGEN]],
+    [ESTADO.FORMALIZADO, anotada(MOTIVO_BAJA.CERRADA, BAJA_POSTERIOR_UTC)]);
+  assert('transform cuenta las bajas sin contrato y las aplicadas', transformacion.salida.includes(
+    'Bajas del feed: 6 (2 anuladas aplicadas, 2 cerradas anotadas; 2 sin contrato'), true);
+  assert('…avisa del motivo desconocido',
+    transformacion.salida.includes(`Motivo de baja desconocido "${MOTIVO_DESCONOCIDO}" en 1 bajas`), true);
+  assertDeep('…y los contratos con baja cumplen el esquema',
+    [EXPEDIENTE_ANULADO, EXPEDIENTE_ANULADO_ANTIGUO, EXPEDIENTE_CERRADO]
+      .flatMap(expediente => erroresDelEsquema(normalizados[expediente])), []);
+
   assert('validate aprueba la copia de trabajo', ejecutar('validate.js').codigo, 0);
+
+  fs.rmSync(SALIDA_BAJAS);
+  const sinBajas = ejecutar('transform.js');
+  assert('sin parsed-bajas.json, transform termina sin errores', sinBajas.codigo, 0);
+  assert('…y lo dice', sinBajas.salida.includes('no se encontró parsed-bajas.json'), true);
 
   const correccionCpv = CORRECCIONES.find(c => c.id === '011-cpv-cero-inicial');
   const cpvYDescripcion = c => [c.cpv, c.cpv_descripcion];

@@ -48,13 +48,21 @@
  * Los contratos se identifican por su id, que se calcula una sola vez, al
  * entrar, a partir de los datos de origen (ver idDeContrato). Así siguen
  * casando aunque pasos posteriores cambien los campos de su clave.
+ *
+ * Las bajas de entradas del feed (at:deleted-entry, ver aplicarBajas) casan por
+ * `id_entrada`, se aplican después de fusionar el lote y repetirlas no cambia
+ * nada. Cada contrato anota la más reciente en `baja_en_origen`. La que cambia
+ * el estado (ESTADO_DE_BAJA en lib/estados.js) se fusiona como una versión más,
+ * con la fecha de la baja: solo gana si es más reciente, y una entrada
+ * posterior gana después. Una baja sin contrato se ignora.
  */
 
 import crypto from 'crypto';
 import { claveContrato } from './clave-contrato.js';
 import { prioridadDe } from './fuentes.js';
 import { FECHA_SOLO_DIA, LONGITUD_DIA, anularFechasImposibles } from './fechas.js';
-import { CAMPO_FECHA_ALTA, CAMPO_ORIGEN, CAMPO_DE_CODIGO, ORIGEN_FECHA_PUBLICACION } from './origen-campos.js';
+import { MOTIVOS_BAJA } from './estados.js';
+import { CAMPO_BAJA_EN_ORIGEN, CAMPO_FECHA_ALTA, CAMPO_ORIGEN, CAMPO_DE_CODIGO, ORIGEN_FECHA_PUBLICACION } from './origen-campos.js';
 
 export { CAMPO_FECHA_ALTA, CAMPO_ORIGEN };
 
@@ -129,6 +137,19 @@ const FECHAS_VERIFICACION = new Set(Object.values(CAMPOS_VERIFICADOS));
 const PREFERENCIA_ORIGEN_FECHA = Object.freeze([ORIGEN_FECHA_PUBLICACION.ANUNCIO, ORIGEN_FECHA_PUBLICACION.RESPALDO]);
 
 /**
+ * La más reciente de dos bajas en origen; a igual fecha, decide el motivo, para
+ * que el orden no importe.
+ * @param {{ motivo: string, fecha: string }|null|undefined} a
+ * @param {{ motivo: string, fecha: string }|null|undefined} b
+ * @returns {{ motivo: string, fecha: string }|null} null si no hay ninguna
+ */
+export function bajaMasReciente(a, b) {
+  if (!a || !b) return a || b || null;
+  const diferencia = compararFechas(a.fecha, b.fecha) || compararTexto(a.motivo, b.motivo);
+  return diferencia >= 0 ? a : b;
+}
+
+/**
  * Campos con regla de fusión propia. Cada regla recibe
  * (principal, secundaria, existente) y devuelve el valor final.
  */
@@ -147,6 +168,8 @@ const REGLAS_CAMPO = Object.freeze({
   fecha_publicacion: (principal, secundaria) => versionDeFechaPublicacion(principal, secundaria).fecha_publicacion ?? null,
   origen_fecha_publicacion: (principal, secundaria) =>
     versionDeFechaPublicacion(principal, secundaria).origen_fecha_publicacion ?? null,
+  [CAMPO_BAJA_EN_ORIGEN]: (principal, secundaria) =>
+    bajaMasReciente(principal[CAMPO_BAJA_EN_ORIGEN], secundaria[CAMPO_BAJA_EN_ORIGEN]),
 });
 
 /**
@@ -453,15 +476,64 @@ function prepararNuevo(contrato) {
 }
 
 /**
+ * Aplica una baja en origen a un contrato.
+ * @param {object} contrato
+ * @param {object} baja - Baja normalizada por transform.js; `version` es null si solo se anota
+ * @returns {object}
+ */
+function aplicarBaja(contrato, baja) {
+  const anotado = {
+    ...contrato,
+    [CAMPO_BAJA_EN_ORIGEN]: bajaMasReciente(contrato[CAMPO_BAJA_EN_ORIGEN], baja[CAMPO_BAJA_EN_ORIGEN]),
+  };
+  return baja.version
+    ? fusionarContrato(anotado, { id: contrato.id, id_entrada: contrato.id_entrada, ...baja.version })
+    : anotado;
+}
+
+/**
+ * Aplica las bajas a los contratos de su entrada.
+ * @param {Map<string, object>} mapa - Contratos por id (se modifica)
+ * @param {object[]} bajas
+ * @returns {{ recibidas: number, sin_contrato: number, por_motivo: Record<string, number> }}
+ */
+function aplicarBajas(mapa, bajas) {
+  const idsPorEntrada = new Map();
+  for (const [id, { id_entrada: entrada }] of mapa) {
+    if (esVacio(entrada)) continue;
+    if (!idsPorEntrada.has(entrada)) idsPorEntrada.set(entrada, []);
+    idsPorEntrada.get(entrada).push(id);
+  }
+
+  const recuento = {
+    recibidas: bajas.length,
+    sin_contrato: 0,
+    por_motivo: Object.fromEntries(MOTIVOS_BAJA.map(motivo => [motivo, 0])),
+  };
+  for (const baja of bajas) {
+    const ids = idsPorEntrada.get(baja.id_entrada);
+    if (!ids) {
+      recuento.sin_contrato++;
+      continue;
+    }
+    recuento.por_motivo[baja[CAMPO_BAJA_EN_ORIGEN].motivo]++;
+    for (const id of ids) mapa.set(id, aplicarBaja(mapa.get(id), baja));
+  }
+  return recuento;
+}
+
+/**
  * Integra un lote en los contratos almacenados.
  *
  * @param {object[]} existentes - Contratos almacenados (todos con id)
  * @param {object[]} lote - Contratos que llegan en esta carga
  * @param {string} [fechaAlta] - Fecha y hora ISO de la integración, que se anota
  *   en los contratos nuevos; sin ella no se anota
- * @returns {{ contratos: object[], resumen: { recibidos: number, anadidos: number, modificados: number, sin_cambios: number } }}
+ * @param {object[]} [bajas] - Bajas en origen normalizadas por transform.js
+ * @returns {{ contratos: object[], resumen: { recibidos: number, anadidos: number, modificados: number, sin_cambios: number },
+ *   bajas: { recibidas: number, sin_contrato: number, por_motivo: Record<string, number> } }}
  */
-export function integrarLote(existentes, lote, fechaAlta) {
+export function integrarLote(existentes, lote, fechaAlta, bajas = []) {
   // Indexar lo almacenado por id (fusionando si ya hubiera duplicados)
   const mapa = new Map();
   for (const contrato of existentes) {
@@ -474,6 +546,9 @@ export function integrarLote(existentes, lote, fechaAlta) {
     const nuevo = prepararNuevo(contrato);
     mapa.set(nuevo.id, mapa.has(nuevo.id) ? fusionarContrato(mapa.get(nuevo.id), nuevo) : nuevo);
   }
+
+  // Después del lote: una baja puede ser de una entrada que llega en él
+  const recuentoBajas = aplicarBajas(mapa, bajas);
 
   if (fechaAlta) {
     for (const [id, contrato] of mapa) {
@@ -488,7 +563,7 @@ export function integrarLote(existentes, lote, fechaAlta) {
     else resumen.sin_cambios++;
   }
 
-  return { contratos: [...mapa.values()], resumen };
+  return { contratos: [...mapa.values()], resumen, bajas: recuentoBajas };
 }
 
 /**

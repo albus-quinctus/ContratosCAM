@@ -12,7 +12,7 @@
 
 import { claveDuplicado } from './lib/clave-contrato.js';
 import { CASO_DUPLICADO } from './lib/duplicados.js';
-import { ESTADO, CODIGO_ESTADO_XML, ESTADOS_XML } from './lib/estados.js';
+import { ESTADO, CODIGO_ESTADO_XML, ESTADOS_XML, MOTIVO_BAJA } from './lib/estados.js';
 import { FUENTE } from './lib/fuentes.js';
 import { assert, terminar } from './lib/qa.js';
 import { crearEntornoTemporal, ejecutarEnEntorno, publicarEnEntorno } from './lib/entorno-temporal.js';
@@ -99,6 +99,29 @@ console.log('\n📋 Tests: avisos de validate.js');
   assert('…y da los ids a revisar', conAvisos.stdout.includes('qa-5 (de qa-4)'), true);
   assert('avisa del estado del XML desconocido, con su valor',
     conAvisos.stdout.includes(`1 contratos con estado XML desconocido "${CODIGO_DESCONOCIDO}"`), true);
+
+  /** Baja en origen anterior a la versión de los contratos de prueba, o posterior */
+  const BAJA_ANTERIOR = '2026-10-01T07:00:00.000Z';
+  const BAJA_POSTERIOR = '2026-10-06T07:00:00.000Z';
+  const conBaja = (id, motivo, fecha) => almacenado(id, { baja_en_origen: { motivo, fecha } });
+
+  const conBajas = await validar([
+    conBaja('qa-1', MOTIVO_BAJA.ANULADA, BAJA_ANTERIOR),
+    conBaja('qa-2', MOTIVO_BAJA.CERRADA, BAJA_POSTERIOR),
+    conBaja('qa-3', MOTIVO_BAJA.CERRADA, BAJA_ANTERIOR),
+  ]);
+  assert('las bajas coherentes no dan errores', conBajas.stdout.includes('Total errores: 0'), true);
+  assert('…y se cuentan por motivo', conBajas.stdout.includes(
+    `Bajas en origen: 3 contratos (${MOTIVO_BAJA.CERRADA} 2, ${MOTIVO_BAJA.ANULADA} 1)`), true);
+
+  const malas = await validar([
+    conBaja('qa-1', CODIGO_DESCONOCIDO, BAJA_ANTERIOR),
+    conBaja('qa-2', MOTIVO_BAJA.ANULADA, BAJA_POSTERIOR),
+  ]);
+  assert('un motivo de baja inválido es un error',
+    malas.stdout.includes(`[#qa-1] baja_en_origen: 'motivo' inválido: "${CODIGO_DESCONOCIDO}"`), true);
+  assert('una ANULADA posterior a la versión guardada, sin aplicar, también', malas.stdout.includes(
+    `[#qa-2] baja ${MOTIVO_BAJA.ANULADA} del ${BAJA_POSTERIOR} posterior a la versión guardada`), true);
 }
 
 terminar();

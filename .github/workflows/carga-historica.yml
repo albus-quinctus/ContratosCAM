@@ -125,11 +125,14 @@ jobs:
       - name: Parsear el histórico
         run: node scripts/medir-pasos.js parse -- --historico
 
+      # Con las bajas del feed (de toda España: solo traen el id de la entrada)
       - name: Guardar los contratos parseados
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: parseado-${{ matrix.feed }}-${{ matrix.anio }}
-          path: data/raw/parsed-licitaciones.json
+          path: |
+            data/raw/parsed-licitaciones.json
+            data/raw/parsed-bajas.json
           if-no-files-found: error
           retention-days: 7
 
@@ -168,6 +171,7 @@ jobs:
           for lote in parseados/*/parsed-licitaciones.json; do
             echo "::group::Integrar $(basename "$(dirname "$lote")")"
             cp "$lote" data/raw/parsed-licitaciones.json
+            cp "$(dirname "$lote")/parsed-bajas.json" data/raw/parsed-bajas.json
             node scripts/medir-pasos.js transform -- --historico
             echo "::endgroup::"
           done

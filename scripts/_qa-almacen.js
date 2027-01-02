@@ -10,12 +10,13 @@
  * Uso: node scripts/_qa-almacen.js
  */
 
-import { integrarLote, fusionarContrato, ordenarContratos, idDeContrato, esVacio, normalizarFechaVersion, CAMPO_FECHA_ALTA, CAMPO_ORIGEN, CAMPOS_ADJUDICACION, CAMPOS_DURACION, BLOQUES } from './lib/integrar-lote.js';
+import { integrarLote, fusionarContrato, ordenarContratos, idDeContrato, esVacio, normalizarFechaVersion, CAMPO_FECHA_ALTA, CAMPO_ORIGEN, CAMPOS_ADJUDICACION, CAMPOS_DURACION, BLOQUES, bajaMasReciente } from './lib/integrar-lote.js';
 import { claveContrato } from './lib/clave-contrato.js';
 import { FUENTE } from './lib/fuentes.js';
 import { TIPO } from './lib/tipos.js';
 import { TIPO_OTROS_ANTIGUO } from './correcciones/004-tipos-contrato.js';
-import { ORIGEN_FECHA_PUBLICACION } from './lib/origen-campos.js';
+import { CAMPO_BAJA_EN_ORIGEN, ORIGEN_FECHA_PUBLICACION } from './lib/origen-campos.js';
+import { CODIGO_ESTADO_XML, ESTADOS_XML, ESTADO, ESTADO_DE_BAJA, MOTIVO_BAJA } from './lib/estados.js';
 import { esFechaImposible, anularFechasImposibles, ANIO_MINIMO_FECHA, ANIO_MAXIMO_FECHA } from './lib/fechas.js';
 import { assert, assertDeep, terminar } from './lib/qa.js';
 
@@ -736,6 +737,138 @@ console.log('\n📋 Tests: fechas imposibles');
   const { contratos: nuevos } = integrarLote([], [contrato(2, { fecha_publicacion: FECHA_ANIO_IMPOSIBLE, fecha_adjudicacion: FECHA_ADJUDICACION_IMPOSIBLE })]);
   assertDeep('un contrato nuevo con fechas imposibles no las almacena',
     [nuevos[0].fecha_publicacion, nuevos[0].fecha_adjudicacion], [null, null]);
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Tests: bajas del feed
+// ─────────────────────────────────────────────────────────────────────────────
+
+console.log('\n📋 Tests: bajas del feed');
+
+{
+  const ANTIGUA = '2026-04-01T10:00:00.000Z';
+  const VERSION = '2026-05-01T10:00:00.000Z';
+  const INTERMEDIA = '2026-05-15T10:00:00.000Z';
+  const BAJA = '2026-06-01T10:00:00.000Z';
+  const POSTERIOR = '2026-07-01T10:00:00.000Z';
+  const FECHA_ALTA = '2026-06-02T08:00:00.000Z';
+
+  /** id de la entrada del contrato `n` */
+  const idEntrada = n => `https://contrataciondelestado.es/sindicacion/licitacion/${n}`;
+
+  /** Versión del contrato `n` con el id de su entrada y en estado adjudicado */
+  const deEntrada = (n, cambios = {}) => contrato(n, {
+    id_entrada: idEntrada(n),
+    estado: ESTADO.ADJUDICADO,
+    estado_xml: ESTADOS_XML[CODIGO_ESTADO_XML.ADJ],
+    estado_codigo: CODIGO_ESTADO_XML.ADJ,
+    fecha_actualizacion: VERSION,
+    ...cambios,
+  });
+
+  /** Baja de la entrada del contrato `n`, como la deja transform.js */
+  const baja = (n, motivo, fecha) => {
+    const codigo = ESTADO_DE_BAJA[motivo];
+    return {
+      id_entrada: idEntrada(n),
+      [CAMPO_BAJA_EN_ORIGEN]: { motivo, fecha },
+      version: codigo && {
+        fuente: FUENTE.PLACSP,
+        fuentes: [FUENTE.PLACSP],
+        fecha_actualizacion: fecha,
+        estado: ESTADO.ANULADO,
+        estado_xml: ESTADOS_XML[codigo],
+        estado_codigo: codigo,
+      },
+    };
+  };
+
+  const estadoDe = c => [c.estado, c.estado_xml, c.estado_codigo];
+  const ANULADO = [ESTADO.ANULADO, ESTADOS_XML[CODIGO_ESTADO_XML.ANUL], CODIGO_ESTADO_XML.ANUL];
+  const ADJUDICADO = [ESTADO.ADJUDICADO, ESTADOS_XML[CODIGO_ESTADO_XML.ADJ], CODIGO_ESTADO_XML.ADJ];
+  const ANULADA = baja(1, MOTIVO_BAJA.ANULADA, BAJA);
+  const CERRADA = baja(1, MOTIVO_BAJA.CERRADA, BAJA);
+  const almacen = integrarLote([], [deEntrada(1)]).contratos;
+
+  const anulado = integrarLote(almacen, [], undefined, [ANULADA]);
+  const [trasAnular] = anulado.contratos;
+  assertDeep('una ANULADA posterior anula el contrato', estadoDe(trasAnular), ANULADO);
+  assertDeep('…con la fecha de la baja, que queda anotada',
+    [trasAnular.fecha_actualizacion, trasAnular[CAMPO_BAJA_EN_ORIGEN]], [BAJA, { motivo: MOTIVO_BAJA.ANULADA, fecha: BAJA }]);
+  assertDeep('…sin perder id, objeto ni importe',
+    [trasAnular.id, trasAnular.objeto, trasAnular.importe], [almacen[0].id, almacen[0].objeto, almacen[0].importe]);
+  assert('…y anota que el objeto viene de la versión anterior',
+    trasAnular[CAMPO_ORIGEN].objeto.fecha_actualizacion, VERSION);
+  assertDeep('…cuenta como modificado y como baja ANULADA', [anulado.resumen.modificados, anulado.bajas],
+    [1, { recibidas: 1, sin_contrato: 0, por_motivo: { [MOTIVO_BAJA.ANULADA]: 1, [MOTIVO_BAJA.CERRADA]: 0 } }]);
+
+  const [anterior] = integrarLote(almacen, [], undefined, [baja(1, MOTIVO_BAJA.ANULADA, ANTIGUA)]).contratos;
+  assertDeep('una ANULADA anterior a la versión no cambia el estado ni la fecha',
+    [...estadoDe(anterior), anterior.fecha_actualizacion], [...ADJUDICADO, VERSION]);
+  assert('…pero queda anotada', anterior[CAMPO_BAJA_EN_ORIGEN].fecha, ANTIGUA);
+
+  const [cerrado] = integrarLote(almacen, [], undefined, [CERRADA]).contratos;
+  assertDeep('una CERRADA solo se anota', cerrado, { ...almacen[0], [CAMPO_BAJA_EN_ORIGEN]: CERRADA[CAMPO_BAJA_EN_ORIGEN] });
+  assert('…y queda al final de los campos', Object.keys(cerrado).at(-1), CAMPO_BAJA_EN_ORIGEN);
+
+  const sinContrato = integrarLote(almacen, [], undefined, [baja(2, MOTIVO_BAJA.ANULADA, BAJA)]);
+  assertDeep('una baja sin contrato se ignora y se cuenta',
+    [sinContrato.bajas.sin_contrato, sinContrato.resumen.modificados], [1, 0]);
+
+  const mismoLote = integrarLote([], [deEntrada(1)], FECHA_ALTA, [ANULADA]);
+  assertDeep('una baja se aplica a la entrada que llega en el mismo lote',
+    [...estadoDe(mismoLote.contratos[0]), mismoLote.resumen.anadidos, mismoLote.contratos[0][CAMPO_FECHA_ALTA]],
+    [...ANULADO, 1, FECHA_ALTA]);
+
+  const repetida = integrarLote(anulado.contratos, [], undefined, [ANULADA]);
+  assertDeep('repetir la baja no cambia nada',
+    [repetida.resumen.modificados, resultado(repetida.contratos)], [0, resultado(anulado.contratos)]);
+  assert('…ni repetirla con su entrada',
+    integrarLote(anulado.contratos, [deEntrada(1)], undefined, [ANULADA]).resumen.modificados, 0);
+
+  const E1 = deEntrada(1);
+  const E2 = deEntrada(1, { objeto: 'Objeto 1 vuelto a publicar', fecha_actualizacion: POSTERIOR });
+  const [republicado] = integrarLote(anulado.contratos, [E2]).contratos;
+  assertDeep('una entrada posterior a la ANULADA gana, con su estado y su fecha',
+    [...estadoDe(republicado), republicado.fecha_actualizacion], [...ADJUDICADO, POSTERIOR]);
+  assertDeep('…y conserva la baja, sin origen del estado',
+    [republicado[CAMPO_BAJA_EN_ORIGEN], republicado[CAMPO_ORIGEN]?.estado], [ANULADA[CAMPO_BAJA_EN_ORIGEN], undefined]);
+
+  const intermedia = deEntrada(1, { objeto: 'Objeto 1 intermedio', fecha_actualizacion: INTERMEDIA });
+  const [conIntermedia] = integrarLote(anulado.contratos, [intermedia]).contratos;
+  assertDeep('una entrada anterior a la ANULADA no quita la anulación, pero su objeto gana al previo',
+    [...estadoDe(conIntermedia), conIntermedia.objeto], [...ANULADO, intermedia.objeto]);
+
+  const cargar = pasos => resultado(pasos.reduce(
+    (contratos, { lote = [], bajas = [] }) => integrarLote(contratos, lote, undefined, bajas).contratos, []));
+  const enOrden = cargar([{ lote: [E1] }, { bajas: [ANULADA] }, { lote: [E2] }]);
+  assert('la baja puede cargarse antes o después de la entrada posterior',
+    cargar([{ lote: [E1] }, { lote: [E2] }, { bajas: [ANULADA] }]), enOrden);
+  assert('…o en el mismo lote que la anterior',
+    cargar([{ lote: [E1], bajas: [ANULADA] }, { lote: [E2] }]), enOrden);
+
+  const cerradaAntigua = baja(1, MOTIVO_BAJA.CERRADA, INTERMEDIA);
+  for (const bajas of [[cerradaAntigua, ANULADA], [ANULADA, cerradaAntigua]]) {
+    const [c] = integrarLote(almacen, [], undefined, bajas).contratos;
+    assertDeep(`con dos bajas (${bajas.map(b => b[CAMPO_BAJA_EN_ORIGEN].motivo).join(' y ')}) queda la más reciente`,
+      [...estadoDe(c), c[CAMPO_BAJA_EN_ORIGEN]], [...ANULADO, ANULADA[CAMPO_BAJA_EN_ORIGEN]]);
+  }
+  assertDeep('a igual fecha decide el motivo, en cualquier orden',
+    bajaMasReciente(ANULADA[CAMPO_BAJA_EN_ORIGEN], CERRADA[CAMPO_BAJA_EN_ORIGEN]),
+    bajaMasReciente(CERRADA[CAMPO_BAJA_EN_ORIGEN], ANULADA[CAMPO_BAJA_EN_ORIGEN]));
+
+  const duplicados = integrarLote([trasAnular, cerrado], []).contratos;
+  assertDeep('al fusionar duplicados del almacén se queda la baja más reciente',
+    [duplicados.length, duplicados[0][CAMPO_BAJA_EN_ORIGEN]],
+    [1, bajaMasReciente(trasAnular[CAMPO_BAJA_EN_ORIGEN], cerrado[CAMPO_BAJA_EN_ORIGEN])]);
+  assert('…también si la otra copia es anterior',
+    integrarLote([anterior, trasAnular], []).contratos[0][CAMPO_BAJA_EN_ORIGEN].fecha, BAJA);
+
+  const sinIdEnLaNueva = deEntrada(1, { id_entrada: null, fecha_actualizacion: POSTERIOR });
+  assert('el id de la entrada de una versión antigua rellena el hueco y no se vacía',
+    integrarLote(almacen, [sinIdEnLaNueva]).contratos[0].id_entrada, idEntrada(1));
+  assert('…y lo rellena una versión antigua en un contrato sin él',
+    integrarLote(integrarLote([], [sinIdEnLaNueva]).contratos, [E1]).contratos[0].id_entrada, idEntrada(1));
 }
 
 // ─────────────────────────────────────────────────────────────────────────────

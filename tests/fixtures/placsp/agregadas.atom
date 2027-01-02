@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <!--
   Recorte de https://contrataciondelsectorpublico.gob.es/sindicacion/sindicacion_1044/PlataformasAgregadasSinMenores.atom
-  descargado el 2026-12-24 (páginas usadas: 2), generado con scripts/recortar-fixtures.js.
+  descargado el 2027-01-02 (páginas usadas: 2), generado con scripts/recortar-fixtures.js.
   Anonimizado: sin contactos ni documentos, y con los DNI y NIE sustituidos por 99999999R.
 -->
 <feed xmlns="http://www.w3.org/2005/Atom" xmlns:cbc="urn:dgpe:names:draft:codice:schema:xsd:CommonBasicComponents-2" xmlns:cac="urn:dgpe:names:draft:codice:schema:xsd:CommonAggregateComponents-2" xmlns:cac-place-ext="urn:dgpe:names:draft:codice-place-ext:schema:xsd:CommonAggregateComponents-2" xmlns:cbc-place-ext="urn:dgpe:names:draft:codice-place-ext:schema:xsd:CommonBasicComponents-2" xmlns:at="http://purl.org/atompub/tombstones/1.0" xmlns:ns7="urn:oasis:names:specification:ubl:schema:xsd:CommonExtensionComponents-2">
@@ -14,7 +14,10 @@
     <link href="https://contrataciondelestado.es/sindicacion/sindicacion_1044/PlataformasAgregadasSinMenores.atom" rel="self"/>
     <link href="https://contrataciondelestado.es/sindicacion/sindicacion_1044/PlataformasAgregadasSinMenores.atom" rel="first"/>
     <title>Licitaciones publicadas en la Plataforma de Contratación del Sector Público: Plataformas Agregadas Sin Menores</title>
-    <updated>2026-12-24T03:00:42.588+01:00</updated>
+    <updated>2027-01-02T03:00:25.054+01:00</updated>
+    <at:deleted-entry ref="https://contrataciondelestado.es/sindicacion/PlataformasAgregadasSinMenores/7221204" when="2027-01-02T00:03:18.042+01:00">
+        <at:comment type="CERRADA"/>
+    </at:deleted-entry>
     <entry>
         <id>https://contrataciondelestado.es/sindicacion/PlataformasAgregadasSinMenores/20283698</id>
         <link href="https://contratos-publicos.comunidad.madrid/contrato-publico/servicios-arrendamiento-camiones-cisterna-agua-potable-consumo-humano-conductor"/>
