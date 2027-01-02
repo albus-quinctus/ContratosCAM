@@ -36,7 +36,6 @@
     "lint": "eslint .",
     "check": "node scripts/comprobar-sintaxis.js && npm run lint && npm test",
     "test:web": "playwright test",
-    "enrich:nif": "node scripts/enrich-nif.js",
     "etl": "npm run download && npm run parse && npm run transform && npm run resolve && npm run import-db && npm run validate && npm run publicar",
     "etl:ted": "npm run download:ted && npm run parse:ted",
     "serve": "npx serve . --listen 3000",
