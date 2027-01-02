@@ -61,11 +61,11 @@ export const LISTAS_OFICIALES = Object.freeze([
   },
   {
     id: LISTA.TIPOS_PLACSP,
-    nombre: 'ContractCode',
-    version: '2.08',
+    nombre: 'SyndicationContractCode',
+    version: '2.07',
     formato: FORMATO.GENERICODE,
-    url: 'https://contrataciondelestado.es/codice/cl/2.08/ContractCode-2.08.gc',
-    fichero: 'codice/ContractCode-2.08.gc',
+    url: 'https://contrataciondelestado.es/codice/cl/2.07/SyndicationContractCode-2.07.gc',
+    fichero: 'codice/SyndicationContractCode-2.07.gc',
   },
   {
     id: LISTA.UNIDADES_DURACION,
