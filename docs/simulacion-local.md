@@ -52,7 +52,7 @@ La sección de validación muestra el código de salida de `validate.js` y las l
 
 ## Límites
 
-- No ejecuta la descarga, `download-ted.js`, `enrich-nif.js` ni `import-db.js`.
+- No ejecuta la descarga, `download-ted.js` ni `import-db.js`.
 - No entran TED ni los ZIP del histórico.
 - En modo normal copia `data/processed/` entero (unos 100 MB) a la carpeta temporal.
 - Parte de `data/processed/`, no de `data/trabajo/`: los cambios sin publicar no se tienen en cuenta.
