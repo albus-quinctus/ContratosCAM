@@ -682,6 +682,7 @@
       "avisos_importe": "Avisos sobre el importe, separados por « | » (ver «Cómo leer las cifras»).",
       "duplicado_de": "Si la publicación es una copia de otro contrato, el «id» de ese contrato; vacío si no.",
       "fuera_de_totales": "«true» si su importe no se suma en los totales de la web (copias y errores evidentes de la fuente); vacío si no.",
+      "sin_adjudicacion": "«true» si el contrato quedó desierto, desistido o renunciado sin adjudicatario y su importe no se suma en los totales de la web; vacío si no.",
       "adjudicatario": "Empresa o persona que recibe el contrato; vacío si no está adjudicado.",
       "nif_adjudicatario": "NIF del adjudicatario; el de las personas físicas va enmascarado.",
       "reparto_lotes": "Solo en contratos con lotes de varias empresas: «Nombre (NIF): importe» de cada una, separadas por « | ». El importe es la suma de sus lotes y falta si la fuente no lo dice. Si la columna está vacía, todo el importe es del adjudicatario.",

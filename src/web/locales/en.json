@@ -682,6 +682,7 @@
       "avisos_importe": "Warnings about the amount, separated by “ | ” (see “How to read the figures”).",
       "duplicado_de": "If the publication is a copy of another contract, that contract's “id”; empty otherwise.",
       "fuera_de_totales": "“true” if its amount is not added to the website totals (copies and obvious errors in the source); empty otherwise.",
+      "sin_adjudicacion": "“true” if the tender ended without an award (no valid bids, withdrawn or abandoned) and its amount is not added to the website totals; empty otherwise.",
       "adjudicatario": "Company or person awarded the contract; empty if not awarded.",
       "nif_adjudicatario": "Tax ID of the awardee; those of natural persons are masked.",
       "reparto_lotes": "Only for contracts whose lots went to several companies: \"Name (Tax ID): amount\" for each, separated by \" | \". The amount is the sum of its lots and is left out if the source does not give it. If the column is empty, the whole amount belongs to the contractor.",

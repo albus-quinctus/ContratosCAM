@@ -55,7 +55,7 @@ const ENLACE_ANUNCIO = '#modal-content a[href^="http"]';
 const CELDA_ENLACE_RANKING = 'td.modal-contrato-link';
 // Columnas del CSV exportado, tal como se publican (se escriben aquí a propósito:
 // el test avisa si cambian)
-const CABECERA_CSV = 'id;expediente;objeto;tipo;procedimiento;estado;organismo;categoria_organismo;cpv;importe;importe_iva;valor_estimado;acuerdo_marco;avisos_importe;duplicado_de;fuera_de_totales;adjudicatario;nif_adjudicatario;reparto_lotes;fecha_publicacion;fecha_adjudicacion;url_origen';
+const CABECERA_CSV = 'id;expediente;objeto;tipo;procedimiento;estado;organismo;categoria_organismo;cpv;importe;importe_iva;valor_estimado;acuerdo_marco;avisos_importe;duplicado_de;fuera_de_totales;sin_adjudicacion;adjudicatario;nif_adjudicatario;reparto_lotes;fecha_publicacion;fecha_adjudicacion;url_origen';
 // Celda de la portada en la que se pulsa para abrir una ficha: en el centro de
 // la fila está el estado, que al pulsarlo se explica en vez de abrirla
 const CELDA_QUE_ABRE_FICHA = '#tabla-body tr .col-organismo';

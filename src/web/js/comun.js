@@ -125,7 +125,7 @@ function temaDeDivision(division) {
 const CAMPOS_CSV = Object.freeze([
   'id', 'expediente', 'objeto', 'tipo', 'procedimiento', 'estado', 'organismo', 'categoria_organismo', 'cpv',
   'importe', 'importe_iva', 'valor_estimado', 'acuerdo_marco', 'avisos_importe',
-  'duplicado_de', 'fuera_de_totales',
+  'duplicado_de', 'fuera_de_totales', 'sin_adjudicacion',
   'adjudicatario', 'nif_adjudicatario', 'reparto_lotes',
   'fecha_publicacion', 'fecha_adjudicacion', 'url_origen',
 ]);
