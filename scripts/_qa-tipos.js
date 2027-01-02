@@ -2,7 +2,7 @@
  * scripts/_qa-tipos.js
  *
  * Suite de tests de los tipos de contrato: las tablas de PLACSP y de TED
- * (lib/tipos.js) contra sus listas oficiales, ContractCode y
+ * (lib/tipos.js) contra sus listas oficiales, SyndicationContractCode y
  * NC_CONTRACT_NATURE, copiadas en tests/fixtures/codice/ y tests/fixtures/ted/,
  * y la corrección de los tipos guardados con las tablas antiguas
  * (scripts/correcciones/004-tipos-contrato.js).
@@ -21,7 +21,7 @@ import { assert, assertDeep, terminar } from './lib/qa.js';
 
 /**
  * Lo que se espera de cada código de la lista oficial: su nombre en la lista
- * y el tipo con que se guarda.
+ * y el tipo con que se guarda (null: el código no dice el tipo).
  */
 const ESPERADO_POR_CODIGO = Object.freeze({
   '1': { nombre: 'Suministros', tipo: TIPO.SUMINISTROS },
@@ -30,14 +30,15 @@ const ESPERADO_POR_CODIGO = Object.freeze({
   '7': { nombre: 'Administrativo especial', tipo: TIPO.ADMINISTRATIVO_ESPECIAL },
   '8': { nombre: 'Privado', tipo: TIPO.PRIVADO },
   '21': { nombre: 'Gestión de Servicios Públicos', tipo: TIPO.GESTION_SERVICIOS_PUBLICOS },
-  '22': { nombre: 'Concesión de Servicios', tipo: TIPO.CONCESION_SERVICIOS },
+  '22': { nombre: 'Concesión de servicios', tipo: TIPO.CONCESION_SERVICIOS },
   '31': { nombre: 'Concesión de Obras Públicas', tipo: TIPO.CONCESION_OBRAS },
-  '32': { nombre: 'Concesión de Obras', tipo: TIPO.CONCESION_OBRAS },
+  '32': { nombre: 'Concesión de obras', tipo: TIPO.CONCESION_OBRAS },
   '40': { nombre: 'Colaboración entre el sector público y sector privado', tipo: TIPO.COLABORACION_PUBLICO_PRIVADA },
   '50': { nombre: 'Patrimonial', tipo: TIPO.PATRIMONIAL },
+  '999': { nombre: 'Otros', tipo: null },
 });
 
-/** Lo mismo para la lista NC_CONTRACT_NATURE de TED (null: el código no dice el tipo) */
+/** Lo mismo para la lista NC_CONTRACT_NATURE de TED */
 const ESPERADO_POR_CODIGO_TED = Object.freeze({
   '1': { nombre: 'Obras', tipo: TIPO.OBRAS },
   '2': { nombre: 'Suministros', tipo: TIPO.SUMINISTROS },
@@ -97,6 +98,10 @@ console.log('\n📋 Tests: traducción de los códigos de tipo');
   assert('un código desconocido no se inventa', traducirCodigo(TIPOS_PLACSP, '99', desconocidos), null);
   assert('sin código no hay tipo', traducirCodigo(TIPOS_PLACSP, null, desconocidos), null);
   assertDeep('…y solo se anota el desconocido', desconocidos, { '99': 1 });
+
+  const desconocidosOtros = {};
+  assert('PLACSP: «Otros» da null', traducirCodigo(TIPOS_PLACSP, '999', desconocidosOtros), null);
+  assertDeep('…sin anotarlo como desconocido', desconocidosOtros, {});
 
   const desconocidosTed = {};
   assert('TED: «No procede» da null', traducirCodigo(TIPOS_TED, '9', desconocidosTed), null);

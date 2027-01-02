@@ -13,6 +13,9 @@
  */
 export const CAMPO_FECHA_ALTA = 'fecha_alta';
 
+/** Baja de la entrada del contrato en el feed, { motivo, fecha }; la anota la integración */
+export const CAMPO_BAJA_EN_ORIGEN = 'baja_en_origen';
+
 /** Campo donde se anota la versión de origen de los campos rellenados */
 export const CAMPO_ORIGEN = 'origen_campos';
 
@@ -23,15 +26,17 @@ export const CAMPO_ORIGEN = 'origen_campos';
  * (origen_campos.<campo>.fuente || fuente), porque cada una tiene sus listas:
  *
  *   campo          PLACSP                                     TED
- *   tipo           ContractCode-2.08                          NC_CONTRACT_NATURE
+ *   tipo           SyndicationContractCode-2.07               NC_CONTRACT_NATURE
  *   procedimiento  SyndicationTenderingProcessCode-2.13       PR_PROC
  *   tramitacion    DiligenceTypeCode-1.04                     (no la publica)
+ *   resultado      TenderResultCode-2.09                      (no lo publica)
  *   estado_xml     SyndicationContractFolderStatusCode-2.04   TD_DOCUMENT_TYPE
  */
 export const CAMPO_CODIGO = Object.freeze({
   tipo: 'tipo_codigo',
   procedimiento: 'procedimiento_codigo',
   tramitacion: 'tramitacion_codigo',
+  resultado: 'resultado_codigo',
   estado_xml: 'estado_codigo',
 });
 

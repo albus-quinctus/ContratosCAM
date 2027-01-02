@@ -29,7 +29,7 @@ import {
 } from './lib/datos-web.js';
 import { EntityResolver } from './lib/entity-resolver.js';
 import { UNIDAD_DURACION } from './lib/duracion.js';
-import { RUTA_FEEDS, DIR_FEEDS_ORGANISMOS, DIR_FEEDS_EMPRESAS, DIR_FEEDS_AYUNTAMIENTOS, ARCHIVO_INDICE_FEEDS, VERSION_FEEDS } from './lib/feeds-web.js';
+import { RUTA_FEEDS, DIR_FEEDS_ORGANISMOS, DIR_FEEDS_EMPRESAS, DIR_FEEDS_AYUNTAMIENTOS, ARCHIVO_INDICE_FEEDS, VERSION_FEEDS, ARCHIVO_FEED_GLOBAL } from './lib/feeds-web.js';
 import { CalculosCAM, RankingCAM, Comun } from './lib/calculos-web.js';
 import { buscarNifsEnCarpeta } from './lib/privacidad.js';
 import { nifsSinEnmascarar } from './lib/enmascarar-nif.js';
@@ -39,7 +39,8 @@ import { AVISO_IMPORTE } from './lib/marcas-importe.js';
 import { CASO_DUPLICADO, CASOS_DUPLICADO } from './lib/duplicados.js';
 import { PROCEDIMIENTO, PROCEDIMIENTOS_VALIDOS } from './lib/procedimientos.js';
 import { TIPOS_VALIDOS } from './lib/tipos.js';
-import { ESTADOS_VALIDOS } from './lib/estados.js';
+import { ESTADO, ESTADOS_ABIERTOS, ESTADOS_VALIDOS } from './lib/estados.js';
+import { RESULTADO } from './lib/resultados.js';
 import { ARCHIVO_SIN_FECHA } from './lib/almacen-contratos.js';
 import { calcularCompletitud, calcularAdjudicadosSinNif } from './lib/completitud.js';
 import { ORIGEN_FECHA_PUBLICACION } from './lib/origen-campos.js';
@@ -264,8 +265,8 @@ console.log('\n📋 Tests: resumen de la portada');
   assertDeep('Cifras: total, importes, organismos y adjudicatarios', resumen.cifras, {
     total,
     importes: {
-      adjudicado: 800, pendiente: 0, techo: 9000, acuerdosMarco: 1, anulados: 0,
-      sinImporte: 1 + relleno.length, fueraDeTotales: 0, duplicados: 0,
+      adjudicado: 800, enLicitacion: 0, cerradosSinAdjudicatario: 0, techo: 9000, acuerdosMarco: 1, anulados: 0,
+      sinAdjudicacion: 0, sinImporte: 1 + relleno.length, fueraDeTotales: 0, duplicados: 0,
     },
     organismos: 2,
     adjudicatarios: 2,
@@ -554,11 +555,38 @@ console.log('\n📋 Tests: adjudicado, sin adjudicar y anulados');
     contrato(7, { ...sinAdjudicar, duplicado_de: 'id-2', fuera_de_totales: true, importe: 200 }),
   ]);
   assertDeep('Lo que no tiene adjudicatario va aparte y lo anulado no entra en ninguna suma', resumen, {
-    adjudicado: 100, pendiente: 200, techo: 0, acuerdosMarco: 0, anulados: 3,
-    sinImporte: 0, fueraDeTotales: 1, duplicados: 1,
+    adjudicado: 100, enLicitacion: 200, cerradosSinAdjudicatario: 0, techo: 0, acuerdosMarco: 0, anulados: 3,
+    sinAdjudicacion: 0, sinImporte: 0, fueraDeTotales: 1, duplicados: 1,
   });
   assertDeep('Un anulado no atribuye importe a su adjudicatario',
     CalculosCAM.participaciones(anulado).map(p => p.importe), [0]);
+}
+
+{
+  const sinAdjudicar = { adjudicatario: null, nif_adjudicatario: null };
+  const abiertos = ESTADOS_ABIERTOS.map((estado, i) => contrato(i + 1, { ...sinAdjudicar, estado, importe: 1 }));
+  const cerrados = ESTADOS_VALIDOS
+    .filter(estado => !ESTADOS_ABIERTOS.includes(estado) && estado !== ESTADO.ANULADO)
+    .map((estado, i) => contrato(i + 10, { ...sinAdjudicar, estado, importe: 10 }));
+  const desierto = { ...sinAdjudicar, estado: ESTADO.RESUELTO, sin_adjudicacion: true };
+  const resumen = CalculosCAM.resumenImportes([
+    ...abiertos,
+    ...cerrados,
+    contrato(20, { ...desierto, importe: 100 }),
+    contrato(21, { ...desierto, acuerdo_marco: true, importe: 1000 }),
+    contrato(22, { ...desierto, estado: ESTADO.ANULADO, importe: 10000 }),
+  ]);
+  assertDeep('Lo abierto, lo cerrado y lo que quedó sin adjudicación van por separado', resumen, {
+    adjudicado: 0, enLicitacion: abiertos.length, cerradosSinAdjudicatario: 10 * cerrados.length, techo: 0,
+    acuerdosMarco: 0, anulados: 1, sinAdjudicacion: 2, sinImporte: 0, fueraDeTotales: 0, duplicados: 0,
+  });
+}
+
+{
+  const listadoDe = cambios => compactar(contrato(1, cambios), CAMPOS_LISTADO, DERIVADOS_LISTADO);
+  const sinEmpresa = { adjudicatario: null, nif_adjudicatario: null, resultado: RESULTADO.DESIERTO };
+  assert('El listado marca el contrato sin adjudicación', listadoDe(sinEmpresa).sin_adjudicacion, true);
+  assert('…pero no el que tiene adjudicatario', 'sin_adjudicacion' in listadoDe({ resultado: RESULTADO.DESIERTO }), false);
 }
 
 console.log('\n📋 Tests: desde cuándo hay contratos menores');
@@ -776,6 +804,8 @@ assert('DIR_FEEDS_AYUNTAMIENTOS de datos.js coincide con el de scripts/lib/feeds
   valorConstante(leerJsWeb('datos.js'), 'DIR_FEEDS_AYUNTAMIENTOS'), DIR_FEEDS_AYUNTAMIENTOS);
 assert('ARCHIVO_INDICE_FEEDS de datos.js coincide con el de scripts/lib/feeds-web.js',
   valorConstante(leerJsWeb('datos.js'), 'ARCHIVO_INDICE_FEEDS'), ARCHIVO_INDICE_FEEDS);
+assert('ARCHIVO_FEED_GLOBAL de datos.js coincide con el de scripts/lib/feeds-web.js',
+  valorConstante(leerJsWeb('datos.js'), 'ARCHIVO_FEED_GLOBAL'), ARCHIVO_FEED_GLOBAL);
 assert('VERSION_FEEDS de datos.js coincide con la de scripts/lib/feeds-web.js',
   numeroConstante(leerJsWeb('datos.js'), 'VERSION_FEEDS'), VERSION_FEEDS);
 

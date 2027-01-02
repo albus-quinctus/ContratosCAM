@@ -33,6 +33,7 @@ import {
   tipoDeNif,
   controlValido,
 } from './nif.js';
+import { memorizar } from './memorizar.js';
 
 /** Carácter que sustituye a las posiciones ocultas */
 export const CARACTER_OCULTO = '*';
@@ -206,7 +207,8 @@ export function nifsEnTexto(texto) {
  * @returns {*}
  */
 export function enmascararTexto(texto) {
-  if (typeof texto !== 'string') return texto;
+  // Todo DNI o NIE lleva cifras: un texto sin ninguna no se recorre
+  if (typeof texto !== 'string' || !PATRON_CIFRA.test(texto)) return texto;
   return texto.replace(PATRON_NIF_EN_TEXTO, (candidato, posicion) => (
     esNifEnTexto(candidato, posicion, texto) ? enmascararNif(sinSeparadores(candidato)) : candidato
   ));
@@ -221,10 +223,16 @@ const CLAVE_DE_OBJETO = Symbol('clave de objeto');
  * @param {string} id
  * @returns {string}
  */
-function enmascararIdentificador(id) {
+function calcularIdentificadorEnmascarado(id) {
   const [nif, ...resto] = id.split(SEPARADOR_NIF_NOMBRE);
   return [enmascararNif(nif), ...resto].join(SEPARADOR_NIF_NOMBRE);
 }
+
+/**
+ * calcularIdentificadorEnmascarado memorizada: se pide para cada clave de
+ * cada objeto, que son casi siempre los mismos nombres de campo.
+ */
+const enmascararIdentificador = memorizar(calcularIdentificadorEnmascarado);
 
 /**
  * Enmascara una cadena: como identificador si es un campo de CAMPOS_NIF o una

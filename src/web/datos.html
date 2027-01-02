@@ -112,17 +112,16 @@
               <tr>
                 <th scope="col" data-i18n="datos.colAnio">Año</th>
                 <th scope="col" data-i18n="datos.colContratos">Contratos</th>
-                <th scope="col" data-i18n="datos.colCsv">CSV</th>
+                <th scope="col" data-i18n="datos.colCsv">Excel (CSV)</th>
                 <th scope="col" data-i18n="datos.colJson">JSON</th>
               </tr>
             </thead>
             <tbody></tbody>
           </table>
         </div>
-        <p><a href="data/feeds/contratos.xml" data-i18n="comun.suscribirseAtom">Suscribirse (Atom)</a> · <span data-i18n="datos.feedNota">Los contratos nuevos, cada semana.</span></p>
-        <p class="feed-ayuda" data-i18n="comun.feedAyuda">Atom es un aviso de novedades: pega la dirección de «Suscribirse» en un lector de noticias (Feedly, Thunderbird…) y recibirás los contratos nuevos.</p>
+        <div class="avisos" id="avisos-contratos"></div>
         <p data-i18n="datos.notaFormatos">El CSV está en UTF-8, separado por punto y coma, y trae las columnas del diccionario. El JSON es el fichero tal como lo guarda el proyecto, con más campos.</p>
-        <p data-i18n-html="datos.notaCopias">Los ficheros incluyen todas las publicaciones, también las copias de un mismo contrato, y los acuerdos marco, cuyo importe es un techo de gasto. Para obtener el importe adjudicado como la web, suma solo las filas con adjudicatario que no sean acuerdos marco, no tengan estado «anulado» ni «fuera_de_totales», y lee antes <a href="#como-leer-cifras">cómo leer las cifras</a>.</p>
+        <p data-i18n-html="datos.notaCopias">Los ficheros incluyen todas las publicaciones, también las copias de un mismo contrato, y los acuerdos marco, cuyo importe es un gasto máximo previsto. Para obtener el importe adjudicado como la web, suma solo las filas con adjudicatario que no sean acuerdos marco, no tengan estado «anulado» ni «fuera_de_totales», y lee antes <a href="#como-leer-cifras">cómo leer las cifras</a>.</p>
       </div>
     </section>
 
@@ -216,9 +215,9 @@
       <div class="modal-sobre-content">
         <p data-i18n-html="sobre.cifrasIntro">Los importes se muestran tal como los publica la fuente oficial: sin IVA y sin corregir. No se ocultan ni se cambian, pero algunos se leen de otra manera y llevan una marca que enlaza a esta explicación. El CSV descargable trae las mismas marcas en las columnas <code>acuerdo_marco</code> y <code>avisos_importe</code>, y el estado de cada contrato en <code>estado</code>.</p>
         <h3 id="importe-adjudicado" data-i18n="comun.importeAdjudicado">Importe adjudicado</h3>
-        <p data-i18n-html="sobre.adjudicadoTexto">El <strong>importe adjudicado</strong> suma solo los contratos que tienen adjudicatario y no están anulados. Los que no lo tienen (en licitación, en evaluación o sin adjudicatario publicado) se suman aparte en «En licitación o sin adjudicar»: su importe, normalmente el presupuesto de licitación, puede no llegar a gastarse. Los anulados no se suman en ninguna cifra. Todos siguen en la tabla y en las descargas, con su estado.</p>
+        <p data-i18n-html="sobre.adjudicadoTexto">El <strong>importe adjudicado</strong> suma solo los contratos que tienen adjudicatario y no están anulados. Lo que no tiene adjudicatario se muestra aparte, en dos cifras: «En licitación», los contratos aún abiertos (en licitación, en evaluación o con anuncio previo), y «Cerrados sin adjudicatario publicado», los ya cerrados (adjudicados, formalizados, resueltos o que probablemente ya han terminado) sin adjudicatario en la fuente. Su importe, normalmente el presupuesto de licitación, puede no llegar a gastarse. Los contratos desiertos, desistidos o renunciados no se suman, igual que los anulados: no entran en ninguna cifra. Todos siguen en la tabla y en las descargas, con su estado.</p>
         <h3 id="acuerdo-marco" data-i18n="comun.acuerdoMarco">Acuerdo marco</h3>
-        <p data-i18n-html="sobre.acuerdoMarcoTexto">Un acuerdo marco fija las condiciones y un <strong>techo de gasto</strong> durante varios años, pero no es un gasto en sí: el gasto real llega después, con los contratos basados en él, que se publican aparte. Sumar el techo y los contratos basados contaría dos veces el mismo dinero, así que el techo de los acuerdos marco se suma por separado («Techo en acuerdos marco») y no entra en el importe adjudicado. En el ranking puedes ver quién tiene los acuerdos marco de más techo eligiendo esa vista en «Importe». Se reconocen por su objeto («acuerdo marco para…»); los contratos basados o derivados de un acuerdo marco cuentan como adjudicado.</p>
+        <p data-i18n-html="sobre.acuerdoMarcoTexto">Un acuerdo marco fija las condiciones y un <strong>gasto máximo previsto</strong> durante varios años, pero no es un gasto en sí: el gasto real llega después, con los contratos basados en él, que se publican aparte. Sumar ese máximo y los contratos basados contaría dos veces el mismo dinero, así que el gasto máximo previsto en acuerdos marco se suma por separado y no entra en el importe adjudicado. En el ranking puedes ver quién tiene los acuerdos marco de mayor gasto máximo previsto eligiendo esa vista en «Importe». Se reconocen por su objeto («acuerdo marco para…»); los contratos basados o derivados de un acuerdo marco cuentan como adjudicado.</p>
         <h3 id="aviso-error_escala" data-i18n="avisosImporte.error_escala">Error evidente de la fuente</h3>
         <p data-i18n-html="sobre.avisosTexto.error_escala">El importe adjudicado es 100, 1.000 o más veces el valor estimado del contrato, con menos de un 0,1 % de diferencia: casi seguro, la cifra se publicó con los ceros o la coma mal puestos. Se muestra tal cual, con esta marca y su valor estimado en la ficha, pero <strong>no se suma</strong> en los totales, porque una sola cifra así puede falsear todas las demás. Junto con los importes que no son gasto, es la única excepción a sumar lo que publica la fuente.</p>
         <h3 id="aviso-supera_valor_estimado" data-i18n="avisosImporte.supera_valor_estimado">Supera el valor estimado</h3>
@@ -278,77 +277,130 @@
     </section>
 
     <!-- ══════════════════════════════════════════ GLOSARIO -->
-    <!-- Las ayudas de la ficha enlazan aquí y usan los mismos textos -->
+    <!-- Los términos explicados enlazan aquí, por el id de cada entrada, y usan
+         los mismos textos (ver js/terminos.js) -->
     <section aria-labelledby="glosario">
       <h2 class="section-title" id="glosario" data-i18n="glosario.titulo">Glosario</h2>
       <div class="modal-sobre-content">
         <dl class="glosario">
-          <dt data-i18n="comun.importe">Importe</dt>
+          <dt id="glosario-importe" data-i18n="comun.importe">Importe</dt>
           <dd data-i18n="ayudas.textos.importe">Precio sin IVA del contrato. Mientras no hay adjudicatario, suele ser el presupuesto con el que se saca a licitación.</dd>
-          <dt data-i18n="indice.detalle.valorEstimado">Valor estimado</dt>
+          <dt id="glosario-sinIva" data-i18n="glosario.terminos.sinIva">Importe sin IVA</dt>
+          <dd data-i18n="ayudas.textos.sinIva">Las cifras son sin IVA, el impuesto que se añade al precio, tal como las publica la fuente.</dd>
+          <dt id="glosario-conIva" data-i18n="glosario.terminos.conIva">Importe con IVA</dt>
+          <dd data-i18n="ayudas.textos.conIva">El precio del contrato sumando el IVA. No entra en las sumas de la web, que son sin IVA.</dd>
+          <dt id="glosario-valorEstimado" data-i18n="indice.detalle.valorEstimado">Valor estimado</dt>
           <dd data-i18n="ayudas.textos.valorEstimado">Cálculo previo de todo lo que el contrato podría llegar a costar, sin IVA, incluidas las posibles prórrogas y modificaciones. Por eso suele ser mayor que el importe.</dd>
-          <dt data-i18n="comun.adjudicatario">Adjudicatario</dt>
+          <dt id="glosario-adjudicatario" data-i18n="comun.adjudicatario">Adjudicatario</dt>
           <dd data-i18n="ayudas.textos.adjudicatario">La empresa o persona elegida para hacer el contrato.</dd>
-          <dt data-i18n="ayudas.siglasUte">UTE</dt>
+          <dt id="glosario-ute" data-i18n="ayudas.siglasUte">UTE</dt>
           <dd data-i18n="ayudas.textos.ute">Unión Temporal de Empresas: varias empresas que se juntan para hacer un contrato.</dd>
-          <dt data-i18n="comun.acuerdoMarco">Acuerdo marco</dt>
-          <dd data-i18n="ayudas.textos.acuerdoMarco">Un acuerdo marco fija las condiciones y un techo de gasto para varios años. No es un gasto en sí: el gasto llega con los contratos que se basan en él.</dd>
+          <dt id="glosario-acuerdoMarco" data-i18n="comun.acuerdoMarco">Acuerdo marco</dt>
+          <dd data-i18n="ayudas.textos.acuerdoMarco">Un acuerdo marco fija las condiciones y un gasto máximo previsto para varios años. No es un gasto en sí: el gasto llega con los contratos que se basan en él.</dd>
+          <dt id="glosario-gastoMaximo" data-i18n="glosario.terminos.gastoMaximo">Gasto máximo previsto (acuerdo marco)</dt>
+          <dd data-i18n="ayudas.textos.gastoMaximo">El tope que se podría llegar a gastar con un acuerdo marco durante toda su vigencia. No es dinero ya gastado.</dd>
+          <dt id="glosario-vistaImporte" data-i18n="glosario.terminos.vistaImporte">Lo adjudicado y el gasto máximo, por separado</dt>
+          <dd data-i18n="ayudas.textos.vistaImporte">Lo adjudicado es lo que ya tiene ganador. El gasto máximo previsto en acuerdos marco es un tope y se ve aparte.</dd>
+          <dt id="glosario-lote" data-i18n="glosario.terminos.lote">Lote</dt>
+          <dd data-i18n="ayudas.textos.lote">Cada una de las partes en que se divide un contrato. Cada lote puede ganarlo una empresa distinta.</dd>
+          <dt id="glosario-organoContratacion" data-i18n="glosario.terminos.organoContratacion">Órgano de contratación (quién firma)</dt>
+          <dd data-i18n="ayudas.textos.organoContratacion">La persona o el grupo con poder para firmar contratos en una administración, como una consejería o una alcaldía.</dd>
+          <dt id="glosario-organosMunicipales" data-i18n="glosario.terminos.organosMunicipales">Pleno, Junta de Gobierno y Alcaldía</dt>
+          <dd data-i18n="ayudas.textos.organosMunicipales">En un ayuntamiento pueden firmar contratos la Alcaldía (el alcalde o alcaldesa), la Junta de Gobierno (con algunos concejales) o el Pleno (con todos). Cuál lo hace depende del importe, la duración y el tipo de municipio.</dd>
+          <dt id="glosario-expediente" data-i18n="glosario.terminos.expediente">Expediente</dt>
+          <dd data-i18n="ayudas.textos.expediente">El número con el que el organismo identifica toda la documentación de un contrato.</dd>
+          <dt id="glosario-nif" data-i18n="glosario.terminos.nif">NIF</dt>
+          <dd data-i18n="ayudas.textos.nif">Número de identificación fiscal de la empresa o persona. El de las personas físicas se muestra oculto en parte.</dd>
+          <dt id="glosario-cpv" data-i18n="glosario.terminos.cpv">CPV (¿en qué?)</dt>
+          <dd data-i18n="ayudas.textos.cpv">El tema sale del código CPV, la clasificación europea de lo que se compra.</dd>
+          <dt id="glosario-ted" data-i18n="glosario.terminos.ted">TED</dt>
+          <dd data-i18n="ayudas.textos.ted">Diario de anuncios de contratos de la Unión Europea (Tenders Electronic Daily). Aquí indica datos que vienen de él.</dd>
+          <dt id="glosario-plazoOfertas" data-i18n="glosario.terminos.plazoOfertas">Plazo de ofertas</dt>
+          <dd data-i18n="ayudas.textos.plazoOfertas">La fecha límite para que las empresas presenten sus ofertas.</dd>
+          <dt id="glosario-categoriaOrganismo" data-i18n="glosario.terminos.categoriaOrganismo">Categoría de organismo</dt>
+          <dd data-i18n="ayudas.textos.categoriaOrganismo">Grupo en el que esta web reúne a los organismos parecidos: consejerías, hospitales, ayuntamientos…</dd>
         </dl>
-        <h3 data-i18n="comun.estado">Estado</h3>
+        <h3 id="glosario-estadoContrato" data-i18n="comun.estado">Estado</h3>
+        <p data-i18n="ayudas.textos.estadoContrato">En qué punto está el contrato, según lo último que recoge esta web.</p>
         <dl class="glosario">
-          <dt data-i18n="estados.en_licitacion">En licitación</dt>
+          <dt id="glosario-estado-en_licitacion" data-i18n="estados.en_licitacion">En licitación</dt>
           <dd data-i18n="ayudas.textos.estado.en_licitacion">La licitación está publicada y, según lo último que recoge esta web, todavía admite ofertas o no ha pasado a otra fase.</dd>
-          <dt data-i18n="estados.en_evaluacion">En evaluación</dt>
+          <dt id="glosario-estado-en_evaluacion" data-i18n="estados.en_evaluacion">En evaluación</dt>
           <dd data-i18n="ayudas.textos.estado.en_evaluacion">El plazo para presentar ofertas ha terminado y está pendiente de adjudicar.</dd>
-          <dt data-i18n="estados.pre_adjudicado">Anuncio previo</dt>
+          <dt id="glosario-estado-pre_adjudicado"><span data-i18n="estados.pre_adjudicado">Aviso previo</span> <span data-i18n="glosario.fuenteDice.pre_adjudicado">(la fuente dice «Anuncio previo»)</span></dt>
           <dd data-i18n="ayudas.textos.estado.pre_adjudicado">Aviso de un contrato que se prevé licitar. Todavía no se pueden presentar ofertas ni hay ganador.</dd>
-          <dt data-i18n="estados.adjudicado">Adjudicado</dt>
+          <dt id="glosario-estado-adjudicado" data-i18n="estados.adjudicado">Adjudicado</dt>
           <dd data-i18n="ayudas.textos.estado.adjudicado">Ya se ha elegido quién hará el contrato.</dd>
-          <dt data-i18n="estados.formalizado">Formalizado</dt>
+          <dt id="glosario-estado-formalizado" data-i18n="estados.formalizado">Formalizado</dt>
           <dd data-i18n="ayudas.textos.estado.formalizado">El contrato ya está firmado: consta su fecha de formalización.</dd>
-          <dt data-i18n="estados.resuelto">Resuelto</dt>
+          <dt id="glosario-estado-resuelto"><span data-i18n="estados.resuelto">Terminado</span> <span data-i18n="glosario.fuenteDice.resuelto">(la fuente dice «Resuelto»)</span></dt>
           <dd data-i18n="ayudas.textos.estado.resuelto">«Resuelta» es el estado con el que la Plataforma de Contratación cierra una licitación: el procedimiento para contratar ha terminado. No quiere decir que el contrato se haya roto o rescindido, ni que el trabajo esté hecho o pagado. Si no aparece adjudicatario, la fuente no lo publica o la licitación acabó sin adjudicarse.</dd>
-          <dt data-i18n="estados.anulado">Anulado</dt>
+          <dt id="glosario-estado-anulado" data-i18n="estados.anulado">Anulado</dt>
           <dd data-i18n="ayudas.textos.estado.anulado">La fuente lo da por anulado. Se muestra, pero no se suma en ninguna cifra.</dd>
-          <dt data-i18n="estados.posiblemente_resuelto">Posib. resuelto</dt>
+          <dt id="glosario-estado-posiblemente_resuelto" data-i18n="estados.posiblemente_resuelto">Probablemente terminado</dt>
           <dd data-i18n="ayudas.textos.estado.posiblemente_resuelto">Lo calcula esta web, no la fuente: el anuncio figuraba en plazo y se publicó hace más de seis meses, así que probablemente ya haya terminado.</dd>
-          <dt data-i18n="estados.publicado">Publicado</dt>
+          <dt id="glosario-estado-publicado" data-i18n="estados.publicado">Publicado</dt>
           <dd data-i18n="ayudas.textos.estado.publicado">La licitación se publicó; la fuente la daba en plazo cuando se recogió.</dd>
         </dl>
-        <h3 data-i18n="comun.procedimiento">Procedimiento</h3>
+        <h3 id="glosario-procedimientoContrato" data-i18n="comun.procedimiento">Procedimiento</h3>
+        <p data-i18n="ayudas.textos.procedimientoContrato">La forma de elegir quién hará el contrato.</p>
         <dl class="glosario">
-          <dt data-i18n="procedimientos.abierto">Abierto</dt>
+          <dt id="glosario-procedimiento-abierto" data-i18n="procedimientos.abierto">Abierto</dt>
           <dd data-i18n="ayudas.textos.procedimiento.abierto">Cualquier empresa que cumpla los requisitos puede presentar una oferta.</dd>
-          <dt data-i18n="procedimientos.abierto_simplificado">Abierto simplificado</dt>
+          <dt id="glosario-procedimiento-abierto_simplificado" data-i18n="procedimientos.abierto_simplificado">Abierto simplificado</dt>
           <dd data-i18n="ayudas.textos.procedimiento.abierto_simplificado">Abierto a cualquier empresa, con menos trámites y plazos más cortos. Se usa en contratos de menor cuantía.</dd>
-          <dt data-i18n="procedimientos.abierto_simplificado_abreviado">Abierto simplificado abreviado</dt>
+          <dt id="glosario-procedimiento-abierto_simplificado_abreviado" data-i18n="procedimientos.abierto_simplificado_abreviado">Abierto simplificado abreviado</dt>
           <dd data-i18n="ayudas.textos.procedimiento.abierto_simplificado_abreviado">La versión más rápida del abierto simplificado, para contratos pequeños.</dd>
-          <dt data-i18n="procedimientos.restringido">Restringido</dt>
+          <dt id="glosario-procedimiento-restringido" data-i18n="procedimientos.restringido">Restringido</dt>
           <dd data-i18n="ayudas.textos.procedimiento.restringido">Cualquier empresa puede pedir participar, pero solo las seleccionadas presentan oferta.</dd>
-          <dt data-i18n="procedimientos.negociado">Negociado</dt>
+          <dt id="glosario-procedimiento-negociado" data-i18n="procedimientos.negociado">Negociado</dt>
           <dd data-i18n="ayudas.textos.procedimiento.negociado">La Administración negocia las condiciones con una o varias empresas. Este dato no dice si antes se anunció.</dd>
-          <dt data-i18n="procedimientos.negociado_sin_publicidad">Negociado sin publicidad</dt>
+          <dt id="glosario-procedimiento-negociado_sin_publicidad" data-i18n="procedimientos.negociado_sin_publicidad">Negociado sin publicidad</dt>
           <dd data-i18n="ayudas.textos.procedimiento.negociado_sin_publicidad">La Administración negocia directamente con una o varias empresas sin anunciar antes la licitación. La ley solo lo permite en casos concretos.</dd>
-          <dt data-i18n="procedimientos.negociado_con_publicidad">Negociado con publicidad</dt>
+          <dt id="glosario-procedimiento-negociado_con_publicidad" data-i18n="procedimientos.negociado_con_publicidad">Negociado con publicidad</dt>
           <dd data-i18n="ayudas.textos.procedimiento.negociado_con_publicidad">Se anuncia la licitación y la Administración negocia las condiciones con las empresas seleccionadas.</dd>
-          <dt data-i18n="procedimientos.licitacion_con_negociacion">Licitación con negociación</dt>
+          <dt id="glosario-procedimiento-licitacion_con_negociacion" data-i18n="procedimientos.licitacion_con_negociacion">Licitación con negociación</dt>
           <dd data-i18n="ayudas.textos.procedimiento.licitacion_con_negociacion">Se anuncia la licitación, se seleccionan empresas y se negocian con ellas sus ofertas.</dd>
-          <dt data-i18n="procedimientos.dialogo_competitivo">Diálogo competitivo</dt>
+          <dt id="glosario-procedimiento-dialogo_competitivo" data-i18n="procedimientos.dialogo_competitivo">Diálogo competitivo</dt>
           <dd data-i18n="ayudas.textos.procedimiento.dialogo_competitivo">La Administración dialoga con varias empresas para definir la solución antes de pedirles la oferta final.</dd>
-          <dt data-i18n="procedimientos.asociacion_innovacion">Asociación para la innovación</dt>
+          <dt id="glosario-procedimiento-asociacion_innovacion" data-i18n="procedimientos.asociacion_innovacion">Asociación para la innovación</dt>
           <dd data-i18n="ayudas.textos.procedimiento.asociacion_innovacion">Para desarrollar y después comprar un producto o servicio que todavía no existe en el mercado.</dd>
-          <dt data-i18n="procedimientos.derivado_asociacion_innovacion">Derivado de asociación para la innovación</dt>
+          <dt id="glosario-procedimiento-derivado_asociacion_innovacion" data-i18n="procedimientos.derivado_asociacion_innovacion">Derivado de asociación para la innovación</dt>
           <dd data-i18n="ayudas.textos.procedimiento.derivado_asociacion_innovacion">Compra de lo desarrollado antes en una asociación para la innovación.</dd>
-          <dt data-i18n="procedimientos.basado_acuerdo_marco">Basado en acuerdo marco</dt>
+          <dt id="glosario-procedimiento-basado_acuerdo_marco" data-i18n="procedimientos.basado_acuerdo_marco">Basado en acuerdo marco</dt>
           <dd data-i18n="ayudas.textos.procedimiento.basado_acuerdo_marco">Es un encargo concreto dentro de un acuerdo marco que ya había fijado las condiciones y las empresas.</dd>
-          <dt data-i18n="procedimientos.sistema_dinamico">Basado en un sistema dinámico de adquisición</dt>
+          <dt id="glosario-procedimiento-sistema_dinamico" data-i18n="procedimientos.sistema_dinamico">Basado en un sistema dinámico de adquisición</dt>
           <dd data-i18n="ayudas.textos.procedimiento.sistema_dinamico">Compra entre las empresas ya admitidas en un sistema electrónico abierto a nuevas incorporaciones.</dd>
-          <dt data-i18n="procedimientos.concurso_proyectos">Concurso de proyectos</dt>
+          <dt id="glosario-procedimiento-concurso_proyectos" data-i18n="procedimientos.concurso_proyectos">Concurso de proyectos</dt>
           <dd data-i18n="ayudas.textos.procedimiento.concurso_proyectos">Un jurado elige el mejor proyecto o diseño, por ejemplo de arquitectura.</dd>
-          <dt data-i18n="procedimientos.menor">Contrato menor</dt>
+          <dt id="glosario-procedimiento-menor" data-i18n="procedimientos.menor">Contrato menor</dt>
           <dd data-i18n="ayudas.textos.procedimiento.menor">Contrato de poca cuantía (menos de 40.000 € en obras y de 15.000 € en servicios y suministros) que puede adjudicarse directamente.</dd>
-          <dt data-i18n="procedimientos.normas_internas">Normas internas</dt>
+          <dt id="glosario-procedimiento-normas_internas" data-i18n="procedimientos.normas_internas">Normas internas</dt>
           <dd data-i18n="ayudas.textos.procedimiento.normas_internas">Se adjudica siguiendo las normas internas de contratación de la entidad.</dd>
+        </dl>
+        <h3 id="glosario-tipoContrato" data-i18n="filtros.tipoContrato">Tipo de contrato</h3>
+        <p data-i18n="ayudas.textos.tipoContrato">Qué clase de cosa se contrata: una obra, un servicio, la compra de bienes…</p>
+        <dl class="glosario">
+          <dt id="glosario-tipo-servicios" data-i18n="tipos.servicios">Servicios</dt>
+          <dd data-i18n="ayudas.textos.tipo.servicios">Trabajos que no son una obra ni la compra de bienes: limpieza, mantenimiento, consultoría…</dd>
+          <dt id="glosario-tipo-suministros" data-i18n="tipos.suministros">Suministros</dt>
+          <dd data-i18n="ayudas.textos.tipo.suministros">Compra o alquiler de cosas: material, equipos, programas informáticos…</dd>
+          <dt id="glosario-tipo-obras" data-i18n="tipos.obras">Obras</dt>
+          <dd data-i18n="ayudas.textos.tipo.obras">Construir, reformar o reparar edificios, calles y otras infraestructuras.</dd>
+          <dt id="glosario-tipo-administrativo_especial" data-i18n="tipos.administrativo_especial">Administrativo especial</dt>
+          <dd data-i18n="ayudas.textos.tipo.administrativo_especial">Contrato ligado a la actividad de la Administración que no encaja en los tipos habituales.</dd>
+          <dt id="glosario-tipo-privado" data-i18n="tipos.privado">Privado</dt>
+          <dd data-i18n="ayudas.textos.tipo.privado">Contrato que se rige en parte por el derecho privado, por su objeto o por quién lo firma.</dd>
+          <dt id="glosario-tipo-gestion_servicios_publicos" data-i18n="tipos.gestion_servicios_publicos">Gestión de servicios públicos</dt>
+          <dd data-i18n="ayudas.textos.tipo.gestion_servicios_publicos">Una empresa gestiona un servicio público. Figura de la ley anterior a la de 2017.</dd>
+          <dt id="glosario-tipo-colaboracion_publico_privada" data-i18n="tipos.colaboracion_publico_privada">Colaboración público-privada</dt>
+          <dd data-i18n="ayudas.textos.tipo.colaboracion_publico_privada">Una empresa financia y realiza un proyecto a largo plazo. Figura de la ley anterior a la de 2017.</dd>
+          <dt id="glosario-tipo-concesion_obras" data-i18n="tipos.concesion_obras">Concesión de obras</dt>
+          <dd data-i18n="ayudas.textos.tipo.concesion_obras">La empresa hace una obra y a cambio la explota durante unos años, asumiendo el riesgo.</dd>
+          <dt id="glosario-tipo-concesion_servicios" data-i18n="tipos.concesion_servicios">Concesión de servicios</dt>
+          <dd data-i18n="ayudas.textos.tipo.concesion_servicios">La empresa presta un servicio y cobra sobre todo de su explotación, asumiendo el riesgo.</dd>
+          <dt id="glosario-tipo-patrimonial" data-i18n="tipos.patrimonial">Patrimonial</dt>
+          <dd data-i18n="ayudas.textos.tipo.patrimonial">Venta, compra o alquiler de bienes de la Administración, como parcelas o locales. No se rige por la ley de contratos.</dd>
         </dl>
       </div>
     </section>

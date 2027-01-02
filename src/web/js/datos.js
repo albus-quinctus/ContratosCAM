@@ -43,11 +43,18 @@ const INDICE_ARCHIVO = 'indice.json';
 // Versión del formato de los listados y sus objetos, y resúmenes de la portada
 // y del ranking, junto al índice. Nombres y versiones deben coincidir con los de
 // scripts/lib/datos-web.js (lo comprueba scripts/_qa-datos-web.js).
-const VERSION_LISTADO = 2;
+const VERSION_LISTADO = 3;
 const ARCHIVO_RESUMEN = 'resumen.json';
-const VERSION_RESUMEN = 3;
+const VERSION_RESUMEN = 4;
 const ARCHIVO_RESUMEN_RANKING = 'resumen-ranking.json';
 const VERSION_RESUMEN_RANKING = 2;
+// Resumen de las administraciones y municipio de cada órgano municipal, junto
+// al índice. Nombres y versiones deben coincidir con los de
+// scripts/lib/datos-web.js (lo comprueba scripts/_qa-administraciones.js).
+const ARCHIVO_RESUMEN_ADMINISTRACIONES = 'resumen-administraciones.json';
+const VERSION_RESUMEN_ADMINISTRACIONES = 1;
+const ARCHIVO_MUNICIPIOS_ORGANOS = 'municipios-organos.json';
+const VERSION_MUNICIPIOS_ORGANOS = 1;
 // Completitud de los datos, junto al índice. Nombre y versión deben coincidir
 // con ARCHIVO_COMPLETITUD y VERSION_COMPLETITUD de scripts/lib/datos-web.js (lo
 // comprueba scripts/_qa-datos-web.js).
@@ -59,12 +66,12 @@ const VERSION_COMPLETITUD = 1;
 // scripts/_qa-datos-web.js).
 const DIR_ORGANISMOS = 'organismos/';
 const ARCHIVO_INDICE_ORGANISMOS = 'indice.json';
-const VERSION_ORGANISMOS = 6;
+const VERSION_ORGANISMOS = 7;
 // Fichas de los ayuntamientos, como las de los organismos (mismas constantes en
 // scripts/lib/datos-web.js)
 const DIR_AYUNTAMIENTOS = 'ayuntamientos/';
 const ARCHIVO_INDICE_AYUNTAMIENTOS = 'indice.json';
-const VERSION_AYUNTAMIENTOS = 2;
+const VERSION_AYUNTAMIENTOS = 3;
 // Descargas de la página de datos, fuera de la carpeta de los datos de la web.
 // Carpeta, índice y versión deben coincidir con RUTA_DESCARGAS,
 // ARCHIVO_INDICE_DESCARGAS y VERSION_DESCARGAS de scripts/lib/datos-web.js (lo
@@ -90,6 +97,7 @@ const DIR_FEEDS_ORGANISMOS = 'organismos/';
 const DIR_FEEDS_EMPRESAS = 'empresas/';
 const DIR_FEEDS_AYUNTAMIENTOS = 'ayuntamientos/';
 const ARCHIVO_INDICE_FEEDS = 'indice.json';
+const ARCHIVO_FEED_GLOBAL = 'contratos.xml';
 const VERSION_FEEDS = 1;
 const INDICE_FEEDS_URLS = Object.freeze([
   window.I18n.urlRaiz + RUTA_FEEDS + ARCHIVO_INDICE_FEEDS,
@@ -202,6 +210,24 @@ function cargarResumen() {
 function cargarResumenRanking() {
   return cargarResumenDe(ARCHIVO_RESUMEN_RANKING, VERSION_RESUMEN_RANKING,
     json => Boolean(json.totales && json.nota) && Array.isArray(json.filas));
+}
+
+/** @returns {Promise<object|null>} Resumen de las administraciones */
+function cargarResumenAdministraciones() {
+  return cargarResumenDe(ARCHIVO_RESUMEN_ADMINISTRACIONES, VERSION_RESUMEN_ADMINISTRACIONES,
+    json => Array.isArray(json.bloques));
+}
+
+/**
+ * @returns {Promise<Object<string, string>>} Municipio de cada órgano municipal, por su nombre
+ * @throws {Error} Si no se puede cargar o no tiene el formato esperado
+ */
+async function cargarMunicipiosDeOrganos() {
+  const { dir } = await cargarIndice();
+  const encontrado = await cargarPrimeraUrl([dir + ARCHIVO_MUNICIPIOS_ORGANOS],
+    json => Boolean(json) && json.version === VERSION_MUNICIPIOS_ORGANOS && Boolean(json.organos));
+  if (!encontrado) throw new Error('No se pudo cargar el municipio de cada órgano');
+  return encontrado.json.organos;
 }
 
 // Dónde están las fichas de cada clase, sus feeds y su índice (`lista` es la
@@ -582,64 +608,44 @@ function mostrarErrorCarga() {
  * @param {Array<{archivo: string}>} archivos - Entradas del índice marcadas
  * @param {(contratos: Array, marcadas: Array<object>) => void} alCargar - Recibe los contratos
  *   cargados y las entradas marcadas
+ * @param {{ alEmpezar?: () => void, alFallar?: () => void }} avisos - Ver montarSelectorAnios
+ * @returns {Promise<boolean>} false si la carga falla
  */
-async function cargarAniosMarcados(archivos, alCargar) {
+async function cargarAniosMarcados(archivos, alCargar, { alEmpezar, alFallar }) {
   document.getElementById('results-count').textContent = window.I18n.t('comun.cargandoDatos');
+  alEmpezar?.();
   let contratos;
   try {
     contratos = await cargarSeleccion(archivos);
   } catch (err) {
     console.error(err);
     mostrarErrorCarga();
-    return;
+    alFallar?.();
+    return false;
   }
   // Si se ha marcado otra selección mientras tanto, se descarta esta
   if (contratos) alCargar(contratos, archivos);
+  return true;
 }
 
 /**
- * Monta el selector de años: una casilla por fichero del índice (marcadas las
- * de archivosPorDefecto) y el botón "Todos". No deja desmarcar el último año.
- * Al cambiar los años marcados, carga sus contratos y se los pasa a alCargar.
+ * Monta el selector de años (ver js/selector-anios.js), con los de
+ * archivosPorDefecto marcados. Al aplicar otra selección, carga sus contratos y
+ * se los pasa a alCargar.
  * Requiere las traducciones cargadas (window.I18n.listo).
  * @param {object} indice
  * @param {(contratos: Array, marcadas: Array<object>) => void} alCargar - Recibe los contratos
  *   de los años marcados y sus entradas del índice
+ * @param {{ alEmpezar?: () => void, alFallar?: () => void }} [avisos] - Al empezar a cargar otra
+ *   selección y si falla
  * @returns {Array} Entradas del índice marcadas al empezar
  */
-function montarSelectorAnios(indice, alCargar) {
-  const { t } = window.I18n;
-  const contenedor = document.getElementById('selector-anios-casillas');
-  const porDefecto = new Set(archivosPorDefecto(indice).map(a => a.archivo));
-
-  contenedor.innerHTML = '';
-  const casillas = indice.archivos.map(entrada => {
-    const casilla = document.createElement('input');
-    casilla.type = 'checkbox';
-    casilla.checked = porDefecto.has(entrada.archivo);
-    const etiqueta = document.createElement('label');
-    etiqueta.className = 'anio-chip';
-    etiqueta.title = t('anios.contratos', { count: entrada.total });
-    etiqueta.append(casilla, entrada.anio || t('anios.sinFecha'));
-    contenedor.appendChild(etiqueta);
-    return casilla;
+function montarSelectorAnios(indice, alCargar, avisos = {}) {
+  return window.SelectorAnios.montar(indice, {
+    porDefecto: archivosPorDefecto(indice),
+    maxEnumerados: MAX_ANIOS_ENUMERADOS,
+    alAplicar: marcadas => cargarAniosMarcados(marcadas, alCargar, avisos),
   });
-  const marcadas = () => indice.archivos.filter((_, i) => casillas[i].checked);
-
-  casillas.forEach(casilla => casilla.addEventListener('change', () => {
-    if (marcadas().length === 0) {
-      casilla.checked = true;
-      return;
-    }
-    cargarAniosMarcados(marcadas(), alCargar);
-  }));
-  document.getElementById('btn-todos-anios').addEventListener('click', () => {
-    if (casillas.every(c => c.checked)) return;
-    casillas.forEach(c => { c.checked = true; });
-    cargarAniosMarcados(marcadas(), alCargar);
-  });
-
-  return marcadas();
 }
 
 /**
@@ -930,15 +936,19 @@ window.DatosCAM = Object.freeze({
   cargarMeta,
   cargarResumen,
   cargarResumenRanking,
+  cargarResumenAdministraciones,
+  cargarMunicipiosDeOrganos,
   resumeListados,
   cargarCompletitud,
   cargarOrganismo,
   cargarAyuntamiento,
   cargarMunicipios,
   cargarFeedEmpresa,
+  URL_FEED_GLOBAL: window.I18n.urlRaiz + RUTA_FEEDS + ARCHIVO_FEED_GLOBAL,
   cargarDescargas,
   montarSelectorAnios,
   mostrarPeriodo,
+  CLAVES_PERIODO,
   textoAnios,
   textoAvisoCobertura,
   mostrarCobertura,

@@ -14,7 +14,7 @@ import { CalculosCAM, RankingCAM, Comun } from '../scripts/lib/calculos-web.js';
 import { PROCEDIMIENTO } from '../scripts/lib/procedimientos.js';
 import { RUTA_FEEDS, ARCHIVO_INDICE_FEEDS, DIR_FEEDS_EMPRESAS } from '../scripts/lib/feeds-web.js';
 import { listadosPorDefecto, RUTA_DATOS } from './listados.js';
-import { ARCHIVOS_CHART, leerTraducciones } from './utilidades.js';
+import { ARCHIVOS_CHART, abrirAvisos, leerTraducciones } from './utilidades.js';
 
 const IDIOMAS = [
   { codigo: 'es', ruta: '/' },
@@ -70,9 +70,12 @@ for (const idioma of IDIOMAS) {
     await expect(page.locator('#organismo-nombre')).toHaveText(organismo.nombre);
     await expect(page.locator('#stat-contratos'))
       .toHaveText(organismo.contratos.toLocaleString(idioma.codigo === ESPANOL.codigo ? LOCALE : 'en-GB', { useGrouping: 'always' }));
-    await expect(page.locator('#stat-pendiente')).toHaveAttribute('title', organismo.importes.pendiente
-      .toLocaleString(idioma.codigo === ESPANOL.codigo ? LOCALE : 'en-GB',
-        { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 }));
+    const formatear = importe => importe.toLocaleString(idioma.codigo === ESPANOL.codigo ? LOCALE : 'en-GB',
+      { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 });
+    await expect(page.locator('#stat-en-licitacion'))
+      .toHaveAttribute('title', formatear(organismo.importes.enLicitacion));
+    await expect(page.locator('#stat-cerrados-sin-adjudicatario'))
+      .toHaveAttribute('title', formatear(organismo.importes.cerradosSinAdjudicatario));
     const anios = organismo.aniosConContratos.filter(Boolean).sort();
     await expect(page.locator('#cobertura-texto')).toContainText(anios[0]);
     await expect(page.locator('.cobertura a')).toHaveAttribute('href', 'datos.html#cobertura');
@@ -80,7 +83,9 @@ for (const idioma of IDIOMAS) {
     await expect(page.locator('#titulo-recientes'))
       .toHaveText(leerTraducciones(idioma.codigo).organismo.recientes);
     await expect(page.locator('#tabla-recientes tr a[href*="contrato="]').first()).toBeVisible();
-    const feed = await page.locator('#enlace-feed').getAttribute('href');
+    const { campo } = await abrirAvisos(page.locator('#acciones-ficha'));
+    const feed = await campo.inputValue();
+    expect(new URL(feed).href).toBe(feed);
     expect(feed).toContain('data/feeds/organismos/');
     await expect(page.locator(`head link[type="application/atom+xml"][href="${feed}"]`)).toHaveCount(1);
     expect((await request.get(feed)).status()).toBe(200);
@@ -106,7 +111,7 @@ test('de la ficha de un contrato se llega a la de su organismo', async ({ page }
   await page.route(ARCHIVOS_CHART, cortar => cortar.abort());
   await page.goto('/');
   await expect(page.locator('#results-count .results-count-num')).toBeVisible();
-  await page.locator('#tabla-body tr').first().click();
+  await page.locator('#tabla-body tr .col-organismo').first().click();
   const enlace = page.locator('#modal-content a.enlace-organismo');
   const nombre = await enlace.textContent();
   const destino = new URL(await enlace.getAttribute('href'));
@@ -157,14 +162,15 @@ test('el modal de una empresa con UTE muestra sus socios y enlaza a los organism
   await expect(page.locator('a.modal-organismo-tag').first()).toHaveAttribute('href', /organismo\.html\?organismo=/);
 });
 
-test('el modal de una empresa con feed lo enlaza', async ({ page, request }) => {
+test('el modal de una empresa con feed da su dirección', async ({ page, request }) => {
   const { empresas } = await (await request.get(`/${RUTA_FEEDS}/${ARCHIVO_INDICE_FEEDS}`)).json();
   const empresa = (await rankingPublicado(request)).find(e => Object.hasOwn(empresas, e.clave));
   await page.route(ARCHIVOS_CHART, cortar => cortar.abort());
   await abrirRanking(page, `${RUTA_RANKING}?empresa=${encodeURIComponent(empresa.clave)}`);
-  const enlace = page.locator('.modal-empresa-feed a');
-  await expect(enlace).toHaveAttribute('href', new RegExp(`${DIR_FEEDS_EMPRESAS}${empresas[empresa.clave]}$`));
-  expect((await request.get(await enlace.getAttribute('href'))).status()).toBe(200);
+  const { campo } = await abrirAvisos(page.locator('.modal-empresa-feed'));
+  const feed = new URL(`/${RUTA_FEEDS}/${DIR_FEEDS_EMPRESAS}${empresas[empresa.clave]}`, page.url()).href;
+  await expect(campo).toHaveValue(feed);
+  expect((await request.get(feed)).status()).toBe(200);
 });
 
 test('la ficha de un organismo muestra cada indicador con su cobertura, fórmula y metodología', async ({ page, request }) => {

@@ -1,4 +1,18 @@
 {
+  "bajas": {
+    "https://contrataciondelestado.es/sindicacion/PlataformasAgregadasSinMenores/7221204": {
+      "fuente": "placsp_agregadas",
+      "motivo": "CERRADA",
+      "ref": "https://contrataciondelestado.es/sindicacion/PlataformasAgregadasSinMenores/7221204",
+      "when": "2027-01-02T00:03:18.042+01:00"
+    },
+    "https://contrataciondelestado.es/sindicacion/datosAbiertosMenores/21031565": {
+      "fuente": "placsp_menores",
+      "motivo": "ANULADA",
+      "ref": "https://contrataciondelestado.es/sindicacion/datosAbiertosMenores/21031565",
+      "when": "2026-12-31T14:48:10.856+01:00"
+    }
+  },
   "indice": {
     "archivos": [
       {
@@ -15,6 +29,14 @@
     "cargas": [
       {
         "anadidos": 12,
+        "bajas": {
+          "por_motivo": {
+            "ANULADA": 0,
+            "CERRADA": 0
+          },
+          "recibidas": 2,
+          "sin_contrato": 2
+        },
         "fecha": "(según la fecha de ejecución)",
         "lote": {
           "placsp": 9,
@@ -60,7 +82,8 @@
           "num_ofertas": 1,
           "oferta_maxima": null,
           "oferta_minima": null,
-          "pyme": false
+          "pyme": false,
+          "resultado_code": "8"
         }
       ],
       "adjudicatario": "ACSA OBRAS E INFRAESTRUCTURAS SAU",
@@ -82,6 +105,7 @@
       "fecha_formalizacion": null,
       "fecha_publicacion": "2026-12-23",
       "fuente": "placsp",
+      "id_entrada": "https://contrataciondelestado.es/sindicacion/licitacionesPerfilContratante/21193152",
       "importe_adjudicacion": 21417.48,
       "importe_adjudicacion_iva": 25915.15,
       "importe_estimado": 21417.48,
@@ -106,6 +130,7 @@
       "organismo": "Distrito de Retiro",
       "procedimiento_code": "1",
       "provincia": "Madrid",
+      "resultado_code": "8",
       "subtipo_code": "4500",
       "tipo_code": "3",
       "tramitacion_code": "1",
@@ -124,7 +149,8 @@
           "num_ofertas": 16,
           "oferta_maxima": 51683610,
           "oferta_minima": 43074840.09,
-          "pyme": false
+          "pyme": false,
+          "resultado_code": "8"
         }
       ],
       "adjudicatario": "UTE CONSTRUCCIONES SARRION - CYOPSA SISOCIA - BECSA",
@@ -146,6 +172,7 @@
       "fecha_formalizacion": "2026-10-01",
       "fecha_publicacion": "2026-01-23",
       "fuente": "placsp",
+      "id_entrada": "https://contrataciondelestado.es/sindicacion/licitacionesPerfilContratante/18897212",
       "importe_adjudicacion": 46760170,
       "importe_adjudicacion_iva": 56579805.7,
       "importe_estimado": 61978187.19,
@@ -169,6 +196,7 @@
       "organismo": "Área de Gobierno de Urbanismo, Medio Ambiente y Movilidad del Ayuntamiento de Madrid",
       "procedimiento_code": "1",
       "provincia": "Madrid",
+      "resultado_code": "8",
       "subtipo_code": "4500",
       "tipo_code": "3",
       "tramitacion_code": "1",
@@ -187,7 +215,8 @@
           "num_ofertas": 1,
           "oferta_maxima": null,
           "oferta_minima": null,
-          "pyme": false
+          "pyme": false,
+          "resultado_code": "8"
         }
       ],
       "adjudicatario": "CEGID SMB SAU",
@@ -209,6 +238,7 @@
       "fecha_formalizacion": null,
       "fecha_publicacion": "2026-12-23",
       "fuente": "placsp_menores",
+      "id_entrada": "https://contrataciondelestado.es/sindicacion/datosAbiertosMenores/21200327",
       "importe_adjudicacion": 504,
       "importe_adjudicacion_iva": 609.84,
       "importe_estimado": 504,
@@ -232,6 +262,7 @@
       "organismo": "Alcaldía del Ayuntamiento de la Leal Villa de El Escorial",
       "procedimiento_code": "6",
       "provincia": "Madrid",
+      "resultado_code": "8",
       "subtipo_code": "1",
       "tipo_code": "1",
       "tramitacion_code": "1",
@@ -250,7 +281,8 @@
           "num_ofertas": 0,
           "oferta_maxima": null,
           "oferta_minima": null,
-          "pyme": null
+          "pyme": null,
+          "resultado_code": "3"
         }
       ],
       "adjudicatario": null,
@@ -272,6 +304,7 @@
       "fecha_formalizacion": null,
       "fecha_publicacion": "2026-12-23",
       "fuente": "placsp",
+      "id_entrada": "https://contrataciondelestado.es/sindicacion/licitacionesPerfilContratante/21193139",
       "importe_adjudicacion": null,
       "importe_adjudicacion_iva": null,
       "importe_estimado": 50000,
@@ -296,6 +329,7 @@
       "organismo": "Club de Campo Villa de Madrid, S.A.",
       "procedimiento_code": "2",
       "provincia": "Madrid",
+      "resultado_code": "3",
       "subtipo_code": "2",
       "tipo_code": "1",
       "tramitacion_code": "1",
@@ -320,6 +354,7 @@
       "fecha_formalizacion": null,
       "fecha_publicacion": "2026-12-23",
       "fuente": "placsp",
+      "id_entrada": "https://contrataciondelestado.es/sindicacion/licitacionesPerfilContratante/21193164",
       "importe_adjudicacion": null,
       "importe_adjudicacion_iva": null,
       "importe_estimado": 186508.22,
@@ -344,6 +379,7 @@
       "organismo": "Dirección General de Mercados Centrales de Abastecimiento de Madrid S.A. (MERCAMADRID S.A.)",
       "procedimiento_code": "100",
       "provincia": "Madrid",
+      "resultado_code": null,
       "subtipo_code": "1",
       "tipo_code": "2",
       "tramitacion_code": "1",
@@ -362,7 +398,8 @@
           "num_ofertas": 1,
           "oferta_maxima": 3301.4,
           "oferta_minima": 3301.4,
-          "pyme": true
+          "pyme": true,
+          "resultado_code": "8"
         },
         {
           "adjudicatario": "MUNDO LABORAL",
@@ -375,7 +412,8 @@
           "num_ofertas": 5,
           "oferta_maxima": 2340,
           "oferta_minima": 1790,
-          "pyme": true
+          "pyme": true,
+          "resultado_code": "8"
         },
         {
           "adjudicatario": "RECIO SL",
@@ -388,7 +426,8 @@
           "num_ofertas": 8,
           "oferta_maxima": 14998.9,
           "oferta_minima": 0,
-          "pyme": true
+          "pyme": true,
+          "resultado_code": "8"
         }
       ],
       "adjudicatario": "FERRETERIA FERAYU S.L.",
@@ -410,6 +449,7 @@
       "fecha_formalizacion": "2026-12-23",
       "fecha_publicacion": "2026-06-16",
       "fuente": "placsp",
+      "id_entrada": "https://contrataciondelestado.es/sindicacion/licitacionesPerfilContratante/19879293",
       "importe_adjudicacion": 15761.15,
       "importe_adjudicacion_iva": 19070.99,
       "importe_estimado": 42893.83,
@@ -434,6 +474,7 @@
       "organismo": "Distrito de Hortaleza",
       "procedimiento_code": "9",
       "provincia": "Madrid",
+      "resultado_code": "8",
       "subtipo_code": "2",
       "tipo_code": "1",
       "tramitacion_code": "1",
@@ -452,7 +493,8 @@
           "num_ofertas": 1,
           "oferta_maxima": null,
           "oferta_minima": null,
-          "pyme": false
+          "pyme": false,
+          "resultado_code": "8"
         }
       ],
       "adjudicatario": "EMERGENCIAS Y FORMACION SANITARIA SL",
@@ -474,6 +516,7 @@
       "fecha_formalizacion": null,
       "fecha_publicacion": "2026-12-23",
       "fuente": "placsp_menores",
+      "id_entrada": "https://contrataciondelestado.es/sindicacion/datosAbiertosMenores/21200316",
       "importe_adjudicacion": 1550,
       "importe_adjudicacion_iva": 1875.5,
       "importe_estimado": 1550,
@@ -497,6 +540,7 @@
       "organismo": "Alcaldía del Ayuntamiento de la Leal Villa de El Escorial",
       "procedimiento_code": "6",
       "provincia": "Madrid",
+      "resultado_code": "8",
       "subtipo_code": "2",
       "tipo_code": "1",
       "tramitacion_code": "1",
@@ -515,7 +559,8 @@
           "num_ofertas": 1,
           "oferta_maxima": null,
           "oferta_minima": null,
-          "pyme": null
+          "pyme": null,
+          "resultado_code": "8"
         },
         {
           "adjudicatario": null,
@@ -528,7 +573,8 @@
           "num_ofertas": 0,
           "oferta_maxima": null,
           "oferta_minima": null,
-          "pyme": null
+          "pyme": null,
+          "resultado_code": "3"
         }
       ],
       "adjudicatario": "DIVISEGUR, S.L.",
@@ -550,6 +596,7 @@
       "fecha_formalizacion": "2026-12-23",
       "fecha_publicacion": "2026-08-11",
       "fuente": "placsp_agregadas",
+      "id_entrada": "https://contrataciondelestado.es/sindicacion/PlataformasAgregadasSinMenores/20283698",
       "importe_adjudicacion": 133989.38,
       "importe_adjudicacion_iva": null,
       "importe_estimado": 193782.4,
@@ -569,6 +616,7 @@
       "organismo": "Canal de Isabel II, S.A.",
       "procedimiento_code": "1",
       "provincia": null,
+      "resultado_code": "8",
       "subtipo_code": null,
       "tipo_code": "2",
       "tramitacion_code": "1",
@@ -587,7 +635,8 @@
           "num_ofertas": 6,
           "oferta_maxima": null,
           "oferta_minima": null,
-          "pyme": null
+          "pyme": null,
+          "resultado_code": "9"
         },
         {
           "adjudicatario": "ALARSA HOSTELERA S.L.",
@@ -600,7 +649,8 @@
           "num_ofertas": 7,
           "oferta_maxima": null,
           "oferta_minima": null,
-          "pyme": null
+          "pyme": null,
+          "resultado_code": "9"
         }
       ],
       "adjudicatario": "SOLUCIONES INTEGRALES PARA COCINAS PROFESIONALES S.L.",
@@ -622,6 +672,7 @@
       "fecha_formalizacion": "2026-12-09",
       "fecha_publicacion": "2026-10-20",
       "fuente": "placsp_agregadas",
+      "id_entrada": "https://contrataciondelestado.es/sindicacion/PlataformasAgregadasSinMenores/20733877",
       "importe_adjudicacion": 24876.69,
       "importe_adjudicacion_iva": null,
       "importe_estimado": 41069.72,
@@ -644,6 +695,7 @@
       "organismo": "Hospital La Fuenfría",
       "procedimiento_code": "9",
       "provincia": null,
+      "resultado_code": "9",
       "subtipo_code": null,
       "tipo_code": "1",
       "tramitacion_code": "1",
@@ -752,6 +804,8 @@
       "origen_fecha_publicacion": "anuncio",
       "procedimiento": "negociado_sin_publicidad",
       "procedimiento_codigo": "V",
+      "resultado": null,
+      "resultado_codigo": null,
       "subtipo": null,
       "ted_publication_number": "270139-2016",
       "ted_referencia_anuncio_anterior": null,
@@ -801,6 +855,8 @@
       "origen_fecha_publicacion": "anuncio",
       "procedimiento": "abierto",
       "procedimiento_codigo": "1",
+      "resultado": null,
+      "resultado_codigo": null,
       "subtipo": null,
       "ted_publication_number": "287455-2016",
       "ted_referencia_anuncio_anterior": "2016/S 090-159692",
@@ -850,6 +906,8 @@
       "origen_fecha_publicacion": "anuncio",
       "procedimiento": "abierto",
       "procedimiento_codigo": "1",
+      "resultado": null,
+      "resultado_codigo": null,
       "subtipo": null,
       "ted_publication_number": "267684-2016",
       "ted_referencia_anuncio_anterior": "2016/S 026-042105",
@@ -886,6 +944,7 @@
         "placsp"
       ],
       "id": "5dc8ea7d930b",
+      "id_entrada": "https://contrataciondelestado.es/sindicacion/licitacionesPerfilContratante/21193152",
       "importe": 21417.48,
       "importe_iva": 25915.15,
       "lotes": null,
@@ -899,6 +958,8 @@
       "origen_fecha_publicacion": "anuncio",
       "procedimiento": "abierto",
       "procedimiento_codigo": "1",
+      "resultado": "adjudicado",
+      "resultado_codigo": "8",
       "subtipo": "4500",
       "ted_publication_number": null,
       "tipo": "obras",
@@ -934,6 +995,7 @@
         "placsp_menores"
       ],
       "id": "7db8827cc1fc",
+      "id_entrada": "https://contrataciondelestado.es/sindicacion/datosAbiertosMenores/21200327",
       "importe": 504,
       "importe_iva": 609.84,
       "lotes": null,
@@ -947,6 +1009,8 @@
       "origen_fecha_publicacion": "anuncio",
       "procedimiento": "menor",
       "procedimiento_codigo": "6",
+      "resultado": "adjudicado",
+      "resultado_codigo": "8",
       "subtipo": "1",
       "ted_publication_number": null,
       "tipo": "suministros",
@@ -982,6 +1046,7 @@
         "placsp"
       ],
       "id": "ab91fd03f772",
+      "id_entrada": "https://contrataciondelestado.es/sindicacion/licitacionesPerfilContratante/18897212",
       "importe": 46760170,
       "importe_iva": 56579805.7,
       "lotes": null,
@@ -995,6 +1060,8 @@
       "origen_fecha_publicacion": "anuncio",
       "procedimiento": "abierto",
       "procedimiento_codigo": "1",
+      "resultado": "adjudicado",
+      "resultado_codigo": "8",
       "subtipo": "4500",
       "ted_publication_number": null,
       "tipo": "obras",
@@ -1030,6 +1097,7 @@
         "placsp_agregadas"
       ],
       "id": "b1b5c1b35054",
+      "id_entrada": "https://contrataciondelestado.es/sindicacion/PlataformasAgregadasSinMenores/20733877",
       "importe": 24876.69,
       "importe_iva": null,
       "lotes": [
@@ -1044,7 +1112,8 @@
           "num_ofertas": 6,
           "oferta_maxima": null,
           "oferta_minima": null,
-          "pyme": null
+          "pyme": null,
+          "resultado_codigo": "9"
         },
         {
           "adjudicatario": "ALARSA HOSTELERA S.L.",
@@ -1057,7 +1126,8 @@
           "num_ofertas": 7,
           "oferta_maxima": null,
           "oferta_minima": null,
-          "pyme": null
+          "pyme": null,
+          "resultado_codigo": "9"
         }
       ],
       "nif_adjudicatario": "B88339312",
@@ -1070,6 +1140,8 @@
       "origen_fecha_publicacion": "anuncio",
       "procedimiento": "abierto_simplificado",
       "procedimiento_codigo": "9",
+      "resultado": "formalizado",
+      "resultado_codigo": "9",
       "subtipo": null,
       "ted_publication_number": null,
       "tipo": "suministros",
@@ -1105,6 +1177,7 @@
         "placsp"
       ],
       "id": "bac586d0c9ab",
+      "id_entrada": "https://contrataciondelestado.es/sindicacion/licitacionesPerfilContratante/21193139",
       "importe": 50000,
       "importe_iva": 60500,
       "lotes": null,
@@ -1118,6 +1191,8 @@
       "origen_fecha_publicacion": "anuncio",
       "procedimiento": "restringido",
       "procedimiento_codigo": "2",
+      "resultado": "desierto",
+      "resultado_codigo": "3",
       "subtipo": "2",
       "ted_publication_number": null,
       "tipo": "suministros",
@@ -1153,6 +1228,7 @@
         "placsp_agregadas"
       ],
       "id": "d16c1a39d9ab",
+      "id_entrada": "https://contrataciondelestado.es/sindicacion/PlataformasAgregadasSinMenores/20283698",
       "importe": 133989.38,
       "importe_iva": null,
       "lotes": [
@@ -1167,7 +1243,8 @@
           "num_ofertas": 1,
           "oferta_maxima": null,
           "oferta_minima": null,
-          "pyme": null
+          "pyme": null,
+          "resultado_codigo": "8"
         },
         {
           "adjudicatario": null,
@@ -1180,7 +1257,8 @@
           "num_ofertas": 0,
           "oferta_maxima": null,
           "oferta_minima": null,
-          "pyme": null
+          "pyme": null,
+          "resultado_codigo": "3"
         }
       ],
       "nif_adjudicatario": "B13370333",
@@ -1193,6 +1271,8 @@
       "origen_fecha_publicacion": "anuncio",
       "procedimiento": "abierto",
       "procedimiento_codigo": "1",
+      "resultado": "adjudicado",
+      "resultado_codigo": "8",
       "subtipo": null,
       "ted_publication_number": null,
       "tipo": "servicios",
@@ -1228,6 +1308,7 @@
         "placsp_menores"
       ],
       "id": "d60920e6bdd9",
+      "id_entrada": "https://contrataciondelestado.es/sindicacion/datosAbiertosMenores/21200316",
       "importe": 1550,
       "importe_iva": 1875.5,
       "lotes": null,
@@ -1241,6 +1322,8 @@
       "origen_fecha_publicacion": "anuncio",
       "procedimiento": "menor",
       "procedimiento_codigo": "6",
+      "resultado": "adjudicado",
+      "resultado_codigo": "8",
       "subtipo": "2",
       "ted_publication_number": null,
       "tipo": "suministros",
@@ -1276,6 +1359,7 @@
         "placsp"
       ],
       "id": "f1fe90da3d96",
+      "id_entrada": "https://contrataciondelestado.es/sindicacion/licitacionesPerfilContratante/21193164",
       "importe": 169552.93,
       "importe_iva": 205159.05,
       "lotes": null,
@@ -1289,6 +1373,8 @@
       "origen_fecha_publicacion": "anuncio",
       "procedimiento": "normas_internas",
       "procedimiento_codigo": "100",
+      "resultado": null,
+      "resultado_codigo": null,
       "subtipo": "1",
       "ted_publication_number": null,
       "tipo": "servicios",
@@ -1324,6 +1410,7 @@
         "placsp"
       ],
       "id": "f5bde3bb4bc1",
+      "id_entrada": "https://contrataciondelestado.es/sindicacion/licitacionesPerfilContratante/19879293",
       "importe": 15761.15,
       "importe_iva": 19070.99,
       "lotes": [
@@ -1338,7 +1425,8 @@
           "num_ofertas": 1,
           "oferta_maxima": 3301.4,
           "oferta_minima": 3301.4,
-          "pyme": true
+          "pyme": true,
+          "resultado_codigo": "8"
         },
         {
           "adjudicatario": "MUNDO LABORAL",
@@ -1351,7 +1439,8 @@
           "num_ofertas": 5,
           "oferta_maxima": 2340,
           "oferta_minima": 1790,
-          "pyme": true
+          "pyme": true,
+          "resultado_codigo": "8"
         },
         {
           "adjudicatario": "RECIO SL",
@@ -1364,7 +1453,8 @@
           "num_ofertas": 8,
           "oferta_maxima": 14998.9,
           "oferta_minima": null,
-          "pyme": true
+          "pyme": true,
+          "resultado_codigo": "8"
         }
       ],
       "nif_adjudicatario": "B83234799",
@@ -1377,6 +1467,8 @@
       "origen_fecha_publicacion": "anuncio",
       "procedimiento": "abierto_simplificado",
       "procedimiento_codigo": "9",
+      "resultado": "adjudicado",
+      "resultado_codigo": "8",
       "subtipo": "2",
       "ted_publication_number": null,
       "tipo": "suministros",

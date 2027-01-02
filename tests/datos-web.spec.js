@@ -13,7 +13,7 @@ import { test, expect } from '@playwright/test';
 import { XMLValidator } from 'fast-xml-parser';
 import { RUTA_DESCARGAS, ARCHIVO_INDICE_DESCARGAS } from '../scripts/lib/datos-web.js';
 import { Comun } from '../scripts/lib/calculos-web.js';
-import { ARCHIVOS_CHART, leerTraducciones } from './utilidades.js';
+import { ARCHIVOS_CHART, leerTraducciones, abrirAvisos } from './utilidades.js';
 
 const PAGINAS = [
   { ruta: '/datos.html', idioma: 'es' },
@@ -93,11 +93,12 @@ for (const ruta of PAGINAS_CON_NAV) {
 }
 
 for (const pagina of PAGINAS) {
-  test(`${pagina.ruta}: enlaza al feed de contratos nuevos, que es XML`, async ({ page, request }) => {
+  test(`${pagina.ruta}: da la dirección del feed de contratos nuevos, que es XML`, async ({ page, request }) => {
     await page.goto(pagina.ruta);
-    const enlace = page.locator('a[data-i18n="comun.suscribirseAtom"]');
-    await expect(enlace).toHaveText(leerTraducciones(pagina.idioma).comun.suscribirseAtom);
-    const url = await enlace.evaluate(a => a.href);
+    const { boton, panel, campo } = await abrirAvisos(page.locator('#avisos-contratos'));
+    await expect(boton).toHaveText(leerTraducciones(pagina.idioma).avisos.boton);
+    const url = await campo.inputValue();
+    await expect(panel.locator('.avisos-texto a')).toHaveJSProperty('href', url);
     expect(await page.locator('head link[type="application/atom+xml"]').evaluate(l => l.href)).toBe(url);
     const respuesta = await request.get(url);
     expect(respuesta.status()).toBe(200);

@@ -19,6 +19,7 @@ const BUSCADOR = '#input-busqueda';
 const SELECTOR_ORDEN = '#orden-movil';
 const FILTRO_TEMA = '#filtro-tema';
 const CONTENIDO_DIALOGO = '#modal-content';
+const TABLA_CONTRATOS = '#tabla-contratos';
 const ORDEN_MAYOR_IMPORTE = 'importe:desc';
 const PAGINAS = [{ ruta: '/', idioma: 'es' }, { ruta: '/en/', idioma: 'en' }];
 // El ancho y el tacto de un móvil, con el mismo navegador que el resto
@@ -105,15 +106,18 @@ for (const { ruta, idioma } of PAGINAS) {
     await abrir(page, ruta);
     await page.locator(BUSCADOR).fill(contrato.expediente);
     await expect.poll(() => parametro(page, 'q')).toBe(contrato.expediente);
+    // La URL se escribe antes de filtrar si aún faltan los objetos: hay que esperar a la tabla
+    await expect(page.locator(TABLA_CONTRATOS)).not.toHaveAttribute('aria-busy', 'true');
     await page.locator(`${FILA} .btn-ficha`).first().click();
 
-    const boton = page.locator(`${CONTENIDO_DIALOGO} summary[aria-label="${
-      textos.ayudas.boton.replace('{{termino}}', textos.comun.estado)}"]`);
-    const texto = page.locator(`${CONTENIDO_DIALOGO} .ayuda[open] p`);
+    const boton = page.locator(`${CONTENIDO_DIALOGO} [data-termino="estado.resuelto"]`);
+    const texto = page.locator(`${CONTENIDO_DIALOGO} .termino-def`);
+    await expect(boton).toHaveText(textos.estados.resuelto);
     await expect(texto).toHaveCount(0);
     await boton.press('Enter');
-    await expect(texto).toContainText(textos.ayudas.textos.estado.resuelto);
-    await expect(texto.getByRole('link', { name: textos.ayudas.glosario })).toHaveAttribute('href', 'datos.html#glosario');
+    await expect(texto).toContainText(textos.ayudas.cortas.estado.resuelto);
+    await expect(texto.getByRole('link', { name: textos.ayudas.glosario }))
+      .toHaveAttribute('href', 'datos.html#glosario-estado-resuelto');
     await expect(page.locator(CONTENIDO_DIALOGO)).not.toContainText('XML');
   });
 }

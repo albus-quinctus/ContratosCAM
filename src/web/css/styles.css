@@ -254,10 +254,8 @@ main[tabindex="-1"]:focus { outline: none; }
   margin-top: .3rem;
 }
 
-/* Portada: los dos importes arriba, más anchos, y los tres recuentos debajo */
-.stats-bar--portada { grid-template-columns: repeat(6, minmax(0, 1fr)); }
-.stats-bar--portada .stat-card { grid-column: span 2; }
-.stats-bar--portada .stat-card:nth-child(-n+2) { grid-column: span 3; }
+/* Portada: los tres importes arriba y los tres recuentos debajo */
+.stats-bar--portada { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 
 /* Periodo y cobertura de las cifras, a lo ancho bajo ellas */
 .cobertura {
@@ -328,62 +326,222 @@ main[tabindex="-1"]:focus { outline: none; }
   outline-offset: -1px;
 }
 
-/* Selector de años cargados (ver js/datos.js): pestañas de texto */
+/* Selector de años cargados (ver js/selector-anios.js): un botón de una línea
+   y un panel de altura fija con las barras de contratos por año */
 .selector-anios {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: .5rem 1.1rem;
+  min-width: 0;
+  min-height: 44px;
   margin-bottom: 1rem;
 }
 
-.selector-anios-casillas {
+.anios-boton {
   display: flex;
-  flex-wrap: wrap;
-  gap: .5rem 1.1rem;
-}
-
-.anio-chip {
-  position: relative;
+  align-items: center;
+  gap: .75rem;
+  width: 100%;
+  max-width: 26rem;
+  min-height: 44px;
+  padding: .4rem .75rem;
+  font-family: var(--font-sans);
   font-size: .9rem;
-  color: var(--color-text-muted);
-  padding-bottom: 2px;
-  border-bottom: 2px solid transparent;
+  font-weight: 600;
+  text-align: left;
+  border: 1px solid var(--color-rule);
+  background: var(--color-surface);
+  color: var(--color-text);
   cursor: pointer;
-  transition: color var(--transition), border-color var(--transition);
 }
 
-/* La casilla sigue siendo accesible, pero solo se ve la pestaña */
-.anio-chip input {
+.anios-boton-etiqueta::after { content: ':'; }
+.anios-boton-texto { flex: 1; min-width: 0; font-family: var(--font-serif); font-size: 1.15rem; font-weight: 700; }
+.anios-boton[aria-expanded="true"] .anios-boton-flecha { transform: rotate(180deg); }
+
+/* En pantallas anchas no pasa de una columna de lectura: las barras no se estiran */
+.anios-panel {
+  display: flex;
+  flex-direction: column;
+  max-width: 45rem;
+  gap: .75rem;
+  margin-top: -1px;
+  padding: .75rem;
+  border: 1px solid var(--color-rule);
+  background: var(--color-surface);
+}
+
+.anios-panel[hidden] { display: none; }
+
+.anios-atajos {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: .35rem;
+}
+
+.anios-atajo {
+  min-height: 36px;
+  padding: .3rem .15rem;
+  font-family: var(--font-sans);
+  font-size: .82rem;
+  line-height: 1.2;
+  border: 1px solid var(--color-border-strong);
+  background: var(--color-surface);
+  color: var(--color-text);
+  cursor: pointer;
+}
+
+.anios-atajo[aria-pressed="true"] {
+  background: var(--color-rule);
+  border-color: var(--color-rule);
+  color: var(--color-surface);
+}
+
+/* Si no caben todas las barras, la fila se desliza de lado */
+.anios-carril { overflow-x: auto; scrollbar-width: thin; padding: 2px 2px 4px; }
+.anios-barras { display: flex; gap: 3px; }
+
+.anio-barra {
+  position: relative;
+  flex: 1 0 28px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  height: 118px;
+  text-align: center;
+  cursor: pointer;
+}
+
+/* La casilla sigue siendo accesible, pero solo se ve la barra */
+.anio-barra input {
   position: absolute;
-  opacity: 0;
+  bottom: 0;
+  left: 0;
   width: 1px;
   height: 1px;
+  opacity: 0;
 }
 
-.anio-chip:hover { color: var(--color-text); }
+.anio-barra i { display: block; background: var(--color-border-strong); }
+.anio-barra span { margin-top: 3px; font-size: .7rem; line-height: 1.2; color: var(--color-text-muted); }
 
-.anio-chip:has(input:checked) {
-  color: var(--color-text);
+@media (hover: hover) {
+  .anio-barra:hover i { background: var(--color-text-muted); }
+}
+
+.anio-barra:has(input:checked) i { background: var(--color-rule); }
+.anio-barra:has(input:checked) span { color: var(--color-text); font-weight: 700; box-shadow: inset 0 -2px 0 var(--color-primary); }
+.anio-barra:has(input:focus-visible) { outline: 2px solid var(--color-primary); }
+.anio-barra:has(input:disabled) { opacity: .4; cursor: default; }
+
+.anios-aviso {
+  display: flex;
+  align-items: flex-start;
+  gap: .5rem;
+  font-size: .82rem;
+  line-height: 1.35;
+  color: var(--color-text-soft);
+}
+
+.anios-aviso-simbolo {
+  flex: none;
+  width: 1.1rem;
+  height: 1.1rem;
+  border: 1px solid var(--color-primary);
+  border-radius: 50%;
+  font-family: var(--font-serif);
   font-weight: 700;
-  border-bottom-color: var(--color-primary);
+  line-height: 1rem;
+  text-align: center;
+  color: var(--color-primary);
 }
 
-.anio-chip:has(input:focus-visible) { outline: 2px solid var(--color-primary); outline-offset: 2px; }
-.anio-chip:has(input:disabled) { opacity: .4; cursor: default; }
-
-.selector-anios .btn--sm {
-  border: none;
-  padding: 0;
-  font-size: .9rem;
-  font-weight: 400;
+.anios-extremos {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  font-size: .8rem;
   color: var(--color-text-muted);
-  text-decoration: underline;
-  text-underline-offset: 3px;
-  background: none;
 }
 
-.selector-anios .btn--sm:hover { color: var(--color-text); background: none; }
+.anios-extremos b { font-family: var(--font-serif); font-size: 1rem; color: var(--color-text); }
+
+/* Deslizador doble: dos controles superpuestos, de los que solo responden las asas */
+.anios-rango { position: relative; height: 32px; }
+
+/* La pista deja medio asa a cada lado: es el recorrido del centro de las asas */
+.anios-pista {
+  position: absolute;
+  top: 14px;
+  left: 13px;
+  right: 13px;
+  height: 4px;
+  background: var(--color-border);
+}
+
+.anios-tramo { position: absolute; top: 0; height: 100%; background: var(--color-primary); }
+.anios-tramo[hidden] { display: none; }
+
+.anios-rango input {
+  position: absolute;
+  top: 2px;
+  left: 0;
+  width: 100%;
+  height: 28px;
+  appearance: none;
+  background: none;
+  pointer-events: none;
+}
+
+.anios-rango input.encima { z-index: 1; }
+
+.anios-rango input::-webkit-slider-thumb {
+  appearance: none;
+  width: 26px;
+  height: 26px;
+  border: 2px solid var(--color-rule);
+  border-radius: 50%;
+  background: var(--color-surface);
+  pointer-events: auto;
+  cursor: grab;
+}
+
+.anios-rango input::-moz-range-thumb {
+  width: 22px;
+  height: 22px;
+  border: 2px solid var(--color-rule);
+  border-radius: 50%;
+  background: var(--color-surface);
+  pointer-events: auto;
+  cursor: grab;
+}
+
+.anios-rango input:disabled { opacity: .4; }
+
+.anios-pie {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .75rem;
+}
+
+/* Dos líneas reservadas: el panel no cambia de alto con el mensaje */
+.anios-resumen {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  min-height: 2.7rem;
+  font-size: .85rem;
+  line-height: 1.3;
+  color: var(--color-text-soft);
+}
+
+.anios-panel .anios-ver { flex: none; background: var(--color-secondary); color: var(--color-surface); }
+.anios-panel .anios-ver:hover { background: var(--color-text-soft); }
+.anios-panel .anios-ver:disabled { background: var(--color-secondary); }
+
+@media (max-width: 360px) {
+  .anios-panel  { padding: .5rem; }
+  .anios-atajos { gap: .25rem; }
+  .anios-atajo  { font-size: .74rem; padding-inline: 0; }
+}
 
 .filters {
   display: flex;
@@ -490,6 +648,90 @@ main[tabindex="-1"]:focus { outline: none; }
 }
 
 .btn--enlace:hover { background: none; color: var(--color-primary); }
+
+/* ── Avisos de contratos nuevos ──────────────────────────────────────────── */
+/* El contenedor es una fila de botones; el panel ocupa la suya, al final */
+.avisos {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .6rem;
+}
+.avisos[hidden] { display: none; }
+.avisos .btn { white-space: normal; }
+.avisos a.btn:hover { text-decoration: none; }
+
+.avisos .avisos-boton {
+  background: var(--color-secondary);
+  color: var(--color-surface);
+}
+.avisos .avisos-boton:hover { background: var(--color-text-soft); }
+
+.avisos-panel {
+  order: 1;
+  flex: 0 0 100%;
+  max-width: 36rem;
+  /* El margen completa la fila: sin él cabría junto a los botones */
+  margin-right: max(0px, 100% - 36rem);
+  padding: 1rem 1.1rem;
+  background: var(--color-surface);
+  border: 1px solid var(--color-rule);
+  font-size: .9rem;
+  font-weight: 400;
+  text-align: left;
+}
+
+/* También dentro de datos.html, cuyos párrafos y listas van en serif */
+.avisos .avisos-panel p,
+.avisos .avisos-panel li {
+  font-family: var(--font-sans);
+  font-size: inherit;
+  line-height: inherit;
+  color: var(--color-text);
+}
+
+.avisos .avisos-titulo {
+  margin: 0 0 .4rem;
+  font-family: var(--font-serif);
+  font-size: 1.15rem;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+.avisos .avisos-panel .avisos-texto { margin: 0; font-size: .8rem; color: var(--color-text-muted); }
+
+.avisos .avisos-pasos {
+  margin: .8rem 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: paso;
+}
+
+.avisos .avisos-pasos li {
+  position: relative;
+  margin-top: .7rem;
+  padding-left: 2.1rem;
+  counter-increment: paso;
+}
+
+/* Número de cada paso, en un recuadro */
+.avisos-pasos li::before {
+  content: counter(paso);
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1.5rem;
+  border: 1px solid var(--color-rule);
+  font-family: var(--font-serif);
+  font-weight: 700;
+  text-align: center;
+}
+
+/* En el móvil «Copiar» baja a su línea para que se vea más dirección */
+.avisos-direccion { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .5rem; }
+.avisos-direccion input { flex: 1 1 14rem; min-width: 0; }
+/* Que no cambie de ancho al pasar de «Copiar» a «Copiada» */
+.avisos .avisos-copiar { justify-content: center; min-width: 6.5rem; }
 
 /* ── Resultados ──────────────────────────────────────────────────────────── */
 .results-section {
@@ -741,36 +983,42 @@ a.badge--marca { text-decoration: underline dotted; text-underline-offset: .15em
 .badge--estado-anulado     { color: var(--color-primary-dark); text-decoration: line-through; }
 .badge--estado-posible     { color: var(--color-text-muted); }               /* Posiblemente resuelto */
 
-/* Ayuda plegable junto a un término: un «?» que despliega su explicación */
-.ayuda {
-  display: inline;
-  text-transform: none;
-  letter-spacing: 0;
+/* Términos explicados (ver js/terminos.js): la palabra con subrayado de puntos
+   y su definición, un popover colocado junto a ella */
+.termino {
+  padding: 0;
+  border: 0;
+  border-bottom: 1px dotted currentColor;
+  background: none;
+  font: inherit;
+  color: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+  text-align: inherit;
+  cursor: help;
 }
-.ayuda summary {
-  display: inline-block;
-  width: 24px;
-  height: 24px;
-  line-height: 22px;
-  text-align: center;
-  vertical-align: middle;
-  list-style: none;
-  cursor: pointer;
-  color: var(--color-primary);
-  border: 1px solid var(--color-border-strong);
-}
-.ayuda summary::-webkit-details-marker { display: none; }
-.ayuda[open] summary { background: var(--color-highlight); }
-.ayuda p {
-  margin: .35rem 0;
-  padding-left: .6rem;
-  border-left: 3px solid var(--color-primary);
+.termino-def {
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  width: max-content;
+  max-width: min(20rem, calc(100vw - 16px));
+  padding: .6rem .75rem;
+  border: 0;
+  background: var(--color-secondary);
+  color: var(--color-surface);
+  font-family: var(--font-sans);
   font-size: .85rem;
+  font-style: normal;
   font-weight: 400;
   line-height: 1.5;
-  color: var(--color-text-soft);
+  letter-spacing: 0;
+  text-align: left;
+  text-transform: none;
+  white-space: normal;
 }
-.ayuda p a { text-decoration: underline; text-underline-offset: 3px; }
+.termino-def a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
+.toggle-ute-grupo { display: inline-flex; flex-wrap: wrap; align-items: center; gap: .25rem .6rem; font-size: .85rem; }
 
 /* Glosario de datos.html */
 .glosario dt { font-weight: 700; margin-top: .7rem; }
@@ -823,7 +1071,6 @@ a.badge--marca { text-decoration: underline dotted; text-underline-offset: .15em
 }
 
 .pagination .btn,
-.selector-anios .btn--sm,
 .chart-toggle-btn { min-height: 24px; }
 
 .pagination .btn { min-width: 24px; }
@@ -976,6 +1223,9 @@ body:has(dialog.modal[open]) { overflow: hidden; }
 
 .modal-close:hover { color: var(--color-text); }
 
+/* Lo primero de la ficha deja sitio al botón de cerrar, que va encima */
+.modal-content > :first-child { padding-right: 2rem; }
+
 .modal-field { margin-bottom: 1rem; }
 
 .modal-field-label {
@@ -1070,14 +1320,12 @@ body:has(dialog.modal[open]) { overflow: hidden; }
   .entradilla         { font-size: 1rem; }
   .stat-number        { font-size: 1.65rem; }
   .stat-number--texto { font-size: 1.1rem; }
+  /* Tres importes en millones no caben en una fila estrecha */
+  .stats-bar--portada { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .results-count      { font-size: 1.1rem; line-height: 1.3; }
 
   /* Buscador: el botón de filtros queda solo con su icono */
   .search-row .btn span { display: none; }
-
-  /* Años: una sola línea que se desplaza */
-  .selector-anios-casillas { flex-wrap: nowrap; overflow-x: auto; }
-  .anio-chip               { white-space: nowrap; }
 
   /* Filtros en columna */
   .filters          { flex-direction: column; align-items: stretch; }
@@ -1125,6 +1373,230 @@ body:has(dialog.modal[open]) { overflow: hidden; }
 /* ═══════════════════════════════════════════════════════════════════════════
    PÁGINA DE RANKING — Estilos específicos
    ═══════════════════════════════════════════════════════════════════════════ */
+
+/* ── Pestañas del ranking ────────────────────────────────────────────────── */
+.pestanas {
+  display: flex;
+  margin-top: .75rem;
+  border-bottom: 1px solid var(--color-rule);
+}
+
+.pestana {
+  padding: .55rem .9rem;
+  font-family: var(--font-sans);
+  font-size: .85rem;
+  font-weight: 600;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  border: none;
+  border-bottom: 3px solid transparent;
+  background: none;
+  color: var(--color-text-soft);
+  cursor: pointer;
+}
+
+.pestana[aria-selected="true"] {
+  border-bottom-color: var(--color-primary);
+  color: var(--color-text);
+}
+
+/* En pantallas estrechas «Administraciones» en mayúsculas no cabe con todas las fuentes */
+@media (max-width: 360px) {
+  .pestana { padding: .55rem .6rem; letter-spacing: .02em; }
+}
+
+/* ── Administraciones: reparto y desglose ────────────────────────────────── */
+.adm { padding: 1rem 0 2.5rem; }
+.adm .apertura-titular { font-size: 1.75rem; }
+.adm-frase { color: var(--color-text-soft); margin-bottom: .9rem; }
+.adm .notas { margin-top: 1.25rem; }
+
+/* Opciones excluyentes, pegadas */
+.conmutador { display: flex; flex-wrap: wrap; }
+
+.conmutador button {
+  margin-left: -1px;
+  padding: .3rem .7rem;
+  font-family: var(--font-sans);
+  font-size: .82rem;
+  border: 1px solid var(--color-rule);
+  background: var(--color-surface);
+  color: var(--color-text);
+  cursor: pointer;
+}
+
+.conmutador button[aria-pressed="true"] {
+  background: var(--color-rule);
+  color: var(--color-surface);
+}
+
+/* Color de cada gran administración, en la barra y en la leyenda */
+.bloque-color--comunidad          { --color-bloque: var(--color-primary); --color-bloque-texto: var(--color-surface); }
+.bloque-color--ayuntamientoMadrid { --color-bloque: var(--color-rule);    --color-bloque-texto: var(--color-surface); }
+.bloque-color--restoAyuntamientos { --color-bloque: #5b6170;              --color-bloque-texto: var(--color-surface); }
+.bloque-color--universidades      { --color-bloque: #9a9488;              --color-bloque-texto: var(--color-text); }
+.bloque-color--estado             { --color-bloque: #b08d57;              --color-bloque-texto: var(--color-text); }
+.bloque-color--otros              { --color-bloque: var(--color-border-strong); --color-bloque-texto: var(--color-text); }
+
+.reparto {
+  display: flex;
+  gap: 2px;
+  height: 46px;
+  margin: .75rem 0;
+  border: 1px solid var(--color-rule);
+}
+
+.reparto button {
+  container-type: inline-size;
+  flex-basis: 0;
+  min-width: 6px;
+  overflow: hidden;
+  padding: 0 .4rem;
+  font-family: var(--font-sans);
+  font-size: .75rem;
+  font-weight: 700;
+  text-align: left;
+  white-space: nowrap;
+  border: none;
+  background: var(--color-bloque);
+  color: var(--color-bloque-texto);
+  cursor: pointer;
+}
+
+/* Si el porcentaje no cabe en su bloque, no se escribe (está en la leyenda) */
+@container (max-width: 2.75rem) {
+  .reparto button span { visibility: hidden; }
+}
+
+.reparto button[aria-pressed="true"] {
+  outline: 3px solid var(--color-rule);
+  outline-offset: -3px;
+  box-shadow: inset 0 -6px 0 var(--color-bg);
+}
+
+.reparto button:focus-visible,
+.reparto-leyenda button:focus-visible { outline: 3px solid var(--color-primary); outline-offset: -3px; }
+
+.reparto-leyenda {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+  gap: .75rem 1.25rem;
+  list-style: none;
+}
+
+.reparto-leyenda li { display: flex; }
+
+.reparto-leyenda button {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  width: 100%;
+  padding: .4rem .5rem .5rem;
+  font-family: var(--font-sans);
+  font-size: .85rem;
+  text-align: left;
+  border: none;
+  border-top: 3px solid var(--color-bloque);
+  background: none;
+  color: var(--color-text);
+  cursor: pointer;
+}
+
+.reparto-leyenda button:hover,
+.reparto-leyenda button[aria-pressed="true"] { background: var(--color-highlight); }
+.reparto-leyenda button[aria-pressed="true"] { box-shadow: inset 0 -2px 0 var(--color-rule); }
+
+.reparto-porcentaje {
+  font-family: var(--font-serif);
+  font-size: 1.35rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.reparto-cifras { color: var(--color-text-muted); font-size: .8rem; }
+.reparto-ver { margin-top: auto; padding-top: .25rem; font-size: .75rem; font-weight: 600; color: var(--color-primary); }
+
+.adm-destacado {
+  margin: 1rem 0 0;
+  padding-left: .9rem;
+  border-left: 3px solid var(--color-primary);
+  font-family: var(--font-serif);
+  font-size: 1.15rem;
+  line-height: 1.4;
+}
+
+.adm-desglose {
+  margin-top: 1.5rem;
+  padding-top: .75rem;
+  border-top: 3px double var(--color-rule);
+}
+
+.adm-desglose h3 { font-family: var(--font-serif); font-size: 1.35rem; }
+.adm-desglose-descripcion { color: var(--color-text-muted); font-size: .85rem; }
+
+.adm-vistas {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .5rem 1rem;
+  margin-top: .6rem;
+  font-size: .85rem;
+  color: var(--color-text-muted);
+}
+
+.adm-tabla {
+  width: 100%;
+  margin-top: .75rem;
+  border-collapse: collapse;
+  table-layout: fixed;
+  font-size: .9rem;
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+.adm-tabla th {
+  padding: .35rem .4rem;
+  font-size: .72rem;
+  font-weight: 700;
+  letter-spacing: .08em;
+  text-align: left;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+  border-bottom: 1px solid var(--color-rule);
+}
+
+.adm-tabla td { padding: .5rem .4rem; border-bottom: 1px solid var(--color-border); overflow-wrap: anywhere; }
+.adm-tabla thead td { border-bottom-color: var(--color-rule); }
+.adm-tabla tbody tr:hover { background: var(--color-highlight); }
+
+.adm-tabla .adm-col-pos      { width: 3rem; text-align: right; font-family: var(--font-serif); color: var(--color-text-muted); }
+.adm-tabla .adm-col-barra    { width: 40%; }
+.adm-tabla .adm-col-cifra    { width: 7.5rem; text-align: right; white-space: nowrap; }
+
+.adm-barra { height: 10px; background: var(--color-border); }
+.adm-barra span { display: block; height: 100%; min-width: 2px; background: var(--color-rule); }
+.adm-tabla tbody tr:first-child .adm-barra span { background: var(--color-primary); }
+
+.adm-mas { margin-top: .75rem; }
+
+/* La barra pasa debajo del nombre y solo se ve la cifra del criterio elegido */
+@media (max-width: 760px) {
+  .adm-tabla,
+  .adm-tabla tbody { display: block; }
+  .adm-tabla thead,
+  .adm-tabla--contratos .adm-col-importe,
+  .adm-tabla--importe .adm-col-contratos { display: none; }
+  .adm-tabla tbody tr {
+    display: grid;
+    grid-template-columns: 2rem minmax(0, 1fr) auto;
+    column-gap: .5rem;
+    padding: .5rem 0;
+    border-bottom: 1px solid var(--color-border);
+  }
+  .adm-tabla td { padding: 0; border: none; }
+  .adm-tabla .adm-col-pos,
+  .adm-tabla .adm-col-cifra { width: auto; }
+  .adm-tabla .adm-col-barra { grid-column: 2 / -1; grid-row: 2; width: auto; margin-top: .35rem; }
+}
 
 /* ── Controles del ranking ───────────────────────────────────────────────── */
 .ranking-controls { padding: 1.25rem 0 .5rem; }
@@ -1304,10 +1776,7 @@ body:has(dialog.modal[open]) { overflow: hidden; }
   margin-top: .2rem;
 }
 
-.modal-empresa-feed {
-  font-size: .8rem;
-  margin-top: .2rem;
-}
+.modal-empresa-feed { margin-top: .6rem; }
 
 /* Métricas en el modal: como los datos clave de la apertura */
 .modal-metricas {
@@ -1568,6 +2037,7 @@ body:has(dialog.modal[open]) { overflow: hidden; }
 
 /* Más grande que la tabla de una gráfica: es el contenido de la página */
 .pagina-datos .tabla-grafica { margin-bottom: .75rem; font-size: .85rem; }
+.pagina-datos .avisos { margin-bottom: .9rem; }
 .pagina-datos .tabla-grafica th,
 .pagina-datos .tabla-grafica td { padding-top: .4rem; padding-bottom: .4rem; }
 
@@ -1579,6 +2049,11 @@ body:has(dialog.modal[open]) { overflow: hidden; }
 #tabla-descargas thead th:not(:first-child),
 #tabla-descargas td { padding-left: .5rem; text-align: right; }
 #tabla-descargas td a { white-space: nowrap; }
+
+/* En las pantallas más estrechas, el tamaño del fichero baja a otra línea */
+@media (max-width: 360px) {
+  #tabla-descargas td a { white-space: normal; }
+}
 
 /* En pantallas estrechas, cada descripción va bajo el nombre de su columna */
 @media (max-width: 600px) {
@@ -1604,21 +2079,24 @@ body:has(dialog.modal[open]) { overflow: hidden; }
 
 /* Las cifras van a lo ancho, sin la columna de la apertura */
 .stats-bar--organismo {
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   margin-top: 1.25rem;
   padding: 1rem 0 0;
   border-left: 0;
   border-top: 1px solid var(--color-rule);
 }
 
-/* Cuatro cifras en millones no caben en una fila estrecha */
+/* Cinco cifras en millones no caben en una fila estrecha */
+@media (max-width: 900px) {
+  .stats-bar--organismo { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
 @media (max-width: 600px) {
   .stats-bar--organismo { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
 .organismo-mensaje { margin-top: .5rem; }
 .organismo-acciones { margin-top: .75rem; font-weight: 700; }
-.feed-ayuda { margin-top: .25rem; font-size: .8rem; color: var(--color-text-muted); }
 .barra-tema { display: block; height: .35rem; margin-top: .2rem; }
 .barra-tema span { display: block; height: 100%; background: var(--color-secondary); }
 
@@ -1703,7 +2181,6 @@ body:has(dialog.modal[open]) { overflow: hidden; }
   font-size: .85rem;
   color: var(--color-text);
   padding: .55rem 0;
-  white-space: nowrap;
   -webkit-user-select: none;
   user-select: none;
 }

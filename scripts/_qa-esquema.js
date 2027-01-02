@@ -14,20 +14,20 @@ import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import {
-  TIPO_CAMPO, PASO, ESQUEMA_CONTRATO, ESQUEMA_LOTE, CAMPOS_ESQUEMA, erroresDelEsquema, codigosFueraDeTabla,
+  TIPO_CAMPO, PASO, ESQUEMA_CONTRATO, ESQUEMA_LOTE, ESQUEMA_BAJA_EN_ORIGEN, CAMPOS_ESQUEMA, erroresDelEsquema, codigosFueraDeTabla,
 } from './lib/esquema-contrato.js';
 import { CAMPOS_DERIVADOS } from './lib/integrar-lote.js';
 import { CAMPOS_LISTADO, CAMPOS_DETALLE, CAMPOS_EMPRESA_LOTE } from './lib/datos-web.js';
 import { CAMPOS_COMPLETITUD } from './lib/completitud.js';
 import { CAMPOS_FECHA } from './lib/fechas.js';
 import { CAMPOS_CLAVE_DUPLICADO } from './lib/clave-contrato.js';
-import { CAMPO_CODIGO, CAMPO_FECHA_ALTA, CAMPO_ORIGEN } from './lib/origen-campos.js';
+import { CAMPO_BAJA_EN_ORIGEN, CAMPO_CODIGO, CAMPO_FECHA_ALTA, CAMPO_ORIGEN } from './lib/origen-campos.js';
 import { FUENTE, FUENTES_VALIDAS } from './lib/fuentes.js';
 import { TIPO, TIPOS_VALIDOS } from './lib/tipos.js';
 import { TIPO_OTROS_ANTIGUO } from './correcciones/004-tipos-contrato.js';
 import { PROCEDIMIENTO, PROCEDIMIENTOS_VALIDOS } from './lib/procedimientos.js';
 import { TRAMITACION } from './lib/tramitacion.js';
-import { ESTADO, ESTADOS_VALIDOS, CODIGO_ESTADO_XML, ESTADOS_XML } from './lib/estados.js';
+import { ESTADO, ESTADOS_VALIDOS, CODIGO_ESTADO_XML, ESTADOS_XML, MOTIVO_BAJA } from './lib/estados.js';
 import { assert, assertDeep, terminar } from './lib/qa.js';
 import { crearEntornoTemporal, ejecutarEnEntorno, publicarEnEntorno } from './lib/entorno-temporal.js';
 
@@ -129,8 +129,8 @@ console.log('\n📋 Tests: campos que escribe el pipeline');
   const transformados = [...dorados, ...ted];
   assertDeep('los campos de transform.js son los del esquema',
     ordenados(transformados.flatMap(Object.keys).filter(n => n !== CAMPO_FECHA_ALTA)), camposDelPaso(PASO.TRANSFORM));
-  assertDeep('la integración añade el origen de los campos y la fecha de alta',
-    camposDelPaso(PASO.INTEGRACION), ordenados([CAMPO_ORIGEN, CAMPO_FECHA_ALTA]));
+  assertDeep('la integración añade el origen de los campos, la fecha de alta y la baja en origen',
+    camposDelPaso(PASO.INTEGRACION), ordenados([CAMPO_ORIGEN, CAMPO_FECHA_ALTA, CAMPO_BAJA_EN_ORIGEN]));
   assertDeep('los de entidades son los derivados de la integración', camposDelPaso(PASO.ENTIDADES), ordenados(CAMPOS_DERIVADOS));
   assertDeep('los campos de cada lote son los de ESQUEMA_LOTE',
     ordenados(transformados.flatMap(c => c.lotes || []).flatMap(Object.keys)), ordenados(Object.keys(ESQUEMA_LOTE)));
@@ -139,7 +139,7 @@ console.log('\n📋 Tests: campos que escribe el pipeline');
     ...dorados.map(c => ({ ...c, estado: ESTADO.EN_LICITACION, [CAMPO_FECHA_ALTA]: FECHA_ALTA })),
     ...ted,
   ];
-  assertDeep('lo que escribe transform.js cumple el esquema', conEstado.flatMap(erroresDelEsquema), []);
+  assertDeep('lo que escribe transform.js cumple el esquema', conEstado.flatMap(c => erroresDelEsquema(c)), []);
   assertDeep('…y sus códigos están en las tablas', transformados.flatMap(codigosFueraDeTabla), []);
 }
 
@@ -184,6 +184,12 @@ console.log('\n📋 Tests: erroresDelEsquema()');
   assertDeep('un NIF enmascarado es válido', erroresDelEsquema(almacenado({ nif_adjudicatario: '***4567**' })), []);
   assertDeep('en TED el organismo no es obligatorio', erroresDelEsquema(deTed({ organismo: null })), []);
 
+  const bajaValida = { motivo: MOTIVO_BAJA.ANULADA, fecha: '2026-10-06T08:00:00.000Z' };
+  assertDeep('una baja en origen válida no tiene errores', erroresDelEsquema(bajaValida, ESQUEMA_BAJA_EN_ORIGEN), []);
+  assertDeep('una baja con motivo desconocido y fecha sin hora tiene dos',
+    erroresDelEsquema({ motivo: 'x', fecha: '2026-10-06' }, ESQUEMA_BAJA_EN_ORIGEN).map(e => e.mensaje),
+    ["'motivo' inválido: \"x\"", "'fecha' formato inválido: \"2026-10-06\" (esperado: YYYY-MM-DDTHH:MM:SS.sssZ)"]);
+
   /** Contrato que incumple una regla, mensaje esperado y si es de integridad */
   const casos = [
     ['id vacío', almacenado({ id: '' }), "'id' debe ser un texto no vacío, es \"\"", true],
@@ -214,6 +220,7 @@ console.log('\n📋 Tests: erroresDelEsquema()');
     ['fecha con hora', almacenado({ fecha_adjudicacion: '2026-09-01T10:00' }),
       "'fecha_adjudicacion' formato inválido: \"2026-09-01T10:00\" (esperado: YYYY-MM-DD)", false],
     ['URL sin protocolo', almacenado({ url_origen: 'www.x.es' }), "'url_origen' no es una URL válida: \"www.x.es\"", false],
+    ['id de entrada que no es una URL', almacenado({ id_entrada: '123' }), "'id_entrada' no es una URL válida: \"123\"", false],
     ['NIF corto', almacenado({ nif_adjudicatario: 'A1' }), "'nif_adjudicatario' formato inválido: \"A1\"", false],
     ['número de publicación mal formado', deTed({ ted_publication_number: '1/2016' }),
       "'ted_publication_number' formato inválido: \"1/2016\" (esperado: NNNNNN-YYYY)", false],

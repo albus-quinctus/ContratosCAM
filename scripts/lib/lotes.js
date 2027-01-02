@@ -11,6 +11,16 @@ import { sumarImportes } from './importes.js';
 import { UMBRAL_IMPORTE } from './marcas-importe.js';
 
 /**
+ * Primer elemento de una lista de adjudicaciones o lotes que tiene empresa.
+ * @template {{ adjudicatario?: string|null }} T
+ * @param {T[]} lista
+ * @returns {T|null} null si ninguno la tiene
+ */
+export function primeraConAdjudicatario(lista) {
+  return lista.find(elemento => elemento.adjudicatario) ?? null;
+}
+
+/**
  * Indica si todas las adjudicaciones son de la misma empresa, con el mismo
  * importe y la misma fecha, y ninguna dice de qué lote es.
  * @param {object[]} adjudicaciones

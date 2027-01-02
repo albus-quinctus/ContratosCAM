@@ -247,7 +247,10 @@ async function descargarFeed(feed, fecha, conocida) {
 }
 
 /**
- * Función principal: descarga uno tras otro los feeds de PLACSP.
+ * Función principal: descarga a la vez los feeds de PLACSP, con una conexión
+ * por feed. El servidor limita la velocidad de cada conexión, así que en
+ * paralelo se tarda bastante menos que uno tras otro; cada feed mantiene su
+ * pausa entre páginas.
  */
 async function main() {
   const args = process.argv.slice(2);
@@ -277,10 +280,9 @@ async function main() {
 
   // Con --full se descarga todo lo que se pide: no hay enlace que comprobar
   const publicados = !MODO_FULL && hayContratosEn(PUBLICADO_DIR) ? leerContratosDe(PUBLICADO_DIR) : [];
-  const resultados = [];
-  for (const feed of feeds) {
-    resultados.push({ feed, ...await descargarFeed(feed, fecha, ultimaFechaConocida(publicados, feed.fuente)) });
-  }
+  const resultados = await Promise.all(feeds.map(async feed => (
+    { feed, ...await descargarFeed(feed, fecha, ultimaFechaConocida(publicados, feed.fuente)) }
+  )));
 
   // Resumen
   console.log('\n' + '═'.repeat(60));

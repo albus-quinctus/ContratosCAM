@@ -10,7 +10,7 @@
 
 import { test, expect } from '@playwright/test';
 import { RUTA_DATOS } from './listados.js';
-import { leerTraducciones } from './utilidades.js';
+import { leerTraducciones, abrirAvisos } from './utilidades.js';
 
 const IDIOMAS = [
   { codigo: 'es', ruta: '/', locale: 'es-ES' },
@@ -56,7 +56,9 @@ for (const idioma of IDIOMAS) {
       await expect(page.locator('#lista-adjudicatarios li')).toHaveCount(cifras.primeros.length);
       await expect(page.locator('#accion-contratos')).toBeHidden();
       await expect(page.locator('#tabla-recientes tr a[href*="contrato="]').first()).toBeVisible();
-      const feed = await page.locator('#enlace-feed').getAttribute('href');
+      const { campo } = await abrirAvisos(page.locator('#acciones-ficha'));
+      const feed = await campo.inputValue();
+      expect(new URL(feed).href).toBe(feed);
       expect(feed).toContain('data/feeds/ayuntamientos/');
       expect((await request.get(feed)).status()).toBe(200);
       expect(errores).toEqual([]);
@@ -94,7 +96,9 @@ for (const { pagina, ruta } of [
     await expect(page.locator('#lista-municipios option[value="Móstoles"]')).toHaveCount(1);
     await page.getByLabel(leerTraducciones(ESPANOL.codigo).ayuntamiento.buscar).fill('mostol');
     // El servidor local pierde la consulta de «.html»: se comprueba la dirección
-    // pedida (como en el resto de enlaces) y se abre sin la extensión
+    // pedida (como en el resto de enlaces) y se abre sin la extensión. La navegación
+    // del formulario se corta para que no llegue después del page.goto y lo pise
+    await page.route(/organismo\.html\?/, cortar => cortar.abort());
     const peticion = page.waitForRequest(/organismo\.html\?/);
     await page.locator('#form-ayuntamiento button').click();
     const destino = new URL((await peticion).url());

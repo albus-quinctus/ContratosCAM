@@ -36,11 +36,8 @@
     "lint": "eslint .",
     "check": "node scripts/comprobar-sintaxis.js && npm run lint && npm test",
     "test:web": "playwright test",
-    "enrich:nif": "node scripts/enrich-nif.js",
     "etl": "npm run download && npm run parse && npm run transform && npm run resolve && npm run import-db && npm run validate && npm run publicar",
     "etl:ted": "npm run download:ted && npm run parse:ted",
-    "update:estados": "node scripts/update-estados.js",
-    "update:estados:dry": "node scripts/update-estados.js --dry-run",
     "serve": "npx serve . --listen 3000",
     "dev": "npm run serve",
     "build:web": "node scripts/build-web.js",
@@ -49,14 +46,14 @@
     "capturas": "node scripts/capturar-web.js"
   },
   "dependencies": {
-    "fast-xml-parser": "^5.12.1",
+    "fast-xml-parser": "^5.12.2",
     "sql.js": "^1.17.0"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
-    "@playwright/test": "^1.65.1",
-    "eslint": "^10.14.0",
-    "globals": "^17.15.0",
+    "@playwright/test": "^1.66.1",
+    "eslint": "^10.17.0",
+    "globals": "^17.15.1",
     "serve": "^14.2.8"
   },
   "keywords": [
