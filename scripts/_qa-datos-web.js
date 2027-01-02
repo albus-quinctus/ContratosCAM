@@ -95,6 +95,10 @@ function textoDeClave(locale, clave) {
 
 const TROZO_PRUEBA = 3;
 const ENTRADA_2026 = Object.freeze({ anio: '2026', archivo: '2026.json' });
+// Cambios de un contrato que quedó desierto y no tiene adjudicatario
+const DESIERTO_SIN_EMPRESA = Object.freeze({
+  adjudicatario: null, nif_adjudicatario: null, resultado: RESULTADO.DESIERTO,
+});
 
 /**
  * Crea un contrato normalizado de prueba, con todos los campos que usa la web.
@@ -584,8 +588,7 @@ console.log('\n📋 Tests: adjudicado, sin adjudicar y anulados');
 
 {
   const listadoDe = cambios => compactar(contrato(1, cambios), CAMPOS_LISTADO, DERIVADOS_LISTADO);
-  const sinEmpresa = { adjudicatario: null, nif_adjudicatario: null, resultado: RESULTADO.DESIERTO };
-  assert('El listado marca el contrato sin adjudicación', listadoDe(sinEmpresa).sin_adjudicacion, true);
+  assert('El listado marca el contrato sin adjudicación', listadoDe(DESIERTO_SIN_EMPRESA).sin_adjudicacion, true);
   assert('…pero no el que tiene adjudicatario', 'sin_adjudicacion' in listadoDe({ resultado: RESULTADO.DESIERTO }), false);
 }
 
@@ -941,6 +944,10 @@ console.log('\n📋 Tests: descargas anuales (CSV e índice)');
     csvLotes.includes(';Empresa 3 (A00000003): 100 | Otra, S.L. (B11111111): 40 | Tercera;'), true);
   assert('Sin reparto la columna va vacía', valorDe(csvDeArchivo(ENTRADA_2026.archivo, [contrato(1)], Comun).contenido,
     'reparto_lotes'), '');
+  assertDeep('Marca el contrato sin adjudicación y deja vacío el que tiene adjudicatario',
+    [contrato(4, DESIERTO_SIN_EMPRESA), contrato(5, { resultado: RESULTADO.DESIERTO })].map(c =>
+      valorDe(csvDeArchivo(ENTRADA_2026.archivo, [c], Comun).contenido, 'sin_adjudicacion')),
+    ['true', '']);
 
   const carpeta = fs.mkdtempSync(path.join(os.tmpdir(), 'descargas-'));
   try {
