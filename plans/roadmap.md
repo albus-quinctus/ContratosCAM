@@ -1,5 +1,7 @@
 # Hoja de Ruta — ContratosCAM
 
+> **Actualizado el 2-1-2027.**
+
 ## Objetivo del Proyecto
 
 Crear una **herramienta cívica de transparencia pública** que permita a cualquier ciudadano, periodista o investigador buscar, filtrar y explorar los contratos públicos de la Comunidad de Madrid de forma sencilla e intuitiva, **sin necesidad de registro ni instalación**.
@@ -170,7 +172,7 @@ El proyecto es open source por diseño: cualquiera puede auditar cómo se obtien
 - [x] ~~Ejecutar `npm run download:full` para la primera descarga masiva~~ — Sustituido por la carga histórica desde los ZIP anuales de PLACSP (ver abajo)
 - [x] Carga histórica 2017–2026 con el workflow `carga-historica.yml` (simulación y confirmación en dos pasos), publicada el 29-10-2026: 65.464 contratos (perfiles del contratante, plataformas agregadas y TED)
 - [x] Almacén por años (`data/processed/contratos/AAAA.json` + `indice.json`) y web con selector de años
-- [x] Evaluar si el volumen resultante requiere activar la migración a Turso — 66.921 contratos y 96,9 MB (datos publicados a 30-11-2026): hay que evaluar la Fase 6
+- [x] Evaluar si el volumen resultante requiere activar la migración a Turso — 66.921 contratos y 96,9 MB (datos publicados a 30-11-2026): evaluada en la Fase 6
 
 **Entregable:** Histórico desde 2017 publicado y pipeline que acumula contratos semana a semana.
 
@@ -179,7 +181,7 @@ El proyecto es open source por diseño: cualquiera puede auditar cómo se obtien
 ### FASE 5c — Integración de TED (Tenders Electronic Daily, UE) ✅
 > Enriquecer los contratos grandes con datos europeos
 
-**Diciembre de 2026:** TED pasa a ser una fuente histórica (avisos de 2016-2017) y sale de la actualización semanal; no se leen los avisos eForms. Motivos en [`docs/fuentes-datos.md`](../docs/fuentes-datos.md).
+**Diciembre de 2026:** TED pasa a ser una fuente histórica (avisos de 2016-2017) y sale de la actualización semanal ([#94](https://github.com/albus-quinctus/ContratosCAM/pull/94)); no se leen los avisos eForms. Motivos en [`docs/fuentes-datos.md`](../docs/fuentes-datos.md).
 
 Los contratos que superan los umbrales europeos (~221.000€ servicios, ~5,5M€ obras) se publican obligatoriamente en el Diario Oficial de la UE. TED tiene una API REST pública y gratuita con datos XML estructurados.
 
@@ -212,7 +214,7 @@ Los contratos que superan los umbrales europeos (~221.000€ servicios, ~5,5M€
   - [x] Modal de detalle con sección "Datos UE" (num_ofertas, ted_publication_number con enlace, criterios_adjudicacion)
   - [x] Badge 🇪🇺 en la tabla principal para contratos con datos TED
   - [x] CSS `.badge--ted` para el indicador visual
-- [x] Integrar en CI/CD (`update-data.yml` con `continue-on-error: true` para TED)
+- [x] Integrar en CI/CD (`update-data.yml` con `continue-on-error: true` para TED) — TED ya no entra en la actualización semanal ([#94](https://github.com/albus-quinctus/ContratosCAM/pull/94))
 - [x] Verificar pipeline end-to-end: 559 contratos TED parseados, 2957 totales tras deduplicar, 0 errores de validación
 
 **Resultados:**
@@ -230,7 +232,7 @@ Los contratos que superan los umbrales europeos (~221.000€ servicios, ~5,5M€
 
 Los contratos tienen un estado que evoluciona: desde publicado → en evaluación → adjudicado → formalizado → resuelto. El feed Atom solo captura el estado en el momento de la descarga, no el estado actual.
 
-**Implementado (agosto 2026):**
+**Implementado (agosto 2026):** `derivarEstado()` vive hoy en `scripts/lib/estados.js`.
 
 - [x] Añadir función `derivarEstado()` en `scripts/transform.js`:
   - Infiere el estado más probable combinando el código XML con los datos disponibles (adjudicatario, fechas, antigüedad)
@@ -241,11 +243,11 @@ Los contratos tienen un estado que evoluciona: desde publicado → en evaluació
 - [x] Añadir columna Estado en la tabla de contratos con badges de color por estado
 - [x] Mostrar estado en el modal de detalle con badge + estado XML original
 - [x] Unificar los estados en una constante compartida (`pre_adjudicado`)
-- [x] Implementar `scripts/update-estados.js`:
+- [x] ~~Implementar `scripts/update-estados.js`~~ — retirado porque PLACSP bloquea las fichas ([#146](https://github.com/albus-quinctus/ContratosCAM/pull/146)). Lo que hacía:
   - Consulta la ficha web de PLACSP para contratos en estados activos con >30 días de antigüedad
   - Actualiza el estado y la fecha de verificación
   - Soporta `--max=N`, `--dias=N` y `--dry-run`
-- [x] Añadir `"update:estados"` y `"update:estados:dry"` al `package.json`
+- [x] ~~Añadir `"update:estados"` y `"update:estados:dry"` al `package.json`~~ — retirados ([#146](https://github.com/albus-quinctus/ContratosCAM/pull/146))
 
 **Distribución de estados (agosto 2026):**
 - `resuelto`: 1.008 contratos
@@ -255,33 +257,37 @@ Los contratos tienen un estado que evoluciona: desde publicado → en evaluació
 - `en_licitacion`: 130 contratos
 - `anulado`: 2 contratos
 
-**Entregable:** Campo `estado` fiable con ciclo de vida completo, filtro en el frontend y script de actualización incremental. ✅
+**Entregable:** Campo `estado` fiable con ciclo de vida completo, filtro en el frontend ~~y script de actualización incremental~~. ✅
 
 ---
 
-### FASE 5e — Ampliación de Cobertura (pendiente)
+### FASE 5e — Ampliación de Cobertura ✅
 > Investigar fuentes adicionales para aumentar el dataset
 
 - [x] ~~**Bloque A:** Ejecutar `npm run download:full`~~ — Resuelto con la carga histórica de la Fase 5b
-- [ ] **Bloque B:** Investigar PLACSP búsqueda avanzada CSV — puede tener `fecha_formalizacion` y campos extra
+- [ ] ~~**Bloque B:** Investigar PLACSP búsqueda avanzada CSV — puede tener `fecha_formalizacion` y campos extra~~ — Inviable: el WAF de PLACSP no deja automatizarlo
+  - ~~⚠️ La IP quedó bloqueada temporalmente (rate limiting por descarga masiva de 314 páginas). Reintentar en ~24h verificando: `node -e "fetch('https://contrataciondelestado.es/sindicacion/sindicacion_643/licitacionesPerfilesContratanteCompleto3.atom').then(r => console.log(r.status))"`~~ (agosto 2026)
   - URL: `https://contrataciondelestado.es` → Búsqueda avanzada → Filtrar CAM → Exportar CSV
-  - ⚠️ La IP quedó bloqueada temporalmente (rate limiting por descarga masiva de 314 páginas). Reintentar en ~24h verificando: `node -e "fetch('https://contrataciondelestado.es/sindicacion/sindicacion_643/licitacionesPerfilesContratanteCompleto3.atom').then(r => console.log(r.status))"`
   - El portal web/CSV siempre requiere navegador (WAF permanente); solo el feed Atom es automatizable
 - [x] **Bloque C:** Re-verificar PLACE histórico en datos.gob.es, transparencia.gob.es e IGAE — ❌ **Ninguna fuente tiene datos descargables** (agosto 2026)
   - `datos.gob.es` → ficha del catálogo devuelve 404 (dataset eliminado)
   - `transparencia.gob.es` → portal informativo sin datos descargables (AEM)
   - `igae.pap.hacienda.gob.es` → todas las URLs devuelven 404 (sitio reorganizado)
-- [ ] ~~**Bloque G:** Ejecutar `npm run enrich:nif -- --max=200` (prueba) y luego `npm run enrich:nif` (completo)~~ — Reevaluado (diciembre 2026): la prueba dio 0 de 142 y solo falta el NIF del 5,9 % de los adjudicados (3.410 de 58.088)
-- [ ] Completar el NIF desde otros contratos del mismo adjudicatario (sin red) — medido: cubriría 1.566 de los 3.410; riesgos de homónimos y personas físicas
+- [ ] ~~**Bloque G:** Ejecutar `npm run enrich:nif -- --max=200` (prueba) y luego `npm run enrich:nif` (completo)~~ — Reevaluado (diciembre 2026): la prueba dio 0 de 142 y solo falta el NIF del 5,9 % de los adjudicados (3.410 de 58.088). `enrich-nif.js` retirado ([#149](https://github.com/albus-quinctus/ContratosCAM/pull/149))
+- [ ] ~~Completar el NIF desde otros contratos del mismo adjudicatario (sin red)~~ — medido: cubriría 1.566 de los 3.410; riesgos de homónimos y personas físicas. Descartado el 25-12-2026 ([`plans/nif-desde-contratos.md`](nif-desde-contratos.md))
 - [x] Informe de completitud reproducible (`npm run completitud`)
-- [x] Extraer `num_ofertas` y `fecha_formalizacion` de PLACSP (con valor en los datos tras la próxima ETL)
+- [x] Extraer `num_ofertas` y `fecha_formalizacion` de PLACSP (el histórico se rellena con la recarga, pendiente)
 - [x] Tests de casos límite, patrones como configuración y filtro de UTE ([`plans/diseno-utes.md`](diseno-utes.md))
+- [x] Leer el NIF del adjudicatario publicado con otro esquema o en el nombre ([#95](https://github.com/albus-quinctus/ContratosCAM/pull/95))
+- [x] Incorporar los contratos menores de PLACSP ([#101](https://github.com/albus-quinctus/ContratosCAM/pull/101))
+- [x] Aplicar las bajas del feed de PLACSP ([#147](https://github.com/albus-quinctus/ContratosCAM/pull/147))
+- [x] Separar lo cerrado sin adjudicatario de lo que está en licitación (campo `sin_adjudicacion`, [#150](https://github.com/albus-quinctus/ContratosCAM/pull/150))
 
 Ver plan detallado en [`plans/mejora-cobertura-y-estados.md`](mejora-cobertura-y-estados.md).
 
 ---
 
-### FASE 6 — JSON estático optimizado (Turso aplazado)
+### FASE 6 — JSON estático optimizado (Turso aplazado) ✅
 > Escalar la web para datos históricos completos
 
 Esta fase se activó al superar los umbrales iniciales (JSON de más de ~20 MB o datos históricos de varios años) tras la carga histórica (Fase 5b): 2025 y 2026 pesan más de 20 MB cada uno. Decisión: se mantiene el JSON estático, optimizado (opción (b) de [`plans/decision-fase6.md`](decision-fase6.md)). Turso solo se reconsiderará si se cumple alguno de los disparadores de la §6 de ese documento: listado de la visita por defecto > 10 MB gzip, parseo de la visita por defecto en móvil de gama media > 1 s, listado de todos los años > 25 MB gzip, o necesidad funcional (búsqueda con relevancia o variantes en todos los años, o API para terceros) pedida por usuarios reales.
@@ -289,15 +295,16 @@ Esta fase se activó al superar los umbrales iniciales (JSON de más de ~20 MB o
 - [x] Evaluar el volumen real de datos tras la carga histórica — 66.921 contratos, 96,9 MB repartidos en un fichero por año (datos publicados a 30-11-2026)
 - [x] Decidir si se migra a Turso o se mantiene el JSON estático por años — decidido: opción (b), JSON estático optimizado, ver [`plans/decision-fase6.md`](decision-fase6.md)
 - [x] **6.1** Medir la línea base en navegador: transferencia, parseo y tiempo hasta pintar la tabla, con perfil móvil — medido el 13-12-2026, ver la §9 de [`plans/decision-fase6.md`](decision-fase6.md)
-- [x] **6.2** `build-web.js` genera `listado/` y `detalle/` (N = 500) a partir de los ficheros por año, con las listas de campos en una configuración compartida
-- [x] **6.3** `datos.js` carga el listado en lugar de los ficheros completos; la ficha pide el trozo de detalle al abrir
-- [x] **6.4** Modal del ranking y exportación CSV con detalle bajo demanda — medidas de 6.2 a 6.4 en la §9.x de [`plans/decision-fase6.md`](decision-fase6.md): con 4G y CPU 6× la tabla pasa de 8,0 s a 5,8 s, por encima de los 3 s de NF-02
-- [x] **6.5** (W5) Resumen precalculado de la portada (`data/web/resumen.json`) y Chart.js servido desde el propio sitio y cargado al verse — con 4G y CPU 6× la tabla pasa de 8,0 s a 1,3 s, ver la §9.y de [`plans/decision-fase6.md`](decision-fase6.md). Queda como opcional, si la medida lo pide: formato de tuplas, precalcular el texto de búsqueda y dejar de publicar `entities.json` si no se ofrece como descarga
+- [x] **6.2** `build-web.js` genera `listado/` y `detalle/` (N = 500) a partir de los ficheros por año, con las listas de campos en una configuración compartida ([#63](https://github.com/albus-quinctus/ContratosCAM/pull/63))
+- [x] **6.3** `datos.js` carga el listado en lugar de los ficheros completos; la ficha pide el trozo de detalle al abrir ([#63](https://github.com/albus-quinctus/ContratosCAM/pull/63))
+- [x] **6.4** Modal del ranking y exportación CSV con detalle bajo demanda — medidas de 6.2 a 6.4 en la §9.x de [`plans/decision-fase6.md`](decision-fase6.md): con 4G y CPU 6× la tabla pasa de 8,0 s a 5,8 s, por encima de los 3 s de NF-02 ([#63](https://github.com/albus-quinctus/ContratosCAM/pull/63))
+- [x] **6.5** (W5) Resumen precalculado de la portada (`data/web/resumen.json`) y Chart.js servido desde el propio sitio y cargado al verse — con 4G y CPU 6× la tabla pasa de 8,0 s a 1,3 s, ver la §9.y de [`plans/decision-fase6.md`](decision-fase6.md) ([#93](https://github.com/albus-quinctus/ContratosCAM/pull/93)). No se han hecho, y quedan como opcionales si la medida lo pide: formato de tuplas, precalcular el texto de búsqueda y dejar de publicar `entities.json` si no se ofrece como descarga
+- [x] Listados por columnas con el objeto aparte y resumen del ranking precalculado ([#112](https://github.com/albus-quinctus/ContratosCAM/pull/112)), y fichas más ligeras ([#125](https://github.com/albus-quinctus/ContratosCAM/pull/125))
 - [ ] Migrar a Turso — aplazado: solo si se cumple un disparador de la §6 de [`plans/decision-fase6.md`](decision-fase6.md)
   - [ ] Crear cuenta en [Turso](https://turso.tech) y configurar base de datos
   - [ ] Añadir `@libsql/client` como dependencia
   - [ ] Modificar `scripts/import-db.js` para insertar en Turso
-  - [ ] Modificar `cargarDatos()` en `src/web/js/app.js` para usar el cliente libsql
+  - [ ] Modificar `cargarContratos()` en `src/web/js/datos.js` para usar el cliente libsql
   - [ ] Configurar el token de solo lectura como variable de entorno en GitHub Actions
   - [ ] Implementar paginación server-side para datasets grandes
   - [ ] Implementar búsqueda full-text con FTS5 de SQLite
@@ -310,8 +317,8 @@ Esta fase se activó al superar los umbrales iniciales (JSON de más de ~20 MB o
 ### FASE 7 — Pulido, Difusión y Portfolio
 > Que quede bien para enseñarlo y que llegue a quien lo necesita
 
-- [ ] Diseño visual cuidado (revisar tipografía, espaciado, colores)
-- [x] Añadir página "Sobre este proyecto" con:
+- [x] Diseño visual cuidado (revisar tipografía, espaciado, colores): diseño de periódico ([#88](https://github.com/albus-quinctus/ContratosCAM/pull/88))
+- [x] Añadir página "Sobre este proyecto" (hoy «Datos y metodología», `datos.html`; [#134](https://github.com/albus-quinctus/ContratosCAM/pull/134)) con:
   - [x] Explicación del objetivo cívico
   - [x] Metodología de obtención y procesamiento de datos
   - [x] Cómo contribuir o reportar errores
@@ -319,13 +326,21 @@ Esta fase se activó al superar los umbrales iniciales (JSON de más de ~20 MB o
 - [x] Añadir meta tags Open Graph completos para redes sociales
 - [ ] Registrar dominio propio (ej. `contratoscam.es`) — opcional
 - [x] README completo con capturas de pantalla de la web en producción
+- [x] Accesibilidad WCAG 2.2 AA ([#86](https://github.com/albus-quinctus/ContratosCAM/pull/86))
+- [x] Idiomas de cada página para buscadores y redes (`hreflang`, [#87](https://github.com/albus-quinctus/ContratosCAM/pull/87))
+- [x] Búsqueda guardada en la URL y «Avisar de un error» en la ficha ([#100](https://github.com/albus-quinctus/ContratosCAM/pull/100))
+- [x] Calidad del dato visible ([#102](https://github.com/albus-quinctus/ContratosCAM/pull/102))
+- [x] `sitemap.xml`, `robots.txt`, página 404 y `canonical` ([#122](https://github.com/albus-quinctus/ContratosCAM/pull/122))
+- [x] Web más fácil: pestaña de administraciones en el ranking ([#137](https://github.com/albus-quinctus/ContratosCAM/pull/137)), avisos de contratos nuevos ([#138](https://github.com/albus-quinctus/ContratosCAM/pull/138)), palabras técnicas explicadas ([#139](https://github.com/albus-quinctus/ContratosCAM/pull/139)) y nuevo selector de años ([#140](https://github.com/albus-quinctus/ContratosCAM/pull/140))
+- [ ] Publicar la release v1.0.0 (cuando se decida)
+- [ ] Dar de alta la web en Google Search Console
 - [ ] **Puerta de calidad para la difusión**: el artículo, el contacto con periodistas y la publicación en comunidades esperan a que se cumpla todo (cómo se comprueba cada condición, en [`plans/difusion.md`](difusion.md))
   - [x] Procedimientos según la lista CODICE 2.13, con los datos corregidos, publicados en `main`
   - [x] DNI y NIE de las personas físicas enmascarados como recomienda la AEPD, publicados en `main`
   - [x] Primera publicación `develop` → `main` ([`plans/proceso-publicacion.md`](proceso-publicacion.md))
-  - [x] Limitaciones visibles en "Sobre", incluida la ausencia de los contratos menores
-  - [ ] Cifras de los documentos desde una fuente única ([`docs/estado-datos.md`](../docs/estado-datos.md))
-  - [ ] Canal de correcciones (plantilla de issue "Error en los datos") y registro público ([`docs/correcciones.md`](../docs/correcciones.md)), publicados en `main`
+  - [x] Limitaciones visibles en "Sobre" (hoy «Datos y metodología»). Los contratos menores, que faltaban, se incluyen desde el 28-12-2026 ([#101](https://github.com/albus-quinctus/ContratosCAM/pull/101), [#106](https://github.com/albus-quinctus/ContratosCAM/pull/106)); su histórico llega con la recarga
+  - [x] Cifras de los documentos desde una fuente única ([`docs/estado-datos.md`](../docs/estado-datos.md)) ([#84](https://github.com/albus-quinctus/ContratosCAM/pull/84))
+  - [ ] Canal de correcciones (plantilla de issue "Error en los datos") y registro público ([`docs/correcciones.md`](../docs/correcciones.md)), publicados en `main` ([#85](https://github.com/albus-quinctus/ContratosCAM/pull/85)). Falta que cada fichero de `scripts/correcciones/` tenga su entrada en el registro: no la tienen 005, 006, 007, 008, 009 y 015
 - [ ] Escribir un artículo explicando el proyecto (para LinkedIn, blog o prensa)
 - [ ] Contactar con periodistas de datos o medios interesados en transparencia
 - [ ] Publicar en comunidades de datos abiertos y periodismo de datos
@@ -335,24 +350,50 @@ Esta fase se activó al superar los umbrales iniciales (JSON de más de ~20 MB o
 ---
 
 ### Plan de mejora de diciembre de 2026
-> Correcciones y saneamiento antes de la v1.0 (propuestas 1 a 24 del plan de mejora del 23-12-2026)
+> Correcciones y saneamiento antes de la v1.0: las 35 propuestas del plan de mejora del 23-12-2026 y su estado
 
-- [x] **1** Procedimientos de PLACSP según la lista CODICE 2.13, con `procedimiento_codigo`, test contra la lista oficial y los datos corregidos ([`docs/correcciones.md`](../docs/correcciones.md))
-- [x] **2** Contratos menores medidos (sindicación 1143, [`docs/fuentes-datos.md`](../docs/fuentes-datos.md)) y aviso en "Sobre" de que no se incluyen
-- [x] **3** Primera publicación `develop` → `main` y proceso fijo ([`plans/proceso-publicacion.md`](proceso-publicacion.md))
-- [x] **4** Estado de la Fase 6 al día
-- [x] **5** Ramas `tarea/*` y un dueño por fichero caliente ([`plans/proceso-trabajo.md`](proceso-trabajo.md))
-- [x] **6** Acciones de los workflows fijadas por SHA
-- [x] **7** DNI y NIE de las personas físicas enmascarados en todo lo publicado, con identificador propio y test que falla si queda alguno
-- [x] **8** Tabla propia de procedimientos de TED (`PROCEDIMIENTOS_TED`), sin recurrir a la de PLACSP
-- [x] **9** Aviso de estados del XML desconocidos, test de estados contra CODICE y aviso de posibles duplicados
-- [x] **10** Campo `origen_fecha_publicacion` (`anuncio` o `respaldo`)
-- [x] **11** `npm run check` antes de la actualización semanal y umbral de caída del total en `validate.js`
-- [x] **13** Puerta de calidad para la difusión (Fase 7), plantilla "Error en los datos" y registro de correcciones
-- [x] **14** Utilidades compartidas de la web en `src/web/js/comun.js`
-- [x] **18** Fixtures reales de PLACSP con test dorado (los de TED quedan pendientes)
+- [x] **1** Procedimientos de PLACSP según la lista CODICE 2.13, con `procedimiento_codigo`, test contra la lista oficial y los datos corregidos ([`docs/correcciones.md`](../docs/correcciones.md)) — [#73](https://github.com/albus-quinctus/ContratosCAM/pull/73)
+- [x] **2** Contratos menores medidos (sindicación 1143, [`docs/fuentes-datos.md`](../docs/fuentes-datos.md)) y aviso de que no se incluían, ya sustituido porque se incluyen (propuesta 27) — [#74](https://github.com/albus-quinctus/ContratosCAM/pull/74)
+- [x] **3** Primera publicación `develop` → `main` y proceso fijo ([`plans/proceso-publicacion.md`](proceso-publicacion.md)) — [#77](https://github.com/albus-quinctus/ContratosCAM/pull/77)
+- [x] **4** Estado de la Fase 6 al día — [#75](https://github.com/albus-quinctus/ContratosCAM/pull/75)
+- [x] **5** Ramas `tarea/*` y un dueño por fichero caliente ([`plans/proceso-trabajo.md`](proceso-trabajo.md)) — [#76](https://github.com/albus-quinctus/ContratosCAM/pull/76)
+- [x] **6** Acciones de los workflows fijadas por SHA — [#72](https://github.com/albus-quinctus/ContratosCAM/pull/72)
+- [x] **7** DNI y NIE de las personas físicas enmascarados en todo lo publicado, con identificador propio y test que falla si queda alguno — [#81](https://github.com/albus-quinctus/ContratosCAM/pull/81), [#96](https://github.com/albus-quinctus/ContratosCAM/pull/96)
+- [x] **8** Tabla propia de procedimientos de TED (`PROCEDIMIENTOS_TED`), sin recurrir a la de PLACSP — commit `8c79546` (entró en develop con el merge b662924, sin PR)
+- [x] **9** Aviso de estados del XML desconocidos, test de estados contra CODICE y aviso de posibles duplicados — commit `8c79546`, [#90](https://github.com/albus-quinctus/ContratosCAM/pull/90)
+- [x] **10** Campo `origen_fecha_publicacion` (`anuncio` o `respaldo`); el histórico espera a la recarga — commit `8c79546`
+- [x] **11** `npm run check` antes de la actualización semanal y umbral de caída del total en `validate.js` — commit `8c79546`
+- [x] **12** Fuente única de cifras ([`docs/estado-datos.md`](../docs/estado-datos.md)) e informe de riesgos con el estado de cada hallazgo — [#84](https://github.com/albus-quinctus/ContratosCAM/pull/84)
+- [x] **13** Puerta de calidad para la difusión (Fase 7), plantilla "Error en los datos" y registro de correcciones — [#85](https://github.com/albus-quinctus/ContratosCAM/pull/85)
+- [x] **14** Utilidades compartidas de la web en `src/web/js/comun.js` — [#79](https://github.com/albus-quinctus/ContratosCAM/pull/79)
+- [x] **15** Accesibilidad WCAG 2.2 AA — [#86](https://github.com/albus-quinctus/ContratosCAM/pull/86)
+- [x] **16** Idiomas de cada página para buscadores y redes (`hreflang`, `og:locale`) — [#87](https://github.com/albus-quinctus/ContratosCAM/pull/87)
+- [x] **17** Diseño de periódico — [#88](https://github.com/albus-quinctus/ContratosCAM/pull/88)
+- [x] **18** Fixtures reales de PLACSP y de TED con test dorado — commit `8c79546` (PLACSP) y [#89](https://github.com/albus-quinctus/ContratosCAM/pull/89) (TED)
+- [x] **19** La adjudicación se fusiona como un bloque — [#83](https://github.com/albus-quinctus/ContratosCAM/pull/83)
+- [ ] **20** Comprobación de tipos (`checkJs` o norma) — en estudio
+- [x] **21** Portada con `resumen.json` precalculado y Chart.js servido desde el sitio — [#93](https://github.com/albus-quinctus/ContratosCAM/pull/93)
+- [x] **22** Estado de la búsqueda en la URL — [#100](https://github.com/albus-quinctus/ContratosCAM/pull/100)
+- [x] **23** «Avisar de un error» en la ficha — [#100](https://github.com/albus-quinctus/ContratosCAM/pull/100)
+- [x] **24** Calidad del dato visible (cuántos contratos tienen cada campo) — [#102](https://github.com/albus-quinctus/ContratosCAM/pull/102)
+- [x] **25** Campos nuevos de PLACSP: plazo de ofertas, tramitación, PYME, ofertas extremas y DIR3 — [#97](https://github.com/albus-quinctus/ContratosCAM/pull/97)
+- [x] **26** Indicadores de contratación con su cobertura (`indicadores.json`) — [#99](https://github.com/albus-quinctus/ContratosCAM/pull/99)
+- [x] **27** Contratos menores de PLACSP (sindicación 1143), desde el 28-12-2026; lo anterior llega con la recarga — [#101](https://github.com/albus-quinctus/ContratosCAM/pull/101)
+- [ ] **28** Recarga del histórico desde Actions — preparada, sin ejecutar; va tras publicar en `main` — [#103](https://github.com/albus-quinctus/ContratosCAM/pull/103)
+- [x] **29** Fichas de organismo y de empresa — [#114](https://github.com/albus-quinctus/ContratosCAM/pull/114), [#123](https://github.com/albus-quinctus/ContratosCAM/pull/123)
+- [x] **30** Página Datos con descargas y diccionario de columnas (sin la descarga OCDS) — [#115](https://github.com/albus-quinctus/ContratosCAM/pull/115)
+- [x] **31** Indicadores para revisar en la web, con las marcas de revisión — [#116](https://github.com/albus-quinctus/ContratosCAM/pull/116)
+- [x] **32** Feeds Atom de contratos nuevos: global, por organismo y por empresa — [#118](https://github.com/albus-quinctus/ContratosCAM/pull/118), [#138](https://github.com/albus-quinctus/ContratosCAM/pull/138)
+- [ ] **33** Exportación OCDS — parcial: `scripts/exportar-ocds.js` genera `data/ocds/` en local y no se publica; faltan el prefijo `ocid` registrado, el esquema `org-id` y la licencia — [#98](https://github.com/albus-quinctus/ContratosCAM/pull/98)
+- [x] **34** TED como fuente histórica, en vez de leer eForms — [#94](https://github.com/albus-quinctus/ContratosCAM/pull/94)
+- [ ] **35** Contraste con OpenTender y BquantFinance — abierto: la red del entorno de trabajo no permite esos dominios
 
-Quedan las propuestas 12, 15 a 17 y 19 a 24.
+Quedan:
+
+- **20**, comprobación de tipos: en estudio.
+- **28**, recarga del histórico: después de publicar en `main`.
+- **33**, exportación OCDS: faltan el prefijo `ocid`, el esquema `org-id` y la licencia.
+- **35**, contraste con OpenTender y BquantFinance: la red del entorno no permite esos dominios.
 
 ---
 

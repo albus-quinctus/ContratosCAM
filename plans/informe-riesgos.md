@@ -18,6 +18,8 @@
 
 > **Actualización (24-12-2026, `develop` en `b662924`):** la columna «Estado / PR» del resumen recoge lo resuelto desde este informe. Las cifras de cada hallazgo son las medidas el 13-12-2026 y no se reescriben; las actuales están en [`docs/estado-datos.md`](../docs/estado-datos.md).
 
+> **Actualización (2-1-2027):** las descripciones de las secciones A a D son las del 13-12-2026 y no describen cómo está hoy el código ni los datos. El estado vigente de cada hallazgo está en la columna «Estado / PR» del resumen.
+
 ---
 
 ## Resumen
@@ -25,24 +27,24 @@
 | Gravedad | Código | Problema | Alcance medido | Estado / PR |
 |---|---|---|---|---|
 | 🔴 Crítica | A1 | Contratos con lotes: todo el importe se atribuye a la empresa del primer lote | 5.712 contratos · **16.496 M€ (24 % del total)** mal repartidos en el ranking | Resuelto, #69 (`fa6c232`) |
-| 🔴 Crítica | B1 | Un NIF con errata parte a una misma empresa en varias | 105 nombres con más de un NIF (2.582 contratos); Philips, GE Healthcare, Palex, Roche… | Corregido en el código, #65 (`f5eb002`); sin volver a medir |
-| 🔴 Crítica | B2 | Un NIF erróneo añade alias de otra empresa y renombra sus contratos | 367 alias dudosos; casos confirmados (ARBITRADE → GESTIÓN DE MÁQUINAS) | Corregido en el código, #65 (`f5eb002`); sin verificar en los alias ya guardados |
+| 🔴 Crítica | B1 | Un NIF con errata parte a una misma empresa en varias | 105 nombres con más de un NIF (2.582 contratos); Philips, GE Healthcare, Palex, Roche… | Corregido en el código, #65 (`f5eb002`), [#108](https://github.com/albus-quinctus/ContratosCAM/pull/108) y [#124](https://github.com/albus-quinctus/ContratosCAM/pull/124) (erratas revisadas a mano); sin volver a medir |
+| 🔴 Crítica | B2 | Un NIF erróneo añade alias de otra empresa y renombra sus contratos | 367 alias dudosos; casos confirmados (ARBITRADE → GESTIÓN DE MÁQUINAS) | Corregido en el código, #65 (`f5eb002`), [#108](https://github.com/albus-quinctus/ContratosCAM/pull/108), [#124](https://github.com/albus-quinctus/ContratosCAM/pull/124); sin verificar en los alias ya guardados |
 | 🟠 Alta | B3 | Nombres sin NIF asignados al azar entre varias empresas | 170 nombres ambiguos en el registro; 28 contratos (16 M€) | Resuelto, #65 |
-| 🟠 Alta | B4 | Organismos duplicados por variantes de nombre (distritos, hospitales…) | Decenas de casos; p. ej. 18 de los 21 distritos de Madrid, duplicados | Resuelto, #69 (`1e8f4c4`) |
-| 🟠 Alta | A2 | Posibles contratos duplicados entre cargas | 267 grupos con el mismo organismo, expediente y objeto | Aviso en `validate` (`8c79546`); los duplicados no se fusionan |
+| 🟠 Alta | B4 | Organismos duplicados por variantes de nombre (distritos, hospitales…) | Decenas de casos; p. ej. 18 de los 21 distritos de Madrid, duplicados | Resuelto, #69 (`1e8f4c4`); fichas de ayuntamiento ([#123](https://github.com/albus-quinctus/ContratosCAM/pull/123)) y categorías corregidas ([#124](https://github.com/albus-quinctus/ContratosCAM/pull/124)) |
+| 🟠 Alta | A2 | Posibles contratos duplicados entre cargas | 267 grupos con el mismo organismo, expediente y objeto | Aviso en `validate` (`8c79546`); las copias se marcan y no suman ([#90](https://github.com/albus-quinctus/ContratosCAM/pull/90)); sin lotes ni UTE repetidos ([#120](https://github.com/albus-quinctus/ContratosCAM/pull/120), [#127](https://github.com/albus-quinctus/ContratosCAM/pull/127), [#132](https://github.com/albus-quinctus/ContratosCAM/pull/132)) |
 | 🟠 Alta | A3 | Texto con entidades HTML sin decodificar (`&#xD;`, `&amp;`…) | 2.251 objetos y 3 adjudicatarios | Resuelto, #69 (`1e8f4c4`) y #80 |
 | 🟠 Alta | C1 | Ranking: el número junto a cada categoría está inflado | p. ej. «Ayuntamiento de Madrid (14.358)», cuando son 7.220 | Resuelto, #68 (`ac73550`) |
 | 🟠 Alta | C2 | Un filtro elegido se borra sin aviso al cambiar de años | Probado: de 9 resultados se pasa a 19.399 | Resuelto, #68 (`ac73550`) |
 | 🟠 Alta | C3 | Buscar o filtrar por fechas de años no cargados da «Sin resultados», sin pista | Probado con fechas de 2019 y con el expediente 3770/2023 | Resuelto, #68 (`ac73550`) |
 | 🟡 Media | A4 | La «fecha de publicación» de PLACSP puede no ser la de la licitación | En 43.120 contratos es posterior a la adjudicación | Parcial: `origen_fecha_publicacion` en el código (`8c79546`); el histórico espera a la recarga |
-| 🟡 Media | A5 | Estados incoherentes | 263 «adjudicado» sin adjudicatario; 14 «en evaluación» con adjudicatario | Pendiente: tarea 3.2 (fusionar la adjudicación como un bloque) |
-| 🟡 Media | A6 | Importes dudosos | Acuerdos marco por 10.766 M€; 55 contratos con el importe por encima del doble del valor estimado; 373 contratos de menos de 10 € | Marcado sin corregir importes, #70 (`36b26d8`) |
-| 🟡 Media | B5 | NIF de persona física en sociedades y NIF de relleno | 19 sociedades con DNI; `A00000000`, `I99999999` y NIF parcialmente tachados (`XXXXX665H`) | Resuelto, #81 (DNI y NIE enmascarados) y #65 (NIF de relleno) |
+| 🟡 Media | A5 | Estados incoherentes | 263 «adjudicado» sin adjudicatario; 14 «en evaluación» con adjudicatario | Tratado: la adjudicación se fusiona como un bloque ([#83](https://github.com/albus-quinctus/ContratosCAM/pull/83)) y lo cerrado sin adjudicatario se separa de lo que está en licitación ([#150](https://github.com/albus-quinctus/ContratosCAM/pull/150)); sin volver a medir |
+| 🟡 Media | A6 | Importes dudosos | Acuerdos marco por 10.766 M€; 55 contratos con el importe por encima del doble del valor estimado; 373 contratos de menos de 10 € | Marcado sin corregir importes, #70 (`36b26d8`), [#90](https://github.com/albus-quinctus/ContratosCAM/pull/90) y [#150](https://github.com/albus-quinctus/ContratosCAM/pull/150) |
+| 🟡 Media | B5 | NIF de persona física en sociedades y NIF de relleno | 19 sociedades con DNI; `A00000000`, `I99999999` y NIF parcialmente tachados (`XXXXX665H`) | Resuelto, [#81](https://github.com/albus-quinctus/ContratosCAM/pull/81) y [#96](https://github.com/albus-quinctus/ContratosCAM/pull/96) (DNI y NIE enmascarados) y #65 (NIF de relleno) |
 | 🟡 Media | C4 | Los selectores de tipo y de procedimiento muestran claves internas, también en inglés | `negociado_sin_publicidad`, `basado_acuerdo_marco`… | Resuelto, #68 (`ac73550`) |
 | 🟡 Media | C5 | Combinaciones de filtros vacías sin aviso; importe mínimo mayor que el máximo | Probado | Parcial, #68 (avisa si el mínimo supera al máximo) |
 | 🔵 Baja | A7 | Campos que el código ya extrae pero que los datos de develop aún no traen | `fecha_formalizacion` 0 %, `num_ofertas` 0,1 % | Pendiente: las cargas semanales los rellenarán; el histórico espera a la recarga |
-| 🔵 Baja | C6 | La selección no se guarda en la URL y «Limpiar filtros» no toca los años | — | Pendiente |
-| 🔵 Baja | D1 | Lógica de los selectores duplicada en `app.js` y `ranking.js`; resolver con pocos tests | C1 es un fallo de esa divergencia | Resuelto, #68 (`filtros.js`) y #79 (`comun.js`) |
+| 🔵 Baja | C6 | La selección no se guarda en la URL y «Limpiar filtros» no toca los años | — | Parcial: la selección, con los años, se guarda en la URL ([#100](https://github.com/albus-quinctus/ContratosCAM/pull/100)); «Limpiar filtros» sigue sin cambiar los años |
+| 🔵 Baja | D1 | Lógica de los selectores duplicada en `app.js` y `ranking.js`; resolver con pocos tests | C1 es un fallo de esa divergencia | Resuelto, #68 (`filtros.js`) y #79 (`comun.js`); utilidades de los tests compartidas ([#113](https://github.com/albus-quinctus/ContratosCAM/pull/113)) |
 
 ---
 
@@ -279,6 +281,8 @@ está en los datos. Y hay importes que se suman a otra empresa.
 contratos): si se infiere sobre alias contaminados, el error se propaga. Habría
 que arreglar B1 y B2 antes de ponerlo en marcha.
 
+*Nota (2-1-2027): ese plan se descartó el 25-12-2026 ([`nif-desde-contratos.md`](nif-desde-contratos.md)).*
+
 ### B3 🟠 Nombres ambiguos: el último gana
 
 - **El fallo:** el índice nombre → NIF se construye con un `Map`, y si dos NIF
@@ -311,6 +315,8 @@ La lista manual arregló Adif y otros casos, pero quedan variantes sin unificar:
   II».
 - 126 de 208 municipios tienen varios órganos de contratación (Pleno, Junta de
   Gobierno, Alcaldía). Hay que decidir si se agrupan por ayuntamiento.
+
+*Nota (2-1-2027): decidido y hecho: las fichas de ayuntamiento agrupan sus órganos de contratación ([#123](https://github.com/albus-quinctus/ContratosCAM/pull/123)).*
 
 ### B5 🟡 NIF de persona física y NIF de relleno
 
@@ -403,6 +409,8 @@ Los selectores de «Tipo» y «Procedimiento» muestran el valor crudo
 - En enero, «por defecto» serán el año nuevo, con pocos contratos, y el
   anterior. Es aceptable, pero conviene decidir si el criterio debe ser «los
   últimos 12 meses».
+
+*Nota (2-1-2027): el selector de años se rehízo ([#140](https://github.com/albus-quinctus/ContratosCAM/pull/140)); por defecto se siguen cargando los dos años más recientes.*
 
 ---
 

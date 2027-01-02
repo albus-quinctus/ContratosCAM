@@ -11,7 +11,7 @@
 | **Autor** | Albus Quinctus |
 | **Licencia** | MIT |
 | **URL objetivo** | `https://albus-quinctus.github.io/ContratosCAM` |
-| **Estado actual** | Fases 0–5d completadas; en curso, 5e (ampliación de cobertura) y 6 (JSON estático optimizado, Turso aplazado). Ver [`roadmap.md`](roadmap.md) |
+| **Estado actual** | Fases 0–6 completadas (la 5e, cerrada; en la 6, Turso aplazado); en curso, 7 (pulido y difusión). Ver [`roadmap.md`](roadmap.md) |
 
 ---
 
@@ -86,14 +86,14 @@ Una **web pública, gratuita y sin registro** que:
 | F-07 | Limpiar importes (texto con comas → float) | Alta |
 | F-08 | Normalizar fechas a ISO 8601 | Alta |
 | F-09 | Normalizar nombres de organismos | Media |
-| F-10 | Deduplicar contratos por expediente + organismo (cruce entre fuentes) | Alta |
+| F-10 | Identificar cada contrato por su URL de origen y marcar las publicaciones repetidas | Alta |
 | F-11 | Validar schema e integridad del JSON generado | Alta |
-| F-12 | Generar `contratos-normalizados.json` para el frontend | Alta |
+| F-12 | Generar los JSON por año y los datos de la web para el frontend | Alta |
 | F-13 | Importar datos a SQLite local para desarrollo | Media |
 | F-14 | Ejecutar pipeline automáticamente cada semana (GitHub Actions) | Alta |
-| F-15 | Descargar ficheros XML anuales del Registro de Contratos PLACE (histórico 2008–presente) | Alta |
-| F-16 | Parsear XML CODICE de PLACE y filtrar por CAM | Alta |
-| F-17 | Descargar datos de TED-UE vía API REST (contratos sobre umbrales europeos) | Media |
+| F-15 | ~~Descargar ficheros XML anuales del Registro de Contratos PLACE (histórico 2008–presente)~~ — No accesible; el histórico sale de los ZIP anuales de PLACSP | ~~Alta~~ N/A |
+| F-16 | ~~Parsear XML CODICE de PLACE y filtrar por CAM~~ — Se aplica a los ZIP de PLACSP | ~~Alta~~ N/A |
+| F-17 | Descargar datos de TED-UE vía API REST (contratos sobre umbrales europeos); hoy es una fuente histórica ([#94](https://github.com/albus-quinctus/ContratosCAM/pull/94)) | Media |
 | F-18 | Parsear JSON de TED y mapear al esquema normalizado | Media |
 | F-19 | Enriquecer contratos con datos TED: num_ofertas, criterios_adjudicacion | Media |
 
@@ -101,7 +101,7 @@ Una **web pública, gratuita y sin registro** que:
 
 | ID | Requisito | Prioridad |
 |----|-----------|-----------|
-| F-20 | Cargar datos desde JSON estático (Fase 1) o API (Fase 2) | Alta |
+| F-20 | Cargar datos desde JSON estático (la API con Turso está aplazada) | Alta |
 | F-21 | Búsqueda por texto libre (objeto, organismo, adjudicatario) | Alta |
 | F-22 | Filtro por tipo de contrato (obras, servicios, suministros, etc.) | Alta |
 | F-23 | Filtro por procedimiento (abierto, negociado, menor, etc.) | Alta |
@@ -125,7 +125,7 @@ Una **web pública, gratuita y sin registro** que:
 | F-40 | Deploy automático a GitHub Pages tras cada actualización de datos | Alta |
 | F-41 | Cron job semanal en GitHub Actions | Alta |
 | F-42 | Validación automática antes de publicar (CI gate) | Alta |
-| F-43 | Solo desplegar `src/web/` + `data/processed/` (no scripts internos) | Alta |
+| F-43 | Desplegar solo el sitio que genera `build-web.js` en `_site/`: `src/web/`, `data/processed/` (salvo `nif-cache.json`) y los datos generados para la web (`data/web/`, `data/descargas/`, `data/feeds/`); no scripts internos | Alta |
 
 ---
 
@@ -134,7 +134,7 @@ Una **web pública, gratuita y sin registro** que:
 | ID | Requisito | Criterio de aceptación |
 |----|-----------|------------------------|
 | NF-01 | **Accesibilidad** | Funciona sin registro, sin cookies, sin instalación |
-| NF-02 | **Rendimiento** | Carga inicial < 3s en conexión 4G con datos < 20 MB |
+| NF-02 | **Rendimiento** | Carga inicial < 3s en conexión 4G con datos < 20 MB. Con 4G y CPU 6× se cumple: 1,3 s (§9.y de [`decision-fase6.md`](decision-fase6.md)) |
 | NF-03 | **Seguridad** | XSS prevenido (escape de datos), sin scripts de CDN externos, sin datos de usuario |
 | NF-04 | **Auditabilidad** | Código fuente público, sin minificación, sin transpilación |
 | NF-05 | **Reproducibilidad** | Cualquiera con Node.js 20 puede ejecutar el pipeline y obtener los mismos datos |
@@ -173,60 +173,51 @@ Una **web pública, gratuita y sin registro** que:
 }
 ```
 
-> **Nota:** Los campos `num_ofertas` y `criterios_adjudicacion` son opcionales y solo se rellenan cuando el contrato se enriquece con datos de TED-UE (Fase 5c).
+> **Nota:** Los campos `num_ofertas` y `criterios_adjudicacion` son opcionales. `num_ofertas` viene de PLACSP ([#52](https://github.com/albus-quinctus/ContratosCAM/pull/52)) y de TED-UE (Fase 5c); `criterios_adjudicacion`, de TED-UE. El esquema completo está en `scripts/lib/esquema-contrato.js`.
 
 ### Valores permitidos
 
 | Campo | Valores |
 |-------|---------|
-| `tipo` | `obras`, `servicios`, `suministros`, `administrativo_especial`, `privado`, `otros` |
-| `procedimiento` | `abierto`, `abierto_simplificado`, `negociado`, `negociado_sin_publicidad`, `restringido`, `menor` |
-| `fuente` | `placsp`, `place_historico`, `ted_ue` |
+| `tipo` | `obras`, `servicios`, `suministros`, `administrativo_especial`, `privado`, `gestion_servicios_publicos`, `concesion_servicios`, `concesion_obras`, `colaboracion_publico_privada`, `patrimonial` (`scripts/lib/tipos.js`); sin valor (`null`) si la fuente no dice el tipo, p. ej. el código 999 |
+| `procedimiento` | `abierto`, `restringido`, `negociado`, `negociado_sin_publicidad`, `negociado_con_publicidad`, `dialogo_competitivo`, `menor`, `basado_acuerdo_marco`, `concurso_proyectos`, `abierto_simplificado`, `asociacion_innovacion`, `derivado_asociacion_innovacion`, `sistema_dinamico`, `licitacion_con_negociacion`, `abierto_simplificado_abreviado`, `normas_internas`, `otros` (`scripts/lib/procedimientos.js`) |
+| `fuente` | `placsp`, `placsp_agregadas`, `placsp_menores`, `ted_ue`, `place_historico`, `cam_transparencia`, `cam_datos_abiertos` (`scripts/lib/fuentes.js`) |
 
 ---
 
 ## 8. Arquitectura del Sistema
 
+El detalle y las decisiones técnicas están en [`arquitectura.md`](arquitectura.md).
+
 ```
 ┌─────────────────────────────────────────────────────────────────────┐
 │                        GITHUB ACTIONS (Cron semanal)                 │
 │                                                                     │
-│  ┌──────────┐   ┌─────────┐   ┌─────────────┐   ┌──────────────┐  │
-│  │download.js│──▶│ parse.js │──▶│transform.js │──▶│import-db.js  │  │
-│  └──────────┘   └─────────┘   └─────────────┘   └──────────────┘  │
-│       │                                                │            │
-│       ▼                                                ▼            │
-│  ┌─────────┐                                   ┌──────────────┐    │
-│  │data/raw/ │                                   │data/processed/│   │
-│  │CSV, XML  │                                   │    .json      │   │
-│  └─────────┘                                   └──────────────┘    │
-│                                                        │            │
-│                                              ┌─────────┘            │
-│                                              ▼                      │
-│                                     ┌────────────────┐              │
-│                                     │ validate.js    │              │
-│                                     │ (CI gate)      │              │
-│                                     └────────────────┘              │
+│  download.js ──▶ parse.js ──▶ transform.js ──▶ resolve-entities.js  │
+│       │                            │                   │            │
+│       ▼                            └─────────┬─────────┘            │
+│   data/raw/                                  ▼                      │
+│                                        data/trabajo/                │
 │                                              │                      │
 │                                              ▼                      │
-│                                     ┌────────────────┐              │
-│                                     │ Deploy Pages   │              │
-│                                     └────────────────┘              │
+│                     import-db.js ──▶ validate.js (CI gate)          │
+│                                              │                      │
+│                                              ▼                      │
+│                    publicar-datos.js ──▶ data/processed/            │
+│                                              │                      │
+│                                              ▼                      │
+│                        build-web.js ──▶ Deploy Pages                │
 └─────────────────────────────────────────────────────────────────────┘
                                                │
                                                ▼
 ┌─────────────────────────────────────────────────────────────────────┐
 │                        GITHUB PAGES (CDN global)                     │
 │                                                                     │
-│  ┌────────────────────────────────────────────────────────────────┐ │
-│  │ src/web/                                                        │ │
-│  │  ├── index.html          ← Página principal                    │ │
-│  │  ├── css/styles.css      ← Estilos responsive                  │ │
-│  │  └── js/app.js           ← Lógica (búsqueda, filtros, charts)  │ │
-│  │                                                                 │ │
-│  │ data/processed/                                                 │ │
-│  │  └── contratos-normalizados.json  ← Datos servidos como CDN    │ │
-│  └────────────────────────────────────────────────────────────────┘ │
+│  ├── index.html, ranking.html, organismo.html, datos.html           │
+│  ├── css/ y js/                  ← Lógica (búsqueda, filtros, ...)  │
+│  ├── data/processed/contratos/   ← Un JSON por año + indice.json    │
+│  └── data/web/                   ← Listados, detalle en trozos y    │
+│                                    resúmenes precalculados          │
 └─────────────────────────────────────────────────────────────────────┘
                                                │
                                                ▼
@@ -312,17 +303,19 @@ Una **web pública, gratuita y sin registro** que:
 
 | Fuente | Tipo de datos | Formato | Frecuencia actualización | Estado |
 |--------|--------------|---------|--------------------------|--------|
-| **PLACSP** (feed Atom) | Licitaciones recientes de todos los procedimientos, salvo los contratos menores | Atom/XML (CODICE) | Diaria | ✅ Activo |
+| **PLACSP** (feed Atom, perfiles del contratante) | Licitaciones recientes de los perfiles alojados en PLACSP | Atom/XML (CODICE) | Diaria | ✅ Activo |
+| **PLACSP** (plataformas agregadas, sindicación 1044) | Licitaciones de la plataforma propia de la Comunidad de Madrid | Atom/XML (CODICE) | Diaria | ✅ Activo |
+| **PLACSP** (contratos menores, sindicación 1143) | Contratos menores de los perfiles alojados en PLACSP | Atom/XML (CODICE) | Diaria | ✅ Activo (histórico pendiente de cargar) |
 | **PLACSP** (ZIP anuales) | Histórico desde 2017 | ZIP de Atom (CODICE) | Anual | ✅ Activo (Fase 5b) |
 | ~~PLACE (Registro de Contratos)~~ | ~~Contratos formalizados históricos~~ | ~~XML~~ | — | ❌ No accesible (URL con 404, agosto 2026) |
-| **TED-UE** (API v3 y paquetes mensuales) | Contratos sobre umbrales europeos con datos enriquecidos | XML (búsqueda en JSON) | Diaria | ✅ Activo (Fase 5c) |
+| **TED-UE** (API v3 y paquetes mensuales) | Contratos sobre umbrales europeos con datos enriquecidos | XML (búsqueda en JSON) | Sin actualización | ✅ Fuente histórica (Fase 5c) |
 | ~~Portal Transparencia CAM~~ | ~~Contratos menores~~ | ~~CSV~~ | — | ❌ No disponible |
 | ~~Datos Abiertos CAM~~ | ~~Datasets complementarios~~ | ~~CSV/JSON~~ | — | ❌ Solo agregados |
 
 ### Cobertura esperada
 
 - **Cobertura actual:** ver [`docs/estado-datos.md`](../docs/estado-datos.md).
-- **Contratos menores:** aún no se incluyen; se incorporarán los de todo el territorio de la Comunidad, entidades locales incluidas.
+- **Contratos menores:** se incluyen desde el 28-12-2026 los de los perfiles alojados en PLACSP, de todo el territorio de la Comunidad y entidades locales incluidas; el histórico se incorporará con la recarga. Los de la administración autonómica que contrata desde su propia plataforma no, porque PLACSP no los publica.
 
 ---
 
@@ -332,7 +325,7 @@ Una **web pública, gratuita y sin registro** que:
 - [x] Pipeline ETL ejecuta sin errores con datos reales
 - [x] JSON generado pasa validación de schema al 100% (0 errores; `npm run validate` solo avisa de que 2025.json y 2026.json superan 20 MB)
 - [x] Informe de completitud reproducible (`npm run completitud`), publicado en [`docs/estado-datos.md`](../docs/estado-datos.md)
-- [ ] Web carga en < 3 segundos (NF-02) — no se cumple con móvil: con 4G y CPU 6× la tabla tarda 5,8 s (escenario E de la §9.x de [`plans/decision-fase6.md`](decision-fase6.md), 13-12-2026); sin ralentizar, 0,6 s
+- [x] Web carga en < 3 segundos (NF-02) — con 4G y CPU 6× la tabla tarda 1,3 s (escenario E de la §9.y de [`plans/decision-fase6.md`](decision-fase6.md), 25-12-2026); el 13-12-2026 tardaba 5,8 s (§9.x) y, sin ralentizar, 0,6 s. No se ha medido en un móvil real
 - [x] 0 vulnerabilidades en `npm audit`
 - [x] Actualización semanal automática con verificación de salud y notificación de errores
 
@@ -356,7 +349,7 @@ Una **web pública, gratuita y sin registro** que:
 |--------|-------------|---------|------------|
 | Las URLs de descarga cambian sin aviso | Alta | Alto | Monitorizar en CI; alertar si falla la descarga |
 | Los formatos CSV/XML cambian su estructura | Media | Alto | Validación de schema; tests de regresión |
-| El volumen de datos supera lo manejable con JSON | Media | Medio | Migración planificada a Turso (Fase 6) |
+| El volumen de datos supera lo manejable con JSON | Media | Medio | Listado por año y detalle bajo demanda (Fase 6); migración a Turso aplazada |
 | GitHub Pages tiene límite de 1 GB | Baja | Medio | Monitorizar tamaño; comprimir JSON si necesario |
 | Datos de mala calidad (campos vacíos, duplicados) | Alta | Medio | Pipeline de limpieza robusto; reportes de completitud |
 | Cambios legales en reutilización de datos | Muy baja | Alto | Seguir legislación vigente; consultar si hay dudas |
@@ -376,9 +369,9 @@ Una **web pública, gratuita y sin registro** que:
 | **5b** ✅ | Histórico de PLACSP | Contratos desde 2017 en ficheros por año (ZIP anuales; el Registro PLACE no es accesible) |
 | **5c** ✅ | TED-UE | Contratos grandes enriquecidos con datos europeos |
 | **5d** ✅ | Estado del contrato y actualización incremental | Mostrar el ciclo de vida real de cada contrato |
-| **5e** | Ampliación de cobertura | Investigar fuentes adicionales para aumentar el dataset |
-| **6** | JSON estático optimizado (Turso aplazado) | Listado por año y detalle bajo demanda; Turso solo si se cumple un disparador |
-| **7** | Pulido y difusión | Dominio propio, artículo publicado, contacto con medios |
+| **5e** ✅ | Ampliación de cobertura (cerrada) | Investigar fuentes adicionales para aumentar el dataset |
+| **6** ✅ | JSON estático optimizado (Turso aplazado) | Listado por año y detalle bajo demanda; Turso solo si se cumple un disparador |
+| **7** (en curso) | Pulido y difusión | Dominio propio, artículo publicado, contacto con medios |
 
 ---
 
@@ -400,9 +393,9 @@ Una **web pública, gratuita y sin registro** que:
 |-------------|--------|-------------|
 | GitHub Pages | Bajo (servicio estable y gratuito) | Netlify, Cloudflare Pages |
 | GitHub Actions | Bajo (2.000 min/mes gratis) | GitLab CI, cron local |
-| PLACSP (fuente de datos — feed Atom) | Medio (puede cambiar URLs) | Ficheros XML anuales de PLACE |
-| PLACE (Registro de Contratos — XML anuales) | Bajo (ficheros estáticos publicados por Hacienda) | PLACSP como fallback |
-| TED-UE (API v3) | Bajo (API pública de la UE, estable) | Descarga bulk de TED |
+| PLACSP (fuente de datos — feed Atom) | Medio (puede cambiar URLs) | ZIP anuales de PLACSP (PLACE no es accesible) |
+| ~~PLACE (Registro de Contratos — XML anuales)~~ | No accesible | PLACSP |
+| TED-UE (API v3) | Bajo (API pública de la UE, estable) | Paquetes mensuales de TED (`scripts/descargar-paquetes-ted.js`) |
 | Chart.js CDN (jsdelivr) | Resuelto: se sirve desde el propio sitio | Servir localmente |
 
 ---
