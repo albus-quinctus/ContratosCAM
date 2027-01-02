@@ -1,9 +1,9 @@
 /**
  * scripts/lib/estados.js
  *
- * Estados de los contratos: valores, mapeo desde PLACSP y derivación del
- * estado. Fuente única de estos valores para el pipeline (transform.js,
- * update-estados.js, validate.js).
+ * Estados de los contratos: valores, mapeo desde PLACSP, derivación del
+ * estado y motivos de baja de las entradas del feed. Fuente única de estos
+ * valores para el pipeline (transform.js, validate.js).
  */
 
 /** Estados derivados de un contrato, tal como se guardan en `estado` */
@@ -60,6 +60,20 @@ export const ESTADOS_XML = Object.freeze({
   [CODIGO_ESTADO_XML.PRE]: ESTADO.ANUNCIO_PREVIO,
 });
 
+/** Motivos de baja de una entrada del feed (<at:comment type>, especificación de sindicación §3.1.2) */
+export const MOTIVO_BAJA = Object.freeze({
+  ANULADA: 'ANULADA',
+  CERRADA: 'CERRADA',
+});
+
+export const MOTIVOS_BAJA = Object.freeze(Object.values(MOTIVO_BAJA));
+
+/** Código de estado al que pasa el expediente con cada motivo; null: solo se anota */
+export const ESTADO_DE_BAJA = Object.freeze({
+  [MOTIVO_BAJA.ANULADA]: CODIGO_ESTADO_XML.ANUL,
+  [MOTIVO_BAJA.CERRADA]: null,
+});
+
 /**
  * Tipos de documento de TED (TD_DOCUMENT_TYPE) y el código de estado al que
  * equivale cada uno: adjudicado los que publican una adjudicación, un resultado
@@ -105,40 +119,6 @@ export const ESTADOS_TED = Object.freeze({
  * trata como en licitación: validate.js avisa de los valores que no están aquí.
  */
 export const ESTADOS_XML_CONOCIDOS = Object.freeze(Object.values(ESTADOS_XML));
-
-/**
- * Mapeo de textos de estado encontrados en el HTML de PLACSP
- * a los valores normalizados del modelo de datos.
- */
-export const ESTADOS_HTML = Object.freeze({
-  // Textos en español que aparecen en la ficha PLACSP
-  'publicada':                ESTADO.EN_LICITACION,
-  'en plazo':                 ESTADO.EN_LICITACION,
-  'admisión de solicitudes':  ESTADO.EN_LICITACION,
-  'en evaluación':            ESTADO.EN_EVALUACION,
-  'evaluación':               ESTADO.EN_EVALUACION,
-  'anuncio previo':           ESTADO.ANUNCIO_PREVIO,
-  'pre-adjudicada':           ESTADO.EN_EVALUACION,
-  'pre adjudicada':           ESTADO.EN_EVALUACION,
-  'adjudicada':               ESTADO.ADJUDICADO,
-  'adjudicado':               ESTADO.ADJUDICADO,
-  'formalizada':              ESTADO.FORMALIZADO,
-  'formalizado':              ESTADO.FORMALIZADO,
-  'resuelta':                 ESTADO.RESUELTO,
-  'resuelto':                 ESTADO.RESUELTO,
-  'anulada':                  ESTADO.ANULADO,
-  'anulado':                  ESTADO.ANULADO,
-  'desistida':                ESTADO.ANULADO,
-  'desierta':                 ESTADO.ANULADO,
-});
-
-/** Estados no terminales: los contratos en ellos son candidatos a actualizarse */
-export const ESTADOS_ACTIVOS = Object.freeze([
-  ESTADO.EN_LICITACION,
-  ESTADO.EN_EVALUACION,
-  ESTADO.ANUNCIO_PREVIO,
-  ESTADO_LEGACY.PUBLICADO,
-]);
 
 /**
  * Deriva el estado más probable de un contrato a partir de los datos disponibles.

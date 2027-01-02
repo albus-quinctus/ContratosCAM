@@ -76,5 +76,22 @@
       "caso": "contrato menor de fuera de la Comunidad de Madrid",
       "nota": "Institut Valencià de Conservació: el filtro la descarta"
     }
-  ]
+  ],
+  "bajas": {
+    "perfiles": [],
+    "agregadas": [
+      {
+        "ref": "https://contrataciondelestado.es/sindicacion/PlataformasAgregadasSinMenores/7221204",
+        "motivo": "CERRADA",
+        "caso": "baja CERRADA: expediente cerrado o archivado"
+      }
+    ],
+    "menores": [
+      {
+        "ref": "https://contrataciondelestado.es/sindicacion/datosAbiertosMenores/21031565",
+        "motivo": "ANULADA",
+        "caso": "baja ANULADA: el expediente pasa a anulado"
+      }
+    ]
+  }
 }

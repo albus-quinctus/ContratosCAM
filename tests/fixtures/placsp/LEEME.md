@@ -16,7 +16,8 @@ del Sector Público, que usa el test dorado (`scripts/_qa-dorado.js`).
 Descargadas el 2026-12-24 de `https://contrataciondelsectorpublico.gob.es/sindicacion/`:
 las tres primeras páginas del feed 643 y las dos primeras del 1044. La URL de
 cada feed está en el comentario de su fixture. La de menores es una sola página
-del feed 1143, descargada el 2026-12-25.
+del feed 1143, descargada el 2026-12-25. La cabecera de cada fixture y sus bajas
+salen de la primera página de cada feed descargada el 2027-01-02.
 
 Es información del sector público, reutilizable en las condiciones de la
 Ley 37/2007, de reutilización de la información del sector público. Fuente:
@@ -27,7 +28,10 @@ Plataforma de Contratación del Sector Público.
 - Cada entrada cubre un caso: varios lotes, UTE, contrato basado en un acuerdo
   marco, desierto, con ofertas, formalizado, publicado sin resultados, contrato
   menor, las tres fuentes y entradas de fuera de la Comunidad de Madrid.
-- Todas traen anuncios publicados (`ValidNoticeInfo`).
+- Dos bajas de entradas (`at:deleted-entry`), una `CERRADA` en agregadas y una
+  `ANULADA` en menores; el feed de perfiles no traía ninguna. No son de ninguna
+  de las entradas elegidas.
+- Todas las entradas traen anuncios publicados (`ValidNoticeInfo`).
 - Ninguna tiene como adjudicatario a una persona física.
 
 ## Anonimización
@@ -40,7 +44,9 @@ como texto y:
   `cac-place-ext:GeneralDocument`;
 - deja en `cac:WinningParty` solo `cac:PartyIdentification` y `cac:PartyName`;
 - sustituye cualquier DNI o NIE por el espécimen `99999999R`;
-- quita de la cabecera el enlace a la página siguiente y los avisos de borrado.
+- quita de la cabecera el enlace a la página siguiente y los avisos de borrado,
+  salvo las bajas elegidas en `seleccion.json` (clave `bajas`), que solo traen
+  el id de la entrada, la fecha y el motivo.
 
 `parse.js` no lee nada de lo que se quita. Los nombres de personas, teléfonos o
 correos escritos dentro de un texto libre no se detectan solos: hay que revisar

@@ -13,6 +13,9 @@
  */
 export const CAMPO_FECHA_ALTA = 'fecha_alta';
 
+/** Baja de la entrada del contrato en el feed, { motivo, fecha }; la anota la integración */
+export const CAMPO_BAJA_EN_ORIGEN = 'baja_en_origen';
+
 /** Campo donde se anota la versión de origen de los campos rellenados */
 export const CAMPO_ORIGEN = 'origen_campos';
 
