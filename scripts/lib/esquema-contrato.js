@@ -45,6 +45,39 @@ const REGLA = Object.freeze({
   MINIMO: 'minimo',
 });
 
+/** @typedef {(typeof TIPO_CAMPO)[keyof typeof TIPO_CAMPO]} TipoCampo */
+
+/**
+ * Lo que se pide de cada elemento de una lista.
+ * @typedef {{ tipo: TipoCampo, valores?: ReadonlyArray<string> }} Elementos
+ */
+
+/**
+ * Tabla de códigos de una fuente.
+ * @typedef {{ tabla: Readonly<Record<string, unknown>>, nombre: string, modulo: string }} TablaCodigos
+ */
+
+/**
+ * Reglas de un campo.
+ * @typedef {object} ReglasCampo
+ * @property {(typeof PASO)[keyof typeof PASO]} [paso]
+ * @property {boolean} [nulo]
+ * @property {(contrato: Readonly<Record<string, unknown>>) => boolean} [obligatorio] Sin tipar
+ *   como Contrato, cuyas claves salen de estas definiciones (sería circular)
+ * @property {string} [motivo]
+ * @property {boolean} [integridad]
+ * @property {ReadonlyArray<string>} [valores]
+ * @property {ReadonlyArray<string>} [conocidos]
+ * @property {Readonly<{ valido: (valor: string) => boolean, esperado: string }>} [formato]
+ * @property {number} [minimo]
+ * @property {Readonly<Elementos>} [elementos]
+ * @property {string} [acompanaA]
+ * @property {Readonly<Record<string, TablaCodigos | null>>} [tablas]
+ * @property {Readonly<Record<string, (valor: unknown) => string>>} [mensajes]
+ */
+
+/** @typedef {Readonly<ReglasCampo & { tipo: TipoCampo }>} DefinicionCampo */
+
 const FECHA_HORA_REGEX = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/; // toISOString
 const URL_REGEX = /^https?:\/\/.+/;
 const NIF_REGEX = /^[A-Z0-9]{8,10}$/;
@@ -64,7 +97,10 @@ const FORMATO = Object.freeze({
   TED_PUB: Object.freeze({ valido: valor => TED_PUB_REGEX.test(valor), esperado: 'NNNNNN-YYYY' }),
 });
 
-/** Cómo se reconoce y se nombra cada tipo de dato */
+/**
+ * Cómo se reconoce y se nombra cada tipo de dato
+ * @type {Readonly<Record<TipoCampo, Readonly<{ es: (valor: unknown) => boolean, nombre: string, conValor?: boolean }>>>}
+ */
 const COMPROBACION_TIPO = Object.freeze({
   [TIPO_CAMPO.TEXTO]: Object.freeze({ es: valor => typeof valor === 'string', nombre: 'string' }),
   [TIPO_CAMPO.NUMERO]: Object.freeze({ es: valor => typeof valor === 'number', nombre: 'number' }),
@@ -84,28 +120,31 @@ const SOLO_TED = contrato => contrato.fuente === FUENTE.TED;
 
 /**
  * Definición congelada de un campo. Admite null salvo que se diga lo contrario.
- * @param {string} tipo - Uno de TIPO_CAMPO
- * @param {object} [reglas] - obligatorio, motivo, integridad, valores,
+ * @param {TipoCampo} tipo - Uno de TIPO_CAMPO
+ * @param {ReglasCampo} [reglas] - obligatorio, motivo, integridad, valores,
  *   conocidos, formato, minimo, elementos, acompanaA, tablas y mensajes (texto
  *   propio de una regla, en lugar del general)
- * @returns {object}
+ * @returns {DefinicionCampo}
  */
 function campo(tipo, reglas = {}) {
   return Object.freeze({ tipo, paso: PASO.TRANSFORM, nulo: true, ...reglas });
 }
 
+/** @param {ReglasCampo} [reglas] */
 const texto = reglas => campo(TIPO_CAMPO.TEXTO, reglas);
+/** @param {ReglasCampo} [reglas] */
 const dia = reglas => texto({ formato: FORMATO.DIA, ...reglas });
-const importe = nombre => campo(TIPO_CAMPO.NUMERO, {
+const importe = (/** @type {string} */ nombre) => campo(TIPO_CAMPO.NUMERO, {
   minimo: 0,
   mensajes: { [REGLA.MINIMO]: valor => `'${nombre}' es negativo: ${valor}` },
 });
+/** @param {ReglasCampo} [reglas] */
 const entero = reglas => campo(TIPO_CAMPO.ENTERO, { minimo: 0, ...reglas });
 const booleano = () => campo(TIPO_CAMPO.BOOLEANO);
 
 /**
  * Tabla de códigos de una fuente.
- * @param {object} tabla
+ * @param {TablaCodigos['tabla']} tabla
  * @param {string} nombre
  * @param {string} modulo
  */
@@ -113,8 +152,8 @@ const tablaCodigos = (tabla, nombre, modulo) => Object.freeze({ tabla, nombre, m
 
 /**
  * Tablas de un código por fuente; las agregadas usan las de PLACSP.
- * @param {object} placsp
- * @param {object} ted
+ * @param {TablaCodigos | null} placsp
+ * @param {TablaCodigos | null} ted
  */
 const porFuente = (placsp, ted) => Object.freeze({
   [FUENTE.PLACSP]: placsp,
@@ -126,7 +165,7 @@ const porFuente = (placsp, ted) => Object.freeze({
 /**
  * Código de la fuente que acompaña a un valor traducido.
  * @param {string} campoCodigo - Un valor de CAMPO_CODIGO
- * @param {object} tablas - Resultado de porFuente
+ * @param {ReturnType<typeof porFuente>} tablas - Resultado de porFuente
  */
 const codigo = (campoCodigo, tablas) => texto({ acompanaA: CAMPO_DE_CODIGO[campoCodigo], tablas });
 
@@ -269,6 +308,15 @@ export const ESQUEMA_BAJA_EN_ORIGEN = Object.freeze({
   fecha: texto({ nulo: false, obligatorio: SIEMPRE, formato: FORMATO.FECHA_HORA }),
 });
 
+/*
+ * Registros que describen los esquemas: un campo mal escrito es un error de
+ * tipos. Sus valores quedan sin tipar (any) hasta que cada campo declare el suyo.
+ */
+
+/** @typedef {Partial<Record<keyof typeof ESQUEMA_CONTRATO, any>>} Contrato */
+/** @typedef {Partial<Record<keyof typeof ESQUEMA_LOTE, any>>} Lote */
+/** @typedef {Partial<Record<keyof typeof ESQUEMA_BAJA_EN_ORIGEN, any>>} BajaEnOrigen */
+
 /** Nombres de los campos del contrato, en orden */
 export const CAMPOS_ESQUEMA = Object.freeze(Object.keys(ESQUEMA_CONTRATO));
 
@@ -286,7 +334,7 @@ function esAusente(valor) {
  * vacía solo cuentan como falta de dato en un campo de ese tipo: en un número
  * o en una lista, un '' es un dato de tipo incorrecto.
  * @param {*} valor
- * @param {string} tipo Uno de TIPO_CAMPO
+ * @param {TipoCampo} tipo Uno de TIPO_CAMPO
  * @returns {boolean}
  */
 function sinDato(valor, tipo) {
@@ -295,7 +343,7 @@ function sinDato(valor, tipo) {
 
 /**
  * Indica si un elemento de una lista no cumple lo que se pide de ellos.
- * @param {{ tipo: string, valores?: string[] }} elementos
+ * @param {Elementos} elementos
  * @param {*} elemento
  * @returns {boolean}
  */
@@ -307,6 +355,13 @@ function elementoInvalido({ tipo, valores }, elemento) {
  * Comprobaciones de un campo, en orden. `falla` recibe (definición, valor,
  * contrato) y `mensaje`, (nombre, valor, definición). Las que van detrás de
  * NULO solo se hacen si el campo tiene dato.
+ *
+ * @type {ReadonlyArray<{
+ *   regla: string,
+ *   conDato?: boolean,
+ *   falla: (definicion: DefinicionCampo, valor: unknown, contrato: Contrato | Lote | BajaEnOrigen) => boolean,
+ *   mensaje: (nombre: string, valor: unknown, definicion: DefinicionCampo) => string,
+ * }>}
  */
 const COMPROBACIONES = Object.freeze([
   {
@@ -332,22 +387,22 @@ const COMPROBACIONES = Object.freeze([
     regla: REGLA.VALORES,
     conDato: true,
     falla: ({ valores, elementos }, valor) => (elementos
-      ? valor.some(elemento => elementoInvalido(elementos, elemento))
-      : Boolean(valores && !valores.includes(valor))),
+      ? /** @type {unknown[]} */ (valor).some(elemento => elementoInvalido(elementos, elemento))
+      : Boolean(valores && !valores.includes(/** @type {string} */ (valor)))),
     mensaje: (nombre, valor, { elementos }) => (elementos
-      ? `'${nombre}' tiene valores inválidos: ${JSON.stringify(valor.filter(e => elementoInvalido(elementos, e)))}`
+      ? `'${nombre}' tiene valores inválidos: ${JSON.stringify(/** @type {unknown[]} */ (valor).filter(e => elementoInvalido(elementos, e)))}`
       : `'${nombre}' inválido: "${valor}"`),
   },
   {
     regla: REGLA.FORMATO,
     conDato: true,
-    falla: ({ formato }, valor) => Boolean(formato && !formato.valido(valor)),
+    falla: ({ formato }, valor) => Boolean(formato && !formato.valido(/** @type {string} */ (valor))),
     mensaje: (nombre, valor, { formato }) => `'${nombre}' formato inválido: "${valor}" (esperado: ${formato.esperado})`,
   },
   {
     regla: REGLA.MINIMO,
     conDato: true,
-    falla: ({ minimo }, valor) => minimo !== undefined && valor < minimo,
+    falla: ({ minimo }, valor) => minimo !== undefined && /** @type {number} */ (valor) < minimo,
     mensaje: (nombre, valor, { minimo }) => `'${nombre}' debe ser >= ${minimo}, es ${valor}`,
   },
 ]);
@@ -355,8 +410,8 @@ const COMPROBACIONES = Object.freeze([
 /**
  * Errores de un contrato respecto al esquema: como mucho uno por campo, el de
  * la primera regla que no cumple.
- * @param {object} contrato
- * @param {object} [esquema] - Definición de sus campos; la del contrato si no se indica
+ * @param {Contrato | Lote | BajaEnOrigen} contrato
+ * @param {Readonly<Record<string, DefinicionCampo>>} [esquema] - Definición de sus campos; la del contrato si no se indica
  * @returns {Array<{ mensaje: string, integridad: boolean }>} `integridad`: el
  *   error impide siempre publicar
  */
@@ -376,7 +431,7 @@ export function erroresDelEsquema(contrato, esquema = ESQUEMA_CONTRATO) {
 
 /**
  * Códigos de un contrato que no están en la tabla de la fuente de la que vienen.
- * @param {object} contrato
+ * @param {Contrato} contrato
  * @returns {Array<{ campoCodigo: string, codigo: string, fuente: string, nombreTabla: string, modulo: string }>}
  */
 export function codigosFueraDeTabla(contrato) {

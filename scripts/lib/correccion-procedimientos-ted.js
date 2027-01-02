@@ -25,6 +25,8 @@ import { PROCEDIMIENTOS_TED } from './procedimientos.js';
 import { CAMPO_CODIGO } from './origen-campos.js';
 import { CODIGO_POR_ETIQUETA_ANTIGUA, fuenteDelProcedimiento } from './correccion-procedimientos.js';
 
+/** @import { Contrato } from './esquema-contrato.js' */
+
 /**
  * Tabla antigua de TED de transform.js: código de TED → etiqueta guardada.
  * Es un dato congelado, como CODIGO_POR_ETIQUETA_ANTIGUA.
@@ -84,8 +86,8 @@ export const DEDUCCION_POR_ETIQUETA_ANTIGUA = Object.freeze(Object.fromEntries(
 
 /**
  * Corrige el procedimiento de un contrato de TED.
- * @param {object} contrato
- * @returns {object|null} El contrato corregido, o null si no hay nada que corregir
+ * @param {Contrato} contrato
+ * @returns {Contrato|null} El contrato corregido, o null si no hay nada que corregir
  */
 export function corregirProcedimientoTed(contrato) {
   if (fuenteDelProcedimiento(contrato) !== FUENTE.TED) return null;

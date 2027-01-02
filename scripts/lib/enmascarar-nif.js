@@ -242,7 +242,7 @@ const enmascararIdentificador = memorizar(calcularIdentificadorEnmascarado);
  * @returns {string}
  */
 function enmascararCadena(campo, texto) {
-  if (CAMPOS_NIF.includes(campo) || campo === CLAVE_DE_OBJETO) return enmascararTexto(enmascararIdentificador(texto));
+  if (CAMPOS_NIF.includes(/** @type {string} */ (campo)) || campo === CLAVE_DE_OBJETO) return enmascararTexto(enmascararIdentificador(texto));
   return enmascararTexto(texto);
 }
 
@@ -257,7 +257,7 @@ function enmascararCadena(campo, texto) {
  * @returns {*}
  */
 function recorrer(campo, valor, ruta, cambios) {
-  if (CAMPOS_SIN_ENMASCARAR.includes(campo)) return valor;
+  if (CAMPOS_SIN_ENMASCARAR.includes(/** @type {string} */ (campo))) return valor;
   if (Array.isArray(valor)) return valor.map((elemento, i) => recorrer(campo, elemento, `${ruta}[${i}]`, cambios));
   if (valor !== null && typeof valor === 'object') {
     return Object.fromEntries(Object.entries(valor).map(([clave, interior]) => {

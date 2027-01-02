@@ -105,10 +105,10 @@ export function sitemapWeb({ urlSitio, idiomas, paginas, organismos, ayuntamient
   const contenidos = [
     ...paginas.filter(pagina => !PAGINAS_REDIRIGIDAS.includes(pagina))
       .map(pagina => idioma => urlPagina(urlSitio, idioma, pagina)),
-    ...[
+    .../** @type {Array<[string, string[]]>} */ ([
       [EstadoUrl.PARAMETRO.ORGANISMO, organismos],
       [EstadoUrl.PARAMETRO.AYUNTAMIENTO, ayuntamientos],
-    ].flatMap(([parametro, nombres]) =>
+    ]).flatMap(([parametro, nombres]) =>
       nombres.map(nombre => idioma => urlFicha(urlSitio, idioma, parametro, nombre))),
   ];
   const entradas = contenidos.flatMap(urlEn => entradasUrl(idiomas, urlEn, fecha));

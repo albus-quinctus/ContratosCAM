@@ -9,6 +9,8 @@
  * validación (validate.js) la rechaza.
  */
 
+/** @import { Contrato, Lote } from './esquema-contrato.js' */
+
 /** Fecha sin hora (AAAA-MM-DD), con año, mes y día como grupos */
 export const FECHA_SOLO_DIA = /^(\d{4})-(\d{2})-(\d{2})$/;
 
@@ -54,8 +56,8 @@ export function esFechaImposible(fecha) {
 
 /**
  * Elementos con campos de fecha de un contrato: él mismo y cada lote.
- * @param {object} contrato
- * @returns {Array<{ prefijo: string, elemento: object }>}
+ * @param {Contrato} contrato
+ * @returns {Array<{ prefijo: string, elemento: Contrato|Lote }>}
  */
 function elementosConFechas(contrato) {
   const lotes = Array.isArray(contrato.lotes) ? contrato.lotes : [];
@@ -67,7 +69,7 @@ function elementosConFechas(contrato) {
 
 /**
  * Fechas imposibles de un contrato y de sus lotes.
- * @param {object} contrato
+ * @param {Contrato} contrato
  * @returns {Array<{ ruta: string, valor: string }>} Ruta del campo (p. ej.
  *   'fecha_adjudicacion' o 'lotes[0].fecha_adjudicacion') y su valor
  */
@@ -80,8 +82,8 @@ export function fechasImposibles(contrato) {
 
 /**
  * Anula (null) las fechas imposibles de un contrato y de sus lotes.
- * @param {object} contrato
- * @returns {object} El mismo contrato si no tiene ninguna; si no, una copia
+ * @param {Contrato} contrato
+ * @returns {Contrato} El mismo contrato si no tiene ninguna; si no, una copia
  *   con las mismas claves y esas fechas a null
  */
 export function anularFechasImposibles(contrato) {

@@ -168,7 +168,8 @@ npm run preview:web
 | `npm test` | Ejecuta todas las suites de pruebas (`scripts/_qa-*.js`): deduplicación, almacén de contratos, completitud, flujo de publicación y parseo de los feeds |
 | `npm run test:web` | Prueba de humo de la web con Playwright: construye el sitio, lo sirve en local y comprueba que cada página (también `/en/`) carga los datos sin errores |
 | `npm run lint` | Revisa el JavaScript con ESLint (reglas recomendadas: variables sin usar, globales sin definir, etc.) |
-| `npm run check` | Comprueba la sintaxis de todo el JavaScript (`node --check`), pasa `npm run lint` y ejecuta `npm test` |
+| `npm run tipos` | Comprueba con TypeScript los tipos de los JSDoc: `scripts/lib/` sin errores y el resto sin superar el tope |
+| `npm run check` | Comprueba la sintaxis de todo el JavaScript (`node --check`) y los tipos (`npm run tipos`), pasa `npm run lint` y ejecuta `npm test` |
 | `npm run etl` | Ejecuta todo el pipeline (download → parse → transform → resolve → import-db → validate) y muestra qué se publicaría |
 | `node scripts/medir-pasos.js <script>` | Ejecuta `npm run <script>` y apunta su duración; con `--resumen` muestra la tabla de tiempos (los workflows la publican en su resumen) |
 | `npm run capturas` | Regenera con Playwright las capturas de `docs/capturas/` y la imagen para compartir en redes (`src/web/img/compartir.png`); necesita el sitio servido en local (`npm run preview:web`) |
@@ -317,7 +318,7 @@ Los datos son de **dominio público** y su reutilización está amparada por la 
 ## 🛠️ Tecnologías
 
 - **ETL / Scripts:** Node.js 20+, `fast-xml-parser` v5, `sql.js`
-- **Calidad:** ESLint, tests propios del pipeline y prueba de humo de la web con Playwright
+- **Calidad:** ESLint, comprobación de tipos con TypeScript sobre JSDoc, tests propios del pipeline y prueba de humo de la web con Playwright
 - **Base de datos local:** SQLite (via `sql.js` — WebAssembly, sin compilación nativa)
 - **Base de datos en la nube (futura):** [Turso](https://turso.tech) (aplazada, ver [`plans/decision-fase6.md`](plans/decision-fase6.md))
 - **Frontend:** HTML5, CSS3, JavaScript Vanilla (sin frameworks)

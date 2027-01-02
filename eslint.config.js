@@ -22,6 +22,16 @@ export default [
       'prefer-const': 'error',
       'no-shadow': 'error',
       'no-implicit-coercion': 'error',
+      // Errores de lógica: retornos olvidados, comparaciones y bucles sin
+      // efecto, plantillas entre comillas normales y parámetros mal ordenados
+      'array-callback-return': 'error',
+      'no-self-compare': 'error',
+      'no-template-curly-in-string': 'error',
+      'no-unmodified-loop-condition': 'error',
+      'no-unreachable-loop': 'error',
+      'consistent-return': 'error',
+      'default-param-last': 'error',
+      'no-promise-executor-return': 'error',
     },
   },
   {

@@ -39,9 +39,23 @@ export const LISTA = Object.freeze({
 const URL_CODIF_TED = 'https://docs.ted.europa.eu/ODS/latest/reuse/_attachments/XML_schema_2.0.9/Codif_Data_R209.zip';
 
 /**
+ * Entrada de LISTAS_OFICIALES.
+ * @typedef {object} ListaOficial
+ * @property {(typeof LISTA)[keyof typeof LISTA]} id
+ * @property {string} nombre
+ * @property {string} version
+ * @property {(typeof FORMATO)[keyof typeof FORMATO]} formato
+ * @property {string} url
+ * @property {string} fichero
+ * @property {string} [entradaZip]
+ * @property {string[]} [filas]
+ */
+
+/**
  * Listas oficiales. `nombre` y `version` son los de la publicación, `fichero`
  * es la copia (relativa a tests/fixtures/) y, en las de TED, `entradaZip` es el
  * fichero dentro del ZIP y `filas` los elementos que llevan a cada código.
+ * @type {ReadonlyArray<Readonly<ListaOficial>>}
  */
 export const LISTAS_OFICIALES = Object.freeze([
   {
@@ -166,7 +180,7 @@ const LECTORES = Object.freeze({
     const valor = (fila, columna) => fila.Value.find(v => v['@_ColumnRef'] === columna).SimpleValue;
     return Object.fromEntries(xml['gc:CodeList'].SimpleCodeList.Row.map(fila => [valor(fila, 'code'), valor(fila, 'nombre')]));
   },
-  [FORMATO.TED]: (xml, { filas: [raiz, elemento] }) => Object.fromEntries(xml[raiz][elemento].map(fila => {
+  [FORMATO.TED]: (xml, /** @type {Readonly<ListaOficial>} */ { filas: [raiz, elemento] }) => Object.fromEntries(xml[raiz][elemento].map(fila => {
     const codigo = fila['@_code'];
     const nombre = fila.elem.find(e => e['@_lg'] === IDIOMA_TED)['#text'];
     // Cada nombre empieza por «código: »
@@ -190,7 +204,7 @@ export function decodificarXml(buffer) {
 /**
  * Códigos de una lista con su nombre en español.
  * @param {Buffer} buffer - Contenido del fichero de la lista
- * @param {object} lista - Entrada de LISTAS_OFICIALES
+ * @param {Readonly<ListaOficial>} lista - Entrada de LISTAS_OFICIALES
  * @returns {Record<string, string>}
  */
 export function leerLista(buffer, lista) {
@@ -199,7 +213,7 @@ export function leerLista(buffer, lista) {
 
 /**
  * Ruta de la copia de una lista.
- * @param {object} lista - Entrada de LISTAS_OFICIALES
+ * @param {Readonly<ListaOficial>} lista - Entrada de LISTAS_OFICIALES
  * @returns {string}
  */
 export function rutaCopia(lista) {

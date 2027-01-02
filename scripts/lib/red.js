@@ -40,6 +40,10 @@ const SUFIJO_PROVISIONAL = '.part';
 
 /** Respuesta con un código HTTP de error */
 class ErrorHttp extends Error {
+  /**
+   * @param {number} status
+   * @param {string} detalle
+   */
   constructor(status, detalle) {
     super(`HTTP ${status}: ${detalle}`);
     this.status = status;
@@ -91,25 +95,38 @@ function esReintentable(error) {
  */
 function mensajeDeError(error, timeoutMs) {
   if (error.name === ERROR_TIMEOUT) return `Timeout (>${timeoutMs / 1000}s)`;
-  return error.cause?.message ?? error.message;
+  return /** @type {Error | undefined} */ (error.cause)?.message ?? error.message;
 }
+
+/**
+ * Opciones de pedir: las de fetchConTimeout y las de los reintentos.
+ * @template T
+ * @typedef {RequestInit & {
+ *   timeoutMs: number,
+ *   leer?: (r: Response) => T | Promise<T>,
+ *   intentos?: number,
+ *   pausaMs?: number,
+ *   plazoMs?: number,
+ * }} OpcionesPedir
+ */
 
 /**
  * Pide una URL y lee la respuesta, reintentando con una espera creciente si
  * falla la conexión, el servidor o la lectura. Los errores del cliente (p. ej.
  * un 404) no se reintentan.
+ * @template [T=Response]
  * @param {string} url
- * @param {object} opciones - Las de fetchConTimeout y además:
- * @param {function(Response): *} [opciones.leer] - Lee y comprueba la respuesta; si lanza, se reintenta
- * @param {number} [opciones.intentos]
- * @param {number} [opciones.pausaMs]
- * @param {number} [opciones.plazoMs] - Tiempo total para todos los intentos: no se empieza uno si no
+ * @param {OpcionesPedir<T>} opciones - Además de las de fetch:
+ *   `timeoutMs`, tiempo máximo de cada intento;
+ *   `leer`, lee y comprueba la respuesta (si lanza, se reintenta);
+ *   `intentos` y `pausaMs`, y
+ *   `plazoMs`, tiempo total para todos los intentos: no se empieza uno si no
  *   queda para agotar su timeoutMs. Por defecto, sin plazo
- * @returns {Promise<*>} Lo que devuelva `leer`; sin él, la respuesta
+ * @returns {Promise<T>} Lo que devuelva `leer`; sin él, la respuesta
  * @throws {Error} Si fallan todos los intentos
  */
 export async function pedir(url, {
-  leer = response => response, intentos = INTENTOS, pausaMs = PAUSA_REINTENTO_MS, plazoMs = Infinity, ...peticion
+  leer = /** @type {(r: Response) => T} */ (response => response), intentos = INTENTOS, pausaMs = PAUSA_REINTENTO_MS, plazoMs = Infinity, ...peticion
 }) {
   const limite = Date.now() + plazoMs;
   for (let intento = 1; ; intento++) {
@@ -133,7 +150,7 @@ export async function pedir(url, {
  * Crea un fichero sin dejarlo nunca a medias: se produce con un nombre
  * provisional y solo recibe el definitivo cuando está completo.
  * @param {string} destino
- * @param {function(string): Promise<void>} producir - Escribe en la ruta provisional que recibe
+ * @param {(provisional: string) => Promise<void>} producir - Escribe en la ruta provisional que recibe
  */
 export async function crearAtomico(destino, producir) {
   const provisional = `${destino}${SUFIJO_PROVISIONAL}`;

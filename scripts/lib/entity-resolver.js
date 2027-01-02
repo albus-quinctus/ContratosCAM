@@ -40,6 +40,56 @@ import { esSociedadPorNombre, cifrasCoinciden, candidatosDeErrata, equivalencias
 import { REGLAS_ORGANISMO } from './organismos-conocidos.js';
 import { memorizar } from './memorizar.js';
 
+/** @import { Contrato } from './esquema-contrato.js' */
+
+/**
+ * Lo que identifica al adjudicatario de un contrato o de un lote.
+ * @typedef {{ adjudicatario: string, nif_adjudicatario?: string|null }} Adjudicacion
+ */
+
+/**
+ * Entrada del registro maestro, de una empresa o de un organismo.
+ * `fuente` es un valor de FUENTE_EMPRESA o de FUENTE_ORGANISMO.
+ * @typedef {{ nombre_canonico: string, aliases?: string[], fuente?: string }} EntradaRegistro
+ */
+
+/**
+ * Registro maestro de entidades (entities.json).
+ * @typedef {object} RegistroEntidades
+ * @property {Record<string, EntradaRegistro>} empresas - NIF o id de persona → empresa
+ * @property {Record<string, string>} aliases_sin_nif - Clave normalizada → NIF
+ * @property {Record<string, EntradaRegistro>} organismos - Clave → organismo
+ * @property {Record<string, string>} [nifs_equivalentes] - NIF secundario → NIF principal
+ */
+
+/**
+ * Contrato cuyo entity_id o adjudicatario cambia al resolverlo.
+ * @typedef {object} CambioResolucion
+ * @property {string} id
+ * @property {string|null} via - Valor de VIA_RESOLUCION
+ * @property {string|null} nif_adjudicatario
+ * @property {string|null} estado_nif
+ * @property {string|null} nombre_fuente
+ * @property {string|null} entity_id_antes
+ * @property {string|null} entity_id_despues
+ * @property {string|null} adjudicatario_antes
+ * @property {string|null} adjudicatario_despues
+ * @property {boolean} gana_original
+ * @property {string[]} candidatos
+ */
+
+/**
+ * Contrato que requiere revisión manual.
+ * @typedef {object} FilaRevision
+ * @property {string} id
+ * @property {string} adjudicatario
+ * @property {string|null} nif_adjudicatario
+ * @property {string|null} estado_nif
+ * @property {string} entity_id
+ * @property {string[]} candidatos
+ * @property {string} motivo - Valor de MOTIVO_REVISION
+ */
+
 // ─────────────────────────────────────────────────────────────────────────────
 // Funciones de normalización
 // ─────────────────────────────────────────────────────────────────────────────
@@ -95,7 +145,7 @@ export const claveEmpresa = memorizar(calcularClaveEmpresa);
 /**
  * Clave que identifica a la empresa adjudicataria de un contrato o de uno de
  * sus lotes: su NIF o, si no lo tiene, su nombre normalizado.
- * @param {{ adjudicatario: string, nif_adjudicatario?: string|null }} adjudicacion
+ * @param {Adjudicacion} adjudicacion
  * @returns {string}
  */
 export function claveAdjudicatario(adjudicacion) {
@@ -218,8 +268,8 @@ export const FUENTE_EMPRESA = Object.freeze({
  * código; las manuales y las demás se conservan.
  *
  * @param {Record<string, { nombre_canonico: string, aliases: string[] }>} conocidos - Organismos del código
- * @param {Record<string, object>} [guardados] - Organismos del registro guardado
- * @returns {Record<string, object>} Nuevo mapa; no modifica los argumentos
+ * @param {Record<string, EntradaRegistro>} [guardados] - Organismos del registro guardado
+ * @returns {Record<string, EntradaRegistro>} Nuevo mapa; no modifica los argumentos
  */
 export function mezclarOrganismos(conocidos, guardados = {}) {
   // clave del nombre → clave de la entrada del código que lo cubre
@@ -230,6 +280,7 @@ export function mezclarOrganismos(conocidos, guardados = {}) {
     }
   }
 
+  /** @type {Record<string, EntradaRegistro>} */
   const mezcla = {};
   for (const [propClave, org] of Object.entries(conocidos)) {
     const guardado = guardados[propClave];
@@ -298,7 +349,7 @@ const REGLAS_REVISION = Object.freeze([
  * Nombre del adjudicatario tal como lo publicó la fuente: el original si
  * se conservó al resolver y, si no, el que trae el contrato.
  *
- * @param {object} contrato
+ * @param {Contrato} contrato
  * @returns {string|null}
  */
 export function nombreDeFuente(contrato) {
@@ -389,9 +440,9 @@ function idNifNoFiable(nif, nombre) {
  * El NIF que queda en el contrato es provisional: hay que devolverle el suyo
  * antes de guardar y enmascararlo (ver lib/enmascarar-nif.js).
  *
- * @param {object[]} contratos
- * @param {object} [registro] - Registro maestro, para no reutilizar sus ids
- * @returns {{ contratos: object[], idPorNif: Map<string, string>, nuevas: number, reutilizadas: number, ambiguas: number }}
+ * @param {Contrato[]} contratos
+ * @param {Partial<RegistroEntidades>} [registro] - Registro maestro, para no reutilizar sus ids
+ * @returns {{ contratos: Contrato[], idPorNif: Map<string, string>, nuevas: number, reutilizadas: number, ambiguas: number }}
  *   `idPorNif` da el id de cada NIF completo y fiable; `ambiguas`, los grupos que
  *   casaban con más de una persona publicada (reciben un id nuevo)
  */
@@ -456,9 +507,9 @@ export function seudonimizarPersonas(contratos, registro = { empresas: {} }) {
  * cuyos nombres son todos de sociedad. Los aliases_sin_nif se recalculan en
  * construirRegistro.
  *
- * @param {object} registro - Registro maestro (no se modifica)
+ * @param {Partial<RegistroEntidades>} registro - Registro maestro (no se modifica)
  * @param {Map<string, string>} idPorNif - De seudonimizarPersonas
- * @returns {object} Nuevo registro
+ * @returns {Partial<RegistroEntidades>} Nuevo registro
  */
 export function quitarNifsPersonaDelRegistro(registro, idPorNif) {
   const empresas = {};
@@ -481,7 +532,7 @@ export function quitarNifsPersonaDelRegistro(registro, idPorNif) {
  * NIF no fiables y las claves de los nombres excluidos. Es la única fuente
  * de las agrupaciones por nombre (resolución y registro).
  *
- * @param {object} registro - Registro maestro (empresas y aliases_sin_nif)
+ * @param {Partial<RegistroEntidades>} registro - Registro maestro (empresas y aliases_sin_nif)
  * @param {ReadonlyArray<string>} [nombresExcluidos] - Nombres que nunca se asignan por nombre
  * @returns {Map<string, Set<string>>} clave de claveEmpresa → NIF
  */
@@ -521,10 +572,7 @@ export function indiceNifsPorNombre(registro, nombresExcluidos = NOMBRES_SIN_ASI
  */
 export class EntityResolver {
   /**
-   * @param {object} registro - Registro maestro de entidades (entities.json)
-   * @param {object} registro.empresas - Map NIF → { nombre_canonico, aliases[] }
-   * @param {object} registro.aliases_sin_nif - Map clave_normalizada → NIF
-   * @param {object} registro.organismos - Map clave → { nombre_canonico, aliases[] }
+   * @param {Partial<RegistroEntidades>} [registro] - Registro maestro de entidades (entities.json)
    * @param {object} [opciones]
    * @param {ReadonlyArray<string>} [opciones.nombresExcluidos] - Nombres que nunca se asignan por nombre
    */
@@ -656,13 +704,14 @@ export class EntityResolver {
  * manuales se conservan). Los aliases_sin_nif se recalculan desde cero en cada
  * ejecución y solo incluyen nombres que apuntan a un único NIF fiable.
  *
- * @param {object[]} contratos - Array de contratos normalizados
- * @param {object} registroExistente - Registro previo para preservar datos manuales
+ * @param {Contrato[]} contratos - Array de contratos normalizados
+ * @param {Partial<RegistroEntidades>|null} [registroExistente] - Registro previo para preservar datos manuales
  * @param {object} [opciones]
  * @param {ReadonlyArray<string>} [opciones.nombresExcluidos] - Nombres que nunca se asignan por nombre
- * @returns {object} Registro maestro actualizado
+ * @returns {RegistroEntidades} Registro maestro actualizado
  */
 export function construirRegistro(contratos, registroExistente = null, { nombresExcluidos = NOMBRES_SIN_ASIGNAR } = {}) {
+  /** @type {RegistroEntidades} */
   const registro = registroExistente
     ? JSON.parse(JSON.stringify(registroExistente))
     : { empresas: {}, aliases_sin_nif: {}, organismos: {} };
@@ -792,13 +841,13 @@ export function construirRegistro(contratos, registroExistente = null, { nombres
  * resultante difiere, guarda el de la fuente en `adjudicatario_original`. El
  * NIF del contrato nunca se modifica. Es idempotente.
  *
- * @param {object[]} contratos - Array de contratos normalizados
+ * @param {Contrato[]} contratos - Array de contratos normalizados
  * @param {EntityResolver} resolver - Instancia del resolver
  * @returns {{
- *   contratos: object[],
+ *   contratos: Contrato[],
  *   stats: { resueltos: number, agrupados: number, sinResolver: number, organismosNormalizados: number },
- *   cambios: object[],
- *   revision: object[]
+ *   cambios: CambioResolucion[],
+ *   revision: FilaRevision[]
  * }} `cambios` lista los contratos cuyo entity_id o adjudicatario cambian, o que
  *   ganan adjudicatario_original; `revision`, los que requieren revisión manual
  */
@@ -807,7 +856,9 @@ export function aplicarResolucion(contratos, resolver) {
   let agrupados = 0;
   let sinResolver = 0;
   let organismosNormalizados = 0;
+  /** @type {CambioResolucion[]} */
   const cambios = [];
+  /** @type {FilaRevision[]} */
   const revision = [];
 
   const resultado = contratos.map(c => {
@@ -904,7 +955,7 @@ export function aplicarResolucion(contratos, resolver) {
  * miembros_ute) a partir de su adjudicatario. Quita las marcas que ya no
  * correspondan, como las heredadas de otra versión del contrato.
  *
- * @param {object} contrato - Contrato a marcar (se modifica)
+ * @param {Contrato} contrato - Contrato a marcar (se modifica)
  * @returns {{ esUte: boolean, miembros: string[] }} Resultado de detectarUTE
  */
 export function marcarUTE(contrato) {

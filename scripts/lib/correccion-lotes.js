@@ -11,6 +11,8 @@
 import { sumarImportes } from './importes.js';
 import { UMBRAL_IMPORTE } from './marcas-importe.js';
 
+/** @import { Contrato, Lote } from './esquema-contrato.js' */
+
 /** Importes del contrato que se suman a partir de los lotes */
 const CAMPOS_IMPORTE = Object.freeze(['importe', 'importe_iva']);
 
@@ -36,8 +38,8 @@ function coinciden(a, b) {
 
 /**
  * Valor corregido de un importe del contrato.
- * @param {object} contrato
- * @param {object[]} unicos - Lotes sin repeticiones
+ * @param {Contrato} contrato
+ * @param {Lote[]} unicos - Lotes sin repeticiones
  * @param {string} campo - Uno de CAMPOS_IMPORTE
  * @returns {number|null}
  */
@@ -53,9 +55,9 @@ function importeCorregido(contrato, unicos, campo) {
 }
 
 /**
- * @param {object} contrato
- * @param {object[]} unicos - Sus lotes sin repeticiones
- * @returns {object|null} El contrato con ellos, o null si no se quita ninguno
+ * @param {Contrato} contrato
+ * @param {Lote[]} unicos - Sus lotes sin repeticiones
+ * @returns {Contrato|null} El contrato con ellos, o null si no se quita ninguno
  */
 export function conLotesSinRepetir(contrato, unicos) {
   if (unicos.length === contrato.lotes.length) return null;
@@ -68,8 +70,8 @@ export function conLotesSinRepetir(contrato, unicos) {
 
 /**
  * Fila del resumen de una corrección de adjudicaciones repetidas.
- * @param {object} original
- * @param {object} corregido
+ * @param {Contrato} original
+ * @param {Contrato} corregido
  * @returns {{ fuente: string, importe: string }}
  */
 export function cambioDeLotes(original, corregido) {

@@ -2,8 +2,8 @@
  * scripts/lib/comprobaciones.js
  *
  * Utilidades compartidas por los scripts que comprueban el código del
- * proyecto (ejecutar-tests.js, comprobar-sintaxis.js): ejecutan Node sobre
- * una lista de ficheros y resumen cuáles han fallado.
+ * proyecto (ejecutar-tests.js, comprobar-sintaxis.js, comprobar-tipos.js):
+ * ejecutan Node sobre una lista de ficheros y resumen cuáles han fallado.
  */
 
 import os from 'os';

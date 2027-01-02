@@ -12,9 +12,20 @@
  * principal puede cambiar con cada carga de datos.
  */
 
+/** @import { Contrato } from './esquema-contrato.js' */
+/** @import { Adjudicacion } from './entity-resolver.js' */
 import { claveDuplicado } from './clave-contrato.js';
 import { claveAdjudicatario } from './entity-resolver.js';
 import { ESTADO } from './estados.js';
+
+/** @typedef {Pick<Contrato, 'id' | 'fecha_publicacion' | 'url_origen'>} Publicacion */
+
+/**
+ * Campos que anotarDuplicados añade a un contrato.
+ * @typedef {{ duplicado_de?: string, caso_duplicado?: string, otras_publicaciones?: Publicacion[] }} AnotacionDuplicado
+ */
+
+/** @typedef {{ duplicado_de: string, caso: string, cuentaEnTotales: boolean }} ClasificacionCopia */
 
 /** Casos de copia */
 export const CASO_DUPLICADO = Object.freeze({
@@ -27,6 +38,11 @@ export const CASO_DUPLICADO = Object.freeze({
 /**
  * Casos en orden: cada copia es del primero que se cumple. `cuentaEnTotales`
  * indica si su importe se sigue sumando.
+ * @type {ReadonlyArray<{
+ *   caso: string,
+ *   cuentaEnTotales: boolean,
+ *   aplica: (copia: Contrato, principal: Contrato) => boolean,
+ * }>}
  */
 export const CASOS_DUPLICADO = Object.freeze([
   {
@@ -34,7 +50,8 @@ export const CASOS_DUPLICADO = Object.freeze([
     caso: CASO_DUPLICADO.COPIA_EXACTA,
     cuentaEnTotales: false,
     aplica: (copia, principal) => Boolean(copia.adjudicatario && principal.adjudicatario)
-      && claveAdjudicatario(copia) === claveAdjudicatario(principal)
+      && claveAdjudicatario(/** @type {Adjudicacion} */ (copia))
+        === claveAdjudicatario(/** @type {Adjudicacion} */ (principal))
       && copia.importe === principal.importe,
   },
   {
@@ -60,6 +77,7 @@ export const CASOS_DUPLICADO = Object.freeze([
 /**
  * Criterios para elegir el principal de un grupo, en orden: gana el de mayor
  * valor. Si empatan en todos, el de menor id.
+ * @type {ReadonlyArray<{ criterio: string, valor: (contrato: Contrato) => number | string }>}
  */
 export const CRITERIOS_PRINCIPAL = Object.freeze([
   { criterio: 'con_adjudicatario', valor: c => Number(Boolean(c.adjudicatario)) },
@@ -72,8 +90,8 @@ const CAMPOS_PUBLICACION = Object.freeze(['id', 'fecha_publicacion', 'url_origen
 
 /**
  * Orden de dos contratos como candidatos a principal.
- * @param {object} a
- * @param {object} b
+ * @param {Contrato} a
+ * @param {Contrato} b
  * @returns {number} Negativo si va antes `a`
  */
 function compararCandidatos(a, b) {
@@ -87,10 +105,11 @@ function compararCandidatos(a, b) {
 
 /**
  * Agrupa los contratos con la misma clave de posible duplicado y distinto id.
- * @param {object[]} contratos
- * @returns {object[][]} Grupos de dos o más contratos, con el principal primero
+ * @param {Contrato[]} contratos
+ * @returns {Contrato[][]} Grupos de dos o más contratos, con el principal primero
  */
 export function gruposDuplicados(contratos) {
+  /** @type {Map<string, Contrato[]>} */
   const porClave = new Map();
   for (const contrato of contratos) {
     const clave = claveDuplicado(contrato);
@@ -105,8 +124,8 @@ export function gruposDuplicados(contratos) {
 
 /**
  * Caso de cada copia de un grupo.
- * @param {object[]} grupo - De gruposDuplicados
- * @returns {Array<[string, { duplicado_de: string, caso: string, cuentaEnTotales: boolean }]>}
+ * @param {Contrato[]} grupo - De gruposDuplicados
+ * @returns {Array<[string, ClasificacionCopia]>}
  *   Pares id de la copia y su clasificación
  */
 function clasificarGrupo([principal, ...copias]) {
@@ -118,8 +137,8 @@ function clasificarGrupo([principal, ...copias]) {
 
 /**
  * Clasifica las copias de unos contratos.
- * @param {object[]} contratos
- * @returns {Map<string, { duplicado_de: string, caso: string, cuentaEnTotales: boolean }>} Por id de la copia
+ * @param {Contrato[]} contratos
+ * @returns {Map<string, ClasificacionCopia>} Por id de la copia
  */
 export function clasificarDuplicados(contratos) {
   return new Map(gruposDuplicados(contratos).flatMap(clasificarGrupo));
@@ -129,10 +148,11 @@ export function clasificarDuplicados(contratos) {
  * Campos que la web añade a los contratos publicados más de una vez. Las copias
  * que no suman llevan `duplicado_de` y `caso_duplicado`; ellas y su principal,
  * `otras_publicaciones`. Las copias a revisar se tratan como contratos aparte.
- * @param {object[]} contratos - Todos los contratos, de todos los años
- * @returns {Map<string, { duplicado_de?: string, caso_duplicado?: string, otras_publicaciones: object[] }>} Por id
+ * @param {Contrato[]} contratos - Todos los contratos, de todos los años
+ * @returns {Map<string, AnotacionDuplicado>} Por id
  */
 export function anotarDuplicados(contratos) {
+  /** @type {Map<string, AnotacionDuplicado>} */
   const anotaciones = new Map();
   for (const grupo of gruposDuplicados(contratos)) {
     const copias = new Map(clasificarGrupo(grupo).filter(([, { cuentaEnTotales }]) => !cuentaEnTotales));

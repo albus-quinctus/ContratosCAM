@@ -48,6 +48,7 @@ export const RESULTADOS_PLACSP = Object.freeze({
 /**
  * Resultados con los que no hay adjudicación. El desierto provisional no está:
  * aún puede cambiar.
+ * @type {ReadonlyArray<string>}
  */
 export const RESULTADOS_SIN_ADJUDICACION = Object.freeze([
   RESULTADO.DESIERTO,
