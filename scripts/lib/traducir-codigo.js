@@ -9,10 +9,11 @@
 
 /**
  * Traduce un código con su tabla de mapeo.
- * @param {Record<string, string>} tabla - Código de la fuente → valor guardado
+ * @template T
+ * @param {Readonly<Record<string, T>>} tabla - Código de la fuente → valor guardado
  * @param {string|null|undefined} codigo - Código tal como viene en la fuente
  * @param {Record<string, number>} [desconocidos] - Recuento de códigos que la tabla no conoce, por código
- * @returns {string|null} null si no hay código o la tabla no lo conoce
+ * @returns {T|null} null si no hay código o la tabla no lo conoce
  */
 export function traducirCodigo(tabla, codigo, desconocidos) {
   if (!codigo) return null;

@@ -18,6 +18,13 @@
  * contratos no llevan los datos necesarios.
  */
 
+/**
+ * @import { Contrato } from './esquema-contrato.js'
+ * @import { AnotacionDuplicado } from './duplicados.js'
+ * @import { ContratoWeb } from './datos-web.js'
+ * @import { ApiCalculosCAM } from './calculos-web.js'
+ */
+
 import { anioDe, ETIQUETA_SIN_FECHA } from './almacen-contratos.js';
 import { CalculosCAM, Comun } from './calculos-web.js';
 import { porcentaje, CAMPO_ADJUDICACION } from './completitud.js';
@@ -44,13 +51,33 @@ export const MEDIDA = Object.freeze({
 /** Campos de cada contrato que leen las reglas, además de los derivados del listado */
 const CAMPOS_INDICADORES = Object.freeze([...CAMPOS_LISTADO, 'num_ofertas']);
 
+/** @typedef {{ numerador: number, denominador: number, numero?: number }} Medicion */
+
+/**
+ * Regla de un indicador.
+ * @typedef {object} Regla
+ * @property {string} clave
+ * @property {string|null} referencia
+ * @property {(typeof MEDIDA)[keyof typeof MEDIDA]} medida
+ * @property {(c: ContratoWeb) => boolean} enUniverso
+ * @property {(c: ContratoWeb) => boolean} tieneDato
+ * @property {(conDato: ContratoWeb[], calculos: ApiCalculosCAM, contratos: ContratoWeb[]) => Medicion} medir
+ */
+
+/**
+ * Resultado de una regla.
+ * @typedef {Medicion & { pct: number, cobertura: { conDato: number, universo: number, pct: number },
+ *   publicable: boolean }} ResultadoIndicador
+ */
+
+/** @param {ContratoWeb} c */
 const conAdjudicatario = c => Boolean(c[CAMPO_ADJUDICACION.ADJUDICATARIO]);
 
 /**
  * Medida de los indicadores que cuentan contratos: cuántos de los que tienen el
  * dato cumplen la condición.
- * @param {(c: object) => boolean} predicado
- * @returns {(conDato: object[]) => { numerador: number, denominador: number }}
+ * @param {(c: ContratoWeb) => boolean} predicado
+ * @returns {(conDato: ContratoWeb[]) => Medicion}
  */
 const contarSi = predicado => conDato => ({
   numerador: conDato.filter(predicado).length,
@@ -62,9 +89,9 @@ const contarSi = predicado => conDato => ({
  * calcula con todos los contratos, no solo los evaluables: el denominador es el
  * importe adjudicado de las cifras de la portada y de las fichas. Los
  * adjudicatarios se agrupan como en el ranking, igual que la lista de la ficha.
- * @param {object[]} _conDato
- * @param {object} calculos - CalculosCAM
- * @param {object[]} contratos - Todos los del grupo
+ * @param {ContratoWeb[]} _conDato
+ * @param {ApiCalculosCAM} calculos - CalculosCAM
+ * @param {ContratoWeb[]} contratos - Todos los del grupo
  * @returns {{ numerador: number, denominador: number, numero: number }}
  *   `numero`: cuántos adjudicatarios se cuentan
  */
@@ -92,6 +119,7 @@ const reglaDeContratos = (clave, referencia) => {
  * código de la bandera roja de Open Contracting, si la tiene. La oferta única
  * se mide por contrato, no por lote (el contrato guarda el máximo de sus
  * lotes), así que se queda corta en los contratos con varios lotes.
+ * @type {ReadonlyArray<Regla>}
  */
 export const REGLAS_INDICADORES = Object.freeze([
   reglaDeContratos(INDICADOR.NO_COMPETITIVOS, null),
@@ -108,11 +136,10 @@ export const REGLAS_INDICADORES = Object.freeze([
 
 /**
  * Resultado de una regla sobre unos contratos.
- * @param {object} regla
- * @param {object[]} contratos - Vista compacta, sin copias
- * @param {object} calculos - CalculosCAM
- * @returns {{ numerador: number, denominador: number, pct: number,
- *   cobertura: { conDato: number, universo: number, pct: number }, publicable: boolean, numero?: number }}
+ * @param {Regla} regla
+ * @param {ContratoWeb[]} contratos - Vista compacta, sin copias
+ * @param {ApiCalculosCAM} calculos - CalculosCAM
+ * @returns {ResultadoIndicador}
  */
 function evaluar(regla, contratos, calculos) {
   const universo = contratos.filter(regla.enUniverso);
@@ -133,7 +160,11 @@ function evaluar(regla, contratos, calculos) {
   };
 }
 
-/** Resultado de todas las reglas sobre unos contratos, por clave. */
+/**
+ * Resultado de todas las reglas sobre unos contratos, por clave.
+ * @param {ContratoWeb[]} contratos
+ * @param {ApiCalculosCAM} calculos
+ */
 function evaluarTodas(contratos, calculos) {
   return Object.fromEntries(
     REGLAS_INDICADORES.map(regla => [regla.clave, evaluar(regla, contratos, calculos)]));
@@ -141,10 +172,10 @@ function evaluarTodas(contratos, calculos) {
 
 /**
  * Resultados por grupo de contratos.
- * @param {object[]} contratos
- * @param {(c: object) => string} grupoDe
- * @param {object} calculos - CalculosCAM
- * @returns {Object<string, ReturnType<typeof evaluarTodas>>}
+ * @param {ContratoWeb[]} contratos
+ * @param {(c: ContratoWeb) => string} grupoDe
+ * @param {ApiCalculosCAM} calculos - CalculosCAM
+ * @returns {Record<string, ReturnType<typeof evaluarTodas>>}
  */
 function evaluarPorGrupo(contratos, grupoDe, calculos) {
   const grupos = new Map();
@@ -157,14 +188,22 @@ function evaluarPorGrupo(contratos, grupoDe, calculos) {
     [...grupos].map(([grupo, delGrupo]) => [grupo, evaluarTodas(delGrupo, calculos)]));
 }
 
-/** @returns {object[]} Los contratos que cuentan para los indicadores, sin copias */
+/**
+ * @param {Array<Contrato & AnotacionDuplicado>} contratos
+ * @returns {ContratoWeb[]} Los contratos que cuentan para los indicadores, sin copias
+ */
 function vistaIndicadores(contratos) {
   return contratos
     .filter(c => !c.duplicado_de)
     .map(c => compactar(c, CAMPOS_INDICADORES, DERIVADOS_LISTADO));
 }
 
-/** @returns {Object<string, object>} Indicadores de cada grupo, sin los contratos sin clave */
+/**
+ * @param {ContratoWeb[]} vista
+ * @param {(c: ContratoWeb) => string|null} claveDe
+ * @param {ApiCalculosCAM} calculos
+ * @returns {ReturnType<typeof evaluarPorGrupo>} Indicadores de cada grupo, sin los contratos sin clave
+ */
 function porGrupoConClave(vista, claveDe, calculos) {
   return evaluarPorGrupo(vista.filter(c => claveDe(c)), claveDe, calculos);
 }
@@ -172,10 +211,10 @@ function porGrupoConClave(vista, claveDe, calculos) {
 /**
  * Indicadores de los contratos agrupados de otra forma que por organismo, con
  * los mismos mínimos y coberturas.
- * @param {object[]} contratos - Contratos del listado
- * @param {(contrato: object) => string|null} claveDe - null: no cuenta
- * @param {object} calculos - CalculosCAM
- * @returns {Object<string, object>} Indicadores de cada clave
+ * @param {Array<Contrato & AnotacionDuplicado>} contratos - Contratos del listado
+ * @param {(contrato: ContratoWeb) => string|null} claveDe - null: no cuenta
+ * @param {ApiCalculosCAM} calculos - CalculosCAM
+ * @returns {ReturnType<typeof porGrupoConClave>} Indicadores de cada clave
  */
 export function indicadoresPorGrupo(contratos, claveDe, calculos) {
   return porGrupoConClave(vistaIndicadores(contratos), claveDe, calculos);
@@ -185,11 +224,13 @@ export function indicadoresPorGrupo(contratos, claveDe, calculos) {
  * Indicadores del total, de cada año de publicación y de cada organismo (los
  * contratos sin organismo solo cuentan en el total y en su año).
  * Función pura: no escribe nada.
- * @param {object[]} contratos - Contratos completos, ya anotados con anotarDuplicados
+ * @param {Array<Contrato & AnotacionDuplicado>} contratos - Contratos completos, ya anotados con anotarDuplicados
  * @param {string|null} generadoEn - meta.generado_en
- * @param {object} calculos - CalculosCAM (ver lib/calculos-web.js)
+ * @param {ApiCalculosCAM} calculos - CalculosCAM (ver lib/calculos-web.js)
  * @returns {{ version: number, generado_en: string|null, cobertura_minima: number,
- *   minimo_contratos: number, indicadores: object[], total: object, porAnio: object, porOrganismo: object }}
+ *   minimo_contratos: number, indicadores: Array<Pick<Regla, 'clave'|'referencia'|'medida'>>,
+ *   total: ReturnType<typeof evaluarTodas>, porAnio: ReturnType<typeof evaluarPorGrupo>,
+ *   porOrganismo: ReturnType<typeof evaluarPorGrupo> }}
  */
 export function calcularIndicadores(contratos, generadoEn, calculos) {
   const vista = vistaIndicadores(contratos);

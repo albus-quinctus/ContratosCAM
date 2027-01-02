@@ -146,7 +146,9 @@ function inicializarSelectorIdioma() {
 }
 
 // Se escucha desde el principio: al llegar las traducciones puede haber pasado ya
-const documentoLeido = new Promise(resolve => document.addEventListener('DOMContentLoaded', resolve, { once: true }));
+const documentoLeido = new Promise(resolve => {
+  document.addEventListener('DOMContentLoaded', resolve, { once: true });
+});
 
 async function inicializar() {
   const idiomasACargar = [...new Set([idiomaPagina, IDIOMA_DEFECTO])];

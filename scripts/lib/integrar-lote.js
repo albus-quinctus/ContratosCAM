@@ -64,6 +64,33 @@ import { FECHA_SOLO_DIA, LONGITUD_DIA, anularFechasImposibles } from './fechas.j
 import { MOTIVOS_BAJA } from './estados.js';
 import { CAMPO_BAJA_EN_ORIGEN, CAMPO_FECHA_ALTA, CAMPO_ORIGEN, CAMPO_DE_CODIGO, ORIGEN_FECHA_PUBLICACION } from './origen-campos.js';
 
+/** @import { Contrato, BajaEnOrigen } from './esquema-contrato.js' */
+
+/**
+ * Versión de origen de un contrato o de un campo.
+ * @typedef {{ fuente: string, fecha_actualizacion: string }} VersionOrigen
+ */
+
+/**
+ * Baja en origen normalizada por transform.js; sin `version` solo se anota.
+ * @typedef {{ id_entrada: string, baja_en_origen: BajaEnOrigen, version?: Contrato|null }} BajaNormalizada
+ */
+
+/**
+ * Resumen de lo que cambia en el almacén al integrar un lote.
+ * @typedef {{ recibidos: number, anadidos: number, modificados: number, sin_cambios: number }} ResumenIntegracion
+ */
+
+/**
+ * Recuento de las bajas de un lote.
+ * @typedef {{ recibidas: number, sin_contrato: number, por_motivo: Record<string, number> }} RecuentoBajas
+ */
+
+/**
+ * Lo que devuelve integrarLote.
+ * @typedef {{ contratos: Contrato[], resumen: ResumenIntegracion, bajas: RecuentoBajas }} ResultadoIntegracion
+ */
+
 export { CAMPO_FECHA_ALTA, CAMPO_ORIGEN };
 
 /**
@@ -128,7 +155,10 @@ const CAMPOS_VERIFICADOS = Object.freeze({
   estado: 'estado_verificado_en',
 });
 
-/** Campos con la fecha de comprobación de un campo de CAMPOS_VERIFICADOS */
+/**
+ * Campos con la fecha de comprobación de un campo de CAMPOS_VERIFICADOS
+ * @type {Set<string>}
+ */
 const FECHAS_VERIFICACION = new Set(Object.values(CAMPOS_VERIFICADOS));
 
 /**
@@ -140,9 +170,9 @@ const PREFERENCIA_ORIGEN_FECHA = Object.freeze([ORIGEN_FECHA_PUBLICACION.ANUNCIO
 /**
  * La más reciente de dos bajas en origen; a igual fecha, decide el motivo, para
  * que el orden no importe.
- * @param {{ motivo: string, fecha: string }|null|undefined} a
- * @param {{ motivo: string, fecha: string }|null|undefined} b
- * @returns {{ motivo: string, fecha: string }|null} null si no hay ninguna
+ * @param {BajaEnOrigen|null|undefined} a
+ * @param {BajaEnOrigen|null|undefined} b
+ * @returns {BajaEnOrigen|null} null si no hay ninguna
  */
 export function bajaMasReciente(a, b) {
   if (!a || !b) return a || b || null;
@@ -175,7 +205,7 @@ const REGLAS_CAMPO = Object.freeze({
 
 /**
  * ID estable de un contrato, derivado de su clave de identidad.
- * @param {object} contrato
+ * @param {Contrato} contrato
  * @returns {string}
  */
 export function idDeContrato(contrato) {
@@ -184,7 +214,7 @@ export function idDeContrato(contrato) {
 
 /**
  * Fuentes que han aportado un contrato.
- * @param {object} contrato
+ * @param {Contrato} contrato
  * @returns {string[]}
  */
 export function fuentesDe(contrato) {
@@ -232,7 +262,7 @@ export function compararFechas(a, b) {
 /**
  * Posición del origen de la fecha de un contrato en PREFERENCIA_ORIGEN_FECHA;
  * sin origen, detrás de todos.
- * @param {object} contrato
+ * @param {Contrato} contrato
  * @returns {number}
  */
 function preferenciaOrigenFecha(contrato) {
@@ -244,9 +274,9 @@ function preferenciaOrigenFecha(contrato) {
  * Versión de la que salen la fecha de publicación y su origen: la de fecha más
  * antigua y, a igual día, la de origen preferido. Si ninguna tiene fecha, la
  * principal.
- * @param {object} principal
- * @param {object} secundaria
- * @returns {object}
+ * @param {Contrato} principal
+ * @param {Contrato} secundaria
+ * @returns {Contrato}
  */
 function versionDeFechaPublicacion(principal, secundaria) {
   const conFecha = [principal, secundaria].filter(c => !esVacio(c.fecha_publicacion));
@@ -272,8 +302,8 @@ function compararTexto(a, b) {
 
 /**
  * Versión de origen de un contrato.
- * @param {object} contrato
- * @returns {{ fuente: string, fecha_actualizacion: string }}
+ * @param {Contrato} contrato
+ * @returns {VersionOrigen}
  */
 function versionDe(contrato) {
   return { fuente: contrato.fuente, fecha_actualizacion: contrato.fecha_actualizacion };
@@ -282,9 +312,9 @@ function versionDe(contrato) {
 /**
  * Versión de origen del valor de un campo: la anotada en origen_campos o,
  * si no hay, la del propio contrato.
- * @param {object} contrato
+ * @param {Contrato} contrato
  * @param {string} campo
- * @returns {{ fuente: string, fecha_actualizacion: string }}
+ * @returns {VersionOrigen}
  */
 function versionDelCampo(contrato, campo) {
   return (contrato[CAMPO_ORIGEN] && contrato[CAMPO_ORIGEN][campo]) || versionDe(contrato);
@@ -293,8 +323,8 @@ function versionDelCampo(contrato, campo) {
 /**
  * Compara dos versiones de origen: negativo si `a` tiene más rango,
  * positivo si lo tiene `b` y 0 si son la misma versión.
- * @param {{ fuente: string, fecha_actualizacion: string }} a
- * @param {{ fuente: string, fecha_actualizacion: string }} b
+ * @param {VersionOrigen} a
+ * @param {VersionOrigen} b
  * @returns {number}
  */
 function compararVersiones(a, b) {
@@ -306,10 +336,10 @@ function compararVersiones(a, b) {
 /**
  * La versión de la que se toma un campo: la de mayor rango que lo tenga (a
  * igualdad, la almacenada).
- * @param {object} existente
- * @param {object} nuevo
+ * @param {Contrato} existente
+ * @param {Contrato} nuevo
  * @param {string} campo
- * @returns {object|null} null si ninguna lo tiene
+ * @returns {Contrato|null} null si ninguna lo tiene
  */
 function elegirVersion(existente, nuevo, campo) {
   const candidatas = [existente, nuevo].filter(c => !esVacio(c[campo]));
@@ -321,9 +351,9 @@ function elegirVersion(existente, nuevo, campo) {
 /**
  * Versión de un bloque en un contrato: la de mayor rango entre las de sus
  * campos con valor.
- * @param {object} contrato
+ * @param {Contrato} contrato
  * @param {readonly string[]} campos - Campos del bloque
- * @returns {{ fuente: string, fecha_actualizacion: string }|null} null si no tiene ninguno
+ * @returns {VersionOrigen|null} null si no tiene ninguno
  */
 function versionDelBloque(contrato, campos) {
   return campos
@@ -336,10 +366,10 @@ function versionDelBloque(contrato, campos) {
  * El contrato del que se toma entero un bloque: el único que lo tiene o el de
  * bloque de mayor rango y, a igualdad de versión, el único que trae todos los
  * campos de la fuente.
- * @param {object} existente
- * @param {object} nuevo
+ * @param {Contrato} existente
+ * @param {Contrato} nuevo
  * @param {{ campos: readonly string[], camposDeLaFuente: readonly string[] }} bloque
- * @returns {object|null} null si se decide campo a campo
+ * @returns {Contrato|null} null si se decide campo a campo
  */
 function elegirBloque(existente, nuevo, { campos, camposDeLaFuente }) {
   const conBloque = [existente, nuevo]
@@ -355,9 +385,9 @@ function elegirBloque(existente, nuevo, { campos, camposDeLaFuente }) {
 
 /**
  * Fusiona dos versiones del mismo contrato.
- * @param {object} existente - Versión almacenada
- * @param {object} nuevo - Versión que llega en el lote
- * @returns {object}
+ * @param {Contrato} existente - Versión almacenada
+ * @param {Contrato} nuevo - Versión que llega en el lote
+ * @returns {Contrato}
  */
 export function fusionarContrato(existente, nuevo) {
   // A igualdad de versión se queda la almacenada
@@ -369,6 +399,7 @@ export function fusionarContrato(existente, nuevo) {
   const campos = [...new Set([...Object.keys(existente), ...Object.keys(nuevo)])];
   const fusionado = Object.fromEntries(campos.map(campo => [campo, null]));
 
+  /** @type {Record<string, VersionOrigen>} */
   const origen = {};
   // Toma el campo de la versión elegida y, si tiene valor, anota su origen
   // cuando no es la principal
@@ -435,11 +466,11 @@ export function fusionarContrato(existente, nuevo) {
 /**
  * Decide entre el valor comprobado de un campo (con su fecha de comprobación)
  * y el que resulta de las fuentes, que ya está en `fusionado`.
- * @param {object} fusionado - Contrato fusionado (se modifica)
- * @param {object} origen - Versiones de origen anotadas (se modifica)
+ * @param {Contrato} fusionado - Contrato fusionado (se modifica)
+ * @param {Record<string, VersionOrigen>} origen - Versiones de origen anotadas (se modifica)
  * @param {string} campo - Campo comprobado
  * @param {string} campoFecha - Campo con la fecha de la comprobación
- * @param {object[]} versiones - Versiones del contrato (almacenada primero)
+ * @param {Contrato[]} versiones - Versiones del contrato (almacenada primero)
  */
 function aplicarVerificacion(fusionado, origen, campo, campoFecha, versiones) {
   if (!(campo in fusionado)) return;
@@ -468,8 +499,8 @@ function aplicarVerificacion(fusionado, origen, campo, campoFecha, versiones) {
  * Prepara un contrato del lote: id estable, lista de fuentes y campos sin
  * valor como null (JSON no guarda undefined: el campo desaparecería al guardar
  * y volvería en la siguiente carga como un cambio falso).
- * @param {object} contrato
- * @returns {object}
+ * @param {Contrato} contrato
+ * @returns {Contrato}
  */
 function prepararNuevo(contrato) {
   const conNulos = Object.fromEntries(Object.entries(contrato).map(([campo, valor]) => [campo, valor ?? null]));
@@ -478,9 +509,9 @@ function prepararNuevo(contrato) {
 
 /**
  * Aplica una baja en origen a un contrato.
- * @param {object} contrato
- * @param {object} baja - Baja normalizada por transform.js; `version` es null si solo se anota
- * @returns {object}
+ * @param {Contrato} contrato
+ * @param {BajaNormalizada} baja - `version` es null si solo se anota
+ * @returns {Contrato}
  */
 function aplicarBaja(contrato, baja) {
   const anotado = {
@@ -494,9 +525,9 @@ function aplicarBaja(contrato, baja) {
 
 /**
  * Aplica las bajas a los contratos de su entrada.
- * @param {Map<string, object>} mapa - Contratos por id (se modifica)
- * @param {object[]} bajas
- * @returns {{ recibidas: number, sin_contrato: number, por_motivo: Record<string, number> }}
+ * @param {Map<string, Contrato>} mapa - Contratos por id (se modifica)
+ * @param {BajaNormalizada[]} bajas
+ * @returns {RecuentoBajas}
  */
 function aplicarBajas(mapa, bajas) {
   const idsPorEntrada = new Map();
@@ -526,16 +557,16 @@ function aplicarBajas(mapa, bajas) {
 /**
  * Integra un lote en los contratos almacenados.
  *
- * @param {object[]} existentes - Contratos almacenados (todos con id)
- * @param {object[]} lote - Contratos que llegan en esta carga
+ * @param {Contrato[]} existentes - Contratos almacenados (todos con id)
+ * @param {Contrato[]} lote - Contratos que llegan en esta carga
  * @param {string} [fechaAlta] - Fecha y hora ISO de la integración, que se anota
  *   en los contratos nuevos; sin ella no se anota
- * @param {object[]} [bajas] - Bajas en origen normalizadas por transform.js
- * @returns {{ contratos: object[], resumen: { recibidos: number, anadidos: number, modificados: number, sin_cambios: number },
- *   bajas: { recibidas: number, sin_contrato: number, por_motivo: Record<string, number> } }}
+ * @param {BajaNormalizada[]} [bajas] - Bajas en origen normalizadas por transform.js
+ * @returns {ResultadoIntegracion}
  */
 export function integrarLote(existentes, lote, fechaAlta, bajas = []) {
   // Indexar lo almacenado por id (fusionando si ya hubiera duplicados)
+  /** @type {Map<string, Contrato>} */
   const mapa = new Map();
   for (const contrato of existentes) {
     mapa.set(contrato.id, mapa.has(contrato.id) ? fusionarContrato(mapa.get(contrato.id), contrato) : contrato);
@@ -570,8 +601,8 @@ export function integrarLote(existentes, lote, fechaAlta, bajas = []) {
 /**
  * Ordena contratos de forma determinista: más recientes primero y, a igualdad
  * de fecha, por id. Así los ficheros no cambian por el orden de carga.
- * @param {object[]} contratos
- * @returns {object[]} El mismo array, ordenado
+ * @param {Contrato[]} contratos
+ * @returns {Contrato[]} El mismo array, ordenado
  */
 export function ordenarContratos(contratos) {
   return contratos.sort((a, b) =>

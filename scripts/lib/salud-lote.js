@@ -12,6 +12,14 @@ import { fileURLToPath } from 'url';
 import { FEEDS_HISTORICO } from './feeds-placsp.js';
 import { idDeContrato } from './integrar-lote.js';
 
+/** @import { Contrato } from './esquema-contrato.js' */
+/** @import { Carga } from './almacen-contratos.js' */
+
+/**
+ * Lo que aporta un feed en un lote.
+ * @typedef {{ recibidos: number, novedades: number }} AporteFeed
+ */
+
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 /** Avisos del último lote integrado, uno por línea, que lee update-data.yml */
@@ -50,10 +58,10 @@ const MEDIDAS_SIN_APORTE = Object.freeze([
 
 /**
  * Lo que aporta cada feed de PLACSP en un lote.
- * @param {object[]} almacenados - Contratos antes de integrar
- * @param {object[]} integrados - Contratos después de integrar
- * @param {object[]} lote - Contratos que llegan en la carga
- * @returns {Record<string, { recibidos: number, novedades: number }>} Por fuente
+ * @param {Contrato[]} almacenados - Contratos antes de integrar
+ * @param {Contrato[]} integrados - Contratos después de integrar
+ * @param {Contrato[]} lote - Contratos que llegan en la carga
+ * @returns {Record<string, AporteFeed>} Por fuente
  */
 export function aportePorFuente(almacenados, integrados, lote) {
   const porId = contratos => new Map(contratos.map(c => [c.id, c]));
@@ -80,8 +88,8 @@ function mediana(valores) {
 /**
  * Avisos de un lote. Lo habitual de un feed es la mediana de sus cargas
  * recientes, que no se dispara con una descarga atrasada más larga de lo normal.
- * @param {object[]} cargas - Registro de cargas anterior; solo cuentan las que anotan por_fuente
- * @param {Record<string, { recibidos: number, novedades: number }>} actual - Ver aportePorFuente
+ * @param {Pick<Carga, 'por_fuente'>[]} cargas - Registro de cargas anterior; solo cuentan las que anotan por_fuente
+ * @param {Record<string, AporteFeed>} actual - Ver aportePorFuente
  * @returns {string[]}
  */
 export function avisosDeLote(cargas, actual) {

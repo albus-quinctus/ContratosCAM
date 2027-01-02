@@ -17,6 +17,11 @@
  * los datos. Dos builds con los mismos datos dan ficheros idénticos.
  */
 
+/**
+ * @import { ContratoWeb } from './datos-web.js'
+ * @import { EntradaRanking } from './calculos-web.js'
+ */
+
 import fs from 'fs';
 import { anioDe } from './almacen-contratos.js';
 import { archivosPorNombre } from './datos-web.js';
@@ -76,7 +81,12 @@ const FORMATO_IMPORTE = new Intl.NumberFormat('es-ES',
 const ETIQUETAS_PROCEDIMIENTO = JSON.parse(
   fs.readFileSync(new URL('../../src/web/locales/es.json', import.meta.url), 'utf8')).procedimientos;
 
-/** Partes del resumen de una entrada, en orden; las que no tienen dato se omiten */
+/** @typedef {ContratoWeb & { fecha_alta?: string }} ContratoConAlta Fila del listado con su alta */
+
+/**
+ * Partes del resumen de una entrada, en orden; las que no tienen dato se omiten
+ * @type {ReadonlyArray<{ etiqueta: string, valor: (c: ContratoConAlta) => string|null|undefined }>}
+ */
 const PARTES_RESUMEN = Object.freeze([
   { etiqueta: 'Organismo', valor: c => c.organismo },
   {
@@ -109,7 +119,7 @@ export function escaparXml(texto) {
 
 /**
  * @param {string} urlSitio - Con barra final
- * @param {object} contrato - Fila del listado
+ * @param {ContratoWeb} contrato - Fila del listado
  * @returns {string} Enlace a su ficha, como los de la web
  */
 function urlContrato(urlSitio, contrato) {
@@ -122,13 +132,19 @@ function urlContrato(urlSitio, contrato) {
 /**
  * Orden de las entradas: las de alta más reciente primero y, a igualdad (las de
  * una misma carga), las publicadas más tarde y después por id.
+ * @param {ContratoConAlta} a
+ * @param {ContratoConAlta} b
  */
 const compararEntradas = (a, b) =>
   CalculosCAM.compararTextos(b.fecha_alta, a.fecha_alta)
   || CalculosCAM.compararTextos(b.fecha_publicacion ?? '', a.fecha_publicacion ?? '')
   || CalculosCAM.compararTextos(a.id, b.id);
 
-/** @returns {string} XML de la entrada de un contrato */
+/**
+ * @param {ContratoConAlta} contrato
+ * @param {string} urlSitio
+ * @returns {string} XML de la entrada de un contrato
+ */
 function xmlEntrada(contrato, urlSitio) {
   const resumen = PARTES_RESUMEN
     .map(({ etiqueta, valor }) => [etiqueta, valor(contrato)])
@@ -151,7 +167,7 @@ function xmlEntrada(contrato, urlSitio) {
  * @param {string} feed.tag - Lo que sigue a PREFIJO_TAG en su id
  * @param {string} feed.titulo - Sin el nombre del sitio
  * @param {string} feed.ruta - Relativa a RUTA_FEEDS
- * @param {object[]} feed.contratos - Con fecha de alta y sin copias
+ * @param {ContratoConAlta[]} feed.contratos - Con fecha de alta y sin copias
  * @param {{ urlSitio: string, generadoEn: string|null }} contexto
  * @returns {string} Documento Atom
  */
@@ -178,8 +194,8 @@ function xmlFeed({ tag, titulo, ruta, contratos }, { urlSitio, generadoEn }) {
 /**
  * Empresas que tienen feed: las del ranking (sin personas físicas) con
  * contratos suficientes en cualquiera de sus vistas.
- * @param {object[]} filas - Contratos del listado de todos los años
- * @returns {object[]} Entradas del ranking
+ * @param {ContratoConAlta[]} filas - Contratos del listado de todos los años
+ * @returns {EntradaRanking<ContratoConAlta>[]} Entradas del ranking
  */
 function empresasConFeed(filas) {
   return RankingCAM.rankingDeVista(filas, { admite: () => true }).ranking
@@ -188,11 +204,11 @@ function empresasConFeed(filas) {
 
 /**
  * Genera los feeds y el índice de los de empresa. Función pura: no escribe nada.
- * @param {object[]} filas - Contratos del listado de todos los años, con su objeto
+ * @param {ContratoWeb[]} filas - Contratos del listado de todos los años, con su objeto
  * @param {Map<string, string|undefined>} fechasAlta - fecha_alta de cada id
  * @param {{ urlSitio: string, generadoEn: string|null }} contexto - URL pública
  *   del sitio, con barra final, y meta.generado_en
- * @returns {{ ficheros: Array<{ ruta: string, contenido: string }>, indice: { version: number, empresas: Object<string, string> } }}
+ * @returns {{ ficheros: Array<{ ruta: string, contenido: string }>, indice: { version: number, empresas: Record<string, string> } }}
  *   Rutas relativas a RUTA_FEEDS
  */
 export function feedsWeb(filas, fechasAlta, contexto) {
@@ -207,6 +223,7 @@ export function feedsWeb(filas, fechasAlta, contexto) {
 
   // Un feed por cada grupo (organismo o ayuntamiento), también si no tiene nada nuevo
   const generarGrupos = ({ claveDe, colectivo, tag, dir, titulo }) => {
+    /** @type {Map<string, ContratoConAlta[]>} */
     const grupos = new Map();
     for (const contrato of conAlta) {
       const clave = claveDe(contrato);

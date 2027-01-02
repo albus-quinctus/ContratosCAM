@@ -11,6 +11,23 @@ import { sumarImportes } from './importes.js';
 import { UMBRAL_IMPORTE } from './marcas-importe.js';
 
 /**
+ * Lo que se compara de una adjudicación (un resultado o un lote), además de su
+ * importe.
+ * @typedef {{
+ *   adjudicatario?: string|null,
+ *   nif_adjudicatario?: string|null,
+ *   lote?: string|number|null,
+ *   fecha_adjudicacion?: string|null,
+ * }} DatosAdjudicacion
+ */
+
+/**
+ * Adjudicación con su importe en el campo `C`.
+ * @template {string} C
+ * @typedef {DatosAdjudicacion & Partial<Record<C, number|null>>} AdjudicacionConImporte
+ */
+
+/**
  * Primer elemento de una lista de adjudicaciones o lotes que tiene empresa.
  * @template {{ adjudicatario?: string|null }} T
  * @param {T[]} lista
@@ -23,8 +40,9 @@ export function primeraConAdjudicatario(lista) {
 /**
  * Indica si todas las adjudicaciones son de la misma empresa, con el mismo
  * importe y la misma fecha, y ninguna dice de qué lote es.
- * @param {object[]} adjudicaciones
- * @param {string} campoImporte
+ * @template {string} C
+ * @param {AdjudicacionConImporte<C>[]} adjudicaciones
+ * @param {C} campoImporte
  * @returns {boolean} false con menos de dos o si a alguna le falta empresa o importe
  */
 export function esUnaSolaSinLote(adjudicaciones, campoImporte) {
@@ -38,8 +56,9 @@ export function esUnaSolaSinLote(adjudicaciones, campoImporte) {
  * Sin número de lote, unas adjudicaciones iguales pueden ser lotes o pedidos
  * distintos: solo son la misma, sin duda, cuando no caben juntas en el valor
  * estimado del contrato y una sola sí. Con lotes declarados no se sabe.
- * @param {object[]} adjudicaciones
- * @param {string} campoImporte
+ * @template {string} C
+ * @param {AdjudicacionConImporte<C>[]} adjudicaciones
+ * @param {C} campoImporte
  * @param {{ valorEstimado?: number|null, numLotes?: number|null }} contrato
  * @returns {boolean}
  */
@@ -79,9 +98,10 @@ function esLaMismaUte(a, b) {
  * lotes declarados en el contrato pueden ser lotes distintos de las mismas
  * empresas, y no se emparejan; tampoco dos nombres iguales, que no son dos
  * formas de escribirla (ver esRepeticionImposible).
- * @param {object} a
- * @param {object} b
- * @param {string} campoImporte
+ * @template {string} C
+ * @param {AdjudicacionConImporte<C>} a
+ * @param {AdjudicacionConImporte<C>} b
+ * @param {C} campoImporte
  * @param {number|null} [numLotes]
  * @returns {boolean}
  */
@@ -95,17 +115,20 @@ function esUteRepetida(a, b, campoImporte, numLotes) {
 /**
  * De dos formas de escribir una UTE, la formal: la que dice «UTE»; si lo dicen
  * las dos o ninguna, la que trae el NIF de la UTE y, si no, la más larga.
+ * @param {DatosAdjudicacion} a
+ * @param {DatosAdjudicacion} b
  * @returns {number} Negativo si `a` es la formal
  */
 function compararFormalidad(a, b) {
-  return nombraUte(b.adjudicatario) - nombraUte(a.adjudicatario)
-    || esNifDeUte(b.nif_adjudicatario) - esNifDeUte(a.nif_adjudicatario)
+  return Number(nombraUte(b.adjudicatario)) - Number(nombraUte(a.adjudicatario))
+    || Number(esNifDeUte(b.nif_adjudicatario)) - Number(esNifDeUte(a.nif_adjudicatario))
     || b.adjudicatario.length - a.adjudicatario.length;
 }
 
 /**
- * @param {object[]} adjudicaciones
- * @returns {object[]} Una por cada nombre distinto
+ * @template {DatosAdjudicacion} A
+ * @param {A[]} adjudicaciones
+ * @returns {A[]} Una por cada nombre distinto
  */
 function unaPorNombre(adjudicaciones) {
   return [...new Map(adjudicaciones.map(a => [claveEmpresa(a.adjudicatario), a])).values()];
@@ -116,10 +139,12 @@ function unaPorNombre(adjudicaciones) {
  * De la más a la menos formal, cada una absorbe a las que la repiten: todas si
  * hay número de lote y, si no, una por cada forma de escribirla (dos iguales
  * pueden ser dos lotes). Las ya tratadas no vuelven a absorberse.
- * @param {object[]} adjudicaciones
- * @param {string} campoImporte
+ * @template {string} C
+ * @template {AdjudicacionConImporte<C>} A
+ * @param {A[]} adjudicaciones
+ * @param {C} campoImporte
  * @param {number|null} [numLotes]
- * @returns {object[]} En el mismo orden
+ * @returns {A[]} En el mismo orden
  */
 export function sinUtesRepetidas(adjudicaciones, campoImporte, numLotes) {
   const porFormalidad = adjudicaciones.filter(a => a.adjudicatario).sort(compararFormalidad);
@@ -139,11 +164,13 @@ export function sinUtesRepetidas(adjudicaciones, campoImporte, numLotes) {
  * su valor estimado (ver esRepeticionImposible). Las demás a las que les falta
  * alguno de esos tres datos no se comparan: no se sabe si son la misma. El NIF
  * no cuenta, porque la fuente repite adjudicaciones cambiando solo el NIF.
- * @param {object[]} adjudicaciones - Con `lote`, `adjudicatario` y el importe
- * @param {string} campoImporte - Campo con el importe de cada adjudicación
+ * @template {string} C
+ * @template {AdjudicacionConImporte<C>} A
+ * @param {A[]} adjudicaciones - Con `lote`, `adjudicatario` y el importe
+ * @param {C} campoImporte - Campo con el importe de cada adjudicación
  * @param {{ valorEstimado?: number|null, numLotes?: number|null }} [contrato]
  *   Sin estos datos solo se comparan las que traen número de lote
- * @returns {object[]} Las adjudicaciones sin repetir, en el mismo orden
+ * @returns {A[]} Las adjudicaciones sin repetir, en el mismo orden
  */
 export function sinAdjudicacionesRepetidas(adjudicaciones, campoImporte, contrato = {}) {
   if (esRepeticionImposible(adjudicaciones, campoImporte, contrato)) return adjudicaciones.slice(0, 1);

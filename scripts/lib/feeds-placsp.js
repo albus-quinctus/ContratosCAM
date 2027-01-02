@@ -36,12 +36,26 @@ export const EXTENSION_ATOM = '.atom';
 const URL_SINDICACION = 'https://contrataciondelsectorpublico.gob.es/sindicacion';
 
 /**
+ * @typedef {Readonly<{
+ *   clave: string,
+ *   descripcion: string,
+ *   fuente: (typeof FUENTE)[keyof typeof FUENTE],
+ *   urlBase: string,
+ *   prefijoSemanal: string,
+ *   paginasSemanales: number,
+ *   primerAnio?: number,
+ * }>} FeedHistorico
+ */
+
+/**
  * Feeds de PLACSP. `paginasSemanales` es el máximo de páginas del feed Atom
  * que se descargan cada semana: el de perfiles trae unas 450 entradas por
  * página, y el de plataformas agregadas unas dos páginas por día, así que
  * con 30 cubre unas dos semanas por si falla una ejecución. El de menores
  * trae unas 460 entradas cada 12 horas, así que con 30 cubre también unas
  * dos semanas. `primerAnio`, si está, es el primer año con ZIP publicado.
+ *
+ * @type {ReadonlyArray<FeedHistorico>}
  */
 export const FEEDS_HISTORICO = Object.freeze([
   {
@@ -74,7 +88,7 @@ export const FEEDS_HISTORICO = Object.freeze([
 /**
  * Feed del histórico con una clave dada.
  * @param {string} clave
- * @returns {object}
+ * @returns {FeedHistorico}
  * @throws {Error} Si no hay ningún feed con esa clave
  */
 export function feedPorClave(clave) {
@@ -89,7 +103,7 @@ export function feedPorClave(clave) {
 /**
  * Feeds sobre los que actúa una orden: el de la clave dada o, sin ella, todos.
  * @param {string|null} clave
- * @returns {ReadonlyArray<object>}
+ * @returns {ReadonlyArray<FeedHistorico>}
  * @throws {Error} Si no hay ningún feed con esa clave
  */
 export function feedsElegidos(clave) {
@@ -123,7 +137,7 @@ export function periodosHistorico(desde, hasta, hoy) {
 /**
  * Primer año que se puede pedir a un feed dentro de un rango: el pedido o, si
  * es posterior, el primero con ZIP publicado.
- * @param {object} feed - Elemento de FEEDS_HISTORICO
+ * @param {FeedHistorico} feed - Elemento de FEEDS_HISTORICO
  * @param {number} desde - Primer año pedido
  * @returns {number}
  */
@@ -134,7 +148,7 @@ export function primerAnioDeFeed(feed, desde) {
 /**
  * Periodos publicados en ZIP de un feed para un rango de años, sin los
  * anteriores a su primer año publicado.
- * @param {object} feed - Elemento de FEEDS_HISTORICO
+ * @param {FeedHistorico} feed - Elemento de FEEDS_HISTORICO
  * @param {number} desde - Primer año
  * @param {number} hasta - Último año
  * @param {Date} hoy - Fecha de referencia
@@ -146,7 +160,7 @@ export function periodosDeFeed(feed, desde, hasta, hoy) {
 
 /**
  * URL del ZIP de un periodo de un feed.
- * @param {object} feed - Elemento de FEEDS_HISTORICO
+ * @param {FeedHistorico} feed - Elemento de FEEDS_HISTORICO
  * @param {string} periodo - AAAA o AAAAMM
  * @returns {string}
  */
@@ -156,7 +170,7 @@ export function urlZip(feed, periodo) {
 
 /**
  * Ruta local del ZIP de un periodo de un feed.
- * @param {object} feed - Elemento de FEEDS_HISTORICO
+ * @param {FeedHistorico} feed - Elemento de FEEDS_HISTORICO
  * @param {string} periodo - AAAA o AAAAMM
  * @returns {string}
  */
@@ -166,7 +180,7 @@ export function rutaZip(feed, periodo) {
 
 /**
  * URL de la primera página del feed Atom semanal de un feed.
- * @param {object} feed - Elemento de FEEDS_HISTORICO
+ * @param {FeedHistorico} feed - Elemento de FEEDS_HISTORICO
  * @returns {string}
  */
 export function urlAtomSemanal(feed) {
@@ -176,7 +190,7 @@ export function urlAtomSemanal(feed) {
 /**
  * Feed al que pertenece un fichero Atom semanal de data/raw/, por su prefijo.
  * @param {string} nombre - Nombre del fichero
- * @returns {object|undefined} Elemento de FEEDS_HISTORICO, o undefined si no es de ninguno
+ * @returns {FeedHistorico|undefined} Elemento de FEEDS_HISTORICO, o undefined si no es de ninguno
  */
 export function feedDeFicheroSemanal(nombre) {
   return FEEDS_HISTORICO.find(f => nombre.startsWith(`${f.prefijoSemanal}-`) && nombre.endsWith(EXTENSION_ATOM));

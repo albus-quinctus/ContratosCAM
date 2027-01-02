@@ -15,6 +15,7 @@
  * explica cada una en datos.html («Cómo leer las cifras»).
  */
 
+/** @import { Contrato, Lote } from './esquema-contrato.js' */
 import { claveOrganismo } from './entity-resolver.js';
 import { sumarImportes } from './importes.js';
 import { PROCEDIMIENTO } from './procedimientos.js';
@@ -96,7 +97,7 @@ export const UMBRAL_IMPORTE = Object.freeze({
 /**
  * Importe y valor estimado comparables (los dos conocidos y el valor
  * estimado no es de relleno).
- * @param {object} contrato
+ * @param {Contrato} contrato
  * @returns {boolean}
  */
 function comparableConValorEstimado(contrato) {
@@ -106,7 +107,7 @@ function comparableConValorEstimado(contrato) {
 /**
  * El importe es exactamente 100, 1.000… veces el valor estimado: la coma está
  * corrida en la fuente.
- * @param {object} contrato
+ * @param {Contrato} contrato
  * @returns {boolean}
  */
 function esErrorDeEscala(contrato) {
@@ -119,7 +120,7 @@ function esErrorDeEscala(contrato) {
 
 /**
  * El importe supera con mucho el valor estimado (sin ser un error de escala).
- * @param {object} contrato
+ * @param {Contrato} contrato
  * @returns {boolean}
  */
 function superaValorEstimado(contrato) {
@@ -132,7 +133,7 @@ function superaValorEstimado(contrato) {
 /**
  * Indica si los lotes suman más que un importe, con el margen de redondeo.
  * @param {number|null} importe
- * @param {object[]} lotes
+ * @param {Lote[]} lotes
  * @returns {boolean} false si no consta el importe o ningún importe de lote
  */
 export function sumaSuperaImporte(importe, lotes) {
@@ -143,7 +144,7 @@ export function sumaSuperaImporte(importe, lotes) {
 
 /**
  * Los lotes, tal como los publica la fuente, suman más que el importe.
- * @param {object} contrato
+ * @param {Contrato} contrato
  * @returns {boolean}
  */
 function lotesSuperanImporte(contrato) {
@@ -177,7 +178,7 @@ const PATRONES_INGRESO_O_FINANCIACION = Object.freeze([
 /**
  * El importe de un contrato patrimonial o privado es un ingreso, una
  * financiación o lo que se paga por usar un bien público, no un gasto.
- * @param {object} contrato
+ * @param {Contrato} contrato
  * @returns {boolean}
  */
 function noEsGasto(contrato) {
@@ -190,6 +191,8 @@ function noEsGasto(contrato) {
 /**
  * Reglas de los avisos, en el orden en que se publican. `fueraDeTotales`:
  * el importe no entra en las sumas de la web (se sigue mostrando).
+ * @type {ReadonlyArray<{ aviso: string, fueraDeTotales: boolean,
+ *   aplica: (contrato: Contrato) => boolean }>}
  */
 export const REGLAS_AVISO_IMPORTE = Object.freeze([
   { aviso: AVISO_IMPORTE.ERROR_ESCALA, fueraDeTotales: true, aplica: esErrorDeEscala },
@@ -205,7 +208,7 @@ export const REGLAS_AVISO_IMPORTE = Object.freeze([
 
 /**
  * Avisos que tiene el importe de un contrato.
- * @param {object} contrato - Contrato completo
+ * @param {Contrato} contrato - Contrato completo
  * @returns {string[]} Claves de AVISO_IMPORTE (vacío si ninguno)
  */
 export function avisosImporte(contrato) {
@@ -214,7 +217,7 @@ export function avisosImporte(contrato) {
 
 /**
  * Indica si el importe de un contrato se queda fuera de las sumas de la web.
- * @param {object} contrato - Contrato completo
+ * @param {Contrato} contrato - Contrato completo
  * @returns {boolean}
  */
 export function fueraDeTotales(contrato) {

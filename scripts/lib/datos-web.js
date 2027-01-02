@@ -79,6 +79,37 @@ import { ORIGEN_FECHA_PUBLICACION } from './origen-campos.js';
 import { VINCULO, ayuntamientoDeOrgano, vinculoMunicipal } from './municipios.js';
 import { esAcuerdoMarco, avisosImporte, fueraDeTotales, sumaSuperaImporte } from './marcas-importe.js';
 
+/** @import { Contrato, Lote } from './esquema-contrato.js' */
+/** @import { Adjudicacion } from './entity-resolver.js' */
+/** @import { AnotacionDuplicado } from './duplicados.js' */
+/** @import { ApiCalculosCAM, ApiRankingCAM, ApiAdministracionesCAM, ApiComun, ResumenImportes, PeriodoReciente } from './calculos-web.js' */
+
+/** @typedef {Lote & { entity_id?: string }} LoteAnotado Lote con la identidad de su empresa (ver anotarEmpresasDeLotes) */
+
+/**
+ * Empresa de `reparto_lotes.otros` (ver CAMPOS_EMPRESA_LOTE).
+ * @typedef {Pick<Contrato, 'adjudicatario'|'nif_adjudicatario'|'entity_id'|'importe'|'es_ute'|'miembros_ute'>} EmpresaLote
+ */
+
+/** @typedef {{ importe_propio?: number, otros: EmpresaLote[] }} RepartoLotes Ver repartoLotes */
+
+/**
+ * Contrato del listado o del detalle de la web: los campos publicados del
+ * contrato y los calculados al generarla (ver DERIVADOS_LISTADO y DERIVADOS_DETALLE).
+ * @typedef {Contrato & AnotacionDuplicado & {
+ *   ted?: boolean,
+ *   reparto_lotes?: RepartoLotes|null,
+ *   adjudicatario_generico?: boolean,
+ *   fin_plazo?: string|null,
+ *   cpv_division?: string|null,
+ *   acuerdo_marco?: boolean,
+ *   sin_adjudicacion?: boolean,
+ *   avisos_importe?: string[],
+ *   fuera_de_totales?: boolean,
+ *   avisos_fecha?: string[],
+ * }} ContratoWeb
+ */
+
 /** Carpeta de los datos de la web dentro del sitio (también la usa src/web/js/datos.js) */
 export const RUTA_DATOS_WEB = 'data/web';
 
@@ -199,13 +230,49 @@ export const CAMPOS_EMPRESA_LOTE = Object.freeze([
 ]);
 
 /**
+ * Entrada de un año en el índice de los datos de la web.
+ * @typedef {{ anio: string|null, archivo: string, objeto: string, total: number, marca: string,
+ *   detalle: string[] }} EntradaIndiceWeb
+ */
+
+/** @typedef {{ archivo: string, marca: string, contratos: ContratoWeb[] }} ListadoResumido */
+
+/**
+ * Las API de la web que usan las fichas (ver lib/calculos-web.js).
+ * @typedef {{ CalculosCAM: ApiCalculosCAM, RankingCAM: ApiRankingCAM, Comun: ApiComun }} ApisWeb
+ */
+
+/** @typedef {ContratoWeb & { anio?: string|null }} ContratoReciente */
+
+/** @typedef {{ nombre: string, clave: string, importe: number, esPersonaFisica: boolean, anio: string|null }} AdjudicatarioPrincipal */
+
+/** @typedef {{ procedimiento: string|null, contratos: number, adjudicado: number }} RepartoProcedimiento */
+
+/** @typedef {{ tema: string|null, contratos: number, adjudicado: number }} RepartoTema */
+
+/**
+ * Lo que muestra una ficha de sus contratos (ver cifrasDeContratos).
+ * @typedef {{ contratos: number, importes: ResumenImportes, primeros: AdjudicatarioPrincipal[],
+ *   aniosConContratos: Array<string|null>, procedimientos: RepartoProcedimiento[], temas: RepartoTema[],
+ *   recientes: ContratoReciente[] }} CifrasContratos
+ */
+
+/** @typedef {{ contratos: number, campos: ReturnType<typeof calcularCompletitud>,
+ *   nif: ReturnType<typeof calcularAdjudicadosSinNif> }} MedidaCompletitud */
+
+/** @typedef {{ ruta: string, bytes: number }} FicheroDescarga */
+
+/** @typedef {{ anio: string|null, filas: number, csv: FicheroDescarga, json: FicheroDescarga }} ArchivoDescarga */
+
+/**
  * Pone a cada lote con adjudicatario la identidad de su empresa (`entity_id`),
  * resuelta como la de los contratos (NIF equivalentes, sociedades con el NIF
  * mal escrito o enmascarado…), para que una empresa no salga partida por sus
  * lotes. Los adjudicatarios genéricos no son una empresa y quedan sin ella.
- * @param {object} contrato
+ * @template {Contrato} C
+ * @param {C} contrato
  * @param {import('./entity-resolver.js').EntityResolver} resolver
- * @returns {object} El contrato, o una copia con sus lotes anotados
+ * @returns {C} El contrato, o una copia con sus lotes anotados
  */
 export function anotarEmpresasDeLotes(contrato, resolver) {
   if (!contrato.lotes) return contrato;
@@ -217,13 +284,16 @@ export function anotarEmpresasDeLotes(contrato, resolver) {
   return { ...contrato, lotes };
 }
 
-/** @returns {string} Clave de la empresa de un lote: la resuelta o, sin anotar, su NIF o su nombre */
+/**
+ * @param {LoteAnotado} lote
+ * @returns {string} Clave de la empresa de un lote: la resuelta o, sin anotar, su NIF o su nombre
+ */
 function claveDeLote(lote) {
-  return lote.entity_id ?? claveAdjudicatario(lote);
+  return lote.entity_id ?? claveAdjudicatario(/** @type {Adjudicacion} */ (lote));
 }
 
 /**
- * @param {object} lote
+ * @param {LoteAnotado} lote
  * @returns {string|undefined} Su identidad resuelta, si la web no la deduce ya
  *   del NIF o del nombre (ver claveEntidad en src/web/js/calculos.js)
  */
@@ -231,7 +301,10 @@ function identidadAPublicar({ entity_id: id, nif_adjudicatario: nif, adjudicatar
   return id === (nif || claveEmpresa(adjudicatario)) ? undefined : id;
 }
 
-/** @returns {boolean} Si el contrato publica como adjudicatario un genérico («Varios adjudicatarios») */
+/**
+ * @param {Contrato} contrato
+ * @returns {boolean} Si el contrato publica como adjudicatario un genérico («Varios adjudicatarios»)
+ */
 function adjudicatarioGenerico(contrato) {
   return esAdjudicatarioGenerico(nombreDeFuente(contrato));
 }
@@ -239,8 +312,8 @@ function adjudicatarioGenerico(contrato) {
 /**
  * Lotes con adjudicatario, sin las repeticiones exactas (mismo número de
  * lote, misma empresa y mismo importe). Los lotes sin número no se comparan.
- * @param {object[]} lotes
- * @returns {object[]}
+ * @param {LoteAnotado[]} lotes
+ * @returns {LoteAnotado[]}
  */
 function lotesAdjudicados(lotes) {
   const vistos = new Set();
@@ -258,6 +331,8 @@ function lotesAdjudicados(lotes) {
  * Motivos por los que unos lotes sin número no se reparten: sin número no se
  * sabe si son lotes distintos, y sumarlos contaría dos veces la misma
  * adjudicación.
+ * @type {ReadonlyArray<{ motivo: string,
+ *   aplica: (contrato: Contrato, lotes: LoteAnotado[]) => boolean }>}
  */
 const MOTIVOS_SIN_REPARTO = Object.freeze([
   {
@@ -280,8 +355,8 @@ const MOTIVOS_SIN_REPARTO = Object.freeze([
  * siempre es el de la empresa del contrato). Si el contrato publica un genérico
  * («Varios adjudicatarios»), todas las empresas de sus lotes van en `otros`.
  *
- * @param {object} contrato - Contrato completo
- * @returns {{ importe_propio?: number, otros: object[] }|null} `importe_propio`
+ * @param {Contrato} contrato - Contrato completo
+ * @returns {RepartoLotes|null} `importe_propio`
  *   es lo que suman los lotes de la empresa del contrato y `otros` las demás
  *   empresas, por orden de primera aparición, con la suma de sus lotes. Los
  *   importes que no constan se omiten. null si el contrato no tiene lotes, si
@@ -335,7 +410,10 @@ export const AVISO_FECHA = Object.freeze({
   OTRO_ANIO_ADJUDICACION: 'otro_anio_adjudicacion',
 });
 
-/** Reglas de los avisos de fecha, en el orden en que se publican */
+/**
+ * Reglas de los avisos de fecha, en el orden en que se publican
+ * @type {ReadonlyArray<{ aviso: string, aplica: (contrato: Contrato) => boolean }>}
+ */
 export const REGLAS_AVISO_FECHA = Object.freeze([
   {
     aviso: AVISO_FECHA.FECHA_RESPALDO,
@@ -350,14 +428,17 @@ export const REGLAS_AVISO_FECHA = Object.freeze([
 
 /**
  * Avisos sobre las fechas de un contrato.
- * @param {object} contrato
+ * @param {Contrato} contrato
  * @returns {string[]} Claves de AVISO_FECHA
  */
 export function avisosFecha(contrato) {
   return REGLAS_AVISO_FECHA.filter(({ aplica }) => aplica(contrato)).map(({ aviso }) => aviso);
 }
 
-/** Campos que se calculan al generar el listado a partir del contrato completo */
+/**
+ * Campos que se calculan al generar el listado a partir del contrato completo
+ * @type {Readonly<Record<string, (contrato: Contrato & AnotacionDuplicado) => unknown>>}
+ */
 export const DERIVADOS_LISTADO = Object.freeze({
   // Si el contrato aparece en TED (la tabla muestra su insignia)
   ted: contrato => Boolean(contrato.ted_publication_number || contrato.fuente === FUENTE.TED),
@@ -398,7 +479,10 @@ export const CAMPOS_DETALLE = Object.freeze([
   'duracion_valor', 'duracion_unidad', 'duracion_meses',
 ]);
 
-/** Campos del detalle que no son del contrato guardado, sino calculados al generar la web */
+/**
+ * Campos del detalle que no son del contrato guardado, sino calculados al generar la web
+ * @type {Readonly<Record<string, (contrato: Contrato & AnotacionDuplicado) => unknown>>}
+ */
 export const DERIVADOS_DETALLE = Object.freeze({
   // Las demás veces que se publicó el contrato (ver lib/duplicados.js)
   otras_publicaciones: contrato => contrato.otras_publicaciones,
@@ -435,12 +519,14 @@ function sobraEnWeb(valor) {
 /**
  * Se queda con los campos indicados de un contrato (más los derivados),
  * sin los que no hacen falta publicar.
- * @param {object} contrato
+ * @template {object} C
+ * @param {C} contrato
  * @param {ReadonlyArray<string>} campos - Campos que se copian, en orden
- * @param {Readonly<Record<string, (contrato: object) => *>>} [derivados] - Campos calculados a partir del contrato
- * @returns {object}
+ * @param {Readonly<Record<string, (contrato: C) => unknown>>} [derivados] - Campos calculados a partir del contrato
+ * @returns {ContratoWeb}
  */
 export function compactar(contrato, campos, derivados = {}) {
+  /** @type {ContratoWeb} */
   const resultado = {};
   const valores = [
     ...campos.map(campo => [campo, contrato[campo]]),
@@ -491,7 +577,7 @@ export function nombreTrozo(archivo, k) {
 
 /**
  * Pasa unas filas a columnas (ver la cabecera del archivo).
- * @param {object[]} filas - Ya compactadas
+ * @param {ContratoWeb[]} filas - Ya compactadas
  * @param {ReadonlyArray<string>} campos
  * @returns {{ columnas: Object<string, Array>, diccionarios: Object<string, Array> }}
  */
@@ -519,9 +605,9 @@ export function columnar(filas, campos) {
  * Genera los datos de la web de un fichero del índice de contratos.
  * Función pura: no escribe nada, devuelve qué escribir.
  * @param {{ anio: string|null, archivo: string }} entrada - Entrada del índice de contratos
- * @param {object[]} contratos - Contratos del fichero, en su orden
+ * @param {Array<Contrato & AnotacionDuplicado>} contratos - Contratos del fichero, en su orden
  * @param {number} [tamanoTrozo]
- * @returns {{ entradaIndice: { anio: string|null, archivo: string, objeto: string, total: number, marca: string, detalle: string[] }, ficheros: Array<{ ruta: string, contenido: * }>, filas: object[] }}
+ * @returns {{ entradaIndice: EntradaIndiceWeb, ficheros: Array<{ ruta: string, contenido: object }>, filas: ContratoWeb[] }}
  *   `filas`: los contratos del listado, con su objeto
  * @throws {Error} Si algún contrato no tiene id o hay ids repetidos
  */
@@ -543,6 +629,7 @@ export function datosWebDeArchivo(entrada, contratos, tamanoTrozo = TAMANO_TROZO
 
   const archivoListado = rutaListado(entrada.archivo);
   const archivoObjeto = rutaObjeto(entrada.archivo);
+  /** @type {Array<{ ruta: string, contenido: object }>} */
   const ficheros = [
     { ruta: archivoListado, contenido: { ...cabecera, ...listado } },
     { ruta: archivoObjeto, contenido: { ...cabecera, ...aparte } },
@@ -570,9 +657,9 @@ export function datosWebDeArchivo(entrada, contratos, tamanoTrozo = TAMANO_TROZO
 
 /**
  * Índice de los datos de la web, que la web lee para saber qué pedir.
- * @param {Array<{ anio: string|null, archivo: string, objeto: string, total: number, marca: string, detalle: string[] }>} entradasIndice - Entradas de datosWebDeArchivo, en el orden del índice de contratos
+ * @param {EntradaIndiceWeb[]} entradasIndice - Entradas de datosWebDeArchivo, en el orden del índice de contratos
  * @param {number} [tamanoTrozo]
- * @returns {{ total: number, tamanoTrozo: number, porDefecto: string[], archivos: object[] }}
+ * @returns {{ total: number, tamanoTrozo: number, porDefecto: string[], archivos: EntradaIndiceWeb[] }}
  *   `porDefecto`: rutas de los listados que se cargan al abrir la página
  */
 export function indiceWeb(entradasIndice, tamanoTrozo = TAMANO_TROZO) {
@@ -588,7 +675,7 @@ export function indiceWeb(entradasIndice, tamanoTrozo = TAMANO_TROZO) {
 
 /**
  * Desde cuándo hay contratos menores, para el aviso de cobertura de la web.
- * @param {object[]} contratos
+ * @param {ContratoWeb[]} contratos
  * @returns {string|null} La primera fecha de publicación de un menor; null si no hay
  */
 export function primeraFechaMenor(contratos) {
@@ -598,6 +685,8 @@ export function primeraFechaMenor(contratos) {
 }
 
 /**
+ * @param {ListadoResumido[]} listados
+ * @param {string|null} generadoEn
  * @returns {{ generadoEn: string|null, archivos: string[], marcas: string[] }}
  *   Qué listados resume un resumen y de qué fecha son los datos (su periodo
  *   depende de ella, aunque los listados no cambien)
@@ -614,12 +703,14 @@ function listadosResumidos(listados, generadoEn) {
  * Resumen de la portada: lo que pinta la web para los años por defecto sin
  * filtros, calculado con las mismas funciones que usa el navegador.
  * Función pura: no escribe nada.
- * @param {Array<{ archivo: string, marca: string, contratos: object[] }>} listados - Listados
+ * @param {ListadoResumido[]} listados - Listados
  *   por defecto, en el orden del índice
  * @param {string|null} generadoEn - meta.generado_en
- * @param {object} calculos - CalculosCAM (ver lib/calculos-web.js)
- * @returns {{ version: number, generadoEn: string|null, archivos: string[], marcas: string[], cifras: object, periodo: object|null,
- *   concentracion: object, graficas: object, primeraPagina: object[] }}
+ * @param {ApiCalculosCAM} calculos - CalculosCAM (ver lib/calculos-web.js)
+ * @returns {{ version: number, generadoEn: string|null, archivos: string[], marcas: string[],
+ *   cifras: ReturnType<ApiCalculosCAM['cifrasPortada']>, periodo: PeriodoReciente|null,
+ *   concentracion: ReturnType<ApiCalculosCAM['concentracionAdjudicado']>,
+ *   graficas: ReturnType<ApiCalculosCAM['seriesGraficas']>, primeraPagina: ContratoWeb[] }}
  */
 export function resumenPortada(listados, generadoEn, calculos) {
   const contratos = listados.flatMap(listado => listado.contratos);
@@ -637,11 +728,12 @@ export function resumenPortada(listados, generadoEn, calculos) {
 /**
  * Resumen de la página del ranking para los años por defecto, sin filtros.
  * Función pura: no escribe nada.
- * @param {Array<{ archivo: string, marca: string, contratos: object[] }>} listados - Listados
+ * @param {ListadoResumido[]} listados - Listados
  *   por defecto, en el orden del índice
  * @param {string|null} generadoEn - meta.generado_en
- * @param {object} ranking - RankingCAM (ver lib/calculos-web.js)
- * @returns {{ version: number, generadoEn: string|null, archivos: string[], marcas: string[] } & ReturnType<typeof ranking.resumenRanking>}
+ * @param {ApiRankingCAM} ranking - RankingCAM (ver lib/calculos-web.js)
+ * @returns {{ version: number, generadoEn: string|null, archivos: string[], marcas: string[] }
+ *   & ReturnType<ApiRankingCAM['resumenRanking']>}
  */
 export function resumenRankingWeb(listados, generadoEn, ranking) {
   return {
@@ -654,12 +746,12 @@ export function resumenRankingWeb(listados, generadoEn, ranking) {
 /**
  * Resumen de la pestaña de administraciones para los años por defecto.
  * Función pura: no escribe nada.
- * @param {Array<{ archivo: string, marca: string, contratos: object[] }>} listados - Listados
+ * @param {ListadoResumido[]} listados - Listados
  *   por defecto, en el orden del índice
  * @param {string|null} generadoEn - meta.generado_en
- * @param {object} administraciones - AdministracionesCAM (ver lib/calculos-web.js)
+ * @param {ApiAdministracionesCAM} administraciones - AdministracionesCAM (ver lib/calculos-web.js)
  * @returns {{ version: number, generadoEn: string|null, archivos: string[], marcas: string[] }
- *   & ReturnType<typeof administraciones.resumenAdministraciones>}
+ *   & ReturnType<ApiAdministracionesCAM['resumenAdministraciones']>}
  */
 export function resumenAdministracionesWeb(listados, generadoEn, administraciones) {
   return {
@@ -673,7 +765,7 @@ export function resumenAdministracionesWeb(listados, generadoEn, administracione
  * De qué municipio es cada organismo que es órgano de un ayuntamiento, para que
  * el navegador pueda agruparlos sin las reglas de lib/municipios.js.
  * Función pura: no escribe nada.
- * @param {object[]} contratos - Contratos del listado de todos los años
+ * @param {ContratoWeb[]} contratos - Contratos del listado de todos los años
  * @returns {{ version: number, organos: Object<string, string> }}
  */
 export function municipiosDeOrganosWeb(contratos) {
@@ -690,14 +782,15 @@ export function municipiosDeOrganosWeb(contratos) {
  * Cuántos contratos traen cada dato y cuántos adjudicados no tienen NIF, en
  * total y por año. Cuenta todos los contratos publicados, copias incluidas,
  * como scripts/completitud.js. Función pura: no escribe nada.
- * @param {Array<{ anio: string|null, contratos: object[] }>} porAnio - En el
+ * @param {Array<{ anio: string|null, contratos: Contrato[] }>} porAnio - En el
  *   orden del índice de contratos
  * @param {string|null} generadoEn - meta.generado_en
  * @returns {{ version: number, generado_en: string|null, tabla: ReadonlyArray<string>,
- *   pendientes: ReadonlyArray<string>, total: object, porAnio: object[] }}
+ *   pendientes: ReadonlyArray<string>, total: MedidaCompletitud,
+ *   porAnio: Array<{ anio: string|null } & MedidaCompletitud> }}
  */
 export function completitudWeb(porAnio, generadoEn) {
-  const medir = contratos => ({
+  const medir = (/** @type {Contrato[]} */ contratos) => ({
     contratos: contratos.length,
     campos: calcularCompletitud(contratos),
     nif: calcularAdjudicadosSinNif(contratos),
@@ -713,9 +806,10 @@ export function completitudWeb(porAnio, generadoEn) {
 }
 
 /**
- * @param {Array<object>} elementos
- * @param {(elemento: object) => *} clave
- * @returns {Map<*, object[]>} Los elementos de cada clave, en orden de primera aparición
+ * @template T, K
+ * @param {T[]} elementos
+ * @param {(elemento: T) => K} clave
+ * @returns {Map<K, T[]>} Los elementos de cada clave, en orden de primera aparición
  */
 function agrupar(elementos, clave) {
   const grupos = new Map();
@@ -728,7 +822,7 @@ function agrupar(elementos, clave) {
 }
 
 /**
- * @param {object[]} contratos - Contratos del listado
+ * @param {ContratoWeb[]} contratos - Contratos del listado
  * @returns {string|null} La categoría de organismo que más se repite
  */
 function categoriaMayoritaria(contratos) {
@@ -740,7 +834,7 @@ function categoriaMayoritaria(contratos) {
 /**
  * Año más reciente en el que una empresa tiene contratos, para enlazar al
  * ranking con un año en el que aparece.
- * @param {object[]} contratos
+ * @param {ContratoWeb[]} contratos
  * @returns {string|null} null si ninguno tiene fecha
  */
 function anioMasReciente(contratos) {
@@ -751,9 +845,9 @@ function anioMasReciente(contratos) {
  * Los que más suman de un organismo (tantos como cuenta el indicador de
  * concentración), agrupados, con nombre e importe como en la vista por defecto
  * del ranking (sin acuerdos marco ni copias).
- * @param {object[]} contratos - Contratos del organismo
- * @param {{ CalculosCAM: object, RankingCAM: object, Comun: object }} web - Ver lib/calculos-web.js
- * @returns {Array<{ nombre: string, clave: string, importe: number, esPersonaFisica: boolean, anio: string|null }>}
+ * @param {ContratoWeb[]} contratos - Contratos del organismo
+ * @param {ApisWeb} web - Ver lib/calculos-web.js
+ * @returns {AdjudicatarioPrincipal[]}
  */
 function primerosAdjudicatarios(contratos, { CalculosCAM, RankingCAM, Comun }) {
   const [vistaAdjudicado] = CalculosCAM.VISTAS_IMPORTE;
@@ -770,9 +864,9 @@ function primerosAdjudicatarios(contratos, { CalculosCAM, RankingCAM, Comun }) {
 }
 
 /**
- * @param {object[]} contratos
- * @param {object} calculos - CalculosCAM
- * @returns {Array<{ procedimiento: string|null, contratos: number, adjudicado: number }>}
+ * @param {ContratoWeb[]} contratos
+ * @param {ApiCalculosCAM} calculos - CalculosCAM
+ * @returns {RepartoProcedimiento[]}
  *   De más a menos contratos
  */
 function repartoProcedimientos(contratos, calculos) {
@@ -786,9 +880,9 @@ function repartoProcedimientos(contratos, calculos) {
 }
 
 /**
- * @param {object[]} contratos - Contratos del listado
- * @param {{ CalculosCAM: object, Comun: object }} web - Ver lib/calculos-web.js
- * @returns {Array<{ tema: string|null, contratos: number, adjudicado: number }>} En qué gasta:
+ * @param {ContratoWeb[]} contratos - Contratos del listado
+ * @param {Pick<ApisWeb, 'CalculosCAM'|'Comun'>} web - Ver lib/calculos-web.js
+ * @returns {RepartoTema[]} En qué gasta:
  *   de más a menos importe adjudicado, con los contratos sin tema (null) al final
  */
 function repartoTemas(contratos, { CalculosCAM, Comun }) {
@@ -798,14 +892,14 @@ function repartoTemas(contratos, { CalculosCAM, Comun }) {
       contratos: suyos.length,
       adjudicado: CalculosCAM.resumenImportes(suyos).adjudicado,
     }))
-    .sort((a, b) => (a.tema === null) - (b.tema === null)
+    .sort((a, b) => Number(a.tema === null) - Number(b.tema === null)
       || b.adjudicado - a.adjudicado || b.contratos - a.contratos);
 }
 
 /**
- * @param {object[]} contratos - Contratos del listado
- * @param {object} calculos - CalculosCAM
- * @returns {object[]} Los publicados más recientemente, con lo que pinta la ficha
+ * @param {ContratoWeb[]} contratos - Contratos del listado
+ * @param {ApiCalculosCAM} calculos - CalculosCAM
+ * @returns {ContratoReciente[]} Los publicados más recientemente, con lo que pinta la ficha
  *   y su año, para enlazar a cada uno
  */
 function contratosRecientes(contratos, calculos) {
@@ -851,9 +945,9 @@ export function archivosPorNombre(nombres, colectivo, largo = LARGO_ID_ORGANISMO
 /**
  * Lo que muestra una ficha (la de un organismo o la de un ayuntamiento) de sus
  * contratos.
- * @param {object[]} contratos - Contratos del listado
- * @param {{ CalculosCAM: object, RankingCAM: object, Comun: object }} web - Ver lib/calculos-web.js
- * @returns {object}
+ * @param {ContratoWeb[]} contratos - Contratos del listado
+ * @param {ApisWeb} web - Ver lib/calculos-web.js
+ * @returns {CifrasContratos}
  */
 function cifrasDeContratos(contratos, web) {
   const { CalculosCAM } = web;
@@ -873,9 +967,9 @@ function cifrasDeContratos(contratos, web) {
  * cálculos que la portada y el ranking. Como en la portada, el número de
  * contratos cuenta todas las publicaciones y los importes no suman las copias.
  * Función pura: no escribe nada.
- * @param {object[]} contratos - Contratos del listado de todos los años
+ * @param {ContratoWeb[]} contratos - Contratos del listado de todos los años
  * @param {string|null} generadoEn - meta.generado_en
- * @param {{ CalculosCAM: object, RankingCAM: object, Comun: object }} web - Ver lib/calculos-web.js
+ * @param {ApisWeb} web - Ver lib/calculos-web.js
  * @param {Object<string, object>} indicadoresPorOrganismo - `porOrganismo` de
  *   calcularIndicadores (ver lib/indicadores.js)
  * @returns {{ indice: object, fichas: Array<{ ruta: string, contenido: object }> }}
@@ -909,8 +1003,8 @@ export function resumenOrganismosWeb(contratos, generadoEn, web, indicadoresPorO
 }
 
 /**
- * @param {Array<[string, object[]]>} organismos - Nombre y contratos de cada uno
- * @param {object} calculos - CalculosCAM
+ * @param {Array<[string, ContratoWeb[]]>} organismos - Nombre y contratos de cada uno
+ * @param {ApiCalculosCAM} calculos - CalculosCAM
  * @returns {Array<{ nombre: string, contratos: number, adjudicado: number }>}
  *   De más a menos importe adjudicado y, a igualdad, contratos y nombre
  */
@@ -928,10 +1022,10 @@ function listaOrganismos(organismos, calculos) {
  * órganos (ver lib/municipios.js). Sus entes vinculados solo se listan, sin
  * sumarse. Solo tienen ficha los municipios con algún órgano. Función pura: no
  * escribe nada.
- * @param {object[]} contratos - Contratos del listado de todos los años
+ * @param {ContratoWeb[]} contratos - Contratos del listado de todos los años
  * @param {string|null} generadoEn - meta.generado_en
- * @param {{ CalculosCAM: object, RankingCAM: object, Comun: object }} web - Ver lib/calculos-web.js
- * @param {(municipioDe: (contrato: object) => string|null) => Object<string, object>} indicadoresPor -
+ * @param {ApisWeb} web - Ver lib/calculos-web.js
+ * @param {(municipioDe: (contrato: ContratoWeb) => string|null) => Object<string, object>} indicadoresPor -
  *   Indicadores de los contratos agrupados por lo que devuelva `municipioDe`
  *   (ver indicadoresPorGrupo en lib/indicadores.js)
  * @returns {{ indice: object, fichas: Array<{ ruta: string, contenido: object }> }}
@@ -979,8 +1073,8 @@ export function resumenAyuntamientosWeb(contratos, generadoEn, web, indicadoresP
  * formato que el que se exporta desde la portada.
  * Función pura: no escribe nada.
  * @param {string} archivo - Fichero del año (p. ej. "2026.json")
- * @param {object[]} contratos - Contratos del fichero, en su orden
- * @param {object} comun - Comun (ver lib/calculos-web.js)
+ * @param {Array<Contrato & AnotacionDuplicado>} contratos - Contratos del fichero, en su orden
+ * @param {ApiComun} comun - Comun (ver lib/calculos-web.js)
  * @returns {{ nombre: string, contenido: string }}
  */
 export function csvDeArchivo(archivo, contratos, comun) {
@@ -999,8 +1093,8 @@ export function nombreCsvFicha(archivo) {
 }
 
 /**
- * @param {object[]} contratos - Contratos completos
- * @param {object} comun - Comun (ver lib/calculos-web.js)
+ * @param {Array<Contrato & AnotacionDuplicado>} contratos - Contratos completos
+ * @param {ApiComun} comun - Comun (ver lib/calculos-web.js)
  * @returns {string} Su CSV, como el que se exporta desde la portada
  */
 export function csvDeContratos(contratos, comun) {
@@ -1013,10 +1107,10 @@ export function csvDeContratos(contratos, comun) {
 
 /**
  * Índice de las descargas, que lee la página de datos.
- * @param {Array<{ anio: string|null, filas: number, csv: { ruta: string, bytes: number }, json: { ruta: string, bytes: number } }>} archivos -
+ * @param {ArchivoDescarga[]} archivos -
  *   En el orden del índice de contratos, con las rutas relativas a la raíz del sitio
  * @param {string|null} generadoEn - meta.generado_en
- * @returns {{ version: number, generado_en: string|null, archivos: object[] }}
+ * @returns {{ version: number, generado_en: string|null, archivos: ArchivoDescarga[] }}
  */
 export function indiceDescargas(archivos, generadoEn) {
   return { version: VERSION_DESCARGAS, generado_en: generadoEn, archivos };

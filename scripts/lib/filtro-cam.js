@@ -11,6 +11,13 @@ import { claveOrganismo } from './entity-resolver.js';
 import { ORGANISMOS_CONOCIDOS } from './organismos-conocidos.js';
 
 /**
+ * Datos del contrato tal como sale del parseo (parse.js) que mira el filtro.
+ * `jerarquia` y `codigos_organo` no pasan al contrato normalizado (no están en
+ * el esquema).
+ * @typedef {{ jerarquia?: string[], organismo?: string|null, codigos_organo?: string[] }} DatosDeFiltro
+ */
+
+/**
  * Palabras clave que identifican organismos de la Comunidad de Madrid
  * en la jerarquía de PLACSP.
  */
@@ -31,7 +38,7 @@ const PREFIJO_CODIGO_ORGANO_CAM = 'A13';
 /**
  * Determina si un contrato pertenece a la Comunidad de Madrid
  * basándose en su jerarquía de organismos y en sus códigos de órgano.
- * @param {object} contrato - Contrato parseado
+ * @param {DatosDeFiltro} contrato - Contrato parseado
  * @returns {boolean}
  */
 export function esDeCAM(contrato) {

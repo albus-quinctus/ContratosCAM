@@ -34,6 +34,10 @@ import { fileURLToPath } from 'url';
 import { fuentesDe } from './integrar-lote.js';
 import { escribirAtomico } from './red.js';
 
+/** @import { Contrato } from './esquema-contrato.js' */
+/** @import { ResumenIntegracion, RecuentoBajas } from './integrar-lote.js' */
+/** @import { AporteFeed } from './salud-lote.js' */
+
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 /** Contratos publicados (en git y en la web) */
@@ -73,6 +77,24 @@ export const TIPO_CARGA = Object.freeze({
   ELIMINACION: 'eliminacion',   // eliminar-contratos.js borra contratos de forma explícita
   CORRECCION: 'correccion',     // un script de corrección cambia contratos almacenados (p. ej. corregir-datos.js)
 });
+
+/**
+ * Entrada del registro de cargas del índice. Según el tipo lleva unos campos u
+ * otros: el resumen de la integración (transform.js), los ids eliminados
+ * (eliminar-contratos.js) o lo corregido (corregir-datos.js).
+ * @typedef {Partial<ResumenIntegracion> & {
+ *   tipo: (typeof TIPO_CARGA)[keyof typeof TIPO_CARGA],
+ *   fecha: string,
+ *   motivo?: string,
+ *   lote?: Record<string, number>,
+ *   periodo_origen?: { desde: string|null, hasta: string|null },
+ *   bajas?: RecuentoBajas,
+ *   por_fuente?: Record<string, AporteFeed>,
+ *   eliminados?: string[],
+ *   correccion?: string,
+ *   cambios?: unknown[],
+ * }} Carga
+ */
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Lectura
@@ -132,7 +154,7 @@ export function dirVigente() {
 /**
  * Lee el índice de una carpeta.
  * @param {string} dir
- * @returns {{ total: number, archivos: Array<{ anio: string|null, archivo: string, total: number }>, cargas: object[] }}
+ * @returns {{ total: number, archivos: Array<{ anio: string|null, archivo: string, total: number }>, cargas: Carga[] }}
  */
 export function leerIndice(dir) {
   return JSON.parse(fs.readFileSync(path.join(dir, INDICE_ARCHIVO), 'utf-8'));
@@ -142,7 +164,7 @@ export function leerIndice(dir) {
  * Lee los contratos de un fichero del índice de una carpeta.
  * @param {string} dir
  * @param {string} archivo - Nombre del fichero (p. ej. "2026.json")
- * @returns {object[]}
+ * @returns {Contrato[]}
  * @throws {Error} Si no se puede leer el fichero
  */
 export function leerArchivoContratos(dir, archivo) {
@@ -156,7 +178,7 @@ export function leerArchivoContratos(dir, archivo) {
 /**
  * Lee todos los contratos de una carpeta, en el orden de los ficheros del índice.
  * @param {string} dir
- * @returns {object[]}
+ * @returns {Contrato[]}
  * @throws {Error} Si falta o no se puede leer el índice o alguno de los ficheros
  */
 export function leerContratosDe(dir) {
@@ -166,7 +188,7 @@ export function leerContratosDe(dir) {
 
 /**
  * Lee los contratos vigentes (ver dirVigente).
- * @returns {object[]}
+ * @returns {Contrato[]}
  * @throws {Error} Si no hay contratos o no se pueden leer
  */
 export function leerContratos() {
@@ -181,7 +203,7 @@ export function leerContratos() {
 
 /**
  * Año de publicación de un contrato, o null si no tiene fecha.
- * @param {object} contrato
+ * @param {Contrato} contrato
  * @returns {string|null}
  */
 export function anioDe(contrato) {
@@ -208,9 +230,9 @@ function archivoDe(anio) {
  * Cualquier escritura invalida la validación anterior: hay que volver a
  * ejecutar validate antes de publicar.
  *
- * @param {object[]} contratos
- * @param {object} [carga] - Entrada para el registro de cargas
- * @returns {object} Índice escrito
+ * @param {Contrato[]} contratos
+ * @param {Carga} [carga] - Entrada para el registro de cargas
+ * @returns {ReturnType<typeof leerIndice>} Índice escrito
  */
 export function guardarContratos(contratos, carga) {
   const vigente = dirVigente();
@@ -339,9 +361,9 @@ export function trabajoValidado() {
 
 /**
  * Compara la copia de trabajo con lo publicado, por año de publicación.
- * @param {object[]} publicados
- * @param {object[]} trabajo
- * @returns {{ porAnio: Map<string, {anadidos: number, modificados: number, eliminados: number, total: number}>, eliminados: object[] }}
+ * @param {Contrato[]} publicados
+ * @param {Contrato[]} trabajo
+ * @returns {{ porAnio: Map<string, {anadidos: number, modificados: number, eliminados: number, total: number}>, eliminados: Contrato[] }}
  */
 export function compararConPublicado(publicados, trabajo) {
   const porAnio = new Map();

@@ -85,7 +85,7 @@ function normalizar(texto) {
 // Madrid» se reconoce antes que «Madrid»
 const FORMAS_MUNICIPIO = Object.freeze(MUNICIPIOS
   .flatMap(municipio => [municipio, ...(VARIANTES_MUNICIPIO[municipio] ?? [])]
-    .map(forma => [normalizar(forma), municipio]))
+    .map(forma => /** @type {[string, string]} */ ([normalizar(forma), municipio])))
   .sort((a, b) => b[0].length - a[0].length));
 const MUNICIPIO_POR_FORMA = new Map(FORMAS_MUNICIPIO);
 const DISTRITOS = new Set(DISTRITOS_MADRID.map(normalizar));

@@ -4,11 +4,24 @@
  * Avisos como issues de GitHub desde los workflows (actions/github-script).
  */
 
+/** @typedef {{ owner: string, repo: string }} Repositorio */
+
+/**
+ * Lo que se usa del cliente de actions/github-script.
+ * @typedef {object} ClienteGitHub
+ * @property {{ issues: {
+ *   listForRepo: (parametros: Repositorio & { state: string, labels: string }) =>
+ *     Promise<{ data: Array<{ number: number, title: string }> }>,
+ *   createComment: (parametros: Repositorio & { issue_number: number, body: string }) => Promise<unknown>,
+ *   create: (parametros: Repositorio & { title: string, body: string, labels: string[] }) => Promise<unknown>,
+ * } }} rest
+ */
+
 /**
  * Comenta en la issue abierta de un aviso o, si no la hay, la crea.
  * @param {object} opciones
- * @param {object} opciones.github - Cliente de actions/github-script
- * @param {object} opciones.context - Contexto de actions/github-script
+ * @param {ClienteGitHub} opciones.github - Cliente de actions/github-script
+ * @param {{ repo: Repositorio }} opciones.context - Contexto de actions/github-script
  * @param {string} opciones.etiqueta - Etiqueta de las issues de este aviso
  * @param {string} opciones.titulo - Comienzo del título, que identifica la issue; al crearla se añade la fecha
  * @param {string} opciones.cuerpo

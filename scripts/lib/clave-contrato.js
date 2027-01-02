@@ -9,6 +9,8 @@
 
 import { claveOrganismo } from './entity-resolver.js';
 
+/** @import { Contrato } from './esquema-contrato.js' */
+
 /**
  * Campos que tienen que coincidir, normalizados, para que dos contratos se
  * consideren posibles duplicados.
@@ -22,7 +24,7 @@ export const CAMPOS_CLAVE_DUPLICADO = Object.freeze(['organismo', 'expediente', 
  * PLACSP como en TED y no cambia cuando resolve-entities.js normaliza el
  * nombre del organismo. Si falta, se recurre a expediente + organismo.
  *
- * @param {object} contrato - Contrato normalizado
+ * @param {Contrato} contrato - Contrato normalizado
  * @returns {string}
  */
 export function claveContrato(contrato) {
@@ -38,7 +40,7 @@ export function claveContrato(contrato) {
  * dos contratos que solo se distinguen por datos que no están en la clave:
  * no se fusionan, solo se avisa.
  *
- * @param {object} contrato - Contrato normalizado
+ * @param {Contrato} contrato - Contrato normalizado
  * @returns {string|null} null si le falta alguno de los campos
  */
 export function claveDuplicado(contrato) {

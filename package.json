@@ -34,7 +34,8 @@
     "eliminar": "node scripts/eliminar-contratos.js",
     "test": "node scripts/ejecutar-tests.js",
     "lint": "eslint .",
-    "check": "node scripts/comprobar-sintaxis.js && npm run lint && npm test",
+    "tipos": "node scripts/comprobar-tipos.js",
+    "check": "node scripts/comprobar-sintaxis.js && npm run tipos && npm run lint && npm test",
     "test:web": "playwright test",
     "etl": "npm run download && npm run parse && npm run transform && npm run resolve && npm run import-db && npm run validate && npm run publicar",
     "etl:ted": "npm run download:ted && npm run parse:ted",
@@ -52,9 +53,11 @@
   "devDependencies": {
     "@eslint/js": "^10.0.1",
     "@playwright/test": "^1.66.1",
+    "@types/node": "20.19.43",
     "eslint": "^10.17.0",
     "globals": "^17.15.1",
-    "serve": "^14.2.8"
+    "serve": "^14.2.8",
+    "typescript": "7.1.2"
   },
   "keywords": [
     "transparencia",

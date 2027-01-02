@@ -12,6 +12,8 @@
 
 import { compararFechas, normalizarFechaVersion } from './integrar-lote.js';
 
+/** @import { Contrato } from './esquema-contrato.js' */
+
 /**
  * Máximo de páginas para enlazar, en múltiplos de las `paginasSemanales` del
  * feed: con 4 se recuperan solas unas ocho semanas sin ejecuciones. Un hueco
@@ -21,7 +23,7 @@ export const FACTOR_MAXIMO_ENLACE = 4;
 
 /**
  * Última fecha de modificación conocida de una fuente.
- * @param {object[]} contratos - Contratos publicados
+ * @param {Contrato[]} contratos - Contratos publicados
  * @param {string} fuente
  * @returns {string|null} null si no hay ninguno de esa fuente
  */

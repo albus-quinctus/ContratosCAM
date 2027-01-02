@@ -13,6 +13,8 @@ import { spawnSync } from 'child_process';
 import { pathToFileURL } from 'url';
 import { RAIZ } from './comprobaciones.js';
 
+/** @import { Contrato } from './esquema-contrato.js' */
+
 /** Prefijo de las carpetas temporales de los tests */
 export const PREFIJO_QA = 'contratoscam-qa-';
 
@@ -61,7 +63,7 @@ export function rutaEnEntorno(raiz, ruta) {
  * @param {string} raiz
  * @param {string} script - Nombre del fichero en scripts/
  * @param {string[]} [args]
- * @param {import('child_process').SpawnSyncOptions} [opciones]
+ * @param {Omit<import('child_process').SpawnSyncOptions, 'encoding'>} [opciones]
  * @returns {import('child_process').SpawnSyncReturns<string>}
  */
 export function ejecutarEnEntorno(raiz, script, args = [], opciones = {}) {
@@ -86,11 +88,12 @@ export function ejecutarConSalida(raiz, script, args = []) {
  * hubiera y sin copia de trabajo. Los escribe el almacén de esa copia, así que
  * tienen el formato de producción: un fichero por año de publicación.
  * @param {string} raiz
- * @param {object[]} contratos
- * @param {object[]} [cargas] - Registro de cargas de partida
+ * @param {Contrato[]} contratos
+ * @param {import('./almacen-contratos.js').Carga[]} [cargas] - Registro de cargas de partida
  */
 export async function publicarEnEntorno(raiz, contratos, cargas = []) {
-  const almacen = await import(pathToFileURL(path.join(raiz, 'scripts/lib/almacen-contratos.js')));
+  /** @type {typeof import('./almacen-contratos.js')} */
+  const almacen = await import(pathToFileURL(path.join(raiz, 'scripts/lib/almacen-contratos.js')).href);
   for (const dir of [almacen.TRABAJO_DIR, almacen.PUBLICADO_DIR]) fs.rmSync(dir, { recursive: true, force: true });
   almacen.guardarContratos(contratos);
   // El almacén añade una carga por escritura a las de la anterior

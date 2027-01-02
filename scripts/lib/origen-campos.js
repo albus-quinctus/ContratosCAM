@@ -7,6 +7,8 @@
  * módulos, para que puedan usarlo tanto la integración como las correcciones.
  */
 
+/** @import { Contrato } from './esquema-contrato.js' */
+
 /**
  * Fecha y hora (ISO) en que la integración incorporó el contrato al almacén. Los
  * contratos que ya estaban cuando se empezó a anotar no la tienen.
@@ -59,7 +61,7 @@ export const ORIGEN_FECHA_PUBLICACION = Object.freeze({
 /**
  * Fuente de la que viene un campo de un contrato: la anotada en origen_campos
  * o, si no hay, la del propio contrato.
- * @param {object} contrato
+ * @param {Contrato} contrato
  * @param {string} campo
  * @returns {string}
  */
@@ -70,11 +72,11 @@ export function fuenteDelCampo(contrato, campo) {
 /**
  * Copia de un contrato con el valor de un campo traducido y su código, que
  * queda justo detrás, como lo deja transform.js.
- * @param {object} contrato - No se modifica
+ * @param {Contrato} contrato - No se modifica
  * @param {string} campo - Un campo de CAMPO_CODIGO
  * @param {string|null} valor
  * @param {string|null} codigo
- * @returns {object}
+ * @returns {Contrato}
  */
 export function conCodigo(contrato, campo, valor, codigo) {
   const campoCodigo = CAMPO_CODIGO[campo];

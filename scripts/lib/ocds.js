@@ -11,6 +11,9 @@
  * OCDS Data Review Tool antes de publicarlo.
  */
 
+/** @import { Contrato, Lote } from './esquema-contrato.js' */
+/** @import { Adjudicacion } from './entity-resolver.js' */
+
 import { RUTA_DATOS_WEB } from './datos-web.js';
 import { claveAdjudicatario, claveEmpresa, claveOrganismo } from './entity-resolver.js';
 import { ESTADO, ESTADO_LEGACY } from './estados.js';
@@ -121,6 +124,19 @@ function sinVacios(valor) {
 
 const fechaHora = fecha => (FECHA_SOLO_DIA.test(fecha) ? `${fecha}${HORA_SIN_CONOCER}` : fecha);
 
+/** @typedef {{ id: string, name: string }} Organizacion */
+
+/** @typedef {{ datos: Contrato | Lote, proveedor: Organizacion|null }} AdjudicacionOcds */
+
+/**
+ * @typedef {{ etiquetas: Record<string, string>, adjudicaciones: AdjudicacionOcds[] }} ContextoRelease
+ * `etiquetas`: nombre de cada procedimiento
+ */
+
+/** @typedef {Readonly<Record<string, (contrato: Contrato, contexto: ContextoRelease) => unknown>>} Calculos */
+
+/** @typedef {Record<string, unknown> & { tag: string[] }} Release */
+
 const importeOcds = importe => (importe == null ? null : { amount: importe, currency: MONEDA });
 
 export const ocidDe = contrato => `${PREFIJO_OCID}-${contrato.id}`;
@@ -135,8 +151,8 @@ const esNifPublicable = nif => Boolean(nif) && tipoDeNif(nif)?.personaFisica ===
 /**
  * Id de la empresa o persona adjudicataria de un contrato o de uno de sus
  * lotes: el entity_id del contrato si es la suya.
- * @param {object} adjudicacion - El contrato o uno de sus lotes
- * @param {object} contrato
+ * @param {Contrato | Lote} adjudicacion - El contrato o uno de sus lotes
+ * @param {Contrato} contrato
  * @returns {string}
  */
 function idProveedor(adjudicacion, contrato) {
@@ -144,15 +160,15 @@ function idProveedor(adjudicacion, contrato) {
     && adjudicacion.nif_adjudicatario === contrato.nif_adjudicatario;
   if (esLaDelContrato && contrato.entity_id) return contrato.entity_id;
   return esNifPublicable(adjudicacion.nif_adjudicatario)
-    ? claveAdjudicatario(adjudicacion)
+    ? claveAdjudicatario(/** @type {Adjudicacion} */ (adjudicacion))
     : claveEmpresa(adjudicacion.adjudicatario);
 }
 
 /**
  * Adjudicaciones de un contrato: una por lote o, sin lotes, la del propio
  * contrato si tiene adjudicatario.
- * @param {object} contrato
- * @returns {Array<{ datos: object, proveedor: { id: string, name: string }|null }>}
+ * @param {Contrato} contrato
+ * @returns {AdjudicacionOcds[]}
  */
 function adjudicacionesDe(contrato) {
   const conAdjudicatario = contrato.adjudicatario ? [contrato] : [];
@@ -162,15 +178,19 @@ function adjudicacionesDe(contrato) {
   }));
 }
 
+/**
+ * @param {Contrato} contrato
+ * @returns {Organizacion|null}
+ */
 const compradorDe = contrato => (
   contrato.organismo ? { id: claveOrganismo(contrato.organismo), name: contrato.organismo } : null
 );
 
 /**
  * Organizaciones que intervienen, cada una una vez con todos sus papeles.
- * @param {{ id: string, name: string }|null} comprador
- * @param {ReturnType<typeof adjudicacionesDe>} adjudicaciones
- * @returns {object[]}
+ * @param {Organizacion|null} comprador
+ * @param {AdjudicacionOcds[]} adjudicaciones
+ * @returns {Array<Organizacion & { identifier?: { scheme: string, id: string }|null, roles: string[] }>}
  */
 function participantes(comprador, adjudicaciones) {
   const porId = new Map();
@@ -193,7 +213,10 @@ function participantes(comprador, adjudicaciones) {
 // Secciones del release
 // ─────────────────────────────────────────────────────────────────────────────
 
-/** Campos de `tender`, calculados a partir del contrato */
+/**
+ * Campos de `tender`, calculados a partir del contrato
+ * @type {Calculos}
+ */
 const CAMPOS_TENDER = Object.freeze({
   id: contrato => contrato.expediente || contrato.id,
   title: contrato => contrato.objeto,
@@ -223,7 +246,10 @@ const CAMPOS_TENDER = Object.freeze({
 
 const idAdjudicacion = (contrato, i) => `${ocidDe(contrato)}-award-${i + 1}`;
 
-/** Campos del release, calculados a partir del contrato y sus adjudicaciones */
+/**
+ * Campos del release, calculados a partir del contrato y sus adjudicaciones
+ * @type {Calculos}
+ */
 const CAMPOS_OCDS = Object.freeze({
   ocid: ocidDe,
   id: contrato => `${ocidDe(contrato)}-${contrato.fecha_actualizacion}`,
@@ -255,9 +281,9 @@ const CAMPOS_OCDS = Object.freeze({
 
 /**
  * Release de un contrato.
- * @param {object} contrato - Contrato enmascarado
+ * @param {Contrato} contrato - Contrato enmascarado
  * @param {{ etiquetas: Record<string, string> }} opciones - Nombre de cada procedimiento
- * @returns {object}
+ * @returns {Release}
  */
 export function releaseDeContrato(contrato, { etiquetas }) {
   const contexto = { etiquetas, adjudicaciones: adjudicacionesDe(contrato) };
@@ -271,9 +297,10 @@ export function releaseDeContrato(contrato, { etiquetas }) {
 /**
  * Release package de un fichero de contratos.
  * @param {{ archivo: string }} entrada - Entrada del índice de contratos
- * @param {object[]} contratos - Contratos enmascarados
+ * @param {Contrato[]} contratos - Contratos enmascarados
  * @param {{ publicadoEn: string, etiquetas: Record<string, string> }} opciones
- * @returns {object}
+ * @returns {{ uri: string, version: string, publishedDate: string, publisher: { name: string },
+ *   releases: Release[] }}
  */
 export function paqueteDeArchivo(entrada, contratos, { publicadoEn, etiquetas }) {
   return {

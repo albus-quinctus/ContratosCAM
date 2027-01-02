@@ -46,10 +46,14 @@ pedirlo antes.
 
 ## Tipado
 
-Este proyecto es JavaScript plano (sin TypeScript configurado). Si en el
-futuro se introduce TypeScript: evita `any`; usa tipos/interfaces explícitas
-para props, estado y handlers. Si se toca un archivo `.jsx`, conviértelo a
-`.tsx` con tipado fuerte y no dejes `.jsx` nuevos.
+Este proyecto es JavaScript plano con tipos en JSDoc, comprobados con
+TypeScript (`npm run tipos`, dentro de `npm run check`) además de ESLint.
+Escribe los JSDoc con sintaxis de TypeScript (`(x: T) => R`, no
+`function(T): R`) y define con `@typedef` en el módulo que es su fuente en vez
+de `{object}` genérico. No conviertas ficheros a `.ts`. Evita `any`; usa
+`@typedef` con tipos explícitos. Prohibidos `@ts-ignore`, `@ts-nocheck` y
+`@ts-expect-error`. Fuera de las carpetas ya tipadas rige un tope de errores
+que no puede subir: al tocar un fichero no se le suman errores.
 
 ## Nada de "strings mágicos"
 
@@ -101,7 +105,8 @@ test.
 
 ## Cierre de cada cambio
 
-- Deja el linter y el type-checker sin errores en los archivos tocados.
+- Deja el linter sin errores en los archivos tocados, y el type-checker como
+  pide «Tipado».
 - Verifica el cambio de verdad (ejecutando la app / la ruta afectada), no
   solo en teoría.
 - Quita logs/prints de debug, código comentado, TODOs sueltos y código

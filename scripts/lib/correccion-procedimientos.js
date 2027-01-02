@@ -22,6 +22,8 @@ import { CAMPO_CODIGO, fuenteDelCampo, conCodigo, describirCambioConCodigo } fro
 import { FUENTE } from './fuentes.js';
 import { PROCEDIMIENTOS_PLACSP } from './procedimientos.js';
 
+/** @import { Contrato } from './esquema-contrato.js' */
+
 /**
  * Tabla antigua de PROCEDIMIENTOS_PLACSP, invertida: etiqueta guardada →
  * código de PLACSP. Es un dato congelado: las etiquetas van como texto, y no
@@ -41,12 +43,15 @@ export const CODIGO_POR_ETIQUETA_ANTIGUA = Object.freeze({
   'abierto_simplificado_sumario': '100',
 });
 
-/** Fuentes cuyos procedimientos se guardaron con la tabla de PLACSP */
+/**
+ * Fuentes cuyos procedimientos se guardaron con la tabla de PLACSP
+ * @type {Set<string>}
+ */
 const FUENTES_PLACSP = new Set([FUENTE.PLACSP, FUENTE.PLACSP_AGREGADAS]);
 
 /**
  * Fuente de la que viene el procedimiento de un contrato.
- * @param {object} contrato
+ * @param {Contrato} contrato
  * @returns {string}
  */
 export function fuenteDelProcedimiento(contrato) {
@@ -55,8 +60,8 @@ export function fuenteDelProcedimiento(contrato) {
 
 /**
  * Corrige el procedimiento de un contrato.
- * @param {object} contrato
- * @returns {object|null} El contrato corregido, o null si no hay nada que corregir
+ * @param {Contrato} contrato
+ * @returns {Contrato|null} El contrato corregido, o null si no hay nada que corregir
  */
 export function corregirProcedimiento(contrato) {
   if (!esVacio(contrato[CAMPO_CODIGO.procedimiento])) return null;

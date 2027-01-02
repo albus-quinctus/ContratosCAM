@@ -166,7 +166,7 @@ export function derivarEstado({ estadoXml, adjudicatario, fechaAdjudicacion, fec
     if (fechaPublicacion) {
       const fechaPub = new Date(fechaPublicacion);
       const ahora = new Date();
-      const mesesTranscurridos = (ahora - fechaPub) / (1000 * 60 * 60 * 24 * 30);
+      const mesesTranscurridos = (ahora.getTime() - fechaPub.getTime()) / (1000 * 60 * 60 * 24 * 30);
       if (mesesTranscurridos > 6) return ESTADO.POSIBLEMENTE_RESUELTO;
     }
     return ESTADO.EN_LICITACION;
