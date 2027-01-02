@@ -627,10 +627,10 @@ console.log('\n📋 Tests: fechas de versión comparables');
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
-// Tests: estado comprobado en la ficha web
+// Tests: estado comprobado fuera de las fuentes
 // ─────────────────────────────────────────────────────────────────────────────
 
-console.log('\n📋 Tests: estado comprobado (update-estados)');
+console.log('\n📋 Tests: estado comprobado');
 
 {
   const id = idDeContrato(contrato(1));
