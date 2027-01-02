@@ -12,6 +12,7 @@ import { FUENTE, FUENTES_VALIDAS } from './fuentes.js';
 import { TIPOS_VALIDOS, TIPOS_PLACSP, TIPOS_TED } from './tipos.js';
 import { PROCEDIMIENTOS_VALIDOS, PROCEDIMIENTOS_PLACSP, PROCEDIMIENTOS_TED } from './procedimientos.js';
 import { TRAMITACIONES_VALIDAS, TRAMITACIONES_PLACSP } from './tramitacion.js';
+import { RESULTADOS_VALIDOS, RESULTADOS_PLACSP } from './resultados.js';
 import { ESTADOS_VALIDOS, ESTADOS_XML, ESTADOS_XML_CONOCIDOS, ESTADOS_TED, MOTIVOS_BAJA } from './estados.js';
 import { CAMPO_BAJA_EN_ORIGEN, CAMPO_CODIGO, CAMPO_DE_CODIGO, CAMPO_FECHA_ALTA, CAMPO_ORIGEN, ORIGEN_FECHA_PUBLICACION, fuenteDelCampo } from './origen-campos.js';
 import { FECHA_SOLO_DIA } from './fechas.js';
@@ -159,6 +160,12 @@ export const ESQUEMA_CONTRATO = Object.freeze({
     tablaCodigos(TRAMITACIONES_PLACSP, 'TRAMITACIONES_PLACSP', 'lib/tramitacion.js'),
     null,
   )),
+  resultado: texto({ valores: RESULTADOS_VALIDOS }),
+  // TED no publica el código de resultado
+  [CAMPO_CODIGO.resultado]: codigo(CAMPO_CODIGO.resultado, porFuente(
+    tablaCodigos(RESULTADOS_PLACSP, 'RESULTADOS_PLACSP', 'lib/resultados.js'),
+    null,
+  )),
   estado: texto({ nulo: false, valores: ESTADOS_VALIDOS }),
   estado_xml: texto({ conocidos: ESTADOS_XML_CONOCIDOS }),
   // En TED, el código es el tipo de documento (TD_DOCUMENT_TYPE)
@@ -253,6 +260,7 @@ export const ESQUEMA_LOTE = Object.freeze({
   pyme: booleano(),
   oferta_minima: campo(TIPO_CAMPO.NUMERO),
   oferta_maxima: campo(TIPO_CAMPO.NUMERO),
+  resultado_codigo: texto(),
 });
 
 /** Campos de `baja_en_origen` (ver transformarBaja en transform.js) */

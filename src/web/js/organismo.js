@@ -101,7 +101,8 @@ function pintarCifras(organismo, { menoresDesde }) {
   const { importes } = organismo;
   document.getElementById('stat-contratos').textContent = formatearNumero(organismo.contratos);
   [
-    ['stat-adjudicado', importes.adjudicado], ['stat-pendiente', importes.pendiente], ['stat-techo', importes.techo],
+    ['stat-adjudicado', importes.adjudicado], ['stat-en-licitacion', importes.enLicitacion],
+    ['stat-cerrados-sin-adjudicatario', importes.cerradosSinAdjudicatario], ['stat-techo', importes.techo],
   ].forEach(([id, valor]) => {
     Presentacion.mostrarImporteDestacado(document.getElementById(id), valor, formatearImporte(valor));
   });

@@ -82,7 +82,8 @@
           "num_ofertas": 1,
           "oferta_maxima": null,
           "oferta_minima": null,
-          "pyme": false
+          "pyme": false,
+          "resultado_code": "8"
         }
       ],
       "adjudicatario": "ACSA OBRAS E INFRAESTRUCTURAS SAU",
@@ -129,6 +130,7 @@
       "organismo": "Distrito de Retiro",
       "procedimiento_code": "1",
       "provincia": "Madrid",
+      "resultado_code": "8",
       "subtipo_code": "4500",
       "tipo_code": "3",
       "tramitacion_code": "1",
@@ -147,7 +149,8 @@
           "num_ofertas": 16,
           "oferta_maxima": 51683610,
           "oferta_minima": 43074840.09,
-          "pyme": false
+          "pyme": false,
+          "resultado_code": "8"
         }
       ],
       "adjudicatario": "UTE CONSTRUCCIONES SARRION - CYOPSA SISOCIA - BECSA",
@@ -193,6 +196,7 @@
       "organismo": "Área de Gobierno de Urbanismo, Medio Ambiente y Movilidad del Ayuntamiento de Madrid",
       "procedimiento_code": "1",
       "provincia": "Madrid",
+      "resultado_code": "8",
       "subtipo_code": "4500",
       "tipo_code": "3",
       "tramitacion_code": "1",
@@ -211,7 +215,8 @@
           "num_ofertas": 1,
           "oferta_maxima": null,
           "oferta_minima": null,
-          "pyme": false
+          "pyme": false,
+          "resultado_code": "8"
         }
       ],
       "adjudicatario": "CEGID SMB SAU",
@@ -257,6 +262,7 @@
       "organismo": "Alcaldía del Ayuntamiento de la Leal Villa de El Escorial",
       "procedimiento_code": "6",
       "provincia": "Madrid",
+      "resultado_code": "8",
       "subtipo_code": "1",
       "tipo_code": "1",
       "tramitacion_code": "1",
@@ -275,7 +281,8 @@
           "num_ofertas": 0,
           "oferta_maxima": null,
           "oferta_minima": null,
-          "pyme": null
+          "pyme": null,
+          "resultado_code": "3"
         }
       ],
       "adjudicatario": null,
@@ -322,6 +329,7 @@
       "organismo": "Club de Campo Villa de Madrid, S.A.",
       "procedimiento_code": "2",
       "provincia": "Madrid",
+      "resultado_code": "3",
       "subtipo_code": "2",
       "tipo_code": "1",
       "tramitacion_code": "1",
@@ -371,6 +379,7 @@
       "organismo": "Dirección General de Mercados Centrales de Abastecimiento de Madrid S.A. (MERCAMADRID S.A.)",
       "procedimiento_code": "100",
       "provincia": "Madrid",
+      "resultado_code": null,
       "subtipo_code": "1",
       "tipo_code": "2",
       "tramitacion_code": "1",
@@ -389,7 +398,8 @@
           "num_ofertas": 1,
           "oferta_maxima": 3301.4,
           "oferta_minima": 3301.4,
-          "pyme": true
+          "pyme": true,
+          "resultado_code": "8"
         },
         {
           "adjudicatario": "MUNDO LABORAL",
@@ -402,7 +412,8 @@
           "num_ofertas": 5,
           "oferta_maxima": 2340,
           "oferta_minima": 1790,
-          "pyme": true
+          "pyme": true,
+          "resultado_code": "8"
         },
         {
           "adjudicatario": "RECIO SL",
@@ -415,7 +426,8 @@
           "num_ofertas": 8,
           "oferta_maxima": 14998.9,
           "oferta_minima": 0,
-          "pyme": true
+          "pyme": true,
+          "resultado_code": "8"
         }
       ],
       "adjudicatario": "FERRETERIA FERAYU S.L.",
@@ -462,6 +474,7 @@
       "organismo": "Distrito de Hortaleza",
       "procedimiento_code": "9",
       "provincia": "Madrid",
+      "resultado_code": "8",
       "subtipo_code": "2",
       "tipo_code": "1",
       "tramitacion_code": "1",
@@ -480,7 +493,8 @@
           "num_ofertas": 1,
           "oferta_maxima": null,
           "oferta_minima": null,
-          "pyme": false
+          "pyme": false,
+          "resultado_code": "8"
         }
       ],
       "adjudicatario": "EMERGENCIAS Y FORMACION SANITARIA SL",
@@ -526,6 +540,7 @@
       "organismo": "Alcaldía del Ayuntamiento de la Leal Villa de El Escorial",
       "procedimiento_code": "6",
       "provincia": "Madrid",
+      "resultado_code": "8",
       "subtipo_code": "2",
       "tipo_code": "1",
       "tramitacion_code": "1",
@@ -544,7 +559,8 @@
           "num_ofertas": 1,
           "oferta_maxima": null,
           "oferta_minima": null,
-          "pyme": null
+          "pyme": null,
+          "resultado_code": "8"
         },
         {
           "adjudicatario": null,
@@ -557,7 +573,8 @@
           "num_ofertas": 0,
           "oferta_maxima": null,
           "oferta_minima": null,
-          "pyme": null
+          "pyme": null,
+          "resultado_code": "3"
         }
       ],
       "adjudicatario": "DIVISEGUR, S.L.",
@@ -599,6 +616,7 @@
       "organismo": "Canal de Isabel II, S.A.",
       "procedimiento_code": "1",
       "provincia": null,
+      "resultado_code": "8",
       "subtipo_code": null,
       "tipo_code": "2",
       "tramitacion_code": "1",
@@ -617,7 +635,8 @@
           "num_ofertas": 6,
           "oferta_maxima": null,
           "oferta_minima": null,
-          "pyme": null
+          "pyme": null,
+          "resultado_code": "9"
         },
         {
           "adjudicatario": "ALARSA HOSTELERA S.L.",
@@ -630,7 +649,8 @@
           "num_ofertas": 7,
           "oferta_maxima": null,
           "oferta_minima": null,
-          "pyme": null
+          "pyme": null,
+          "resultado_code": "9"
         }
       ],
       "adjudicatario": "SOLUCIONES INTEGRALES PARA COCINAS PROFESIONALES S.L.",
@@ -675,6 +695,7 @@
       "organismo": "Hospital La Fuenfría",
       "procedimiento_code": "9",
       "provincia": null,
+      "resultado_code": "9",
       "subtipo_code": null,
       "tipo_code": "1",
       "tramitacion_code": "1",
@@ -783,6 +804,8 @@
       "origen_fecha_publicacion": "anuncio",
       "procedimiento": "negociado_sin_publicidad",
       "procedimiento_codigo": "V",
+      "resultado": null,
+      "resultado_codigo": null,
       "subtipo": null,
       "ted_publication_number": "270139-2016",
       "ted_referencia_anuncio_anterior": null,
@@ -832,6 +855,8 @@
       "origen_fecha_publicacion": "anuncio",
       "procedimiento": "abierto",
       "procedimiento_codigo": "1",
+      "resultado": null,
+      "resultado_codigo": null,
       "subtipo": null,
       "ted_publication_number": "287455-2016",
       "ted_referencia_anuncio_anterior": "2016/S 090-159692",
@@ -881,6 +906,8 @@
       "origen_fecha_publicacion": "anuncio",
       "procedimiento": "abierto",
       "procedimiento_codigo": "1",
+      "resultado": null,
+      "resultado_codigo": null,
       "subtipo": null,
       "ted_publication_number": "267684-2016",
       "ted_referencia_anuncio_anterior": "2016/S 026-042105",
@@ -931,6 +958,8 @@
       "origen_fecha_publicacion": "anuncio",
       "procedimiento": "abierto",
       "procedimiento_codigo": "1",
+      "resultado": "adjudicado",
+      "resultado_codigo": "8",
       "subtipo": "4500",
       "ted_publication_number": null,
       "tipo": "obras",
@@ -980,6 +1009,8 @@
       "origen_fecha_publicacion": "anuncio",
       "procedimiento": "menor",
       "procedimiento_codigo": "6",
+      "resultado": "adjudicado",
+      "resultado_codigo": "8",
       "subtipo": "1",
       "ted_publication_number": null,
       "tipo": "suministros",
@@ -1029,6 +1060,8 @@
       "origen_fecha_publicacion": "anuncio",
       "procedimiento": "abierto",
       "procedimiento_codigo": "1",
+      "resultado": "adjudicado",
+      "resultado_codigo": "8",
       "subtipo": "4500",
       "ted_publication_number": null,
       "tipo": "obras",
@@ -1079,7 +1112,8 @@
           "num_ofertas": 6,
           "oferta_maxima": null,
           "oferta_minima": null,
-          "pyme": null
+          "pyme": null,
+          "resultado_codigo": "9"
         },
         {
           "adjudicatario": "ALARSA HOSTELERA S.L.",
@@ -1092,7 +1126,8 @@
           "num_ofertas": 7,
           "oferta_maxima": null,
           "oferta_minima": null,
-          "pyme": null
+          "pyme": null,
+          "resultado_codigo": "9"
         }
       ],
       "nif_adjudicatario": "B88339312",
@@ -1105,6 +1140,8 @@
       "origen_fecha_publicacion": "anuncio",
       "procedimiento": "abierto_simplificado",
       "procedimiento_codigo": "9",
+      "resultado": "formalizado",
+      "resultado_codigo": "9",
       "subtipo": null,
       "ted_publication_number": null,
       "tipo": "suministros",
@@ -1154,6 +1191,8 @@
       "origen_fecha_publicacion": "anuncio",
       "procedimiento": "restringido",
       "procedimiento_codigo": "2",
+      "resultado": "desierto",
+      "resultado_codigo": "3",
       "subtipo": "2",
       "ted_publication_number": null,
       "tipo": "suministros",
@@ -1204,7 +1243,8 @@
           "num_ofertas": 1,
           "oferta_maxima": null,
           "oferta_minima": null,
-          "pyme": null
+          "pyme": null,
+          "resultado_codigo": "8"
         },
         {
           "adjudicatario": null,
@@ -1217,7 +1257,8 @@
           "num_ofertas": 0,
           "oferta_maxima": null,
           "oferta_minima": null,
-          "pyme": null
+          "pyme": null,
+          "resultado_codigo": "3"
         }
       ],
       "nif_adjudicatario": "B13370333",
@@ -1230,6 +1271,8 @@
       "origen_fecha_publicacion": "anuncio",
       "procedimiento": "abierto",
       "procedimiento_codigo": "1",
+      "resultado": "adjudicado",
+      "resultado_codigo": "8",
       "subtipo": null,
       "ted_publication_number": null,
       "tipo": "servicios",
@@ -1279,6 +1322,8 @@
       "origen_fecha_publicacion": "anuncio",
       "procedimiento": "menor",
       "procedimiento_codigo": "6",
+      "resultado": "adjudicado",
+      "resultado_codigo": "8",
       "subtipo": "2",
       "ted_publication_number": null,
       "tipo": "suministros",
@@ -1328,6 +1373,8 @@
       "origen_fecha_publicacion": "anuncio",
       "procedimiento": "normas_internas",
       "procedimiento_codigo": "100",
+      "resultado": null,
+      "resultado_codigo": null,
       "subtipo": "1",
       "ted_publication_number": null,
       "tipo": "servicios",
@@ -1378,7 +1425,8 @@
           "num_ofertas": 1,
           "oferta_maxima": 3301.4,
           "oferta_minima": 3301.4,
-          "pyme": true
+          "pyme": true,
+          "resultado_codigo": "8"
         },
         {
           "adjudicatario": "MUNDO LABORAL",
@@ -1391,7 +1439,8 @@
           "num_ofertas": 5,
           "oferta_maxima": 2340,
           "oferta_minima": 1790,
-          "pyme": true
+          "pyme": true,
+          "resultado_codigo": "8"
         },
         {
           "adjudicatario": "RECIO SL",
@@ -1404,7 +1453,8 @@
           "num_ofertas": 8,
           "oferta_maxima": 14998.9,
           "oferta_minima": null,
-          "pyme": true
+          "pyme": true,
+          "resultado_codigo": "8"
         }
       ],
       "nif_adjudicatario": "B83234799",
@@ -1417,6 +1467,8 @@
       "origen_fecha_publicacion": "anuncio",
       "procedimiento": "abierto_simplificado",
       "procedimiento_codigo": "9",
+      "resultado": "adjudicado",
+      "resultado_codigo": "8",
       "subtipo": "2",
       "ted_publication_number": null,
       "tipo": "suministros",

@@ -70,9 +70,12 @@ for (const idioma of IDIOMAS) {
     await expect(page.locator('#organismo-nombre')).toHaveText(organismo.nombre);
     await expect(page.locator('#stat-contratos'))
       .toHaveText(organismo.contratos.toLocaleString(idioma.codigo === ESPANOL.codigo ? LOCALE : 'en-GB', { useGrouping: 'always' }));
-    await expect(page.locator('#stat-pendiente')).toHaveAttribute('title', organismo.importes.pendiente
-      .toLocaleString(idioma.codigo === ESPANOL.codigo ? LOCALE : 'en-GB',
-        { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 }));
+    const formatear = importe => importe.toLocaleString(idioma.codigo === ESPANOL.codigo ? LOCALE : 'en-GB',
+      { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 });
+    await expect(page.locator('#stat-en-licitacion'))
+      .toHaveAttribute('title', formatear(organismo.importes.enLicitacion));
+    await expect(page.locator('#stat-cerrados-sin-adjudicatario'))
+      .toHaveAttribute('title', formatear(organismo.importes.cerradosSinAdjudicatario));
     const anios = organismo.aniosConContratos.filter(Boolean).sort();
     await expect(page.locator('#cobertura-texto')).toContainText(anios[0]);
     await expect(page.locator('.cobertura a')).toHaveAttribute('href', 'datos.html#cobertura');

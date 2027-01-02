@@ -29,12 +29,14 @@ export const CAMPO_ORIGEN = 'origen_campos';
  *   tipo           SyndicationContractCode-2.07               NC_CONTRACT_NATURE
  *   procedimiento  SyndicationTenderingProcessCode-2.13       PR_PROC
  *   tramitacion    DiligenceTypeCode-1.04                     (no la publica)
+ *   resultado      TenderResultCode-2.09                      (no lo publica)
  *   estado_xml     SyndicationContractFolderStatusCode-2.04   TD_DOCUMENT_TYPE
  */
 export const CAMPO_CODIGO = Object.freeze({
   tipo: 'tipo_codigo',
   procedimiento: 'procedimiento_codigo',
   tramitacion: 'tramitacion_codigo',
+  resultado: 'resultado_codigo',
   estado_xml: 'estado_codigo',
 });
 

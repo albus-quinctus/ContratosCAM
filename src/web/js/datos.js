@@ -43,9 +43,9 @@ const INDICE_ARCHIVO = 'indice.json';
 // Versión del formato de los listados y sus objetos, y resúmenes de la portada
 // y del ranking, junto al índice. Nombres y versiones deben coincidir con los de
 // scripts/lib/datos-web.js (lo comprueba scripts/_qa-datos-web.js).
-const VERSION_LISTADO = 2;
+const VERSION_LISTADO = 3;
 const ARCHIVO_RESUMEN = 'resumen.json';
-const VERSION_RESUMEN = 3;
+const VERSION_RESUMEN = 4;
 const ARCHIVO_RESUMEN_RANKING = 'resumen-ranking.json';
 const VERSION_RESUMEN_RANKING = 2;
 // Resumen de las administraciones y municipio de cada órgano municipal, junto
@@ -66,12 +66,12 @@ const VERSION_COMPLETITUD = 1;
 // scripts/_qa-datos-web.js).
 const DIR_ORGANISMOS = 'organismos/';
 const ARCHIVO_INDICE_ORGANISMOS = 'indice.json';
-const VERSION_ORGANISMOS = 6;
+const VERSION_ORGANISMOS = 7;
 // Fichas de los ayuntamientos, como las de los organismos (mismas constantes en
 // scripts/lib/datos-web.js)
 const DIR_AYUNTAMIENTOS = 'ayuntamientos/';
 const ARCHIVO_INDICE_AYUNTAMIENTOS = 'indice.json';
-const VERSION_AYUNTAMIENTOS = 2;
+const VERSION_AYUNTAMIENTOS = 3;
 // Descargas de la página de datos, fuera de la carpeta de los datos de la web.
 // Carpeta, índice y versión deben coincidir con RUTA_DESCARGAS,
 // ARCHIVO_INDICE_DESCARGAS y VERSION_DESCARGAS de scripts/lib/datos-web.js (lo

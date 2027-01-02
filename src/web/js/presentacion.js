@@ -236,6 +236,7 @@ function htmlParaRevisar(c, esc) {
 const PARTES_NOTA_CIFRAS = Object.freeze([
   { clave: 'notas.techo', cuenta: r => r.acuerdosMarco, importe: r => r.techo },
   { clave: 'notas.anulados', cuenta: r => r.anulados },
+  { clave: 'notas.sinAdjudicacion', cuenta: r => r.sinAdjudicacion },
   { clave: 'notas.fueraDeTotales', cuenta: r => r.fueraDeTotales },
   { clave: 'notas.duplicados', cuenta: r => r.duplicados || 0 },
   { clave: 'notas.sinImporte', cuenta: r => r.sinImporte },

@@ -11,6 +11,7 @@
  */
 
 import { integrarLote, fusionarContrato, ordenarContratos, idDeContrato, esVacio, normalizarFechaVersion, CAMPO_FECHA_ALTA, CAMPO_ORIGEN, CAMPOS_ADJUDICACION, CAMPOS_DURACION, BLOQUES, bajaMasReciente } from './lib/integrar-lote.js';
+import { RESULTADO } from './lib/resultados.js';
 import { claveContrato } from './lib/clave-contrato.js';
 import { FUENTE } from './lib/fuentes.js';
 import { TIPO } from './lib/tipos.js';
@@ -296,6 +297,7 @@ console.log('\n📋 Tests: adjudicación en bloque');
     adjudicatario_pyme: false,
     oferta_minima: 900,
     oferta_maxima: 1100,
+    resultado: RESULTADO.ADJUDICADO,
   });
 
   const conGanador = version({
@@ -312,7 +314,13 @@ console.log('\n📋 Tests: adjudicación en bloque');
     CAMPOS_ADJUDICACION.some(campo => Object.hasOwn(sustituido[CAMPO_ORIGEN] || {}, campo)), false);
   assert('…y da igual el orden de carga', ...enAmbosOrdenes(antigua, conGanador));
 
-  for (const [dato, cambios] of [['fecha de adjudicación', { fecha_adjudicacion: '2026-05-20' }], ['0 ofertas', { num_ofertas: 0 }]]) {
+  // El resultado por sí solo también gana el bloque: la fuente dice que se
+  // desistió, así que el ganador de la versión antigua ya no vale
+  for (const [dato, cambios] of [
+    ['fecha de adjudicación', { fecha_adjudicacion: '2026-05-20' }],
+    ['0 ofertas', { num_ofertas: 0 }],
+    ['resultado de desistimiento', { resultado: RESULTADO.DESISTIMIENTO }],
+  ]) {
     const sinGanador = version({ fecha_actualizacion: FECHA_NUEVA, ...cambios });
     const [vaciado] = integrarEnOrden(antigua, sinGanador);
     assertDeep(`Una versión más nueva con ${dato} y sin ganador no toma el de la antigua`,
@@ -421,7 +429,7 @@ console.log('\n📋 Tests: propiedades con cargas aleatorias');
   const UNIDADES_DURACION = ['DAY', 'MON', 'ANN'];
   const valorOVacio = (probVacio, valor) => (azar() < probVacio ? null : valor);
   // Campos que se fusionan emparejados: cada par final tiene que ser de una versión
-  const PARES = [['tipo', 'tipo_codigo'], ['fecha_publicacion', 'origen_fecha_publicacion']];
+  const PARES = [['tipo', 'tipo_codigo'], ['resultado', 'resultado_codigo'], ['fecha_publicacion', 'origen_fecha_publicacion']];
 
   // Cada contrato llega en 1 a 4 versiones de origen, de PLACSP o de TED,
   // y cualquiera de ellas puede traer vacío cualquier campo
@@ -451,6 +459,8 @@ console.log('\n📋 Tests: propiedades con cargas aleatorias');
         adjudicatario_pyme: valorOVacio(0.6, v % 2 === 0),
         oferta_minima: valorOVacio(0.6, 100 * n + v),
         oferta_maxima: valorOVacio(0.6, 200 * n + v),
+        resultado: valorOVacio(0.6, `Resultado ${n}-${v}`),
+        resultado_codigo: valorOVacio(0.6, `Código de resultado ${n}-${v}`),
         duracion_valor: valorOVacio(0.35, v + 1),
         duracion_unidad: valorOVacio(0.35, UNIDADES_DURACION[Math.floor(azar() * UNIDADES_DURACION.length)]),
         duracion_meses: valorOVacio(0.4, 12 * (v + 1)),
@@ -529,7 +539,7 @@ console.log('\n📋 Tests: propiedades con cargas aleatorias');
     return PARES.every(([campo, acompanante]) => esVacio(c[campo])
       || suyas.some(v => v[campo] === c[campo] && v[acompanante] === c[acompanante]));
   });
-  assert('El tipo y su código, y la fecha y su origen, salen de una misma versión', paresDeUnaVersion, true);
+  assert('El tipo y el resultado con su código, y la fecha y su origen, salen de una misma versión', paresDeUnaVersion, true);
 
   // Ninguna carga hace desaparecer un contrato ni vacía un campo con valor
   // (origen_campos es una anotación: desaparece cuando ya no hace falta; el

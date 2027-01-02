@@ -1137,10 +1137,12 @@ function pintarCifras(cifras, marcadas) {
 
   // Lo adjudicado y el techo de los acuerdos marco no se mezclan (ver datos.html)
   const { importes } = cifras;
-  Presentacion.mostrarImporteDestacado(
-    document.getElementById('stat-importe'), importes.adjudicado, formatearImporte(importes.adjudicado));
-  Presentacion.mostrarImporteDestacado(
-    document.getElementById('stat-pendiente'), importes.pendiente, formatearImporte(importes.pendiente));
+  [
+    ['stat-importe', importes.adjudicado], ['stat-en-licitacion', importes.enLicitacion],
+    ['stat-cerrados-sin-adjudicatario', importes.cerradosSinAdjudicatario],
+  ].forEach(([id, valor]) => {
+    Presentacion.mostrarImporteDestacado(document.getElementById(id), valor, formatearImporte(valor));
+  });
   Presentacion.mostrarTecho(document.getElementById('stat-techo'), importes.techo, formatearImporte);
   Presentacion.mostrarNotaCifras(document.getElementById('nota-cifras'), importes, formatearImporte);
 
