@@ -1,4 +1,18 @@
 {
+  "bajas": {
+    "https://contrataciondelestado.es/sindicacion/PlataformasAgregadasSinMenores/7221204": {
+      "fuente": "placsp_agregadas",
+      "motivo": "CERRADA",
+      "ref": "https://contrataciondelestado.es/sindicacion/PlataformasAgregadasSinMenores/7221204",
+      "when": "2027-01-02T00:03:18.042+01:00"
+    },
+    "https://contrataciondelestado.es/sindicacion/datosAbiertosMenores/21031565": {
+      "fuente": "placsp_menores",
+      "motivo": "ANULADA",
+      "ref": "https://contrataciondelestado.es/sindicacion/datosAbiertosMenores/21031565",
+      "when": "2026-12-31T14:48:10.856+01:00"
+    }
+  },
   "indice": {
     "archivos": [
       {
@@ -15,6 +29,14 @@
     "cargas": [
       {
         "anadidos": 12,
+        "bajas": {
+          "por_motivo": {
+            "ANULADA": 0,
+            "CERRADA": 0
+          },
+          "recibidas": 2,
+          "sin_contrato": 2
+        },
         "fecha": "(según la fecha de ejecución)",
         "lote": {
           "placsp": 9,
@@ -82,6 +104,7 @@
       "fecha_formalizacion": null,
       "fecha_publicacion": "2026-12-23",
       "fuente": "placsp",
+      "id_entrada": "https://contrataciondelestado.es/sindicacion/licitacionesPerfilContratante/21193152",
       "importe_adjudicacion": 21417.48,
       "importe_adjudicacion_iva": 25915.15,
       "importe_estimado": 21417.48,
@@ -146,6 +169,7 @@
       "fecha_formalizacion": "2026-10-01",
       "fecha_publicacion": "2026-01-23",
       "fuente": "placsp",
+      "id_entrada": "https://contrataciondelestado.es/sindicacion/licitacionesPerfilContratante/18897212",
       "importe_adjudicacion": 46760170,
       "importe_adjudicacion_iva": 56579805.7,
       "importe_estimado": 61978187.19,
@@ -209,6 +233,7 @@
       "fecha_formalizacion": null,
       "fecha_publicacion": "2026-12-23",
       "fuente": "placsp_menores",
+      "id_entrada": "https://contrataciondelestado.es/sindicacion/datosAbiertosMenores/21200327",
       "importe_adjudicacion": 504,
       "importe_adjudicacion_iva": 609.84,
       "importe_estimado": 504,
@@ -272,6 +297,7 @@
       "fecha_formalizacion": null,
       "fecha_publicacion": "2026-12-23",
       "fuente": "placsp",
+      "id_entrada": "https://contrataciondelestado.es/sindicacion/licitacionesPerfilContratante/21193139",
       "importe_adjudicacion": null,
       "importe_adjudicacion_iva": null,
       "importe_estimado": 50000,
@@ -320,6 +346,7 @@
       "fecha_formalizacion": null,
       "fecha_publicacion": "2026-12-23",
       "fuente": "placsp",
+      "id_entrada": "https://contrataciondelestado.es/sindicacion/licitacionesPerfilContratante/21193164",
       "importe_adjudicacion": null,
       "importe_adjudicacion_iva": null,
       "importe_estimado": 186508.22,
@@ -410,6 +437,7 @@
       "fecha_formalizacion": "2026-12-23",
       "fecha_publicacion": "2026-06-16",
       "fuente": "placsp",
+      "id_entrada": "https://contrataciondelestado.es/sindicacion/licitacionesPerfilContratante/19879293",
       "importe_adjudicacion": 15761.15,
       "importe_adjudicacion_iva": 19070.99,
       "importe_estimado": 42893.83,
@@ -474,6 +502,7 @@
       "fecha_formalizacion": null,
       "fecha_publicacion": "2026-12-23",
       "fuente": "placsp_menores",
+      "id_entrada": "https://contrataciondelestado.es/sindicacion/datosAbiertosMenores/21200316",
       "importe_adjudicacion": 1550,
       "importe_adjudicacion_iva": 1875.5,
       "importe_estimado": 1550,
@@ -550,6 +579,7 @@
       "fecha_formalizacion": "2026-12-23",
       "fecha_publicacion": "2026-08-11",
       "fuente": "placsp_agregadas",
+      "id_entrada": "https://contrataciondelestado.es/sindicacion/PlataformasAgregadasSinMenores/20283698",
       "importe_adjudicacion": 133989.38,
       "importe_adjudicacion_iva": null,
       "importe_estimado": 193782.4,
@@ -622,6 +652,7 @@
       "fecha_formalizacion": "2026-12-09",
       "fecha_publicacion": "2026-10-20",
       "fuente": "placsp_agregadas",
+      "id_entrada": "https://contrataciondelestado.es/sindicacion/PlataformasAgregadasSinMenores/20733877",
       "importe_adjudicacion": 24876.69,
       "importe_adjudicacion_iva": null,
       "importe_estimado": 41069.72,
@@ -886,6 +917,7 @@
         "placsp"
       ],
       "id": "5dc8ea7d930b",
+      "id_entrada": "https://contrataciondelestado.es/sindicacion/licitacionesPerfilContratante/21193152",
       "importe": 21417.48,
       "importe_iva": 25915.15,
       "lotes": null,
@@ -934,6 +966,7 @@
         "placsp_menores"
       ],
       "id": "7db8827cc1fc",
+      "id_entrada": "https://contrataciondelestado.es/sindicacion/datosAbiertosMenores/21200327",
       "importe": 504,
       "importe_iva": 609.84,
       "lotes": null,
@@ -982,6 +1015,7 @@
         "placsp"
       ],
       "id": "ab91fd03f772",
+      "id_entrada": "https://contrataciondelestado.es/sindicacion/licitacionesPerfilContratante/18897212",
       "importe": 46760170,
       "importe_iva": 56579805.7,
       "lotes": null,
@@ -1030,6 +1064,7 @@
         "placsp_agregadas"
       ],
       "id": "b1b5c1b35054",
+      "id_entrada": "https://contrataciondelestado.es/sindicacion/PlataformasAgregadasSinMenores/20733877",
       "importe": 24876.69,
       "importe_iva": null,
       "lotes": [
@@ -1105,6 +1140,7 @@
         "placsp"
       ],
       "id": "bac586d0c9ab",
+      "id_entrada": "https://contrataciondelestado.es/sindicacion/licitacionesPerfilContratante/21193139",
       "importe": 50000,
       "importe_iva": 60500,
       "lotes": null,
@@ -1153,6 +1189,7 @@
         "placsp_agregadas"
       ],
       "id": "d16c1a39d9ab",
+      "id_entrada": "https://contrataciondelestado.es/sindicacion/PlataformasAgregadasSinMenores/20283698",
       "importe": 133989.38,
       "importe_iva": null,
       "lotes": [
@@ -1228,6 +1265,7 @@
         "placsp_menores"
       ],
       "id": "d60920e6bdd9",
+      "id_entrada": "https://contrataciondelestado.es/sindicacion/datosAbiertosMenores/21200316",
       "importe": 1550,
       "importe_iva": 1875.5,
       "lotes": null,
@@ -1276,6 +1314,7 @@
         "placsp"
       ],
       "id": "f1fe90da3d96",
+      "id_entrada": "https://contrataciondelestado.es/sindicacion/licitacionesPerfilContratante/21193164",
       "importe": 169552.93,
       "importe_iva": 205159.05,
       "lotes": null,
@@ -1324,6 +1363,7 @@
         "placsp"
       ],
       "id": "f5bde3bb4bc1",
+      "id_entrada": "https://contrataciondelestado.es/sindicacion/licitacionesPerfilContratante/19879293",
       "importe": 15761.15,
       "importe_iva": 19070.99,
       "lotes": [

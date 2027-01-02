@@ -6,7 +6,8 @@
  * 2. Normaliza campos (tipos, procedimientos, fechas, importes)
  * 3. Integra datos de TED-UE (campos enriquecidos: num_ofertas, etc.)
  * 4. Integra el lote resultante en el almacén (lib/integrar-lote.js): añade los
- *    contratos nuevos y fusiona los existentes, sin borrar nunca ninguno
+ *    contratos nuevos y fusiona los existentes, sin borrar nunca ninguno, y
+ *    aplica las bajas de entradas del feed
  * 5. Guarda el resultado en la copia de trabajo (lib/almacen-contratos.js);
  *    se publica con npm run validate && npm run publicar
  *
@@ -15,6 +16,7 @@
  *
  * Entradas:
  *   - data/raw/parsed-licitaciones.json (PLACSP)
+ *   - data/raw/parsed-bajas.json (bajas del feed de PLACSP, opcional)
  *   - data/raw/parsed-ted.json (TED-UE, opcional)
  *
  * Salida:  data/trabajo/contratos/ (un fichero por año, ver lib/almacen-contratos.js)
@@ -32,13 +34,13 @@ import { integrarLote, ordenarContratos, idDeContrato, normalizarFechaVersion } 
 import { OPCION_HISTORICO } from './lib/argumentos.js';
 import { FUENTE } from './lib/fuentes.js';
 import { esFechaImposible } from './lib/fechas.js';
-import { ESTADOS_XML, ESTADOS_TED, derivarEstado } from './lib/estados.js';
+import { ESTADOS_XML, ESTADOS_TED, ESTADO_DE_BAJA, MOTIVO_BAJA, MOTIVOS_BAJA, derivarEstado } from './lib/estados.js';
 import { esDeCAM } from './lib/filtro-cam.js';
 import { limpiarVacio, limpiarCampoTexto, normalizarOrganismo } from './lib/texto.js';
 import { PROCEDIMIENTOS_PLACSP, PROCEDIMIENTOS_TED } from './lib/procedimientos.js';
 import { TIPOS_PLACSP, TIPOS_TED } from './lib/tipos.js';
 import { TRAMITACIONES_PLACSP } from './lib/tramitacion.js';
-import { ORIGEN_FECHA_PUBLICACION } from './lib/origen-campos.js';
+import { CAMPO_BAJA_EN_ORIGEN, ORIGEN_FECHA_PUBLICACION } from './lib/origen-campos.js';
 import { traducirCodigo } from './lib/traducir-codigo.js';
 import { nifDeAdjudicacion } from './lib/nif-adjudicatario.js';
 import { AVISOS_LOTE_FILE, aportePorFuente, avisosDeLote } from './lib/salud-lote.js';
@@ -46,6 +48,13 @@ import { AVISOS_LOTE_FILE, aportePorFuente, avisosDeLote } from './lib/salud-lot
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const INPUT_FILE = path.join(__dirname, '../data/raw/parsed-licitaciones.json');
 const INPUT_TED_FILE = path.join(__dirname, '../data/raw/parsed-ted.json');
+const INPUT_BAJAS_FILE = path.join(__dirname, '../data/raw/parsed-bajas.json');
+
+/** Cómo se nombran en el resumen las bajas de cada motivo */
+const TEXTO_BAJAS = Object.freeze({
+  [MOTIVO_BAJA.ANULADA]: 'anuladas aplicadas',
+  [MOTIVO_BAJA.CERRADA]: 'cerradas anotadas',
+});
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Tablas de mapeo — Códigos PLACSP a valores legibles
@@ -351,6 +360,7 @@ function transformarContrato(crudo) {
     fecha_adjudicacion: fechaAdj,
     fecha_formalizacion: fechaForm,
     url_origen: limpiarVacio(crudo.url_origen),
+    id_entrada: limpiarVacio(crudo.id_entrada),
     fuente: crudo.fuente,
     fuentes: [crudo.fuente],
     // Última modificación en origen: decide qué versión gana al integrar
@@ -442,6 +452,55 @@ function transformarContratoTED(crudo) {
   };
 }
 
+/**
+ * Transforma la baja de una entrada del feed. La que cambia el estado del
+ * expediente (ESTADO_DE_BAJA) lleva además la versión que se integra.
+ * @param {{ ref: string, when: string|null, motivo: string|null, fuente: string }} crudo - Baja del parseo
+ * @param {{ motivos: Record<string, number>, fechasIlegibles: number }} descartadas - Se anotan las que no se aplican
+ * @returns {object|null} null si el motivo no se conoce o la fecha no se puede leer
+ */
+function transformarBaja(crudo, descartadas) {
+  if (!Object.hasOwn(ESTADO_DE_BAJA, crudo.motivo)) {
+    descartadas.motivos[crudo.motivo] = (descartadas.motivos[crudo.motivo] || 0) + 1;
+    return null;
+  }
+  const fecha = normalizarFechaVersion(crudo.when);
+  if (!fecha) {
+    descartadas.fechasIlegibles++;
+    return null;
+  }
+  const codigo = ESTADO_DE_BAJA[crudo.motivo];
+  return {
+    id_entrada: crudo.ref,
+    [CAMPO_BAJA_EN_ORIGEN]: { motivo: crudo.motivo, fecha },
+    version: codigo && {
+      fuente: crudo.fuente,
+      fuentes: [crudo.fuente],
+      fecha_actualizacion: fecha,
+      estado: derivarEstado({ estadoXml: codigo }),
+      estado_xml: ESTADOS_XML[codigo],
+      estado_codigo: codigo,
+    },
+  };
+}
+
+/**
+ * Transforma las bajas del parseo y avisa de las que no se aplican.
+ * @param {object[]} crudas
+ * @returns {object[]}
+ */
+function transformarBajas(crudas) {
+  const descartadas = { motivos: {}, fechasIlegibles: 0 };
+  const bajas = crudas.map(cruda => transformarBaja(cruda, descartadas)).filter(Boolean);
+  for (const [motivo, total] of Object.entries(descartadas.motivos)) {
+    console.warn(`   ⚠️  Motivo de baja desconocido "${motivo}" en ${total} bajas: no se aplican (revisa MOTIVO_BAJA en lib/estados.js)`);
+  }
+  if (descartadas.fechasIlegibles > 0) {
+    console.warn(`   ⚠️  ${descartadas.fechasIlegibles} bajas con fecha ilegible: no se aplican`);
+  }
+  return bajas;
+}
+
 // ─────────────────────────────────────────────────────────────────────────────
 // Main
 // ─────────────────────────────────────────────────────────────────────────────
@@ -484,6 +543,17 @@ async function main() {
     console.log(`   ✅ ${contratosTED.length} contratos TED normalizados`);
   } else {
     console.log('\n🇪🇺 TED: No se encontró parsed-ted.json (omitiendo — ejecuta node scripts/download-ted.js + node scripts/parse-ted.js)');
+  }
+
+  // ─── Bajas del feed (opcional) ─────────────────────────────────────────
+  let bajas = [];
+  if (fs.existsSync(INPUT_BAJAS_FILE)) {
+    console.log('\n🗑️  Paso 2c: Bajas del feed...');
+    const datosBajas = JSON.parse(fs.readFileSync(INPUT_BAJAS_FILE, 'utf-8'));
+    console.log(`   📥 ${datosBajas.length} bajas cargadas`);
+    bajas = transformarBajas(datosBajas);
+  } else {
+    console.log('\n🗑️  Sin bajas: no se encontró parsed-bajas.json (ejecuta npm run parse)');
   }
 
   // Combinar ambas fuentes
@@ -529,10 +599,13 @@ async function main() {
 
   const fechaCarga = new Date().toISOString();
   const esCargaHistorica = process.argv.includes(OPCION_HISTORICO);
-  const { contratos, resumen } = integrarLote(almacenados, lote, esCargaHistorica ? undefined : fechaCarga);
+  const { contratos, resumen, bajas: recuentoBajas } =
+    integrarLote(almacenados, lote, esCargaHistorica ? undefined : fechaCarga, bajas);
   console.log(`   ➕ Añadidos: ${resumen.anadidos}`);
   console.log(`   ✏️  Modificados: ${resumen.modificados}`);
   console.log(`   = Sin cambios: ${resumen.sin_cambios}`);
+  const bajasPorMotivo = MOTIVOS_BAJA.map(motivo => `${recuentoBajas.por_motivo[motivo]} ${TEXTO_BAJAS[motivo]}`).join(', ');
+  console.log(`   🗑️  Bajas del feed: ${recuentoBajas.recibidas} (${bajasPorMotivo}; ${recuentoBajas.sin_contrato} sin contrato en el almacén: de otras administraciones o guardados sin id_entrada)`);
 
   // Estadísticas por fuente tras integrar
   const porFuente = {};
@@ -564,6 +637,7 @@ async function main() {
     lote: { [FUENTE.PLACSP]: contratosNormalizados.length, [FUENTE.TED]: contratosTED.length },
     periodo_origen: { desde: fechasOrigen[0] || null, hasta: fechasOrigen[fechasOrigen.length - 1] || null },
     ...resumen,
+    bajas: recuentoBajas,
     ...(aporte && { por_fuente: aporte }),
   } : undefined;
   const indice = guardarContratos(ordenarContratos(contratos), carga);
@@ -579,6 +653,7 @@ async function main() {
     console.log(`  🇪🇺 Entrada TED: ${contratosTED.length} contratos (ya filtrados por Madrid)`);
   }
   console.log(`  📚 En el almacén: ${contratos.length} (${resumen.anadidos} añadidos, ${resumen.modificados} modificados)`);
+  console.log(`  🗑️  Bajas del feed: ${recuentoBajas.recibidas} (${recuentoBajas.sin_contrato} sin contrato en el almacén)`);
   console.log(`  💾 Carpeta: ${path.relative(process.cwd(), TRABAJO_DIR)}/ (${indice.archivos.length} ficheros, ${tamano} KB)`);
   console.log('─'.repeat(60));
 

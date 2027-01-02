@@ -18,13 +18,13 @@ import fs from 'fs';
 import path from 'path';
 import {
   ARCHIVO_SELECCION, DIR_AVISOS_TED, DIR_FIXTURES, DNI_ESPECIMEN, ELEMENTOS_QUITADOS, ELEMENTOS_QUITADOS_TED,
-  elementos, entradasDe, idAtom, nifsDePersonaFisica, valores,
+  bajasDe, elementos, entradasDe, idAtom, nifsDePersonaFisica, refDeBaja, valores,
 } from './recortar-fixtures.js';
 import { nombreXml } from './descargar-paquetes-ted.js';
 import { crearEntornoTemporal, ejecutarEnEntorno } from './lib/entorno-temporal.js';
 import { FEEDS_HISTORICO, EXTENSION_ATOM } from './lib/feeds-placsp.js';
 import { FUENTE } from './lib/fuentes.js';
-import { CODIGO_ESTADO_XML, ESTADO, ESTADO_LEGACY, ESTADOS_XML } from './lib/estados.js';
+import { CODIGO_ESTADO_XML, ESTADO, ESTADO_LEGACY, ESTADOS_XML, MOTIVO_BAJA } from './lib/estados.js';
 import { TIPO_NIF, tipoDeNif } from './lib/nif.js';
 import { nifsSinEnmascarar } from './lib/enmascarar-nif.js';
 import { ESQUEMA_OTROS } from './lib/nif-adjudicatario.js';
@@ -87,6 +87,12 @@ const CASOS_CUBIERTOS_TED = Object.freeze([
   { descripcion: 'una licitación de TED', cumple: c => c.estado_xml === ESTADOS_XML[CODIGO_ESTADO_XML.PUB] },
 ]);
 
+/** Motivos de baja que las fixtures de PLACSP tienen que seguir cubriendo */
+const CASOS_CUBIERTOS_BAJAS = Object.freeze([
+  { descripcion: 'una baja ANULADA', cumple: b => b.motivo === MOTIVO_BAJA.ANULADA },
+  { descripcion: 'una baja CERRADA', cumple: b => b.motivo === MOTIVO_BAJA.CERRADA },
+]);
+
 /** Versión del esquema de TED anterior a la de los formularios de 2014 */
 const PATRON_FORMATO_ANTIGUO_TED = /VERSION="R2\.0\.8/;
 
@@ -127,7 +133,7 @@ function leerJson(ruta) {
 
 /**
  * Ejecuta el pipeline sobre las fixtures en una carpeta temporal.
- * @returns {{ parse: object, parseTed: object, transform: object, indice: object }}
+ * @returns {{ parse: object, bajas: object, parseTed: object, transform: object, indice: object }}
  */
 function ejecutarPipeline() {
   const raiz = crearEntornoTemporal();
@@ -154,9 +160,11 @@ function ejecutarPipeline() {
   const indice = leerJson(path.join(dirTrabajo, INDICE_ARCHIVO));
   const contratos = indice.archivos.flatMap(({ archivo }) => leerJson(path.join(dirTrabajo, archivo)));
   const parseados = leerJson(path.join(dirRaw, 'parsed-licitaciones.json'));
+  const bajas = leerJson(path.join(dirRaw, 'parsed-bajas.json'));
   const parseadosTed = leerJson(path.join(dirRaw, 'parsed-ted.json'));
   return ordenarClaves(marcarSegunFecha({
     parse: Object.fromEntries(parseados.map(c => [c.url_origen, c])),
+    bajas: Object.fromEntries(bajas.map(b => [b.ref, b])),
     parseTed: Object.fromEntries(parseadosTed.map(c => [c.ted_publication_number, c])),
     transform: Object.fromEntries(contratos.map(c => [c.id, c])),
     indice,
@@ -194,6 +202,7 @@ const esperado = marcarSegunFecha(leerJson(ESPERADO_FILE));
 if (!ACTUALIZAR) {
   console.log('\n📋 Comparación con esperado.json');
   compararContratos('parse', obtenido.parse, esperado.parse);
+  compararContratos('bajas', obtenido.bajas, esperado.bajas);
   compararContratos('parse-ted', obtenido.parseTed, esperado.parseTed);
   compararContratos('transform', obtenido.transform, esperado.transform);
   assertDeep('índice de la copia de trabajo', obtenido.indice, esperado.indice);
@@ -207,6 +216,9 @@ const casosPorOrigen = [
 ];
 for (const { casos, contratos } of casosPorOrigen) {
   for (const { descripcion, cumple } of casos) assert(`Hay ${descripcion}`, contratos.some(cumple), true);
+}
+for (const { descripcion, cumple } of CASOS_CUBIERTOS_BAJAS) {
+  assert(`Hay ${descripcion}`, Object.values(obtenido.bajas).some(cumple), true);
 }
 const avisosTed = seleccionTed.map(({ numero }) => ({
   numero,
@@ -228,6 +240,8 @@ for (const { feed, xml } of fixtures) {
   const entradas = entradasDe(xml);
   assertDeep(`${feed.clave}: la fixture tiene las entradas de seleccion.json`,
     entradas.map(idAtom).sort(), seleccion[feed.clave].map(({ id }) => id).sort());
+  assertDeep(`${feed.clave}: la fixture tiene las bajas de seleccion.json`,
+    bajasDe(xml).map(refDeBaja).sort(), seleccion.bajas[feed.clave].map(({ ref }) => ref).sort());
   const deCAM = new Set(seleccion[feed.clave].filter(e => e.deCAM).map(({ id }) => id));
   urlsDeCAM.push(...entradas.filter(e => deCAM.has(idAtom(e))).map(e => limpiarTexto(e.match(/<link href="([^"]*)"/)[1])));
 }
