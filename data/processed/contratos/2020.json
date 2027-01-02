@@ -672,10 +672,10 @@
         "fecha_adjudicacion": "2019-10-10"
       }
     ],
-    "adjudicatario": null,
-    "nif_adjudicatario": null,
+    "adjudicatario": "ESCUELA DUENDE SL",
+    "nif_adjudicatario": "B86822707",
     "fecha_publicacion": "2020-12-28",
-    "fecha_adjudicacion": "2019-10-10",
+    "fecha_adjudicacion": "2019-10-17",
     "fecha_formalizacion": null,
     "url_origen": "https://contrataciondelestado.es/wps/poc?uri=deeplink:detalle_licitacion&idEvl=VdaH2RCS3hV7h85%2Fpmmsfw%3D%3D",
     "fuente": "placsp",
@@ -685,8 +685,10 @@
     "fecha_actualizacion": "2020-12-28T11:07:46.065Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": null,
-    "categoria_organismo": "aytos_alcaldia"
+    "entity_id": "B86822707",
+    "categoria_organismo": "aytos_alcaldia",
+    "adjudicatario_original": "Estudio de Baile Duende SL",
+    "adjudicatario_pyme": null
   },
   {
     "id": "ea1044183bf7",
@@ -16885,8 +16887,8 @@
         "fecha_adjudicacion": "2020-07-10"
       }
     ],
-    "adjudicatario": null,
-    "nif_adjudicatario": null,
+    "adjudicatario": "SERVICIOS MICROINFORMATICA SA",
+    "nif_adjudicatario": "A25027145",
     "fecha_publicacion": "2020-07-15",
     "fecha_adjudicacion": "2020-07-10",
     "fecha_formalizacion": null,
@@ -16898,8 +16900,10 @@
     "fecha_actualizacion": "2020-07-15T05:57:01.398Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": null,
-    "categoria_organismo": "empresas_municipales"
+    "entity_id": "A25027145",
+    "categoria_organismo": "empresas_municipales",
+    "adjudicatario_original": "Servicios Microinformática SA",
+    "adjudicatario_pyme": null
   },
   {
     "id": "3f0d2ffa7566",
@@ -24037,10 +24041,10 @@
         "fecha_adjudicacion": "2020-03-03"
       }
     ],
-    "adjudicatario": null,
-    "nif_adjudicatario": null,
+    "adjudicatario": "AXPE CONSULTING, S.L.",
+    "nif_adjudicatario": "B84184548",
     "fecha_publicacion": "2020-04-20",
-    "fecha_adjudicacion": "2019-11-18",
+    "fecha_adjudicacion": "2020-03-03",
     "fecha_formalizacion": null,
     "url_origen": "https://contrataciondelestado.es/wps/poc?uri=deeplink:detalle_licitacion&idEvl=6uUSaLpyHtyrz3GQd5r6SQ%3D%3D",
     "fuente": "placsp",
@@ -24050,8 +24054,10 @@
     "fecha_actualizacion": "2020-04-20T07:36:20.498Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": null,
-    "categoria_organismo": "ayto_madrid"
+    "entity_id": "B84184548",
+    "categoria_organismo": "ayto_madrid",
+    "adjudicatario_original": "Axpe Consulting Sl",
+    "adjudicatario_pyme": null
   },
   {
     "id": "6cba4b2b40e0",

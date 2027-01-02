@@ -1196,6 +1196,39 @@
           "total": 3
         }
       ]
+    },
+    {
+      "tipo": "correccion",
+      "fecha": "2027-01-02T16:22:08.260Z",
+      "correccion": "016-adjudicatario-primer-lote",
+      "motivo": "Lotes con el primero sin adjudicar: el contrato se quedaba sin adjudicatario aunque otro lote tuviera empresa",
+      "modificados": 300,
+      "cambios": [
+        {
+          "fuente": "placsp_agregadas",
+          "antes": "adjudicado",
+          "despues": "adjudicado",
+          "total": 14
+        },
+        {
+          "fuente": "placsp",
+          "antes": "adjudicado",
+          "despues": "adjudicado",
+          "total": 27
+        },
+        {
+          "fuente": "placsp",
+          "antes": "resuelto",
+          "despues": "resuelto",
+          "total": 164
+        },
+        {
+          "fuente": "placsp_agregadas",
+          "antes": "resuelto",
+          "despues": "resuelto",
+          "total": 95
+        }
+      ]
     }
   ]
 }
