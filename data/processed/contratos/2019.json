@@ -4603,10 +4603,10 @@
         "fecha_adjudicacion": "2019-10-22"
       }
     ],
-    "adjudicatario": null,
-    "nif_adjudicatario": null,
+    "adjudicatario": "Borja Montoto Cavestany",
+    "nif_adjudicatario": "***2577**",
     "fecha_publicacion": "2019-11-12",
-    "fecha_adjudicacion": "2019-07-12",
+    "fecha_adjudicacion": "2019-10-22",
     "fecha_formalizacion": null,
     "url_origen": "https://contrataciondelestado.es/wps/poc?uri=deeplink:detalle_licitacion&idEvl=j6ZWIZjODtDnSoTX3z%2F7wA%3D%3D",
     "fuente": "placsp",
@@ -4616,8 +4616,10 @@
     "fecha_actualizacion": "2019-11-12T11:28:19.742Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": null,
-    "categoria_organismo": "empresas_municipales"
+    "entity_id": "***2577**|borja montoto cavestany",
+    "categoria_organismo": "empresas_municipales",
+    "adjudicatario_original": "Borja Montoto Cavestany",
+    "adjudicatario_pyme": null
   },
   {
     "id": "c681108532d6",
@@ -15016,10 +15018,10 @@
         "fecha_adjudicacion": "2019-06-07"
       }
     ],
-    "adjudicatario": null,
-    "nif_adjudicatario": null,
+    "adjudicatario": "INSTITUTO SUPERIOR DE ESTUDIOS EMPRESARIALES CAMBRIDGE S.A",
+    "nif_adjudicatario": "A53866299",
     "fecha_publicacion": "2019-07-30",
-    "fecha_adjudicacion": "2019-05-10",
+    "fecha_adjudicacion": "2019-06-07",
     "fecha_formalizacion": null,
     "url_origen": "https://contrataciondelestado.es/wps/poc?uri=deeplink:detalle_licitacion&idEvl=p03N8IXF34lvYnTkQN0%2FZA%3D%3D",
     "fuente": "placsp",
@@ -15029,8 +15031,10 @@
     "fecha_actualizacion": "2019-07-30T07:59:15.195Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": null,
-    "categoria_organismo": "aytos_junta"
+    "entity_id": "A53866299",
+    "categoria_organismo": "aytos_junta",
+    "adjudicatario_original": "INSTITUTO SUPERIOR DE ESTUDIOS EMPRESARIALES CAMBRIDGE S.A",
+    "adjudicatario_pyme": null
   },
   {
     "id": "c222eb598a5e",
@@ -16136,8 +16140,8 @@
         "fecha_adjudicacion": "2019-07-11"
       }
     ],
-    "adjudicatario": null,
-    "nif_adjudicatario": null,
+    "adjudicatario": "TotalEnergies Marketing España S.A.U.",
+    "nif_adjudicatario": "A28131571",
     "fecha_publicacion": "2019-07-16",
     "fecha_adjudicacion": "2019-07-11",
     "fecha_formalizacion": null,
@@ -16149,8 +16153,10 @@
     "fecha_actualizacion": "2019-07-16T08:20:29.718Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": null,
-    "categoria_organismo": "empresas_municipales"
+    "entity_id": "A28131571",
+    "categoria_organismo": "empresas_municipales",
+    "adjudicatario_original": "Total España S.A.U.",
+    "adjudicatario_pyme": null
   },
   {
     "id": "ddd5f7bd441c",
@@ -25001,10 +25007,10 @@
         "fecha_adjudicacion": "2019-04-05"
       }
     ],
-    "adjudicatario": null,
-    "nif_adjudicatario": null,
+    "adjudicatario": "SANFIZ, S.L.U.",
+    "nif_adjudicatario": "B28474443",
     "fecha_publicacion": "2019-04-24",
-    "fecha_adjudicacion": "2019-03-19",
+    "fecha_adjudicacion": "2019-04-05",
     "fecha_formalizacion": null,
     "url_origen": "https://contrataciondelestado.es/wps/poc?uri=deeplink:detalle_licitacion&idEvl=%2B5EN6FsvLa%2Bmq21uxhbaVQ%3D%3D",
     "fuente": "placsp",
@@ -25014,8 +25020,10 @@
     "fecha_actualizacion": "2019-04-24T06:57:01.873Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": null,
-    "categoria_organismo": "universidades"
+    "entity_id": "B28474443",
+    "categoria_organismo": "universidades",
+    "adjudicatario_original": "SANFIZ, SLU",
+    "adjudicatario_pyme": null
   },
   {
     "id": "68223d431e79",
@@ -26240,10 +26248,10 @@
         "fecha_adjudicacion": "2019-02-25"
       }
     ],
-    "adjudicatario": null,
-    "nif_adjudicatario": null,
+    "adjudicatario": "UZIPEN, S.L.U.",
+    "nif_adjudicatario": "B86131406",
     "fecha_publicacion": "2019-04-09",
-    "fecha_adjudicacion": "2018-12-27",
+    "fecha_adjudicacion": "2019-02-25",
     "fecha_formalizacion": null,
     "url_origen": "https://contrataciondelestado.es/wps/poc?uri=deeplink:detalle_licitacion&idEvl=DEZrIE0u07%2BXQV0WE7lYPw%3D%3D",
     "fuente": "placsp",
@@ -26253,8 +26261,10 @@
     "fecha_actualizacion": "2019-04-09T07:30:19.645Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": null,
-    "categoria_organismo": "distritos_madrid"
+    "entity_id": "B86131406",
+    "categoria_organismo": "distritos_madrid",
+    "adjudicatario_original": "UZIPEN, S.L.",
+    "adjudicatario_pyme": null
   },
   {
     "id": "8aa5b491f627",
@@ -32564,8 +32574,8 @@
         "fecha_adjudicacion": "2018-11-15"
       }
     ],
-    "adjudicatario": null,
-    "nif_adjudicatario": null,
+    "adjudicatario": "Liberty Mutual Insurance Europe, Sucursal en España",
+    "nif_adjudicatario": "W0069547H",
     "fecha_publicacion": "2019-02-08",
     "fecha_adjudicacion": "2018-11-15",
     "fecha_formalizacion": null,
@@ -32577,8 +32587,10 @@
     "fecha_actualizacion": "2019-02-08T13:48:28.513Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": null,
-    "categoria_organismo": "ayto_madrid"
+    "entity_id": "W0069547H",
+    "categoria_organismo": "ayto_madrid",
+    "adjudicatario_original": "LIBERTY MUTUAL INSURANCE EUROPE LIMITED, SUCURSAL EN ESPAÑA",
+    "adjudicatario_pyme": null
   },
   {
     "id": "8ec1ac1e3441",

@@ -17770,8 +17770,8 @@
         "fecha_adjudicacion": null
       }
     ],
-    "adjudicatario": null,
-    "nif_adjudicatario": null,
+    "adjudicatario": "TOPCON POSITIONING SPAIN S.L.U",
+    "nif_adjudicatario": "B83078212",
     "fecha_publicacion": "2025-12-19",
     "fecha_adjudicacion": null,
     "fecha_formalizacion": null,
@@ -17783,8 +17783,10 @@
     "fecha_actualizacion": "2025-12-19T09:26:36.038Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": null,
-    "categoria_organismo": "consejerias"
+    "entity_id": "B83078212",
+    "categoria_organismo": "consejerias",
+    "adjudicatario_original": "TOPCON POSITIONING SPAIN S.L.U",
+    "adjudicatario_pyme": null
   },
   {
     "id": "979a76eb52f5",
@@ -19751,10 +19753,10 @@
         "fecha_adjudicacion": "2025-11-27"
       }
     ],
-    "adjudicatario": null,
-    "nif_adjudicatario": null,
+    "adjudicatario": "Incope Consultores, S.L.",
+    "nif_adjudicatario": "B83665513",
     "fecha_publicacion": "2025-12-18",
-    "fecha_adjudicacion": "2025-11-12",
+    "fecha_adjudicacion": "2025-11-27",
     "fecha_formalizacion": null,
     "url_origen": "https://contrataciondelestado.es/wps/poc?uri=deeplink:detalle_licitacion&idEvl=c7cGBgdbgZ9PpzdqOdhuWg%3D%3D",
     "fuente": "placsp",
@@ -19764,8 +19766,10 @@
     "fecha_actualizacion": "2025-12-18T10:28:27.226Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": null,
-    "categoria_organismo": "aytos_otros"
+    "entity_id": "B83665513",
+    "categoria_organismo": "aytos_otros",
+    "adjudicatario_original": "Incope Consultores, S.L.",
+    "adjudicatario_pyme": null
   },
   {
     "id": "267b0aacea49",
@@ -23464,8 +23468,8 @@
         "fecha_adjudicacion": null
       }
     ],
-    "adjudicatario": null,
-    "nif_adjudicatario": null,
+    "adjudicatario": "GEROSALUD, S.L.",
+    "nif_adjudicatario": "B15672850",
     "fecha_publicacion": "2025-12-17",
     "fecha_adjudicacion": null,
     "fecha_formalizacion": null,
@@ -23477,8 +23481,10 @@
     "fecha_actualizacion": "2025-12-17T11:41:47.645Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": null,
-    "categoria_organismo": "salud"
+    "entity_id": "B15672850",
+    "categoria_organismo": "salud",
+    "adjudicatario_original": "GEROSALUD, S.L.",
+    "adjudicatario_pyme": null
   },
   {
     "id": "2321b54afa5e",
@@ -28879,8 +28885,8 @@
         "fecha_adjudicacion": "2025-12-09"
       }
     ],
-    "adjudicatario": null,
-    "nif_adjudicatario": null,
+    "adjudicatario": "TITERES SOL Y TIERRA, SOC. COOP. M.",
+    "nif_adjudicatario": "F87935219",
     "fecha_publicacion": "2025-12-16",
     "fecha_adjudicacion": "2025-12-09",
     "fecha_formalizacion": null,
@@ -28892,8 +28898,10 @@
     "fecha_actualizacion": "2025-12-16T10:23:20.342Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": null,
-    "categoria_organismo": "aytos_junta"
+    "entity_id": "F87935219",
+    "categoria_organismo": "aytos_junta",
+    "adjudicatario_original": "TITERES SOL Y TIERRA, SOC. COOP. M.",
+    "adjudicatario_pyme": null
   },
   {
     "id": "adade406907f",
@@ -33143,8 +33151,8 @@
         "fecha_adjudicacion": "2025-11-21"
       }
     ],
-    "adjudicatario": null,
-    "nif_adjudicatario": null,
+    "adjudicatario": "Sulo Ibérica, S.A.",
+    "nif_adjudicatario": "A46480547",
     "fecha_publicacion": "2025-12-15",
     "fecha_adjudicacion": "2025-11-21",
     "fecha_formalizacion": null,
@@ -33156,8 +33164,10 @@
     "fecha_actualizacion": "2025-12-15T10:41:58.872Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": null,
-    "categoria_organismo": "aytos_junta"
+    "entity_id": "A46480547",
+    "categoria_organismo": "aytos_junta",
+    "adjudicatario_original": "Sulo Ibérica, S.A.",
+    "adjudicatario_pyme": null
   },
   {
     "id": "e45aea389b2c",
@@ -38695,10 +38705,10 @@
         "fecha_adjudicacion": "2025-11-26"
       }
     ],
-    "adjudicatario": null,
-    "nif_adjudicatario": null,
+    "adjudicatario": "JAVIER LOPEZ MORA-GIL",
+    "nif_adjudicatario": "***8698**",
     "fecha_publicacion": "2025-12-11",
-    "fecha_adjudicacion": "2025-11-26",
+    "fecha_adjudicacion": "2025-12-11",
     "fecha_formalizacion": null,
     "url_origen": "https://contrataciondelestado.es/wps/poc?uri=deeplink:detalle_licitacion&idEvl=Oad5k%2F7VV%2F%2FCfVQHDepjGQ%3D%3D",
     "fuente": "placsp",
@@ -38708,8 +38718,10 @@
     "fecha_actualizacion": "2025-12-11T13:23:27.568Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": null,
-    "categoria_organismo": "aytos_alcaldia"
+    "entity_id": "pf-00026",
+    "categoria_organismo": "aytos_alcaldia",
+    "adjudicatario_original": "JAVIER LOPEZ MORA-GIL",
+    "adjudicatario_pyme": null
   },
   {
     "id": "2d0839eddb36",
@@ -56120,8 +56132,8 @@
         "fecha_adjudicacion": null
       }
     ],
-    "adjudicatario": null,
-    "nif_adjudicatario": null,
+    "adjudicatario": "G.REVILLA AVES Y ALIMENTACION S.L.",
+    "nif_adjudicatario": "B01700434",
     "fecha_publicacion": "2025-12-03",
     "fecha_adjudicacion": null,
     "fecha_formalizacion": null,
@@ -56133,8 +56145,10 @@
     "fecha_actualizacion": "2025-12-03T09:56:39.198Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": null,
-    "categoria_organismo": "salud"
+    "entity_id": "B01700434",
+    "categoria_organismo": "salud",
+    "adjudicatario_original": "G.REVILLA AVES Y ALIMENTACION.S.L.",
+    "adjudicatario_pyme": null
   },
   {
     "id": "774ec2813df2",
@@ -63615,8 +63629,8 @@
         "fecha_adjudicacion": "2025-11-14"
       }
     ],
-    "adjudicatario": null,
-    "nif_adjudicatario": null,
+    "adjudicatario": "Laura Fernández Samaniego",
+    "nif_adjudicatario": "***5304**",
     "fecha_publicacion": "2025-12-01",
     "fecha_adjudicacion": "2025-11-14",
     "fecha_formalizacion": null,
@@ -63628,8 +63642,10 @@
     "fecha_actualizacion": "2025-12-01T13:28:12.555Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": null,
-    "categoria_organismo": "aytos_pleno"
+    "entity_id": "***5304**|laura fernandez samaniego",
+    "categoria_organismo": "aytos_pleno",
+    "adjudicatario_original": "Laura Fernández Samaniego",
+    "adjudicatario_pyme": null
   },
   {
     "id": "bab26208c6fc",
@@ -65541,10 +65557,10 @@
         "fecha_adjudicacion": "2025-11-20"
       }
     ],
-    "adjudicatario": null,
-    "nif_adjudicatario": null,
+    "adjudicatario": "Incope Consultores, S.L.",
+    "nif_adjudicatario": "B83665513",
     "fecha_publicacion": "2025-11-28",
-    "fecha_adjudicacion": "2025-11-10",
+    "fecha_adjudicacion": "2025-11-20",
     "fecha_formalizacion": null,
     "url_origen": "https://contrataciondelestado.es/wps/poc?uri=deeplink:detalle_licitacion&idEvl=d4F%2FfzLpP%2F1Vq4S9zvaQpQ%3D%3D",
     "fuente": "placsp",
@@ -65554,8 +65570,10 @@
     "fecha_actualizacion": "2025-11-28T12:37:57.223Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": null,
-    "categoria_organismo": "aytos_otros"
+    "entity_id": "B83665513",
+    "categoria_organismo": "aytos_otros",
+    "adjudicatario_original": "Incope Consultores, S.L.",
+    "adjudicatario_pyme": null
   },
   {
     "id": "76baf69374b8",
@@ -68466,8 +68484,8 @@
         "fecha_adjudicacion": "2025-11-07"
       }
     ],
-    "adjudicatario": null,
-    "nif_adjudicatario": null,
+    "adjudicatario": "BLIPVERT, SL",
+    "nif_adjudicatario": "B60061231",
     "fecha_publicacion": "2025-11-27",
     "fecha_adjudicacion": "2025-11-07",
     "fecha_formalizacion": null,
@@ -68479,8 +68497,10 @@
     "fecha_actualizacion": "2025-11-27T07:48:51.472Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": null,
-    "categoria_organismo": "aytos_alcaldia"
+    "entity_id": "B60061231",
+    "categoria_organismo": "aytos_alcaldia",
+    "adjudicatario_original": "BLIPVERT, SL",
+    "adjudicatario_pyme": null
   },
   {
     "id": "30f30a2b3abf",
@@ -76346,8 +76366,8 @@
         "fecha_adjudicacion": "2025-10-02"
       }
     ],
-    "adjudicatario": null,
-    "nif_adjudicatario": null,
+    "adjudicatario": "Sofia Alainez Herrera",
+    "nif_adjudicatario": "***4947**",
     "fecha_publicacion": "2025-11-25",
     "fecha_adjudicacion": "2025-10-02",
     "fecha_formalizacion": null,
@@ -76359,8 +76379,10 @@
     "fecha_actualizacion": "2025-11-25T10:57:22.018Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": null,
-    "categoria_organismo": "aytos_alcaldia"
+    "entity_id": "***4947**|sofia alainez herrera",
+    "categoria_organismo": "aytos_alcaldia",
+    "adjudicatario_original": "Sofia Alainez Herrera",
+    "adjudicatario_pyme": null
   },
   {
     "id": "72b07a92c96f",
@@ -87037,8 +87059,8 @@
         "fecha_adjudicacion": null
       }
     ],
-    "adjudicatario": null,
-    "nif_adjudicatario": null,
+    "adjudicatario": "INSANEX, S.L.",
+    "nif_adjudicatario": "B06232094",
     "fecha_publicacion": "2025-11-20",
     "fecha_adjudicacion": null,
     "fecha_formalizacion": null,
@@ -87050,8 +87072,10 @@
     "fecha_actualizacion": "2025-11-20T10:56:18.480Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": null,
-    "categoria_organismo": "salud"
+    "entity_id": "B06232094",
+    "categoria_organismo": "salud",
+    "adjudicatario_original": "INSANEX, S.L.",
+    "adjudicatario_pyme": null
   },
   {
     "id": "9395ba55dd29",
@@ -92955,8 +92979,8 @@
         "fecha_adjudicacion": "2025-10-20"
       }
     ],
-    "adjudicatario": null,
-    "nif_adjudicatario": null,
+    "adjudicatario": "ZAPATERA ALICANTINA S.L.",
+    "nif_adjudicatario": "B42651935",
     "fecha_publicacion": "2025-11-18",
     "fecha_adjudicacion": "2025-10-20",
     "fecha_formalizacion": null,
@@ -92968,8 +92992,10 @@
     "fecha_actualizacion": "2025-11-18T08:15:28.194Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": null,
-    "categoria_organismo": "empresas_municipales"
+    "entity_id": "B42651935",
+    "categoria_organismo": "empresas_municipales",
+    "adjudicatario_original": "ZAPATERA ALICANTINA S.L.",
+    "adjudicatario_pyme": null
   },
   {
     "id": "91d0a08d49b1",
@@ -101195,8 +101221,8 @@
         "fecha_adjudicacion": null
       }
     ],
-    "adjudicatario": null,
-    "nif_adjudicatario": null,
+    "adjudicatario": "PROCLINIC, S.A.",
+    "nif_adjudicatario": "A08820953",
     "fecha_publicacion": "2025-11-14",
     "fecha_adjudicacion": null,
     "fecha_formalizacion": null,
@@ -101208,8 +101234,10 @@
     "fecha_actualizacion": "2025-11-14T14:11:33.853Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": null,
-    "categoria_organismo": "salud"
+    "entity_id": "A08820953",
+    "categoria_organismo": "salud",
+    "adjudicatario_original": "PROCLINIC, S.A.",
+    "adjudicatario_pyme": null
   },
   {
     "id": "9ac4c1179cca",
@@ -104283,8 +104311,8 @@
         "fecha_adjudicacion": null
       }
     ],
-    "adjudicatario": null,
-    "nif_adjudicatario": null,
+    "adjudicatario": "COLECTIVIDADES BEDMAR SL",
+    "nif_adjudicatario": "B80232572",
     "fecha_publicacion": "2025-11-13",
     "fecha_adjudicacion": null,
     "fecha_formalizacion": null,
@@ -104296,8 +104324,10 @@
     "fecha_actualizacion": "2025-11-13T13:41:07.168Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": null,
-    "categoria_organismo": "entes_cam"
+    "entity_id": "B80232572",
+    "categoria_organismo": "entes_cam",
+    "adjudicatario_original": "COLECTIVIDADES BEDMAR, S.L.",
+    "adjudicatario_pyme": null
   },
   {
     "id": "7917b7b2baaf",
@@ -109837,8 +109867,8 @@
         "fecha_adjudicacion": null
       }
     ],
-    "adjudicatario": null,
-    "nif_adjudicatario": null,
+    "adjudicatario": "REVENGA INGENIEROS, S.A.",
+    "nif_adjudicatario": "A28301729",
     "fecha_publicacion": "2025-11-11",
     "fecha_adjudicacion": null,
     "fecha_formalizacion": null,
@@ -109850,8 +109880,10 @@
     "fecha_actualizacion": "2025-11-11T09:11:21.662Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": null,
-    "categoria_organismo": "entes_cam"
+    "entity_id": "A28301729",
+    "categoria_organismo": "entes_cam",
+    "adjudicatario_original": "REVENGA INGENIEROS, S.A.",
+    "adjudicatario_pyme": null
   },
   {
     "id": "2b372ca97e6b",
@@ -112351,8 +112383,8 @@
         "fecha_adjudicacion": "2025-11-10"
       }
     ],
-    "adjudicatario": null,
-    "nif_adjudicatario": null,
+    "adjudicatario": "ADARVE HOGARES S. COOP. MAD",
+    "nif_adjudicatario": "F84259464",
     "fecha_publicacion": "2025-11-11",
     "fecha_adjudicacion": "2025-11-10",
     "fecha_formalizacion": null,
@@ -112364,8 +112396,10 @@
     "fecha_actualizacion": "2025-11-11T13:45:20.806Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": null,
-    "categoria_organismo": "aytos_junta"
+    "entity_id": "F84259464",
+    "categoria_organismo": "aytos_junta",
+    "adjudicatario_original": "ADARVE HOGARES S. COOP. MAD",
+    "adjudicatario_pyme": null
   },
   {
     "id": "a0558113eee7",
@@ -114196,8 +114230,8 @@
     "cpv_descripcion": "Vehículos y equipos de transporte",
     "duracion_meses": 5,
     "num_lotes": 6,
-    "adjudicatario": null,
-    "nif_adjudicatario": null,
+    "adjudicatario": "TALLERES REVEIN, S.L.",
+    "nif_adjudicatario": "B78631157",
     "fecha_publicacion": "2025-11-09",
     "fecha_adjudicacion": "2026-04-22",
     "fecha_formalizacion": null,
@@ -114209,7 +114243,7 @@
     "fecha_actualizacion": "2026-11-12T09:01:37.018Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": null,
+    "entity_id": "B78631157",
     "categoria_organismo": "aytos_junta",
     "lotes": [
       {
@@ -114260,7 +114294,9 @@
         "importe_iva": 210540,
         "fecha_adjudicacion": "2026-04-22"
       }
-    ]
+    ],
+    "adjudicatario_original": "TALLERES REVEIN, S.L.",
+    "adjudicatario_pyme": null
   },
   {
     "id": "019a6e310f4f",
@@ -117903,10 +117939,10 @@
         "fecha_adjudicacion": "2025-11-04"
       }
     ],
-    "adjudicatario": null,
-    "nif_adjudicatario": null,
+    "adjudicatario": "IDENTIFICATION CARE, SL",
+    "nif_adjudicatario": "B65244956",
     "fecha_publicacion": "2025-11-07",
-    "fecha_adjudicacion": "2025-10-28",
+    "fecha_adjudicacion": "2025-11-04",
     "fecha_formalizacion": null,
     "url_origen": "https://contrataciondelestado.es/wps/poc?uri=deeplink:detalle_licitacion&idEvl=0HaE%2F51Vn1hVkTabT%2FRM8A%3D%3D",
     "fuente": "placsp",
@@ -117916,8 +117952,10 @@
     "fecha_actualizacion": "2025-11-07T07:40:19.319Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": null,
-    "categoria_organismo": "ayto_madrid"
+    "entity_id": "B65244956",
+    "categoria_organismo": "ayto_madrid",
+    "adjudicatario_original": "IDENTIFICATION CARE, SL",
+    "adjudicatario_pyme": null
   },
   {
     "id": "e794bca064ee",
@@ -125565,10 +125603,10 @@
         "fecha_adjudicacion": "2025-10-13"
       }
     ],
-    "adjudicatario": null,
-    "nif_adjudicatario": null,
+    "adjudicatario": "PAPELERIA SAN FERNANDO, S.L.",
+    "nif_adjudicatario": "B37454329",
     "fecha_publicacion": "2025-11-05",
-    "fecha_adjudicacion": "2025-09-26",
+    "fecha_adjudicacion": "2025-10-13",
     "fecha_formalizacion": null,
     "url_origen": "https://contrataciondelestado.es/wps/poc?uri=deeplink:detalle_licitacion&idEvl=SXX7JhaecfjgL1BHd3qjQA%3D%3D",
     "fuente": "placsp",
@@ -125578,8 +125616,10 @@
     "fecha_actualizacion": "2025-11-05T11:06:34.864Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": null,
-    "categoria_organismo": "ayto_madrid"
+    "entity_id": "B37454329",
+    "categoria_organismo": "ayto_madrid",
+    "adjudicatario_original": "PAPELERIA SAN FERNANDO, S.L.",
+    "adjudicatario_pyme": null
   },
   {
     "id": "f9706230b810",
@@ -131503,10 +131543,10 @@
         "fecha_adjudicacion": "2025-07-16"
       }
     ],
-    "adjudicatario": null,
-    "nif_adjudicatario": null,
+    "adjudicatario": "MARIA JOSE FERNANDEZ SIMON",
+    "nif_adjudicatario": "***3241**",
     "fecha_publicacion": "2025-11-03",
-    "fecha_adjudicacion": "2025-07-04",
+    "fecha_adjudicacion": "2025-07-16",
     "fecha_formalizacion": null,
     "url_origen": "https://contrataciondelestado.es/wps/poc?uri=deeplink:detalle_licitacion&idEvl=iNnX2CnagfY36J9Lctlsuw%3D%3D",
     "fuente": "placsp",
@@ -131516,8 +131556,10 @@
     "fecha_actualizacion": "2025-11-03T07:54:22.169Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": null,
-    "categoria_organismo": "aytos_alcaldia"
+    "entity_id": "pf-00806",
+    "categoria_organismo": "aytos_alcaldia",
+    "adjudicatario_original": "MARIA JOSE FERNANDEZ SIMON",
+    "adjudicatario_pyme": null
   },
   {
     "id": "f80e4f4a927f",
@@ -134521,8 +134563,8 @@
         "fecha_adjudicacion": null
       }
     ],
-    "adjudicatario": null,
-    "nif_adjudicatario": null,
+    "adjudicatario": "LOIOLA ERDIGUNE, S.L.U.",
+    "nif_adjudicatario": "B13705082",
     "fecha_publicacion": "2025-10-31",
     "fecha_adjudicacion": null,
     "fecha_formalizacion": null,
@@ -134534,8 +134576,10 @@
     "fecha_actualizacion": "2025-10-31T09:11:16.521Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": null,
-    "categoria_organismo": "entes_cam"
+    "entity_id": "B13705082",
+    "categoria_organismo": "entes_cam",
+    "adjudicatario_original": "LOIOLA ERDIGUNE, S.L.U.",
+    "adjudicatario_pyme": null
   },
   {
     "id": "df6961f41c9e",
@@ -138213,8 +138257,8 @@
         "fecha_adjudicacion": null
       }
     ],
-    "adjudicatario": null,
-    "nif_adjudicatario": null,
+    "adjudicatario": "FLEP OPERATIONS, S.L.",
+    "nif_adjudicatario": "B21747217",
     "fecha_publicacion": "2025-10-30",
     "fecha_adjudicacion": null,
     "fecha_formalizacion": null,
@@ -138226,8 +138270,10 @@
     "fecha_actualizacion": "2025-10-30T10:56:40.882Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": null,
-    "categoria_organismo": "entes_cam"
+    "entity_id": "B21747217",
+    "categoria_organismo": "entes_cam",
+    "adjudicatario_original": "FLEP OPERATIONS, S.L.",
+    "adjudicatario_pyme": null
   },
   {
     "id": "dc2b6556821d",
@@ -139057,10 +139103,10 @@
         "fecha_adjudicacion": "2025-10-24"
       }
     ],
-    "adjudicatario": null,
-    "nif_adjudicatario": null,
+    "adjudicatario": "EDUCALIMPIA SL",
+    "nif_adjudicatario": "B84383884",
     "fecha_publicacion": "2025-10-30",
-    "fecha_adjudicacion": "2025-09-12",
+    "fecha_adjudicacion": "2025-10-24",
     "fecha_formalizacion": null,
     "url_origen": "https://contrataciondelestado.es/wps/poc?uri=deeplink:detalle_licitacion&idEvl=j8umtRYw86I%2FbjW6njtWLw%3D%3D",
     "fuente": "placsp",
@@ -139070,8 +139116,10 @@
     "fecha_actualizacion": "2025-10-30T08:49:58.465Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": null,
-    "categoria_organismo": "aytos_junta"
+    "entity_id": "B84383884",
+    "categoria_organismo": "aytos_junta",
+    "adjudicatario_original": "EDUCALIMPIA SL",
+    "adjudicatario_pyme": null
   },
   {
     "id": "fe23c8b3c982",
@@ -140668,8 +140716,8 @@
         "fecha_adjudicacion": null
       }
     ],
-    "adjudicatario": null,
-    "nif_adjudicatario": null,
+    "adjudicatario": "BE GRAND ESPAÑA, S.L.",
+    "nif_adjudicatario": "B67760967",
     "fecha_publicacion": "2025-10-29",
     "fecha_adjudicacion": null,
     "fecha_formalizacion": null,
@@ -140681,8 +140729,10 @@
     "fecha_actualizacion": "2025-10-29T13:42:13.599Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": null,
-    "categoria_organismo": "entes_cam"
+    "entity_id": "B67760967",
+    "categoria_organismo": "entes_cam",
+    "adjudicatario_original": "BE GRAND ESPAÑA, S.L.",
+    "adjudicatario_pyme": null
   },
   {
     "id": "7636e665e90c",
@@ -146977,8 +147027,8 @@
         "fecha_adjudicacion": "2025-10-24"
       }
     ],
-    "adjudicatario": null,
-    "nif_adjudicatario": null,
+    "adjudicatario": "CODEREP SPORTS S.L.U.",
+    "nif_adjudicatario": "B87491320",
     "fecha_publicacion": "2025-10-28",
     "fecha_adjudicacion": "2025-10-24",
     "fecha_formalizacion": null,
@@ -146990,8 +147040,10 @@
     "fecha_actualizacion": "2025-10-28T07:06:26.757Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": null,
-    "categoria_organismo": "aytos_junta"
+    "entity_id": "B87491320",
+    "categoria_organismo": "aytos_junta",
+    "adjudicatario_original": "CODEREP SPORTS S.L.U.",
+    "adjudicatario_pyme": null
   },
   {
     "id": "e51b73a7ae7e",
@@ -151101,10 +151153,10 @@
         "fecha_adjudicacion": "2025-05-13"
       }
     ],
-    "adjudicatario": null,
-    "nif_adjudicatario": null,
+    "adjudicatario": "INDAMA INGENIEROS SL",
+    "nif_adjudicatario": "B85251957",
     "fecha_publicacion": "2025-10-27",
-    "fecha_adjudicacion": "2025-04-09",
+    "fecha_adjudicacion": "2025-05-13",
     "fecha_formalizacion": null,
     "url_origen": "https://contrataciondelestado.es/wps/poc?uri=deeplink:detalle_licitacion&idEvl=rfdJOyTa8nZeKgd8LfVV9g%3D%3D",
     "fuente": "placsp",
@@ -151114,8 +151166,10 @@
     "fecha_actualizacion": "2025-10-27T08:47:41.988Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": null,
-    "categoria_organismo": "universidades"
+    "entity_id": "B85251957",
+    "categoria_organismo": "universidades",
+    "adjudicatario_original": "INDAMA INGENIEROS SL",
+    "adjudicatario_pyme": null
   },
   {
     "id": "e7de5bf2c95f",
@@ -154270,8 +154324,8 @@
         "fecha_adjudicacion": null
       }
     ],
-    "adjudicatario": null,
-    "nif_adjudicatario": null,
+    "adjudicatario": "Asociacion Centro Trama",
+    "nif_adjudicatario": "G80054760",
     "fecha_publicacion": "2025-10-23",
     "fecha_adjudicacion": null,
     "fecha_formalizacion": null,
@@ -154283,8 +154337,10 @@
     "fecha_actualizacion": "2025-10-23T17:53:54.973Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": null,
-    "categoria_organismo": "consejerias"
+    "entity_id": "G80054760",
+    "categoria_organismo": "consejerias",
+    "adjudicatario_original": "ASOCIACIÓN CENTRO TRAMA",
+    "adjudicatario_pyme": null
   },
   {
     "id": "1e6660e67bf4",
@@ -160406,8 +160462,8 @@
         "fecha_adjudicacion": null
       }
     ],
-    "adjudicatario": null,
-    "nif_adjudicatario": null,
+    "adjudicatario": "B. BRAUN SURGICAL, S.A.",
+    "nif_adjudicatario": "A61123782",
     "fecha_publicacion": "2025-10-23",
     "fecha_adjudicacion": null,
     "fecha_formalizacion": null,
@@ -160419,8 +160475,10 @@
     "fecha_actualizacion": "2025-10-23T18:02:35.229Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": null,
-    "categoria_organismo": "salud"
+    "entity_id": "A61123782",
+    "categoria_organismo": "salud",
+    "adjudicatario_original": "B.BRAUN SURGICAL, S.A.",
+    "adjudicatario_pyme": null
   },
   {
     "id": "f5a3a51dd7a3",
@@ -162059,8 +162117,8 @@
         "fecha_adjudicacion": "2025-10-08"
       }
     ],
-    "adjudicatario": null,
-    "nif_adjudicatario": null,
+    "adjudicatario": "SAT AND CARE SERVICES",
+    "nif_adjudicatario": "B88536834",
     "fecha_publicacion": "2025-10-22",
     "fecha_adjudicacion": "2025-10-08",
     "fecha_formalizacion": null,
@@ -162072,8 +162130,10 @@
     "fecha_actualizacion": "2025-10-22T09:44:30.391Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": null,
-    "categoria_organismo": "aytos_junta"
+    "entity_id": "B88536834",
+    "categoria_organismo": "aytos_junta",
+    "adjudicatario_original": "SAT AND CARE SERVICES",
+    "adjudicatario_pyme": null
   },
   {
     "id": "9285d3b24dde",
@@ -168911,8 +168971,8 @@
         "fecha_adjudicacion": null
       }
     ],
-    "adjudicatario": null,
-    "nif_adjudicatario": null,
+    "adjudicatario": "KYT IMPLANTES DENTALES, S.L.",
+    "nif_adjudicatario": "B06650790",
     "fecha_publicacion": "2025-10-20",
     "fecha_adjudicacion": null,
     "fecha_formalizacion": null,
@@ -168924,8 +168984,10 @@
     "fecha_actualizacion": "2026-11-18T10:26:05.046Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": null,
-    "categoria_organismo": "salud"
+    "entity_id": "B06650790",
+    "categoria_organismo": "salud",
+    "adjudicatario_original": "KYT IMPLANTES DENTEALES S.L.",
+    "adjudicatario_pyme": null
   },
   {
     "id": "c7acfd027f8f",
@@ -174001,8 +174063,8 @@
         "fecha_adjudicacion": null
       }
     ],
-    "adjudicatario": null,
-    "nif_adjudicatario": null,
+    "adjudicatario": "Laboratorios farmacéuticos Guerbet, S.a.",
+    "nif_adjudicatario": "A81487829",
     "fecha_publicacion": "2025-10-15",
     "fecha_adjudicacion": null,
     "fecha_formalizacion": null,
@@ -174014,8 +174076,10 @@
     "fecha_actualizacion": "2025-10-15T09:10:41.555Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": null,
-    "categoria_organismo": "salud"
+    "entity_id": "A81487829",
+    "categoria_organismo": "salud",
+    "adjudicatario_original": "LABORATORIOS FARMACEUTICOS GUERBET, S.A.",
+    "adjudicatario_pyme": null
   },
   {
     "id": "964350b81316",
@@ -186590,8 +186654,8 @@
         "fecha_adjudicacion": null
       }
     ],
-    "adjudicatario": null,
-    "nif_adjudicatario": null,
+    "adjudicatario": "SPINEART ESPAÑA, S.L.U.",
+    "nif_adjudicatario": "B98595150",
     "fecha_publicacion": "2025-10-10",
     "fecha_adjudicacion": null,
     "fecha_formalizacion": null,
@@ -186603,8 +186667,10 @@
     "fecha_actualizacion": "2025-10-10T07:25:41.053Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": null,
-    "categoria_organismo": "salud"
+    "entity_id": "B98595150",
+    "categoria_organismo": "salud",
+    "adjudicatario_original": "SPINEART ESPAÑA, S.L.U.",
+    "adjudicatario_pyme": null
   },
   {
     "id": "e162c47c05ad",
@@ -193999,10 +194065,10 @@
     "cpv_descripcion": "Servicios sanitarios y sociales",
     "duracion_meses": 2,
     "num_lotes": 2,
-    "adjudicatario": null,
-    "nif_adjudicatario": null,
+    "adjudicatario": "SERVICIOS PROFESIONALES SOCIALES",
+    "nif_adjudicatario": "A80887011",
     "fecha_publicacion": "2025-10-07",
-    "fecha_adjudicacion": "2026-03-03",
+    "fecha_adjudicacion": "2026-04-14",
     "fecha_formalizacion": null,
     "url_origen": "https://contrataciondelestado.es/wps/poc?uri=deeplink:detalle_licitacion&idEvl=fNLzlzxpQcHE6P%2FuLemXRw%3D%3D",
     "fuente": "placsp",
@@ -194012,7 +194078,7 @@
     "fecha_actualizacion": "2026-11-20T10:05:35.439Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": null,
+    "entity_id": "A80887011",
     "categoria_organismo": "aytos_junta",
     "lotes": [
       {
@@ -194031,7 +194097,9 @@
         "importe_iva": 427297.32,
         "fecha_adjudicacion": "2026-04-14"
       }
-    ]
+    ],
+    "adjudicatario_original": "SERVICIOS PROFESIONALES SOCIALES",
+    "adjudicatario_pyme": null
   },
   {
     "id": "7f6698330de7",
@@ -207934,10 +208002,10 @@
         "fecha_adjudicacion": "2025-08-12"
       }
     ],
-    "adjudicatario": null,
-    "nif_adjudicatario": null,
+    "adjudicatario": "UTE RBU LV LEGANES LOTE 2",
+    "nif_adjudicatario": "U22899835",
     "fecha_publicacion": "2025-10-01",
-    "fecha_adjudicacion": "2024-07-30",
+    "fecha_adjudicacion": "2025-08-12",
     "fecha_formalizacion": null,
     "url_origen": "https://contrataciondelestado.es/wps/poc?uri=deeplink:detalle_licitacion&idEvl=sxsmA5prspjL1rX3q%2FMAPA%3D%3D",
     "fuente": "placsp",
@@ -207947,8 +208015,11 @@
     "fecha_actualizacion": "2025-10-01T08:17:23.090Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": null,
-    "categoria_organismo": "aytos_junta"
+    "entity_id": "U22899835",
+    "categoria_organismo": "aytos_junta",
+    "adjudicatario_original": "UTE RBU LV LEGANES LOTE 2",
+    "adjudicatario_pyme": null,
+    "es_ute": true
   },
   {
     "id": "bbd3d5adc6d4",
@@ -208140,8 +208211,8 @@
         "fecha_adjudicacion": "2025-09-05"
       }
     ],
-    "adjudicatario": null,
-    "nif_adjudicatario": null,
+    "adjudicatario": "OFETAURO SUR, S.L.",
+    "nif_adjudicatario": "B82978743",
     "fecha_publicacion": "2025-10-01",
     "fecha_adjudicacion": "2025-09-05",
     "fecha_formalizacion": null,
@@ -208153,8 +208224,10 @@
     "fecha_actualizacion": "2025-10-01T12:30:42.879Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": null,
-    "categoria_organismo": "aytos_junta"
+    "entity_id": "B82978743",
+    "categoria_organismo": "aytos_junta",
+    "adjudicatario_original": "OFETAURO SUR, S.L.",
+    "adjudicatario_pyme": null
   },
   {
     "id": "d3ff0674a561",
@@ -215523,8 +215596,8 @@
         "fecha_adjudicacion": "2025-09-09"
       }
     ],
-    "adjudicatario": null,
-    "nif_adjudicatario": null,
+    "adjudicatario": "FORMACION Y EDUCACION INTEGRAL S.L.",
+    "nif_adjudicatario": "B81843781",
     "fecha_publicacion": "2025-09-26",
     "fecha_adjudicacion": "2025-09-09",
     "fecha_formalizacion": null,
@@ -215536,8 +215609,10 @@
     "fecha_actualizacion": "2025-09-26T08:51:13.183Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": null,
-    "categoria_organismo": "aytos_alcaldia"
+    "entity_id": "B81843781",
+    "categoria_organismo": "aytos_alcaldia",
+    "adjudicatario_original": "FORMACION Y EDUCACION INTEGRAL S.L.",
+    "adjudicatario_pyme": null
   },
   {
     "id": "56ee9ba643e9",
@@ -249895,10 +249970,10 @@
         "fecha_adjudicacion": "2025-07-31"
       }
     ],
-    "adjudicatario": null,
-    "nif_adjudicatario": null,
+    "adjudicatario": "DRÄGER HISPANIA, S.A.U.",
+    "nif_adjudicatario": "A28063485",
     "fecha_publicacion": "2025-09-08",
-    "fecha_adjudicacion": "2025-07-10",
+    "fecha_adjudicacion": "2025-07-31",
     "fecha_formalizacion": null,
     "url_origen": "https://contrataciondelestado.es/wps/poc?uri=deeplink:detalle_licitacion&idEvl=%2FBgdwXSgjOe8ebB%2FXTwy0A%3D%3D",
     "fuente": "placsp",
@@ -249908,8 +249983,10 @@
     "fecha_actualizacion": "2025-09-08T07:00:00.000Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": null,
-    "categoria_organismo": "ayto_madrid"
+    "entity_id": "A28063485",
+    "categoria_organismo": "ayto_madrid",
+    "adjudicatario_original": "DRÄGER HISPANIA , S.A.",
+    "adjudicatario_pyme": null
   },
   {
     "id": "1d6b107181db",
@@ -252728,8 +252805,8 @@
         "fecha_adjudicacion": "2025-08-14"
       }
     ],
-    "adjudicatario": null,
-    "nif_adjudicatario": null,
+    "adjudicatario": "CAETANO REICOMSA, S.L.U.",
+    "nif_adjudicatario": "B78392149",
     "fecha_publicacion": "2025-09-05",
     "fecha_adjudicacion": "2025-08-14",
     "fecha_formalizacion": null,
@@ -252741,8 +252818,10 @@
     "fecha_actualizacion": "2025-09-05T06:32:01.518Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": null,
-    "categoria_organismo": "empresas_municipales"
+    "entity_id": "B78392149",
+    "categoria_organismo": "empresas_municipales",
+    "adjudicatario_original": "CAETANO REICOMSA S.L.U",
+    "adjudicatario_pyme": null
   },
   {
     "id": "443d0741439b",
@@ -259574,8 +259653,8 @@
         "fecha_adjudicacion": "2025-08-20"
       }
     ],
-    "adjudicatario": null,
-    "nif_adjudicatario": null,
+    "adjudicatario": "HISPÁNICA VERTICAL, S.L.",
+    "nif_adjudicatario": "B85046910",
     "fecha_publicacion": "2025-09-02",
     "fecha_adjudicacion": "2025-08-20",
     "fecha_formalizacion": null,
@@ -259587,8 +259666,10 @@
     "fecha_actualizacion": "2025-09-02T06:33:42.018Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": null,
-    "categoria_organismo": "aytos_junta"
+    "entity_id": "B85046910",
+    "categoria_organismo": "aytos_junta",
+    "adjudicatario_original": "HISPÁNICA VERTICAL, S.L.",
+    "adjudicatario_pyme": null
   },
   {
     "id": "5cd05888acef",
@@ -261935,8 +262016,8 @@
         "fecha_adjudicacion": "2025-08-14"
       }
     ],
-    "adjudicatario": null,
-    "nif_adjudicatario": null,
+    "adjudicatario": "Divisasolutions, s.l.",
+    "nif_adjudicatario": "B10490084",
     "fecha_publicacion": "2025-09-01",
     "fecha_adjudicacion": "2025-08-14",
     "fecha_formalizacion": null,
@@ -261948,8 +262029,10 @@
     "fecha_actualizacion": "2025-09-01T12:16:23.509Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": null,
-    "categoria_organismo": "aytos_junta"
+    "entity_id": "B10490084",
+    "categoria_organismo": "aytos_junta",
+    "adjudicatario_original": "Divisasolutions, s.l.",
+    "adjudicatario_pyme": null
   },
   {
     "id": "b558849e5f5b",
@@ -273035,8 +273118,8 @@
         "fecha_adjudicacion": null
       }
     ],
-    "adjudicatario": null,
-    "nif_adjudicatario": null,
+    "adjudicatario": "LAERDAL ESPAÑA, S.L.",
+    "nif_adjudicatario": "B80351471",
     "fecha_publicacion": "2025-08-22",
     "fecha_adjudicacion": null,
     "fecha_formalizacion": null,
@@ -273048,8 +273131,10 @@
     "fecha_actualizacion": "2025-08-22T11:41:21.276Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": null,
-    "categoria_organismo": "salud"
+    "entity_id": "B80351471",
+    "categoria_organismo": "salud",
+    "adjudicatario_original": "LAERDAL ESPAÑA, S.L.",
+    "adjudicatario_pyme": null
   },
   {
     "id": "cb42da82c26a",
@@ -276147,10 +276232,10 @@
         "fecha_adjudicacion": "2025-07-09"
       }
     ],
-    "adjudicatario": null,
-    "nif_adjudicatario": null,
+    "adjudicatario": "NATUR DEL SIGLO XXI",
+    "nif_adjudicatario": "B82052119",
     "fecha_publicacion": "2025-08-20",
-    "fecha_adjudicacion": "2025-06-04",
+    "fecha_adjudicacion": "2025-07-09",
     "fecha_formalizacion": null,
     "url_origen": "https://contrataciondelestado.es/wps/poc?uri=deeplink:detalle_licitacion&idEvl=QBLsjqTWZoHIGlsa0Wad%2Bw%3D%3D",
     "fuente": "placsp",
@@ -276160,8 +276245,10 @@
     "fecha_actualizacion": "2025-08-20T20:21:45.820Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": null,
-    "categoria_organismo": "aytos_junta"
+    "entity_id": "B82052119",
+    "categoria_organismo": "aytos_junta",
+    "adjudicatario_original": "NATUR DEL SIGLO XXI",
+    "adjudicatario_pyme": null
   },
   {
     "id": "10221c67c506",
@@ -294297,10 +294384,10 @@
         "fecha_adjudicacion": "2025-07-04"
       }
     ],
-    "adjudicatario": null,
-    "nif_adjudicatario": null,
+    "adjudicatario": "MEDIACOM 360 MARKETING INTERACTIVO SL",
+    "nif_adjudicatario": "B88239132",
     "fecha_publicacion": "2025-08-07",
-    "fecha_adjudicacion": "2025-05-23",
+    "fecha_adjudicacion": "2025-07-04",
     "fecha_formalizacion": null,
     "url_origen": "https://contrataciondelestado.es/wps/poc?uri=deeplink:detalle_licitacion&idEvl=GcycU8aPWc%2B2gkLQ8TeYKA%3D%3D",
     "fuente": "placsp",
@@ -294310,8 +294397,10 @@
     "fecha_actualizacion": "2025-08-07T15:27:55.599Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": null,
-    "categoria_organismo": "ayto_madrid"
+    "entity_id": "B88239132",
+    "categoria_organismo": "ayto_madrid",
+    "adjudicatario_original": "MEDIACOM 360 MARKETING INTERACTIVO SL",
+    "adjudicatario_pyme": null
   },
   {
     "id": "7a548b1f4e8a",
@@ -294607,10 +294696,10 @@
         "fecha_adjudicacion": "2025-05-08"
       }
     ],
-    "adjudicatario": null,
-    "nif_adjudicatario": null,
+    "adjudicatario": "Salvando Peludos",
+    "nif_adjudicatario": "G86945136",
     "fecha_publicacion": "2025-08-07",
-    "fecha_adjudicacion": "2024-12-16",
+    "fecha_adjudicacion": "2025-05-08",
     "fecha_formalizacion": null,
     "url_origen": "https://contrataciondelestado.es/wps/poc?uri=deeplink:detalle_licitacion&idEvl=DWjwmO%2B6U3o3vLk2DU2Ddg%3D%3D",
     "fuente": "placsp",
@@ -294620,8 +294709,10 @@
     "fecha_actualizacion": "2025-08-07T10:18:40.812Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": null,
-    "categoria_organismo": "aytos_junta"
+    "entity_id": "G86945136",
+    "categoria_organismo": "aytos_junta",
+    "adjudicatario_original": "Asociacion Protectora de Animales Salvando Peludos",
+    "adjudicatario_pyme": null
   },
   {
     "id": "a8dcbc1f04ad",
@@ -307601,10 +307692,10 @@
         "fecha_adjudicacion": "2021-04-16"
       }
     ],
-    "adjudicatario": null,
-    "nif_adjudicatario": null,
+    "adjudicatario": "GUMAR RENTING S.L.",
+    "nif_adjudicatario": "B83999672",
     "fecha_publicacion": "2025-07-31",
-    "fecha_adjudicacion": "2021-04-16",
+    "fecha_adjudicacion": "2021-06-14",
     "fecha_formalizacion": null,
     "url_origen": "https://contrataciondelestado.es/wps/poc?uri=deeplink:detalle_licitacion&idEvl=qsKdTYSfRvaiEJrVRqloyA%3D%3D",
     "fuente": "placsp",
@@ -307614,8 +307705,10 @@
     "fecha_actualizacion": "2025-07-31T11:57:06.472Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": null,
-    "categoria_organismo": "universidades"
+    "entity_id": "B83999672",
+    "categoria_organismo": "universidades",
+    "adjudicatario_original": "GUMAR RENTING SL",
+    "adjudicatario_pyme": null
   },
   {
     "id": "6def9444e067",
@@ -335858,8 +335951,8 @@
         "fecha_adjudicacion": "2025-06-18"
       }
     ],
-    "adjudicatario": null,
-    "nif_adjudicatario": null,
+    "adjudicatario": "KINESIS PROYECTOS Y SERVICIOS SL",
+    "nif_adjudicatario": "B88360755",
     "fecha_publicacion": "2025-07-15",
     "fecha_adjudicacion": "2025-06-18",
     "fecha_formalizacion": null,
@@ -335871,8 +335964,10 @@
     "fecha_actualizacion": "2025-07-15T09:01:48.313Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": null,
-    "categoria_organismo": "aytos_junta"
+    "entity_id": "B88360755",
+    "categoria_organismo": "aytos_junta",
+    "adjudicatario_original": "KINESIS PROYECTOS Y SERVICIOS SL",
+    "adjudicatario_pyme": null
   },
   {
     "id": "7e987335e015",
@@ -337617,8 +337712,8 @@
         "fecha_adjudicacion": "2024-08-30"
       }
     ],
-    "adjudicatario": null,
-    "nif_adjudicatario": null,
+    "adjudicatario": "Renta de Maquinaria, S.L.U.",
+    "nif_adjudicatario": "B41117078",
     "fecha_publicacion": "2025-07-15",
     "fecha_adjudicacion": "2024-08-30",
     "fecha_formalizacion": null,
@@ -337630,8 +337725,10 @@
     "fecha_actualizacion": "2025-07-15T13:06:37.950Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": null,
-    "categoria_organismo": "ayto_madrid"
+    "entity_id": "B41117078",
+    "categoria_organismo": "ayto_madrid",
+    "adjudicatario_original": "Renta de Maquinaria S.L.U.",
+    "adjudicatario_pyme": null
   },
   {
     "id": "e7006349c43d",
@@ -362610,8 +362707,8 @@
         "fecha_adjudicacion": "2025-06-26"
       }
     ],
-    "adjudicatario": null,
-    "nif_adjudicatario": null,
+    "adjudicatario": "INSTRUMENTACION Y COMPONENTES, S.A.",
+    "nif_adjudicatario": "A50086412",
     "fecha_publicacion": "2025-07-01",
     "fecha_adjudicacion": "2025-06-26",
     "fecha_formalizacion": null,
@@ -362623,8 +362720,10 @@
     "fecha_actualizacion": "2025-07-01T07:24:06.982Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": null,
-    "categoria_organismo": "aytos_junta"
+    "entity_id": "A50086412",
+    "categoria_organismo": "aytos_junta",
+    "adjudicatario_original": "INSTRUMENTACIÓN Y COMPONENTES S.A.",
+    "adjudicatario_pyme": null
   },
   {
     "id": "24b31b5c6df3",
@@ -384451,8 +384550,8 @@
         "fecha_adjudicacion": null
       }
     ],
-    "adjudicatario": null,
-    "nif_adjudicatario": null,
+    "adjudicatario": "MEDLINE INTERNATIONAL IBERIA, S.L.",
+    "nif_adjudicatario": "B86030723",
     "fecha_publicacion": "2025-06-19",
     "fecha_adjudicacion": null,
     "fecha_formalizacion": null,
@@ -384464,8 +384563,10 @@
     "fecha_actualizacion": "2025-06-19T07:56:14.164Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": null,
-    "categoria_organismo": "salud"
+    "entity_id": "B86030723",
+    "categoria_organismo": "salud",
+    "adjudicatario_original": "Medline International Iberia, S.L.U.",
+    "adjudicatario_pyme": null
   },
   {
     "id": "4761504c6e75",
@@ -386742,8 +386843,8 @@
         "fecha_adjudicacion": null
       }
     ],
-    "adjudicatario": null,
-    "nif_adjudicatario": null,
+    "adjudicatario": "CEESUR INTEGRACION SLL",
+    "nif_adjudicatario": "B84467851",
     "fecha_publicacion": "2025-06-18",
     "fecha_adjudicacion": null,
     "fecha_formalizacion": null,
@@ -386755,8 +386856,10 @@
     "fecha_actualizacion": "2025-06-18T07:56:38.974Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": null,
-    "categoria_organismo": "entes_cam"
+    "entity_id": "B84467851",
+    "categoria_organismo": "entes_cam",
+    "adjudicatario_original": "CEESUR INTEGRACIÓN, S.L.L.",
+    "adjudicatario_pyme": null
   },
   {
     "id": "2fbfbffc97fe",
@@ -394592,10 +394695,10 @@
         "fecha_adjudicacion": "2025-05-30"
       }
     ],
-    "adjudicatario": null,
-    "nif_adjudicatario": null,
+    "adjudicatario": "SARARTE S.L",
+    "nif_adjudicatario": "B70223599",
     "fecha_publicacion": "2025-06-16",
-    "fecha_adjudicacion": "2025-05-13",
+    "fecha_adjudicacion": "2025-05-30",
     "fecha_formalizacion": null,
     "url_origen": "https://contrataciondelestado.es/wps/poc?uri=deeplink:detalle_licitacion&idEvl=EngG9DIY03kadbH3CysQuQ%3D%3D",
     "fuente": "placsp",
@@ -394605,8 +394708,10 @@
     "fecha_actualizacion": "2025-06-16T12:20:32.233Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": null,
-    "categoria_organismo": "aytos_junta"
+    "entity_id": "B70223599",
+    "categoria_organismo": "aytos_junta",
+    "adjudicatario_original": "SARARTE S.L",
+    "adjudicatario_pyme": null
   },
   {
     "id": "d7d338f13dfe",
@@ -403124,8 +403229,8 @@
         "fecha_adjudicacion": "2025-05-16"
       }
     ],
-    "adjudicatario": null,
-    "nif_adjudicatario": null,
+    "adjudicatario": "Sulo Ibérica, S.A.",
+    "nif_adjudicatario": "A46480547",
     "fecha_publicacion": "2025-06-11",
     "fecha_adjudicacion": "2025-05-06",
     "fecha_formalizacion": null,
@@ -403137,8 +403242,10 @@
     "fecha_actualizacion": "2025-06-11T08:36:58.501Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": null,
-    "categoria_organismo": "aytos_alcaldia"
+    "entity_id": "A46480547",
+    "categoria_organismo": "aytos_alcaldia",
+    "adjudicatario_original": "Sulo Ibérica, S.A.",
+    "adjudicatario_pyme": null
   },
   {
     "id": "651e4424f6b6",
@@ -403433,8 +403540,8 @@
         "fecha_adjudicacion": "2022-04-29"
       }
     ],
-    "adjudicatario": null,
-    "nif_adjudicatario": null,
+    "adjudicatario": "MAPFRE ESPAÑA COMPAÑIA DE SEGUROS Y REASEGUROS,S.A.",
+    "nif_adjudicatario": "A28141935",
     "fecha_publicacion": "2025-06-11",
     "fecha_adjudicacion": "2022-04-29",
     "fecha_formalizacion": null,
@@ -403446,8 +403553,10 @@
     "fecha_actualizacion": "2025-06-11T10:45:57.929Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": null,
-    "categoria_organismo": "aytos_junta"
+    "entity_id": "A28141935",
+    "categoria_organismo": "aytos_junta",
+    "adjudicatario_original": "MAPFRE ESPAÑA, Cía. de Seguros y Reaseguros, S.A.",
+    "adjudicatario_pyme": null
   },
   {
     "id": "7dfd9521df74",
@@ -407936,8 +408045,8 @@
         "fecha_adjudicacion": "2025-03-19"
       }
     ],
-    "adjudicatario": null,
-    "nif_adjudicatario": null,
+    "adjudicatario": "Sofia Alainez Herrera",
+    "nif_adjudicatario": "***4947**",
     "fecha_publicacion": "2025-06-09",
     "fecha_adjudicacion": "2025-03-19",
     "fecha_formalizacion": null,
@@ -407949,8 +408058,10 @@
     "fecha_actualizacion": "2025-06-09T08:04:40.395Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": null,
-    "categoria_organismo": "aytos_alcaldia"
+    "entity_id": "***4947**|sofia alainez herrera",
+    "categoria_organismo": "aytos_alcaldia",
+    "adjudicatario_original": "Sofia Alainez Herrera",
+    "adjudicatario_pyme": null
   },
   {
     "id": "34c67ee0eefd",
@@ -445174,8 +445285,8 @@
         "fecha_adjudicacion": null
       }
     ],
-    "adjudicatario": null,
-    "nif_adjudicatario": null,
+    "adjudicatario": "AUTOCARES IZARO, S.A.",
+    "nif_adjudicatario": "A08947715",
     "fecha_publicacion": "2025-05-21",
     "fecha_adjudicacion": null,
     "fecha_formalizacion": null,
@@ -445187,8 +445298,10 @@
     "fecha_actualizacion": "2025-05-21T06:41:13.488Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": null,
-    "categoria_organismo": "entes_cam"
+    "entity_id": "A08947715",
+    "categoria_organismo": "entes_cam",
+    "adjudicatario_original": "AUTOCARES IZARO, S.A.",
+    "adjudicatario_pyme": null
   },
   {
     "id": "9494b641d916",
@@ -452936,8 +453049,8 @@
         "fecha_adjudicacion": null
       }
     ],
-    "adjudicatario": null,
-    "nif_adjudicatario": null,
+    "adjudicatario": "KERN PHARMA, S.L.",
+    "nif_adjudicatario": "B58296773",
     "fecha_publicacion": "2025-05-16",
     "fecha_adjudicacion": null,
     "fecha_formalizacion": null,
@@ -452949,8 +453062,10 @@
     "fecha_actualizacion": "2025-05-16T06:41:37.137Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": null,
-    "categoria_organismo": "salud"
+    "entity_id": "B58296773",
+    "categoria_organismo": "salud",
+    "adjudicatario_original": "KERN PHARMA, S.L.",
+    "adjudicatario_pyme": null
   },
   {
     "id": "579382e982fa",
@@ -463125,8 +463240,8 @@
         "fecha_adjudicacion": null
       }
     ],
-    "adjudicatario": null,
-    "nif_adjudicatario": null,
+    "adjudicatario": "ROCHE DIABETES CARE SPAIN, S.L.U.",
+    "nif_adjudicatario": "B66428632",
     "fecha_publicacion": "2025-05-12",
     "fecha_adjudicacion": null,
     "fecha_formalizacion": null,
@@ -463138,8 +463253,10 @@
     "fecha_actualizacion": "2025-05-12T10:26:27.969Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": null,
-    "categoria_organismo": "salud"
+    "entity_id": "B66428632",
+    "categoria_organismo": "salud",
+    "adjudicatario_original": "ROCHE DIABETES CARE SPAIN S.L.U.",
+    "adjudicatario_pyme": null
   },
   {
     "id": "e205262814d8",
@@ -470586,8 +470703,8 @@
         "fecha_adjudicacion": null
       }
     ],
-    "adjudicatario": null,
-    "nif_adjudicatario": null,
+    "adjudicatario": "QUERMED, S.A",
+    "nif_adjudicatario": "A28549541",
     "fecha_publicacion": "2025-05-09",
     "fecha_adjudicacion": null,
     "fecha_formalizacion": null,
@@ -470599,8 +470716,10 @@
     "fecha_actualizacion": "2025-05-09T12:18:23.475Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": null,
-    "categoria_organismo": "salud"
+    "entity_id": "A28549541",
+    "categoria_organismo": "salud",
+    "adjudicatario_original": "QUERMED, S.A",
+    "adjudicatario_pyme": null
   },
   {
     "id": "6ab888fbc542",
@@ -471336,8 +471455,8 @@
         "fecha_adjudicacion": null
       }
     ],
-    "adjudicatario": null,
-    "nif_adjudicatario": null,
+    "adjudicatario": "Alphabet España Fleet Management, S.A.",
+    "nif_adjudicatario": "A91001438",
     "fecha_publicacion": "2025-05-09",
     "fecha_adjudicacion": null,
     "fecha_formalizacion": null,
@@ -471349,8 +471468,10 @@
     "fecha_actualizacion": "2025-05-09T12:37:46.505Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": null,
-    "categoria_organismo": "consejerias"
+    "entity_id": "A91001438",
+    "categoria_organismo": "consejerias",
+    "adjudicatario_original": "ALPHABET ESPAÑA FLEET MANAGEMENT, S.A",
+    "adjudicatario_pyme": null
   },
   {
     "id": "769ef92f0cba",
@@ -474649,8 +474770,8 @@
         "fecha_adjudicacion": null
       }
     ],
-    "adjudicatario": null,
-    "nif_adjudicatario": null,
+    "adjudicatario": "LAPHYSAN, S.A.",
+    "nif_adjudicatario": "A83938175",
     "fecha_publicacion": "2025-05-09",
     "fecha_adjudicacion": null,
     "fecha_formalizacion": null,
@@ -474662,8 +474783,10 @@
     "fecha_actualizacion": "2025-05-09T13:39:53.528Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": null,
-    "categoria_organismo": "salud"
+    "entity_id": "A83938175",
+    "categoria_organismo": "salud",
+    "adjudicatario_original": "LAPHYSAN, S.A.",
+    "adjudicatario_pyme": null
   },
   {
     "id": "a6042015ae3f",
@@ -479571,10 +479694,10 @@
         "fecha_adjudicacion": "2025-03-20"
       }
     ],
-    "adjudicatario": null,
-    "nif_adjudicatario": null,
+    "adjudicatario": "DIPE MORA S.L.",
+    "nif_adjudicatario": "B45252558",
     "fecha_publicacion": "2025-05-09",
-    "fecha_adjudicacion": "2024-11-28",
+    "fecha_adjudicacion": "2025-03-20",
     "fecha_formalizacion": null,
     "url_origen": "https://contrataciondelestado.es/wps/poc?uri=deeplink:detalle_licitacion&idEvl=gWjBAND6dxY7%2B9FIQYNjeQ%3D%3D",
     "fuente": "placsp",
@@ -479584,8 +479707,10 @@
     "fecha_actualizacion": "2025-05-09T07:41:43.344Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": null,
-    "categoria_organismo": "aytos_junta"
+    "entity_id": "B45252558",
+    "categoria_organismo": "aytos_junta",
+    "adjudicatario_original": "DIPE MORA S.L.",
+    "adjudicatario_pyme": null
   },
   {
     "id": "e2093a83b2c7",
@@ -491845,7 +491970,7 @@
         "fecha_adjudicacion": "2025-10-01"
       }
     ],
-    "adjudicatario": null,
+    "adjudicatario": "PRODUCCIONES ARTÍSTICAS RIOS S.L.",
     "nif_adjudicatario": null,
     "fecha_publicacion": "2025-04-29",
     "fecha_adjudicacion": "2025-08-13",
@@ -491858,8 +491983,10 @@
     "fecha_actualizacion": "2026-11-25T11:10:02.516Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": null,
-    "categoria_organismo": "aytos_junta"
+    "entity_id": "B81378770",
+    "categoria_organismo": "aytos_junta",
+    "adjudicatario_original": "PRODUCCIONES ARTÍSTICAS RIOS S.L.",
+    "adjudicatario_pyme": null
   },
   {
     "id": "5db65ca3832c",
@@ -502483,8 +502610,8 @@
         "fecha_adjudicacion": "2024-12-04"
       }
     ],
-    "adjudicatario": null,
-    "nif_adjudicatario": null,
+    "adjudicatario": "PECSA INMO, S.L.",
+    "nif_adjudicatario": "B70625587",
     "fecha_publicacion": "2025-04-21",
     "fecha_adjudicacion": "2024-12-04",
     "fecha_formalizacion": null,
@@ -502496,8 +502623,10 @@
     "fecha_actualizacion": "2025-04-21T08:37:29.820Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": null,
-    "categoria_organismo": "aytos_junta"
+    "entity_id": "B70625587",
+    "categoria_organismo": "aytos_junta",
+    "adjudicatario_original": "PECSA INMO S.L.",
+    "adjudicatario_pyme": null
   },
   {
     "id": "991d6196ff31",
@@ -504040,10 +504169,10 @@
         "fecha_adjudicacion": "2025-03-18"
       }
     ],
-    "adjudicatario": null,
-    "nif_adjudicatario": null,
+    "adjudicatario": "RAUL DIAZ BENITO",
+    "nif_adjudicatario": "***4876**",
     "fecha_publicacion": "2025-04-16",
-    "fecha_adjudicacion": "2025-02-11",
+    "fecha_adjudicacion": "2025-03-18",
     "fecha_formalizacion": null,
     "url_origen": "https://contrataciondelestado.es/wps/poc?uri=deeplink:detalle_licitacion&idEvl=29t2hWEeoACdkQsA7ROvsg%3D%3D",
     "fuente": "placsp",
@@ -504053,8 +504182,10 @@
     "fecha_actualizacion": "2025-04-16T07:47:31.100Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": null,
-    "categoria_organismo": "aytos_junta"
+    "entity_id": "***4876**|raul diaz benito",
+    "categoria_organismo": "aytos_junta",
+    "adjudicatario_original": "RAUL DIAZ BENITO",
+    "adjudicatario_pyme": null
   },
   {
     "id": "d573374b2c81",
@@ -538613,10 +538744,10 @@
         "fecha_adjudicacion": "2025-03-13"
       }
     ],
-    "adjudicatario": null,
-    "nif_adjudicatario": null,
+    "adjudicatario": "DATAINFO CONSULTORÍA Y ASESORÍA, S.L.",
+    "nif_adjudicatario": "B09465352",
     "fecha_publicacion": "2025-03-24",
-    "fecha_adjudicacion": "2025-03-11",
+    "fecha_adjudicacion": "2025-03-13",
     "fecha_formalizacion": null,
     "url_origen": "https://contrataciondelestado.es/wps/poc?uri=deeplink:detalle_licitacion&idEvl=EqzEiM1LXTwIYE3ZiZ%2BxmQ%3D%3D",
     "fuente": "placsp",
@@ -538626,8 +538757,10 @@
     "fecha_actualizacion": "2025-03-24T12:53:43.528Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": null,
-    "categoria_organismo": "mancomunidades"
+    "entity_id": "B09465352",
+    "categoria_organismo": "mancomunidades",
+    "adjudicatario_original": "DATAINFO CONSULTORÍA Y ASESORÍA, S.L.",
+    "adjudicatario_pyme": null
   },
   {
     "id": "6ceb8b916605",
@@ -548129,10 +548262,10 @@
         "fecha_adjudicacion": "2023-02-14"
       }
     ],
-    "adjudicatario": null,
-    "nif_adjudicatario": null,
+    "adjudicatario": "GUARNICIONERIA ROAL, S.A.",
+    "nif_adjudicatario": "A78608940",
     "fecha_publicacion": "2025-03-18",
-    "fecha_adjudicacion": "2022-12-19",
+    "fecha_adjudicacion": "2023-01-30",
     "fecha_formalizacion": null,
     "url_origen": "https://contrataciondelestado.es/wps/poc?uri=deeplink:detalle_licitacion&idEvl=O9HwC1JAQG97h85%2Fpmmsfw%3D%3D",
     "fuente": "placsp",
@@ -548142,8 +548275,10 @@
     "fecha_actualizacion": "2025-03-18T08:00:00.000Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": null,
-    "categoria_organismo": "ayto_madrid"
+    "entity_id": "A78608940",
+    "categoria_organismo": "ayto_madrid",
+    "adjudicatario_original": "GUARNICIONERIA ROAL, S.A.",
+    "adjudicatario_pyme": null
   },
   {
     "id": "6990e4a42b65",
@@ -556451,8 +556586,8 @@
         "fecha_adjudicacion": "2022-03-14"
       }
     ],
-    "adjudicatario": null,
-    "nif_adjudicatario": null,
+    "adjudicatario": "SIGNAR SOCIEDAD COOPERATIVA",
+    "nif_adjudicatario": "F81818437",
     "fecha_publicacion": "2025-03-13",
     "fecha_adjudicacion": "2022-03-14",
     "fecha_formalizacion": null,
@@ -556464,8 +556599,10 @@
     "fecha_actualizacion": "2025-03-13T09:50:37.985Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": null,
-    "categoria_organismo": "aytos_junta"
+    "entity_id": "F81818437",
+    "categoria_organismo": "aytos_junta",
+    "adjudicatario_original": "SIGNAR Sociedad Cooperativa",
+    "adjudicatario_pyme": null
   },
   {
     "id": "f009b9873daf",
@@ -572827,8 +572964,8 @@
         "fecha_adjudicacion": null
       }
     ],
-    "adjudicatario": null,
-    "nif_adjudicatario": null,
+    "adjudicatario": "FIRMA AMBU, S.L.",
+    "nif_adjudicatario": "B81040149",
     "fecha_publicacion": "2025-03-03",
     "fecha_adjudicacion": null,
     "fecha_formalizacion": null,
@@ -572840,8 +572977,10 @@
     "fecha_actualizacion": "2025-03-03T10:26:48.704Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": null,
-    "categoria_organismo": "salud"
+    "entity_id": "B81040149",
+    "categoria_organismo": "salud",
+    "adjudicatario_original": "FIRMA AMBU, S.L.",
+    "adjudicatario_pyme": null
   },
   {
     "id": "4e9e32b291aa",
@@ -573232,8 +573371,8 @@
         "fecha_adjudicacion": null
       }
     ],
-    "adjudicatario": null,
-    "nif_adjudicatario": null,
+    "adjudicatario": "BIOLINE SUPPLY, S.L.",
+    "nif_adjudicatario": "B40177073",
     "fecha_publicacion": "2025-03-03",
     "fecha_adjudicacion": null,
     "fecha_formalizacion": null,
@@ -573245,8 +573384,10 @@
     "fecha_actualizacion": "2025-03-03T07:56:43.820Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": null,
-    "categoria_organismo": "salud"
+    "entity_id": "B40177073",
+    "categoria_organismo": "salud",
+    "adjudicatario_original": "BIOLINE SUPPLY, S.L.L.",
+    "adjudicatario_pyme": null
   },
   {
     "id": "8877fa837f6d",
@@ -575782,10 +575923,10 @@
         "fecha_adjudicacion": "2024-12-05"
       }
     ],
-    "adjudicatario": null,
-    "nif_adjudicatario": null,
+    "adjudicatario": "NCS SEGURIDAD S.L.",
+    "nif_adjudicatario": "B86318334",
     "fecha_publicacion": "2025-02-28",
-    "fecha_adjudicacion": "2024-12-02",
+    "fecha_adjudicacion": "2024-12-31",
     "fecha_formalizacion": null,
     "url_origen": "https://contrataciondelestado.es/wps/poc?uri=deeplink:detalle_licitacion&idEvl=f5nKKOioEqwZDGvgaZEVxQ%3D%3D",
     "fuente": "placsp",
@@ -575795,8 +575936,10 @@
     "fecha_actualizacion": "2025-02-28T07:32:32.200Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": null,
-    "categoria_organismo": "aytos_junta"
+    "entity_id": "B86318334",
+    "categoria_organismo": "aytos_junta",
+    "adjudicatario_original": "NCS SEGURIDAD S.L.",
+    "adjudicatario_pyme": null
   },
   {
     "id": "97a74406562d",
@@ -602578,8 +602721,8 @@
         "fecha_adjudicacion": null
       }
     ],
-    "adjudicatario": null,
-    "nif_adjudicatario": null,
+    "adjudicatario": "ZUGA EDIFICACIÓN Y URBANISMO SL",
+    "nif_adjudicatario": "B86948239",
     "fecha_publicacion": "2025-02-13",
     "fecha_adjudicacion": null,
     "fecha_formalizacion": null,
@@ -602591,8 +602734,10 @@
     "fecha_actualizacion": "2025-02-13T10:11:15.034Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": null,
-    "categoria_organismo": "consejerias"
+    "entity_id": "B86948239",
+    "categoria_organismo": "consejerias",
+    "adjudicatario_original": "ZUGA EDIFICACIÓN Y URBANISMO, S.L.",
+    "adjudicatario_pyme": null
   },
   {
     "id": "f2fe4e959bfc",
@@ -615007,8 +615152,8 @@
         "fecha_adjudicacion": null
       }
     ],
-    "adjudicatario": null,
-    "nif_adjudicatario": null,
+    "adjudicatario": "ESERGUI DISTESER, S.L.",
+    "nif_adjudicatario": "B95799664",
     "fecha_publicacion": "2025-02-05",
     "fecha_adjudicacion": null,
     "fecha_formalizacion": null,
@@ -615020,8 +615165,10 @@
     "fecha_actualizacion": "2025-02-05T09:26:10.439Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": null,
-    "categoria_organismo": "consejerias"
+    "entity_id": "B95799664",
+    "categoria_organismo": "consejerias",
+    "adjudicatario_original": "ESERGUI DISTERSE, S.L.",
+    "adjudicatario_pyme": null
   },
   {
     "id": "f7d9ffa3dfff",
@@ -622792,8 +622939,8 @@
         "fecha_adjudicacion": "2025-01-15"
       }
     ],
-    "adjudicatario": null,
-    "nif_adjudicatario": null,
+    "adjudicatario": "ROTOTANK, S.L.",
+    "nif_adjudicatario": "B96305743",
     "fecha_publicacion": "2025-01-30",
     "fecha_adjudicacion": "2025-01-15",
     "fecha_formalizacion": null,
@@ -622805,8 +622952,10 @@
     "fecha_actualizacion": "2025-01-30T10:30:32.571Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": null,
-    "categoria_organismo": "empresas_municipales"
+    "entity_id": "B96305743",
+    "categoria_organismo": "empresas_municipales",
+    "adjudicatario_original": "ROTOTANK, S.L.",
+    "adjudicatario_pyme": null
   },
   {
     "id": "919814155b9a",
@@ -646877,8 +647026,8 @@
         "fecha_adjudicacion": "2024-12-16"
       }
     ],
-    "adjudicatario": null,
-    "nif_adjudicatario": null,
+    "adjudicatario": "PRODUCCIONES CINEMA STUDIOS MAGOO, S.L.",
+    "nif_adjudicatario": "B88607791",
     "fecha_publicacion": "2025-01-15",
     "fecha_adjudicacion": "2024-12-16",
     "fecha_formalizacion": null,
@@ -646890,8 +647039,10 @@
     "fecha_actualizacion": "2025-01-15T13:36:02.630Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": null,
-    "categoria_organismo": "aytos_alcaldia"
+    "entity_id": "B88607791",
+    "categoria_organismo": "aytos_alcaldia",
+    "adjudicatario_original": "PRODUCCIONES CINEMA STUDIOS MAGOO, S.L.",
+    "adjudicatario_pyme": null
   },
   {
     "id": "24e0cc7564a2",
@@ -648536,8 +648687,8 @@
         "fecha_adjudicacion": null
       }
     ],
-    "adjudicatario": null,
-    "nif_adjudicatario": null,
+    "adjudicatario": "PEREZ FERNANDEZ, MATERIAL MEDICO,S.L.",
+    "nif_adjudicatario": "B82032467",
     "fecha_publicacion": "2025-01-15",
     "fecha_adjudicacion": null,
     "fecha_formalizacion": null,
@@ -648549,8 +648700,10 @@
     "fecha_actualizacion": "2025-01-15T08:56:14.866Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": null,
-    "categoria_organismo": "salud"
+    "entity_id": "B82032467",
+    "categoria_organismo": "salud",
+    "adjudicatario_original": "PEREZ FERNANDEZ MATERIAL MEDICO, S.L.",
+    "adjudicatario_pyme": null
   },
   {
     "id": "c3cbddd7becb",

@@ -4063,8 +4063,8 @@
         "fecha_adjudicacion": null
       }
     ],
-    "adjudicatario": null,
-    "nif_adjudicatario": null,
+    "adjudicatario": "BELLUM INSTALACIONES E INGENIERÍA ELECTROMECANICA, S.L.",
+    "nif_adjudicatario": "B88396056",
     "fecha_publicacion": "2024-12-27",
     "fecha_adjudicacion": null,
     "fecha_formalizacion": null,
@@ -4076,8 +4076,10 @@
     "fecha_actualizacion": "2024-12-27T12:26:18.063Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": null,
-    "categoria_organismo": "entes_cam"
+    "entity_id": "B88396056",
+    "categoria_organismo": "entes_cam",
+    "adjudicatario_original": "BELLUM INSTALACIONES E INGENIERÍA ELECTROMECANICA, S.L.",
+    "adjudicatario_pyme": null
   },
   {
     "id": "61eca409f283",
@@ -7537,8 +7539,8 @@
         "fecha_adjudicacion": null
       }
     ],
-    "adjudicatario": null,
-    "nif_adjudicatario": null,
+    "adjudicatario": "PEREZ FERNANDEZ, MATERIAL MEDICO,S.L.",
+    "nif_adjudicatario": "B82032467",
     "fecha_publicacion": "2024-12-26",
     "fecha_adjudicacion": null,
     "fecha_formalizacion": null,
@@ -7550,8 +7552,10 @@
     "fecha_actualizacion": "2024-12-26T15:11:00.905Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": null,
-    "categoria_organismo": "salud"
+    "entity_id": "B82032467",
+    "categoria_organismo": "salud",
+    "adjudicatario_original": "PEREZ FERNANDEZ, MATERIAL MEDICO,S.L",
+    "adjudicatario_pyme": null
   },
   {
     "id": "8fd79b3ba13d",
@@ -8451,8 +8455,8 @@
         "fecha_adjudicacion": null
       }
     ],
-    "adjudicatario": null,
-    "nif_adjudicatario": null,
+    "adjudicatario": "PORTALWEB FISAUDE, S.L",
+    "nif_adjudicatario": "B32403495",
     "fecha_publicacion": "2024-12-26",
     "fecha_adjudicacion": null,
     "fecha_formalizacion": null,
@@ -8464,8 +8468,10 @@
     "fecha_actualizacion": "2024-12-26T15:11:01.223Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": null,
-    "categoria_organismo": "salud"
+    "entity_id": "B32403495",
+    "categoria_organismo": "salud",
+    "adjudicatario_original": "PORTALWEB FISAUDE, S.L.",
+    "adjudicatario_pyme": null
   },
   {
     "id": "e0870ff02db9",
@@ -19687,10 +19693,10 @@
         "fecha_adjudicacion": "2022-11-21"
       }
     ],
-    "adjudicatario": null,
-    "nif_adjudicatario": null,
+    "adjudicatario": "UNIUM SERVICIOS AUXILIARES SL",
+    "nif_adjudicatario": "B72245798",
     "fecha_publicacion": "2024-12-18",
-    "fecha_adjudicacion": "2022-09-01",
+    "fecha_adjudicacion": "2022-11-21",
     "fecha_formalizacion": null,
     "url_origen": "https://contrataciondelestado.es/wps/poc?uri=deeplink:detalle_licitacion&idEvl=ljWmpR%2FVBaBvYnTkQN0%2FZA%3D%3D",
     "fuente": "placsp",
@@ -19700,8 +19706,10 @@
     "fecha_actualizacion": "2024-12-18T12:23:48.354Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": null,
-    "categoria_organismo": "ayto_madrid"
+    "entity_id": "B72245798",
+    "categoria_organismo": "ayto_madrid",
+    "adjudicatario_original": "UNIUM SERVICIOS AUXILIARES SL",
+    "adjudicatario_pyme": null
   },
   {
     "id": "d80584d2f6df",
@@ -34229,8 +34237,8 @@
         "fecha_adjudicacion": null
       }
     ],
-    "adjudicatario": null,
-    "nif_adjudicatario": null,
+    "adjudicatario": "KYT IMPLANTES DENTALES, S.L.",
+    "nif_adjudicatario": "B06650790",
     "fecha_publicacion": "2024-12-10",
     "fecha_adjudicacion": null,
     "fecha_formalizacion": null,
@@ -34242,8 +34250,10 @@
     "fecha_actualizacion": "2024-12-10T09:58:52.949Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": null,
-    "categoria_organismo": "salud"
+    "entity_id": "B06650790",
+    "categoria_organismo": "salud",
+    "adjudicatario_original": "KYT IMPLANTES DENTALES, S.L.",
+    "adjudicatario_pyme": null
   },
   {
     "id": "3ac7d6b7cf5f",
@@ -38078,8 +38088,8 @@
         "fecha_adjudicacion": "2024-10-24"
       }
     ],
-    "adjudicatario": null,
-    "nif_adjudicatario": null,
+    "adjudicatario": "FITNESS PROJECT CENTER SL",
+    "nif_adjudicatario": "B19207083",
     "fecha_publicacion": "2024-12-09",
     "fecha_adjudicacion": "2024-10-24",
     "fecha_formalizacion": null,
@@ -38091,8 +38101,10 @@
     "fecha_actualizacion": "2024-12-09T08:57:26.086Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": null,
-    "categoria_organismo": "aytos_pleno"
+    "entity_id": "B19207083",
+    "categoria_organismo": "aytos_pleno",
+    "adjudicatario_original": "FITNESS PROJECT CENTER, S.L.",
+    "adjudicatario_pyme": null
   },
   {
     "id": "58fbcbf9321d",
@@ -38649,8 +38661,8 @@
         "fecha_adjudicacion": null
       }
     ],
-    "adjudicatario": null,
-    "nif_adjudicatario": null,
+    "adjudicatario": "Vitalia Servicios Sanitarios S.A.",
+    "nif_adjudicatario": "A84664986",
     "fecha_publicacion": "2024-12-09",
     "fecha_adjudicacion": null,
     "fecha_formalizacion": null,
@@ -38662,8 +38674,10 @@
     "fecha_actualizacion": "2024-12-09T13:26:10.198Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": null,
-    "categoria_organismo": "salud"
+    "entity_id": "A84664986",
+    "categoria_organismo": "salud",
+    "adjudicatario_original": "SANIR MOVILIDAD SANITARIA, S.A.U.",
+    "adjudicatario_pyme": null
   },
   {
     "id": "902502ffbcf6",
@@ -40445,8 +40459,8 @@
         "fecha_adjudicacion": null
       }
     ],
-    "adjudicatario": null,
-    "nif_adjudicatario": null,
+    "adjudicatario": "DIVICONFE SL",
+    "nif_adjudicatario": "B79932844",
     "fecha_publicacion": "2024-12-05",
     "fecha_adjudicacion": null,
     "fecha_formalizacion": null,
@@ -40458,8 +40472,10 @@
     "fecha_actualizacion": "2024-12-05T10:25:45.769Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": null,
-    "categoria_organismo": "salud"
+    "entity_id": "B79932844",
+    "categoria_organismo": "salud",
+    "adjudicatario_original": "Diviconfe, SL",
+    "adjudicatario_pyme": null
   },
   {
     "id": "29c4975654b6",
@@ -43282,8 +43298,8 @@
         "fecha_adjudicacion": null
       }
     ],
-    "adjudicatario": null,
-    "nif_adjudicatario": null,
+    "adjudicatario": "LOC ESPAÑA S.A.",
+    "nif_adjudicatario": "A78062593",
     "fecha_publicacion": "2024-12-04",
     "fecha_adjudicacion": null,
     "fecha_formalizacion": null,
@@ -43295,8 +43311,10 @@
     "fecha_actualizacion": "2024-12-04T11:11:22.558Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": null,
-    "categoria_organismo": "salud"
+    "entity_id": "A78062593",
+    "categoria_organismo": "salud",
+    "adjudicatario_original": "LOC ESPAÑA S.A.",
+    "adjudicatario_pyme": null
   },
   {
     "id": "60c0401f87c9",
@@ -65078,8 +65096,8 @@
         "fecha_adjudicacion": "2024-09-27"
       }
     ],
-    "adjudicatario": null,
-    "nif_adjudicatario": null,
+    "adjudicatario": "DICAMPUS S.L.",
+    "nif_adjudicatario": "B33872094",
     "fecha_publicacion": "2024-11-25",
     "fecha_adjudicacion": "2024-09-27",
     "fecha_formalizacion": null,
@@ -65091,8 +65109,10 @@
     "fecha_actualizacion": "2024-11-25T12:15:39.816Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": null,
-    "categoria_organismo": "aytos_junta"
+    "entity_id": "B33872094",
+    "categoria_organismo": "aytos_junta",
+    "adjudicatario_original": "DICAMPUS S.L.",
+    "adjudicatario_pyme": null
   },
   {
     "id": "98bcf88dd9af",
@@ -70316,8 +70336,8 @@
         "fecha_adjudicacion": null
       }
     ],
-    "adjudicatario": null,
-    "nif_adjudicatario": null,
+    "adjudicatario": "CLASSIC BUS, S.L.U.",
+    "nif_adjudicatario": "B81981151",
     "fecha_publicacion": "2024-11-21",
     "fecha_adjudicacion": null,
     "fecha_formalizacion": null,
@@ -70329,8 +70349,10 @@
     "fecha_actualizacion": "2024-11-21T11:41:06.547Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": null,
-    "categoria_organismo": "entes_cam"
+    "entity_id": "B81981151",
+    "categoria_organismo": "entes_cam",
+    "adjudicatario_original": "CLASSIC BUS, S.L.",
+    "adjudicatario_pyme": null
   },
   {
     "id": "63fb3263a161",
@@ -71527,8 +71549,8 @@
         "fecha_adjudicacion": "2024-11-06"
       }
     ],
-    "adjudicatario": null,
-    "nif_adjudicatario": null,
+    "adjudicatario": "DICAMPUS S.L.",
+    "nif_adjudicatario": "B33872094",
     "fecha_publicacion": "2024-11-21",
     "fecha_adjudicacion": "2024-11-06",
     "fecha_formalizacion": null,
@@ -71540,8 +71562,10 @@
     "fecha_actualizacion": "2024-11-21T10:49:19.691Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": null,
-    "categoria_organismo": "aytos_junta"
+    "entity_id": "B33872094",
+    "categoria_organismo": "aytos_junta",
+    "adjudicatario_original": "DICAMPUS S.L.",
+    "adjudicatario_pyme": null
   },
   {
     "id": "d05c9a79c0a4",
@@ -75055,8 +75079,8 @@
         "fecha_adjudicacion": null
       }
     ],
-    "adjudicatario": null,
-    "nif_adjudicatario": null,
+    "adjudicatario": "PROCLINIC, S.A.",
+    "nif_adjudicatario": "A08820953",
     "fecha_publicacion": "2024-11-20",
     "fecha_adjudicacion": null,
     "fecha_formalizacion": null,
@@ -75068,8 +75092,10 @@
     "fecha_actualizacion": "2024-11-20T13:41:08.590Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": null,
-    "categoria_organismo": "salud"
+    "entity_id": "A08820953",
+    "categoria_organismo": "salud",
+    "adjudicatario_original": "PROCLINIC, S.A.",
+    "adjudicatario_pyme": null
   },
   {
     "id": "b214f8756202",
@@ -93289,8 +93315,8 @@
         "fecha_adjudicacion": "2024-10-29"
       }
     ],
-    "adjudicatario": null,
-    "nif_adjudicatario": null,
+    "adjudicatario": "Laburo, S. Coop. Mad.",
+    "nif_adjudicatario": "F05293907",
     "fecha_publicacion": "2024-11-12",
     "fecha_adjudicacion": "2024-10-29",
     "fecha_formalizacion": null,
@@ -93302,8 +93328,10 @@
     "fecha_actualizacion": "2024-11-12T11:19:56.216Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": null,
-    "categoria_organismo": "aytos_junta"
+    "entity_id": "F05293907",
+    "categoria_organismo": "aytos_junta",
+    "adjudicatario_original": "LABURO, S. COOP. MAD.",
+    "adjudicatario_pyme": null
   },
   {
     "id": "5a43f9fb7ebe",
@@ -95313,8 +95341,8 @@
         "fecha_adjudicacion": "2024-10-09"
       }
     ],
-    "adjudicatario": null,
-    "nif_adjudicatario": null,
+    "adjudicatario": "FINQUTEC S.L.",
+    "nif_adjudicatario": "B84063254",
     "fecha_publicacion": "2024-11-11",
     "fecha_adjudicacion": "2024-10-09",
     "fecha_formalizacion": null,
@@ -95326,8 +95354,10 @@
     "fecha_actualizacion": "2024-11-11T07:16:06.815Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": null,
-    "categoria_organismo": "ayto_madrid"
+    "entity_id": "B84063254",
+    "categoria_organismo": "ayto_madrid",
+    "adjudicatario_original": "FINQUTEC S.L.",
+    "adjudicatario_pyme": null
   },
   {
     "id": "08ca04f8f68b",
@@ -115268,8 +115298,8 @@
         "fecha_adjudicacion": "2020-11-25"
       }
     ],
-    "adjudicatario": null,
-    "nif_adjudicatario": null,
+    "adjudicatario": "CONSULTORIA DE TECNICAS AMBIENTALES SL",
+    "nif_adjudicatario": "B80368426",
     "fecha_publicacion": "2024-10-31",
     "fecha_adjudicacion": "2020-11-25",
     "fecha_formalizacion": null,
@@ -115281,8 +115311,10 @@
     "fecha_actualizacion": "2024-10-31T09:52:44.757Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": null,
-    "categoria_organismo": "aytos_junta"
+    "entity_id": "B80368426",
+    "categoria_organismo": "aytos_junta",
+    "adjudicatario_original": "CONSULTORIA DE TECNICAS AMBIENTALES SL",
+    "adjudicatario_pyme": null
   },
   {
     "id": "dabd06fa8702",
@@ -115914,10 +115946,10 @@
         "fecha_adjudicacion": "2025-02-07"
       }
     ],
-    "adjudicatario": null,
-    "nif_adjudicatario": null,
+    "adjudicatario": "XÚQUER-ARQING, SL",
+    "nif_adjudicatario": "B98003841",
     "fecha_publicacion": "2024-10-30",
-    "fecha_adjudicacion": "2024-11-29",
+    "fecha_adjudicacion": "2025-02-07",
     "fecha_formalizacion": null,
     "url_origen": "https://contrataciondelestado.es/wps/poc?uri=deeplink:detalle_licitacion&idEvl=T%2BY5mG5WTXUadbH3CysQuQ%3D%3D",
     "fuente": "placsp",
@@ -115927,8 +115959,10 @@
     "fecha_actualizacion": "2026-11-09T10:02:15.869Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": null,
-    "categoria_organismo": "aytos_junta"
+    "entity_id": "B98003841",
+    "categoria_organismo": "aytos_junta",
+    "adjudicatario_original": "XÚQUER-ARQING, SL",
+    "adjudicatario_pyme": null
   },
   {
     "id": "1db19b3662b0",
@@ -123098,8 +123132,8 @@
         "fecha_adjudicacion": null
       }
     ],
-    "adjudicatario": null,
-    "nif_adjudicatario": null,
+    "adjudicatario": "ECOFOREST GEOTERMIA, S.L.",
+    "nif_adjudicatario": "B27767433",
     "fecha_publicacion": "2024-10-28",
     "fecha_adjudicacion": null,
     "fecha_formalizacion": null,
@@ -123111,8 +123145,10 @@
     "fecha_actualizacion": "2024-10-28T08:42:36.195Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": null,
-    "categoria_organismo": "consejerias"
+    "entity_id": "B27767433",
+    "categoria_organismo": "consejerias",
+    "adjudicatario_original": "ECOFOREST GEOTERMIA, S.L.",
+    "adjudicatario_pyme": null
   },
   {
     "id": "6c4fbcdd6065",
@@ -138488,8 +138524,8 @@
         "fecha_adjudicacion": "2022-06-17"
       }
     ],
-    "adjudicatario": null,
-    "nif_adjudicatario": null,
+    "adjudicatario": "FOROX INNOVACION S.L.",
+    "nif_adjudicatario": "B27742014",
     "fecha_publicacion": "2024-10-18",
     "fecha_adjudicacion": "2022-06-17",
     "fecha_formalizacion": null,
@@ -138501,8 +138537,10 @@
     "fecha_actualizacion": "2024-10-18T07:13:45.139Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": null,
-    "categoria_organismo": "aytos_junta"
+    "entity_id": "B27742014",
+    "categoria_organismo": "aytos_junta",
+    "adjudicatario_original": "FOROX INNOVACION S.L.",
+    "adjudicatario_pyme": null
   },
   {
     "id": "8d5844690370",
@@ -163932,8 +163970,8 @@
         "fecha_adjudicacion": "2021-11-01"
       }
     ],
-    "adjudicatario": null,
-    "nif_adjudicatario": null,
+    "adjudicatario": "Asap Global Solution S.L.",
+    "nif_adjudicatario": "B87562393",
     "fecha_publicacion": "2024-10-08",
     "fecha_adjudicacion": "2021-11-01",
     "fecha_formalizacion": null,
@@ -163945,8 +163983,10 @@
     "fecha_actualizacion": "2024-10-08T08:38:21.208Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": null,
-    "categoria_organismo": "ayto_madrid"
+    "entity_id": "B87562393",
+    "categoria_organismo": "ayto_madrid",
+    "adjudicatario_original": "Asap Global Solution S.L.",
+    "adjudicatario_pyme": null
   },
   {
     "id": "e76e4d1c2841",
@@ -170858,8 +170898,8 @@
         "fecha_adjudicacion": "2024-09-04"
       }
     ],
-    "adjudicatario": null,
-    "nif_adjudicatario": null,
+    "adjudicatario": "GESTIÓN DE ACTIVIDADES CULTURALES, S.L.",
+    "nif_adjudicatario": "B81712069",
     "fecha_publicacion": "2024-10-03",
     "fecha_adjudicacion": "2024-09-04",
     "fecha_formalizacion": null,
@@ -170871,8 +170911,10 @@
     "fecha_actualizacion": "2024-10-03T10:48:30.338Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": null,
-    "categoria_organismo": "aytos_junta"
+    "entity_id": "B81712069",
+    "categoria_organismo": "aytos_junta",
+    "adjudicatario_original": "GESTIÓN DE ACTIVIDADES CULTURALES, S.L.",
+    "adjudicatario_pyme": null
   },
   {
     "id": "39fad9cf37fb",
@@ -190697,10 +190739,10 @@
         "fecha_adjudicacion": "2023-09-28"
       }
     ],
-    "adjudicatario": null,
-    "nif_adjudicatario": null,
+    "adjudicatario": "ENDESA ENERGIA SAU",
+    "nif_adjudicatario": "A81948077",
     "fecha_publicacion": "2024-09-23",
-    "fecha_adjudicacion": "2023-09-08",
+    "fecha_adjudicacion": "2023-09-28",
     "fecha_formalizacion": null,
     "url_origen": "https://contrataciondelestado.es/wps/poc?uri=deeplink:detalle_licitacion&idEvl=eq24%2FMjRjeiopEMYCmrbmw%3D%3D",
     "fuente": "placsp",
@@ -190710,8 +190752,10 @@
     "fecha_actualizacion": "2024-09-23T10:59:47.724Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": null,
-    "categoria_organismo": "aytos_junta"
+    "entity_id": "A81948077",
+    "categoria_organismo": "aytos_junta",
+    "adjudicatario_original": "Endesa Energía, S.A.U",
+    "adjudicatario_pyme": null
   },
   {
     "id": "30287b226b10",
@@ -199530,10 +199574,10 @@
         "fecha_adjudicacion": "2024-08-06"
       }
     ],
-    "adjudicatario": null,
-    "nif_adjudicatario": null,
+    "adjudicatario": "AIMAS SOLUCIONES AUDIOVISUALES, S.L.",
+    "nif_adjudicatario": "B86509890",
     "fecha_publicacion": "2024-09-17",
-    "fecha_adjudicacion": "2024-07-12",
+    "fecha_adjudicacion": "2024-08-06",
     "fecha_formalizacion": null,
     "url_origen": "https://contrataciondelestado.es/wps/poc?uri=deeplink:detalle_licitacion&idEvl=1YbrsbBygXmOUi78BmzhOQ%3D%3D",
     "fuente": "placsp",
@@ -199543,8 +199587,10 @@
     "fecha_actualizacion": "2024-09-17T09:47:52.620Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": null,
-    "categoria_organismo": "ayto_madrid"
+    "entity_id": "B86509890",
+    "categoria_organismo": "ayto_madrid",
+    "adjudicatario_original": "Aimas Soluciones Audiovisuales, SL",
+    "adjudicatario_pyme": null
   },
   {
     "id": "1a4407f441a5",
@@ -208472,8 +208518,8 @@
         "fecha_adjudicacion": null
       }
     ],
-    "adjudicatario": null,
-    "nif_adjudicatario": null,
+    "adjudicatario": "Nuevo Equipo Sociedad Cooperativa Madrileña",
+    "nif_adjudicatario": "F80660608",
     "fecha_publicacion": "2024-09-12",
     "fecha_adjudicacion": null,
     "fecha_formalizacion": null,
@@ -208485,8 +208531,10 @@
     "fecha_actualizacion": "2024-09-12T07:42:19.207Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": null,
-    "categoria_organismo": "consejerias"
+    "entity_id": "F80660608",
+    "categoria_organismo": "consejerias",
+    "adjudicatario_original": "NUEVO EQUIPO SOCIEDAD COOPERATIVA",
+    "adjudicatario_pyme": null
   },
   {
     "id": "072c3996dcc8",
@@ -241839,8 +241887,8 @@
         "fecha_adjudicacion": "2024-07-31"
       }
     ],
-    "adjudicatario": null,
-    "nif_adjudicatario": null,
+    "adjudicatario": "PAPARAJOTES SL",
+    "nif_adjudicatario": "B42511386",
     "fecha_publicacion": "2024-08-20",
     "fecha_adjudicacion": "2024-07-31",
     "fecha_formalizacion": null,
@@ -241852,8 +241900,10 @@
     "fecha_actualizacion": "2024-08-20T07:45:26.013Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": null,
-    "categoria_organismo": "aytos_junta"
+    "entity_id": "B42511386",
+    "categoria_organismo": "aytos_junta",
+    "adjudicatario_original": "PAPARAJOTES SL",
+    "adjudicatario_pyme": null
   },
   {
     "id": "31355623bcbd",
@@ -245270,10 +245320,10 @@
         "fecha_adjudicacion": "2024-07-19"
       }
     ],
-    "adjudicatario": null,
-    "nif_adjudicatario": null,
+    "adjudicatario": "MEDICIP HEALTH S.L.",
+    "nif_adjudicatario": "B87768511",
     "fecha_publicacion": "2024-08-19",
-    "fecha_adjudicacion": "2024-07-08",
+    "fecha_adjudicacion": "2024-07-19",
     "fecha_formalizacion": null,
     "url_origen": "https://contrataciondelestado.es/wps/poc?uri=deeplink:detalle_licitacion&idEvl=NEgXwmN91Y8l5NjlNci%2BtA%3D%3D",
     "fuente": "placsp",
@@ -245283,8 +245333,10 @@
     "fecha_actualizacion": "2024-08-19T07:00:00.000Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": null,
-    "categoria_organismo": "ayto_madrid"
+    "entity_id": "B87768511",
+    "categoria_organismo": "ayto_madrid",
+    "adjudicatario_original": "MEDICIP HEALTH S.L.",
+    "adjudicatario_pyme": null
   },
   {
     "id": "c5bea949c5b5",
@@ -251094,10 +251146,10 @@
         "fecha_adjudicacion": "2024-07-10"
       }
     ],
-    "adjudicatario": null,
-    "nif_adjudicatario": null,
+    "adjudicatario": "IM3 ENERGIA SL",
+    "nif_adjudicatario": "B75106500",
     "fecha_publicacion": "2024-08-12",
-    "fecha_adjudicacion": "2024-06-18",
+    "fecha_adjudicacion": "2024-07-10",
     "fecha_formalizacion": null,
     "url_origen": "https://contrataciondelestado.es/wps/poc?uri=deeplink:detalle_licitacion&idEvl=0kc5sF4QNq5PpzdqOdhuWg%3D%3D",
     "fuente": "placsp",
@@ -251107,8 +251159,10 @@
     "fecha_actualizacion": "2024-08-12T07:00:00.000Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": null,
-    "categoria_organismo": "aytos_alcaldia"
+    "entity_id": "B75106500",
+    "categoria_organismo": "aytos_alcaldia",
+    "adjudicatario_original": "IM3 ENERGIA SL",
+    "adjudicatario_pyme": null
   },
   {
     "id": "3156da17d983",
@@ -253584,10 +253638,10 @@
         "fecha_adjudicacion": "2024-06-20"
       }
     ],
-    "adjudicatario": null,
+    "adjudicatario": "KINTO ESPAÑA, S.L.U",
     "nif_adjudicatario": null,
     "fecha_publicacion": "2024-08-09",
-    "fecha_adjudicacion": "2024-06-20",
+    "fecha_adjudicacion": "2024-07-08",
     "fecha_formalizacion": null,
     "url_origen": "https://contrataciondelestado.es/wps/poc?uri=deeplink:detalle_licitacion&idEvl=tsbIkzNW8QrVGIpKDxgsAQ%3D%3D",
     "fuente": "placsp",
@@ -253597,8 +253651,10 @@
     "fecha_actualizacion": "2024-08-09T06:20:03.865Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": null,
-    "categoria_organismo": "aytos_otros"
+    "entity_id": "kinto espana slu",
+    "categoria_organismo": "aytos_otros",
+    "adjudicatario_original": "KINTO ESPAÑA, S.L.U",
+    "adjudicatario_pyme": null
   },
   {
     "id": "4dd6d660cfff",
@@ -267218,7 +267274,7 @@
     "duracion_meses": 2,
     "num_lotes": null,
     "lotes": null,
-    "adjudicatario": "SICOR SEGURIDAD EL CORTE INGLES, S.L.",
+    "adjudicatario": "SICOR SEGURIDAD EL CORTE INGLÉS, S. L.",
     "nif_adjudicatario": "B84128032",
     "fecha_publicacion": "2024-08-01",
     "fecha_adjudicacion": "2024-07-17",
@@ -267232,7 +267288,8 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": "B84128032",
-    "categoria_organismo": "ayto_madrid"
+    "categoria_organismo": "ayto_madrid",
+    "adjudicatario_original": "SICOR SEGURIDAD EL CORTE INGLES, S.L."
   },
   {
     "id": "5a092fcc3c8f",
@@ -269876,8 +269933,8 @@
         "fecha_adjudicacion": null
       }
     ],
-    "adjudicatario": null,
-    "nif_adjudicatario": null,
+    "adjudicatario": "JUVAZQUEZ, S.L.",
+    "nif_adjudicatario": "B28931202",
     "fecha_publicacion": "2024-07-31",
     "fecha_adjudicacion": null,
     "fecha_formalizacion": null,
@@ -269889,8 +269946,10 @@
     "fecha_actualizacion": "2024-07-31T08:10:40.013Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": null,
-    "categoria_organismo": "salud"
+    "entity_id": "B28931202",
+    "categoria_organismo": "salud",
+    "adjudicatario_original": "JUVAZQUEZ, S.L.",
+    "adjudicatario_pyme": null
   },
   {
     "id": "649123174221",
@@ -274589,8 +274648,8 @@
         "fecha_adjudicacion": "2024-06-20"
       }
     ],
-    "adjudicatario": null,
-    "nif_adjudicatario": null,
+    "adjudicatario": "VERONA, S.L.",
+    "nif_adjudicatario": "B28290799",
     "fecha_publicacion": "2024-07-29",
     "fecha_adjudicacion": "2024-06-20",
     "fecha_formalizacion": null,
@@ -274602,8 +274661,10 @@
     "fecha_actualizacion": "2024-07-29T06:14:41.635Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": null,
-    "categoria_organismo": "aytos_junta"
+    "entity_id": "B28290799",
+    "categoria_organismo": "aytos_junta",
+    "adjudicatario_original": "VERONA, S.L.",
+    "adjudicatario_pyme": null
   },
   {
     "id": "2e3de6d4e2c9",
@@ -276189,8 +276250,8 @@
         "fecha_adjudicacion": "2024-06-20"
       }
     ],
-    "adjudicatario": null,
-    "nif_adjudicatario": null,
+    "adjudicatario": "GRUPO INMOBILIARIO HERMAFER, S.A.U.",
+    "nif_adjudicatario": "A85004331",
     "fecha_publicacion": "2024-07-29",
     "fecha_adjudicacion": "2024-06-20",
     "fecha_formalizacion": null,
@@ -276202,8 +276263,10 @@
     "fecha_actualizacion": "2024-07-29T06:44:56.501Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": null,
-    "categoria_organismo": "aytos_junta"
+    "entity_id": "A85004331",
+    "categoria_organismo": "aytos_junta",
+    "adjudicatario_original": "GRUPO INMOBILIARIO HERMAFER, S.A.U.",
+    "adjudicatario_pyme": null
   },
   {
     "id": "a6f9c18f7249",
@@ -300493,8 +300556,8 @@
         "fecha_adjudicacion": null
       }
     ],
-    "adjudicatario": null,
-    "nif_adjudicatario": null,
+    "adjudicatario": "PROTECTRAUMA, S.L.",
+    "nif_adjudicatario": "B65194805",
     "fecha_publicacion": "2024-07-15",
     "fecha_adjudicacion": null,
     "fecha_formalizacion": null,
@@ -300506,8 +300569,10 @@
     "fecha_actualizacion": "2024-07-15T09:56:19.756Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": null,
-    "categoria_organismo": "salud"
+    "entity_id": "B65194805",
+    "categoria_organismo": "salud",
+    "adjudicatario_original": "PROTECTRAUMA S.L.",
+    "adjudicatario_pyme": null
   },
   {
     "id": "aea6d904429b",
@@ -309606,8 +309671,8 @@
         "fecha_adjudicacion": null
       }
     ],
-    "adjudicatario": null,
-    "nif_adjudicatario": null,
+    "adjudicatario": "W.L. GORE Y ASOCIADOS, S.L.",
+    "nif_adjudicatario": "B60517794",
     "fecha_publicacion": "2024-07-10",
     "fecha_adjudicacion": null,
     "fecha_formalizacion": null,
@@ -309619,8 +309684,10 @@
     "fecha_actualizacion": "2026-11-18T07:26:07.858Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": null,
-    "categoria_organismo": "salud"
+    "entity_id": "B60517794",
+    "categoria_organismo": "salud",
+    "adjudicatario_original": "W.L.GORE Y ASOCIADOS, S.L.",
+    "adjudicatario_pyme": null
   },
   {
     "id": "9602af0272c9",
@@ -333633,8 +333700,8 @@
         "fecha_adjudicacion": null
       }
     ],
-    "adjudicatario": null,
-    "nif_adjudicatario": null,
+    "adjudicatario": "BENITEZ PAUBLETE SL",
+    "nif_adjudicatario": "B11270097",
     "fecha_publicacion": "2024-06-28",
     "fecha_adjudicacion": null,
     "fecha_formalizacion": null,
@@ -333646,8 +333713,10 @@
     "fecha_actualizacion": "2024-06-28T11:25:53.948Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": null,
-    "categoria_organismo": "salud"
+    "entity_id": "B11270097",
+    "categoria_organismo": "salud",
+    "adjudicatario_original": "BENITEZ PAUBLETE, S.L.",
+    "adjudicatario_pyme": null
   },
   {
     "id": "d428ef219db8",
@@ -348738,8 +348807,8 @@
         "fecha_adjudicacion": null
       }
     ],
-    "adjudicatario": null,
-    "nif_adjudicatario": null,
+    "adjudicatario": "PROCLINIC, S.A.",
+    "nif_adjudicatario": "A08820953",
     "fecha_publicacion": "2024-06-20",
     "fecha_adjudicacion": null,
     "fecha_formalizacion": null,
@@ -348751,8 +348820,10 @@
     "fecha_actualizacion": "2024-06-20T09:26:21.046Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": null,
-    "categoria_organismo": "salud"
+    "entity_id": "A08820953",
+    "categoria_organismo": "salud",
+    "adjudicatario_original": "PROCLINIC S.A.",
+    "adjudicatario_pyme": null
   },
   {
     "id": "77ca607a5780",
@@ -352412,8 +352483,8 @@
         "fecha_adjudicacion": "2024-05-10"
       }
     ],
-    "adjudicatario": null,
-    "nif_adjudicatario": null,
+    "adjudicatario": "Gonzalo Fernández Gómez e Hijos, S.L.",
+    "nif_adjudicatario": "B14501456",
     "fecha_publicacion": "2024-06-19",
     "fecha_adjudicacion": "2024-05-10",
     "fecha_formalizacion": null,
@@ -352425,8 +352496,10 @@
     "fecha_actualizacion": "2024-06-19T08:41:55.449Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": null,
-    "categoria_organismo": "aytos_junta"
+    "entity_id": "B14501456",
+    "categoria_organismo": "aytos_junta",
+    "adjudicatario_original": "Gonzalo Fernández Gómez e Hijos, S.L.",
+    "adjudicatario_pyme": null
   },
   {
     "id": "f2d44ce6986f",
@@ -356806,8 +356879,8 @@
         "fecha_adjudicacion": "2024-06-11"
       }
     ],
-    "adjudicatario": null,
-    "nif_adjudicatario": null,
+    "adjudicatario": "LA RADIO QUE VIENE SL",
+    "nif_adjudicatario": "B87764924",
     "fecha_publicacion": "2024-06-17",
     "fecha_adjudicacion": "2024-06-11",
     "fecha_formalizacion": null,
@@ -356819,8 +356892,10 @@
     "fecha_actualizacion": "2024-06-17T07:00:00.000Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": null,
-    "categoria_organismo": "aytos_junta"
+    "entity_id": "B87764924",
+    "categoria_organismo": "aytos_junta",
+    "adjudicatario_original": "LA RADIO QUE VIENE SL",
+    "adjudicatario_pyme": null
   },
   {
     "id": "6e15b6e7b010",
@@ -373731,8 +373806,8 @@
         "fecha_adjudicacion": null
       }
     ],
-    "adjudicatario": null,
-    "nif_adjudicatario": null,
+    "adjudicatario": "EIFFAGE ENERGÍA, S.L.U.",
+    "nif_adjudicatario": "B02272490",
     "fecha_publicacion": "2024-06-06",
     "fecha_adjudicacion": null,
     "fecha_formalizacion": null,
@@ -373744,8 +373819,10 @@
     "fecha_actualizacion": "2024-06-06T12:26:27.248Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": null,
-    "categoria_organismo": "consejerias"
+    "entity_id": "B02272490",
+    "categoria_organismo": "consejerias",
+    "adjudicatario_original": "EIFFAGE ENERGÍA S.L.U",
+    "adjudicatario_pyme": null
   },
   {
     "id": "0a73e6e5cb95",
@@ -384608,7 +384685,7 @@
         "fecha_adjudicacion": "2021-04-09"
       }
     ],
-    "adjudicatario": "SICOR SEGURIDAD EL CORTE INGLES, S.L.",
+    "adjudicatario": "SICOR SEGURIDAD EL CORTE INGLÉS, S. L.",
     "nif_adjudicatario": "B84128032",
     "fecha_publicacion": "2024-05-31",
     "fecha_adjudicacion": "2021-03-05",
@@ -384622,7 +384699,8 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": "B84128032",
-    "categoria_organismo": "aytos_junta"
+    "categoria_organismo": "aytos_junta",
+    "adjudicatario_original": "SICOR SEGURIDAD EL CORTE INGLES, S.L."
   },
   {
     "id": "de690c20b435",
@@ -389825,10 +389903,10 @@
         "fecha_adjudicacion": "2024-05-22"
       }
     ],
-    "adjudicatario": null,
+    "adjudicatario": "RÍO RPODUCCIONES Y SERVICIOS INTEGRALES, S.L.U.",
     "nif_adjudicatario": null,
     "fecha_publicacion": "2024-05-28",
-    "fecha_adjudicacion": "2024-05-15",
+    "fecha_adjudicacion": "2024-05-22",
     "fecha_formalizacion": null,
     "url_origen": "https://contrataciondelestado.es/wps/poc?uri=deeplink:detalle_licitacion&idEvl=ZRb3S0MpKbIkJPJS%2BPS9vg%3D%3D",
     "fuente": "placsp",
@@ -389838,8 +389916,10 @@
     "fecha_actualizacion": "2024-05-28T07:49:23.029Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": null,
-    "categoria_organismo": "aytos_junta"
+    "entity_id": "B74320813",
+    "categoria_organismo": "aytos_junta",
+    "adjudicatario_original": "RIO PRODUCCIONES Y SERVICIOS INTEGRALES",
+    "adjudicatario_pyme": null
   },
   {
     "id": "33fa70d1a624",
@@ -393552,8 +393632,8 @@
         "fecha_adjudicacion": "2024-05-24"
       }
     ],
-    "adjudicatario": null,
-    "nif_adjudicatario": null,
+    "adjudicatario": "ASOCIACION INTERVENCION SOCIAL OS ZAGALES",
+    "nif_adjudicatario": "G99167314",
     "fecha_publicacion": "2024-05-27",
     "fecha_adjudicacion": "2024-05-24",
     "fecha_formalizacion": null,
@@ -393565,8 +393645,10 @@
     "fecha_actualizacion": "2024-05-27T05:34:17.075Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": null,
-    "categoria_organismo": "mancomunidades"
+    "entity_id": "G99167314",
+    "categoria_organismo": "mancomunidades",
+    "adjudicatario_original": "ASOCIACION INTERVENCION SOCIAL OS ZAGALES",
+    "adjudicatario_pyme": null
   },
   {
     "id": "e23c3d907375",
@@ -413098,8 +413180,8 @@
         "fecha_adjudicacion": null
       }
     ],
-    "adjudicatario": null,
-    "nif_adjudicatario": null,
+    "adjudicatario": "Convatec, S.L.",
+    "nif_adjudicatario": "B08380602",
     "fecha_publicacion": "2024-05-16",
     "fecha_adjudicacion": null,
     "fecha_formalizacion": null,
@@ -413111,8 +413193,10 @@
     "fecha_actualizacion": "2024-05-16T15:54:39.471Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": null,
-    "categoria_organismo": "salud"
+    "entity_id": "B08380602",
+    "categoria_organismo": "salud",
+    "adjudicatario_original": "Convatec, S.L.",
+    "adjudicatario_pyme": null
   },
   {
     "id": "fd93d4f72f9b",
@@ -418290,10 +418374,10 @@
         "fecha_adjudicacion": "2024-04-05"
       }
     ],
-    "adjudicatario": null,
-    "nif_adjudicatario": null,
+    "adjudicatario": "VIVENDIO SOSTENIBILIDAD ENERGÉTICA, S.L.",
+    "nif_adjudicatario": "B18943845",
     "fecha_publicacion": "2024-05-10",
-    "fecha_adjudicacion": "2024-03-15",
+    "fecha_adjudicacion": "2024-04-05",
     "fecha_formalizacion": null,
     "url_origen": "https://contrataciondelestado.es/wps/poc?uri=deeplink:detalle_licitacion&idEvl=d4qw428lk%2Bht5r0ngvMetA%3D%3D",
     "fuente": "placsp",
@@ -418303,8 +418387,10 @@
     "fecha_actualizacion": "2024-05-10T05:26:51.762Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": null,
-    "categoria_organismo": "aytos_junta"
+    "entity_id": "B18943845",
+    "categoria_organismo": "aytos_junta",
+    "adjudicatario_original": "Vivendio Sostenibilidad Energética, S.L.",
+    "adjudicatario_pyme": null
   },
   {
     "id": "4efd4fdf567b",
@@ -421816,8 +421902,8 @@
         "fecha_adjudicacion": null
       }
     ],
-    "adjudicatario": null,
-    "nif_adjudicatario": null,
+    "adjudicatario": "IZASA HOSPITAL, S.L.U.",
+    "nif_adjudicatario": "B08438731",
     "fecha_publicacion": "2024-05-08",
     "fecha_adjudicacion": null,
     "fecha_formalizacion": null,
@@ -421829,8 +421915,10 @@
     "fecha_actualizacion": "2024-05-08T12:26:21.631Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": null,
-    "categoria_organismo": "salud"
+    "entity_id": "B08438731",
+    "categoria_organismo": "salud",
+    "adjudicatario_original": "IZASA HOSPITAL, S.L.",
+    "adjudicatario_pyme": null
   },
   {
     "id": "4095a6857b31",
@@ -433461,8 +433549,8 @@
         "fecha_adjudicacion": "2023-09-20"
       }
     ],
-    "adjudicatario": null,
-    "nif_adjudicatario": null,
+    "adjudicatario": "CONSTRUCCIONES MODULARES CABISUAR,S.A.",
+    "nif_adjudicatario": "A80635733",
     "fecha_publicacion": "2024-04-30",
     "fecha_adjudicacion": "2023-09-20",
     "fecha_formalizacion": null,
@@ -433474,8 +433562,10 @@
     "fecha_actualizacion": "2024-04-30T07:23:32.198Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": null,
-    "categoria_organismo": "empresas_municipales"
+    "entity_id": "A80635733",
+    "categoria_organismo": "empresas_municipales",
+    "adjudicatario_original": "CONSTRUCCIONES MODULARES CABISUAR,S.A.",
+    "adjudicatario_pyme": null
   },
   {
     "id": "b52ea49d2c19",
@@ -435622,8 +435712,8 @@
         "fecha_adjudicacion": null
       }
     ],
-    "adjudicatario": null,
-    "nif_adjudicatario": null,
+    "adjudicatario": "INTERSURGICAL ESPAÑA, S.L.",
+    "nif_adjudicatario": "B80957889",
     "fecha_publicacion": "2024-04-29",
     "fecha_adjudicacion": null,
     "fecha_formalizacion": null,
@@ -435635,8 +435725,10 @@
     "fecha_actualizacion": "2024-04-29T11:11:25.052Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": null,
-    "categoria_organismo": "salud"
+    "entity_id": "B80957889",
+    "categoria_organismo": "salud",
+    "adjudicatario_original": "INTERSURGICAL ESPAÑA S.L.",
+    "adjudicatario_pyme": null
   },
   {
     "id": "698067275f41",
@@ -436615,8 +436707,8 @@
         "fecha_adjudicacion": null
       }
     ],
-    "adjudicatario": null,
-    "nif_adjudicatario": null,
+    "adjudicatario": "EDIBON INTERNATIONAL, S.A.",
+    "nif_adjudicatario": "A84306257",
     "fecha_publicacion": "2024-04-29",
     "fecha_adjudicacion": null,
     "fecha_formalizacion": null,
@@ -436628,8 +436720,10 @@
     "fecha_actualizacion": "2024-04-29T07:11:02.034Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": null,
-    "categoria_organismo": "consejerias"
+    "entity_id": "A84306257",
+    "categoria_organismo": "consejerias",
+    "adjudicatario_original": "EDIBON INTERNACIONAL, S.A.",
+    "adjudicatario_pyme": null
   },
   {
     "id": "c67d1d838bab",
@@ -440696,8 +440790,8 @@
         "fecha_adjudicacion": null
       }
     ],
-    "adjudicatario": null,
-    "nif_adjudicatario": null,
+    "adjudicatario": "ZURICH INSURANCE EUROPE AG, SUCURSAL EN ESPAÑA",
+    "nif_adjudicatario": "W0072130H",
     "fecha_publicacion": "2024-04-25",
     "fecha_adjudicacion": null,
     "fecha_formalizacion": null,
@@ -440709,8 +440803,10 @@
     "fecha_actualizacion": "2024-04-25T07:56:11.388Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": null,
-    "categoria_organismo": "entes_cam"
+    "entity_id": "W0072130H",
+    "categoria_organismo": "entes_cam",
+    "adjudicatario_original": "ZURICH INSURANCE PLC, SUCURSAL EN ESPAÑA",
+    "adjudicatario_pyme": null
   },
   {
     "id": "adec33356f1a",
@@ -445473,8 +445569,8 @@
         "fecha_adjudicacion": null
       }
     ],
-    "adjudicatario": null,
-    "nif_adjudicatario": null,
+    "adjudicatario": "G.REVILLA AVES Y ALIMENTACION S.L.",
+    "nif_adjudicatario": "B01700434",
     "fecha_publicacion": "2024-04-23",
     "fecha_adjudicacion": null,
     "fecha_formalizacion": null,
@@ -445486,8 +445582,10 @@
     "fecha_actualizacion": "2024-04-23T11:40:59.603Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": null,
-    "categoria_organismo": "salud"
+    "entity_id": "B01700434",
+    "categoria_organismo": "salud",
+    "adjudicatario_original": "G. REVILLA AVES Y ALIMENTACIÓN, S.L.",
+    "adjudicatario_pyme": null
   },
   {
     "id": "ffb1f7cb6d26",
@@ -447047,10 +447145,10 @@
         "fecha_adjudicacion": "2024-04-12"
       }
     ],
-    "adjudicatario": null,
-    "nif_adjudicatario": null,
+    "adjudicatario": "PACME ESPECTACULOS",
+    "nif_adjudicatario": "B19031145",
     "fecha_publicacion": "2024-04-22",
-    "fecha_adjudicacion": "2024-03-19",
+    "fecha_adjudicacion": "2024-04-12",
     "fecha_formalizacion": null,
     "url_origen": "https://contrataciondelestado.es/wps/poc?uri=deeplink:detalle_licitacion&idEvl=Ndiu0Osnigp%2FP7lJ7Fu0SA%3D%3D",
     "fuente": "placsp",
@@ -447060,8 +447158,10 @@
     "fecha_actualizacion": "2024-04-22T08:57:47.641Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": null,
-    "categoria_organismo": "aytos_alcaldia"
+    "entity_id": "B19031145",
+    "categoria_organismo": "aytos_alcaldia",
+    "adjudicatario_original": "PACME ESPECTACULOS",
+    "adjudicatario_pyme": null
   },
   {
     "id": "9cca9b615528",
@@ -467581,10 +467681,10 @@
         "fecha_adjudicacion": "2024-03-18"
       }
     ],
-    "adjudicatario": null,
-    "nif_adjudicatario": null,
+    "adjudicatario": "AYVENS SPAIN MOBILITY SOLUTIONS SAU",
+    "nif_adjudicatario": "A80292667",
     "fecha_publicacion": "2024-04-10",
-    "fecha_adjudicacion": "2024-03-18",
+    "fecha_adjudicacion": "2024-04-08",
     "fecha_formalizacion": null,
     "url_origen": "https://contrataciondelestado.es/wps/poc?uri=deeplink:detalle_licitacion&idEvl=LjfzPVG4TXweIBJRHQiPkQ%3D%3D",
     "fuente": "placsp",
@@ -467594,8 +467694,10 @@
     "fecha_actualizacion": "2024-04-10T08:30:11.009Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": null,
-    "categoria_organismo": "aytos_junta"
+    "entity_id": "A80292667",
+    "categoria_organismo": "aytos_junta",
+    "adjudicatario_original": "ALD AUTOMOTIVE, S.A.U.",
+    "adjudicatario_pyme": null
   },
   {
     "id": "f65d3574a688",
@@ -469070,8 +469172,8 @@
         "fecha_adjudicacion": null
       }
     ],
-    "adjudicatario": null,
-    "nif_adjudicatario": null,
+    "adjudicatario": "PROFORMA EJECUCIÓN DE OBRAS Y RESTAURACIONES, SL",
+    "nif_adjudicatario": "B13434246",
     "fecha_publicacion": "2024-04-09",
     "fecha_adjudicacion": null,
     "fecha_formalizacion": null,
@@ -469083,8 +469185,10 @@
     "fecha_actualizacion": "2024-04-09T10:26:37.031Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": null,
-    "categoria_organismo": "consejerias"
+    "entity_id": "B13434246",
+    "categoria_organismo": "consejerias",
+    "adjudicatario_original": "PROFORMA EJECUCIONES DE OBRAS Y RESTAURACIONES, S.L.",
+    "adjudicatario_pyme": null
   },
   {
     "id": "a22d7cfd90df",
@@ -481349,8 +481453,8 @@
         "fecha_adjudicacion": "2024-03-20"
       }
     ],
-    "adjudicatario": null,
-    "nif_adjudicatario": null,
+    "adjudicatario": "PLENIESTUDIO FORMACIÓN Y SERVICIOS.SL",
+    "nif_adjudicatario": "B13802251",
     "fecha_publicacion": "2024-04-01",
     "fecha_adjudicacion": "2024-03-20",
     "fecha_formalizacion": null,
@@ -481362,8 +481466,10 @@
     "fecha_actualizacion": "2024-04-01T10:29:50.602Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": null,
-    "categoria_organismo": "aytos_junta"
+    "entity_id": "B13802251",
+    "categoria_organismo": "aytos_junta",
+    "adjudicatario_original": "PLENIESTUDIO FORMACIÓN Y SERVICIOS.SL",
+    "adjudicatario_pyme": null
   },
   {
     "id": "17f5f0fa2b28",
@@ -507228,8 +507334,8 @@
         "fecha_adjudicacion": null
       }
     ],
-    "adjudicatario": null,
-    "nif_adjudicatario": null,
+    "adjudicatario": "KL-1 MOBILIARIO DE OFICINA, S.L.",
+    "nif_adjudicatario": "B15573207",
     "fecha_publicacion": "2024-03-11",
     "fecha_adjudicacion": null,
     "fecha_formalizacion": null,
@@ -507241,8 +507347,10 @@
     "fecha_actualizacion": "2024-03-11T08:26:07.902Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": null,
-    "categoria_organismo": "entes_cam"
+    "entity_id": "B15573207",
+    "categoria_organismo": "entes_cam",
+    "adjudicatario_original": "KL-1 MOBILIARIO DE OFICINA, S.L.",
+    "adjudicatario_pyme": null
   },
   {
     "id": "736943463bb3",
@@ -508719,8 +508827,8 @@
         "fecha_adjudicacion": "2024-01-25"
       }
     ],
-    "adjudicatario": null,
-    "nif_adjudicatario": null,
+    "adjudicatario": "FERRETERÍA IBERMADRID S.A.",
+    "nif_adjudicatario": "A80887201",
     "fecha_publicacion": "2024-03-08",
     "fecha_adjudicacion": "2024-01-25",
     "fecha_formalizacion": null,
@@ -508732,8 +508840,10 @@
     "fecha_actualizacion": "2024-03-08T08:58:05.164Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": null,
-    "categoria_organismo": "ayto_madrid"
+    "entity_id": "A80887201",
+    "categoria_organismo": "ayto_madrid",
+    "adjudicatario_original": "FERRETERÍA IBERMADRID S.A.",
+    "adjudicatario_pyme": null
   },
   {
     "id": "3dcdf164cd01",
@@ -518084,10 +518194,10 @@
         "fecha_adjudicacion": "2024-01-09"
       }
     ],
-    "adjudicatario": null,
-    "nif_adjudicatario": null,
+    "adjudicatario": "GUMAR RENTING S.L.",
+    "nif_adjudicatario": "B83999672",
     "fecha_publicacion": "2024-03-04",
-    "fecha_adjudicacion": "2023-12-05",
+    "fecha_adjudicacion": "2024-01-09",
     "fecha_formalizacion": null,
     "url_origen": "https://contrataciondelestado.es/wps/poc?uri=deeplink:detalle_licitacion&idEvl=i07tymTOhEy5HQrHoP3G5A%3D%3D",
     "fuente": "placsp",
@@ -518097,8 +518207,10 @@
     "fecha_actualizacion": "2024-03-04T12:10:17.863Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": null,
-    "categoria_organismo": "aytos_junta"
+    "entity_id": "B83999672",
+    "categoria_organismo": "aytos_junta",
+    "adjudicatario_original": "GUMAR RENTING SL",
+    "adjudicatario_pyme": null
   },
   {
     "id": "da9fe07f1fd7",
@@ -527360,7 +527472,7 @@
     "duracion_meses": 2,
     "num_lotes": null,
     "lotes": null,
-    "adjudicatario": "XICLOPE VISION DE FUTURO S.L.",
+    "adjudicatario": "XICLOPE VISION DE FUTURO, S.L.",
     "nif_adjudicatario": "B91638411",
     "fecha_publicacion": "2024-02-26",
     "fecha_adjudicacion": "2024-02-21",
@@ -527374,7 +527486,8 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": "B91638411",
-    "categoria_organismo": "aytos_junta"
+    "categoria_organismo": "aytos_junta",
+    "adjudicatario_original": "XICLOPE VISION DE FUTURO S.L."
   },
   {
     "id": "625f47d09a28",
@@ -551295,7 +551408,7 @@
         "fecha_adjudicacion": null
       }
     ],
-    "adjudicatario": "LAPHYSAN S.A.U",
+    "adjudicatario": "LAPHYSAN, S.A.",
     "nif_adjudicatario": "A83938175",
     "fecha_publicacion": "2024-02-09",
     "fecha_adjudicacion": null,
@@ -551309,7 +551422,8 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": "A83938175",
-    "categoria_organismo": "salud"
+    "categoria_organismo": "salud",
+    "adjudicatario_original": "LAPHYSAN S.A.U"
   },
   {
     "id": "e1236aa0a34e",
@@ -561480,8 +561594,8 @@
         "fecha_adjudicacion": "2023-07-28"
       }
     ],
-    "adjudicatario": null,
-    "nif_adjudicatario": null,
+    "adjudicatario": "Tapicería Venecia S.L",
+    "nif_adjudicatario": "B81091290",
     "fecha_publicacion": "2024-02-01",
     "fecha_adjudicacion": "2023-07-28",
     "fecha_formalizacion": null,
@@ -561493,8 +561607,10 @@
     "fecha_actualizacion": "2024-02-01T13:15:37.177Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": null,
-    "categoria_organismo": "otros"
+    "entity_id": "B81091290",
+    "categoria_organismo": "otros",
+    "adjudicatario_original": "Tapicería Venecia S.L",
+    "adjudicatario_pyme": null
   },
   {
     "id": "c12f3826e0b9",
@@ -561871,8 +561987,8 @@
         "fecha_adjudicacion": "2023-12-28"
       }
     ],
-    "adjudicatario": null,
-    "nif_adjudicatario": null,
+    "adjudicatario": "Maria del Campillo Herraiz Huete",
+    "nif_adjudicatario": "***4928**",
     "fecha_publicacion": "2024-02-01",
     "fecha_adjudicacion": "2023-12-28",
     "fecha_formalizacion": null,
@@ -561884,8 +562000,10 @@
     "fecha_actualizacion": "2024-02-01T10:28:10.711Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": null,
-    "categoria_organismo": "aytos_junta"
+    "entity_id": "***4928**|maria del campillo herraiz huete",
+    "categoria_organismo": "aytos_junta",
+    "adjudicatario_original": "Maria del Campillo Herraiz Huete",
+    "adjudicatario_pyme": null
   },
   {
     "id": "fd54b90ce367",
@@ -562973,8 +563091,8 @@
         "fecha_adjudicacion": null
       }
     ],
-    "adjudicatario": null,
-    "nif_adjudicatario": null,
+    "adjudicatario": "MERCK, S.L.",
+    "nif_adjudicatario": "B08070195",
     "fecha_publicacion": "2024-01-31",
     "fecha_adjudicacion": null,
     "fecha_formalizacion": null,
@@ -562986,8 +563104,10 @@
     "fecha_actualizacion": "2024-01-31T07:25:50.622Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": null,
-    "categoria_organismo": "salud"
+    "entity_id": "B08070195",
+    "categoria_organismo": "salud",
+    "adjudicatario_original": "MERCK, S.L.",
+    "adjudicatario_pyme": null
   },
   {
     "id": "700644e17ce8",
@@ -568576,7 +568696,7 @@
         "fecha_adjudicacion": "2023-12-26"
       }
     ],
-    "adjudicatario": "PROIESCON FORMACION SL",
+    "adjudicatario": "PROIESCON FORMACION, SL",
     "nif_adjudicatario": "B85524874",
     "fecha_publicacion": "2024-01-29",
     "fecha_adjudicacion": "2023-12-26",
@@ -568590,7 +568710,8 @@
     "num_ofertas": null,
     "ted_publication_number": null,
     "entity_id": "B85524874",
-    "categoria_organismo": "aytos_junta"
+    "categoria_organismo": "aytos_junta",
+    "adjudicatario_original": "PROIESCON FORMACION SL"
   },
   {
     "id": "d7f2512a7c70",
@@ -588047,8 +588168,8 @@
         "fecha_adjudicacion": "2023-12-13"
       }
     ],
-    "adjudicatario": null,
-    "nif_adjudicatario": null,
+    "adjudicatario": "Trato Producciones Artisticas",
+    "nif_adjudicatario": "B86700796",
     "fecha_publicacion": "2024-01-12",
     "fecha_adjudicacion": "2023-12-13",
     "fecha_formalizacion": null,
@@ -588060,8 +588181,10 @@
     "fecha_actualizacion": "2024-01-12T09:19:24.351Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": null,
-    "categoria_organismo": "aytos_junta"
+    "entity_id": "B86700796",
+    "categoria_organismo": "aytos_junta",
+    "adjudicatario_original": "Trato Producciones Artisticas",
+    "adjudicatario_pyme": null
   },
   {
     "id": "a6ea8c0e37ba",
@@ -589098,8 +589221,8 @@
         "fecha_adjudicacion": null
       }
     ],
-    "adjudicatario": null,
-    "nif_adjudicatario": null,
+    "adjudicatario": "Convatec, S.L.",
+    "nif_adjudicatario": "B08380602",
     "fecha_publicacion": "2024-01-11",
     "fecha_adjudicacion": null,
     "fecha_formalizacion": null,
@@ -589111,8 +589234,10 @@
     "fecha_actualizacion": "2024-01-11T11:11:20.750Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": null,
-    "categoria_organismo": "salud"
+    "entity_id": "B08380602",
+    "categoria_organismo": "salud",
+    "adjudicatario_original": "Convatec, S.L.",
+    "adjudicatario_pyme": null
   },
   {
     "id": "1b4cd77830a7",

@@ -1112,8 +1112,8 @@
         "fecha_adjudicacion": "2021-12-22"
       }
     ],
-    "adjudicatario": null,
-    "nif_adjudicatario": null,
+    "adjudicatario": "UNIUM SERVICIOS AUXILIARES SL",
+    "nif_adjudicatario": "B72245798",
     "fecha_publicacion": "2021-12-23",
     "fecha_adjudicacion": "2021-12-22",
     "fecha_formalizacion": null,
@@ -1125,8 +1125,10 @@
     "fecha_actualizacion": "2021-12-23T13:42:05.829Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": null,
-    "categoria_organismo": "ayto_madrid"
+    "entity_id": "B72245798",
+    "categoria_organismo": "ayto_madrid",
+    "adjudicatario_original": "UNIUM SERVICIOS AUXILIARES SL",
+    "adjudicatario_pyme": null
   },
   {
     "id": "0ab6ee796ef6",
@@ -2125,8 +2127,8 @@
         "fecha_adjudicacion": "2021-11-11"
       }
     ],
-    "adjudicatario": null,
-    "nif_adjudicatario": null,
+    "adjudicatario": "INNOVACIÓN Y DESARROLLO LOCAL, S.L.",
+    "nif_adjudicatario": "B82342221",
     "fecha_publicacion": "2021-12-16",
     "fecha_adjudicacion": "2021-11-11",
     "fecha_formalizacion": null,
@@ -2138,8 +2140,10 @@
     "fecha_actualizacion": "2021-12-16T07:31:44.122Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": null,
-    "categoria_organismo": "empresas_municipales"
+    "entity_id": "B82342221",
+    "categoria_organismo": "empresas_municipales",
+    "adjudicatario_original": "INNOVACIÓN Y DESARROLLO LOCAL, S.L.",
+    "adjudicatario_pyme": null
   },
   {
     "id": "45dbf41069dd",
@@ -6692,8 +6696,8 @@
         "fecha_adjudicacion": "2021-09-06"
       }
     ],
-    "adjudicatario": null,
-    "nif_adjudicatario": null,
+    "adjudicatario": "SERCAMAN 1, S.L.",
+    "nif_adjudicatario": "B45243474",
     "fecha_publicacion": "2021-11-15",
     "fecha_adjudicacion": "2021-09-06",
     "fecha_formalizacion": null,
@@ -6705,8 +6709,10 @@
     "fecha_actualizacion": "2021-11-15T09:01:31.195Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": null,
-    "categoria_organismo": "aytos_alcaldia"
+    "entity_id": "B45243474",
+    "categoria_organismo": "aytos_alcaldia",
+    "adjudicatario_original": "SERCAMAN 1, S.L.",
+    "adjudicatario_pyme": null
   },
   {
     "id": "0ae8f5cd7c3f",
@@ -19206,8 +19212,8 @@
         "fecha_adjudicacion": "2021-07-19"
       }
     ],
-    "adjudicatario": null,
-    "nif_adjudicatario": null,
+    "adjudicatario": "AUTOS MARCOS, S.A.",
+    "nif_adjudicatario": "A03417086",
     "fecha_publicacion": "2021-07-29",
     "fecha_adjudicacion": "2021-07-19",
     "fecha_formalizacion": null,
@@ -19219,8 +19225,10 @@
     "fecha_actualizacion": "2021-07-29T13:06:50.394Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": null,
-    "categoria_organismo": "empresas_municipales"
+    "entity_id": "A03417086",
+    "categoria_organismo": "empresas_municipales",
+    "adjudicatario_original": "AUTOS MARCOS, S.A.",
+    "adjudicatario_pyme": null
   },
   {
     "id": "86a1b425cb06",
@@ -38575,8 +38583,8 @@
         "fecha_adjudicacion": "2020-12-17"
       }
     ],
-    "adjudicatario": null,
-    "nif_adjudicatario": null,
+    "adjudicatario": "AEMA HISPÁNICA, S.L.",
+    "nif_adjudicatario": "B45540846",
     "fecha_publicacion": "2021-03-03",
     "fecha_adjudicacion": "2020-12-17",
     "fecha_formalizacion": null,
@@ -38588,8 +38596,10 @@
     "fecha_actualizacion": "2021-03-03T14:05:39.831Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": null,
-    "categoria_organismo": "ayto_madrid"
+    "entity_id": "B45540846",
+    "categoria_organismo": "ayto_madrid",
+    "adjudicatario_original": "AEMA HISPANICA SL",
+    "adjudicatario_pyme": null
   },
   {
     "id": "79cec9bdc431",
@@ -39265,8 +39275,8 @@
         "fecha_adjudicacion": "2021-02-26"
       }
     ],
-    "adjudicatario": null,
-    "nif_adjudicatario": null,
+    "adjudicatario": "CAMISETAS ECONÓMICAS S.L.",
+    "nif_adjudicatario": "B54585153",
     "fecha_publicacion": "2021-02-26",
     "fecha_adjudicacion": "2021-02-26",
     "fecha_formalizacion": null,
@@ -39278,8 +39288,10 @@
     "fecha_actualizacion": "2021-02-26T11:36:54.806Z",
     "num_ofertas": null,
     "ted_publication_number": null,
-    "entity_id": null,
-    "categoria_organismo": "empresas_municipales"
+    "entity_id": "B54585153",
+    "categoria_organismo": "empresas_municipales",
+    "adjudicatario_original": "CAMISETAS ECONÓMICAS S.L.",
+    "adjudicatario_pyme": null
   },
   {
     "id": "59a0082d1105",
