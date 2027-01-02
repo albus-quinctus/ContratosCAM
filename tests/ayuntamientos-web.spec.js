@@ -96,7 +96,9 @@ for (const { pagina, ruta } of [
     await expect(page.locator('#lista-municipios option[value="Móstoles"]')).toHaveCount(1);
     await page.getByLabel(leerTraducciones(ESPANOL.codigo).ayuntamiento.buscar).fill('mostol');
     // El servidor local pierde la consulta de «.html»: se comprueba la dirección
-    // pedida (como en el resto de enlaces) y se abre sin la extensión
+    // pedida (como en el resto de enlaces) y se abre sin la extensión. La navegación
+    // del formulario se corta para que no llegue después del page.goto y lo pise
+    await page.route(/organismo\.html\?/, cortar => cortar.abort());
     const peticion = page.waitForRequest(/organismo\.html\?/);
     await page.locator('#form-ayuntamiento button').click();
     const destino = new URL((await peticion).url());
