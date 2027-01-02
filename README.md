@@ -201,7 +201,7 @@ Cada ejecución de `transform` es una **carga**: integra un lote (el feed semana
 - Un contrato se identifica por su URL de origen y recibe un `id` estable que no cambia en cargas posteriores.
 - Integrar nunca elimina contratos ni sustituye un valor por uno vacío, e integrar dos veces el mismo lote no cambia nada.
 - Si llegan varias versiones de un contrato, cada campo toma el valor de la versión de mayor rango: primero la fuente (PLACSP antes que TED) y después la fecha de modificación en origen (en UTC). El resultado no depende del orden de las cargas.
-- El estado comprobado en la ficha web (`npm run update:estados`) solo lo sustituye una versión de las fuentes posterior a la comprobación.
+- Un estado con fecha de comprobación (`estado_verificado_en`) solo lo sustituye una versión de las fuentes posterior a esa fecha.
 - Cada contrato indica en `fuentes` qué fuentes lo han aportado, y `indice.json` guarda el registro de cargas.
 
 Para eliminar contratos hay que usar `npm run eliminar`, que exige motivo y confirmación con el número exacto. `validate` falla si desaparece algún contrato sin autorizar, y los eliminados no se vuelven a incorporar en cargas posteriores.

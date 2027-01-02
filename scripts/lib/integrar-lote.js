@@ -37,9 +37,9 @@
  * fecha_actualizacion), se conserva la almacenada, que ya lleva los campos
  * calculados después (entidades, categorías…), y la nueva solo rellena huecos.
  *
- * Los campos que se comprueban fuera de las fuentes (el estado, que
- * update-estados.js consulta en la ficha web) llevan su propia fecha de
- * comprobación y se fusionan junto a ella (ver CAMPOS_VERIFICADOS).
+ * Los campos que se comprueban fuera de las fuentes (el estado) llevan su
+ * propia fecha de comprobación y se fusionan junto a ella (ver
+ * CAMPOS_VERIFICADOS).
  *
  * A los contratos que entran por primera vez (un id que no estaba) se les anota
  * su fecha de alta (`fecha_alta`, ver lib/origen-campos.js), que después no
@@ -60,7 +60,7 @@ export { CAMPO_FECHA_ALTA, CAMPO_ORIGEN };
 
 /**
  * Campos que no vienen de las fuentes sino de pasos posteriores del pipeline
- * (resolve-entities, update-estados). No tienen versión de origen: se toma el
+ * (resolve-entities). No tienen versión de origen: se toma el
  * de la versión principal y, si está vacío, el de la otra.
  */
 export const CAMPOS_DERIVADOS = new Set([
@@ -116,7 +116,7 @@ export const BLOQUES = Object.freeze([
  * fuentes, la fecha de comprobación se vacía para que se vuelva a comprobar.
  */
 const CAMPOS_VERIFICADOS = Object.freeze({
-  estado: 'estado_verificado_en', // scripts/update-estados.js
+  estado: 'estado_verificado_en',
 });
 
 /** Campos con la fecha de comprobación de un campo de CAMPOS_VERIFICADOS */
