@@ -4,8 +4,7 @@
  * Genera el sitio estático que se publica en GitHub Pages.
  *
  * - Copia el frontend (src/web/) y los JSON procesados (data/processed/,
- *   incluidos los contratos por año de data/processed/contratos/), salvo los
- *   de FICHEROS_NO_PUBLICADOS.
+ *   incluidos los contratos por año de data/processed/contratos/).
  * - Genera los datos que lee la web (_site/data/web/): el listado de cada año
  *   y sus objetos, su detalle en trozos, y los resúmenes con los que se pintan la
  *   portada y el ranking antes de bajar los listados (ver
@@ -96,9 +95,6 @@ const ARCHIVO_META = 'meta.json';
 // Registro de empresas de resolve-entities.js, dentro de data/processed/
 const ARCHIVO_ENTIDADES = 'entities.json';
 
-// Ficheros de data/processed/ que no lee la web y no se publican en el sitio
-const FICHEROS_NO_PUBLICADOS = ['nif-cache.json'];
-
 // NIF sin enmascarar que se muestran como máximo si el sitio lleva alguno
 const MAX_NIFS_MOSTRADOS = 10;
 
@@ -170,7 +166,7 @@ function copiarWebYDatos() {
     recursive: true,
     filter: origen => {
       if (fs.statSync(origen).isDirectory()) return true;
-      if (!origen.endsWith('.json') || FICHEROS_NO_PUBLICADOS.includes(path.basename(origen))) return false;
+      if (!origen.endsWith('.json')) return false;
       numJsons++;
       return true;
     },
