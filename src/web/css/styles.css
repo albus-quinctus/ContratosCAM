@@ -254,10 +254,8 @@ main[tabindex="-1"]:focus { outline: none; }
   margin-top: .3rem;
 }
 
-/* Portada: los dos importes arriba, más anchos, y los tres recuentos debajo */
-.stats-bar--portada { grid-template-columns: repeat(6, minmax(0, 1fr)); }
-.stats-bar--portada .stat-card { grid-column: span 2; }
-.stats-bar--portada .stat-card:nth-child(-n+2) { grid-column: span 3; }
+/* Portada: los tres importes arriba y los tres recuentos debajo */
+.stats-bar--portada { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 
 /* Periodo y cobertura de las cifras, a lo ancho bajo ellas */
 .cobertura {
@@ -1322,6 +1320,8 @@ body:has(dialog.modal[open]) { overflow: hidden; }
   .entradilla         { font-size: 1rem; }
   .stat-number        { font-size: 1.65rem; }
   .stat-number--texto { font-size: 1.1rem; }
+  /* Tres importes en millones no caben en una fila estrecha */
+  .stats-bar--portada { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .results-count      { font-size: 1.1rem; line-height: 1.3; }
 
   /* Buscador: el botón de filtros queda solo con su icono */
@@ -2079,14 +2079,18 @@ body:has(dialog.modal[open]) { overflow: hidden; }
 
 /* Las cifras van a lo ancho, sin la columna de la apertura */
 .stats-bar--organismo {
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   margin-top: 1.25rem;
   padding: 1rem 0 0;
   border-left: 0;
   border-top: 1px solid var(--color-rule);
 }
 
-/* Cuatro cifras en millones no caben en una fila estrecha */
+/* Cinco cifras en millones no caben en una fila estrecha */
+@media (max-width: 900px) {
+  .stats-bar--organismo { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
 @media (max-width: 600px) {
   .stats-bar--organismo { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }

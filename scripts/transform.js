@@ -40,6 +40,7 @@ import { limpiarVacio, limpiarCampoTexto, normalizarOrganismo } from './lib/text
 import { PROCEDIMIENTOS_PLACSP, PROCEDIMIENTOS_TED } from './lib/procedimientos.js';
 import { TIPOS_PLACSP, TIPOS_TED } from './lib/tipos.js';
 import { TRAMITACIONES_PLACSP } from './lib/tramitacion.js';
+import { RESULTADOS_PLACSP } from './lib/resultados.js';
 import { CAMPO_BAJA_EN_ORIGEN, ORIGEN_FECHA_PUBLICACION } from './lib/origen-campos.js';
 import { traducirCodigo } from './lib/traducir-codigo.js';
 import { nifDeAdjudicacion } from './lib/nif-adjudicatario.js';
@@ -76,6 +77,10 @@ const CODIGOS_PLACSP = Object.freeze({
   tramitacion: Object.freeze({
     campo: 'tramitacion', tabla: TRAMITACIONES_PLACSP,
     nombreTabla: 'TRAMITACIONES_PLACSP', modulo: 'lib/tramitacion.js', desconocidos: {},
+  }),
+  resultado: Object.freeze({
+    campo: 'resultado', tabla: RESULTADOS_PLACSP,
+    nombreTabla: 'RESULTADOS_PLACSP', modulo: 'lib/resultados.js', desconocidos: {},
   }),
 });
 
@@ -275,8 +280,9 @@ function fechaPublicacionDe(crudo, candidatas) {
 
 /**
  * Normaliza las adjudicaciones de un contrato con varios lotes adjudicados.
- * Los datos generales del contrato ya recogen el primer adjudicatario y la
- * suma de los importes (ver parse.js); aquí se conserva el detalle por lote.
+ * Los datos generales del contrato ya recogen el adjudicatario del primer lote
+ * con empresa y la suma de los importes (ver parse.js); aquí se conserva el
+ * detalle por lote.
  * @param {object[]|undefined} adjudicaciones - Resultados de adjudicación del parseo
  * @returns {object[]|null} null si hay un único resultado o ninguno
  */
@@ -294,6 +300,7 @@ function transformarLotes(adjudicaciones) {
     pyme: a.pyme ?? null,
     oferta_minima: normalizarImporte(a.oferta_minima),
     oferta_maxima: normalizarImporte(a.oferta_maxima),
+    resultado_codigo: a.resultado_code || null,
   }));
 }
 
@@ -334,6 +341,8 @@ function transformarContrato(crudo) {
     procedimiento_codigo: crudo.procedimiento_code || null,
     tramitacion: traducir(CODIGOS_PLACSP.tramitacion, crudo.tramitacion_code),
     tramitacion_codigo: crudo.tramitacion_code || null,
+    resultado: traducir(CODIGOS_PLACSP.resultado, crudo.resultado_code),
+    resultado_codigo: crudo.resultado_code || null,
     estado: estadoDerivado,
     estado_xml: ESTADOS_XML[crudo.estado] || crudo.estado || null,
     estado_codigo: crudo.estado || null,
@@ -410,6 +419,8 @@ function transformarContratoTED(crudo) {
     procedimiento_codigo: crudo.procedimiento_code || null,
     tramitacion: null,
     tramitacion_codigo: null,
+    resultado: null,
+    resultado_codigo: null,
     estado: estadoDerivado,
     estado_xml: ESTADOS_XML[estadoXml] ?? null,
     estado_codigo: crudo.tipo_documento_ted || null,

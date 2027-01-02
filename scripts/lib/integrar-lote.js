@@ -96,6 +96,7 @@ export const CAMPOS_ADJUDICACION = Object.freeze([
   'adjudicatario_pyme',
   'oferta_minima',
   'oferta_maxima',
+  'resultado',
 ]);
 
 /** Duración del contrato tal como la publica la fuente */

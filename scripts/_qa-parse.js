@@ -18,6 +18,8 @@
  * o la suma de sus lotes, y si lleva IVA no pasa al importe sin IVA.
  * Comprueba también que las fechas imposibles (0003-03-30, 2023-02-30…) no
  * llegan a los contratos ni cuentan como la fecha de publicación más antigua.
+ * Comprueba que el adjudicatario sale del primer lote con empresa aunque antes
+ * haya lotes desiertos, y el código de resultado de cada lote y del contrato.
  * Y que transform traduce los códigos de procedimiento y de tipo con las
  * listas vigentes, guarda los códigos, anota de dónde sale la fecha de
  * publicación y avisa de los códigos que no conoce.
@@ -34,6 +36,7 @@ import { compradorDelEstado } from './lib/filtro-cam.js';
 import { PROCEDIMIENTO } from './lib/procedimientos.js';
 import { TIPO } from './lib/tipos.js';
 import { TRAMITACION } from './lib/tramitacion.js';
+import { RESULTADO, esSinAdjudicacion } from './lib/resultados.js';
 import { CAMPO_BAJA_EN_ORIGEN, ORIGEN_FECHA_PUBLICACION } from './lib/origen-campos.js';
 import { ANIO_MINIMO_FECHA, ANIO_MAXIMO_FECHA } from './lib/fechas.js';
 import { UNIDAD_DURACION } from './lib/duracion.js';
@@ -103,6 +106,12 @@ const ADJUDICACION_POR_DEFECTO = '2026-09-01';
 /** Día de la última modificación (<updated>) de las entradas y del feed de prueba */
 const DIA_ACTUALIZACION = '2026-10-05';
 
+// Códigos de resultado de los lotes de prueba (TenderResultCode)
+const RESULTADO_DESIERTO = '3';
+const RESULTADO_DESISTIMIENTO = '4';
+const RESULTADO_ADJUDICADO = '8';
+const RESULTADO_FORMALIZADO = '9';
+
 /** Elemento XML con un valor, o nada si no se indica */
 const etiqueta = (nombre, valor) => (valor === undefined ? '' : `
         <${nombre}>${valor}</${nombre}>`);
@@ -110,27 +119,28 @@ const etiqueta = (nombre, valor) => (valor === undefined ? '' : `
 /**
  * Resultado de adjudicación de un lote.
  * Las ofertas y la formalización son opcionales: si no se indican, no se emiten
- * sus etiquetas (el resultado queda sin esos datos).
- * @param {{lote?: string, empresa: string, nif: string, importe: number, ofertas?: number, formalizacion?: string, adjudicacion?: string,
+ * sus etiquetas (el resultado queda sin esos datos). Sin empresa, tampoco se
+ * emiten el adjudicatario ni el importe, como en un lote desierto.
+ * @param {{lote?: string, codigo?: string, empresa?: string, nif?: string, importe?: number, ofertas?: number, formalizacion?: string, adjudicacion?: string,
  *   pyme?: boolean, ofertaMinima?: number, ofertaMaxima?: number}} datos
  * @returns {string}
  */
-function resultado({ lote, empresa, nif, importe, ofertas, formalizacion, adjudicacion = ADJUDICACION_POR_DEFECTO, pyme, ofertaMinima, ofertaMaxima }) {
+function resultado({ lote, codigo = RESULTADO_ADJUDICADO, empresa, nif, importe, ofertas, formalizacion, adjudicacion = ADJUDICACION_POR_DEFECTO, pyme, ofertaMinima, ofertaMaxima }) {
   return `
       <cac:TenderResult>
-        <cbc:ResultCode>8</cbc:ResultCode>
+        <cbc:ResultCode>${codigo}</cbc:ResultCode>
         <cbc:AwardDate>${adjudicacion}</cbc:AwardDate>${ofertas === undefined ? '' : `
-        <cbc:ReceivedTenderQuantity>${ofertas}</cbc:ReceivedTenderQuantity>`}${etiqueta('cbc:SMEAwardedIndicator', pyme)}${etiqueta('cbc:LowerTenderAmount', ofertaMinima)}${etiqueta('cbc:HigherTenderAmount', ofertaMaxima)}
+        <cbc:ReceivedTenderQuantity>${ofertas}</cbc:ReceivedTenderQuantity>`}${etiqueta('cbc:SMEAwardedIndicator', pyme)}${etiqueta('cbc:LowerTenderAmount', ofertaMinima)}${etiqueta('cbc:HigherTenderAmount', ofertaMaxima)}${empresa === undefined ? '' : `
         <cac:WinningParty>
           <cac:PartyIdentification><cbc:ID schemeName="NIF">${nif}</cbc:ID></cac:PartyIdentification>
           <cac:PartyName><cbc:Name>${empresa}</cbc:Name></cac:PartyName>
-        </cac:WinningParty>
+        </cac:WinningParty>`}
         <cac:AwardedTenderedProject>
-${etiqueta('cbc:ProcurementProjectLotID', lote)}
+${etiqueta('cbc:ProcurementProjectLotID', lote)}${importe === undefined ? '' : `
           <cac:LegalMonetaryTotal>
             <cbc:TaxExclusiveAmount currencyID="EUR">${importe}</cbc:TaxExclusiveAmount>
             <cbc:PayableAmount currencyID="EUR">${importe * 1.21}</cbc:PayableAmount>
-          </cac:LegalMonetaryTotal>
+          </cac:LegalMonetaryTotal>`}
         </cac:AwardedTenderedProject>${formalizacion === undefined ? '' : `
         <cac:Contract>
           <cbc:ID>CONTRATO-${lote}</cbc:ID>
@@ -319,6 +329,28 @@ const CPV_CON_CERO = Object.freeze([
   { expediente: 'CAM-CPV-09', cpv: '09134200' },
 ]);
 
+// Lotes sin empresa: uno desierto delante del adjudicado, y contratos en los
+// que ninguno se adjudica
+const EXPEDIENTE_PRIMERO_DESIERTO = 'CAM-PRIMER-LOTE-DESIERTO';
+const ADJUDICACION_TRAS_DESIERTO = '2026-09-10';
+const LOTES_PRIMERO_DESIERTO = Object.freeze([
+  { lote: '1', codigo: RESULTADO_DESIERTO },
+  {
+    lote: '2', codigo: RESULTADO_FORMALIZADO, empresa: 'Empresa Siete SL', nif: 'B99999999', importe: 900,
+    adjudicacion: ADJUDICACION_TRAS_DESIERTO, pyme: true,
+  },
+]);
+const SIN_ADJUDICAR = Object.freeze([
+  {
+    expediente: 'CAM-LOTES-DESIERTOS', caso: 'todos los lotes desiertos', codigo: RESULTADO_DESIERTO,
+    resultado: RESULTADO.DESIERTO, lotes: ['1', '2'],
+  },
+  {
+    expediente: 'CAM-DESISTIDO', caso: 'un desistimiento', codigo: RESULTADO_DESISTIMIENTO,
+    resultado: RESULTADO.DESISTIMIENTO, lotes: ['1'],
+  },
+]);
+
 const JERARQUIA_CAM = ['Sector Público', 'Comunidad de Madrid', 'Consejería de Prueba'];
 const JERARQUIA_OTRA = ['Sector Público', 'Comunidad Autónoma de Prueba'];
 
@@ -417,6 +449,12 @@ fs.writeFileSync(path.join(RAIZ, 'data/raw', ficheroSemanal(FEED_PERFILES)), fee
     jerarquia: JERARQUIA_CAM,
     resultados: [{ lote: '1', empresa: 'Empresa Cuatro SL', nif: 'B44444444', importe: 300, ofertas: OFERTAS_DESIERTO }],
   }),
+  entrada({ expediente: EXPEDIENTE_PRIMERO_DESIERTO, jerarquia: JERARQUIA_CAM, resultados: LOTES_PRIMERO_DESIERTO }),
+  ...SIN_ADJUDICAR.map(({ expediente, codigo, lotes }) => entrada({
+    expediente,
+    jerarquia: JERARQUIA_CAM,
+    resultados: lotes.map(lote => ({ lote, codigo })),
+  })),
   // Fechas imposibles: la errata del primer anuncio no es la fecha de publicación
   entrada({
     expediente: EXPEDIENTE_FECHA_IMPOSIBLE,
@@ -872,6 +910,19 @@ console.log('\n📋 Tests: parseo del feed semanal');
       [contratos[expediente].adjudicaciones.length, contratos[expediente].importe_adjudicacion], esperada);
   }
   assert('un contrato desierto tiene 0 ofertas', contratos['CAM-DESIERTO'].num_ofertas, OFERTAS_DESIERTO);
+  const trasDesierto = contratos[EXPEDIENTE_PRIMERO_DESIERTO];
+  assertDeep('con el primer lote desierto, adjudicatario, NIF, fecha, PYME y resultado son los del segundo',
+    [trasDesierto.adjudicatario, trasDesierto.nif_adjudicatario, trasDesierto.fecha_adjudicacion,
+      trasDesierto.adjudicatario_pyme, trasDesierto.resultado_code],
+    ['Empresa Siete SL', 'B99999999', ADJUDICACION_TRAS_DESIERTO, true, RESULTADO_FORMALIZADO]);
+  assertDeep('…y el lote desierto se conserva, con su código',
+    trasDesierto.adjudicaciones.map(a => [a.lote, a.adjudicatario, a.resultado_code]),
+    [['1', null, RESULTADO_DESIERTO], ['2', 'Empresa Siete SL', RESULTADO_FORMALIZADO]]);
+  for (const { expediente, caso, codigo, lotes } of SIN_ADJUDICAR) {
+    const { adjudicatario, resultado_code: codigoContrato, adjudicaciones } = contratos[expediente];
+    assertDeep(`${caso}: sin adjudicatario, con el código y todos los lotes`,
+      [adjudicatario, codigoContrato, adjudicaciones.length], [null, codigo, lotes.length]);
+  }
   assert('…y ninguna formalización', contratos['CAM-DESIERTO'].fecha_formalizacion, null);
   assert('sin resultados no hay ofertas', contratos['CAM-SEMANAL-AGREGADAS'].num_ofertas, null);
   assert('…ni formalización', contratos['CAM-SEMANAL-AGREGADAS'].fecha_formalizacion, null);
@@ -1006,6 +1057,20 @@ console.log('\n📋 Tests: histórico y transformación');
     camposPlacsp(normalizados['CAM-CODIGO-ORGANO']), [null, null, null, null, null, null, null]);
   assertDeep('TED no trae ninguno de estos campos', camposPlacsp(normalizados[TED_CON_OFERTAS]),
     [null, null, null, null, null, null, null]);
+
+  const resultadoYCodigo = c => [c.resultado, c.resultado_codigo];
+  const trasDesierto = normalizados[EXPEDIENTE_PRIMERO_DESIERTO];
+  assertDeep('transform traduce el resultado y guarda su código',
+    resultadoYCodigo(trasDesierto), [RESULTADO.FORMALIZADO, RESULTADO_FORMALIZADO]);
+  assertDeep('…y el código de cada lote',
+    trasDesierto.lotes.map(l => l.resultado_codigo), [RESULTADO_DESIERTO, RESULTADO_FORMALIZADO]);
+  assert('con un lote adjudicado no es sin adjudicación', esSinAdjudicacion(trasDesierto), false);
+  for (const { expediente, caso, codigo, resultado: esperado } of SIN_ADJUDICAR) {
+    const contrato = normalizados[expediente];
+    assertDeep(`${caso}: queda como ${esperado}`, resultadoYCodigo(contrato), [esperado, codigo]);
+    assert(`…y es sin adjudicación`, esSinAdjudicacion(contrato), true);
+  }
+  assertDeep('TED no trae el resultado', resultadoYCodigo(normalizados[TED_CON_OFERTAS]), [null, null]);
 
   const tipoYCodigo = expediente => [normalizados[expediente].tipo, normalizados[expediente].tipo_codigo];
   assertDeep('el código de tipo 50 es patrimonial, y se guarda el código',

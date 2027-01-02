@@ -15,7 +15,7 @@ import fs from 'fs';
 import { test, expect } from '@playwright/test';
 import { ANIOS_POR_DEFECTO, CAMPOS_APARTE, CAMPOS_LISTADO, VERSION_LISTADO, columnar } from '../scripts/lib/datos-web.js';
 import { CalculosCAM } from '../scripts/lib/calculos-web.js';
-import { ESTADO } from '../scripts/lib/estados.js';
+import { ESTADO, ESTADOS_ABIERTOS } from '../scripts/lib/estados.js';
 import { listadosPorDefecto, pedirListado, RUTA_DATOS } from './listados.js';
 import {
   ARCHIVOS_CHART, BOTON_ANIOS, CARPETA_CHART, RUTA_INDICE, VER_ANIOS, abrirSelectorAnios, leerTraducciones,
@@ -568,7 +568,7 @@ function formatear(valor, idioma) {
 
 /** @returns {boolean} Si el importe de un contrato entra en las sumas */
 function esSumable(c) {
-  return !c.fuera_de_totales && c.estado !== ESTADO.ANULADO;
+  return !c.fuera_de_totales && !c.sin_adjudicacion && c.estado !== ESTADO.ANULADO;
 }
 
 for (const pagina of PAGINAS_INDICE) {
@@ -581,8 +581,11 @@ for (const pagina of PAGINAS_INDICE) {
     await comprobarDatosCargados(page, pagina);
     await expect(page.locator('#stat-importe')).toHaveAttribute('title',
       formatear(suma(contratos.filter(c => !c.acuerdo_marco && c.adjudicatario)), pagina.idioma));
-    await expect(page.locator('#stat-pendiente')).toHaveAttribute('title',
-      formatear(suma(contratos.filter(c => !c.acuerdo_marco && !c.adjudicatario)), pagina.idioma));
+    const sinAdjudicatario = contratos.filter(c => !c.acuerdo_marco && !c.adjudicatario && !c.sin_adjudicacion);
+    await expect(page.locator('#stat-en-licitacion')).toHaveAttribute('title',
+      formatear(suma(sinAdjudicatario.filter(c => ESTADOS_ABIERTOS.includes(c.estado))), pagina.idioma));
+    await expect(page.locator('#stat-cerrados-sin-adjudicatario')).toHaveAttribute('title',
+      formatear(suma(sinAdjudicatario.filter(c => !ESTADOS_ABIERTOS.includes(c.estado))), pagina.idioma));
     await expect(page.locator('#cobertura-texto')).toContainText(
       leerTraducciones(pagina.idioma).cobertura.periodo.split('{{')[0]);
     await expect(page.locator('#stat-techo')).toHaveAttribute('title', formatear(suma(acuerdosMarco), pagina.idioma));
@@ -1041,7 +1044,7 @@ for (const pagina of PAGINAS_INDICE) {
 
 // Cifras de la portada, su etiqueta de años y la entradilla
 const CIFRAS_PORTADA = Object.freeze([
-  '#stat-total', '#stat-total-etiqueta', '#stat-importe', '#stat-pendiente', '#stat-techo', '#stat-organismos',
+  '#stat-total', '#stat-total-etiqueta', '#stat-importe', '#stat-en-licitacion', '#stat-cerrados-sin-adjudicatario', '#stat-techo', '#stat-organismos',
   '#stat-adjudicatarios', '#entradilla-cifras', '#cobertura-texto',
 ]);
 // Controles que necesitan los listados; en la primera página, «Anteriores»

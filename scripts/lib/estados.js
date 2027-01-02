@@ -35,6 +35,18 @@ export const ESTADOS_VALIDOS = Object.freeze([
 ]);
 
 /**
+ * Estados en los que un contrato sin adjudicatario aún puede adjudicarse. El
+ * resto, salvo los anulados, ya está cerrado (resuelto, posiblemente resuelto,
+ * adjudicado o formalizado)
+ */
+export const ESTADOS_ABIERTOS = Object.freeze([
+  ESTADO.EN_LICITACION,
+  ESTADO_LEGACY.PUBLICADO,
+  ESTADO.EN_EVALUACION,
+  ESTADO.ANUNCIO_PREVIO,
+]);
+
+/**
  * Códigos de estado del XML de PLACSP (cbc-place-ext:ContractFolderStatusCode).
  * Fuente: https://contrataciondelestado.es/codice/cl/2.04/SyndicationContractFolderStatusCode-2.04.gc
  * (copia en tests/fixtures/codice/, comprobada en scripts/_qa-estados.js)

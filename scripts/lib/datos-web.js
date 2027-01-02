@@ -54,7 +54,8 @@
  *
  * Las marcas de importe (ver lib/marcas-importe.js) también se calculan aquí:
  * `acuerdo_marco` (su importe es un techo de gasto), `avisos_importe` y
- * `fuera_de_totales`. El importe publicado no cambia nunca.
+ * `fuera_de_totales`. El importe publicado no cambia nunca. `sin_adjudicacion`
+ * marca los que acabaron sin adjudicarse (ver lib/resultados.js).
  *
  * Los contratos publicados más de una vez llegan ya anotados (ver
  * anotarDuplicados en lib/duplicados.js): las copias no suman
@@ -67,6 +68,7 @@ import path from 'path';
 import { FUENTE } from './fuentes.js';
 import { ESTADO } from './estados.js';
 import { PROCEDIMIENTO } from './procedimientos.js';
+import { esSinAdjudicacion } from './resultados.js';
 import {
   claveAdjudicatario, claveEmpresa, detectarUTE, esAdjudicatarioGenerico, nombreDeFuente,
 } from './entity-resolver.js';
@@ -86,7 +88,7 @@ export const CARPETA_DETALLE = 'detalle';
 export const CARPETA_OBJETO = 'objeto';
 
 /** Versión del formato de los listados y los objetos (también la usa src/web/js/datos.js) */
-export const VERSION_LISTADO = 2;
+export const VERSION_LISTADO = 3;
 
 // Cifras de un código CPV (los guardados sin su cero inicial tienen una menos,
 // ver correcciones/011-cpv-cero-inicial.js) y de ellas las que dicen su división
@@ -104,7 +106,7 @@ export const ANIOS_POR_DEFECTO = 2;
 
 /** Resumen de la portada y versión de su formato (también los usa src/web/js/datos.js) */
 export const ARCHIVO_RESUMEN = 'resumen.json';
-export const VERSION_RESUMEN = 3;
+export const VERSION_RESUMEN = 4;
 
 /** Resumen del ranking y versión de su formato (también los usa src/web/js/datos.js) */
 export const ARCHIVO_RESUMEN_RANKING = 'resumen-ranking.json';
@@ -128,7 +130,7 @@ export const VERSION_COMPLETITUD = 1;
  */
 export const DIR_ORGANISMOS = 'organismos/';
 export const ARCHIVO_INDICE_ORGANISMOS = 'indice.json';
-export const VERSION_ORGANISMOS = 6;
+export const VERSION_ORGANISMOS = 7;
 
 /**
  * Carpeta de las fichas de los ayuntamientos (un fichero por municipio más su
@@ -136,7 +138,7 @@ export const VERSION_ORGANISMOS = 6;
  */
 export const DIR_AYUNTAMIENTOS = 'ayuntamientos/';
 export const ARCHIVO_INDICE_AYUNTAMIENTOS = 'indice.json';
-export const VERSION_AYUNTAMIENTOS = 2;
+export const VERSION_AYUNTAMIENTOS = 3;
 
 /**
  * Carpeta de las descargas dentro del sitio, su índice y versión de su formato
@@ -377,6 +379,8 @@ export const DERIVADOS_LISTADO = Object.freeze({
     : null),
   // Su importe es un techo de gasto: la web lo suma aparte
   acuerdo_marco: esAcuerdoMarco,
+  // Desierto, desistido o renunciado sin adjudicatario: no entra en las sumas
+  sin_adjudicacion: esSinAdjudicacion,
   // Avisos sobre el importe (claves de AVISO_IMPORTE)
   avisos_importe: avisosImporte,
   // Principal y caso de una copia que no suma (ver lib/duplicados.js)

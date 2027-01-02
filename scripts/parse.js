@@ -30,7 +30,8 @@ import { atomsDeZip, leerDeZip } from './lib/zip.js';
 import { avisarErrorLectura, avisarErroresNoMostrados, entero, get, texto } from './lib/xml.js';
 import { esFechaImposible } from './lib/fechas.js';
 import { sumarImportes } from './lib/importes.js';
-import { sinAdjudicacionesRepetidas, sinUtesRepetidas } from './lib/lotes.js';
+import { primeraConAdjudicatario, sinAdjudicacionesRepetidas, sinUtesRepetidas } from './lib/lotes.js';
+import { codigoResultadoDelContrato } from './lib/resultados.js';
 import { avisarUnidadesDesconocidas, duracionDe } from './lib/duracion.js';
 import { ESQUEMA_NIF, nifDeIdentificadores } from './lib/nif-adjudicatario.js';
 import { OPCION_HISTORICO } from './lib/argumentos.js';
@@ -96,6 +97,7 @@ const CAMPOS_TENDERING_PROCESS = Object.freeze([
 
 /** Campos que se leen de cada <cac:TenderResult> */
 const CAMPOS_RESULTADO = Object.freeze([
+  { campo: 'resultado_code', ruta: ['cbc:ResultCode'], conversor: texto },
   { campo: 'pyme', ruta: ['cbc:SMEAwardedIndicator'], conversor: indicador },
   { campo: 'oferta_minima', ruta: ['cbc:LowerTenderAmount'], conversor: importe },
   { campo: 'oferta_maxima', ruta: ['cbc:HigherTenderAmount'], conversor: importe },
@@ -109,12 +111,10 @@ const CAMPOS_BAJA = Object.freeze([
 ]);
 
 /**
- * Datos del contrato que se calculan a partir de sus adjudicaciones: la PYME es
- * la del primer resultado (como el adjudicatario) y las ofertas, las extremas
- * de todos los lotes.
+ * Datos del contrato que se calculan a partir de todas sus adjudicaciones: las
+ * ofertas extremas de todos los lotes.
  */
 const AGREGADOS_ADJUDICACION = Object.freeze([
-  { campo: 'adjudicatario_pyme', de: 'pyme', agregar: valores => valores[0] ?? null },
   { campo: 'oferta_minima', de: 'oferta_minima', agregar: minimo },
   { campo: 'oferta_maxima', de: 'oferta_maxima', agregar: maximo },
 ]);
@@ -354,12 +354,13 @@ function extraerContrato(entry, fuente) {
       { valorEstimado: importeEstimado, numLotes }),
     'importe_adjudicacion', numLotes);
 
-  // Datos generales del contrato: el adjudicatario y la fecha del primer
-  // resultado, y como importe la suma de todos los lotes adjudicados
-  const primera = adjudicaciones[0] || {};
-  const adjudicatario = primera.adjudicatario ?? null;
-  const nifAdjudicatario = primera.nif_adjudicatario ?? null;
-  const fechaAdjudicacion = primera.fecha_adjudicacion ?? null;
+  // Datos generales del contrato: el adjudicatario, la fecha y la PYME del
+  // primer lote con empresa (si ninguno la tiene, del primer resultado), y como
+  // importe la suma de todos los lotes adjudicados
+  const principal = primeraConAdjudicatario(adjudicaciones) ?? adjudicaciones[0] ?? {};
+  const adjudicatario = principal.adjudicatario ?? null;
+  const nifAdjudicatario = principal.nif_adjudicatario ?? null;
+  const fechaAdjudicacion = principal.fecha_adjudicacion ?? null;
   const importeAdjudicacion = sumarImportes(adjudicaciones.map(a => a.importe_adjudicacion));
   const importeAdjudicacionIva = sumarImportes(adjudicaciones.map(a => a.importe_adjudicacion_iva));
   // Ofertas: el máximo de los lotes; formalización: la fecha más antigua
@@ -401,6 +402,8 @@ function extraerContrato(entry, fuente) {
     fecha_adjudicacion: fechaAdjudicacion,
     fecha_formalizacion: fechaFormalizacion,
     num_ofertas: numOfertas,
+    adjudicatario_pyme: principal.pyme ?? null,
+    resultado_code: codigoResultadoDelContrato(adjudicaciones),
     ...agregados,
     ...leerCampos(tenderingProcess, CAMPOS_TENDERING_PROCESS),
     fecha_publicacion: fechaPublicacion,

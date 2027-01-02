@@ -5,13 +5,13 @@
  * como «UTE X Y, abreviadamente…» (ver lib/lotes.js). Queda la formal y el
  * importe deja de sumarla dos veces (ver lib/correccion-lotes.js). Si la que
  * se quita es la que daba nombre al contrato, este pasa a llevar el de la
- * primera que queda, como en parse.js.
+ * primera que queda.
  */
 
 import { sinUtesRepetidas } from '../lib/lotes.js';
 import { conLotesSinRepetir, cambioDeLotes, describirCambioDeLotes } from '../lib/correccion-lotes.js';
 
-/** Campos del contrato que salen de su primera adjudicación */
+/** Campos del contrato que se toman de la primera adjudicación que queda */
 const CAMPOS_ADJUDICATARIO = Object.freeze(['adjudicatario', 'nif_adjudicatario']);
 
 /**
